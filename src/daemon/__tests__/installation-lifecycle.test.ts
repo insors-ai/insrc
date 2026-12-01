@@ -10,6 +10,7 @@ import { migrationReceiptPath } from '../../installer/lifecycle-evidence.js';
 import type { LaunchAdmission, ShutdownRequest } from '../../installer/peer-contracts.js';
 import { managerFixture } from '../../installer/__tests__/_manager-fixture.js';
 import { managedLifecycleControl } from '../installation-lifecycle.js';
+import { applicationShutdownControl } from '../application-shutdown.js';
 import type { ManagedDaemonBoot } from '../managed-boot.js';
 import { IpcServer } from '../server.js';
 
@@ -139,4 +140,81 @@ test('a private lifecycle listener keeps the live Unix endpoint when a second li
     await first.close();
     await f.cleanup();
   }
+});
+
+test('graceful drain rejects new work and leaves lifecycle control live until admitted work is disposed', async () => {
+  const socket = new SocketFixture();
+  let finishWork: (() => void) | undefined;
+  let releaseResources!: () => void;
+  const resources = new Promise<void>(resolve => { releaseResources = resolve; });
+  const ipc = new IpcServer((request, deliver) => {
+    request.lifetime?.registerDrain(resources);
+    finishWork = () => {
+      deliver({ kind: 'reply', requestId: request.requestId, result: 'done' });
+      request.lifetime?.complete();
+    };
+    return () => {};
+  }, Date.now, undefined, async () => ({ result: { protocolVersion: 1, installationId: 'fixture',
+    releaseId: 'old', instanceId: 'instance', state: 'draining' } }));
+  const server = ipc as unknown as ServerFixture;
+  server.handleConnection(socket);
+  const incumbent = server.handleMessage('{"id":1,"method":"tools.call"}', socket);
+  let drained = false;
+  const closing = ipc.beginDrain().then(() => { drained = true; });
+  const refused = server.handleMessage('{"id":2,"method":"repo.reindex"}', socket);
+  assert.deepEqual(JSON.parse(socket.writes[0]!), { id: 2, error: 'daemon-draining' });
+  socket.callbacks[0]!();
+  await refused;
+  const status = server.handleMessage('{"id":3,"method":"daemon.lifecycleStatus"}', socket);
+  await tick();
+  assert.equal(JSON.parse(socket.writes[1]!).result.state, 'draining');
+  socket.callbacks[1]!();
+  await status;
+  assert.equal(drained, false);
+  finishWork?.();
+  socket.callbacks[2]!();
+  await incumbent;
+  assert.equal(drained, false);
+  releaseResources();
+  await closing;
+  assert.equal(drained, true);
+  socket.emit('close');
+});
+
+test('the flushed graceful action coalesces and an explicit same-operation immediate action need not await the drain', async () => {
+  const f = await managerFixture();
+  try {
+    const boot = {
+      location: f.location,
+      admission: { childInstanceId: 'instance', candidateReleaseId: f.old.releaseId },
+    } as ManagedDaemonBoot;
+    const first: ShutdownRequest = { operationId: 'stop', expectedInstanceId: 'instance', mode: 'graceful',
+      completionEndpoint: join(f.home, 'sabcdefghij'), completionNonce: 'a'.repeat(64) };
+    const immediate = { ...first, mode: 'immediate' as const };
+    let finishes = 0, release!: () => void;
+    const drain = new Promise<void>(resolve => { release = resolve; });
+    const armed: ShutdownRequest[] = [];
+    const arm = async (request: ShutdownRequest) => { armed.push(request); };
+    const noImmediate = applicationShutdownControl(boot, async () => {}, arm);
+    await assert.rejects(noImmediate.prepare(immediate, new AbortController().signal), { code: 'shutdown-immediate-unsupported' });
+    assert.deepEqual(armed, []);
+    const sentinel = new Error('fixture immediate self-exit');
+    const control = applicationShutdownControl(boot, () => { finishes++; return drain; }, arm, () => { throw sentinel; });
+    const signal = new AbortController().signal;
+    const action = await control.prepare(first, signal);
+    const duplicate = await control.prepare(first, signal);
+    assert.deepEqual(armed, [first]);
+    assert.equal(control.state(), 'ready');
+    assert.equal(finishes, 0);
+    assert.equal(action(), drain);
+    assert.equal(duplicate(), drain);
+    assert.equal(control.state(), 'draining');
+    assert.equal(finishes, 1);
+    await assert.rejects(control.prepare({ ...immediate, operationId: 'foreign' }, signal));
+    const forced = await control.prepare(immediate, signal);
+    assert.deepEqual(armed, [first, immediate]);
+    assert.throws(forced, err => err === sentinel);
+    release();
+    await drain;
+  } finally { await f.cleanup(); }
 });

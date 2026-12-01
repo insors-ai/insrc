@@ -15,7 +15,7 @@ export interface LifecycleReply {
 }
 export type LifecycleControl = (method: MainLifecycleMethod, params: unknown, signal: AbortSignal) => Promise<LifecycleReply>;
 
-interface ShutdownControl {
+export interface ShutdownControl {
   state(): DaemonIdentity['state'];
   prepare(request: ShutdownRequest, signal: AbortSignal): Promise<() => void | Promise<void>>;
 }
@@ -43,9 +43,10 @@ function assertOperation(boot: ManagedDaemonBoot, request: ShutdownRequest, iden
   parseShutdownRequest(request, location, identity, durable);
 }
 
-export function managedLifecycleControl(boot: ManagedDaemonBoot, shutdown?: ShutdownControl): LifecycleControl {
+export function managedLifecycleControl(boot: ManagedDaemonBoot, shutdown?: ShutdownControl, isReady = () => true): LifecycleControl {
   return async (method, params, signal) => {
     const data = authorize(params, method, boot);
+    if (!isReady()) throw new InstallerError('lifecycle-starting', 'The selected daemon has not reached application readiness');
     const identity = { ...managedReadyEvidence(boot).identity, state: shutdown?.state() ?? 'ready' };
     if (method === 'daemon.lifecycleStatus') return { result: identity };
     const request = parseShutdownRequest(data['request'], boot.location, identity);

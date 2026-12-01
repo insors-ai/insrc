@@ -187,6 +187,16 @@ export class IpcServer {
   private closing: Promise<void> | null = null;
   private readonly pendingWrites = new Set<Promise<boolean>>();
   private writeFailed = false;
+  private draining = false;
+  private readonly admitted = new Map<Promise<void>, (() => void) | undefined>();
+
+  beginDrain(): Promise<void> {
+    this.draining = true;
+    // Observers have no finite result. Cancel their streams, but wait for
+    // their registered cleanup along with all other admitted requests.
+    for (const cancel of this.admitted.values()) cancel?.();
+    return Promise.all([...this.admitted.keys()]).then(() => undefined);
+  }
 
   private writeLine(socket: Socket, line: string, onFailure?: () => void, exact = false): Promise<boolean> {
     let complete!: (ok: boolean) => void;
@@ -378,6 +388,9 @@ export class IpcServer {
     if (isMainLifecycleMethod(request.method)) {
       return this.handleLifecycle(request, request.method, raw, socket);
     }
+    if (this.draining) {
+      return this.send(socket, { id: request.id, error: 'daemon-draining' }).then(() => undefined);
+    }
 
     // Update the connection registry from the (validated) client identity +
     // the method just invoked (Story s4). Untrusted wire input is validated
@@ -402,7 +415,13 @@ export class IpcServer {
     let pendingFrame: Promise<boolean> | undefined;
     const end = (): void => { ended = true; settle(); };
     // A terminal frame ends delivery; socket cancellation remains live through actual cleanup.
-    void Promise.all([lifetime.completed, lifetime.drained]).then(() => { running?.delete(requestId); settle(); });
+    const drained = Promise.all([lifetime.completed, lifetime.drained]).then(() => {
+      this.admitted.delete(drained);
+      running?.delete(requestId);
+      settle();
+    });
+    const observer = request.stream === true && ['approval.subscribe', 'progress.subscribe', 'todos.subscribe', 'understanding.watch'].includes(request.method);
+    this.admitted.set(drained, observer ? () => { lifetime.abort(); cancel(); } : undefined);
     const deliver: DeliverEnvelope = (envelope) => {
       // The socket closed: the reply or frame is dropped, as a write to a closed socket was.
       if (ended || !this.inflight.has(socket)) return;

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { managedReadyEvidence } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
 import { managedLifecycleControl } from './installation-lifecycle.js';
+import { applicationShutdownControl } from './application-shutdown.js';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
 import { moveLegacyRepoConfig } from '../workflow/config/repo-config-store.js';
@@ -546,8 +547,10 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	const normalForward = router?.forward ?? local;
 	const progressForward = executorProgress.forward(normalForward);
 	const forward = connectionSessionRuntime.forward(progressForward);
+	let readyForControl = false;
+	const shutdown = boot ? applicationShutdownControl(boot, () => closeApplication('graceful shutdown IPC')) : undefined;
 	const server = new IpcServer(forward, Date.now, boot?.location.daemonEndpoint.address,
-		boot ? managedLifecycleControl(boot) : undefined);
+		boot ? managedLifecycleControl(boot, shutdown, () => readyForControl) : undefined);
 	startupDisposers.push(async () => { const closed = server.close(); server.disconnectClients(); await closed; });
 	server.onConnectionClose(context => {
 		connectionSessionRuntime.disconnect(context);
@@ -596,11 +599,6 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 		} catch { log.warn('understanding service unavailable: initialization checks failed'); }
 	}
 	log.info('ready');
-	if (boot && process.connected) {
-		process.send?.({ kind: 'ready', evidence: managedReadyEvidence(boot) }, error => {
-			if (error) log.warn({ error }, 'lifetime wrapper could not receive daemon readiness');
-		});
-	}
 
 	// Phase 1 cleanup: orphan-handoff worktree scan stripped along with
 	// handoff/orphan-cleanup. Daemon no longer manages handoffs.
@@ -640,14 +638,18 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 			void maintenance?.stop();
 			stopIndexing();
 			if (hostsSharedState) void disposeChatHandlers();
-			serverClosing = server.close();
-			void serverClosing.catch(error => log.warn({ error }, 'socket close failed'));
+			if (!boot) {
+				serverClosing = server.close();
+				void serverClosing.catch(error => log.warn({ error }, 'socket close failed'));
+			}
 		};
 	const closeStores = async () => {
 			await connectionTestSupervisor.shutdown();
-			await server.flushPendingWrites(1000);
-			server.disconnectClients();
-			await serverClosing;
+			if (!boot) {
+				await server.flushPendingWrites(1000);
+				server.disconnectClients();
+				await serverClosing;
+			}
 			// closeDb() is a no-op post-LMDB migration (kept for
 			// caller back-compat). The in-memory DuckDB pool +
 			// per-source analyzer pools still hold connections that
@@ -674,10 +676,18 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 				await closeLanceConn();
 			}
 			log.info('shutdown: stores closed');
+			if (boot) {
+				await server.flushPendingWrites(1000);
+				const closed = server.close();
+				server.disconnectClients();
+				await closed;
+			}
 		};
 	closeApplication = (reason: string): Promise<void> => closing ??= (async () => {
 		log.info({ reason }, 'closing application resources');
+		const ordinary = boot ? server.beginDrain() : undefined;
 		await Promise.allSettled(workerStarts);
+		if (ordinary) await ordinary;
 		stopBackgroundWork();
 		await queueDone;
 		if (boot) await boot.lease.closeResources(closeStores);
@@ -690,6 +700,12 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	process.once('SIGTERM', () => dispose('SIGTERM'));
 	process.once('SIGINT', () => dispose('SIGINT'));
 	if (startupFailure) throw startupFailure;
+	readyForControl = true;
+	if (boot && process.connected) {
+		process.send?.({ kind: 'ready', evidence: managedReadyEvidence(boot) }, error => {
+			if (error) log.warn({ error }, 'lifetime wrapper could not receive daemon readiness');
+		});
+	}
 	} catch (error) {
 		await closeApplication('startup failure');
 		throw error;

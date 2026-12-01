@@ -17,3 +17,5 @@ Fresh evidence audit95ca0432 passes; backend and extension noEmit checks exit0. 
 ## Exact registered runtime binding
 
 Gate2 correctly refused the attempted cross-checkout host-worker normalization audit. A fresh real native run28ed2ff8 passes in the registered checkout on the same product source. The audit now compares exact raw host-worker bytes, without normalization or equivalence assumptions. Qualified isolated runtime retained as native-isolated-runtime-pass.json; registered actual run is native-final.json. This is provenance correction only, with no product-code or workload/budget changes.
+
+Registered gate3 passes all Task4 checks, exact native-runtime audit, production browser case and typecheck. BUILD now records t1–t4 passed. Both refused gates and every failed attempt remain historical evidence.

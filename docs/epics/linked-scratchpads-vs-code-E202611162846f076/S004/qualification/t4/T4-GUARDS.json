@@ -1,5 +1,5 @@
 {
-  "status": "corrected-local-pass-awaiting-registered-gate",
+  "status": "registered-pass",
   "epicImpact": {
     "applies": true,
     "storiesCovered": [
@@ -51,5 +51,6 @@
     },
     "cleanup": "Native owned process disposal confirmed/closed; no evidenceError. Audit and live assertions require it.",
     "registeredNativeRun": "28ed2ff8-f219-4a57-aa04-0e15e8918944"
-  }
+  },
+  "registeredGate": "registered-gate-3.json"
 }

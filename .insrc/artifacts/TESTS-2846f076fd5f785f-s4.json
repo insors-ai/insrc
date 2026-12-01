@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 7,
-        "contentHash": "2576aa2f72eec691c3226c2d22859f738dab649705984e872f0f84f8b8012d29",
-        "at": "2026-12-01T16:28:38.979Z",
+        "number": 8,
+        "contentHash": "85eb09e23dddec65daba0cdaf2b34f05e79a4fee018defc3d024d6a87e6708fe",
+        "at": "2026-12-01T16:33:59.901Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T16:28:38.841Z",
+    "updatedAt": "2026-12-01T16:33:59.786Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 7
+    "revision": 8
   },
   "body": {
     "tasks": [
@@ -248,9 +248,9 @@
       },
       {
         "taskId": "t4",
-        "commit": "723094d27",
-        "ranAt": "2026-12-01T16:28:38.841Z",
-        "testsPassed": false,
+        "commit": "229a5a805",
+        "ranAt": "2026-12-01T16:33:59.786Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "MarkerAndHiddenRangeEditing",
@@ -278,7 +278,7 @@
               {
                 "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
                 "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
-                "result": "fail"
+                "result": "pass"
               }
             ],
             "files": []
@@ -287,13 +287,13 @@
         "files": [
           {
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
-            "exitCode": 1,
+            "exitCode": 0,
             "timedOut": false,
-            "durationMs": 544,
+            "durationMs": 520,
             "titles": [
               {
                 "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
-                "result": "fail"
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -302,7 +302,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2661,
+            "durationMs": 2633,
             "titles": [
               {
                 "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
@@ -311,8 +311,7 @@
             ],
             "otherFailures": []
           }
-        ],
-        "note": "named test cases that did not pass: fail: 'dated guard native evidence binds current product and driver source to trusted independent history proof' in vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts"
+        ]
       }
     ]
   },

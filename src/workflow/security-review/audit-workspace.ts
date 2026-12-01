@@ -126,27 +126,70 @@ function checkDependencyTable(file: string, table: unknown): void {
 	}
 }
 
-/** A lockfile `packages` key: '' for the root, else a relative path whose every
- *  part after a 'node_modules/' is a package name. */
-function checkPackagePath(key: string): void {
-	const file = 'package-lock.json';
-	if (key === '') { return; }
-	if (key.includes('\\') || key.includes('://') || /[\p{Cc}]/u.test(key)
-		|| key.split('/').some(part => part === '' || part === '.' || part === '..') || /^[A-Za-z]:/.test(key)) {
-		refuseEntry(file, key);
+/** A package's own name, where one is given: held to the same form. */
+function checkOwnName(file: string, name: unknown): void {
+	if (name === undefined || name === '') { return; }
+	if (typeof name !== 'string') { refuseEntry(file, String(name)); }
+	checkName(file, name);
+}
+
+/** A path a lockfile names: relative, with no parent, empty or '.' part. */
+function checkPath(path: string, shownAs: string = path): void {
+	if (path.startsWith('/') || path.includes('\\') || path.includes('://') || /[\p{Cc}]/u.test(path)
+		|| path.split('/').some(part => part === '' || part === '.' || part === '..') || /^[A-Za-z]:/.test(path)) {
+		refuseEntry('package-lock.json', shownAs);
 	}
-	for (const name of key.split(/(?:^|\/)node_modules\//).slice(1)) { checkName(file, name); }
+}
+
+/** A lockfile `packages` key: '' for the root, else a path whose every part after
+ *  a 'node_modules/' is a package name. */
+function checkPackagePath(key: string): void {
+	if (key === '') { return; }
+	checkPath(key);
+	for (const name of key.split(/(?:^|\/)node_modules\//).slice(1)) { checkName('package-lock.json', name); }
+}
+
+/** Where an entry comes from. A link's target and a 'file:' source are paths of the
+ *  project (npm writes './x' as 'file:x'); so is a source with no scheme at all.
+ *  An address with another scheme is data npm does not open during an audit. */
+function checkSource(entry: Record<string, unknown>): void {
+	const { resolved, version, link } = entry;
+	if (link === true) {
+		if (typeof resolved !== 'string') { refuseEntry('package-lock.json', String(resolved)); }
+		checkPath(resolved.replace(/^file:/, ''), resolved);
+	}
+	for (const source of [resolved, version]) {
+		if (typeof source !== 'string' || !source.startsWith('file:')) { continue; }
+		checkPath(source.slice('file:'.length), source);
+	}
+	if (typeof resolved === 'string' && !/^[A-Za-z][A-Za-z0-9+.-]+:/.test(resolved)) { checkPath(resolved); }
+}
+
+/** An `overrides` table: '.' or '<name>[@<range>]' keys, nested to any depth. */
+function checkOverrides(overrides: unknown): void {
+	if (overrides === undefined) { return; }
+	const file = 'package.json';
+	if (!isRecord(overrides)) { refuseEntry(file, String(overrides)); }
+	for (const [key, value] of Object.entries(overrides)) {
+		if (key !== '.') {
+			const at = key.lastIndexOf('@');
+			if (!isNpmName(at > 0 ? key.slice(0, at) : key)) { refuseEntry(file, key); }
+		}
+		if (isRecord(value)) { checkOverrides(value); } else { checkAlias(file, value); }
+	}
 }
 
 /** Every name and path of a lockfile, in both its `packages` and `dependencies` shapes. */
 function checkLockfile(lock: Record<string, unknown>): void {
 	const file = 'package-lock.json';
+	checkOwnName(file, lock['name']);
 	if (lock['packages'] !== undefined) {
 		if (!isRecord(lock['packages'])) { refuseEntry(file, 'packages'); }
 		for (const [key, entry] of Object.entries(lock['packages'])) {
 			checkPackagePath(key);
 			if (!isRecord(entry)) { refuseEntry(file, key); }
-			if (entry['name'] !== undefined && key !== '') { checkName(file, String(entry['name'])); }
+			checkOwnName(file, entry['name']);
+			checkSource(entry);
 			checkAlias(file, entry['version']);
 			for (const table of DEPENDENCY_TABLES) { checkDependencyTable(file, entry[table]); }
 		}
@@ -157,6 +200,7 @@ function checkLockfile(lock: Record<string, unknown>): void {
 		for (const [name, entry] of Object.entries(dependencies)) {
 			checkName(file, name);
 			if (!isRecord(entry)) { refuseEntry(file, name); }
+			checkSource(entry);
 			checkAlias(file, entry['version']);
 			checkDependencyTable(file, entry['requires']);
 			walk(entry['dependencies']);
@@ -213,7 +257,9 @@ function registryLines(manifestDir: string): string[] {
 function fillNpm(dir: string, manifestDir: string): Filled {
 	const manifest = jsonObject(required(manifestDir, 'package.json'), 'package.json');
 	const lock = jsonObject(required(manifestDir, 'package-lock.json'), 'package-lock.json');
+	checkOwnName('package.json', manifest['name']);
 	for (const table of DEPENDENCY_TABLES) { checkDependencyTable('package.json', manifest[table]); }
+	checkOverrides(manifest['overrides']);
 	checkLockfile(lock);
 	const registries = registryLines(manifestDir);
 

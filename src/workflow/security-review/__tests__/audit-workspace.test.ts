@@ -229,6 +229,20 @@ test('a lockfile with a path or address used as a package name is not audited', 
 			{ dependencies: { x: { version: '1', dependencies: { '../y': { version: '1' } } } } },
 			{ dependencies: { x: { version: `npm:${address}@1.0.0` } } },
 			{ dependencies: { __proto: { version: '1' } } },
+			{ name: address, packages: { '': {} } },
+			{ packages: { '': { name: address } } },
+			{ packages: { '': { name: '../outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: '../../outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: '/outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: 'file:../outside' } } },
+			{ packages: { 'node_modules/x': { link: true, resolved: address } } },
+			{ packages: { 'node_modules/x': { link: true } } },
+			{ packages: { 'node_modules/x': { resolved: 'file:../x.tgz' } } },
+			{ packages: { 'node_modules/x': { resolved: '/abs/x.tgz' } } },
+			{ packages: { 'node_modules/x': { resolved: 'C:\\x.tgz' } } },
+			{ packages: { 'node_modules/x': { version: 'file:/abs' } } },
+			{ dependencies: { x: { version: 'file:../../outside' } } },
+			{ dependencies: { x: { version: '1', resolved: '../x.tgz' } } },
 		];
 		s.put('package.json', MANIFEST);
 		for (const lock of locks) {
@@ -241,11 +255,28 @@ test('a lockfile with a path or address used as a package name is not audited', 
 		s.put('package-lock.json', LOCK);
 		s.put('package.json', JSON.stringify({ dependencies: { './local': '1' } }));
 		assert.match(refusal(s.build('npm')).reason, /^package\.json holds a package name or path/);
+		for (const manifest of [{ name: address }, { name: 7 }, { overrides: { [address]: '1' } }, { overrides: { a: { './local': '1' } } }, { overrides: { a: `npm:${address}` } }]) {
+			s.put('package.json', JSON.stringify(manifest));
+			const { reason } = refusal(s.build('npm'));
+			assert.match(reason, /^package\.json holds a package name or path/, JSON.stringify(manifest));
+			assert.equal(reason.includes('secret-token'), false, reason);
+		}
 		assert.deepEqual(readdirSync(s.folders), []);
 
 		// The older lockfile shape with ordinary names is accepted.
 		s.put('package.json', MANIFEST);
 		s.put('package-lock.json', JSON.stringify({ lockfileVersion: 1, dependencies: { 'left-pad': { version: '1.3.0', requires: { '@a/b': '^1' }, dependencies: { '@a/b': { version: 'npm:c@1.0.0' } } }, git: { version: 'git+https://host.example/x.git#abc' } } }));
+		built(s.build('npm')).remove();
+
+		// Paths inside the project, addresses as sources and nested overrides are ordinary.
+		s.put('package.json', JSON.stringify({ name: '@a/app', overrides: { 'left-pad@^1': '1.3.0', a: { '.': '1', 'b@2': 'npm:c@1' } } }));
+		s.put('package-lock.json', JSON.stringify({ name: '@a/app', packages: {
+			'': { name: '@a/app' },
+			'node_modules/m': { link: true, resolved: 'packages/m' }, 'packages/m': {},
+			'node_modules/t': { resolved: 'file:vendor/t.tgz', version: '1.0.0' },
+			'node_modules/g': { resolved: 'git+ssh://git@host.example/g.git#abc', version: '1.0.0' },
+			'node_modules/r': { resolved: 'https://registry.example/r/-/r-1.0.0.tgz', version: '1.0.0' },
+		} }));
 		built(s.build('npm')).remove();
 	} finally { s.cleanup(); }
 });

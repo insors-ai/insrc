@@ -1,0 +1,34 @@
+{
+  "status": "local-pass-awaiting-registered-gate",
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "findings": [
+      "S001 native proof/source/history and idle validation unchanged; projection reads immutable PM Doc only.",
+      "S002 saved-only index/list untouched.",
+      "S003 Find queries and ownership untouched; overridden typing timing failures remain inherited, not requalified."
+    ],
+    "sources": [
+      "S001/BUILD.md",
+      "S002/BUILD.md",
+      "S003/BUILD.md",
+      "S004/LLD.md"
+    ]
+  },
+  "runId": "81425b50-40eb-43c3-9f8f-28764f1b925b",
+  "tests": {
+    "pass": 4,
+    "fail": 0,
+    "skipped": 0
+  },
+  "typecheck": {
+    "backend": 0,
+    "vscode": 0
+  },
+  "scope": "Pane-owned derived projection only. No collapse UI, marker guard or New entry yet; those are later approved tasks.",
+  "limits": "Cooperative 2ms threshold reserves half of the 4ms slice; native end-to-end timing remains task11. Analyzer import graph disclosed incomplete coverage; concrete source inspected."
+}

@@ -32,6 +32,7 @@ import { configureScratchSchema } from './scratch-markdown-codec.js';
 import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
 import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
+import { ScratchDatedProjection } from './scratch-dated-projection.js';
 
 export interface ScratchPaneOptions {
   readonly paneSessionId: string;
@@ -75,6 +76,7 @@ export class ScratchEditorPane {
   private readonly displayedImages = new Map<string, Promise<string>>();
   private readonly assetRequests = new Map<string, { resolve: (value: { href: string; displayUrl: string }) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private readonly inbound: unknown[] = [];
+  private readonly dated = new ScratchDatedProjection();
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -346,6 +348,7 @@ export class ScratchEditorPane {
         [CrepeFeature.ImageBlock]: { onUpload: file => this.uploadImage(file), inlineOnUpload: file => this.uploadImage(file), blockOnUpload: file => this.uploadImage(file), proxyDomURL: href => this.imageDisplay(href) },
       } });
       this.crepe.editor.use($prose(() => this.findView.plugin));
+      this.crepe.editor.use($prose(() => this.dated.plugin));
       // Override Crepe's parallel/default uploader: every image goes through the
       // same bounded host-backed callbacks, with no blob/base64 source fallback.
       this.crepe.editor.config(ctx => ctx.update(uploadConfig.key, previous => ({ ...previous, enableHtmlFileUploader: true, uploader: async (files, schema) => {
@@ -646,7 +649,7 @@ export class ScratchEditorPane {
   async dispose(): Promise<void> {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
-    this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
+    this.dated.dispose(); this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
     this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
     this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);

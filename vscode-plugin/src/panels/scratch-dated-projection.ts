@@ -1,0 +1,107 @@
+/** Pane-local derived state. No source, history, native proof or saved index writes. */
+import type { Node as ProseNode } from '@milkdown/kit/prose/model';
+import { Plugin } from '@milkdown/kit/prose/state';
+import type { Transaction } from '@milkdown/kit/prose/state';
+import { ReplaceStep } from '@milkdown/kit/prose/transform';
+import { scanScratchDated, type ScratchDatedShape, type ScratchDatedDay } from './scratch-dated-model.js';
+
+export interface ScratchDatedProjectionState {
+  readonly generation: number;
+  readonly document: ProseNode | undefined;
+  readonly shape: ScratchDatedShape | undefined;
+}
+/** Reuse only a single same-paragraph replacement in an already classified
+ * entry body. Anything structural, ambiguous or superseded uses the full scan. */
+function* mappedBody(base: ScratchDatedShape, tr: Transaction): Generator<void, ScratchDatedShape | undefined, void> {
+  if (base.kind !== 'dated' || tr.before !== base.document || tr.steps.length !== 1) return;
+  const step = tr.steps[0];
+  if (!(step instanceof ReplaceStep) || step.slice.openStart || step.slice.openEnd) return;
+  for (let i = 0; i < step.slice.content.childCount; i++) { if (!step.slice.content.child(i).isInline) return; yield; }
+  const left = tr.before.resolve(step.from), right = tr.before.resolve(step.to);
+  const nextLeft = tr.doc.resolve(step.from), nextRight = tr.doc.resolve(step.from + step.slice.size);
+  if (left.depth !== 1 || !left.sameParent(right) || left.parent.type.name !== 'paragraph' ||
+      nextLeft.depth !== 1 || !nextLeft.sameParent(nextRight) || nextLeft.parent.type.name !== 'paragraph' ||
+      tr.before.childCount !== tr.doc.childCount) return;
+  let body = false;
+  for (const day of base.days) for (const entry of day.entries) {
+    if (step.from > entry.headerTo && step.to < entry.to) body = true;
+    yield;
+  }
+  if (!body) return;
+  const map = (position: number) => tr.mapping.map(position);
+  const days: ScratchDatedDay[] = [];
+  for (const day of base.days) {
+    const entries = [];
+    for (const entry of day.entries) {
+      entries.push({ ...entry, from: map(entry.from), headerTo: map(entry.headerTo), to: map(entry.to) }); yield;
+    }
+    days.push({ ...day, from: map(day.from), headerTo: map(day.headerTo), to: map(day.to), entries }); yield;
+  }
+  return { kind: 'dated', document: tr.doc, titleTo: map(base.titleTo), days,
+    ...(base.undated ? { undated: { ...base.undated, from: map(base.undated.from), headerTo: map(base.undated.headerTo), to: map(base.undated.to) } } : {}) };
+}
+
+export class ScratchDatedProjection {
+  private version = 0;
+  private stopped = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private cancelWork: (() => void) | undefined;
+  private value: ScratchDatedProjectionState = { generation: 0, document: undefined, shape: undefined };
+  readonly plugin = new Plugin({
+    state: {
+      init: (_, state) => { this.update(state.doc); return null; },
+      apply: tr => { if (tr.docChanged) this.update(tr.doc, tr); return null; },
+    },
+    view: () => ({ destroy: () => this.clear() }),
+  });
+  constructor(private readonly changed: (state: ScratchDatedProjectionState) => void = () => {},
+    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined } = {}) {}
+  get state(): ScratchDatedProjectionState { return this.value; }
+  /** Listeners must not dispatch from this synchronous invalidation. Consumers
+   * of view decorations additionally check exact state.doc ownership. */
+  update(document: ProseNode, transaction?: Transaction): void {
+    if (this.stopped || this.value.document === document) return;
+    const base = this.value.shape;
+    this.cancel();
+    const generation = ++this.version;
+    this.value = { generation, document, shape: undefined }; this.changed(this.value);
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      void this.run(document, generation, base, transaction).catch(() => {
+        // Fail visible: no classification/actions until a later source change.
+        // Native source and independent validation are never affected.
+      });
+    }, this.timing.delayMs ?? 100);
+  }
+  clear(): void {
+    this.cancel(); this.value = { generation: ++this.version, document: undefined, shape: undefined }; this.changed(this.value);
+  }
+  dispose(): void { this.stopped = true; this.clear(); }
+  private cancel(): void { clearTimeout(this.timer); this.timer = undefined; this.cancelWork?.(); this.cancelWork = undefined; }
+  private async run(document: ProseNode, generation: number, base?: ScratchDatedShape, transaction?: Transaction): Promise<void> {
+    const current = () => !this.stopped && this.version === generation && this.value.document === document;
+    const now = this.timing.now ?? (() => performance.now());
+    let channel: MessageChannel | undefined, resume: (() => void) | undefined;
+    const close = () => { channel?.port1.close(); channel?.port2.close(); const done = resume; resume = undefined; done?.(); };
+    this.cancelWork = close;
+    const pause = () => new Promise<void>(resolve => {
+      channel ??= new MessageChannel();
+      channel.port1.onmessage = () => { const done = resume; resume = undefined; done?.(); };
+      resume = resolve; channel.port2.postMessage(null);
+    });
+    const consume = async <T>(scan: Generator<void, T, void>): Promise<T | undefined> => {
+      let began = now();
+      while (current()) {
+        const next = scan.next(); if (next.done) return next.value;
+        // Half of the 4ms slice is reserved for the final bounded operation.
+        if (now() - began >= 2) { await pause(); began = now(); }
+      }
+      scan.return(undefined as T); return undefined;
+    };
+    try {
+      let shape = base && transaction?.doc === document ? await consume(mappedBody(base, transaction)) : undefined;
+      if (!shape && current()) shape = await consume(scanScratchDated(document));
+      if (shape && current()) { this.value = { generation, document, shape }; this.changed(this.value); }
+    } finally { close(); if (this.cancelWork === close) this.cancelWork = undefined; }
+  }
+}

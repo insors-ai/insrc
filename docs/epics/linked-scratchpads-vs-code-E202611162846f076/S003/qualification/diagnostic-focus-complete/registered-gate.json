@@ -1,0 +1,36 @@
+{
+  "transport": "tools/call timed out after300seconds",
+  "lateOutcome": {
+    "artifactId": "TASK-2846f076fd5f785f-s3-t10",
+    "entry": {
+      "id": "00mx4kvh9r001-4ae430b6-6969-4919-91cb-5f6b5db79f22",
+      "actor": {
+        "id": "insrc:build",
+        "kind": "system",
+        "properties": {}
+      },
+      "timestamp": "2026-12-01T10:52:32.943Z",
+      "operation": "update",
+      "outcome": {
+        "result": "fail",
+        "summary": "Mandatory floor acknowledgement latency fails, corrected current-host qualification is missing, and task11 was admitted before an actual task10 pass.",
+        "data": {
+          "kind": "build-round",
+          "round": {
+            "testsPassed": false,
+            "typecheckClean": true
+          }
+        }
+      }
+    }
+  },
+  "BUILDRevision": 24,
+  "TESTSRevision": 28,
+  "testsPassed": false,
+  "humanApproval": "not requested or performed; mandatory latency gate failed",
+  "sourceFixCommits": [
+    "ac20558ee",
+    "ddcc64e6f"
+  ],
+  "evidenceCommit": "a44165c97"
+}

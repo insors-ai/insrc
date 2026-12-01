@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 27,
-        "contentHash": "0ada97d67028f1d132edd40d9e2e45f14bee0f92d4f398c8b50a0bc8a8659c7d",
-        "at": "2026-12-01T06:59:26.296Z",
+        "number": 28,
+        "contentHash": "535b4aee930d7bc5146231d493cc8a56b5867d7109d561530f0b9b66c85ef117",
+        "at": "2026-12-01T10:47:32.301Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s3",
     "createdAt": "2026-11-30T07:39:23.797Z",
-    "updatedAt": "2026-12-01T06:59:25.897Z",
+    "updatedAt": "2026-12-01T10:47:32.238Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 27
+    "revision": 28
   },
   "body": {
     "tasks": [
@@ -1481,9 +1481,9 @@
       },
       {
         "taskId": "t10",
-        "commit": "4fad68e36",
-        "ranAt": "2026-12-01T06:48:04.464Z",
-        "testsPassed": true,
+        "commit": "a44165c97",
+        "ranAt": "2026-12-01T10:47:32.238Z",
+        "testsPassed": false,
         "tests": [
           {
             "name": "Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts",
@@ -1492,8 +1492,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup."
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained."
             }
           },
           {
@@ -1503,8 +1503,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup."
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained."
             }
           },
           {
@@ -1514,8 +1514,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup."
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained."
             }
           },
           {
@@ -1783,6 +1783,11 @@
                 "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
                 "title": "private observation exceptions and mutated metadata cannot alter Find ownership or results",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+                "title": "native performance diagnostics cannot use the input action path outside the explicit comparison mode",
+                "result": "pass"
               }
             ],
             "files": []
@@ -1793,7 +1798,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-host.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 503,
+            "durationMs": 236,
             "titles": [
               {
                 "title": "recent host requests ten saved recents without panel search and preserves daemon order bounded Unicode titles and native identity",
@@ -1850,7 +1855,7 @@
             "file": "vscode-plugin/src/chat/__tests__/scratch-store.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 523,
+            "durationMs": 266,
             "titles": [
               {
                 "title": "scratch resolver returns stable home/basename identity without reading content or writing",
@@ -1947,7 +1952,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 477,
+            "durationMs": 231,
             "titles": [
               {
                 "title": "renderer retirement releases obsolete work and preserves latest idle deadline without worker churn",
@@ -1984,7 +1989,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7930,
+            "durationMs": 7002,
             "titles": [
               {
                 "title": "real configured and host worker candidate reuse preserves fidelity and cold fallback",
@@ -1997,7 +2002,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6672,
+            "durationMs": 6304,
             "titles": [
               {
                 "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
@@ -2162,7 +2167,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 513,
+            "durationMs": 284,
             "titles": [
               {
                 "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts",
@@ -2207,7 +2212,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 472,
+            "durationMs": 222,
             "titles": [
               {
                 "title": "mapped caption anchor survives coalesced edits while Searching and rejects changed or replaced owners",
@@ -2232,7 +2237,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1420,
+            "durationMs": 1158,
             "titles": [
               {
                 "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close",
@@ -2257,7 +2262,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2660,
+            "durationMs": 2445,
             "titles": [
               {
                 "title": "long CodeMirror viewport and folded gaps preserve visible match highlights without rescanning source",
@@ -2270,7 +2275,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1801,
+            "durationMs": 1544,
             "titles": [
               {
                 "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
@@ -2287,7 +2292,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2579,
+            "durationMs": 2295,
             "titles": [
               {
                 "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
@@ -2316,7 +2321,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 2909,
+            "durationMs": 2812,
             "titles": [
               {
                 "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane",
@@ -2333,7 +2338,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 493,
+            "durationMs": 290,
             "titles": [
               {
                 "title": "literal worker index preserves Unicode and treats regex-looking queries as data",
@@ -2358,7 +2363,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1847,
+            "durationMs": 1626,
             "titles": [
               {
                 "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling",
@@ -2371,10 +2376,14 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 445,
+            "durationMs": 627,
             "titles": [
               {
                 "title": "native observation is context fenced without bringing a window forward or delivering input",
+                "result": "pass"
+              },
+              {
+                "title": "native performance diagnostics cannot use the input action path outside the explicit comparison mode",
                 "result": "pass"
               }
             ],
@@ -2384,7 +2393,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1293,
+            "durationMs": 1024,
             "titles": [
               {
                 "title": "configured text serialization preserves shared handler ownership and every other option",
@@ -2401,7 +2410,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1965,
+            "durationMs": 1670,
             "titles": [
               {
                 "title": "scratch worker bounds startup timeout cancellation epoch and queued data transfer",
@@ -2418,7 +2427,8 @@
             ],
             "otherFailures": []
           }
-        ]
+        ],
+        "note": "reported as failed by the builder: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts; Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample; Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts"
       },
       {
         "taskId": "t11",

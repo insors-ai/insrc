@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 98 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
+**Totals:** 99 pass, 0 fail, 0 skipped, 0 not found; 5 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -263,19 +263,21 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 
 ## t10
 
-Run at 2026-12-01T06:48:04.464Z on commit `4fad68e36`. Tests check: **passed**. 33 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+Run at 2026-12-01T10:47:32.238Z on commit `a44165c97`. Tests check: **failed**. 34 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+reported as failed by the builder: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts; Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample; Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts
 
 **live: Full-bound cold warm and dense query-to-paint cohort meets approved500ms p95 with complete counts**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained.
 
 **live: Mounted150ms p95 and lazy2second match-reveal cohorts retain every slow cold and failed sample**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained.
 
 **live: Active Find preserves original full1MiB typing acknowledgement render and action recovery budgets on both hosts**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-FINAL-ACCEPTANCE.md; current self-review-fix-qualification retains fresh floor/current133Find rows and40typing samples,12native bindings, all original limits and cleanup.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json diagnosticFocusFix; diagnostic-focus-complete/manifest.json. Complete corrected harness: floor Find133rows pass; floor40typing samples fail ordinaryp95ack1991.5ms>1500ms and latest resumed1829.6ms>1500ms. Current target withheld after mandatory floor failure. No partial both-host pass; earlier search-only runs superseded. Raw failure and cleanup retained.
 
 **unit: Renderer retirement releases obsolete validation while preserving the latest300ms idle deadline and bounded ownership**
 
@@ -374,28 +376,29 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | pass | native observation is context fenced without bringing a window forward or delivering input | `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` |
 | pass | Find observation rejects wrong occurrences stale identity and bounded evidence overflow | `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` |
 | pass | private observation exceptions and mutated metadata cannot alter Find ownership or results | `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` |
+| pass | native performance diagnostics cannot use the input action path outside the explicit comparison mode | `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.5 s |  |
-| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7.9 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` | 0 | 4 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts` | 0 | 1 | 2.7 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.6 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.9 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` | 0 | 4 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` | 0 | 1 | 0.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` | 0 | 2 | 1.3 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` | 0 | 3 | 2 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-host.test.ts` | 0 | 12 | 0.2 s |  |
+| `vscode-plugin/src/chat/__tests__/scratch-store.test.ts` | 0 | 22 | 0.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts` | 0 | 7 | 0.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts` | 0 | 1 | 7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 39 | 6.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts` | 0 | 9 | 0.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts` | 0 | 4 | 0.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts` | 0 | 4 | 1.2 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts` | 0 | 1 | 2.4 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts` | 0 | 2 | 1.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts` | 0 | 5 | 2.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts` | 0 | 2 | 2.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts` | 0 | 4 | 0.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` | 0 | 2 | 0.6 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts` | 0 | 2 | 1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-validation.test.ts` | 0 | 3 | 1.7 s |  |
 
 ## t11
 

@@ -1,0 +1,47 @@
+{
+  "runId": "204acff3-0983-4a41-860c-c860113384ce",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts"
+  ],
+  "requestedConcurrency": 2,
+  "effectiveConcurrency": 2,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+      "childId": "6c5af901-694f-440f-9b76-0220444121b0",
+      "log": ".insrc/tmp/test-harness/runs/204acff3-0983-4a41-860c-c860113384ce/0-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/204acff3-0983-4a41-860c-c860113384ce/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/204acff3-0983-4a41-860c-c860113384ce/cleanup.json",
+  "incomplete": false
+}

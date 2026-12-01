@@ -103,3 +103,27 @@ test('projection yields dense full bound scans with complete counts and no arbit
     assert.ok(heartbeats > 1); assert.ok(ticks > count);
   } finally { clearInterval(timer); pane.dispose(); }
 });
+
+test('dense full bound scans and late body mapping measure real synchronous slices within four milliseconds', async t => {
+  const header = '## 2026-12-01\n\n', entry = '### 2026-12-01T20:15:00.000+05:30\n\nx\n\n';
+  const count = Math.floor((1048576 - header.length) / entry.length);
+  const document = codec.parse(header + entry.repeat(count));
+  const slices: number[] = [];
+  const pane = new ScratchDatedProjection(undefined, { delayMs: 0, slice: value => slices.push(value) });
+  try {
+    let state = EditorState.create({ doc: document, plugins: [pane.plugin] }); await ready(pane);
+    const shape = pane.state.shape!; assert.equal(shape.kind, 'dated'); if (shape.kind !== 'dated') return;
+    assert.equal(shape.days[0]!.entries.length, count);
+    const scanSlices = slices.splice(0);
+    const last = shape.days[0]!.entries.at(-1)!;
+    state = state.apply(state.tr.insertText('y', last.headerTo + 1));
+    assert.equal(pane.state.shape, undefined); await ready(pane);
+    const mapped = pane.state.shape!; assert.equal(mapped.kind, 'dated'); if (mapped.kind !== 'dated') return;
+    assert.equal(mapped.days[0]!.entries.at(-1)!.stamp, last.stamp);
+    assert.equal(mapped.days[0]!.entries.length, count);
+    t.diagnostic(JSON.stringify({ scanSlices, mappingSlices: slices, entries: count }));
+    assert.ok(scanSlices.length > 1); assert.ok(slices.length > 1);
+    assert.ok(Math.max(...scanSlices) <= 4, `scan max ${Math.max(...scanSlices)}ms`);
+    assert.ok(Math.max(...slices) <= 4, `mapping max ${Math.max(...slices)}ms`);
+  } finally { pane.dispose(); }
+});

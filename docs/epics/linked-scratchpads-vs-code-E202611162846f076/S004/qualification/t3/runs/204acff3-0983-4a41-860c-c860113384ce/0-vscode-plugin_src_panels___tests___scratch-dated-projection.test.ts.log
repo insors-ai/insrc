@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: day entry ranges bind the complete current configured document and count empty entries legacy and title
+ok 1 - day entry ranges bind the complete current configured document and count empty entries legacy and title
+  ---
+  duration_ms: 22.970046
+  type: 'test'
+  ...
+# Subtest: projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+ok 2 - projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+  ---
+  duration_ms: 8.550275
+  type: 'test'
+  ...
+# Subtest: projection cancels stale generations replacement and disposal independently for separate panes
+ok 3 - projection cancels stale generations replacement and disposal independently for separate panes
+  ---
+  duration_ms: 318.616797
+  type: 'test'
+  ...
+# Subtest: projection yields dense full bound scans with complete counts and no arbitrary entry cap
+ok 4 - projection yields dense full bound scans with complete counts and no arbitrary entry cap
+  ---
+  duration_ms: 1362.991695
+  type: 'test'
+  ...
+# Subtest: dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+ok 5 - dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+  ---
+  duration_ms: 2417.557907
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4727.274029

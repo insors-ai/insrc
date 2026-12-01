@@ -17,11 +17,21 @@ function* mappedBody(base: ScratchDatedShape, tr: Transaction): Generator<void, 
   const step = tr.steps[0];
   if (!(step instanceof ReplaceStep) || step.slice.openStart || step.slice.openEnd) return;
   for (let i = 0; i < step.slice.content.childCount; i++) { if (!step.slice.content.child(i).isInline) return; yield; }
-  const left = tr.before.resolve(step.from), right = tr.before.resolve(step.to);
-  const nextLeft = tr.doc.resolve(step.from), nextRight = tr.doc.resolve(step.from + step.slice.size);
-  if (left.depth !== 1 || !left.sameParent(right) || left.parent.type.name !== 'paragraph' ||
-      nextLeft.depth !== 1 || !nextLeft.sameParent(nextRight) || nextLeft.parent.type.name !== 'paragraph' ||
-      tr.before.childCount !== tr.doc.childCount) return;
+  if (tr.before.childCount !== tr.doc.childCount) return;
+  // Fragment.findIndex/resolve can walk every preceding root child. Walk one
+  // child per yield instead; inline replacements cannot change root structure.
+  let at = 0, paragraph = false;
+  for (let i = 0; i < tr.before.childCount; i++) {
+    const node = tr.before.child(i), to = at + node.nodeSize;
+    if (step.from >= at + 1 && step.to <= to - 1) {
+      const next = tr.doc.child(i);
+      paragraph = node.type.name === 'paragraph' && next.type.name === 'paragraph' &&
+        next.nodeSize === node.nodeSize + step.slice.size - (step.to - step.from);
+      break;
+    }
+    at = to; yield;
+  }
+  if (!paragraph) return;
   let body = false;
   for (const day of base.days) for (const entry of day.entries) {
     if (step.from > entry.headerTo && step.to < entry.to) body = true;
@@ -55,7 +65,7 @@ export class ScratchDatedProjection {
     view: () => ({ destroy: () => this.clear() }),
   });
   constructor(private readonly changed: (state: ScratchDatedProjectionState) => void = () => {},
-    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined } = {}) {}
+    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined; slice?: ((milliseconds: number) => void) | undefined } = {}) {}
   get state(): ScratchDatedProjectionState { return this.value; }
   /** Listeners must not dispatch from this synchronous invalidation. Consumers
    * of view decorations additionally check exact state.doc ownership. */
@@ -89,12 +99,12 @@ export class ScratchDatedProjection {
       channel.port1.onmessage = () => { const done = resume; resume = undefined; done?.(); };
       resume = resolve; channel.port2.postMessage(null);
     });
+    let began = now();
     const consume = async <T>(scan: Generator<void, T, void>): Promise<T | undefined> => {
-      let began = now();
       while (current()) {
         const next = scan.next(); if (next.done) return next.value;
         // Half of the 4ms slice is reserved for the final bounded operation.
-        if (now() - began >= 2) { await pause(); began = now(); }
+        if (now() - began >= 2) { this.timing.slice?.(now() - began); await pause(); began = now(); }
       }
       scan.return(undefined as T); return undefined;
     };
@@ -102,6 +112,6 @@ export class ScratchDatedProjection {
       let shape = base && transaction?.doc === document ? await consume(mappedBody(base, transaction)) : undefined;
       if (!shape && current()) shape = await consume(scanScratchDated(document));
       if (shape && current()) { this.value = { generation, document, shape }; this.changed(this.value); }
-    } finally { close(); if (this.cancelWork === close) this.cancelWork = undefined; }
+    } finally { this.timing.slice?.(now() - began); close(); if (this.cancelWork === close) this.cancelWork = undefined; }
   }
 }

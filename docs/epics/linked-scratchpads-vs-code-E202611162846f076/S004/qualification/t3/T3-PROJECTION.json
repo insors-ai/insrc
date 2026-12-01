@@ -30,5 +30,13 @@
     "vscode": 0
   },
   "scope": "Pane-owned derived projection only. No collapse UI, marker guard or New entry yet; those are later approved tasks.",
-  "limits": "Cooperative 2ms threshold reserves half of the 4ms slice; native end-to-end timing remains task11. Analyzer import graph disclosed incomplete coverage; concrete source inspected."
+  "limits": "Cooperative 2ms threshold reserves half of the 4ms slice; native end-to-end timing remains task11. Analyzer import graph disclosed incomplete coverage; concrete source inspected.",
+  "correction": {
+    "runId": "204acff3-0983-4a41-860c-c860113384ce",
+    "testsPassed": 5,
+    "removed": "Four synchronous resolve calls replaced by one-child-per-yield root walk.",
+    "measurement": "Dense 1MiB scan and late body mapping real-clock slices each asserted <=4ms; five tests pass. Added TAP raw-slice diagnostic for registered reexecution.",
+    "failedGate": "registered-gate-1.json retained in canonical checkout.",
+    "typecheck": "Backend and extension noEmit pass after correction."
+  }
 }

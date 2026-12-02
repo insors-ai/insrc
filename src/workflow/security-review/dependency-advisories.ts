@@ -12,7 +12,7 @@
  * SecurityFinding/EvidenceProvider shapes without redefining them.
  */
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 import type { Manager } from '../../daemon/tools/builtins/pkg/index.js';
@@ -268,23 +268,42 @@ export function requirementsReference(line: string): { readonly kind: 'requireme
 	return requirementsReferences(line)[0];
 }
 
+/** What the review may read while discovering a requirements closure: the files
+ *  it was given as targets (by resolved path). */
+interface ClosureScope {
+	/** Resolved paths of the review targets. */
+	readonly scoped: ReadonlySet<string>;
+	/** Files in the closure the walk would not open, reported as missing coverage. */
+	readonly unreadable: string[];
+}
+
 /** A requirements.txt-shaped file's own nested `-r <file>` / `-c <file>`
  *  references, resolved recursively and relative to the referencing file's
  *  own directory (pip's own convention). Re-reads from disk on every call --
- *  no caching, so a file added between two calls is always picked up fresh. */
-function resolveRequirementsClosure(file: string, seen: Set<string>): string[] {
+ *  no caching, so a file added between two calls is always picked up fresh.
+ *
+ *  A file is opened only when it is a review target and a plain file: a
+ *  reference to anything else stays in the result (so coverage reports it) but
+ *  is never read and never followed -- reading it first would let the walk
+ *  open files the review was not given. */
+function resolveRequirementsClosure(file: string, seen: Set<string>, scope: ClosureScope): string[] {
 	if (seen.has(file)) { return []; }
 	seen.add(file);
 	const result = [file];
+	if (!scope.scoped.has(resolve(file))) { return result; }
 	let content: string;
 	try {
+		if (!lstatSync(file).isFile()) {
+			scope.unreadable.push(file);
+			return result;
+		}
 		content = readFileSync(file, 'utf8');
 	} catch {
 		return result;
 	}
 	for (const line of requirementsLogicalLines(content)) {
 		for (const reference of requirementsReferences(line)) {
-			result.push(...resolveRequirementsClosure(resolve(dirname(file), reference.path), seen));
+			result.push(...resolveRequirementsClosure(resolve(dirname(file), reference.path), seen, scope));
 		}
 	}
 	return result;
@@ -349,9 +368,9 @@ const DEFAULT_CLOSURE_FILES: Partial<Record<Manager, readonly string[]>> = {
  *  filtering those by existence would silently drop a genuinely-referenced
  *  but missing file from the closure instead of correctly reporting it as
  *  missing from targets.entries. */
-function resolveClosure(manager: Manager, manifestDir: string): string[] {
+function resolveClosure(manager: Manager, manifestDir: string, scope: ClosureScope): string[] {
 	if (manager === 'go') { return resolveGoClosure(manifestDir); }
-	if (manager === 'pip') { return resolveRequirementsClosure(join(manifestDir, 'requirements.txt'), new Set()); }
+	if (manager === 'pip') { return resolveRequirementsClosure(join(manifestDir, 'requirements.txt'), new Set(), scope); }
 	if (manager === 'pipenv') { return [join(manifestDir, 'Pipfile.lock')]; }
 	if (manager === 'poetry') { return [join(manifestDir, 'poetry.lock')]; }
 	return (DEFAULT_CLOSURE_FILES[manager] ?? []).map(name => join(manifestDir, name)).filter(existsSync);
@@ -364,8 +383,9 @@ function resolveClosure(manager: Manager, manifestDir: string): string[] {
  * input -- purely a read-only coverage check.
  */
 export async function verifyManagerClosureCoverage(repoPath: string, targets: ReviewTargets, manager: Manager, manifestDir: string): Promise<ClosureCoverage> {
-	const closure = resolveClosure(manager, manifestDir);
-	const scoped = new Set(targets.entries.map(e => resolve(repoPath, e.path)));
-	const missing = closure.filter(f => !scoped.has(resolve(f))).map(f => relative(repoPath, f));
+	const scope: ClosureScope = { scoped: new Set(targets.entries.map(e => resolve(repoPath, e.path))), unreadable: [] };
+	const closure = resolveClosure(manager, manifestDir, scope);
+	const unreadable = new Set(scope.unreadable);
+	const missing = closure.filter(f => unreadable.has(f) || !scope.scoped.has(resolve(f))).map(f => relative(repoPath, f));
 	return missing.length === 0 ? { covered: true } : { covered: false, missing };
 }

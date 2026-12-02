@@ -10,7 +10,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -303,5 +304,42 @@ test('verifyManagerClosureCoverage: a go module closure covers every .go source 
 		assert.ok(!underScoped.covered && underScoped.missing.includes('main.go'));
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('verifyManagerClosureCoverage: an include outside the targets is reported but never opened, so nothing it names is discovered', async () => {
+	const repo = tmpRepo();
+	try {
+		writeFileSync(join(repo, 'requirements.txt'), '-r more.txt\nflask==2.0.0\n');
+		writeFileSync(join(repo, 'more.txt'), '-r deeper.txt\npytest==7.0.0\n');
+		writeFileSync(join(repo, 'deeper.txt'), 'requests==2.0.0\n');
+		const result = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }] }, 'pip', repo);
+		assert.ok(!result.covered && result.missing.includes('more.txt'), JSON.stringify(result));
+		assert.ok(!result.covered && !result.missing.includes('deeper.txt'), 'the walk must not have read more.txt: ' + JSON.stringify(result));
+		// Once the include is a target it is read, and what it names is discovered.
+		const widened = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }, { path: 'more.txt' }] }, 'pip', repo);
+		assert.ok(!widened.covered && widened.missing.includes('deeper.txt') && !widened.missing.includes('more.txt'), JSON.stringify(widened));
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('verifyManagerClosureCoverage: a target include that is a link or not a plain file is not opened and is reported as not covered', async () => {
+	const repo = tmpRepo();
+	const outside = tmpRepo();
+	try {
+		writeFileSync(join(outside, 'elsewhere.txt'), '-r secret.txt\n');
+		writeFileSync(join(outside, 'secret.txt'), 'requests==2.0.0\n');
+		symlinkSync(join(outside, 'elsewhere.txt'), join(repo, 'linked.txt'));
+		execFileSync('mkfifo', [join(repo, 'pipe.txt')]);
+		writeFileSync(join(repo, 'requirements.txt'), '-r linked.txt\n-r pipe.txt\nflask==2.0.0\n');
+		const entries = [{ path: 'requirements.txt' }, { path: 'linked.txt' }, { path: 'pipe.txt' }];
+		const result = await verifyManagerClosureCoverage(repo, { entries }, 'pip', repo);
+		assert.ok(!result.covered, JSON.stringify(result));
+		assert.ok(!result.covered && result.missing.includes('linked.txt') && result.missing.includes('pipe.txt'), JSON.stringify(result));
+		assert.ok(!result.covered && !result.missing.some(m => m.includes('secret')), JSON.stringify(result));
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+		rmSync(outside, { recursive: true, force: true });
 	}
 });

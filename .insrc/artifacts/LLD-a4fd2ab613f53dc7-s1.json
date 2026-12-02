@@ -1,0 +1,601 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796232578566-58uyzu",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:29:39.993Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 1132,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "epicSlug": "expose-immediate-shutdown-eligibility-exact-live",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796232578566-58uyzu",
+    "hldEffectiveHash": "694342628b2e5aef9489ffd0e604ec09d6e4ce4f4414ffaf3632398d2667be6a",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Expose immediate shutdown eligibility for the exact live drain",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 3,
+        "contentHash": "a5a80e0c73c32b5053b02cbb0fa8cd1a45fb37d0b1a52fc53c98707aea462ffd",
+        "at": "2026-12-02T17:29:40.123Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:47:38.297Z"
+      }
+    },
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "d03ab49347d6a132c3256aba98bcd658c4867096"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Expose immediate shutdown eligibility for the exact live drain"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "Installer discovery will report immediate shutdown eligibility only when the live manager and selected daemon both confirm the same graceful drain. Existing releases can keep using graceful shutdown. The eligibility result is advisory and contains only the identities the IDE needs to match its confirmation to the operation."
+    },
+    "contractDetails": {
+      "api": [
+        {
+          "name": "managedLifecycleControl",
+          "signature": "daemon.lifecycleStatus(params: LifecycleCredentials | (LifecycleCredentials & { immediateStopOperationId: string })): DaemonIdentity | ImmediateStopStatus",
+          "parameters": [
+            {
+              "name": "credentials",
+              "type": "LifecycleCredentials",
+              "purpose": "Authenticate against the selected daemon's existing lifecycle admission.",
+              "optional": false
+            },
+            {
+              "name": "immediateStopOperationId",
+              "type": "string",
+              "purpose": "Select one acknowledged durable graceful operation for read-only verification.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "DaemonIdentity | ImmediateStopStatus",
+            "meaning": "Ordinary requests keep the identity-only reply. The opt-in response binds the operation ID and exact daemon identity to an eligibility boolean."
+          },
+          "errors": [
+            {
+              "type": "shutdown-control-unavailable",
+              "condition": "Authentication, operation ID, durable request, selected release or daemon instance does not match."
+            }
+          ],
+          "preconditions": [
+            "The status extension is opt-in and uses the existing private lifecycle dispatch. The requested operation must be the selected installation’s quiescing graceful drain."
+          ],
+          "postconditions": [
+            "Check the running process’s immediate-exit callback and its current armed graceful request. Require the daemon to be draining under the exact retained request.",
+            "The read-only query performs no arming, draining, lease changes or exit. Ordinary daemon identity and shutdown reply shapes remain compatible."
+          ]
+        },
+        {
+          "name": "openOperationControl",
+          "signature": "openOperationControl(location: InstallationLocation, store: ControllerStore, operationId: string, ownerNonce: string, handle: (request: ManagerRequest) => Promise<ManagerEvent>, trackOwner?: boolean, inspectImmediate?: (signal: AbortSignal) => Promise<ImmediateStopEligibility | undefined>): Promise<{ close(): Promise<void> }>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Bind the private control endpoint to its selected installation.",
+              "optional": false
+            },
+            {
+              "name": "store",
+              "type": "ControllerStore",
+              "purpose": "Check the live lease and current owned record.",
+              "optional": false
+            },
+            {
+              "name": "operationId",
+              "type": "string",
+              "purpose": "Scope the server to a single operation.",
+              "optional": false
+            },
+            {
+              "name": "ownerNonce",
+              "type": "string",
+              "purpose": "Authenticate the current owner using the existing private discovery record.",
+              "optional": false
+            },
+            {
+              "name": "handle",
+              "type": "ManagerRequest handler",
+              "purpose": "Retain ordinary mutation admission.",
+              "optional": false
+            },
+            {
+              "name": "trackOwner",
+              "type": "boolean",
+              "purpose": "Preserve existing full-lifetime tracking where used.",
+              "optional": true
+            },
+            {
+              "name": "inspectImmediate",
+              "type": "read-only owner callback",
+              "purpose": "Check graceful acknowledgement and daemon support within the live owner.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ close(): Promise<void> }>",
+            "meaning": "The existing operation server additionally accepts an authenticated, distinct eligibility frame when the callback is available."
+          },
+          "errors": [
+            {
+              "type": "escalation-unavailable",
+              "condition": "The owner record or lease changed, the query is malformed, or the live proof is unavailable."
+            }
+          ],
+          "preconditions": [
+            "Register the read-only callback for full-lifetime owner control and the shutdown-only fallback. Require an exact owner record, bounded frame, matching operation and held lease."
+          ],
+          "postconditions": [
+            "Positive proof requires an observed matching graceful acknowledgement, the same current quiescing operation and an authenticated positive daemon reply. Recheck ownership and state after the daemon reply. A pending acknowledgement yields no proof.",
+            "Use a distinct query envelope that cannot dispatch the mutation handler. Caller-supplied endpoints, process IDs and private credentials are excluded from the IDE boundary."
+          ]
+        },
+        {
+          "name": "discover",
+          "signature": "discover(location: InstallationLocation, target: Target, operationId: string, signal: AbortSignal): Promise<InstallationInspection & { immediateStop?: ImmediateStopEligibility }>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Bind the selected installation and release.",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "Target",
+              "purpose": "Bind canonical discovery to the host target.",
+              "optional": false
+            },
+            {
+              "name": "operationId",
+              "type": "string",
+              "purpose": "Preserve the existing terminal correlation input.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancel the inspection and any pending proof request.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<InstallationInspection>",
+            "meaning": "One typed canonical snapshot. When present, immediateStop identifies the live graceful operation, release, and daemon instance within the enclosing installation."
+          },
+          "errors": [
+            {
+              "type": "inspection-uncertain",
+              "condition": "The base inspection cannot bind its selected snapshot under existing rules."
+            }
+          ],
+          "preconditions": [
+            "Verify the installed control and match raw manager observation to the current controller snapshot. Query the same operation that the snapshot identifies as quiescing."
+          ],
+          "postconditions": [
+            "Bind the returned operation and release to the unchanged selected snapshot and require a busy observation of that quiescing operation. The instance ID comes from the live owner’s authenticated daemon check against the original graceful request. Older peers, mismatches, malformed replies, timeout and cancellation withhold eligibility.",
+            "Use a single bounded proof attempt of at most one second within inspection cancellation. Failure of the optional proof leaves a valid base observation usable. Final mutation admission stays with the existing owner.",
+            "The consumer can match the advisory tuple after user confirmation by reading a fresh observation. The existing manager still rechecks final mutation admission."
+          ]
+        }
+      ],
+      "surfaceLevel": "internal-shared"
+    },
+    "dataModelChanges": [
+      {
+        "entity": "InstallationInspection",
+        "change": "field-add",
+        "details": "Canonical discovery owns zero or one immediateStop record per observed installation. The record references the single current operation and its exact selected daemon instance and release. It is ephemeral and advisory. The installed manager’s ordinary inspection frame retains its shape. Older canonical assets may omit the field.",
+        "schemaDiff": "immediateStop?: { operationId: string; releaseId: string; instanceId: string }",
+        "callSites": [
+          "src/installer/discovery-entry.ts:83-123",
+          "src/installer/manager-observation.ts:98-164"
+        ]
+      },
+      {
+        "entity": "Live graceful drain",
+        "change": "invariant-change",
+        "details": "Only the active manager owns the acknowledgement of its graceful request. Record that acknowledgement in memory only after validating the existing reply. The running daemon owns actual immediate-exit support and its armed graceful request. Compare both observations for the same operation and instance. Discard when the owner, phase or request changes, or escalation is already pending or accepted.",
+        "callSites": [
+          "src/installer/manager.ts:542-582",
+          "src/installer/operation-control.ts:59-159",
+          "src/daemon/application-shutdown.ts:34-70"
+        ]
+      },
+      {
+        "entity": "Daemon lifecycle status",
+        "change": "invariant-change",
+        "details": "Keep the strict identity-only response for existing callers. An authenticated request with an explicit operation ID uses a distinct status response. The selected daemon compares its current armed graceful request to the exact durable request before reporting support. Older daemons may decline the optional query.",
+        "schemaDiff": "ImmediateStopStatus = { operationId: string; identity: DaemonIdentity; eligible: boolean }",
+        "callSites": [
+          "src/daemon/installation-lifecycle.ts:24-60",
+          "src/installer/lifecycle-evidence.ts:33-40"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The exact operation or owner changes",
+          "detection": "Re-read the controller snapshot and private owner record after the asynchronous check. Compare the held lease and the operation, release, instance and graceful request identities.",
+          "response": "Omit eligibility. Keep a valid base observation or use the existing uncertain result if selection itself changed.",
+          "userImpact": "The IDE can keep observing the current operation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The installed owner or daemon lacks or rejects the opt-in query",
+          "detection": "The bounded private exchange returns unsupported, closes without a matching reply, times out, or reports no support for the live graceful request.",
+          "response": "Return the base typed result with the eligibility field absent.",
+          "userImpact": "Usual graceful progress and later inspection remain available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A stale or malformed proof arrives",
+          "detection": "The strict frame parser or exact operation, selected release, daemon instance or owner record comparison fails.",
+          "response": "Discard the proof. Cancel the dedicated probe on deadline or caller cancellation.",
+          "userImpact": "Immediate override stays unavailable for that observation.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A selected owner is quiescing while its graceful acknowledgement is still pending",
+          "expected": "Report normal progress and withhold immediate eligibility until the owner and daemon both confirm the exact drain."
+        },
+        {
+          "input": "The daemon has begun graceful draining and lacks the qualified exit callback",
+          "expected": "Return ordinary progress and no immediate eligibility, including on an otherwise eligible target."
+        },
+        {
+          "input": "An immediate request is already pending or has been accepted",
+          "expected": "Withhold a fresh offer. Existing invocation coalescing and exit observation continue."
+        },
+        {
+          "input": "The drain finishes between observation and explicit confirmation",
+          "expected": "Existing final admission refuses the stale request. No additional operation is created."
+        },
+        {
+          "input": "An older inspector or owner is active",
+          "expected": "Ordinary selected installation and graceful progress remain readable when their current evidence is valid."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "ac1. Report an eligible operation only when the exact live owner has acknowledged the graceful request and the selected daemon confirms support for that same drain.",
+          "source": "c3"
+        },
+        {
+          "text": "ac2. Preserve ordinary status, installed-manager inspection and graceful shutdown behavior for existing peers. Missing or unsupported proof leaves the field absent.",
+          "source": "c2"
+        },
+        {
+          "text": "ac3. Probing only reads current state. The existing owner retains final mutation admission for the original operation, without projecting private credentials.",
+          "source": "c5"
+        },
+        {
+          "text": "ac4. A completed, changed, stale, already escalating or uncertain drain cannot publish eligibility. A malformed or late optional reply leaves valid ordinary progress available.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Node 22 node:test through the checkout test coordinator. Extend the existing lifecycle and installer host fixtures.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Prove opt-in request validation, exact replies and legacy compatibility.",
+          "subjects": [
+            "ordinary-lifecycle-status-keeps-identity-reply",
+            "opt-in-status-proves-only-exact-supported-graceful-drain"
+          ],
+          "fixturesNeeded": [
+            "Authenticated managed lifecycle control with a retained graceful request and a replaceable native capability."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise the read-only proof through actual owner sockets and canonical installed selection.",
+          "subjects": [
+            "eligibility-probe-never-dispatches-a-shutdown",
+            "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+            "canonical-discovery-publishes-exact-live-drain-only",
+            "older-and-unsupported-peers-preserve-graceful-progress",
+            "stale-owner-or-instance-withholds-eligibility"
+          ],
+          "fixturesNeeded": [
+            "Live manager operation before and after its graceful acknowledgement.",
+            "Selected release fixture with authenticated daemon replies.",
+            "Old protocol, unsupported native target, superseded or changed owner, and closed or delayed sockets."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "opt-in-status-proves-only-exact-supported-graceful-drain",
+            "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+            "canonical-discovery-publishes-exact-live-drain-only"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "ordinary-lifecycle-status-keeps-identity-reply",
+            "older-and-unsupported-peers-preserve-graceful-progress"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "eligibility-probe-never-dispatches-a-shutdown",
+            "live-manager-eligibility-requires-graceful-ack-and-daemon-proof"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "stale-owner-or-instance-withholds-eligibility",
+            "older-and-unsupported-peers-preserve-graceful-progress",
+            "canonical-discovery-publishes-exact-live-drain-only"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The installer context in s1 records ordinary typed discovery, a private per-operation owner socket, and daemon lifecycle status with a strict identity-only reply.",
+      "stateAfter": "New peers can prove immediate eligibility during an exact graceful drain. Canonical discovery reports the optional proof from the current operation. Installations with older or unsupported peers continue to report ordinary lifecycle state.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Deploy the updated daemon and owner with their additive opt-in queries along the existing managed release path. Ordinary release activation retains its normal stop and start behavior.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Publish the canonical installer assets that can expose the optional observation and pair them with updated clients. Mixed versions omit eligibility when proof is unavailable.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Ordinary daemon lifecycle status, manager mutation frames, raw installed-manager inspection and stored installation formats keep their existing contracts. Older peers decline the new query or omit the optional field. A consumer that understands the field treats absence as unavailable.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Extend the current read-only discovery",
+        "oneLineSummary": "Project an optional eligibility record from the live manager and selected daemon.",
+        "approach": "The canonical inspector adds one advisory field after verifying selected installation state and querying the live operation owner. The owner checks its acknowledgement and asks the selected daemon for support through authenticated read-only lifecycle status. The existing mutation path remains the final authority.",
+        "pros": [
+          "Reuses installed discovery, live ownership, and the authenticated daemon connection.",
+          "Preserves the ordinary installer and daemon status responses.",
+          "Both IDEs consume the same optional result."
+        ],
+        "cons": [
+          "Requires compatible read-only queries across the installer owner and daemon.",
+          "Old live owners or daemons cannot provide positive eligibility."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Add a separate versioned eligibility inspection",
+        "oneLineSummary": "Keep the existing discovery frame unchanged and query a separate inspection by exact operation.",
+        "approach": "Provide a dedicated read-only installed manager inspection mode for immediate eligibility. Its implementation must still bind the current live owner and ask the selected daemon about its exact acknowledged drain. Both IDEs call it alongside ordinary inspection and reconcile results.",
+        "pros": [
+          "Existing discovery response schema stays fixed.",
+          "The separate query can have its own cadence."
+        ],
+        "cons": [
+          "Requires another client dispatch and response to bind to the same discovery result.",
+          "Duplicates selection and observation work in both IDE adapters."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "The separate query can meet the safety checks with duplicated selection and client-side correlation."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "immediate-shutdown-eligibility",
+      "narrative": "Follow the two read-only checks that make an immediate override eligible. The live owner still admits any subsequent override request.",
+      "participants": [
+        {
+          "id": "consumer",
+          "label": "IDE",
+          "description": "Reads canonical discovery and may later request immediate override after user confirmation."
+        },
+        {
+          "id": "discovery",
+          "label": "Installer discovery",
+          "description": "Validates the selected release and publishes the optional eligibility result."
+        },
+        {
+          "id": "owner",
+          "label": "Live manager",
+          "description": "Holds the lease and owns the exact graceful shutdown acknowledgement."
+        },
+        {
+          "id": "daemon",
+          "label": "Selected daemon",
+          "description": "Authenticates lifecycle calls and owns the armed graceful request and native exit capability."
+        }
+      ],
+      "messages": [
+        {
+          "from": "consumer",
+          "to": "discovery",
+          "label": "Inspect installation",
+          "description": "The existing canonical read-only entry returns the selected operation."
+        },
+        {
+          "from": "discovery",
+          "to": "owner",
+          "label": "Read drain proof",
+          "description": "Use the existing private owner endpoint and authenticate against its record."
+        },
+        {
+          "from": "owner",
+          "to": "daemon",
+          "label": "Check exact drain",
+          "description": "Send an authenticated opt-in lifecycle status query for the exact operation and bind its daemon identity."
+        },
+        {
+          "from": "daemon",
+          "to": "owner",
+          "label": "Return support",
+          "kind": "return",
+          "description": "A positive response requires native support and the matching active graceful drain."
+        },
+        {
+          "from": "owner",
+          "to": "discovery",
+          "label": "Confirm owner and reply",
+          "kind": "return",
+          "description": "Return no positive proof when the lease, operation, peer or acknowledgement cannot be verified."
+        },
+        {
+          "from": "discovery",
+          "to": "consumer",
+          "label": "Return observation",
+          "kind": "return",
+          "description": "Include immediateStop only while the selected snapshot and returned identities still match."
+        },
+        {
+          "from": "consumer",
+          "to": "owner",
+          "label": "Request override",
+          "description": "The existing verified manager route rechecks admission and forwards the original operation. Observation alone authorizes no action."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "This is a standalone bugfix anchored to an approved issue.",
+      "storiesCovered": [],
+      "findings": "The surrounding installer epic contracts are cited as consumer context.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/discovery-entry.ts:83-123"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/installation-lifecycle.ts:24-60"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:542-582"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/application-shutdown.ts:34-70"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/installer/operation-control.ts:59-159"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/installer/lifecycle-evidence.ts:33-40"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/__tests__/installation-lifecycle.test.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/installer/__tests__/operation-control.test.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/installer/__tests__/canonical-installer-discovery.test.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md#46-immediate-shutdown-during-an-existing-drain--new"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/ISSUE.md"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "src/installer/__tests__/lifecycle-peer.test.ts"
+    }
+  ]
+}

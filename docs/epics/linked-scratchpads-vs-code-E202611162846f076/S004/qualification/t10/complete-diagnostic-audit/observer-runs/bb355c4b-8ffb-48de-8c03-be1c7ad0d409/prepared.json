@@ -1,0 +1,22 @@
+{
+  "runId": "bb355c4b-8ffb-48de-8c03-be1c7ad0d409",
+  "canonicalRoot": "/home/subho/.insrc/scratchpad-s004-build",
+  "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-12-02T06:20:25.006Z",
+  "inputFingerprint": "b32cb4e9a8cfc84e560cd0e16f1f416ae19df46d4e98301e2f64dd4fe6ea2059",
+  "outputFingerprint": "5661a84c473be2b66893f967123f52f549802c0e3e05aadf333da91c40bbdabb",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-process-broker",
+    "out/bin/insrc-shutdown-watchdog.js",
+    "out/daemon/shutdown.js",
+    "out/daemon/shutdown-watchdog.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/cli/services/maintenance.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/daemon/run-file-ownership.js"
+  ]
+}

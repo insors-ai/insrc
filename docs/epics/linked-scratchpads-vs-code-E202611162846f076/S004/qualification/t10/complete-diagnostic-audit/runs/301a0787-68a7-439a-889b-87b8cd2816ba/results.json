@@ -1,0 +1,69 @@
+{
+  "runId": "301a0787-68a7-439a-889b-87b8cd2816ba",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
+      "childId": "fdebfbf7-8601-4d20-8ff0-39f70f162139",
+      "log": ".insrc/tmp/test-harness/runs/301a0787-68a7-439a-889b-87b8cd2816ba/0-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/301a0787-68a7-439a-889b-87b8cd2816ba/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+      "childId": "3d1f5ffd-1131-4bed-b1d2-7dcb974356a6",
+      "log": ".insrc/tmp/test-harness/runs/301a0787-68a7-439a-889b-87b8cd2816ba/1-vscode-plugin_src_panels___tests___scratch-native-observer.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/301a0787-68a7-439a-889b-87b8cd2816ba/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/301a0787-68a7-439a-889b-87b8cd2816ba/cleanup.json",
+  "incomplete": false
+}

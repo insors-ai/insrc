@@ -1,0 +1,85 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t10",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
+        "satisfied": true,
+        "evidence": "qualification/t10/responsive-refresh floor/current dated-matrix and guards reports record passes on VS Code 1.141.0 and 1.148.0. Fixtures assert held-ack repeated clicks, top-body focus, immediate typing, original stamps and exact native history."
+      },
+      {
+        "check": "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
+        "satisfied": true,
+        "evidence": "responsive-refresh native-actions reports pass Save/Undo/Redo/autosave; lifecycle reports pass all 15 roles per host, including conflict and interrupted recovery. diagnostic-focus-refresh authoring reports pass source/Send/list and trusted Chromium composition checks. Corresponding assertions exist in scratch-list-native-live.test.ts and its host fixtures."
+      },
+      {
+        "check": "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
+        "satisfied": true,
+        "evidence": "responsive-refresh floor/current dated-grouped reports pass locked/editable keyboard, Tab, aria labels, prose/caption/code reveal and cancelled expansion. scratch-dated-grouped-host.ts asserts query caret, source bytes/version and no implicit document actions; refreshed nativeFind reports assert focus restoration and isolated query history."
+      },
+      {
+        "check": "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
+        "satisfied": false,
+        "evidence": "Hashes, hardware, versions and confirmed owned cleanup are recorded; 43 product hashes and 61 fixture hashes match the checkout, and 46 native reports match frozen runtime assets. However, scratch-editor-lifecycle-host.ts:76,118 still perform diagnostic reads through nativeBrowserAction without observe mode or contextFence. scratch-editor-authoring-host.ts:150,153 similarly use unfenced act reads. scratch-native-cdp.ts calls Page.bringToFront in action mode. The observer guard at scratch-native-observer.test.ts:54 excludes these two fixtures."
+      },
+      {
+        "check": "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance.",
+        "satisfied": true,
+        "evidence": "responsive-refresh floor/current dated-matrix reports contain all four passing cases with separateTypingHistory and exactUndoRedo true. scratch-dated-matrix-host.ts compares exact original/created/edited native source across Undo/Redo. Both reports' runtime assets match the current freeze; these are current native runs."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Passing native records exist for both required groups, but authoring and lifecycle diagnostics still use unfenced, focus-changing action reads, violating an explicit acceptance check.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 11524,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "",
+        "exitCode": null,
+        "timedOut": false,
+        "durationMs": 0,
+        "outputTail": "",
+        "note": "the gate ran no test: every named test of this Task was reported by the builder",
+        "files": [],
+        "namedTests": [
+          {
+            "name": "NativeDatedAuthoringLifecycle",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/diagnostic-focus-refresh/manifest.json; fresh floor/current authoring + context-fenced observation checks; remaining matrix/native/actions/lifecycle/guards/IME: qualification/t10/responsive-refresh/manifest.json"
+            }
+          },
+          {
+            "name": "NativeGroupedFindAndAccessibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/manifest.json; both current-runtime dated-grouped/Find edges/guards pass; fresh full native Find authoring diagnostics/focus restoration: qualification/t10/diagnostic-focus-refresh/manifest.json"
+            }
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#443: recorded 0, posted 0"
+}

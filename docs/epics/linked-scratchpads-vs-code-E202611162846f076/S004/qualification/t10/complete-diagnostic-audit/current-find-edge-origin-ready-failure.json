@@ -1,0 +1,343 @@
+{
+  "passed": false,
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "shortcuts": [
+    {
+      "locked": true,
+      "selector": ".ProseMirror p",
+      "origin": {
+        "focused": true,
+        "active": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-v"
+      },
+      "originReady": {
+        "inner": {
+          "focused": true,
+          "documentFocus": true
+        },
+        "outer": {
+          "webview": true,
+          "documentFocus": true
+        },
+        "stableMs": 305.4203419999999
+      },
+      "search": {
+        "visible": true,
+        "focused": true,
+        "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro"
+      },
+      "afterClose": {
+        "active": "<iframe name=\"e5eca596-9615-4930-a1b0-3f2ddce4f6dc\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+        "focusEvents": [
+          {
+            "at": 3363.699999988079,
+            "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+            "trusted": true
+          }
+        ]
+      }
+    },
+    {
+      "locked": true,
+      "selector": ".cm-content",
+      "origin": {
+        "focused": true,
+        "active": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\" aria-readonly=\"true\"><div class=\"cm"
+      },
+      "originReady": {
+        "inner": {
+          "focused": true,
+          "documentFocus": true
+        },
+        "outer": {
+          "webview": true,
+          "documentFocus": true
+        },
+        "stableMs": 317.0529429999997
+      },
+      "search": {
+        "visible": true,
+        "focused": false,
+        "active": "<iframe name=\"e5eca596-9615-4930-a1b0-3f2ddce4f6dc\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src="
+      }
+    }
+  ],
+  "composition": {
+    "before": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true,
+      "scroll": 0
+    },
+    "afterPointer": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true,
+      "scroll": 0
+    },
+    "composing": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": true,
+      "scroll": 0
+    },
+    "committed": {
+      "count": "1 of 4",
+      "phase": "ready",
+      "disabled": false,
+      "scroll": 0
+    },
+    "method": "Trusted Chromium composition and pointer/key input; disabled-button click may commit composition, keyboard tested in fresh composition; no OS IME engine claim"
+  },
+  "pointerAfterCommit": true,
+  "cancelledReveal": {
+    "beforeScroll": 1131,
+    "afterWheel": 1132,
+    "userScroll": 540,
+    "afterUnlock": 540,
+    "afterLock": 540
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Native Find edge deadline",
+  "stack": "AssertionError [ERR_ASSERTION]: Native Find edge deadline\n\tat until (/home/subho/.insrc/q28094975/insrc-scratch-host-CSqONk/extension/out/fixture.cjs:2715:29)\n\tat async Object.run (/home/subho/.insrc/q28094975/insrc-scratch-host-CSqONk/extension/out/fixture.cjs:2797:9)",
+  "probe": {
+    "count": "4 of 4",
+    "phase": "ready",
+    "disabled": false,
+    "scroll": 1132,
+    "cmScroll": 0
+  },
+  "workbenchFocus": [
+    {
+      "at": 3363.699999988079,
+      "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+      "trusted": true
+    },
+    {
+      "at": 3927,
+      "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+      "trusted": true
+    }
+  ],
+  "events": [
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": false,
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "compositionstart",
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": true,
+      "target": "Next match (Enter)",
+      "disabled": true
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "a",
+      "composing": true,
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": true,
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Escape",
+      "composing": true,
+      "trusted": true,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "compositionend",
+      "trusted": false,
+      "prevented": false,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": true,
+      "target": "Next match (Enter)",
+      "disabled": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": "Next match (Enter)",
+      "disabled": false
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": true,
+      "target": "Previous match (Shift+Enter)",
+      "disabled": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": "Previous match (Shift+Enter)",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": true,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": true,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "keydown",
+      "key": "Enter",
+      "composing": false,
+      "trusted": true,
+      "prevented": true,
+      "target": "Find in note",
+      "disabled": false
+    },
+    {
+      "type": "wheel",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "keydown",
+      "key": "PageUp",
+      "composing": false,
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": "Edit scratchpad",
+      "disabled": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": "Edit scratchpad",
+      "disabled": false
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": "Lock scratchpad",
+      "disabled": false
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": "Lock scratchpad",
+      "disabled": false
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": true,
+      "target": null
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "prevented": false,
+      "target": null
+    },
+    {
+      "type": "keydown",
+      "key": "F",
+      "composing": false,
+      "trusted": true,
+      "prevented": true,
+      "target": null
+    }
+  ]
+}

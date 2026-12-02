@@ -1,3 +1,4 @@
+import { createNativeBrowserObserver } from './scratch-native-observation.js';
 /** Separate trusted edge fixture; original authoring and timing inputs stay intact. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -19,7 +20,8 @@ export async function run() {
   const source = '# Find edges\n\nalpha alpha alpha\n\n' + Array.from({ length: 40 }, (_, i) => `Source padding ${i}.`).join('\n\n') + '\n\n```text\nalpha code\n```\n';
   const result: any = { passed: false, vscode: vscode.version, privateDisplay: process.env['INSRC_NATIVE_PRIVATE_DISPLAY'] === '1', shortcuts: [] };
   const act = (selector: string, options: Parameters<typeof nativeBrowserAction>[2] = {}) => nativeBrowserAction(port, selector, { timeoutMs: 15000, ...options });
-  const read = async (selector: string, expression: string) => (await act(selector, { mode: 'observe', expression })).value;
+  const observe=createNativeBrowserObserver(act);
+  const read = observe;
   const until = async (check: () => Promise<boolean>): Promise<void> => { const end = Date.now() + 15000; while (!await check()) { assert.ok(Date.now() < end, 'Native Find edge deadline'); await new Promise(resolve => setTimeout(resolve, 30)); } };
   const query = '.scratch-find-bar input';
   const state = () => read('.scratch-pane', `return {count:el.querySelector('.scratch-find-status').textContent,phase:el.querySelector('.scratch-find-bar').dataset.phase,disabled:el.querySelector('[aria-label="Next match (Enter)"]').disabled,scroll:scrollY,cmScroll:el.querySelector('.cm-scroller')?.scrollTop};`);
@@ -30,7 +32,7 @@ export async function run() {
     await act('[aria-label="Find in note"]', { click: true });
     await act(query, { keys: [{ key: 'a', ctrl: true }], text: 'alpha' });
     await until(async () => (await state()).count === '1 of 4');
-    await act('.scratch-pane', { expression: `const events=[];globalThis.__findEdges={events};for(const type of ['keydown','compositionstart','compositionend','pointerdown','wheel','click'])document.addEventListener(type,e=>{const row={type,key:e.key,composing:e.isComposing,trusted:e.isTrusted,prevented:false,target:e.target?.getAttribute?.('aria-label'),disabled:e.target?.disabled};events.push(row);setTimeout(()=>row.prevented=e.defaultPrevented,0);},true);return true;` });
+    await observe('.scratch-pane', `const events=[];globalThis.__findEdges={events};for(const type of ['keydown','compositionstart','compositionend','pointerdown','wheel','click'])document.addEventListener(type,e=>{const row={type,key:e.key,composing:e.isComposing,trusted:e.isTrusted,prevented:false,target:e.target?.getAttribute?.('aria-label'),disabled:e.target?.disabled};events.push(row);setTimeout(()=>row.prevented=e.defaultPrevented,0);},true);return true;`);
     await act(query, { keys: [{ key: 'a', ctrl: true }], imeText: 'alpha' });
     const before = await state(); assert.equal(before.disabled, true);
     await act('[aria-label="Next match (Enter)"]', { click: true });
@@ -71,20 +73,39 @@ export async function run() {
     await until(async () => await read('.ProseMirror', 'return el.getAttribute("contenteditable");') === 'false');
     const afterLock = await read('.scratch-pane', 'return scrollY;'); assert.ok(Math.abs(afterLock - userScroll) <= 2);
     Object.assign(result.cancelledReveal, { userScroll, afterUnlock, afterLock });
+    await read('.monaco-workbench',"globalThis.__nativeSearchFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeSearchFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),trusted:event.isTrusted}),true);return true;");
+    await read('.scratch-pane',"globalThis.__nativeRendererFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeRendererFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),stack:new Error().stack}),true);return true;");
     for (const locked of [true, false]) {
       if (!locked) await act('[aria-label="Edit scratchpad"]', { click: true });
       for (const selector of ['.ProseMirror p', '.cm-content', query]) {
         const shortcut: any = { locked, selector }; result.shortcuts.push(shortcut);
         shortcut.origin = await act(selector, { click: true, afterInputExpression: `return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({focused:(el.matches('.ProseMirror p')?el.closest('.ProseMirror'):el)===document.activeElement||el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)}))));` });
         assert.equal(shortcut.origin.focused, true, 'Confirm actual originating editor focus before the trusted shortcut');
+        // VS Code's native webview focus relay polls at 250ms. An inner
+        // focused element alone is not a settled originating native context.
+        // Observe both documents continuously across that relay interval;
+        // never focus either document from this precondition/read path.
+        let stableSince=0;
+        await until(async()=>{
+          const inner=await read(selector,"return {focused:(el.matches('.ProseMirror p')?el.closest('.ProseMirror'):el)===document.activeElement||el.contains(document.activeElement),documentFocus:document.hasFocus()};");
+          const outer=await read('.monaco-workbench',"return {webview:document.activeElement?.matches('iframe.webview')===true,documentFocus:document.hasFocus()};");
+          if(!inner.focused||!inner.documentFocus||!outer.webview||!outer.documentFocus){stableSince=0;return false;}
+          stableSince ||= performance.now();shortcut.originReady={inner,outer,stableMs:performance.now()-stableSince};return shortcut.originReady.stableMs>=300;
+        });
         await act(selector, { keys: [{ key: 'F', ctrl: true, shift: true }] });
         await until(async () => { shortcut.search = await read('.search-view', 'return {visible:el.getBoundingClientRect().width>0,focused:el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)};'); return shortcut.search.visible && shortcut.search.focused; });
         await vscode.commands.executeCommand('workbench.action.closeSidebar');
         await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+        // Commands resolve before every workbench focus/layout callback has
+        // settled. Confirm the previous Search is closed, then cross a real
+        // layout boundary before delivering a new originating click/shortcut.
+        await until(async()=>await read('.monaco-workbench',"const search=el.querySelector('.search-view');return !search||search.getBoundingClientRect().width===0;")===true);
+        shortcut.afterClose=await read('.monaco-workbench',"return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({active:document.activeElement?.outerHTML.slice(0,240),focusEvents:globalThis.__nativeSearchFocus.slice(-12)}))));");
       }
     }
     assert.equal(document.getText(), source); assert.equal(document.version, version); assert.equal(document.isDirty, false);
     assert.equal(await readFile(resolved.filePath, 'utf8'), source);
+    result.rendererFocus=await read('.scratch-pane','return globalThis.__nativeRendererFocus;');
     result.events = await read('.scratch-pane', 'return globalThis.__findEdges.events;');
     assert.ok(result.events.some((event: any) => event.type === 'compositionstart' && event.trusted));
     // VS Code's preload may synthesize the ending event after actual protocol
@@ -93,6 +114,6 @@ export async function run() {
     assert.ok(result.events.some((event: any) => event.type === 'pointerdown' && event.target === 'Next match (Enter)' && event.trusted && event.disabled && event.prevented));
     assert.ok(result.events.some((event: any) => event.type === 'wheel' && event.trusted));
     result.sourceSha256 = createHash('sha256').update(source).digest('hex'); result.passed = true;
-  } catch (error) { result.error = String(error); result.stack = error instanceof Error ? error.stack : undefined; result.probe = await state().catch(() => undefined); result.events = await read('.scratch-pane', 'return globalThis.__findEdges?.events;').catch(() => undefined); throw error; }
+  } catch (error) { result.error = String(error); result.stack = error instanceof Error ? error.stack : undefined; result.probe = await state().catch(() => undefined); result.workbenchFocus=await read('.monaco-workbench','return globalThis.__nativeSearchFocus;').catch(()=>undefined);result.rendererFocus=await read('.scratch-pane','return globalThis.__nativeRendererFocus;').catch(()=>undefined); result.events = await read('.scratch-pane', 'return globalThis.__findEdges?.events;').catch(() => undefined); throw error; }
   finally { await writeFile(join(root, 'find-edges.json'), JSON.stringify(result, null, 2)); await host.dispose(); }
 }

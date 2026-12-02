@@ -1,0 +1,65 @@
+{
+  "task10Passed": false,
+  "currentCorrectnessReports": [
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "passed": true,
+      "roles": 1,
+      "file": "floor-authoring.json",
+      "coordinator": "1a34cac9-22f6-4285-9b28-fa85c64e01ee",
+      "freeze": "pre-cohort-freeze.json"
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "passed": true,
+      "roles": 1,
+      "file": "floor-native.json",
+      "coordinator": "1a34cac9-22f6-4285-9b28-fa85c64e01ee",
+      "freeze": "pre-cohort-freeze.json"
+    },
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "passed": true,
+      "roles": 15,
+      "file": "floor-lifecycle.json",
+      "coordinator": "1a34cac9-22f6-4285-9b28-fa85c64e01ee",
+      "freeze": "pre-cohort-freeze.json"
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "passed": true,
+      "roles": 1,
+      "file": "current-authoring.json",
+      "coordinator": "5699b23e-a015-437a-899e-ae1742806490",
+      "freeze": "pre-cohort-freeze.json"
+    },
+    {
+      "target": "current",
+      "scenario": "native",
+      "passed": true,
+      "roles": 1,
+      "file": "current-native.json",
+      "coordinator": "5699b23e-a015-437a-899e-ae1742806490",
+      "freeze": "pre-cohort-freeze.json"
+    },
+    {
+      "target": "current",
+      "scenario": "lifecycle",
+      "passed": true,
+      "roles": 15,
+      "file": "current-lifecycle.json",
+      "coordinator": "5699b23e-a015-437a-899e-ae1742806490",
+      "freeze": "pre-cohort-freeze.json"
+    }
+  ],
+  "productCertificate": "../../t9/T9-FREEZE-r4.json",
+  "newHelperFreeze": "pre-cohort-freeze.json",
+  "currentFindProbeFreeze": "pre-focus-event-probe-r10.json",
+  "newProductFinding": "Current host Search receives focus then Milkdown readonly code-block NodeView.setSelection calls CodeMirror.focus from ProseMirror SelectionState.sync, returning focus to webview. Stack in current-find-edge-passive-stack-failure.json. Stable dual-document originating focus does not prevent it.",
+  "history": "Rapid-transition floor failures, diagnostic stack-wrapped floor pass, stable-origin floor pass and current failure all retained. No selected-pass or product-fix claim. Original performance fixtures unchanged.",
+  "next": "Governed HLD/LLD/PLAN amendment for S001-owned focus integration during open S004. Task10 incomplete; Task11 not admitted."
+}

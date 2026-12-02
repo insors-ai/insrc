@@ -1,3 +1,4 @@
+import { createNativeBrowserObserver } from './scratch-native-observation.js';
 import {activateNativeFind} from './scratch-native-find-controls.js';
 /** Loaded only by an isolated VS Code --extensionTestsPath process. */
 import * as vscode from 'vscode';
@@ -16,6 +17,7 @@ import type { ScratchHostToEditor } from '../../scratch-editor-protocol.js';
 export function activate() {}
 async function until(predicate: () => boolean, message: string, attempts = 600): Promise<void> { for (let i = 0; i < attempts && !predicate(); i++) await new Promise(r => setTimeout(r, 50)); assert.ok(predicate(), message); }
 export async function run(): Promise<void> {
+  const observe=createNativeBrowserObserver((selector,options)=>nativeBrowserAction(Number(process.env['INSRC_NATIVE_DEBUG_PORT']),selector,options));
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!;
   const evidencePath = join(root, process.env['INSRC_NATIVE_ROLE']?`${process.env['INSRC_NATIVE_ROLE']}.json`:'evidence.json');
   const proof=scratchProofProbe();
@@ -55,7 +57,7 @@ export async function run(): Promise<void> {
     await until(() => frames.some(f => f.type === 'document-state'), 'Actual webview ready handshake');
     const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === uri.toString())!;
     assert.ok(doc); assert.equal(doc.isDirty, false);
-    if (!manual) { const mounted = await focusNativeScratchEditor(Number(process.env['INSRC_NATIVE_DEBUG_PORT']), note.id); assert.match(mounted.text, /Native baseline/); }
+    if (!manual) { const mounted = await observe('.scratch-pane .ProseMirror[contenteditable="true"]','return {text:el.textContent,editable:el.getAttribute("contenteditable"),status:document.querySelector(".scratch-status")?.textContent??""};'); assert.match(mounted.text, /Native baseline/); }
     // Native changes must reach the real browser without creating any draft.
     const edit = new vscode.WorkspaceEdit(); edit.replace(uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), '# Native changed\n');
     assert.equal(await vscode.workspace.applyEdit(edit), true);
@@ -105,7 +107,7 @@ export async function run(): Promise<void> {
       let willSave=false;const saveListener=vscode.workspace.onWillSaveTextDocument(e=>{if(e.document.uri.toString()===pendingUri.toString()){willSave=true;proof.release();}});
       proof.hold();await vscode.workspace.getConfiguration().update('files.autoSaveDelay',500,vscode.ConfigurationTarget.Global);await vscode.workspace.getConfiguration().update('files.autoSave','afterDelay',vscode.ConfigurationTarget.Global);
       try{await typeAction('AutoLatest');await until(()=>willSave&&ack(4)&&!pendingDoc.isDirty,'Native autosave drains pending concurrent proof');assert.equal(await readFile(pendingResolved.filePath,'utf8'),pendingDoc.getText());assert.ok(pendingDoc.getText().includes('AutoLatest'));}finally{proof.release();saveListener.dispose();}
-      const browser=await nativeBrowserAction(Number(process.env['INSRC_NATIVE_DEBUG_PORT']),selector,{expression:'return globalThis.__scratchIdleProbe;'});
+      const browser=await observe(selector, 'return globalThis.__scratchIdleProbe;');
       assert.equal(browser.allTrusted,true);assert.ok(browser.actionInputs.filter((x:any)=>x.at-x.lastInputAt<300).length>=3,'Save Undo Redo are captured before the ordinary idle deadline');
       for(const seq of [1,2,3,4]){const actual=proof.events.filter(e=>(e.identity as any)?.paneSessionId===session&&(e.identity as any)?.draftSeq===seq);assert.ok(actual.some(e=>e.phase==='start'));assert.ok(actual.some(e=>e.phase==='result'&&e.allowed));assert.ok(actual.some(e=>e.phase==='accept'&&e.allowed));assert.ok(actual.some(e=>e.phase==='confirm'&&e.allowed));}
       assert.ok(incomingTypes.includes('draft')&&incomingTypes.includes('validate-draft'));pendingActions={session,save:true,undo:true,redo:true,autosave:true,willSave,browser,source:pendingDoc.getText(),savedInput};

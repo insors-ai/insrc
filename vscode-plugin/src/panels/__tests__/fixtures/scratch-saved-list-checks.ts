@@ -1,3 +1,4 @@
+import { createNativeBrowserObserver } from './scratch-native-observation.js';
 /** Real native input and production saved-list IPC, with retained checkpoints. */
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
@@ -21,6 +22,7 @@ export async function savedListNativeChecks(deps: {
 }) {
   const { store, panels, act } = deps, token2 = randomUUID().replaceAll("-", ""), savedTerm = `saved_${token2}`, dirtyTerm = `draft_${token2}`, externalTerm = `external_${token2}`;
   const checks = deps.checks;
+  const observe=createNativeBrowserObserver(act);
   const until2 = async <T>(work: () => Promise<T>, accepts: (value: T) => boolean, label: string): Promise<T> => {
     const end = performance.now() + 2e4;
     for (; ; ) {
@@ -30,7 +32,7 @@ export async function savedListNativeChecks(deps: {
       await new Promise((resolve5) => setTimeout(resolve5, 30));
     }
   };
-  const view = () => act("#scratch-status", { expression: "return {state:el.getAttribute('data-state'),label:el.textContent,query:document.getElementById('scratch-search').value,ids:[...document.querySelectorAll('.scratch-card')].map(card=>card.getAttribute('data-id')),text:document.getElementById('scratch-cards').textContent};" });
+  const view = () => observe("#scratch-status", "return {state:el.getAttribute('data-state'),label:el.textContent,query:document.getElementById('scratch-search').value,ids:[...document.querySelectorAll('.scratch-card')].map(card=>card.getAttribute('data-id')),text:document.getElementById('scratch-cards').textContent};");
   const search = async (query: string, matches2: number) => {
     await panels.openBrowse();
     await act("#scratch-search", { click: true, keys: [{ key: "a", ctrl: true }], text: query });
@@ -38,9 +40,9 @@ export async function savedListNativeChecks(deps: {
   };
   const openMenu = async () => {
     deps.chatHost.open();
-    const state2 = await act("#insrc-scratchmenu", { expression: "return el.classList.contains('open');" });
+    const state2 = await observe("#insrc-scratchmenu", "return el.classList.contains('open');");
     if (!state2) await act("#insrc-scratch", { click: true });
-    await until2(()=>act('#insrc-scratchmenu',{expression:"return {open:el.classList.contains('open'),loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),newAction:!!el.querySelector('[aria-label=\"New scratchpad\"]')};"}),value=>value.open&&!value.loading&&!value.unavailable&&value.newAction,'Current menu did not finish rendering');
+    await until2(()=>observe('#insrc-scratchmenu', "return {open:el.classList.contains('open'),loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),newAction:!!el.querySelector('[aria-label=\"New scratchpad\"]')};"),value=>value.open&&!value.loading&&!value.unavailable&&value.newAction,'Current menu did not finish rendering');
   };
   const before = new Set((await store.listScratches()).map((row) => row.id));
   deps.setTitlePrompt(async () => vscode.window.showInputBox({ prompt: "Native saved search title" }));
@@ -79,17 +81,17 @@ ${savedTerm}
   const clearGate = deps.holdBrowseReply(savedTerm), oldClearRead = panels.refreshBrowse();
   try {
     const actual = await clearGate.reached; assert.equal(actual.totalMatches, 1); assert.equal(actual.entries[0]?.ref.stableId, entry.id);
-    await act('#scratch-search', { expression: 'el.focus();window.__savedSearchInput=el;return true;' });
+    await act('#scratch-search', { click:true,expression: 'window.__savedSearchInput=el;return true;' });
     await act('#scratch-clear', { click: true });
     await until2(view, value => value.query === '' && value.state === 'ready', 'Clear did not supersede the held real RPC');
     clearGate.release(); await oldClearRead;
     assert.equal((await view()).query, '');
-    assert.equal(await act('#scratch-search', { expression: 'return el===window.__savedSearchInput&&document.activeElement===el;' }), true);
+    assert.equal(await observe('#scratch-search', 'return el===window.__savedSearchInput&&document.activeElement===el;'), true);
     checks['lateReplyAfterClear'] = { requestId: actual.requestId, indexEpoch: actual.indexEpoch, generation: actual.generation, actualWireReply: true, currentQuery: '', sameInputAndFocus: true };
   } finally { clearGate.release(); }
   let pane = await deps.open(entry.id);
-  if (await act(`${pane} .ProseMirror`, { expression: "return el.getAttribute('contenteditable');" }) !== "true") await act(`${pane} [aria-label="Edit scratchpad"]`, { click: true });
-  await until2(() => act(`${pane} .ProseMirror`, { expression: "return el.getAttribute('contenteditable');" }), (value) => value === "true", "Native editor did not finish unlocking");
+  if (await observe(`${pane} .ProseMirror`, "return el.getAttribute('contenteditable');") !== "true") await act(`${pane} [aria-label="Edit scratchpad"]`, { click: true });
+  await until2(() => observe(`${pane} .ProseMirror`, "return el.getAttribute('contenteditable');"), (value) => value === "true", "Native editor did not finish unlocking");
   await act(`${pane} .ProseMirror`, { expression: "el.focus();const range=document.createRange();range.selectNodeContents(el.querySelector('p'));range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);return true;", text: dirtyTerm + " " });
   await until2(async () => doc.isDirty && doc.getText().includes(dirtyTerm), (value) => value, "Actual rich edit did not become dirty");
   const savedBytes = await readFile(resolved.filePath);
@@ -121,7 +123,7 @@ ${externalTerm}
   pane = await deps.open(entry.id); assert.equal(doc.isDirty, false);
   await vscode.commands.executeCommand('workbench.action.files.revert');
   await until2(async()=>doc.getText(), value=>value===external, 'Native clean reload did not load external source');
-  await until2(()=>act(`${pane} .ProseMirror`,{expression:'return el.textContent;'}),value=>value.includes(externalTerm),'Native renderer did not load external source');
+  await until2(()=>observe(`${pane} .ProseMirror`, 'return el.textContent;'),value=>value.includes(externalTerm),'Native renderer did not load external source');
   await panels.openBrowse();
   await act("#scratch-clear", { click: true });
   await until2(view, (value) => value.query === "" && value.state === "ready" && value.ids.includes(entry.id), "Clear did not restore saved recents");
@@ -137,12 +139,12 @@ ${externalTerm}
   const beforeCancel = hash(await readFile(resolved.filePath));
   await search(externalTerm, 1);
   await act(`.scratch-delete[data-id="${entry.id}"]`, { expression: "window.__savedDeleteButton=el;return true;", click: true });
-  await until2(() => act("#scratch-notice", { expression: "return el.textContent;" }), (value) => value.includes("Deletion cancelled"), "Native dirty deletion was not cancelled");
+  await until2(() => observe("#scratch-notice", "return el.textContent;"), (value) => value.includes("Deletion cancelled"), "Native dirty deletion was not cancelled");
   assert.equal(hash(await readFile(resolved.filePath)), beforeCancel);
   assert.ok(doc.isDirty);
   assert.ok(doc.getText().includes("cancelled_delete_draft"));
   assert.equal((await view()).query, externalTerm);
-  assert.equal(await act(`.scratch-delete[data-id="${entry.id}"]`, { expression: "return el===window.__savedDeleteButton&&document.activeElement===el;" }), true);
+  assert.equal(await observe(`.scratch-delete[data-id="${entry.id}"]`, "return el===window.__savedDeleteButton&&document.activeElement===el;"), true);
   checks["cancelDelete"] = { sourceUnchanged: true, draftRetained: true, queryRetained: true, sameRowAndFocus: true };
   pane = await deps.open(entry.id);
   await act(`${pane} .ProseMirror`, { expression: "el.focus();return true;", keys: [{ key: "s", ctrl: true }] });
@@ -166,11 +168,11 @@ ${externalTerm}
     return input instanceof vscode.TabInputText && input.uri.toString() === unrelated.toString();
   })));
   await openMenu();
-  await until2(() => act("#insrc-scratchmenu", { expression: `return {loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),present:!!el.querySelector('[data-id="${entry.id}"]')};` }), (value) => !value.loading && !value.unavailable && !value.present, "Shared recent menu resurrected the deleted note");
+  await until2(() => observe("#insrc-scratchmenu", `return {loading:el.textContent.includes('Loading'),unavailable:el.textContent.includes('unavailable'),present:!!el.querySelector('[data-id="${entry.id}"]')};`), (value) => !value.loading && !value.unavailable && !value.present, "Shared recent menu resurrected the deleted note");
   checks["cleanDelete"] = { allExactTabsClosed: true, unrelatedRetained: true, sourceRemoved: true, currentQueryRetained: true, menuRefreshed: true };
   const lateTerm = `late_${token2}`, late = await store.createScratch('Late real reply', `# Late real reply\n\n${lateTerm}\n`), lateSource = await store.resolveScratch(late.id);
   await deps.native.openDocument(late.id); await deps.refresh.request({ ref: lateSource.ref }); await search(lateTerm, 1);
-  await act('#scratch-search', { expression: 'el.focus();window.__savedSearchInput=el;return true;' });
+  await act('#scratch-search', { click:true,expression: 'window.__savedSearchInput=el;return true;' });
   const mutationGate = deps.holdBrowseReply(lateTerm), oldMutationRead = panels.refreshBrowse();
   try {
     const actual = await mutationGate.reached; assert.equal(actual.entries[0]?.ref.stableId, late.id);
@@ -178,7 +180,7 @@ ${externalTerm}
     await until2(view, value => value.query === lateTerm && value.state === 'no-matches', 'Deletion did not publish its newer real generation');
     mutationGate.release(); await oldMutationRead;
     const current = await view(); assert.equal(current.query, lateTerm); assert.equal(current.state, 'no-matches'); assert.ok(!current.ids.includes(late.id));
-    assert.equal(await act('#scratch-search', { expression: 'return el===window.__savedSearchInput&&document.activeElement===el;' }), true);
+    assert.equal(await observe('#scratch-search', 'return el===window.__savedSearchInput&&document.activeElement===el;'), true);
     await assert.rejects(readFile(lateSource.filePath), { code: 'ENOENT' });
     checks['lateReplyAfterMutation'] = { requestId: actual.requestId, indexEpoch: actual.indexEpoch, generation: actual.generation, actualWireReply: true, deletedRowNotResurrected: true, sameQueryInputAndFocus: true };
   } finally { mutationGate.release(); }

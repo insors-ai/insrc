@@ -1,3 +1,4 @@
+import { createNativeBrowserObserver } from './scratch-native-observation.js';
 /** Native qualification only: real VS Code models/panes; deterministic delays
  * surround public bridge/apply APIs, never replace the native document model. */
 import * as vscode from 'vscode';
@@ -20,6 +21,7 @@ const deferred = () => { let resolve!: () => void; const promise = new Promise<v
 export function activate() {}
 export async function run() {
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!, role = process.env['INSRC_NATIVE_ROLE']!, port = Number(process.env['INSRC_NATIVE_DEBUG_PORT']);
+  const observe=createNativeBrowserObserver((selector,options)=>nativeBrowserAction(port,selector,options));
   const proof=scratchProofProbe();
   const checks: Record<string, unknown> = {}, warnings: string[] = [];
   let completed = false;
@@ -73,7 +75,7 @@ export async function run() {
       let visible=await nativeBrowserAction(port,selector,{expression:"el.focus();const node=(el.querySelector('h1,p')??el).firstChild;const range=document.createRange();range.setStart(node,0);range.collapse(true);getSelection().removeAllRanges();getSelection().addRange(range);return true;",text:marker,afterInputExpression:inspect});
       let finalMarker=marker;
       if(type!=='idle') {
-        await until(async()=>{visible=await nativeBrowserAction(port,selector,{expression:inspect});return visible?.probe?.held?.phase===type;},`Actual worker parked at ${type}`);
+        await until(async()=>{visible=await observe(selector, inspect);return visible?.probe?.held?.phase===type;},`Actual worker parked at ${type}`);
         await until(()=>proof.events.some(e=>e.phase==='result'&&e.allowed===true),'Actual independent host result while configured worker is parked');
         assert.equal(proof.events.some(e=>e.phase==='accept'||e.phase==='confirm'),false);
         if(type==='result')assert.equal(visible.probe.held.allowed,true,'Actual full configured-codec admission completed before result parking');
@@ -110,12 +112,12 @@ export async function run() {
       const pending = await recovery.list(uri.toString());
       assert.equal(pending.length, 1); assert.ok(pending[0]!.draft.markdown.includes(marker));
       const record = JSON.stringify(pending[0]); assert.ok(Buffer.byteLength(record) <= SCRATCH_RECOVERY_BYTES);
-      const visible = await focusNativeScratchEditor(port, item.id, { expectedText: marker });
+      let visible:any;await until(async()=>{visible=await observe('.scratch-pane .ProseMirror[contenteditable="true"]','return {text:el.textContent,editable:el.getAttribute("contenteditable"),status:document.querySelector(".scratch-status")?.textContent??""};');return visible.text.includes(marker);},'Pending draft remains visible without changing focus');
       assert.match(visible.status, /Updating|pending|recover|retained|waiting/i); assert.doesNotMatch(visible.status, /saved/i);
       assert.equal(await readFile(resolved.filePath, 'utf8'), '# Original interrupted file\n');
       await writeFile(join(root, `${role}-manifest.json`), JSON.stringify({ id: item.id, marker, type, source: '# Original interrupted file\n', draft: pending[0]!.draft.markdown }));
       assert.equal(deliveredFrames.filter(f=>f.type==='apply-ack').length,0,'The interrupted acknowledgement has not been delivered');
-      const browserProof=await nativeBrowserAction(port,'.scratch-pane .ProseMirror',{expression:'return globalThis.__scratchIdleProbe;'});
+      const browserProof=await observe('.scratch-pane .ProseMirror', 'return globalThis.__scratchIdleProbe;');
       if(type==='apply'||type==='apply-ack'){assert.ok(proof.events.some(e=>e.phase==='result'&&e.allowed===true));assert.ok(proof.events.some(e=>e.phase==='accept'&&e.allowed===true));assert.ok(browserProof.workerEvents.some((e:any)=>e.type==='accept'));assert.equal(proof.events.some(e=>e.phase==='confirm'&&e.allowed===true),type==='apply-ack');assert.equal(browserProof.workerEvents.some((e:any)=>e.type==='confirm'),false);}
       checks['browserProof']=browserProof;
       const nativeDirty = (await vscode.workspace.openTextDocument(uri)).isDirty;
@@ -174,7 +176,7 @@ export async function run() {
       await until(() => incoming.some(message => message.type === 'editor-initialized' && message.paneSessionId === current.session), 'Restarted clean renderer initializes');
       const cleanSession = current.session;
       const selector = `main[data-pane-session="${cleanSession}"] .ProseMirror`;
-      const cleanView = await nativeBrowserAction(port, selector, {expression: 'return {text:el.textContent,editable:el.getAttribute("contenteditable")};'});
+      const cleanView = await observe(selector, 'return {text:el.textContent,editable:el.getAttribute("contenteditable")};');
       assert.match(cleanView.text, /Restart retained/); assert.equal(cleanView.editable, 'true');
       const held = {type: 'apply' as const, gate: deferred(), hit: false}; delay = held;
       await nativeBrowserAction(port, selector, {click:true,text:'Accepted across restart '});
@@ -253,7 +255,7 @@ export async function run() {
       const attempts = frames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length;
       const deliveries = deliveredFrames.filter(f=>f.type==='apply-ack'&&phaseSessions.has(f.paneSessionId)).length;
       const phaseProof=proof.events.filter(e=>phaseSessions.has((e.identity as any)?.paneSessionId));
-      const phaseBrowser=await nativeBrowserAction(port,'.scratch-pane .ProseMirror',{expression:'return globalThis.__scratchIdleProbe;'});
+      const phaseBrowser=await observe('.scratch-pane .ProseMirror', 'return globalThis.__scratchIdleProbe;');
       if(type==='apply'||type==='apply-ack'){assert.ok(phaseProof.some(e=>e.phase==='accept'&&e.allowed));assert.equal(phaseProof.some(e=>e.phase==='confirm'&&e.allowed),type==='apply-ack');}
       // A dirty native tab requires an explicit discard decision. The durable
       // unconfirmed draft must survive that close and a process restart.

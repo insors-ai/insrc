@@ -1,0 +1,6 @@
+{
+  "source": "/home/subho/.insrc/native-tools/VSCode-linux-x64/resources/app/out/vs/workbench/contrib/webview/browser/pre/index.html",
+  "sha256": "9f4a216e3c7abfa81d3afa9e215a36e935eb92b9193ae244cf80b1904d3fae0c",
+  "lines61to78": "\t\tconst trackFocus = ({ onFocus, onBlur }) => {\n\t\t\tconst interval = 250;\n\t\t\tlet isFocused = document.hasFocus();\n\t\t\tsetInterval(() => {\n\t\t\t\tconst target = getActiveFrame();\n\t\t\t\tconst isCurrentlyFocused = document.hasFocus() || !!(target && target.contentDocument && target.contentDocument.body.classList.contains('vscode-context-menu-visible'));\n\t\t\t\tif (isCurrentlyFocused === isFocused) {\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tisFocused = isCurrentlyFocused;\n\t\t\t\tif (isCurrentlyFocused) {\n\t\t\t\t\tonFocus();\n\t\t\t\t} else {\n\t\t\t\t\tonBlur();\n\t\t\t\t}\n\t\t\t}, interval);\n\t\t};\n",
+  "interpretation": "Installed VSCode focus relay polls at250ms. Final correctness fixture observes stable workbench+inner native focus for300ms before shortcuts. Rapid-transition failures remain evidence; no claim that these races were fixed in product or that stack-observed pass resolves them. Original performance workloads are unchanged."
+}

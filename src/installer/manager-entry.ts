@@ -25,12 +25,12 @@ export async function managerMain(args: readonly string[] = process.argv.slice(2
   const inspection = args[0] === managerInspectionFlag;
   const request = inspection ? undefined : await readManagerRequest();
   if (inspection) args = args.slice(1);
-  let home: string | undefined, installationId = 'default';
+  let home: string | undefined, installationId = 'default', operationId: string | undefined;
   for (let index = 0; index < args.length; index += 2) {
     const value = args[index + 1]; if (!value) throw new InstallerError('schema-invalid', 'Missing manager argument');
     if (args[index] === '--home') home = value;
     else if (args[index] === '--installation-id') installationId = value;
-    else if (inspection && args[index] === '--operation-id') assertToken(value);
+    else if (inspection && args[index] === '--operation-id' && operationId === undefined) { assertToken(value); operationId = value; }
     else throw new InstallerError('schema-invalid', 'Unknown manager argument');
   }
   const location = resolveInstallationLocation(installationId, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
@@ -39,7 +39,7 @@ export async function managerMain(args: readonly string[] = process.argv.slice(2
   const entry = fileURLToPath(import.meta.url);
   if (!request) {
     const manager = new InstallerManager(location, target, {});
-    const result = await observeInstallation(manager, { entry, signal: AbortSignal.timeout(operationTimeBudgets().manager.fileMs) });
+    const result = await observeInstallation(manager, { entry, operationId, signal: AbortSignal.timeout(operationTimeBudgets().manager.fileMs) });
     const frame = JSON.stringify(result) + '\n';
     if (Buffer.byteLength(frame) > MAX_CONTROL_BYTES) throw new InstallerError('inspection-uncertain', 'Inspection result exceeds bound');
     process.stdout.write(frame);

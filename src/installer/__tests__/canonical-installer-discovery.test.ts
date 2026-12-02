@@ -144,6 +144,9 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     const { installationId, daemonEndpoint } = f.location;
     const ctl = join(f.home, 'install/controller.json');
     editController(f, value => value);
+    const owner = ControllerStore.acquire(f.location);
+    try { owner.writeOperationData('previous', 'intent', { protocolVersion: 1, operationId: 'previous', installationId, action: 'install' }); }
+    finally { owner.close(); }
     const initial = readFileSync(ctl);
     const id = { installationId, operationId: 'previous', candidateReleaseId: f.old.releaseId,
       candidateInventorySha256: f.old.inventorySha256, sessionId: 'ready-session', childInstanceId: 'ready-instance', completionNonce: 'a'.repeat(64) };
@@ -175,11 +178,13 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       assert.equal(ready.status, 'ready', JSON.stringify({ ready, calls }));
       assert.deepEqual(ready.daemon, { releaseId: 'old', instanceId: 'ready-instance', endpoint: daemonEndpoint });
       assert.equal(ready.selected?.mode, 'bundle');
+      assert.deepEqual(ready.launch, { operationId: 'previous', match: 'last' });
       assert.equal(ready.selected?.node, runtime.node);
       live = { ...exact, instanceId: 'foreign-instance' };
-      const foreign = await h.read(f.home);
+      const foreign = await h.read(f.home, ['--operation-id', 'previous']);
       assert.equal(foreign.status, 'uncertain');
       assert.equal(foreign.daemon, undefined);
+      assert.deepEqual(foreign.launch, { operationId: 'previous', match: 'uncorrelated' });
       assert.deepEqual(calls, ['daemon.lifecycleStatus', 'daemon.lifecycleStatus']);
       assert.deepEqual(readFileSync(ctl), initial);
     } finally {
@@ -195,7 +200,9 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     publishShutdownExit(f.location, request, { operationId: request.operationId, instanceId: request.expectedInstanceId,
       completionNonce: request.completionNonce, resourceOwnershipReleased: true });
     editController(f, value => ({ ...value, lastResult: { operationId: request.operationId, phase: 'stopped', candidateId: 'old' } }));
-    assert.equal((await h.read(f.home)).status, 'stopped');
+    const stopped = await h.read(f.home, ['--operation-id', 'previous']);
+    assert.equal(stopped.status, 'stopped');
+    assert.deepEqual(stopped.launch, { operationId: 'previous', match: 'uncorrelated' });
 
     const delivery = { mode: 'dev' as const, repository: join(f.home, 'unavailable-source'), branch: 'installer' };
     const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: f.next.manifest.sourceCommit,

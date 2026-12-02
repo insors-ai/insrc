@@ -8,7 +8,7 @@ import { parseDevDelivery } from './dev.js';
 import { resolveInstalledControl } from './installed-receipt.js';
 import { assertToken, resolveInstallationLocation } from './location.js';
 import { InstallerManager } from './manager.js';
-import { managerInspectionFlag, observeInstallation } from './manager-observation.js';
+import { managerInspectionFlag, observeInstallation, uncorrelatedLaunch } from './manager-observation.js';
 import type { InstallationInspection } from './manager-observation.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { canonicalJson, digest } from './release-descriptor.js';
@@ -61,10 +61,13 @@ function sameOperation(observed?: ObservedOperation, retained?: OperationRecord)
 }
 
 function matchObservation(result: InstallationInspection, location: InstallationLocation, target: Target,
-  snapshot: ControllerSnapshot, selected: Selected): void {
+  snapshot: ControllerSnapshot, selected: Selected, operationId: string): void {
   if (result.installationId !== location.installationId || canonicalJson(result.target) !== canonicalJson(target)
     || result.revision !== snapshot.revision || canonicalJson(result.selected) !== canonicalJson(selected)
     || !sameOperation(result.active, snapshot.operation) || !sameOperation(result.last, snapshot.lastResult)) throw invalid();
+  if (result.launch && (result.launch.operationId !== operationId
+    || (result.launch.match === 'active' && snapshot.operation?.operationId !== operationId)
+    || (result.launch.match === 'last' && (snapshot.operation || result.status !== 'ready' || snapshot.lastResult?.operationId !== operationId)))) throw invalid();
   const phase = snapshot.operation?.phase;
   if (phase ? result.status !== (phase === 'blocked' ? 'blocked' : 'busy') : !['ready', 'stopped', 'uncertain'].includes(result.status)) throw invalid();
   if ((result.status === 'ready' && !result.daemon) || (result.status === 'stopped' && result.daemon)
@@ -74,7 +77,7 @@ function matchObservation(result: InstallationInspection, location: Installation
 }
 
 async function discover(location: InstallationLocation, target: Target, operationId: string, signal: AbortSignal): Promise<InstallationInspection> {
-  const base = { schemaVersion: 1 as const, installationId: location.installationId, target };
+  const base = { schemaVersion: 1 as const, installationId: location.installationId, target, ...uncorrelatedLaunch(operationId) };
   const initial = inspectController(location);
   if (initial.kind !== 'present') return { ...base, status: 'uncertain', code: initial.kind === 'corrupt' ? 'controller-corrupt' : 'inspection-uncertain' };
   const { snapshot } = initial, { activeReleaseId, delivery } = snapshot.installation;
@@ -82,7 +85,7 @@ async function discover(location: InstallationLocation, target: Target, operatio
     await resolveControlRuntime(location, privateRuntimeIdentity(target), { signal });
     // Pre-selection operations can provide exact first-install retry evidence.
     // There is no selected manager or ready daemon to launch in this state.
-    const result = await observeInstallation(new InstallerManager(location, target, {}), { signal });
+    const result = await observeInstallation(new InstallerManager(location, target, {}), { signal, operationId });
     signal.throwIfAborted();
     const current = inspectController(location);
     if (current.kind !== 'present' || canonicalJson(current.snapshot) !== canonicalJson(snapshot)) throw invalid();
@@ -105,10 +108,10 @@ async function discover(location: InstallationLocation, target: Target, operatio
   // must never receive a request as part of discovery.
   if (!bytes.includes(managerInspectionFlag)) return { ...base, status: 'unsupported', code: 'inspection-unsupported' };
   const result = await inspectManager(location, selected, operationId, signal);
-  matchObservation(result, location, target, snapshot, selected);
+  matchObservation(result, location, target, snapshot, selected, operationId);
   const final = inspectController(location);
   if (final.kind !== 'present' || canonicalJson(final.snapshot) !== canonicalJson(snapshot)) throw invalid();
-  return result;
+  return { ...uncorrelatedLaunch(operationId), ...result };
 }
 
 async function main(): Promise<void> {
@@ -118,7 +121,7 @@ async function main(): Promise<void> {
   assertToken(installationId);
   if (operationId) assertToken(operationId);
   const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
-  const base = { schemaVersion: 1 as const, installationId, target };
+  const base = { schemaVersion: 1 as const, installationId, target, ...uncorrelatedLaunch(operationId) };
   const controller = new AbortController();
   const abort = () => controller.abort();
   const signals = ['SIGTERM', 'SIGINT', 'SIGHUP'] as const;

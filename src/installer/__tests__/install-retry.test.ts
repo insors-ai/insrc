@@ -13,6 +13,7 @@ import type { DependencyReport } from '../contracts.js';
 import { createDependencyOperationContext, requireDependencyOperation, requireDependencyRetry } from '../dependency-context.js';
 import { dependencyAttemptIdentity } from '../ollama-policy.js';
 import { dependencyLockIdentity, ensureDependencyDirectory, writeDependencyRecord } from '../ollama-records.js';
+import { observeInstallation } from '../manager-observation.js';
 import { canonicalJson } from '../release-descriptor.js';
 import { controlBinding } from '../native.js';
 import { dependencyPort } from '../dependencies.js';
@@ -62,8 +63,8 @@ async function interrupted(home?: string) {
   assert.equal(result.state.phase, 'blocked'); assert.equal(f.manager().inspect().installRetryOperationId, originalId);
   events.length = 0;
   return { ...f, events, setOffer(value: string) { offerId = value; },
-    run(terminal: TerminalUI, signal?: AbortSignal) {
-      return runTerminalInstall({ location: f.location, target: f.target, peers: f.peers, ui: terminal, operationId: originalId, signal,
+    run(terminal: TerminalUI, signal?: AbortSignal, operationId?: string) {
+      return runTerminalInstall({ location: f.location, target: f.target, peers: f.peers, ui: terminal, operationId, signal,
         select: async () => ({ node: 'fixture', entry: 'fixture', managerEntry: 'fixture', releaseId: f.next.releaseId, location: f.location }),
         publish: () => '', launch: async () => { events.push('tui'); return { code: 0, signal: null }; } });
     } };
@@ -75,9 +76,14 @@ privateRuntimeTest(import.meta.url, 'explicit-install-retry-completes-cleanup-be
   try {
     const old = readData(f.home, originalId, 'dependency') as { attemptNonce: string };
     f.setOffer('current-new-offer'); const terminal = ui(['yes', '', '', '', 'yes', 'yes']);
-    const result = await f.run(terminal); assert.equal(result.kind, 'completed', terminal.output.join(''));
+    const launchId = 'fresh-terminal-launch';
+    const before = await observeInstallation(f.manager(), { operationId: originalId });
+    assert.deepEqual(before.launch, { operationId: originalId, match: 'active' });
+    const result = await f.run(terminal, undefined, launchId); assert.equal(result.kind, 'completed', terminal.output.join(''));
     assert.deepEqual(f.events, ['cleanup-start', 'cleanup-done', 'resolve', 'decision:current-new-offer', 'prepare', 'tui']);
-    assert.ok(result.event); assert.notEqual(result.event.operationId, originalId);
+    assert.ok(result.event); assert.equal(result.event.operationId, launchId);
+    assert.deepEqual(readData(f.home, launchId, 'intent'), { protocolVersion: 1, operationId: launchId,
+      installationId: f.location.installationId, action: 'install' });
     const fresh = readData(f.home, result.event.operationId, 'dependency') as { attemptNonce: string; decision: { offerId: string } };
     assert.notEqual(fresh.attemptNonce, old.attemptNonce); assert.equal(fresh.decision.offerId, 'current-new-offer');
     assert.deepEqual(readData(f.home, originalId, 'dependency'), old);
@@ -85,6 +91,27 @@ privateRuntimeTest(import.meta.url, 'explicit-install-retry-completes-cleanup-be
     assert.equal(terminal.output.filter(x => x.includes('Retry install?')).length, 1);
     assert.ok(terminal.output.some(x => x.includes('Install and start Ollama current-new-offer')));
     assert.deepEqual(f.state.shutdowns, []); assert.equal(readFileSync(join(f.old.directory, 'marker'), 'utf8'), 'old');
+  } finally { await f.cleanup(); }
+});
+
+privateRuntimeTest(import.meta.url, 'fresh install rejects the interrupted ID and previously occupied IDs', async () => {
+  const f = await interrupted();
+  try {
+    const duplicate = await f.run(ui([]), undefined, originalId);
+    assert.equal(duplicate.errorCode, 'operation-conflict');
+    assert.deepEqual(f.events, []);
+    assert.equal(f.manager().inspect().installRetryOperationId, originalId);
+    await f.manager().retryInstall(admission(), originalId);
+    const historical = 'occupied-launch';
+    const store = ControllerStore.acquire(f.location);
+    try { store.writeOperationData(historical, 'checkpoint', { schemaVersion: 1 }); }
+    finally { store.close(); }
+    f.events.length = 0;
+    for (const operationId of [originalId, historical]) {
+      await assert.rejects(f.manager().install(admission(), operationId, delivery), { code: 'operation-conflict' });
+    }
+    assert.deepEqual(f.events, []);
+    assert.equal(existsSync(join(f.home, 'install/operations', historical, 'intent.json')), false);
   } finally { await f.cleanup(); }
 });
 
@@ -230,7 +257,7 @@ privateRuntimeTest(import.meta.url, 'actual-cleanup-process-death-retries-missin
     fresh.peers.bundle = { ...bundle, async resolve(input) { events.push('resolve'); return bundle.resolve(input); }, async prepare(...args) { events.push('prepare'); return bundle.prepare(...args); } };
     fresh.peers.dependencies = { async inspect() { return ready; }, async decide() { throw new Error('ready existing state needs no dependency installation'); },
       async cleanupInstall(location, owner) { events.push('cleanup-start'); await real.cleanupInstall!(location, owner); events.push('cleanup-done'); } };
-    const result = await runTerminalInstall({ location: fresh.location, target: fresh.target, peers: fresh.peers, ui: ui(['yes', '', '', '', 'yes']), operationId: originalId,
+    const result = await runTerminalInstall({ location: fresh.location, target: fresh.target, peers: fresh.peers, ui: ui(['yes', '', '', '', 'yes']),
       select: async () => ({ node: 'fixture', entry: 'fixture', managerEntry: 'fixture', releaseId: fresh.next.releaseId, location: fresh.location }), publish: () => '', launch: async () => ({ code: 0, signal: null }) });
     assert.equal(result.kind, 'completed', result.event?.state.message); assert.notEqual(result.event?.operationId, originalId);
     assert.deepEqual(events, ['cleanup-start', 'cleanup-done', 'resolve', 'prepare']);

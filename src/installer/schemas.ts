@@ -54,7 +54,8 @@ export const installerSchemas = {
     code: enumeration('inspection-unsupported', 'inspection-uncertain', 'controller-corrupt', 'candidate-conflict'),
     revision, selected: object({ mode: enumeration('bundle', 'dev'), releaseId: token, node: text(), managerEntry: text(), endpoint }),
     daemon: object({ releaseId: token, instanceId: token, endpoint }),
-    active: observedOperation, last: observedOperation, retry: object({ kind: enumeration('install-cleanup', 'upgrade'), operationId: token }),
+    active: observedOperation, last: observedOperation,
+    launch: object({ operationId: token, match: enumeration('active', 'last', 'uncorrelated') }), retry: object({ kind: enumeration('install-cleanup', 'upgrade'), operationId: token }),
   }, ['schemaVersion', 'installationId', 'target', 'status']),
   snapshot: object({ schemaVersion: version, revision, installation, operation, lastResult: operation }, ['schemaVersion', 'revision', 'installation']),
 } as const;

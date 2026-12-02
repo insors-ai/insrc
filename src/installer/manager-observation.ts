@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { LocalEndpoint, OperationRecord, Target } from './contracts.js';
+import type { ControllerSnapshot, InstallationLocation, LocalEndpoint, OperationRecord, Target } from './contracts.js';
 import { inspectController } from './controller-store.js';
 import { parseDevDelivery } from './dev.js';
 import { resolveInstalledControl } from './installed-receipt.js';
@@ -31,6 +31,7 @@ export interface InstallationInspection {
   daemon?: { releaseId: string; instanceId: string; endpoint: LocalEndpoint };
   active?: ObservedOperation;
   last?: ObservedOperation;
+  launch?: { operationId: string; match: 'active' | 'last' | 'uncorrelated' };
   retry?: { kind: 'install-cleanup' | 'upgrade'; operationId: string };
 }
 
@@ -69,13 +70,32 @@ function hasRetryPhase(manager: InstallerManager, operationId: string): boolean 
   } catch { return false; }
 }
 
+export function uncorrelatedLaunch(operationId: string | undefined): Pick<InstallationInspection, 'launch'> {
+  return operationId ? { launch: { operationId, match: 'uncorrelated' } } : {};
+}
+
+function launchMatch(location: InstallationLocation, snapshot: ControllerSnapshot, result: InstallationInspection): void {
+  const launch = result.launch;
+  if (!launch) return;
+  const { operationId } = launch, { operation, lastResult } = snapshot;
+  const active = operation?.operationId === operationId && ['busy', 'blocked'].includes(result.status);
+  const last = !operation && result.status === 'ready' && lastResult?.operationId === operationId && lastResult.phase === 'ready'
+    && !lastResult.errorCode && lastResult.candidateId === result.selected?.releaseId;
+  if (!active && !last) return;
+  try {
+    const intent = readMigrationOperationData(location, operationId, 'intent');
+    if (canonicalJson(intent) !== canonicalJson({ protocolVersion: 1, installationId: location.installationId, operationId, action: 'install' })) return;
+    launch.match = active ? 'active' : 'last';
+  } catch { /* An unavailable intent cannot correlate a launch. */ }
+}
+
 /** Advisory projection. Only installed manager entry callers supply the running entry for executable binding. */
-export async function observeInstallation(manager: InstallerManager, options: { entry?: string; signal?: AbortSignal } = {}):
+export async function observeInstallation(manager: InstallerManager, options: { entry?: string; signal?: AbortSignal; operationId?: string | undefined } = {}):
   Promise<InstallationInspection> {
   const { location, target } = manager;
   const base = { schemaVersion: 1 as const, installationId: location.installationId, target };
-  const uncertain = { ...base, status: 'uncertain', code: 'inspection-uncertain' } as const;
-  if (target.os === 'win32') return { ...base, status: 'unsupported', code: 'inspection-unsupported' };
+  const uncertain = { ...base, ...uncorrelatedLaunch(options.operationId), status: 'uncertain', code: 'inspection-uncertain' } as const;
+  if (target.os === 'win32') return { ...base, ...uncorrelatedLaunch(options.operationId), status: 'unsupported', code: 'inspection-unsupported' };
   const initial = manager.inspect();
   if (initial.kind === 'corrupt') return { ...uncertain, code: 'controller-corrupt' };
   // Only the canonical bootstrap can classify a truly fresh home.
@@ -83,7 +103,7 @@ export async function observeInstallation(manager: InstallerManager, options: { 
 
   const { snapshot } = initial;
   const { operation, lastResult, revision, installation } = snapshot;
-  const result: InstallationInspection = { ...base, revision, status: 'uncertain', code: 'inspection-uncertain' };
+  const result: InstallationInspection = { ...base, ...uncorrelatedLaunch(options.operationId), revision, status: 'uncertain', code: 'inspection-uncertain' };
   try {
     options.signal?.throwIfAborted();
     if (installation.activeReleaseId) {
@@ -127,6 +147,7 @@ export async function observeInstallation(manager: InstallerManager, options: { 
         result.retry = { kind: 'install-cleanup', operationId: initial.installRetryOperationId };
       }
     }
+    launchMatch(location, snapshot, result);
     options.signal?.throwIfAborted();
     const current = inspectController(location);
     return current.kind === 'present' && canonicalJson(current.snapshot) === canonicalJson(snapshot) ? result : uncertain;

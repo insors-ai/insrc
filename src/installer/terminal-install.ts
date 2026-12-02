@@ -4,6 +4,7 @@ import type { Delivery, DependencyDecision, InstallationLocation, ManagerEvent, 
 import { InstallerManager } from './manager.js';
 import type { ManagerPeers } from './peer-contracts.js';
 import { requireTerminal } from './terminal-admission.js';
+import { assertToken } from './location.js';
 import { parseInstaller } from './schemas.js';
 import { CODING_CLI_RECOMMENDATION } from './dependency-context.js';
 import { launchInstalledTui, migrationRetryCommand, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
@@ -47,15 +48,18 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
   };
   try {
     checkCancellation();
+    assertToken(operationId);
     let inspected = manager.inspect();
     if (inspected.kind === 'corrupt') throw new InstallerError('controller-corrupt', inspected.reason);
     if (inspected.kind === 'present' && inspected.installRetryOperationId) {
       const original = inspected.installRetryOperationId;
+      if (operationId === original) throw new InstallerError('operation-conflict', 'A fresh install requires a new operation identity');
       ui.write(`Interrupted install ${original} requires cleanup before a fresh installation.\n`);
       if (!affirmative(await ask('Retry install? [y/N] '))) return { kind: 'cancelled', code: 130 };
       ui.write('Completing interrupted install cleanup...\n');
       await manager.retryInstall(admission, original, options.signal); checkCancellation();
-      ui.write('Cleanup completed. Starting a fresh installation.\n'); operationId = randomUUID();
+      ui.write('Cleanup completed. Starting a fresh installation.\n');
+      if (options.operationId === undefined) operationId = randomUUID();
       inspected = manager.inspect();
       if (inspected.kind === 'corrupt') throw new InstallerError('controller-corrupt', inspected.reason);
       if (inspected.kind === 'present' && inspected.snapshot.installation.activeReleaseId) {

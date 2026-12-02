@@ -131,6 +131,10 @@ export class ControllerStore {
   }
   /** Manager-owned operation metadata. Candidate journals and wrapper receipts
    * use separate namespaces and are never written through this API. */
+  hasOperationDirectory(operationId: string): boolean {
+    this.assertHeld(); assertToken(operationId);
+    return present(join(this.#root, 'operations', operationId));
+  }
   readOperationData(operationId: string, name: string): unknown | undefined {
     this.assertHeld(); assertToken(operationId); assertToken(name);
     const directory = join(this.#root, 'operations', operationId);

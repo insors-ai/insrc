@@ -555,6 +555,10 @@ export class InstallerManager {
       if (inspected.kind === 'present' && inspected.snapshot.installation.activeReleaseId && request.action === 'install') fail('already-installed', 'Installation already exists; use upgrade');
       let initial: ControllerSnapshot = inspected.kind === 'present' ? inspected.snapshot : { schemaVersion: 1, revision: 0, installation: { schemaVersion: 1, installationId: this.location.installationId, dataHome: this.location.home, delivery: installDelivery! } };
       if (request.action === 'install' && installDelivery && !initial.installation.activeReleaseId) initial = { ...initial, installation: { ...initial.installation, delivery: installDelivery } };
+      if (request.action === 'install' && (initial.operation?.operationId === request.operationId ||
+        initial.lastResult?.operationId === request.operationId || store.hasOperationDirectory(request.operationId))) {
+        fail('operation-conflict', 'A fresh install requires an unused operation identity');
+      }
       const rawIntent = store.readOperationData(request.operationId, 'intent');
       const intent = rawIntent === undefined ? undefined : parseInstaller('managerRequest', rawIntent);
       const noOpStop = { schemaVersion: 1, lastResult: initial.lastResult ?? null };

@@ -39,11 +39,10 @@ runtime_entry="$home/runtimes/22.22.1/$target-$baseline/$runtime_sha"
 canonical_node="$runtime_entry/distribution/bin/node"
 
 inspect_result() {
-  if [ "$#" -eq 2 ]; then
-    printf '{"schemaVersion":1,"installationId":"%s","target":{"os":"%s","arch":"%s","baseline":"%s"},"status":"%s","code":"%s"}\n' "$identity" "$os" "$arch" "$baseline" "$1" "$2"
-  else
-    printf '{"schemaVersion":1,"installationId":"%s","target":{"os":"%s","arch":"%s","baseline":"%s"},"status":"%s"}\n' "$identity" "$os" "$arch" "$baseline" "$1"
-  fi
+  printf '{"schemaVersion":1,"installationId":"%s","target":{"os":"%s","arch":"%s","baseline":"%s"},"status":"%s"' "$identity" "$os" "$arch" "$baseline" "$1"
+  if [ "$#" -eq 2 ]; then printf ',"code":"%s"' "$2"; fi
+  if [ -n "$operation" ]; then printf ',"launch":{"operationId":"%s","match":"uncorrelated"}' "$operation"; fi
+  printf '}\n'
 }
 inspect_uncertain() { inspect_result uncertain inspection-uncertain; }
 inspect_token() {

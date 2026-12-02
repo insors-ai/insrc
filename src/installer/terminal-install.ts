@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { InstallerError } from './contracts.js';
-import type { Delivery, DependencyDecision, InstallationLocation, ManagerEvent, Target } from './contracts.js';
+import type { Delivery, DependencyDecision, InstallationLocation, ManagerEvent, Target, UpgradeOffer } from './contracts.js';
 import { InstallerManager } from './manager.js';
 import type { ManagerPeers } from './peer-contracts.js';
 import { requireTerminal } from './terminal-admission.js';
-import { parseInstaller } from './schemas.js';
+import { assertToken } from './location.js';
+import { parseInstaller, parseReleaseManifest } from './schemas.js';
 import { CODING_CLI_RECOMMENDATION } from './dependency-context.js';
-import { launchInstalledTui, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
+import { launchInstalledTui, migrationRetryCommand, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
 import type { TuiExit, TuiSelection } from './installed-launcher.js';
 
 export interface TerminalUI {
@@ -18,6 +19,7 @@ export interface TerminalUI {
 export interface TerminalInstallOptions {
   location: InstallationLocation; target: Target; peers: ManagerPeers; ui: TerminalUI;
   operationId?: string | undefined;
+  expectedOfferId?: string | undefined;
   signal?: AbortSignal | undefined;
   select?: typeof selectInstalledTui | undefined;
   publish?: ((...args: Parameters<typeof publishInstalledLauncher>) => string | Promise<string>) | undefined;
@@ -25,10 +27,15 @@ export interface TerminalInstallOptions {
 }
 export interface TerminalOutcome { kind: 'completed' | 'cancelled' | 'already-completed' | 'failed' | 'post-install-tui-error'; code: number; event?: ManagerEvent | undefined; errorCode?: string | undefined }
 const affirmative = (answer: string) => /^(y|yes)$/i.test(answer.trim());
+const staleOffer = (cause?: unknown) => new InstallerError('offer-stale', 'The expected offer is no longer available for the selected installation', { cause });
+
+export function assertExpectedOfferId(value: string): void {
+  if (!/^[a-f0-9]{64}$/.test(value)) throw new InstallerError('schema-invalid', 'Invalid expected upgrade offer ID');
+}
 
 /** All consent comes from this terminal, never machine request flags. */
 export async function runTerminalInstall(options: TerminalInstallOptions): Promise<TerminalOutcome> {
-  const { location, target, peers, ui } = options;
+  const { location, target, peers, ui, expectedOfferId } = options;
   const admission = requireTerminal(ui.streams); let operationId = options.operationId ?? randomUUID();
   const manager = new InstallerManager(location, target, peers, event => ui.write(`${event.state.phase}${event.state.message ? ': ' + event.state.message : ''}\n`));
   let ready: ManagerEvent | undefined;
@@ -47,15 +54,22 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
   };
   try {
     checkCancellation();
+    assertToken(operationId);
+    if (expectedOfferId !== undefined) assertExpectedOfferId(expectedOfferId);
     let inspected = manager.inspect();
+    if (expectedOfferId !== undefined && (inspected.kind !== 'present' ||
+      !inspected.snapshot.installation.activeReleaseId || inspected.snapshot.operation)) throw staleOffer();
+
     if (inspected.kind === 'corrupt') throw new InstallerError('controller-corrupt', inspected.reason);
     if (inspected.kind === 'present' && inspected.installRetryOperationId) {
       const original = inspected.installRetryOperationId;
+      if (operationId === original) throw new InstallerError('operation-conflict', 'A fresh install requires a new operation identity');
       ui.write(`Interrupted install ${original} requires cleanup before a fresh installation.\n`);
       if (!affirmative(await ask('Retry install? [y/N] '))) return { kind: 'cancelled', code: 130 };
       ui.write('Completing interrupted install cleanup...\n');
       await manager.retryInstall(admission, original, options.signal); checkCancellation();
-      ui.write('Cleanup completed. Starting a fresh installation.\n'); operationId = randomUUID();
+      ui.write('Cleanup completed. Starting a fresh installation.\n');
+      if (options.operationId === undefined) operationId = randomUUID();
       inspected = manager.inspect();
       if (inspected.kind === 'corrupt') throw new InstallerError('controller-corrupt', inspected.reason);
       if (inspected.kind === 'present' && inspected.snapshot.installation.activeReleaseId) {
@@ -63,7 +77,7 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
       }
     }
     if (inspected.kind === 'present' && inspected.snapshot.operation) throw new InstallerError('busy', 'An unfinished operation requires explicit reconciliation');
-    if (inspected.kind === 'present' && inspected.snapshot.lastResult?.operationId === operationId) {
+    if (expectedOfferId === undefined && inspected.kind === 'present' && inspected.snapshot.lastResult?.operationId === operationId) {
       const releaseId = inspected.snapshot.installation.activeReleaseId;
       if (releaseId) await showRetry('This operation already completed. Open the installed TUI with:\n', releaseId);
       else ui.write('This operation already completed.\n');
@@ -74,7 +88,25 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
     if (upgrading && inspected.kind === 'present') {
       delivery = inspected.snapshot.installation.delivery;
       ui.write(`Installed delivery: ${delivery.mode} ${delivery.repository}\n`);
-      const offer = await manager.checkUpgrade();
+      let offer: UpgradeOffer | undefined;
+      try {
+        if (expectedOfferId !== undefined) {
+          const releaseId = inspected.snapshot.installation.activeReleaseId!;
+          const port = delivery.mode === 'bundle' ? peers.bundle : peers.dev;
+          const selected = await port?.open(location, releaseId);
+          if (!selected || selected.releaseId !== releaseId || parseReleaseManifest(selected.manifest, { target }).releaseId !== releaseId) throw staleOffer();
+        }
+        offer = await manager.checkUpgrade(options.signal);
+      } catch (cause) {
+        checkCancellation();
+        if (expectedOfferId !== undefined) throw staleOffer(cause);
+        throw cause;
+      }
+      if (expectedOfferId !== undefined) {
+        const current = manager.inspect();
+        if (offer?.offerId !== expectedOfferId || current.kind !== 'present' ||
+          current.snapshot.revision !== inspected.snapshot.revision) throw staleOffer();
+      }
       if (!offer) { ui.write('The selected installation is current.\n'); return { kind: 'already-completed', code: 0 }; }
       if (!affirmative(await ask(`Upgrade ${offer.currentReleaseId ?? 'installation'} to ${offer.candidateReleaseId}? [y/N] `))) return { kind: 'cancelled', code: 130 };
       acceptedOfferId = offer.offerId;
@@ -99,13 +131,25 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
     }
     if (!affirmative(await ask(`${upgrading ? 'Upgrade' : 'Install'} this installation at ${location.home}? [y/N] `))) return { kind: 'cancelled', code: 130 };
     ready = upgrading
-      ? await manager.upgradeFromTerminal(admission, { protocolVersion: 1, operationId, installationId: location.installationId, action: 'upgrade', acceptedOfferId: acceptedOfferId! }, decision, options.signal)
+      ? await manager.upgradeFromTerminal(admission, { protocolVersion: 1, operationId, installationId: location.installationId, action: 'upgrade', acceptedOfferId: acceptedOfferId! }, decision, options.signal, expectedOfferId)
       : await manager.install(admission, operationId, delivery, decision, options.signal);
     checkCancellation();
     if (ready.state.phase !== 'ready' || ready.state.errorCode || !ready.state.candidateId) throw new InstallerError(ready.state.errorCode ?? 'installation-blocked', ready.state.message ?? 'Installation did not reach verified readiness');
   } catch (error) {
     const cancelled = options.signal?.aborted === true || error instanceof Error && (error.name === 'AbortError' || error.name === 'TerminalClosedError' || error instanceof InstallerError && error.code === 'cancelled');
-    try { ui.write(cancelled ? `Installation cancelled.${ready?.state.message ? '\n' + ready.state.message : ''}\n` : `${error instanceof InstallerError ? error.code : 'install-failed'}: ${error instanceof Error ? error.message : 'Installation failed'}\n`); } catch { /* The terminal may already be closed; never retry the operation. */ }
+    try {
+      ui.write(cancelled ? `Installation cancelled.${ready?.state.message ? '\n' + ready.state.message : ''}\n` : `${error instanceof InstallerError ? error.code : 'install-failed'}: ${error instanceof Error ? error.message : 'Installation failed'}\n`);
+      if (!cancelled) {
+        const inspected = manager.inspect();
+        if (inspected.kind === 'present' && inspected.upgradeRetryOperationId && inspected.snapshot.installation.activeReleaseId) {
+          const original = inspected.upgradeRetryOperationId, state = inspected.snapshot.operation;
+          if (state?.message && ready?.operationId !== original) ui.write(`${state.errorCode ?? 'upgrade-blocked'}: ${state.message}\n`);
+          ui.write(`To retry upgrade ${original} with the same candidate, run:\n`);
+          try { ui.write(`${await migrationRetryCommand(location, target, inspected.snapshot.installation.activeReleaseId, original)}\n`); }
+          catch { ui.write(`Verify the installed manager and private runtime at ${location.home} before retrying operation ${original}.\n`); }
+        }
+      }
+    } catch { /* The terminal may already be closed; never retry the operation. */ }
     return { kind: cancelled ? 'cancelled' : 'failed', code: cancelled ? 130 : 1, event: ready, errorCode: error instanceof InstallerError ? error.code : undefined };
   } finally { ui.close(); }
   // Manager returned only after ready commit and native lock release. No

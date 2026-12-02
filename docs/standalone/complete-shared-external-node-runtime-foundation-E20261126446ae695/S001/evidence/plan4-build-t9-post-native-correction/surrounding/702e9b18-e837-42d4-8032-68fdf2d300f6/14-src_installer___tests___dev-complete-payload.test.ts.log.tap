@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: dev-complete-payload-native-probe-and-fresh-installed-manager-inspect
+ok 1 - dev-complete-payload-native-probe-and-fresh-installed-manager-inspect
+  ---
+  duration_ms: 414105.195833
+  type: 'test'
+  ...
+# {"kind":"local-dev-native-smoke","mode":"dev","sourceCommit":"6d8bd5a35d296e3b5d43f3e83156b2bc89425f77","acceptedCommit":"6d8bd5a35d296e3b5d43f3e83156b2bc89425f77","releaseId":"dev-d6779b98e0d44fa3fe4be070956723eb0566946e07bcd0b9","nodeVersion":"v22.22.1","npmVersion":"10.9.4","cuda":"skip","files":55099,"payloadBytes":1743020652,"nativeProbe":"passed","freshManagerInspect":"passed","target":{"os":"darwin","arch":"arm64","baseline":"fixture"},"qualification":"Local native/fixture evidence only; no VM, Windows, IDE or live migration qualification","confirmedClosed":true}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 414263.102959

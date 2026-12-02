@@ -11,7 +11,7 @@
  * Unit suite: drive the wrapper over injected listRepos/readBlock/readFile/writeFile
  * seams (the guide-strip.test.ts pattern) to prove re-stamp / REPLACE-ONLY opt-out
  * / idempotency / best-effort-never-throws / empty-registry. Integration suite: a
- * source-scan that src/daemon/index.ts wires the hook after the config reconcile,
+ * source-scan that src/daemon/application.ts wires the hook after the config reconcile,
  * guarded — booting the real daemon headlessly is too heavy (same rationale as the
  * maintenance SOURCE-contract test).
  */
@@ -126,15 +126,15 @@ test('runBootSteeringRefresh over an empty registry returns an empty report, no 
 	assert.equal(writes.length, 0);
 });
 
-// --- integration: source-scan that the boot hook is wired in index.ts ---
+// --- integration: source-scan that the boot hook is wired in application.ts ---
 
-test('src/daemon/index.ts imports and calls runBootSteeringRefresh AFTER the reconcile, guarded', () => {
-	const indexPath = join(fileURLToPath(new URL('../', import.meta.url)), 'index.ts');
+test('src/daemon/application.ts imports and calls runBootSteeringRefresh AFTER the reconcile, guarded', () => {
+	const indexPath = join(fileURLToPath(new URL('../', import.meta.url)), 'application.ts');
 	const src = readFileSync(indexPath, 'utf8');
 
 	// (1) imported from steering-inject
 	assert.match(src, /import\s*\{[^}]*runBootSteeringRefresh[^}]*\}\s*from\s*'\.\/steering-inject\.js'/,
-		'index.ts imports runBootSteeringRefresh from ./steering-inject.js');
+		'application.ts imports runBootSteeringRefresh from ./steering-inject.js');
 
 	// (2) called, AFTER the config reconcile (the reconcileConfigFile call site)
 	const reconcileIdx = src.indexOf('reconcileConfigFile(');

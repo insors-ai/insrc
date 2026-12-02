@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796065387162-z1dlgb",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-11-30T19:03:46.366Z",
+    "epicCreatedAt": "2026-11-30T19:03:46.366Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 39202,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "4293ac813c837915",
+    "epicSlug": "raise-slow-vm-bootstrap-qualification-time",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "bdedfe130a36439086747cdf293f0b21c6ba6fd3c98bac5d639f43dc9b9d30e1",
+        "at": "2026-11-30T19:03:46.383Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T19:32:57.243Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "4293ac813c837915",
+      "slug": "EPIC-4293ac813c837915"
+    }
+  },
+  "body": {
+    "title": "Raise slow-VM bootstrap qualification time limits",
+    "reproduction": "Run native runtime foundation qualification in an isolated USB-backed macOS ARM64 UTM guest with the trusted slow-VM profile. In run 371f076c-2f73-4402-b976-1d36b78a7734, live acquisition, protected publication recovery, and offline reuse passed. The real bootstrap publication case reached its 2,400,000 ms timeout before the qualification reached application validation. The cancellation case passed and the managed home was disposed. [[c1]]",
+    "rootCause": "The native bootstrap test gets its slow-VM case timeout from the coordinator file allowance, set to 40 minutes in the fixed policy. The native qualifier runs two bootstrap cases in the same retained child command, so its per-command ceiling must cover their combined allowances plus overhead. The evidence identifies the expired test clock. It does not establish how much longer the publication case needs. [[c1]] [[c2]] [[c3]] [[c4]]",
+    "fixIntent": "For UTM and OrbStack native qualification, give slow-profile test files and bootstrap cases an 80-minute allowance, and give the containing native command three hours. Preserve normal timing, explicit short clock overrides, whole-run work and cleanup bounds, and Windows qualification status. Validate policy selection and propagation, then verify the longer budget in an isolated UTM run. This is a follow-up to the existing qualification budget issue and unblocks the runtime foundation's T10 macOS gate. [[c1]] [[c2]] [[c4]] [[c5]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-serial-audit.json"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/installer/operation-time-budgets.mjs:12-14"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/__tests__/bootstrap.test.ts:22"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/qualify-runtime-foundation.mjs:197-204"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-a5d5b2bb021655d0"
+    }
+  ]
+}

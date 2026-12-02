@@ -1,0 +1,24 @@
+{
+  "currentSavePath": "/Volumes/VM DISK/insrc-macos-arm64.utm/Data/vmstate",
+  "dev": 16777244,
+  "ino": 1193,
+  "bytes": 1476399104,
+  "uid": 501,
+  "mtimeNs": 1795982002672774309,
+  "oldStateRetained": {
+    "oldPath": "/Volumes/VM DISK/insrc-macos-arm64.utm/Data/vmstate",
+    "retainedPath": "/Volumes/VM DISK/insrc-macos-arm64.utm/Data/vmstate-retained-before-current-qualification-20261129T195225Z",
+    "dev": 16777244,
+    "ino": 1148,
+    "uid": 501,
+    "bytes": 3154120704,
+    "mtimeNs": 1795958630783038310,
+    "sameOriginalInode": true,
+    "reason": "UTM save-current failed exclusive create because older resumed save file remained; preserve old file byte-for-byte, then save current paused machine. No discard/force/kill."
+  },
+  "originalSaveSession": 77793,
+  "exitCode": 0,
+  "bootSessionBeforeSave": "FC77F421-DD44-47A3-9B1F-3B97E03FEC39",
+  "nativeResultBeforeSave": "pass",
+  "forceOrDiscardUsed": false
+}

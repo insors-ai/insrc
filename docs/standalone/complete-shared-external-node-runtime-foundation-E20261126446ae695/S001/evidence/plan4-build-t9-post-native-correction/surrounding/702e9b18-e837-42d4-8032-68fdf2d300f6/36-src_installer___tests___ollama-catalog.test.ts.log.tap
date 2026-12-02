@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: enabled-target-policy-requires-matching-native-evidence-and-mandatory-linux-route
+ok 1 - enabled-target-policy-requires-matching-native-evidence-and-mandatory-linux-route
+  ---
+  duration_ms: 4.435875
+  type: 'test'
+  ...
+# Subtest: manual-user-level-guidance-preserves-disabled-target-status
+ok 2 - manual-user-level-guidance-preserves-disabled-target-status
+  ---
+  duration_ms: 41976.213125
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42268.017583

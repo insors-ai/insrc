@@ -1,0 +1,745 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 16,
+        "contentHash": "fab1363dabb6d28095c3201c328b2cf33aff76f7b846e538c3b668dd0cdd5a09",
+        "at": "2026-12-02T12:42:28.623Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "createdAt": "2026-12-02T08:22:48.954Z",
+    "updatedAt": "2026-12-02T12:42:28.543Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "epicSlug": "expose-shared-installer-discovery-exact-upgrade",
+    "revision": 16
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "0ad509fdc",
+        "ranAt": "2026-12-02T12:32:03.124Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/manager-observation.test.ts",
+                "title": "managed bundle and dev selection use verified control and reject changed state",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/lifecycle-peer.test.ts",
+                "title": "the real manager waits past a graceful acknowledgement for wrapper exit, and reconciliation needs the exact retained receipt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "versioned-inspection-and-legacy-manager-wire-compatibility",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/manager-observation.test.ts",
+                "title": "installed manager emits typed inspection separately from the legacy NDJSON wire",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/manager-observation.test.ts",
+                "title": "blocked upgrade reports exact retry and projects only verified hook diagnostics",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/bundle-recovery.test.ts",
+                "title": "interrupted-bundle-preparation-retries-the-bound-offer-without-a-dependency-attempt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/bundle-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 144252,
+            "titles": [
+              {
+                "title": "fresh-bundle-peer-validates-durable-descriptor-without-resolve-map",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted-bundle-preparation-retries-the-bound-offer-without-a-dependency-attempt",
+                "result": "pass"
+              },
+              {
+                "title": "private-release-offer-bound-supports-full-descriptors-without-widening-other-records",
+                "result": "pass"
+              },
+              {
+                "title": "bundle-recovery-runtime-transport-refuses-unknown-URLs-before-opening-any-resource",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/lifecycle-peer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4589,
+            "titles": [
+              {
+                "title": "an absent endpoint and an actor-released data lease leave selected daemon observation uncertain",
+                "result": "pass"
+              },
+              {
+                "title": "the real manager waits past a graceful acknowledgement for wrapper exit, and reconciliation needs the exact retained receipt",
+                "result": "pass"
+              },
+              {
+                "title": "explicit restart recovery resumes the original drain and waits for exact exit before activating",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/manager-observation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 153860,
+            "titles": [
+              {
+                "title": "managed bundle and dev selection use verified control and reject changed state",
+                "result": "pass"
+              },
+              {
+                "title": "installed manager emits typed inspection separately from the legacy NDJSON wire",
+                "result": "pass"
+              },
+              {
+                "title": "blocked upgrade reports exact retry and projects only verified hook diagnostics",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "b869b47a3",
+        "ranAt": "2026-12-02T12:23:02.811Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "fresh-home-read-only-discovery-without-node-or-daemon",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 112508,
+            "titles": [
+              {
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              },
+              {
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 617,
+            "titles": [
+              {
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              },
+              {
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "31e7287ee",
+        "ranAt": "2026-12-02T11:13:42.726Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 110198,
+            "titles": [
+              {
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              },
+              {
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/install-retry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 47978,
+            "titles": [
+              {
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "title": "install-retry-requires-explicit-terminal-admission-and-original-install-intent",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              },
+              {
+                "title": "install-cleanup-rejects-every-other-owner-admission-before-writes",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect",
+                "result": "pass"
+              },
+              {
+                "title": "repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first",
+                "result": "pass"
+              },
+              {
+                "title": "decline-creates-no-dependency-context-record-or-process-and-remains-certain",
+                "result": "pass"
+              },
+              {
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "0ad509fdc",
+        "ranAt": "2026-12-02T12:34:43.067Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 54635,
+            "titles": [
+              {
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              },
+              {
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "ec0b24b57",
+        "ranAt": "2026-12-02T12:42:28.543Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "fresh-home-read-only-discovery-without-node-or-daemon",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/manager-observation.test.ts",
+                "title": "installed manager emits typed inspection separately from the legacy NDJSON wire",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/manager-observation.test.ts",
+                "title": "blocked upgrade reports exact retry and projects only verified hook diagnostics",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "host-installer-regressions-and-s6-vsix-asset-verification",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/evidence/t5-host-validation.md records 47 scoped macOS passes (af1cc9b0-619b-4fc4-bad8-259c9d6e68b7) and 13 follow-up passes (4b68260f-7917-4f5c-be74-74b50ae4b13f), with child-process cleanup confirmed for both."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 116413,
+            "titles": [
+              {
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              },
+              {
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 54872,
+            "titles": [
+              {
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              },
+              {
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/install-retry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 48971,
+            "titles": [
+              {
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "title": "install-retry-requires-explicit-terminal-admission-and-original-install-intent",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              },
+              {
+                "title": "install-cleanup-rejects-every-other-owner-admission-before-writes",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect",
+                "result": "pass"
+              },
+              {
+                "title": "repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first",
+                "result": "pass"
+              },
+              {
+                "title": "decline-creates-no-dependency-context-record-or-process-and-remains-certain",
+                "result": "pass"
+              },
+              {
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/manager-observation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 155334,
+            "titles": [
+              {
+                "title": "managed bundle and dev selection use verified control and reject changed state",
+                "result": "pass"
+              },
+              {
+                "title": "installed manager emits typed inspection separately from the legacy NDJSON wire",
+                "result": "pass"
+              },
+              {
+                "title": "blocked upgrade reports exact retry and projects only verified hook diagnostics",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 657,
+            "titles": [
+              {
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              },
+              {
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -36,9 +36,9 @@ test('qualification-profile-selects-frozen-normal-and-slow-vm-role-budgets', asy
     git: { buildMs: 600000, fileMs: 30000, runMs: 40000, cleanupMs: 5000 },
     runtime: { acquisitionMs: 600000, verificationMs: 120000, resourceDrainMs: 5000 } };
   const slow = { profile: 'slow-vm',
-    coordinator: { buildMs: 2400000, fileMs: 2400000, runMs: 14400000, cleanupMs: 30000 },
+    coordinator: { buildMs: 2400000, fileMs: 4800000, runMs: 14400000, cleanupMs: 30000 },
     manager: { buildMs: 2400000, fileMs: 2400000, runMs: 14400000, cleanupMs: 120000 },
-    qualification: { buildMs: 7200000, fileMs: 7200000, runMs: 18000000, cleanupMs: 300000 },
+    qualification: { buildMs: 7200000, fileMs: 10800000, runMs: 18000000, cleanupMs: 300000 },
     git: { buildMs: 2400000, fileMs: 120000, runMs: 180000, cleanupMs: 30000 },
     runtime: { acquisitionMs: 2400000, verificationMs: 480000, resourceDrainMs: 30000 } };
   const program = `import assert from 'node:assert/strict';${load}

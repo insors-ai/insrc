@@ -14,7 +14,7 @@ import { createDevPreparationWork, readDevPayloadMetadata } from './dev-payload.
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import { join } from 'node:path';
-import { runTerminalInstall } from './terminal-install.js';
+import { assertExpectedOfferId, runTerminalInstall } from './terminal-install.js';
 import { terminalAbort } from './terminal-abort.js';
 import { InstallerManager } from './manager.js';
 import { executeOllamaServiceWorker } from './ollama-service-worker.js';
@@ -70,16 +70,21 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
   requireTerminal();
   if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the published target-specific installer');
   const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
-  let home: string | undefined, installationId = 'default', operationId: string | undefined, retry = false;
+  let home: string | undefined, installationId = 'default', operationId: string | undefined, expectedOfferId: string | undefined, retry = false;
+  const supplied = new Set<string>();
   for (let index = 0; index < args.length; index++) {
-    const key = args[index];
-    if (key === '--launch-tui') { if (retry) throw new InstallerError('schema-invalid', 'Duplicate launcher flag'); retry = true; continue; }
+    const key = args[index]!;
+    if (supplied.has(key)) throw new InstallerError('schema-invalid', 'Duplicate terminal installer flag');
+    supplied.add(key);
+    if (key === '--launch-tui') { retry = true; continue; }
     const value = args[++index]; if (!value) throw new InstallerError('schema-invalid', 'Missing terminal installer argument');
     if (key === '--home') home = value;
     else if (key === '--installation-id') installationId = value;
     else if (key === '--operation-id') operationId = value;
+    else if (key === '--expected-offer-id') { assertExpectedOfferId(value); expectedOfferId = value; }
     else throw new InstallerError('schema-invalid', 'Unknown terminal installer argument');
   }
+  if (expectedOfferId !== undefined && (retry || target.os === 'win32')) throw new InstallerError('schema-invalid', 'Expected offer requires the POSIX interactive upgrade path');
   assertToken(installationId); if (operationId) assertToken(operationId);
   const location = resolveInstallationLocation(installationId, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
   const runtime = await resolveControlRuntime(location, privateRuntimeIdentity(target));
@@ -93,7 +98,7 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
   const terminal = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
   const abort = terminalAbort(terminal, message => { process.stdout.write(message); });
   try {
-    const result = await runTerminalInstall({ location, target, peers, operationId, signal: abort.signal, ui: {
+    const result = await runTerminalInstall({ location, target, peers, operationId, expectedOfferId, signal: abort.signal, ui: {
       streams: process, ask: question => terminal.question(question, { signal: abort.signal }),
       write: message => { process.stdout.write(message); }, close: () => abort.close(),
     } });

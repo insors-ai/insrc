@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-runtime-foundation",
+  "target": {
+    "os": "darwin",
+    "arch": "arm64",
+    "baseline": "qualifier-error-fixture"
+  },
+  "platformRelease": "27.0.0",
+  "orchestrator": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "root": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w",
+  "home": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/hJkE377",
+  "profile": "normal",
+  "timeBudgets": {
+    "profile": "normal",
+    "coordinator": {
+      "buildMs": 600000,
+      "fileMs": 600000,
+      "runMs": 5400000,
+      "cleanupMs": 5000
+    },
+    "manager": {
+      "buildMs": 600000,
+      "fileMs": 600000,
+      "runMs": 5400000,
+      "cleanupMs": 5000
+    },
+    "qualification": {
+      "buildMs": 3600000,
+      "fileMs": 3600000,
+      "runMs": 7200000,
+      "cleanupMs": 5000
+    },
+    "git": {
+      "buildMs": 600000,
+      "fileMs": 30000,
+      "runMs": 40000,
+      "cleanupMs": 5000
+    },
+    "runtime": {
+      "acquisitionMs": 600000,
+      "verificationMs": 120000,
+      "resourceDrainMs": 5000
+    }
+  },
+  "startedAt": "2026-11-29T13:20:20.974Z",
+  "releaseEnablement": false,
+  "status": "fail",
+  "runId": "95dc3141-1b1c-4ca2-9797-d5d6189a957c",
+  "sourceCommit": "7a871e6b949203fd00dbed99d2bb80fa49b26937",
+  "sourceDigests": {
+    "inputFingerprint": "e1c52766f87dfabeca71e5dc42b1b67f15fef5f5a1582c80d52553123350aa37",
+    "outputFingerprint": "f59bd69b4a4b2d12e130dce388c06f60970b5278877e09a2b08d78e149c5a66b",
+    "qualifier": "7f37fc0a827bb875bb587326a14753514de91f398415bbb56868e96d0f50d31e"
+  },
+  "error": {
+    "message": "Expected values to be strictly equal:\n\nfalse !== true\n",
+    "code": "ERR_ASSERTION"
+  },
+  "finalActorCleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "homeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/qe-l9hPxa/iq-58Id8w/hJkE377",
+    "actorDisposition": "original-scope-confirmed-closed"
+  },
+  "finishedAt": "2026-11-29T13:20:21.450Z"
+}

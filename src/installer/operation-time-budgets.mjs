@@ -9,12 +9,14 @@ function policy(profile) {
   const slow = profile === 'slow-vm';
   return Object.freeze({
   profile,
-  coordinator: slow ? scope(2_400_000, 2_400_000, 14_400_000, 30_000) : scope(600_000, 600_000, 5_400_000, 5_000),
+  coordinator: slow ? scope(2_400_000, 4_800_000, 14_400_000, 30_000) : scope(600_000, 600_000, 5_400_000, 5_000),
   manager: slow ? scope(2_400_000, 2_400_000, 14_400_000, 120_000) : scope(600_000, 600_000, 5_400_000, 5_000),
-  qualification: slow ? scope(7_200_000, 7_200_000, 18_000_000, 300_000) : scope(3_600_000, 3_600_000, 7_200_000, 5_000),
+  // The bootstrap command runs two slow-profile cases in sequence.
+  qualification: slow ? scope(7_200_000, 10_800_000, 18_000_000, 300_000) : scope(3_600_000, 3_600_000, 7_200_000, 5_000),
   git: slow ? scope(2_400_000, 120_000, 180_000, 30_000) : scope(600_000, 30_000, 40_000, 5_000),
   runtime: Object.freeze({ acquisitionMs: slow ? 2_400_000 : 600_000,
     verificationMs: slow ? 480_000 : 120_000, resourceDrainMs: slow ? 30_000 : 5_000 }),
+    lifecycle: Object.freeze({ shutdownMs: slow ? 480_000 : 120_000 }),
   });
 }
 
@@ -39,4 +41,19 @@ export function qualificationNodeArguments(args) {
   const context = globalThis[contextKey];
   if (!context || (args[0] === '--import' && args[1] === context.preload)) return args;
   return ['--import', context.preload, ...args];
+}
+
+/** Normalize case aliases and inherit the admitted policy across processes. */
+export function qualificationEnvironment(inherited) {
+  const env = { ...inherited };
+  const profile = operationTimeBudgets().profile;
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() !== 'INSRC_QUALIFICATION_PROFILE') continue;
+    if (qualificationAdmitted() && env[key] !== undefined && env[key] !== profile) {
+      throw invalid('Child qualification profile conflicts with the admitted process policy');
+    }
+    delete env[key];
+  }
+  env.INSRC_QUALIFICATION_PROFILE = profile;
+  return env;
 }

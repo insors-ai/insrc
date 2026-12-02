@@ -1,0 +1,673 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796192594709-6zfl9z",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:28:59.829Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 344764,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "epicSlug": "expose-shared-installer-discovery-exact-upgrade",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796192594709-6zfl9z",
+    "hldEffectiveHash": "2829554c5b2cfbc51c509d029aa7e3d62e05e5a647554d39617193ac94ce5679",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Expose shared installer discovery and exact upgrade handoff for IDEs",
+    "standalone": true,
+    "sizeClass": "feature",
+    "triageRationale": "One cohesive installer-owner capability for two IDE clients. It needs a versioned read-only boundary that can be used before the private runtime exists, durable operation/readiness/retry projection, and a compatible terminal offer handoff and revalidation. Existing verification, lifecycle, offer and terminal code can be reused. Multiple bounded build tasks are needed within one standalone design.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "7d45b3c1d854ad741b8ef05c3f0949b66ba7d2dc75eac4e7e18ac36682aedc79",
+        "at": "2026-12-02T06:28:59.945Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T07:55:49.673Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9e89cd7ff11bb7dafdca54f60092ef5a6247b82a"
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "Give VS Code and JetBrains one read-only way to discover an installation, inspect the selected daemon and recover the right operation. Let both clients hand an exact upgrade offer to the same native installer terminal. The installer verifies the offer before dependency consent or lifecycle work, and existing manual use keeps the same prompts and TUI handoff."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Expose shared installer discovery and exact upgrade handoff for IDEs"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "terminalMain",
+          "signature": "terminalMain(args?: readonly string[]): Promise<void>",
+          "parameters": [
+            {
+              "name": "args",
+              "type": "readonly string[]",
+              "purpose": "Shared arguments. Terminal install accepts an optional expected offer. Discovery is a separate read-only mode.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "One bounded typed discovery result in inspection mode. The invocation otherwise retains the existing interactive terminal contract."
+          },
+          "preconditions": [
+            "Use a verified target-specific canonical script. Validate the normalized home, target, installation ID and mode before accessing installed paths.",
+            "Read-only discovery accepts redirected stdin. An interactive install or upgrade requires a native terminal."
+          ],
+          "postconditions": [
+            "A fresh usable home returns missing without private Node or a daemon. Managed observation uses only the verified installed private runtime and selected release.",
+            "A supplied expected offer applies only to an existing managed upgrade. Revalidate it before dependency prompts or shutdown."
+          ],
+          "errors": [
+            {
+              "type": "inspection-unavailable",
+              "condition": "Home, target, executable or inspection capability cannot be verified."
+            },
+            {
+              "type": "offer-stale",
+              "condition": "The current managed offer does not match the supplied ID."
+            }
+          ]
+        },
+        {
+          "name": "inspectController",
+          "signature": "inspectController(location: InstallationLocation): ControllerInspection",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Canonical home, installation identity and endpoint used by the shared owner.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ControllerInspection",
+            "meaning": "Existing private controller result used to derive the disclosed inspection projection."
+          },
+          "preconditions": [
+            "Run with owner-side bounded reads, with no controller lease acquisition."
+          ],
+          "postconditions": [
+            "Validate enrollment and controller using the existing parser. Keep raw snapshots, native handles and private records on the owner side."
+          ],
+          "errors": [
+            {
+              "type": "controller-corrupt",
+              "condition": "Managed identity or protected controller records disagree."
+            }
+          ]
+        },
+        {
+          "name": "resolveInstalledControl",
+          "signature": "resolveInstalledControl(location: InstallationLocation, releaseId: string, target: Target, options?: { signal?: AbortSignal; integrity?: IntegrityOperation }): Promise<InstalledControl>",
+          "parameters": [
+            {
+              "name": "location",
+              "type": "InstallationLocation",
+              "purpose": "Exact selected home and endpoint.",
+              "optional": false
+            },
+            {
+              "name": "releaseId",
+              "type": "string",
+              "purpose": "Release selected by the verified controller.",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "Target",
+              "purpose": "The qualified installation target.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ signal?: AbortSignal; integrity?: IntegrityOperation }",
+              "purpose": "Existing operation-bounded verification context.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<InstalledControl>",
+            "meaning": "Owner-verified release control tuple and private runtime used to call the selected manager."
+          },
+          "preconditions": [
+            "Read the existing bundle or dev receipt. Verify contained files and native target before launching control."
+          ],
+          "postconditions": [
+            "Confirm selection again before exposing or using the tuple. Apply existing integrity scope and cancellation rules."
+          ],
+          "errors": [
+            {
+              "type": "candidate-conflict",
+              "condition": "Selection, inventory, receipt, entrypoint or runtime identity differs."
+            }
+          ]
+        },
+        {
+          "name": "managerMain",
+          "signature": "managerMain(args?: readonly string[]): Promise<void>",
+          "parameters": [
+            {
+              "name": "args",
+              "type": "readonly string[]",
+              "purpose": "Existing installed-manager invocation or additive typed read-only inspection mode.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "In the inspection mode, returns versioned selection/readiness, operation diagnostics and exact eligible recovery identity."
+          },
+          "preconditions": [
+            "Invoke only the owner-verified manager using its private Node. Do not attempt old-manager protocol fallbacks for typed inspection."
+          ],
+          "postconditions": [
+            "Retain legacy NDJSON request/event behavior in its existing mode. Keep inspection advisory and revalidate any later command under the existing owner rules."
+          ],
+          "errors": [
+            {
+              "type": "inspection-unsupported",
+              "condition": "Installed manager does not expose the typed observation capability."
+            },
+            {
+              "type": "inspection-uncertain",
+              "condition": "Owner observations are stale or cannot prove exact readiness."
+            }
+          ]
+        },
+        {
+          "name": "runTerminalInstall",
+          "signature": "runTerminalInstall(options: TerminalInstallOptions & { expectedOfferId?: string }): Promise<TerminalOutcome>",
+          "parameters": [
+            {
+              "name": "options",
+              "type": "TerminalInstallOptions & { expectedOfferId?: string }",
+              "purpose": "Optional expected offer names the exact installation and candidate in the owner-generated token.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<TerminalOutcome>",
+            "meaning": "Existing terminal outcome scoped to verified installation identity."
+          },
+          "preconditions": [
+            "A supplied expected offer must match the terminal's newly resolved eligible upgrade offer, using the currently selected delivery."
+          ],
+          "postconditions": [
+            "Stale returns before dependency acquisition/consent and graceful shutdown. Existing manager acceptance revalidation remains authoritative at admission. Terminal retains confirmation, Ollama choices and success-to-TUI."
+          ],
+          "errors": [
+            {
+              "type": "offer-stale",
+              "condition": "Offer changed, disappeared, or belongs to another installation."
+            },
+            {
+              "type": "schema-invalid",
+              "condition": "Expected offer is malformed, duplicated or combined with discovery."
+            }
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Canonical pre-runtime discovery mode",
+        "change": "new",
+        "details": "Add an explicit read-only inspection mode to the existing target-rendered POSIX install script. Use the same verified delivery file already consumed by S6 T3. Do not add an installer asset or depend on system Node. For fresh discovery, validate the canonical absolute home and installation token, reject linked or unreadable path components, and require positive absence of managed and known legacy identity/data/socket markers. Check only bounded known paths. Classify a reachable or visibly present legacy installation as unmanaged and an ambiguous home as uncertain.\n\nFor a managed home use only the publisher-pinned private Node path and digest from the target script. Run a release-built, dependency-bounded read-only helper delivered within that exact verified script. Feed its fixed bytes via stdin so the helper size is independent of per-argument limits. Remove ambient Node injection settings and pass the home, identity and optional launch ID as literal data. Keep the helper out of runtime download, bootstrap publication, installation and owner-lock writes.\n\nThe helper reuses the canonical controller/receipt checks, verifies the selected installed manager and runtime, and invokes its versioned read-only mode for platform-owned readiness and retry projection. Distinguish verified stopped from absent connection or unclear ownership. Refuse damaged, foreign or unsupported state. Read limits and existing bounded deadline profiles apply to each stage and the end-to-end observation. The client cancels and drains its inspection child on deadline without killing the daemon. No home creation, downloaded runtime, spool file, lock creation or write occurs in discovery.",
+        "callSites": [
+          "src/installer/location.ts:40",
+          "src/installer/terminal-main.ts:24",
+          "src/installer/installed-receipt.ts:42"
+        ]
+      },
+      {
+        "entity": "Versioned selected-installation observation",
+        "change": "new",
+        "details": "One bounded schema-versioned result identifies the requested installation and target, controller revision when present, selected bundle/dev release and verified control tuple when available, and a managed readiness variant containing the exact release and instance and canonical endpoint. Separate missing, unmanaged, unsupported, corrupt/uncertain, ready/stopped and busy/blocked outcomes. Select only under the existing receipt and controller ownership rules. Compare the observation against the same controller revision after the checks and fail closed on changes.\n\nProject at most one current and one last operation. Include typed phase, failure code, permitted hook ID, version and stage when present in bound owner evidence, and exact original operation ID eligible for explicit retry. Existing private controller/receipt/exit/journal sources remain authoritative. A display projection never validates a hook, proves exit or authorizes a mutation. The manager revalidates ID, phase and ownership at explicit retry.\n\nPublic parts exclude protected capability values, leases, raw journal/controller state and environment credentials. Any operator-facing detail is bounded, sanitized and versioned. Older managers can answer existing requests; a missing typed inspection capability returns unsupported.",
+        "callSites": [
+          "src/installer/controller-store.ts:57",
+          "src/installer/manager-entry.ts:16",
+          "src/installer/lifecycle-peer.ts:76",
+          "src/installer/installed-launcher.ts:33"
+        ]
+      },
+      {
+        "entity": "Install terminal launch and recovered operation identity",
+        "change": "invariant-change",
+        "details": "The terminal supplies a non-secret, unique launch operation ID. Explicit first-install retry must still finish S3 cleanup under the old operation's owner first. An unused, caller-supplied launch operation ID then becomes the fresh install operation ID. Verify it is distinct from the interrupted ID and unused under the new operation lock. Persist the ordinary fresh intent before side effects. Without a supplied ID, keep generating a fresh ID as before.\n\nThe typed projection only links a launch ID to a matching verified active or last operation in the selected installation. At most one operation can own each submitted ID. A used or colliding ID is rejected or reported as an already bound operation when appropriate. If the controller has advanced beyond the available evidence, report uncorrelated and never infer that a later operation belongs to the launch. Upgrade retry always keeps its existing operation ID.",
+        "callSites": [
+          "src/installer/terminal-install.ts:30",
+          "src/installer/controller-store.ts:57",
+          "src/installer/manager-entry.ts:16"
+        ],
+        "schemaDiff": "Keep the existing durable controller schema and separately owned old cleanup record. Preserve a new, unused caller launch operation ID across cleanup when provided."
+      },
+      {
+        "entity": "Expected upgrade offer handoff",
+        "change": "field-add",
+        "details": "Add optional --expected-offer-id to the qualified POSIX installer and terminal bootstrap. Parse and reject malformed or duplicate arguments before mutable work. This field expresses an expectation, with direct user confirmation still owned by the terminal. With an expectation, require an existing managed installation, freshly resolve the current selected-delivery offer and compare exact ID. A stale, unavailable, wrong-home or incompatible offer ends the terminal attempt before prompts for dependencies, dependency service changes, shutdown or candidate selection.\n\nOnce the terminal has verified the offer and obtained consent, use the existing owner-checked upgrade admission to revalidate the accepted offer before changing lifecycle state. A manual invocation without the flag keeps terminal-driven offer selection, confirmation and TUI handoff. Windows remains deferred. VS Code and JetBrains consume the same contract in their own Stories.",
+        "callSites": [
+          "src/installer/terminal-main.ts:24",
+          "src/installer/terminal-install.ts:30",
+          "src/installer/manager.ts:170",
+          "src/installer/manager.ts:201"
+        ],
+        "schemaDiff": "Optional argument only. The existing ManagerRequest.acceptedOfferId is reused; machine install remains rejected."
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Cold discovery encounters unsafe, foreign or unverified state",
+          "detection": "The target/path/identity check fails, legacy markers appear, the verified runtime is unavailable, or an installed receipt/control does not match.",
+          "response": "Return a distinct bounded unmanaged, unsupported or uncertain result. Do not create a home, acquire a write lock, download a runtime or substitute a manager.",
+          "userImpact": "The IDE can report why managed actions are unavailable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Observation is interrupted or crosses a controller revision",
+          "detection": "The read deadline expires, the managed child is cancelled, readiness does not match, or the controller advances across the read.",
+          "response": "Close the owned inspection process and report uncertainty. Reject the outstanding observation. A new explicit read starts again.",
+          "userImpact": "The IDE cannot mistake a stale child response for daemon readiness.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A tracked launch ID is stale or already used",
+          "detection": "Fresh-install admission finds an existing intent for the ID or the ID equals the old cleanup operation.",
+          "response": "Keep the original recovery ownership. Refuse reuse, or read back the exact already-bound operation when supported.",
+          "userImpact": "The terminal cannot attribute a new installation or later success to a different existing operation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Expected upgrade offer is invalid or stale",
+          "detection": "Argument validation fails or the current selected managed offer differs at terminal verification or manager admission.",
+          "response": "Report schema-invalid or offer-stale and exit without prompting for dependencies or changing the daemon or selected release. A request with an expectation never enters first-install recovery.",
+          "userImpact": "An IDE confirmation cannot authorize a newly selected candidate.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A blocked migration lacks usable owner evidence",
+          "detection": "The observation cannot bind retry, hook stage/version or operation state to exact retained owner evidence.",
+          "response": "Report the certain fields and omit unproven retry or diagnostics. Explicit retry remains owner-gated.",
+          "userImpact": "The client sees what is known while protected proof remains private.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A fresh usable home has no runtime and no daemon",
+          "expected": "The target script emits a missing result without creating or modifying the home."
+        },
+        {
+          "input": "A manager responds on the IPC endpoint with a different installation or release",
+          "expected": "Return managed readiness uncertain and do not advertise start or recovery capability."
+        },
+        {
+          "input": "Explicit first-install cleanup precedes a new IDE launch",
+          "expected": "Retain the unused requested launch ID for the newly admitted operation, keep the old cleanup result individually owned, and project exact correlation."
+        },
+        {
+          "input": "Manual interactive install or upgrade provides no expected offer",
+          "expected": "Preserve current selection, prompts, cancellation and same-terminal TUI handoff."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Canonical installation and private controller state remain owner-validated. Observations perform no installation, acquisition or controller writes.",
+          "source": "c3"
+        },
+        {
+          "text": "The installed manager executes only verified selected-release control with its private Node and revalidates mutations under normal owner rules.",
+          "source": "c4"
+        },
+        {
+          "text": "First-install cleanup and upgrade retry retain their separate admission paths. The original failed migration ID remains the retry identity.",
+          "source": "c5"
+        },
+        {
+          "text": "Terminal consent and manager revalidation govern upgrades. Successful installation hands the same terminal to the verified TUI after lock release.",
+          "source": "c6"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Canonical Node 22 and node:test with node:assert/strict, shared installer disposable-home/terminal fixtures and existing VSIX asset-verification regression. Run only surrounding host tests per task and one combined scoped host run. VM/release qualification and IDE integration remain with their existing stories.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Validate read-only argument eligibility, typed projection/limits, public-data redaction and unchanged wire behavior.",
+          "subjects": [
+            "fresh-home-read-only-discovery-without-node-or-daemon",
+            "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+            "versioned-inspection-and-legacy-manager-wire-compatibility",
+            "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+            "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates",
+            "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          ],
+          "fixturesNeeded": [
+            "Fresh, legacy, corrupt and managed temporary homes; verified selected bundle and dev records, stale/mismatched revision and endpoint, old manager, redirectable read-only child, no private runtime in fresh fixture."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise the rendered owner script, exact managed status and original terminal behavior through real bounded local control paths.",
+          "subjects": [
+            "fresh-home-read-only-discovery-without-node-or-daemon",
+            "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+            "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+            "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates",
+            "expected-offer-mismatch-no-dependency-prompt-or-shutdown",
+            "offer-changes-after-terminal-confirmation-fail-at-owner-admission",
+            "manual-terminal-and-exact-offer-success-retain-same-terminal-tui",
+            "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          ],
+          "fixturesNeeded": [
+            "Controlled target-pinned Node and manifest/control assets, fake dependency effect and shutdown sentinels, canceled/stale offer and resumed install, native terminal fixture preserving prompt input/output and TUI."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "fresh-home-read-only-discovery-without-node-or-daemon",
+            "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "versioned-inspection-and-legacy-manager-wire-compatibility",
+            "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+            "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "expected-offer-mismatch-no-dependency-prompt-or-shutdown",
+            "offer-changes-after-terminal-confirmation-fail-at-owner-admission",
+            "manual-terminal-and-exact-offer-success-retain-same-terminal-tui"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The installed manager accepts existing NDJSON actions after reading its selected receipt and private runtime. Installer inspection exposes partial state through message text. The canonical terminal resolves and confirms its own offer, and explicit first-install recovery issues a fresh ID. See [[c4]], [[c5]], [[c6]] and [[c7]].",
+      "stateAfter": "Existing installs retain their controller and durable records. Updated qualified scripts provide a no-write inspection mode, compatible installed managers return a versioned projection, and the canonical terminal supports an optional expected offer ID.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Ship additive inspection and expected-offer capabilities using normal qualified release publication. Leave existing controller and runtime state in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Detect typed observation support per selected installed manager and preserve existing ordinary requests and manual install/upgrade. A manager missing the capability remains explicitly unsupported until the user installs a compatible release through the normal managed path.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Preserve the new unused terminal launch ID across any subsequent explicit first-install cleanup using the existing durable fresh intent. Keep existing cleanup, prior results and migration proof under their original operation IDs.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Existing CLI arguments, manager events, receipts, snapshots, manual interactive flows and previous operation IDs remain readable without migration. Reverting the new control asset does not rewrite existing state. Machine inspection and exact-offer handoff are opt-in versioned surfaces.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Read-only mode in the canonical terminal asset",
+        "oneLineSummary": "Use one verified target script for cold discovery and interactive installation.",
+        "approach": "Add a small pre-runtime discovery mode to the canonical script. For managed homes it verifies the already installed private Node, runs owner-built read-only probe logic carried by the verified script, and asks the verified selected manager for typed lifecycle observation. Extend the same terminal script to revalidate an optional expected offer.",
+        "pros": [
+          "Both IDEs receive the same input from the existing release asset lane.",
+          "Preserves the existing VSIX installer asset set and avoids a downloaded runtime on discovery.",
+          "Reuses private controller, manager, retained evidence and lifecycle verification."
+        ],
+        "cons": [
+          "Requires a narrow, independently bounded pre-runtime shell path and a versioned managed probe."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Separate release-owned native discovery executable",
+        "oneLineSummary": "Publish a standalone per-target read-only discovery binary in addition to the canonical terminal script.",
+        "approach": "Add a separate target-built discovery executable to inspect fresh homes and invoke verified installed control for managed cases. Continue to use the canonical terminal script for expected-offer revalidation and interactive changes.",
+        "pros": [
+          "The cold entry point does not depend on shell parsing or system hash-tool discovery.",
+          "Separates inspection and interactive assets at the executable level."
+        ],
+        "cons": [
+          "Needs another qualified release and IDE asset, plus native platform build and packaging coverage.",
+          "Risks a second implementation of ownership, location or verification rules."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Covers the same requirements with an extra native asset, portability and qualification burden."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "shared-installer-discovery-upgrade",
+      "narrative": "The same verified target script exposes a read-only inspector and a separate native-terminal upgrade flow. Only the installer owner verifies installed control, owns readiness and decides admission after terminal consent.",
+      "participants": [
+        {
+          "id": "ide",
+          "label": "IDE client",
+          "description": "Invokes the shared script and receives a versioned observation. Opens the user's native terminal for an approved offer."
+        },
+        {
+          "id": "script",
+          "label": "Canonical installer asset",
+          "description": "Runs bounded read-only discovery or the separate interactive terminal bootstrap."
+        },
+        {
+          "id": "manager",
+          "label": "Selected installer manager",
+          "description": "Uses the installed private runtime, verifies controller and lifecycle identity, and owns durable operation admission."
+        },
+        {
+          "id": "user",
+          "label": "Engineer in terminal",
+          "description": "Confirms the current exact offer and any dependency choice."
+        }
+      ],
+      "messages": [
+        {
+          "from": "ide",
+          "to": "script",
+          "label": "Inspect selected installation",
+          "description": "Uses the target-verified asset and explicit home, identity and optional launch ID."
+        },
+        {
+          "from": "script",
+          "to": "script",
+          "label": "Classify fresh or legacy home first",
+          "description": "This read-only branch creates nothing and uses no private Node or daemon on a fresh home."
+        },
+        {
+          "from": "script",
+          "to": "manager",
+          "label": "Inspect verified managed selection",
+          "description": "For a managed home, use the pinned runtime and release-owned control verification before contacting the selected manager."
+        },
+        {
+          "from": "manager",
+          "to": "ide",
+          "label": "Return bounded typed observation",
+          "kind": "return",
+          "description": "The result exposes current readiness and permitted operation diagnostics. It discloses no private evidence or capability."
+        },
+        {
+          "from": "ide",
+          "to": "script",
+          "label": "Open terminal with exact expected offer",
+          "description": "Only an explicit native action passes the previously selected offer ID."
+        },
+        {
+          "from": "script",
+          "to": "manager",
+          "label": "Resolve and verify the current offer",
+          "description": "Stale or unsupported selection stops before dependency interaction or shutdown."
+        },
+        {
+          "from": "user",
+          "to": "script",
+          "label": "Confirm candidate and dependency choices",
+          "description": "The canonical terminal owns all prompts and direct consent."
+        },
+        {
+          "from": "script",
+          "to": "manager",
+          "label": "Revalidate offer and request owner admission",
+          "description": "Only the owner may admit lifecycle work, including a second exact-offer check."
+        },
+        {
+          "from": "manager",
+          "to": "script",
+          "label": "Return verified outcome and release ownership",
+          "kind": "return",
+          "description": "Successful interactive completion may enter the installed TUI in the original terminal."
+        }
+      ]
+    },
+    "adherence": {
+      "dimensions": [
+        "diagram-sequence",
+        "functional-coverage"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/controller-store.ts:57"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/installed-receipt.ts:42"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/terminal-install.ts:30"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/manager.ts:201"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/manager-entry.ts:16"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/lifecycle-peer.ts:76"
+    },
+    {
+      "id": "c9",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/terminal-main.ts:24"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/manager.ts:170"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/LLD.md"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "scripts/install.sh:18"
+    },
+    {
+      "id": "c13",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/PLAN.md"
+    }
+  ]
+}

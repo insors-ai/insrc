@@ -11,6 +11,17 @@ interface ControlBinding {
   userSid(): string;
   localVolume(directory: string): boolean;
   safePath(path: string, directory: boolean, privateOwner: boolean): boolean;
+  exitCurrentProcess?: () => never;
+}
+
+/** The calling-process primitive is qualified independently of release enablement. */
+export function qualifiedImmediateExit(): (() => never) | undefined {
+  if (process.platform !== 'darwin' || process.arch !== 'arm64') return undefined;
+  try {
+    const exit = controlBinding().exitCurrentProcess;
+    if (typeof exit === 'function') return exit;
+  } catch { /* Managed callers report an unsupported immediate action. */ }
+  return undefined;
 }
 let binding: ControlBinding | undefined;
 /** No compilation, download, application imports or fallback lock implementation. */

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: sighup-sigterm-and-sigkill-at-preparation-and-handoff-preserve-correct-evidence
+ok 1 - sighup-sigterm-and-sigkill-at-preparation-and-handoff-preserve-correct-evidence
+  ---
+  duration_ms: 550927.721167
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 551262.956042

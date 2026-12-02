@@ -8,6 +8,7 @@ import type { PayloadInventory } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertLocalControlRoot } from './location.js';
 import { controlBinding } from './native.js';
+import { migrationControlEntry, migrationHookEntry } from './migration-control.js';
 
 export async function readInstalledInventory(directory: string, expected: string, signal?: AbortSignal): Promise<PayloadInventory> {
   signal?.throwIfAborted();
@@ -21,7 +22,13 @@ export async function verifyInstalledControl(directory: string, manifest: Releas
   const names = new Set(['bootstrap.mjs', 'native/control.node', manifest.managerEntry, manifest.tuiEntry, manifest.daemonEntry,
     ...manifest.migrations.map(hook => hook.module)]);
   // These additional publisher-owned control inputs are checked when present.
-  for (const name of ['package.json', 'out/installer/native/control.node', 'out/installer/manager-entry.js', 'out/installer/terminal-entry.js', 'out/bin/insrc-mcp.js']) if (files.has(name)) names.add(name);
+  for (const name of ['package.json', 'out/installer/native/control.node', 'out/installer/manager-entry.js',
+    'out/installer/terminal-entry.js', 'out/bin/insrc-mcp.js', 'out/daemon/application.js',
+    'out/daemon/managed-boot.js', 'out/installer/managed-launch.js', 'out/installer/lifetime-entry.js',
+    'out/installer/lifetime-wrapper.js', 'out/installer/lifetime-launch.js', 'out/installer/lifetime-receipts.js',
+    'out/installer/daemon-identity-record.js', migrationHookEntry, migrationControlEntry]) {
+    if (files.has(name)) names.add(name);
+  }
   let total = 0;
   for (const name of names) {
     signal?.throwIfAborted(); const record = files.get(name);

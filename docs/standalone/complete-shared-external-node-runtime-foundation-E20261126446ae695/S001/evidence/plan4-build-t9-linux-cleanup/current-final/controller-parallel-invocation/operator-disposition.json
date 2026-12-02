@@ -1,0 +1,13 @@
+{
+  "originalSession": 59848,
+  "originalForegroundClosed": true,
+  "exitCode": 1,
+  "cause": "Operator omitted documented --test-concurrency=1; direct controller files share ROOT ownership and concurrent admissions correctly refused harness-busy.",
+  "documentedCommand": "docs/testing.md:163-167",
+  "softwareSourceChanged": false,
+  "full345RegressionRemainsPassed": true,
+  "rootLeaseAbsent": true,
+  "observedOriginalRootRunClosure": "b8371127-2b03-4a78-8034-9d6bb8f28de4",
+  "rawBytesPreserved": true,
+  "rerun": "same five controller files serially; no force-exit"
+}

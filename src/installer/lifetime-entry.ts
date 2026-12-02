@@ -1,0 +1,20 @@
+import { fileURLToPath } from 'node:url';
+import { InstallerError } from './contracts.js';
+import { readInstalledLaunch } from './managed-launch.js';
+import { runLifetime } from './lifetime-wrapper.js';
+
+try {
+  const launch = await readInstalledLaunch(fileURLToPath(import.meta.url), 'wrapper');
+  process.channel?.unref();
+  await runLifetime(launch, event => {
+    if (!process.connected || !process.send) return;
+    try { process.send(event, () => {}); } catch { /* The manager can exit independently. */ }
+  });
+} catch (error) {
+  const code = error instanceof InstallerError ? error.code : 'lifetime-uncertain';
+  process.stderr.write(code + '\n');
+  if (process.connected) {
+    try { process.send?.({ kind: 'uncertain', code }, () => {}); } catch { /* Original channel unavailable. */ }
+  }
+  process.exitCode = 1;
+}

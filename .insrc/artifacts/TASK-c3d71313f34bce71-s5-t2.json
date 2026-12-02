@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-91d981b3-da03-4db2-a33b-d52a52f728ae",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T17:47:01.298Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Run ordered hooks inside the admitted candidate",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s5-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#446",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "caa2f19626269dff68d762c6dcf8e9b5d42743f2b2cee6bf9df416061f5177c5",
+        "at": "2026-12-01T17:47:01.298Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T17:47:01.300Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Run ordered hooks inside the admitted candidate",
+    "summary": "Implement and verify the inventoried runUpgradeHooks export. Use the existing managed boot dispatch, exact private runtime and retained S4 data lease. Resolve only digest-verified candidate modules. Execute ordered check, run and test and close hook-owned resources before natural exit. Persist bounded stage diagnostics and leave a hung actor uncertain.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Skip clean not-needed hooks, enforce run-started-before-run, require test after possible mutation and never call a later hook after failure.",
+      "A retry check returning not-needed still tests a possibly executed run. Validated prefix is retained.",
+      "An admitted process runs only hook resources and honors the close barrier. Ordinary or forged admission opens no hook stores."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage"
+      },
+      {
+        "level": "unit",
+        "name": "An interrupted run still requires a passing test when retry says not needed"
+      },
+      {
+        "level": "integration",
+        "name": "Managed migration dispatch requires exact admission and lease and closes only hook resources"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

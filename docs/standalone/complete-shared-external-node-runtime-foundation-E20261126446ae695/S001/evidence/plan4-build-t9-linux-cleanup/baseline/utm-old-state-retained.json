@@ -1,0 +1,11 @@
+{
+  "oldPath": "/Volumes/VM DISK/insrc-macos-arm64.utm/Data/vmstate",
+  "retainedPath": "/Volumes/VM DISK/insrc-macos-arm64.utm/Data/vmstate-retained-before-current-qualification-20261129T195225Z",
+  "dev": 16777244,
+  "ino": 1148,
+  "uid": 501,
+  "bytes": 3154120704,
+  "mtimeNs": 1795958630783038310,
+  "sameOriginalInode": true,
+  "reason": "UTM save-current failed exclusive create because older resumed save file remained; preserve old file byte-for-byte, then save current paused machine. No discard/force/kill."
+}

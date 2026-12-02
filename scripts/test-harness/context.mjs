@@ -6,7 +6,8 @@ import {
 import { randomUUID } from 'node:crypto';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { operationTimeBudgets, qualificationAdmitted } from '../../src/installer/operation-time-budgets.mjs';
+import { operationTimeBudgets, qualificationEnvironment } from '../../src/installer/operation-time-budgets.mjs';
+export { qualificationEnvironment };
 
 // Live alias is unnecessary for ordinary fixed defaults; the effective default
 // is read per admission so the explicit standalone build CLI can admit first.
@@ -28,21 +29,6 @@ export function assertSupportedVersion(version) {
 export function runtimeContext() {
 	assertSupportedVersion(process.version);
 	return { executable: realpathSync(process.execPath), version: process.version };
-}
-
-/** Normalize case aliases too, so a custom Windows environment has one selector.
- * Missing values inherit the admitted process policy; conflicts never switch it. */
-export function qualificationEnvironment(inherited) {
-	const env = { ...inherited };
-	for (const key of Object.keys(env)) {
-		if (key.toUpperCase() !== 'INSRC_QUALIFICATION_PROFILE') continue;
-		if (qualificationAdmitted() && env[key] !== undefined && env[key] !== operationTimeBudgets().profile) {
-			throw Object.assign(new Error('Child qualification profile conflicts with the admitted process policy'), { code: 'qualification-profile-invalid' });
-		}
-		delete env[key];
-	}
-	env.INSRC_QUALIFICATION_PROFILE = operationTimeBudgets().profile;
-	return env;
 }
 
 export function childEnvironment(runtime, inherited = process.env) {

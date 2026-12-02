@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-29T05:58:41.444779+00:00",
+  "runId": "4fb9c24b-838d-4a3d-9c13-262fbcd5fad0",
+  "sourceCommit": "756176a8556f20f4b0c2acf9def4039fc3af65d5",
+  "file": "src/installer/__tests__/dev-complete-payload.test.ts",
+  "functionalPayloadResult": "native probe and fresh installed manager inspect passed; whole test failed during disposal",
+  "disposalResult": "fixture-cleanup-uncertain; original root retained, independent SDK disposed",
+  "cause": "esbuild POSIX postinstall optimizes its shim with an internal two-member hardlink; common fixture preflight rejects all nlink!=1",
+  "dependency": {
+    "name": "esbuild",
+    "version": "0.28.2",
+    "postinstallSha256": "612294e278914443bdcf81cb17f54afec34dbdd2ebd999a6ee187912320cc315",
+    "site": "maybeOptimizePackage: fs.linkSync(binPath,tempPath), fs.renameSync(tempPath,toPath)"
+  },
+  "rawLog": "14-src_installer___tests___dev-complete-payload.test.ts.log.tap",
+  "rawLogSha256": "c648f8ceff7193cb53d59b81ce2d3178459813b4ec74ac810ef32fe271798c3b",
+  "readOnlyInspection": "t9-retained-dev-smoke-inspection.json",
+  "oldRootAdoptedOrMutated": false,
+  "fixStatus": "draft-only; no passing execution claimed",
+  "postInspectionCorrectionValidation": {
+    "runId": "ec514e6d-c8c1-4abb-9a62-bce51d39b92d",
+    "result": "selected surrounding passed; entire committed-source67-file regression still pending",
+    "actualDevCompletePayloadRerunClaimed": false
+  }
+}

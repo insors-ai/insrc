@@ -14,6 +14,7 @@ import { runTerminalInstall } from '../terminal-install.js';
 import type { TerminalInstallOptions, TerminalUI } from '../terminal-install.js';
 import { publishInstalledLauncher, retryCommand } from '../installed-launcher.js';
 import { managerFixture } from './_manager-fixture.js';
+import { operationTimeBudgets } from '../operation-time-budgets.mjs';
 import type { DependencyReport, ManagerEvent } from '../contracts.js';
 
 async function setup(fresh = true) {
@@ -64,7 +65,7 @@ test('terminal installer requires all TTY streams and absent dev adapter fails e
   } finally { await f.cleanup(); }
 });
 
-test('ready commit and lock release precede same terminal installed TUI', { timeout: 120_000 }, async () => {
+test('ready commit and lock release precede same terminal installed TUI', { timeout: operationTimeBudgets().manager.fileMs }, async () => {
   const f = await setup(), children: ChildProcess[] = [], terminal = ui(['', '', '', 'yes']);
   let daemon: ChildProcess | undefined;
   try {
@@ -94,10 +95,12 @@ test('ready commit and lock release precede same terminal installed TUI', { time
 
 test('cancel install failure and post install TUI error preserve correct outcome', async () => {
   for (const mode of ['decline', 'closed', 'closed-progress', 'migration-failure', 'peer-error', 'tui-error', 'stale-readiness', 'busy'] as const) {
-    const f = await setup(); let launches = 0;
+    const upgrading = mode === 'migration-failure';
+    const f = await setup(!upgrading); let launches = 0;
     try {
       if (mode === 'tui-error' || mode === 'stale-readiness') await installedControlFixture(f.location, f.target, f.next, f.capture);
-      const terminal = ui(mode === 'closed' ? [] : ['', '', '', mode === 'decline' ? 'no' : 'yes']);
+      const answers = upgrading ? ['yes', 'yes'] : ['', '', '', mode === 'decline' ? 'no' : 'yes'];
+      const terminal = ui(mode === 'closed' ? [] : answers);
       if (mode === 'closed-progress') terminal.write = () => { const error = new Error('terminal closed'); error.name = 'TerminalClosedError'; throw error; };
       const select: NonNullable<TerminalInstallOptions['select']> = async () => {
         const state = f.manager().inspect(); assert.equal(state.kind, 'present'); if (state.kind === 'present') assert.equal(state.snapshot.lastResult?.phase, 'ready');
@@ -120,6 +123,13 @@ test('cancel install failure and post install TUI error preserve correct outcome
         assert.match(terminal.output.join(''), /--launch-tui/);
       } else {
         assert.equal(result.kind, 'failed'); assert.equal(launches, 0);
+        if (upgrading) {
+          assert.equal(result.errorCode, 'migration-unvalidated');
+          const current = f.manager().inspect();
+          assert.ok(current.kind === 'present');
+          assert.equal(current.snapshot.installation.activeReleaseId, f.old.releaseId);
+          assert.equal(f.state.activations.length, 0);
+        }
         if (mode === 'peer-error') { const persisted = JSON.parse(readFileSync(join(f.home, 'install/controller.json'), 'utf8')); assert.equal(persisted.operation.phase, 'blocked'); assert.equal(persisted.operation.message, 'fixture peer failed'); }
       }
     } finally { await f.cleanup(); }
@@ -158,7 +168,9 @@ test('installed launcher preserves existing files and quotes exact private-runti
 
 test('terminal cancellation settles owned work and suppresses later TUI handoff', async () => {
   for (const boundary of ['preparation', 'migration', 'activation', 'selection', 'launcher'] as const) {
-    const f = await setup(), abort = new AbortController(), terminal = ui(['', '', '', 'yes']); let launches = 0;
+    const upgrading = boundary === 'migration';
+    const f = await setup(!upgrading), abort = new AbortController();
+    const terminal = ui(upgrading ? ['yes', 'yes', 'yes'] : ['', '', '', 'yes']); let launches = 0;
     try {
       if (boundary === 'preparation') {
         const prepare = f.peers.bundle.prepare;
@@ -180,7 +192,7 @@ test('terminal cancellation settles owned work and suppresses later TUI handoff'
         if (boundary === 'migration') { assert.equal(state.snapshot.operation?.phase, 'blocked'); assert.equal(state.snapshot.operation.errorCode, 'cancelled'); }
         else { assert.equal(state.snapshot.operation, undefined); assert.equal(state.snapshot.lastResult?.phase, boundary === 'preparation' ? undefined : 'ready'); }
       }
-      assert.equal(f.state.shutdowns.length, 0); assert.equal(f.state.migrations.length, boundary === 'preparation' ? 0 : 1);
+      assert.equal(f.state.shutdowns.length, upgrading ? 1 : 0); assert.equal(f.state.migrations.length, upgrading ? 1 : 0);
       assert.equal(f.state.activations.length, boundary === 'preparation' || boundary === 'migration' ? 0 : 1);
       const lock = ControllerStore.acquire(f.location); lock.close();
     } finally { await f.cleanup(); }

@@ -1,0 +1,56 @@
+{
+  "startedAt": "2026-11-30T08:32:33.191887+00:00",
+  "command": [
+    "/opt/homebrew/bin/orbctl",
+    "run",
+    "-m",
+    "insrc-s3-ollama-arm64",
+    "-u",
+    "insrctest",
+    "-w",
+    "/home/insrctest/i29-k5fi9haj/src",
+    "/bin/sh",
+    "-c",
+    "umask 077; set -C; exec env PATH=/home/insrctest/.insrc-s3/runtimes/node-v22.22.1-linux-arm64/bin:/home/insrctest/insrc-foundation-sdk-4ca3xorr/bin:/usr/bin:/bin:/usr/sbin:/sbin INSRC_NODE_HEADERS=/home/insrctest/.insrc-s3/runtimes/node-v22.22.1-linux-arm64/include/node ONNXRUNTIME_NODE_INSTALL_CUDA=skip INSRC_BUILD_CONFIRM_CLOSURE=1 INSRC_QUALIFICATION_PROFILE=slow-vm TMPDIR=/home/insrctest/i29-k5fi9haj/t4 NODE_OPTIONS= NODE_PATH= /home/insrctest/.insrc-s3/runtimes/node-v22.22.1-linux-arm64/bin/node --import file:///home/insrctest/i29-k5fi9haj/src/src/installer/qualification-time-budgets.mjs /home/insrctest/i29-k5fi9haj/o4/supervise.mjs /home/insrctest/i29-k5fi9haj/o4/config.json >/home/insrctest/i29-k5fi9haj/o4/stdout.log 2>/home/insrctest/i29-k5fi9haj/o4/stderr.log"
+  ],
+  "preparation": {
+    "base": "/home/insrctest/i29-k5fi9haj",
+    "source": "/home/insrctest/i29-k5fi9haj/src",
+    "ops": "/home/insrctest/i29-k5fi9haj/o4",
+    "parent": "/home/insrctest/i29-k5fi9haj/q4",
+    "tmpdir": "/home/insrctest/i29-k5fi9haj/t4",
+    "sdk": "/home/insrctest/.insrc-s3/runtimes/node-v22.22.1-linux-arm64",
+    "git": "/home/insrctest/insrc-foundation-sdk-4ca3xorr/bin/git",
+    "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+    "uid": 501,
+    "profile": "slow-vm",
+    "diskLimitBytes": 85899345920,
+    "guestFreeGiB": 56.88,
+    "oldHomesPreserved": {
+      "/home/insrctest/i29-k5fi9haj/q/iq-9xb5Ta/hjzmbO2": [
+        41,
+        774237,
+        501,
+        1795982514818668575
+      ],
+      "/home/insrctest/i29-k5fi9haj/q2/iq-YZ72oQ/hlA0dEd": [
+        41,
+        949850,
+        501,
+        1795997687551350979
+      ],
+      "/home/insrctest/i29-k5fi9haj/q3/iq-2oaPK4/hUD7r9r": [
+        41,
+        988744,
+        501,
+        1795998528324045636
+      ]
+    },
+    "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+    "nativeQualificationStarted": false
+  },
+  "hostFrozenHead": "051fc2c601e0d057e7abe7c463f959e1007d5381",
+  "storage": "/Volumes/VM DISK/OrbStack",
+  "foregroundOrbctlExitCode": 1,
+  "closedAt": "2026-11-30T08:32:33.243237+00:00"
+}

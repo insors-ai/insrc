@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "e49e298ffdf23dd9cf29394e69333310d869c159",
+  "runId": "75e56c97-7b8c-4bb4-8b92-83d3600ea57f",
+  "platform": "darwin",
+  "arch": "arm64",
+  "startedAt": "2026-11-30T19:37:04.940Z",
+  "finishedAt": "2026-11-30T20:18:07.718Z",
+  "exitCode": 0,
+  "budgets": {
+    "buildMs": 2400000,
+    "fileMs": 10800000,
+    "runMs": 18000000,
+    "cleanupMs": 300000
+  },
+  "tests": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "durationsMs": {
+    "bootstrap uses real native publication exact helper exit and a fresh manager lock without host Node": 2367729.874291,
+    "bootstrap cancellation closes its publication child before cleanup and never launches the manager": 40595.448917
+  },
+  "originalCommandClosures": 10,
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "inputs": "d5b214eb5f72c4313206dc2af9dc846d7903bd36888c47541bdc71371fa12a7b",
+  "outputs": "9568851dc5d7576abdec18ff89e7b21c77a17b11a787ace5c61d5158dea3bbc9",
+  "archiveSha256": "00ec0c9729f4a8427f2132c51ae0d7a91e122825e1dab7b011c14698f57255cd"
+}

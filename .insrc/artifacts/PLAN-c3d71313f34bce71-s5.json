@@ -1,0 +1,495 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796146701576-7q6fil",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T17:41:10.006Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 168058,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "storyId": "s5",
+    "lldRunId": "wf-1796146345227-6odycy",
+    "lldEffectiveHash": "ca69fcdcd2b019a9f896c3de33519f2abd2ac93ed18efe96c628ba08dee66d48",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "45506b002866ff45f82f180b3c9fdf673b9fc71f8b38411cb4980c0107d5a0cd",
+        "at": "2026-12-01T17:41:10.103Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T17:46:59.122Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "81bd1820cab7a149257204c5a136a31a37b3348a"
+  },
+  "body": {
+    "summary": {
+      "prose": "Build the ordered upgrade runner and its journal around the existing candidate and lifecycle contracts, then wire the installed manager for validated cutover, explicit retry and later cold start in both delivery modes. Run only surrounding tests after each task. After all tasks, run the full host suite and request one story approval. Keep the failed S4 macOS VM result for the combined macOS epic pass, and defer Windows platform qualification.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Define and persist the private migration journal",
+        "summary": "Add strict, bounded readers and protected atomic writer for the exact operation/session journal and retained completion reference. Reuse protected installation paths and storage primitives. Verify single-writer roles and bind the journal to ordered manifest index, module digest, predecessor and immutable candidate. The candidate writer must hold S4's data lease.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Reject malformed, mismatched, reordered, duplicated, stale-session, unsafe-path and truncated records.",
+          "An interrupted atomic write publishes either the old or the new complete record.",
+          "Retain run-started and passed-prefix evidence across retries without allowing a stale actor to replace it."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Migration journal rejects malformed or mismatched operation, module and session evidence"
+          },
+          {
+            "level": "unit",
+            "name": "Atomic journal replacement preserves the validated prefix and run-started marker"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Run ordered hooks inside the admitted candidate",
+        "summary": "Implement and verify the inventoried runUpgradeHooks export. Use the existing managed boot dispatch, exact private runtime and retained S4 data lease. Resolve only digest-verified candidate modules. Execute ordered check, run and test and close hook-owned resources before natural exit. Persist bounded stage diagnostics and leave a hung actor uncertain.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Skip clean not-needed hooks, enforce run-started-before-run, require test after possible mutation and never call a later hook after failure.",
+          "A retry check returning not-needed still tests a possibly executed run. Validated prefix is retained.",
+          "An admitted process runs only hook resources and honors the close barrier. Ordinary or forged admission opens no hook stores."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage"
+          },
+          {
+            "level": "unit",
+            "name": "An interrupted run still requires a passing test when retry says not needed"
+          },
+          {
+            "level": "integration",
+            "name": "Managed migration dispatch requires exact admission and lease and closes only hook resources"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Preflight the shared runner and managed predecessor",
+        "summary": "Ensure the installed runner and published hook modules are inventoried and digest-verified in both bundle and dev candidates under separately verified Node. Reuse each adapter's existing exact offer and predecessor validation. Require a compatible installed lifecycle, manager and retry path before quiescing. Preflight uses bounded verified metadata, inventory and exact entry bytes without importing candidate hook code.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Both publishers prepare the same runner contract with exact ordered metadata and private runtime reference.",
+          "Missing runner, tampered module, unsupported legacy controller, wrong source ancestry or incapable predecessor is rejected before shutdown or data mutation.",
+          "No fresh runtime/Ollama embedding or extra full payload rehash is introduced.",
+          "A verified preflight imports no candidate hook code and reports a failed capability check before quiescing."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c10"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Bundle and dev inventory the same migration runner and use the private Node runtime"
+          },
+          {
+            "level": "integration",
+            "name": "Preflight rejects an unsupported predecessor or missing runner before shutdown"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Implement the migration peer and bounded evidence reads",
+        "summary": "Implement the production MigrationPort operations for waiting, reconciled journal reads, retry eligibility and installed verification. Keep store access and hook execution in the admitted child. Reuse established time-budget policy and existing exact S4 exit and ownership probes. Treat journal/progress separately from actual-exit proof.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Bound reads and waits, report the recorded hook/stage on failure and report uncertainty if the actor may still be live.",
+          "Reject stale or corrupt proof. A journal, exit code or unlocked lease alone is insufficient.",
+          "Retry eligibility leaves data decisions to the hook runner, preserves pending validation and never runs hook logic in the manager."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Migration peer bounds evidence reads and preserves the recorded failing hook and stage"
+          },
+          {
+            "level": "integration",
+            "name": "Migration peer rejects stale journal, missing actual exit and held ownership"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Integrate fresh install and validated upgrade cutover",
+        "summary": "Apply preflight before incumbent shutdown, then integrate the separate fresh-install outcome and explicit no-op upgrade outcome into the manager. Require exact S4 exit and released ownership plus validated ordered journal before publishing protected completion for normal activation. Preserve original consent, startup and TUI handoff.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Fresh install proves the home never started and calls zero upgrade hooks even with a nonempty manifest.",
+          "No-applicable and empty upgrade sequences create explicit validated no-migration outcomes.",
+          "Blocked cases cannot activate, and successful attempts retain original release/operation proof before replacing the migration admission."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "First install runs no upgrade hooks and no-applicable upgrades record a validated no-op"
+          },
+          {
+            "level": "integration",
+            "name": "Validated original migration evidence is committed before exact activation"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Reconcile explicit retry and later starts",
+        "summary": "Integrate protected pre-spawn proof for positively rejected migration launch, exact validation after manager loss, and read-back of retained completion across activation-admission replacement and later cold start. Keep upgrade retry bound to the original intent and candidate. Keep S3 initial-install preparation cleanup separate and preserve normal stop ownership.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "An ambiguous spawn, held/unknown ownership, missing exit receipt, failed resource closure or damaged retained proof stays blocked.",
+          "With verified exact prior exit and released ownership, explicit retry retains the validated prefix and pending test and never selects another release.",
+          "Successful migration followed by stop and a new operation can verify original completion without invoking hooks. A documented no-spawn proof permits retry only for the exact admission.",
+          "Recover from interruption after journal/receipt but before completion publication, after completion publication but before activation admission and after activation launch. Never replay validated hooks."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c5",
+          "c6",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Manager death and activation admission replacement retain original validated journal and receipt"
+          },
+          {
+            "level": "integration",
+            "name": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix"
+          },
+          {
+            "level": "integration",
+            "name": "A new cold start verifies the retained upgrade proof without invoking hooks"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Wire production peers and prove both installed upgrade paths",
+        "summary": "Compose the migration peer in production peers and exercise the installed manager/launcher with representative populated managed bundle and dev predecessors in isolated homes. Prove initiating upgrade, retained state, explicit retry, cutover, and subsequent cold start. Use the real installed control path and S4 process, receipt and lease boundaries.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "Both delivery modes exercise the same runner with exact private runtime and hook-owned data changes and validation.",
+          "An installed predecessor control can explicitly retry the original operation. A fresh install still hands off to the TUI after readiness and lock release.",
+          "Run focused installed-path and neighboring regression tests. Record native macOS and Windows qualification separately from the isolated host evidence."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8",
+          "c11"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Installed bundle predecessor upgrades and explicitly retries with representative state"
+          },
+          {
+            "level": "integration",
+            "name": "Installed dev predecessor upgrades and explicitly retries with representative state"
+          },
+          {
+            "level": "smoke",
+            "name": "Fresh installed terminal completes readiness and launches the TUI after lock release"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "skip/needed/exception/false-test paths",
+        "coveredByTaskIds": [
+          "t2",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "same-candidate retry",
+        "coveredByTaskIds": [
+          "t2",
+          "t6",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "no graph or implicit rollback policy",
+        "coveredByTaskIds": [
+          "t2",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "crash before/after run-started/run/test/commit",
+        "coveredByTaskIds": [
+          "t1",
+          "t2",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "not-needed after partial run still tests",
+        "coveredByTaskIds": [
+          "t2",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "normal boot blocked",
+        "coveredByTaskIds": [
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "later hooks never execute after failure",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "First upgrade admits migration-only boot, while ordinary startup and forged/stale admission fail.",
+        "coveredByTaskIds": [
+          "t2",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Manager self-exit before/after run-started/run/test/final journal; surviving candidate finish, held/unknown lease and missing-exit cases; no duplicate run or stale controller write.",
+        "coveredByTaskIds": [
+          "t4",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Manager exits during hook run/test; candidate finishes; wrapper receipt plus journal permits exact recovery. Zero-exit without validated tests never activates.",
+        "coveredByTaskIds": [
+          "t4",
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Fresh install with populated migration manifest invokes zero hooks. Candidate runner missing or incompatible is rejected before incumbent shutdown. Successful migration survives activation admission replacement, manager interruption and subsequent cold start.",
+        "coveredByTaskIds": [
+          "t3",
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Known pre-spawn migration failure recovers only with exact proof. Distinguish uncertain launch, missing receipt, store close failure and corrupt retained validation. Exercise real installed manager composition in both bundle and dev flows.",
+        "coveredByTaskIds": [
+          "t4",
+          "t6",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "no concurrent old/candidate stores",
+        "coveredByTaskIds": [
+          "t2",
+          "t5",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "hook-owned migration recovery",
+        "coveredByTaskIds": [
+          "t2",
+          "t6",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "startup only after validated completion",
+        "coveredByTaskIds": [
+          "t5",
+          "t6",
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "findings": "No prior BUILD is marked approved in this checkout, but its actual implementation and recorded build evidence exist. S1 supplies immutable exact manifest/inventory and manager coordination with a separate private runtime and operation-scoped verification. S2 supplies the same candidate through accepted exact dev provenance and source ancestry. S3 performs consented dependency handling and its cleanup applies solely to interrupted early first install. S4 already implements preapplication admission, exclusive lease, wrapper-observed receipt and two-stage activation. Source inspection found first install also enters migration today, runner availability is checked only after disruption, current admission can be replaced before future starts need original journal proof, positively pre-spawn migration failures lack a recovery record, and installed predecessor control may lack the migration peer. These are concrete integration constraints, not platform qualification. Implement the private runner and journal using these existing seams, require preflight before quiescing, separate first install from upgrade and carry protected completion evidence into installed start. S1's action-specific stop admission remains in ISSUE-73886d308520c2b9. S4 T12 remains failed with its full macOS run deferred to combined epic qualification.",
+      "sources": [
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md",
+        "src/installer/manager.ts",
+        "src/installer/production-peers.ts",
+        "src/installer/manager-entry.ts"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:27"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:153"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:172"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:188"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:162"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:143"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:199"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:239"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:59"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/lifecycle-peer.ts:305"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md:248"
+    }
+  ]
+}

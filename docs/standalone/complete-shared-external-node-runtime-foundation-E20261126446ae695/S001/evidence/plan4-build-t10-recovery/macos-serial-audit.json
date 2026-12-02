@@ -1,0 +1,63 @@
+{
+  "source": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+  "sourceDigests": {
+    "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+    "outputFingerprint": "461097db8e2a2ed39e3d3f9ce792e69a83c74874e5c03d52238fcf0995560bf5",
+    "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+  },
+  "target": {
+    "os": "darwin",
+    "arch": "arm64",
+    "baseline": "macos27.2.1-utm-arm64"
+  },
+  "nativeRunId": "371f076c-2f73-4402-b976-1d36b78a7734",
+  "status": "fail",
+  "startedAt": "2026-11-30T17:07:19.987Z",
+  "finishedAt": "2026-11-30T18:18:41.960Z",
+  "bootstrapPublicationLimitMs": 2400000,
+  "bootstrapCancellationPassed": true,
+  "applicationChecksReached": false,
+  "homeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/Users/insrc/insrc-t10-recovery.82nKYzT4/serial-qual.dPybWZ/iq-e8U77y/h82js5p",
+    "actorDisposition": "original-scope-confirmed-closed"
+  },
+  "recordedCommandClosures": 16,
+  "guestSupervisorExit": 1,
+  "archiveSha256": "a22b9d03aed3719189d02de321e777675613d8ba45189e62c9d0016c47c01293",
+  "files": {
+    "serial-ops.Wkn9Al/complete.json": "7696d69f2a86cb2427b326dfe95f2e7d769020fa5d0e3f0f64defcacee4fe0ba",
+    "serial-ops.Wkn9Al/config.json": "fdc4cc312f53da35704ead061e418df589dd552681eae604b877efdcd80768dc",
+    "serial-ops.Wkn9Al/launch.sh": "16428160b69e342ce59d1fdd05abf5bf72473b0e06a61676808e1d54b6a01d52",
+    "serial-ops.Wkn9Al/progress.json": "7696d69f2a86cb2427b326dfe95f2e7d769020fa5d0e3f0f64defcacee4fe0ba",
+    "serial-ops.Wkn9Al/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "serial-ops.Wkn9Al/stdout.log": "505fc1b03c1cb8160e64d69372d30cad8b78c3409a498c0e5f369df0eb13ddfe",
+    "serial-ops.Wkn9Al/supervise.mjs": "7011767c90bd44680e4807763ddd19af4168ae22031e9ffca5adc58199c49182",
+    "serial-ops.Wkn9Al/supervisor-exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-5c030ea3-51f4-4d85-b634-686cd95897aa.log": "004625e29ee9a2655fa677cb358ac4e647f8ea7d7f719225387b558561287ba2",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-a2f9adfe-3f52-4c9c-9009-7399cb100921.log": "6d32471f103d3a37d0dd795fa60719aa90b6a71ca3ebdb99b4b4a885b1bc29f6",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-admissions.jsonl": "c77c4e76c431151cc48f344952194bf45855287491fd7ea2f71243c8be8b1b0a",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-b942cdcb-ccc6-4b97-a3c8-16cd5b48b297.log": "85309c8b098c7825b77283a3d2b6828d7a934f3092d595550f645c499f59b94e",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-cbeb0553-7c7a-47e0-a34e-009f4fd5d87f.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-disposals.jsonl": "0973a65d337bea0d2febb0864e00af36dea88cf9062c40f40196af3f16c38d8d",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-efe34536-6f9b-49bf-a769-db3b846d6bd6.log": "1affb8f29ea203d9dc22f77b58c55ccff5317a28ca336aac0cd9a89aea9eb1fb",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/child-results.jsonl": "47de6956e1766f6c7a5e30037931a82be7267e3eb725e8c3586bbb28a7309a31",
+    "serial-qual.dPybWZ/iq-e8U77y/.insrc/tmp/test-harness/runs/371f076c-2f73-4402-b976-1d36b78a7734/cleanup.json": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+    "serial-qual.dPybWZ/iq-e8U77y/result.json": "24d17dffcc47da1a0d2a76555a5385ef8df41825c7218a193b4a83b61b6ca45c",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-0d06ec6b-5a6f-43e2-95b4-7e0cf30de464.log": "fd11f68c89c80ddc12f7ae0c2bf421b44d4a44fa271563c96244a3f9354a4f90",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-320080cd-3c50-4529-91f6-c524d8c7202b.log": "1affb8f29ea203d9dc22f77b58c55ccff5317a28ca336aac0cd9a89aea9eb1fb",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-337a4a38-fed1-4c5a-ac79-e323b3105bf7.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-36243f1f-008c-4680-854d-a5f2149a7f0e.log": "b2310c310541c050831c857de4da0a21ec31590b6057cd421da7f75b3c033b1c",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-admissions.jsonl": "05adfa1c8656da50c75ab25f76b3bed33d30170c486a6e88edac79fcfbb5ff1c",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-ae241412-a9d3-4ea9-8cbd-3d37f948258f.log": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-aedd5be7-9ba8-45d8-bf9b-85fd1698d88f.log": "6d32471f103d3a37d0dd795fa60719aa90b6a71ca3ebdb99b4b4a885b1bc29f6",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-be469d59-98c8-4c5b-acb1-586282acc852.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-c4c601f1-2600-45b0-9600-6db9179d78d5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-disposals.jsonl": "c320fc12f0d5d08cdc1643741e920dcdc74d8c8dd751b7f1f301a0776d44ba19",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-e10b8d6b-9a28-49f8-ae68-f54fe01f040c.log": "0c574ffd1cafdac4d0852888ca0c6f95218eaf19d6c0f8b64277b5a6b5af6542",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-f284e6b8-7f99-4006-b172-373302990594.log": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/child-results.jsonl": "89f2f840a571613ffe935107575c461f3342ea04d3853ad96f1a839ee4fe3c4d",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/cleanup.json": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+    "source/.insrc/tmp/test-harness/runs/5b187194-7051-4ac1-8e72-c21f75f6c71e/prepared.json": "24363ca1a800e52309cef92c66bfd07684f7513d5880ba4d43cb48f64d456e89"
+  }
+}

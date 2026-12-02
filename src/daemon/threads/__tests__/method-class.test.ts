@@ -21,7 +21,7 @@ import { Worker } from 'node:worker_threads';
 
 const HOME = mkdtempSync(join(tmpdir(), 'insrc-method-class-'));
 process.env['HOME'] = HOME;
-const { MAIN_DAEMON_TASK_REVIEW_METHODS, MAIN_DAEMON_DESIGN_REVIEW_METHODS, FIFO_EXEMPT_METHODS, SHARED_STATE_METHODS, inDaemonTarget, methodClasses } = await import('../method-class.js');
+const { MAIN_DAEMON_LIFECYCLE_METHODS, MAIN_DAEMON_TASK_REVIEW_METHODS, MAIN_DAEMON_DESIGN_REVIEW_METHODS, FIFO_EXEMPT_METHODS, SHARED_STATE_METHODS, inDaemonTarget, methodClasses } = await import('../method-class.js');
 const { createInDaemonClient } = await import('../../steps/daemon-client.js');
 const { buildHandlerRuntime } = await import('../../handler-runtime.js');
 
@@ -39,7 +39,7 @@ function servedTables(): { rpc: string[]; stream: string[] } {
 		db: none, configStore: none, queue: none, indexer: none, startedAt: 0,
 		shutdown: () => {}, attachedClients: () => [], understandingService: () => undefined,
 	});
-	return { rpc: Object.keys(runtime.rpcHandlers), stream: Object.keys(runtime.streamHandlers) };
+	return { rpc: [...Object.keys(runtime.rpcHandlers), ...MAIN_DAEMON_LIFECYCLE_METHODS], stream: Object.keys(runtime.streamHandlers) };
 }
 
 /** Where the registry and the served tables differ: methods with no entry, and entries for no served method or with the wrong stream flag. */
@@ -63,6 +63,10 @@ test('classOf/entries: the eleven admin and fourteen indexing methods have their
 	assert.deepEqual(duplicates([...entries.map(e => e.method), 'repo.list']), ['repo.list'], 'duplicate control');
 	assert.equal(methodClasses.classOf('step.call'), 'session');
 	assert.equal(methodClasses.classOf('no.such.method'), undefined);
+	assert.deepEqual(MAIN_DAEMON_LIFECYCLE_METHODS, ['daemon.lifecycleStatus', 'daemon.shutdown']);
+	for (const method of MAIN_DAEMON_LIFECYCLE_METHODS) {
+		assert.equal(inDaemonTarget(method, { routed: new Set(['admin', 'indexing', 'session']), onSharedWorker: false }), undefined);
+	}
 	assert.ok(Object.isFrozen(entries) && Object.isFrozen(entries[0]), 'the table is frozen');
 });
 

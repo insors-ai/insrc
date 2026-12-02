@@ -45,7 +45,7 @@ async function zipFiles(files, output) {
 }
 /** Low-level fixture-capable assembler. A fixture descriptor is explicitly NOT a
  * qualified consumer release; production entry below never accepts fixture input. */
-async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap, native, sourceRoot, excludedInputs = [], generatedInputs = [], fixture = false }) {
+async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap, native, sourceRoot, excludedInputs = [], generatedInputs = [], inspectionSource, fixture = false }) {
   if (!/^https:\/\//.test(baseUrl) || /[\r\n\0]/.test(baseUrl)) throw new Error('HTTPS release base URL required');
   const { parseReleaseManifest } = await import('../out/installer/schemas.js');
   const { parseApplicationInventory, BUNDLE_LIMITS } = await import('../out/installer/release-descriptor.js');
@@ -53,6 +53,8 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   assertApplicationSources(files, { sourceRoot, excludedInputs, generatedInputs, requireSource: !fixture });
   if (manifest.runtime.sha256 !== policy.archives[`${manifest.target.os}-${manifest.target.arch}`]) throw new Error('Runtime identity differs from official target policy');
   for (const entry of [manifest.daemonEntry, manifest.managerEntry, manifest.tuiEntry, ...manifest.migrations.map(hook => hook.module)]) if (!files.has(entry)) throw new Error(`Release inventory lacks entrypoint: ${entry}`);
+  const { assertMigrationPublication, migrationControlEntry } = await import('../out/installer/migration-control.js');
+  if (!fixture || files.has(migrationControlEntry) || manifest.migrations.length) assertMigrationPublication(files);
   for (const [name, bytes] of [['bootstrap.mjs', bootstrap], ['native/control.node', native]]) {
     if (!files.get(name)?.bytes.equals(bytes)) throw new Error(`Control asset differs from payload: ${name}`);
   }
@@ -74,7 +76,7 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   const target = `${manifest.target.os}-${manifest.target.arch}`;
   const assets = { [target]: { target: manifest.target, bootstrap: descriptor.bootstrap, native: descriptor.native } };
   const script = manifest.target.os === 'win32' ? 'install.ps1' : 'install.sh';
-  const scriptBytes = renderInstallerBootstrap(manifest.target.os === 'win32' ? 'powershell' : 'posix', assets);
+  const scriptBytes = renderInstallerBootstrap(manifest.target.os === 'win32' ? 'powershell' : 'posix', assets, inspectionSource);
   writeFileSync(join(directory, script), scriptBytes, { flag: 'wx', mode: 0o700 });
   writeFileSync(join(directory, 'installer-assets.json'), JSON.stringify({ schemaVersion: 1, publication: descriptor.publication, scriptVersion: manifest.releaseId, sourceCommit: manifest.sourceCommit, assets: { [script]: { sha256: sha256(scriptBytes), bytes: Buffer.byteLength(scriptBytes) } } }) + '\n', { flag: 'wx', mode: 0o600 });
   const githubAssets = [];
@@ -174,6 +176,20 @@ export async function assertCommittedSource(run, scope, sourceCommit) {
   const status = await scope.start('git', ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS], { budgetMs: run.budgets.fileMs });
   if (status.code !== 0 || readFileSync(status.log, 'utf8').trim()) throw new Error('Release source inputs are uncommitted');
 }
+export async function readCommittedMigrations(run, scope, sourceCommit, configured) {
+  run.assertOwner();
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sourceCommit)) throw new Error('Expected an exact release source revision');
+  const result = await scope.start('git', ['cat-file', 'blob', `${sourceCommit}:package.json`], { outputLimitBytes: 4 * 1024 * 1024 });
+  if (result.code !== 0 || result.timedOut || result.interrupted || result.launchError) throw new Error('Cannot read committed package metadata');
+  run.assertOwner();
+  const pkg = JSON.parse(readFileSync(result.log, 'utf8'));
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('Committed package metadata must be an object');
+  const { parseSourceMigrations } = await import('../out/installer/dev.js');
+  const { canonicalJson } = await import('../out/installer/release-descriptor.js');
+  const migrations = parseSourceMigrations(pkg.insrcInstaller);
+  if (configured !== undefined && canonicalJson(configured) !== canonicalJson(migrations)) throw new Error('Configured migrations differ from the committed ordered hook list');
+  return migrations;
+}
 /** Production build must be called only under canonical writer ownership. */
 export async function packageInstaller(run, scope, config) {
   run.assertOwner();
@@ -181,7 +197,7 @@ export async function packageInstaller(run, scope, config) {
   const root = run.root;
   // Reject missing real entries before target qualification or large copying.
   validateEntrypoints(root, ENTRIES);
-  const { target, qualification, runtimeArchive, sourceCommit, releaseId, baseUrl, outputDirectory, compatiblePredecessors = [], migrations = [] } = config;
+  const { target, qualification, runtimeArchive, sourceCommit, releaseId, baseUrl, outputDirectory, compatiblePredecessors = [] } = config;
   const archiveKey = `${target.os}-${target.arch}`, archiveSha = policy.archives[archiveKey];
   if (!archiveSha) throw new Error('Runtime target does not match official policy');
   const { requireNativeQualification, requireEnabledNativeTarget } = await import('../out/installer/native-qualification.js');
@@ -190,6 +206,7 @@ export async function packageInstaller(run, scope, config) {
   const binding = join(root, 'out/installer/native/control.node'), nativeBytes = readFileSync(binding);
   requireNativeQualification(target, sha256(nativeBytes), qualification);
   await assertCommittedSource(run, scope, sourceCommit);
+  const migrations = await readCommittedMigrations(run, scope, sourceCommit, config.migrations);
   let parent = resolve(outputDirectory);
   for (const input of ['out', 'src', 'scripts', 'packages', 'node_modules']) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot be inside source inputs');
   mkdirSync(parent, { recursive: true, mode: 0o700 });
@@ -201,6 +218,12 @@ export async function packageInstaller(run, scope, config) {
     const bootstrapFile = join(stage, 'bootstrap.mjs'), managerFile = join(stage, 'manager.mjs');
     await bundleControlEntrypoint(run, scope, join(root, 'out/installer/terminal-entry.js'), bootstrapFile, target);
     await bundleControlEntrypoint(run, scope, join(root, 'out/installer/manager-entry.js'), managerFile, target);
+    let inspectionSource;
+    if (target.os !== 'win32') {
+      const inspectorFile = join(stage, 'inspect.mjs');
+      await bundleControlEntrypoint(run, scope, join(root, 'out/installer/discovery-entry.js'), inspectorFile, target);
+      inspectionSource = readFileSync(inspectorFile, 'utf8');
+    }
     runtimeContext = await preparePublisherRuntime(run, runtimeArchive, undefined, target);
     const excludedInputs = [runtimeContext.location.home, runtimeArchive].filter(Boolean);
     const bootstrapBytes = readFileSync(bootstrapFile), files = collectProductionPayload(root, { excludedInputs });
@@ -212,7 +235,7 @@ export async function packageInstaller(run, scope, config) {
     packageControlBinding({ source: binding, destination: join(stage, 'qualified-native'), target, evidence: qualification, run });
     const manifest = { schemaVersion: 1, releaseId, sourceCommit, target, runtime: { version: policy.nodeVersion, target, sha256: archiveSha, relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' }, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations };
     const releaseRoot = join(stage, 'release');
-    const descriptor = await assembleRelease({ files, directory: releaseRoot, manifest, baseUrl, bootstrap: bootstrapBytes, native: nativeBytes, sourceRoot: root, excludedInputs, generatedInputs: [bootstrapFile, managerFile] });
+    const descriptor = await assembleRelease({ files, directory: releaseRoot, manifest, baseUrl, bootstrap: bootstrapBytes, native: nativeBytes, sourceRoot: root, excludedInputs, generatedInputs: [bootstrapFile, managerFile], inspectionSource });
     const final = join(parent, `${releaseId}-${archiveKey}`);
     if (existsSync(final)) throw new Error('Immutable release already exists');
     renameSync(releaseRoot, final); return { directory: final, descriptor };

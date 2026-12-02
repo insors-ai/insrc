@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-11-29T23:50:46.475406+00:00",
+  "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "command": [
+    "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "--import",
+    "tsx",
+    "--test",
+    "scripts/__tests__/test-harness.test.ts",
+    "scripts/__tests__/test-harness-coordinator.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "scripts/__tests__/test-harness-consumers.test.ts",
+    "scripts/__tests__/test-harness-probes.test.ts"
+  ],
+  "files": [
+    "scripts/__tests__/test-harness.test.ts",
+    "scripts/__tests__/test-harness-coordinator.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "scripts/__tests__/test-harness-consumers.test.ts",
+    "scripts/__tests__/test-harness-probes.test.ts"
+  ],
+  "environment": {
+    "PATH": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin:/opt/homebrew/bin:/usr/bin:/bin",
+    "INSRC_NODE_HEADERS": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/include/node",
+    "ONNXRUNTIME_NODE_INSTALL_CUDA": "skip",
+    "NODE_OPTIONS": "",
+    "NODE_PATH": ""
+  },
+  "fingerprintsBefore": {
+    "input": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+    "output": "f59bd69b4a4b2d12e130dce388c06f60970b5278877e09a2b08d78e149c5a66b"
+  },
+  "forceExitFlag": false,
+  "originalFullCoordinatorClosed": true
+}

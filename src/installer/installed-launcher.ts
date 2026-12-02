@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSync, unlinkSync, writeFileSync, fsyncSync, existsSync } from 'node:fs';
 import { join, posix, win32 } from 'node:path';
 import { InstallerError } from './contracts.js';
-import type { InstallationLocation, ManagerEvent, Target } from './contracts.js';
+import type { InstallationLocation, ManagerEvent, ManagerRequest, Target } from './contracts.js';
 import { ControllerStore, inspectController } from './controller-store.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
 import { controlBinding } from './native.js';
@@ -14,17 +14,31 @@ import { parseReleaseManifest } from './schemas.js';
 
 export interface TuiSelection { node: string; entry: string; managerEntry: string; releaseId: string; location: InstallationLocation }
 export interface TuiExit { code: number | null; signal: NodeJS.Signals | null }
+const quotePosix = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
+const quotePowerShell = (value: string) => `'${value.replaceAll("'", "''")}'`;
+
 function launchCommand(location: InstallationLocation, target: Target, releaseId: string, node: string): string {
   assertToken(releaseId);
   const paths = target.os === 'win32' ? win32 : posix, root = paths.join(location.home, 'releases', releaseId);
   const bootstrap = paths.join(root, 'bootstrap.mjs');
-  const quote = target.os === 'win32' ? (value: string) => `'${value.replaceAll("'", "''")}'` : (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
+  const quote = target.os === 'win32' ? quotePowerShell : quotePosix;
   return (target.os === 'win32' ? '& ' : '') + [node, bootstrap, '--launch-tui', '--home', location.home, '--installation-id', location.installationId].map(quote).join(' ');
 }
 
 export async function retryCommand(location: InstallationLocation, target: Target, releaseId: string): Promise<string> {
   const { runtime } = await resolveInstalledControl(location, releaseId, target);
   return launchCommand(location, target, releaseId, runtime.node);
+}
+
+export async function migrationRetryCommand(location: InstallationLocation, target: Target, releaseId: string, operationId: string): Promise<string> {
+  assertToken(operationId);
+  const { candidate, runtime } = await resolveInstalledControl(location, releaseId, target);
+  const request: ManagerRequest = { protocolVersion: 1, installationId: location.installationId, operationId, action: 'retry-migration' };
+  const args = [runtime.node, join(candidate.directory, candidate.manifest.managerEntry), '--home', location.home, '--installation-id', location.installationId];
+  const frame = JSON.stringify(request);
+  return target.os === 'win32'
+    ? `${quotePowerShell(frame)} | & ${args.map(quotePowerShell).join(' ')}`
+    : `printf '%s\\n' ${quotePosix(frame)} | ${args.map(quotePosix).join(' ')}`;
 }
 
 function readySnapshot(location: InstallationLocation, event: ManagerEvent) {

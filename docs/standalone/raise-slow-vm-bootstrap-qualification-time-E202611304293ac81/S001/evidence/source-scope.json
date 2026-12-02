@@ -1,0 +1,34 @@
+{
+  "rangeBase": "399c4a88ff032610aad4ea61b28a6d0aec95e9ec",
+  "implementation": "e49e298ffdf23dd9cf29394e69333310d869c159",
+  "checkedHead": "53904a24accf7b2f9a9a74fdadbc20202c521d25",
+  "changedBuildInputs": [
+    "src/installer/__tests__/qualification-scopes.test.ts",
+    "src/installer/__tests__/qualification-time-budgets.test.ts",
+    "src/installer/operation-time-budgets.mjs"
+  ],
+  "buildInputs": [
+    "src",
+    "scripts",
+    "packages/project-memory/src",
+    "packages/project-memory/package.json",
+    "packages/project-memory/tsconfig.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.typecheck.json",
+    "copy-assets.mjs",
+    "vscode-plugin/src",
+    "vscode-plugin/package.json",
+    ".npmrc",
+    ".nvmrc"
+  ],
+  "dirtyBuildInputs": [],
+  "preExistingLocalSteeringEdits": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "committedSteeringChanges": [],
+  "hostInputFingerprint": "d5b214eb5f72c4313206dc2af9dc846d7903bd36888c47541bdc71371fa12a7b",
+  "guestInputFingerprint": "d5b214eb5f72c4313206dc2af9dc846d7903bd36888c47541bdc71371fa12a7b"
+}

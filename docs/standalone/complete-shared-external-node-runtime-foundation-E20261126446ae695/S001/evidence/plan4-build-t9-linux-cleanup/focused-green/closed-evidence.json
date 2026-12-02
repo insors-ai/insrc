@@ -1,0 +1,14 @@
+{
+  "originalSession": 33222,
+  "exitCode": 0,
+  "actorsEmptyAtOriginalCompletion": true,
+  "activeLeaseReleasedByOriginalOwner": true,
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  }
+}

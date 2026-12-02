@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a85c8a7f-07ab-4dce-a620-ba65245730e3",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:06:16.591Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Deliver bounded read-only discovery in the canonical installer",
+      "parent": {
+        "entityId": "STORY-2829554c5b2cfbc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2829554c5b2cfbc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2829554c5b2cfbc5-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d07e18867d52124977e5aca3a1b168566d12200e08df9666b1c0a5318e20481d",
+        "at": "2026-12-02T08:06:16.597Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:16.599Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Deliver bounded read-only discovery in the canonical installer",
+    "summary": "Add the read-only POSIX script mode and owner verification helper to the existing target-pinned asset. Run the managed observation path through the verified installed private runtime and selected manager.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Validate canonical home, installation identity and target. A genuinely fresh home produces a bounded missing result with no daemon, private Node, download, mkdir, spool or lock; partial, linked, inaccessible and recognizable legacy state fails closed.",
+      "Managed discovery uses the script's pinned installed Node identity, verified runtime and control path, and the selected manager's typed observation through one bounded call. Unsupported older managers, unproved ownership, or exhausted deadlines yield typed failure.",
+      "Pass only literal arguments and eligible child environment, use the helper bytes as bounded stdin instead of a single argv payload, and close the owned inspector on cancellation. Discovery cannot enter the interactive/POSIX publication path or mutate a daemon.",
+      "Keep the existing qualified script and related metadata file set compatible with S6 VSIX verification.",
+      "Successful inspection writes exactly one bounded typed frame to stdout. Malformed or unavailable inspector I/O fails closed without entering the interactive terminal flow."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "fresh-home-read-only-discovery-without-node-or-daemon"
+      },
+      {
+        "level": "integration",
+        "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+      },
+      {
+        "level": "integration",
+        "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

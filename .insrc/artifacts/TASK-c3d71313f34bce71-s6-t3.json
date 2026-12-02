@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e160969f-4112-4201-9417-5953fb1248b0",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.362Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Verify target-matched installer assets in the VSIX",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#456",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0fbfd648d24d9ba3537a8390f2d9b0c1bf25b397ec713c1ea4cb43a5f943bcde",
+        "at": "2026-12-02T06:02:02.362Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.363Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify target-matched installer assets in the VSIX",
+    "summary": "Consume the owner's qualified installer and metadata input in VS Code release packaging and verify final packaged bytes against each declared target. Expose asset capability to the terminal adapter.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Release jobs supply qualified owner assets and verify target, publication label, script version, digest and byte count in the final VSIX. Each admitted advertised target has its own matching manual installer bytes.",
+      "Missing, fixture, corrupt or wrong-target assets cannot make a package advertise installation for that target. Development packages without release assets can still use ordinary IPC and report install unavailable.",
+      "VSIX assets exclude private Node and Ollama bytes and retired installer names. S8 owns target matrix release qualification."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "qualified-target-vsix-and-host-mismatch"
+      },
+      {
+        "level": "integration",
+        "name": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

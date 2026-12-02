@@ -77,7 +77,7 @@ privateRuntimeTest(import.meta.url, 'receipt-closure-and-layout-errors-block-reu
         const closure = JSON.parse(readFileSync(path, 'utf8')); closure.inventorySha256 = '0'.repeat(64); writeFileSync(path, canonicalJson(closure));
       } else if (kind === 'layout') unlinkSync(data);
       else if (kind === 'size') writeFileSync(data, 'short');
-      else if (kind === 'link') { unlinkSync(data); symlinkSync(join(f.home, 'application-data'), data); }
+      else if (kind === 'link') { unlinkSync(data); symlinkSync(join(f.home, 'application-data'), data); f.capture.allowFixtureSymlink(data); }
       else chmodSync(data, 0o755);
       observer = observeOllamaReads(f.prepared.directory);
       const report = await dependencyPort(f.target, f.location, f.options).inspect(f.location);

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: stale-forged-and-cross-home-offers-reject-before-mutation
+ok 1 - stale-forged-and-cross-home-offers-reject-before-mutation
+  ---
+  duration_ms: 58740.631958
+  type: 'test'
+  ...
+# Subtest: consent-races-on-policy-destination-and-endpoint-never-overwrite-existing-state
+ok 2 - consent-races-on-policy-destination-and-endpoint-never-overwrite-existing-state
+  ---
+  duration_ms: 159084.674125
+  type: 'test'
+  ...
+# Subtest: download-size-digest-layout-and-fsync-failures-never-report-ready
+ok 3 - download-size-digest-layout-and-fsync-failures-never-report-ready
+  ---
+  duration_ms: 302266.474333
+  type: 'test'
+  ...
+# Subtest: finite-actor-closure-uncertainty-blocks-retry-and-cleanup
+ok 4 - finite-actor-closure-uncertainty-blocks-retry-and-cleanup
+  ---
+  duration_ms: 217088.727584
+  type: 'test'
+  ...
+# Subtest: private-preparation-cancellation-blocks-later-publication
+ok 5 - private-preparation-cancellation-blocks-later-publication
+  ---
+  duration_ms: 178396.160333
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 915933.511625

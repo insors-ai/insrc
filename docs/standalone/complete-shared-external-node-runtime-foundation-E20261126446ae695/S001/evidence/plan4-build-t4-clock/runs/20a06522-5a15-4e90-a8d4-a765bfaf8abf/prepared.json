@@ -1,0 +1,18 @@
+{
+  "runId": "20a06522-5a15-4e90-a8d4-a765bfaf8abf",
+  "canonicalRoot": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "runtimeExecutable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+  "buildExitCode": 0,
+  "completedAt": "2026-11-29T12:48:03.505Z",
+  "inputFingerprint": "ec093ce86d9b27671f8217c8dd65174cf533f123e4bcef5d3fab6b278982cbb7",
+  "outputFingerprint": "539d8676edbc5a0c9f6d82bd376ff86817109f31ae7b3524cb384b14211909d9",
+  "requiredArtifacts": [
+    "out/daemon/index.js",
+    "out/bin/insrc-mcp.js",
+    "out/shared/daemon-run-files.js",
+    "out/cli/services/daemon.js",
+    "out/daemon/server.js",
+    "out/shared/daemon-process.js",
+    "out/installer/native/control.node"
+  ]
+}

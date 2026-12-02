@@ -81,3 +81,11 @@ export class InstallerError extends Error {
     super(message, options); this.name = 'InstallerError';
   }
 }
+
+/** Positive evidence from the launcher before it invokes the process spawn. */
+export class LaunchNotStartedError extends InstallerError {
+  constructor(cause: unknown) {
+    super(cause instanceof InstallerError ? cause.code : 'lifetime-unavailable',
+      cause instanceof Error ? cause.message : 'Lifetime launch preflight failed', { cause });
+  }
+}

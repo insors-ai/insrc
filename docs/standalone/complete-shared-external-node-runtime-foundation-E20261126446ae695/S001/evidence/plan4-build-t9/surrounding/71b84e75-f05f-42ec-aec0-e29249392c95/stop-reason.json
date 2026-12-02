@@ -1,0 +1,14 @@
+{
+  "runId": "71b84e75-f05f-42ec-aec0-e29249392c95",
+  "status": "incomplete-interrupted",
+  "reason": "Stopped after static audit found known-link teardown gaps, before a full regression pass was possible. Original coordinator closed but one nested fixture marker remained; cleanup.confirmedClosed=false.",
+  "originalCheckout": "/Users/subhagho/work/projects/insors/insrc",
+  "newWorktree": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "newBranch": "installer-t9-recovery",
+  "originalCheckoutRecovered": false,
+  "oldRootOrActorAdopted": false,
+  "sourceBase": "50ccb71fbf806237462dcf7301b431daf5b127bf",
+  "remainingMarker": "32157d5c-0383-4346-91c6-df59c555506f.fixture.json",
+  "newWorktreeRegistration": "repo.add via supported IPC client; insrc_build_step implement re-admitted same existing s1/t9 in registered worktree",
+  "coverageClaim": "Only completed forbidden-spawn scan selection; no full scoped or containment pass."
+}

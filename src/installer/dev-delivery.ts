@@ -11,7 +11,7 @@ import type { CommandScope } from '../../scripts/test-harness/process.mjs';
 import { InstallerError, MAX_CONTROL_BYTES, PRIVATE_NODE_VERSION } from './contracts.js';
 import type { InstallationLocation, RuntimeIdentity, Target } from './contracts.js';
 import type { PreparedCandidate, PreparationLease } from './bundle.js';
-import { devPreparationPaths, parseDevDelivery, parseDevHooks, parseDevPreparation, parseDevSourceOffer } from './dev.js';
+import { devPreparationPaths, parseDevDelivery, parseDevPreparation, parseDevSourceOffer, parseSourceMigrations } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer, PreparationContext } from './dev.js';
 import { inspectLocalDevSource, inspectManagedDevCheckout, ownedDevGit, resolveDevSource } from './dev-git.js';
 import { devWorkerPaths, launchDevWorker, readClosedDevFailure, readVerifiedDevBuildResult, readVerifiedDevSourceResult } from './dev-worker.js';
@@ -74,7 +74,7 @@ async function finalStage(store: PreparationLease, record: DevPreparationRecord,
   const { receipt, inventory } = await verifyDevPayload(published ? destination : paths.stage, target, store.location, { integrity: context.integrity, ...(context.signal ? { signal: context.signal } : {}) });
   const pkg = JSON.parse((await readBoundedFile(join(paths.checkout, 'package.json'), MAX_CONTROL_BYTES)).toString('utf8')) as { insrcInstaller?: unknown };
   if (canonicalJson(receipt.sourceOffer) !== canonicalJson(record.sourceOffer) || receipt.checkoutRelativePath !== record.checkoutRelativePath
-    || receipt.inventorySha256 !== result.inventorySha256 || canonicalJson(receipt.manifest.migrations) !== canonicalJson(parseDevHooks(pkg.insrcInstaller))
+    || receipt.inventorySha256 !== result.inventorySha256 || canonicalJson(receipt.manifest.migrations) !== canonicalJson(parseSourceMigrations(pkg.insrcInstaller))
     || canonicalJson(receipt.manifest.compatiblePredecessors) !== canonicalJson(record.predecessorId ? [record.predecessorId] : [])
     || receipt.manifest.daemonEntry !== 'out/daemon/index.js' || receipt.manifest.tuiEntry !== 'out/cli/index.js') throw new InstallerError('candidate-conflict', 'Final receipt differs from closed accepted-source preparation');
   // Recheck the positive closure/source/output evidence after reading the stage.
@@ -161,7 +161,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     return finalStage(store, record, target, context);
   }
   return {
-    resolve: delivery => resolveDevSource(delivery, target, runtime, { environment: inherited() }),
+    resolve: (delivery, signal) => resolveDevSource(delivery, target, runtime, { environment: inherited(), ...(signal ? { signal } : {}) }),
     prepare,
     async resumePreparation(store, context) {
       return guarded(store.location, context, async () => {

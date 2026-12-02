@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: explicit-install-retry-completes-cleanup-before-fresh-install
+ok 1 - explicit-install-retry-completes-cleanup-before-fresh-install
+  ---
+  duration_ms: 249.630334
+  type: 'test'
+  ...
+# Subtest: install-retry-requires-explicit-terminal-admission-and-original-install-intent
+ok 2 - install-retry-requires-explicit-terminal-admission-and-original-install-intent
+  ---
+  duration_ms: 77.024125
+  type: 'test'
+  ...
+# Subtest: upgrade-retry-never-enters-install-cleanup-or-changes-selected-release
+ok 3 - upgrade-retry-never-enters-install-cleanup-or-changes-selected-release
+  ---
+  duration_ms: 68.767208
+  type: 'test'
+  ...
+# Subtest: install-cleanup-rejects-every-other-owner-admission-before-writes
+ok 4 - install-cleanup-rejects-every-other-owner-admission-before-writes
+  ---
+  duration_ms: 871.410709
+  type: 'test'
+  ...
+# Subtest: cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect
+ok 5 - cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect
+  ---
+  duration_ms: 161.988375
+  type: 'test'
+  ...
+# Subtest: repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first
+ok 6 - repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first
+  ---
+  duration_ms: 172.013792
+  type: 'test'
+  ...
+# Subtest: decline-creates-no-dependency-context-record-or-process-and-remains-certain
+ok 7 - decline-creates-no-dependency-context-record-or-process-and-remains-certain
+  ---
+  duration_ms: 109.573167
+  type: 'test'
+  ...
+# Subtest: actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery
+ok 8 - actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery
+  ---
+  duration_ms: 46058.109208
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48143.248

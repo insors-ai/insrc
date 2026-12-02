@@ -1,0 +1,95 @@
+{
+  "runId": "eaa15fba-1246-46b1-be80-fb2b1591a1e3",
+  "files": [
+    {
+      "original": "0-src_installer___tests___owned-runtime-home.test.ts.log",
+      "rawBytes": 1161,
+      "rawSha256": "568577b4509dbd67c99085d84d89ce2c34c15735bf475d8745155b6de5005f47",
+      "retained": "expected-red/0-src_installer___tests___owned-runtime-home.test.ts.log.gz"
+    },
+    {
+      "original": "child-057e5710-bc81-42a5-b0da-a305a0dc4b87.log",
+      "rawBytes": 729,
+      "rawSha256": "b2310c310541c050831c857de4da0a21ec31590b6057cd421da7f75b3c033b1c",
+      "retained": "expected-red/child-057e5710-bc81-42a5-b0da-a305a0dc4b87.log.gz"
+    },
+    {
+      "original": "child-0dd3576d-d35e-497e-8165-3ea6fd2068c9.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "expected-red/child-0dd3576d-d35e-497e-8165-3ea6fd2068c9.log.gz"
+    },
+    {
+      "original": "child-25915e3a-a97e-47f9-8802-edeb26e095d0.log",
+      "rawBytes": 540,
+      "rawSha256": "8303a19332f9c07d938ec624b31bf61cb37baee842d5b6e708731e5b025ecb45",
+      "retained": "expected-red/child-25915e3a-a97e-47f9-8802-edeb26e095d0.log.gz"
+    },
+    {
+      "original": "child-420b0ab1-4bbc-4471-ba48-77abd826c314.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "expected-red/child-420b0ab1-4bbc-4471-ba48-77abd826c314.log.gz"
+    },
+    {
+      "original": "child-637e1676-2e05-4657-a96a-19a07af3b8cf.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "expected-red/child-637e1676-2e05-4657-a96a-19a07af3b8cf.log.gz"
+    },
+    {
+      "original": "child-80c5b1ba-f3b6-4b43-b9a8-8c8018c9298e.log",
+      "rawBytes": 61,
+      "rawSha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+      "retained": "expected-red/child-80c5b1ba-f3b6-4b43-b9a8-8c8018c9298e.log.gz"
+    },
+    {
+      "original": "child-9374b06f-972e-4352-add4-0dfecebe942f.log",
+      "rawBytes": 218,
+      "rawSha256": "794c57d016cbeaeab8404326f1b15bf922d0ea7a72cd2f5741a4a8f950beb0db",
+      "retained": "expected-red/child-9374b06f-972e-4352-add4-0dfecebe942f.log.gz"
+    },
+    {
+      "original": "child-admissions.jsonl",
+      "rawBytes": 980,
+      "rawSha256": "7c8e6af2b78454b6449c33be6b0b1722372c07236941d7e0804069a4b6dea382",
+      "retained": "expected-red/child-admissions.jsonl"
+    },
+    {
+      "original": "child-dd979de4-1a0d-4cbb-8462-1af5b31b6dfd.log",
+      "rawBytes": 74,
+      "rawSha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+      "retained": "expected-red/child-dd979de4-1a0d-4cbb-8462-1af5b31b6dfd.log.gz"
+    },
+    {
+      "original": "child-disposals.jsonl",
+      "rawBytes": 1150,
+      "rawSha256": "9d87078479e4aa25235cea2e267b9127950e7d9c155d1a9afea3c7aa584bfc18",
+      "retained": "expected-red/child-disposals.jsonl"
+    },
+    {
+      "original": "child-results.jsonl",
+      "rawBytes": 3820,
+      "rawSha256": "5043ef102b8f3724b48e85e56250d8b5a681264cee807f0e6603477c8a422385",
+      "retained": "expected-red/child-results.jsonl"
+    },
+    {
+      "original": "cleanup.json",
+      "rawBytes": 160,
+      "rawSha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+      "retained": "expected-red/cleanup.json"
+    },
+    {
+      "original": "prepared.json",
+      "rawBytes": 822,
+      "rawSha256": "0f4b26e222b921b447d52a36bf52302b850e3ec74a66532726d1f28646b14ab1",
+      "retained": "expected-red/prepared.json"
+    },
+    {
+      "original": "results.json",
+      "rawBytes": 1499,
+      "rawSha256": "bc74049bedfca88aec0087a0c0f6b040758db168d36fc8e1d8e22d06918682b6",
+      "retained": "expected-red/results.json"
+    }
+  ]
+}

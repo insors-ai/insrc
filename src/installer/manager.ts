@@ -1,9 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { InstallerError } from './contracts.js';
+import { InstallerError, LaunchNotStartedError } from './contracts.js';
 import type { ControllerSnapshot, DependencyDecision, Delivery, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
-import { ControllerStore, inspectController, readPrivateControlRecord } from './controller-store.js';
+import { ControllerStore, inspectController, readPrivateOperationData } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from './schemas.js';
 import { canonicalJson, digest, parseReleaseDescriptor } from './release-descriptor.js';
@@ -17,8 +16,9 @@ import { readBoundedFile } from './safe-zip.js';
 import { assertTerminalAdmission } from './terminal-admission.js';
 import type { TerminalAdmission } from './terminal-admission.js';
 import { forwardImmediate, openOperationControl } from './operation-control.js';
-import { assertLocalControlRoot, assertToken } from './location.js';
-import { controlBinding } from './native.js';
+import { assertToken } from './location.js';
+import { MigrationPeerError } from './migration-port.js';
+import { retainMigrationCompletion } from './migration-completion.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 
@@ -28,9 +28,11 @@ interface Active {
   store: ControllerStore; snapshot: ControllerSnapshot; request: ManagerRequest; ownerNonce: string;
   checkCancellation(): void;
   candidate?: PreparedCandidate | undefined; admission?: LaunchAdmission | undefined; shutdown?: ShutdownRequest | undefined;
+  shutdownAccepted?: Promise<void> | undefined;
   previousResult?: OperationRecord | undefined; started: boolean; disrupted: boolean; interruptedPhase?: OperationRecord['phase'] | undefined; immediate?: Promise<void> | undefined;
   dependencyServiceAdmitted?: boolean | undefined;
   integrity?: IntegrityOperation | undefined;
+  control?: Awaited<ReturnType<typeof openOperationControl>> | undefined;
 }
 export class InstallerManager {
   #active: Active | undefined;
@@ -39,18 +41,25 @@ export class InstallerManager {
     this.location = structuredClone(location); Object.freeze(this.location.daemonEndpoint); Object.freeze(this.location);
     this.target = Object.freeze(structuredClone(target));
   }
-  inspect(): ControllerInspection & { installRetryOperationId?: string | undefined } {
+  inspect(): ControllerInspection & { installRetryOperationId?: string | undefined; upgradeRetryOperationId?: string | undefined } {
     const inspection = inspectController(this.location);
     if (inspection.kind !== 'present') return inspection;
     const id = inspection.snapshot.operation?.operationId ?? inspection.snapshot.lastResult?.operationId;
     if (!id) return inspection;
+    const read = (name: string) => readPrivateOperationData(this.location, id, name);
+    const { installation, operation } = inspection.snapshot;
     try {
-      this.#installRetryState(inspection.snapshot, id, name => {
-        const directory = join(this.location.home, 'install/operations', id);
-        assertLocalControlRoot(directory, this.target.os === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-        const file = join(directory, `${name}.json`);
-        return existsSync(file) ? readPrivateControlRecord(file) : undefined;
-      });
+      if (operation && installation.activeReleaseId && operation.predecessorId === installation.activeReleaseId) {
+        const intent = parseInstaller('managerRequest', read('intent'));
+        if (intent.action === 'upgrade' && intent.installationId === this.location.installationId && intent.operationId === id
+          && hash(intent.acceptedOfferId) && intent.installOllama === undefined) {
+          if (installation.delivery.mode === 'bundle' && operation.candidateId === undefined) {
+            this.#bundlePreparationOffer(inspection.snapshot, intent, this.#interruptedPhase(operation, read), read);
+          }
+          return { ...inspection, upgradeRetryOperationId: id };
+        }
+      }
+      this.#installRetryState(inspection.snapshot, id, read);
       return { ...inspection, installRetryOperationId: id };
     } catch { return inspection; } // Unknown/later work is never offered install cleanup.
   }
@@ -100,6 +109,7 @@ export class InstallerManager {
       active = { store, snapshot, request: state.intent, checkCancellation, ownerNonce: randomBytes(32).toString('hex'),
         previousResult: snapshot.lastResult, started: false, disrupted: true, interruptedPhase: 'preparing' };
       this.#active = active;
+      if (!state.complete) await this.#trackOwner(active);
       const current = () => { this.#assertCurrent(active!); checkCancellation(); };
       const dependency = this.#dependencyAttempt(active);
       if (dependency?.decision.choice === 'install') {
@@ -124,7 +134,17 @@ export class InstallerManager {
         this.#update(active, 'blocked', { errorCode: 'dependency-uncertain', message: cause instanceof Error ? cause.message.slice(0, 3500) : 'Install cleanup is incomplete' });
       }
       throw cause;
-    } finally { this.#active = undefined; store.close(); }
+    } finally { await this.#closeOwner(store, active); }
+  }
+  async #trackOwner(active: Active): Promise<void> {
+    if (this.target.os !== 'win32') {
+      active.control = await openOperationControl(this.location, active.store, active.request.operationId, active.ownerNonce,
+        input => this.requestImmediate(input), true);
+    }
+  }
+  async #closeOwner(store: ControllerStore, active?: Active): Promise<void> {
+    try { await active?.control?.close(); }
+    finally { this.#active = undefined; store.close(); }
   }
   #delivery(delivery: Delivery): DeliveryPort {
     const port = (delivery.mode === 'bundle' ? this.peers.bundle : this.peers.dev) ?? fail('capability-unavailable', `${delivery.mode} preparation capability is unavailable`);
@@ -157,10 +177,11 @@ export class InstallerManager {
     return offer.kind === 'dev-source' ? devUpgradeOfferId(this.location, predecessorId, offer)
       : digest(canonicalJson({ location: this.location, current: predecessorId, delivery, descriptor: offer.descriptorSha256 }));
   }
-  async checkUpgrade(): Promise<UpgradeOffer | undefined> {
+  async checkUpgrade(signal?: AbortSignal): Promise<UpgradeOffer | undefined> {
     const current = this.inspect(); if (current.kind !== 'present') fail(current.kind === 'corrupt' ? 'controller-corrupt' : 'install-required', current.kind === 'corrupt' ? current.reason : 'Installation is missing');
     const configured = current.snapshot.installation.delivery, predecessorId = current.snapshot.installation.activeReleaseId;
-    const offer = this.#offer(await this.#delivery(configured).resolve(configured), configured);
+    const offer = this.#offer(await this.#delivery(configured).resolve(configured, signal), configured);
+    signal?.throwIfAborted();
     const releaseId = offer.kind === 'bundle' ? offer.manifest.releaseId : offer.releaseId;
     if (releaseId === predecessorId) return undefined;
     if (offer.kind === 'bundle') parseReleaseManifest(offer.manifest, { target: this.target, predecessorId });
@@ -188,10 +209,11 @@ export class InstallerManager {
     const request: ManagerRequest = { protocolVersion: 1, operationId, installationId: this.location.installationId, action: 'install' };
     parseInstaller('managerRequest', request); return this.#mutate(request, delivery, decision, signal);
   }
-  async upgradeFromTerminal(admission: TerminalAdmission, input: unknown, decision?: DependencyDecision, signal?: AbortSignal): Promise<ManagerEvent> {
+  async upgradeFromTerminal(admission: TerminalAdmission, input: unknown, decision?: DependencyDecision, signal?: AbortSignal, expectedOfferId?: string): Promise<ManagerEvent> {
     assertTerminalAdmission(admission); const request = parseManagerRequest(input);
     if (request.action !== 'upgrade' || request.installationId !== this.location.installationId) fail('identity-mismatch', 'Terminal upgrade targets another operation');
-    return this.#mutate(request, undefined, decision, signal);
+    if (expectedOfferId !== undefined && expectedOfferId !== request.acceptedOfferId) fail('offer-stale', 'The expected offer differs from terminal consent');
+    return this.#mutate(request, undefined, decision, signal, expectedOfferId);
   }
   #assertCurrent(active: Active): void {
     active.store.assertHeld(); const inspected = active.store.inspect();
@@ -280,15 +302,39 @@ export class InstallerManager {
         assertCurrent(); this.progress(this.#event(active, { ...active.snapshot.operation!, message: `${stage}: ${detail}` }, 'progress'));
       } });
   }
-  #acceptedOffer(active: Active): PreparedReleaseOffer {
-    const value = active.store.readOperationData(active.request.operationId, 'release-offer') as { schemaVersion?: unknown; offer?: unknown; kind?: unknown; descriptor?: unknown; descriptorSha256?: unknown } | undefined;
+  #acceptedOffer(installation: ControllerSnapshot['installation'], read: (name: string) => unknown): PreparedReleaseOffer {
+    const { delivery, activeReleaseId } = installation;
+    const value = read('release-offer') as { schemaVersion?: unknown; offer?: unknown; kind?: unknown; descriptor?: unknown; descriptorSha256?: unknown } | undefined;
     if (value?.schemaVersion === 2) {
       if (value.kind !== 'bundle' || Object.keys(value).sort().join(',') !== 'descriptor,descriptorSha256,kind,schemaVersion') fail('dependency-uncertain', 'Durable complete bundle descriptor is unavailable');
-      const descriptor = parseReleaseDescriptor(value.descriptor, { target: this.target, predecessorId: active.snapshot.installation.activeReleaseId });
-      return this.#offer({ kind: 'bundle', manifest: descriptor.manifest, descriptor, descriptorSha256: value.descriptorSha256 as string }, active.snapshot.installation.delivery, active.snapshot.installation.activeReleaseId);
+      const descriptor = parseReleaseDescriptor(value.descriptor, { target: this.target, predecessorId: activeReleaseId });
+      return this.#offer({ kind: 'bundle', manifest: descriptor.manifest, descriptor, descriptorSha256: value.descriptorSha256 as string }, delivery, activeReleaseId);
     }
-    if (!value || value.schemaVersion !== 1 || Object.keys(value).sort().join(',') !== 'offer,schemaVersion') fail('dependency-uncertain', 'Original release offer is unavailable after dependency interruption');
-    return this.#offer(value.offer as PreparedReleaseOffer, active.snapshot.installation.delivery, active.snapshot.installation.activeReleaseId);
+    if (!value || value.schemaVersion !== 1 || Object.keys(value).sort().join(',') !== 'offer,schemaVersion') fail('dependency-uncertain', 'Original release offer is unavailable');
+    return this.#offer(value.offer as PreparedReleaseOffer, delivery, activeReleaseId);
+  }
+  #interruptedPhase(operation: OperationRecord | undefined, read: (name: string) => unknown): OperationRecord['phase'] | undefined {
+    if (operation?.phase !== 'blocked') return operation?.phase;
+    const interruption = read('interruption') as { phase?: OperationRecord['phase'] } | undefined;
+    return interruption && Object.keys(interruption).join(',') === 'phase' && ['preparing', 'quiescing', 'migrating', 'activating'].includes(interruption.phase ?? '') ? interruption.phase : undefined;
+  }
+  #bundlePreparationOffer(snapshot: ControllerSnapshot, intent: ManagerRequest, phase: OperationRecord['phase'] | undefined,
+    read: (name: string) => unknown): PreparedReleaseOffer {
+    const { installation, operation } = snapshot;
+    if (phase !== 'preparing' || !operation || !installation.activeReleaseId ||
+      operation.predecessorId !== installation.activeReleaseId || operation.candidateId !== undefined ||
+      read('admission') !== undefined || read('shutdown') !== undefined) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
+    const offer = this.#acceptedOffer(installation, read);
+    if (offer.kind !== 'bundle' || !offer.descriptor || offer.manifest.releaseId === installation.activeReleaseId ||
+      intent.acceptedOfferId !== this.#offerId(offer, installation.delivery, installation.activeReleaseId)) {
+      fail('preparation-uncertain', 'The binding to the original accepted bundle is unavailable');
+    }
+    const candidate = read('candidate');
+    if (candidate !== undefined && canonicalJson(candidate) !== canonicalJson({
+      releaseId: offer.manifest.releaseId, descriptorSha256: offer.descriptorSha256,
+      payloadSha256: offer.descriptor.payload.sha256, inventorySha256: offer.descriptor.inventorySha256,
+    })) fail('candidate-conflict', 'Retained candidate differs from the accepted bundle');
+    return offer;
   }
   #admitInstallDelivery(active: Active): void {
     this.#assertCurrent(active); active.checkCancellation();
@@ -347,13 +393,30 @@ export class InstallerManager {
       || candidate.descriptorSha256 !== digest(raw)) fail('candidate-conflict', 'Prepared dev receipt differs from the exact accepted source');
     this.#assertCurrent(active);
   }
+  async #preflightUpgrade(active: Active): Promise<void> {
+    const { activeReleaseId, delivery } = active.snapshot.installation;
+    if (activeReleaseId === undefined) return;
+    const preflight = this.peers.preflightUpgrade ?? fail('capability-unavailable', 'Upgrade requires installed predecessor and runner preflight');
+    this.#assertCurrent(active); active.checkCancellation();
+    await preflight(active.candidate!, activeReleaseId, delivery, this.#integrity(active));
+    this.#assertCurrent(active); active.checkCancellation();
+  }
   #context(active: Active): MigrationContext { return { installationId: this.location.installationId, operationId: active.request.operationId, fromReleaseId: active.snapshot.operation?.predecessorId, toReleaseId: active.candidate!.releaseId, dataHome: this.location.home }; }
   #admit(active: Active, purpose: LaunchAdmission['purpose']): LaunchAdmission {
     this.#assertCurrent(active);
     const sessionId = randomUUID(), candidate = active.candidate!;
     const admission: LaunchAdmission = { schemaVersion: 1, purpose, installationId: this.location.installationId, operationId: active.request.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256, sessionId, childInstanceId: randomUUID(), completionNonce: randomBytes(32).toString('hex'), ownerNonce: active.ownerNonce, controllerRevision: active.snapshot.revision + 1, receiptPath: join(this.location.home, 'install/receipts', active.request.operationId, `${sessionId}.json`) };
-    active.store.writeOperationData(active.request.operationId, 'admission', admission, true); active.admission = admission;
-    this.#update(active, purpose === 'migration' ? 'migrating' : 'activating'); return admission;
+    active.disrupted = true;
+    // Bind the checkpoint to this session before replacing a previous admission.
+    // The launch peer is reached only after the matching dispatch write succeeds.
+    const checkpoint = `dispatch-${sessionId}`, admissionSha256 = digest(canonicalJson(admission));
+    active.store.writeOperationData(admission.operationId, checkpoint, { admissionSha256, started: false });
+    active.store.writeOperationData(admission.operationId, 'admission', admission, true); active.admission = admission;
+    this.#update(active, purpose === 'migration' ? 'migrating' : 'activating', {
+      errorCode: undefined, message: undefined, hookId: undefined, hookStage: undefined,
+    });
+    active.store.writeOperationData(admission.operationId, checkpoint, { admissionSha256, started: true }, true);
+    return admission;
   }
   assertLiveAdmission(admission: LaunchAdmission): void {
     const active = this.#active;
@@ -366,12 +429,55 @@ export class InstallerManager {
     const value = input as LaunchAdmission, candidate = active.candidate!;
     for (const key of ['sessionId', 'childInstanceId', 'operationId', 'candidateReleaseId', 'installationId'] as const) if (typeof value[key] !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value[key])) fail('recovery-uncertain', 'Malformed launch identity');
     const keys = ['schemaVersion','purpose','installationId','operationId','candidateReleaseId','candidateInventorySha256','sessionId','childInstanceId','completionNonce','ownerNonce','controllerRevision','receiptPath'].sort();
-    if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
+    if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision + 1 || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
     return value;
   }
-  #journal(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
-    const expected = active.candidate!.manifest.migrations;
-    if (!proof || proof.validated !== true || proof.installationId !== admission.installationId || proof.operationId !== admission.operationId || proof.candidateReleaseId !== admission.candidateReleaseId || proof.candidateInventorySha256 !== admission.candidateInventorySha256 || proof.sessionId !== admission.sessionId || !Array.isArray(proof.hooks) || proof.hooks.length !== expected.length || expected.some((hook, i) => proof.hooks[i]?.id !== hook.id || proof.hooks[i]?.version !== hook.version || proof.hooks[i]?.passed !== true)) fail('migration-unvalidated', 'Applicable ordered hook tests and exact journal evidence are required');
+  async #requireInstalledMigration(active: Active, message: string, blockOnFailure = true): Promise<void> {
+    try {
+      if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', message);
+    } catch (error) {
+      if (blockOnFailure) active.disrupted = true;
+      throw error;
+    }
+  }
+  #recordLaunchNotStarted(active: Active, admission: LaunchAdmission): void {
+    this.assertLiveAdmission(admission);
+    active.store.writeOperationData(admission.operationId, `${admission.purpose}-not-started`,
+      { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) }, true);
+  }
+  #launchWasNotStarted(active: Active, admission: LaunchAdmission): boolean {
+    const phase = admission.purpose === 'migration' ? 'migrating' : 'activating';
+    const admissionSha256 = digest(canonicalJson(admission));
+    const checkpoint = active.store.readOperationData(admission.operationId, `dispatch-${admission.sessionId}`);
+    const uncommitted = admission.controllerRevision > active.snapshot.revision;
+    if (canonicalJson(checkpoint) === canonicalJson({ admissionSha256, started: false })) return true;
+    // Older managers also committed this exact next revision before dispatch.
+    if (uncommitted) {
+      if (checkpoint !== undefined) fail('recovery-uncertain', 'Uncommitted admission has conflicting dispatch evidence');
+      return true;
+    }
+    return active.interruptedPhase === phase
+      && canonicalJson(active.store.readOperationData(admission.operationId, `${admission.purpose}-not-started`)) === canonicalJson({ schemaVersion: 1, admissionSha256 });
+  }
+  #retainMigration(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
+    const candidate = active.candidate!, expected = candidate.manifest.migrations;
+    const fromReleaseId = active.snapshot.operation?.predecessorId;
+    if (!proof || proof.validated !== true || !fromReleaseId || !hash(proof.journalSha256) || typeof proof.performedWork !== 'boolean'
+      || proof.installationId !== admission.installationId || proof.operationId !== admission.operationId
+      || proof.candidateReleaseId !== admission.candidateReleaseId || proof.candidateInventorySha256 !== admission.candidateInventorySha256
+      || proof.sessionId !== admission.sessionId || !Array.isArray(proof.hooks) || proof.hooks.length !== expected.length
+      || expected.some((hook, i) => proof.hooks[i]?.id !== hook.id || proof.hooks[i]?.version !== hook.version || proof.hooks[i]?.passed !== true)
+      || (expected.length === 0 && proof.performedWork)) fail('migration-unvalidated', 'Applicable ordered hook tests and exact journal evidence are required');
+    this.#assertCurrent(active);
+    retainMigrationCompletion(active.store, candidate, { schemaVersion: 1, kind: 'upgrade', installationId: admission.installationId,
+      operationId: admission.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256,
+      fromReleaseId, admission, journalSha256: proof.journalSha256!, outcome: proof.performedWork ? 'migrated' : 'no-migration' });
+  }
+  #retainFirstInstall(active: Active): void {
+    this.#assertCurrent(active);
+    const candidate = active.candidate!;
+    retainMigrationCompletion(active.store, candidate, { schemaVersion: 1, kind: 'first-install', installationId: this.location.installationId,
+      operationId: active.request.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256 });
   }
   async #migrationExit(active: Active, admission: LaunchAdmission, successful = true): Promise<boolean> {
     const identity = { installationId: admission.installationId, operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, childInstanceId: admission.childInstanceId, completionNonce: admission.completionNonce };
@@ -399,7 +505,21 @@ export class InstallerManager {
     if (shutdown === undefined) return false;
     if (!shutdown || Object.keys(shutdown).sort().join(',') !== 'completionEndpoint,completionNonce,expectedInstanceId,mode,operationId' || shutdown.operationId !== active.request.operationId || !hash(shutdown.completionNonce) || !['graceful', 'immediate'].includes(shutdown.mode) || typeof shutdown.expectedInstanceId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(shutdown.expectedInstanceId) || typeof shutdown.completionEndpoint !== 'string' || (this.location.daemonEndpoint.kind === 'unix' ? !shutdown.completionEndpoint.startsWith(join(this.location.home, 's')) || !/^s[A-Za-z0-9_-]{10}$/.test(shutdown.completionEndpoint.slice(this.location.home.length + 1)) : shutdown.completionEndpoint !== this.location.daemonEndpoint.address + '-' + shutdown.completionNonce.slice(0, 16))) fail('recovery-uncertain', 'No exact interrupted instance evidence');
     active.shutdown = shutdown;
-    this.#completion(shutdown, await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown));
+    const completion = await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown);
+    if (completion !== undefined) this.#completion(shutdown, completion);
+    else {
+      if (active.interruptedPhase !== 'quiescing') fail('shutdown-uncertain', 'Interrupted shutdown phase differs');
+      const observed = await this.peers.lifecycle!.observe(this.location);
+      this.#assertCurrent(active);
+      if (observed.state !== 'present' || observed.identity.instanceId !== shutdown.expectedInstanceId
+        || observed.identity.installationId !== this.location.installationId
+        || observed.identity.releaseId !== active.snapshot.installation.activeReleaseId
+        || observed.identity.protocolVersion !== 1 || observed.identity.state === 'migration-blocked'
+        || canonicalJson(observed.endpoint) !== canonicalJson(this.location.daemonEndpoint)) {
+        // The daemon may have exited between the first receipt read and the IPC probe.
+        this.#completion(shutdown, await this.peers.lifecycle!.reconcileShutdown(this.location, shutdown));
+      } else await this.#waitForShutdown(active, shutdown);
+    }
     active.store.assertHeld(); return true;
   }
   async #startObserved(active: Active): Promise<boolean> {
@@ -417,51 +537,87 @@ export class InstallerManager {
     const nonce = randomBytes(32).toString('hex');
     const request: ShutdownRequest = { operationId: active.request.operationId, expectedInstanceId: observed.identity.instanceId, mode, completionNonce: nonce, completionEndpoint: this.location.daemonEndpoint.kind === 'unix' ? join(this.location.home, 's' + randomBytes(7).toString('base64url').slice(0, 10)) : this.location.daemonEndpoint.address + '-' + nonce.slice(0, 16) };
     active.store.writeOperationData(active.request.operationId, 'shutdown', request); active.shutdown = request;
-    this.#update(active, 'quiescing'); active.disrupted = true;
-    const control = await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
+    await this.#waitForShutdown(active, request);
+  }
+  async #waitForShutdown(active: Active, request: ShutdownRequest): Promise<void> {
+    this.#update(active, 'quiescing', { errorCode: undefined, message: undefined }); active.disrupted = true;
+    active.checkCancellation();
+    const lifecycle = this.peers.lifecycle!;
+    const control = active.control ?? await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
     try {
       active.checkCancellation();
-      const ack = await this.peers.lifecycle!.shutdown(this.location, request);
-      if (ack?.accepted !== true || ack.operationId !== request.operationId || ack.instanceId !== request.expectedInstanceId || ack.mode !== request.mode) fail('shutdown-uncertain', 'Shutdown acknowledgement differs');
-      this.#completion(request, await this.peers.lifecycle!.waitShutdownCompletion(this.location, request));
-      await active.immediate; active.store.assertHeld();
-    } finally { await control.close(); }
+      active.shutdownAccepted = lifecycle.shutdown(this.location, request).then(ack => {
+        if (ack?.accepted !== true || ack.operationId !== request.operationId || ack.instanceId !== request.expectedInstanceId || ack.mode !== request.mode) fail('shutdown-uncertain', 'Shutdown acknowledgement differs');
+      });
+      try { await active.shutdownAccepted; }
+      catch (error) {
+        const completion = await lifecycle.reconcileShutdown(this.location, request);
+        if (!completion) throw error;
+        this.#completion(request, completion); active.store.assertHeld(); return;
+      }
+      let completion: ShutdownCompletion | undefined;
+      try { completion = await lifecycle.waitShutdownCompletion(this.location, request); }
+      catch { completion = await lifecycle.reconcileShutdown(this.location, request); }
+      this.#completion(request, completion);
+      active.store.assertHeld();
+    } finally { if (!active.control) await control.close(); }
   }
   /** t7 forwards to this live owner; no second snapshot writer is exposed. */
   async requestImmediate(input: unknown): Promise<ManagerEvent> {
     const request = parseManagerRequest(input), active = this.#active;
-    if (!active || !active.shutdown || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
+    if (!active || !active.shutdown || !active.shutdownAccepted || active.snapshot.operation?.phase !== 'quiescing' || request.action !== 'stop' || request.shutdownMode !== 'immediate' || request.operationId !== active.request.operationId || request.installationId !== this.location.installationId) fail('escalation-unavailable', 'No matching live draining operation');
+    await active.shutdownAccepted;
     this.#assertCurrent(active);
-    active.immediate ??= (async () => { const sent = { ...active.shutdown!, mode: 'immediate' as const }; const ack = await this.peers.lifecycle!.shutdown(this.location, sent); if (ack?.accepted !== true || ack.operationId !== sent.operationId || ack.instanceId !== sent.expectedInstanceId || ack.mode !== 'immediate') fail('shutdown-uncertain', 'Immediate acknowledgement differs'); active.store.assertHeld(); })();
+    if (!active.immediate) {
+      const sent = { ...active.shutdown, mode: 'immediate' as const };
+      const attempt = (async () => {
+        const ack = await this.peers.lifecycle!.shutdown(this.location, sent);
+        if (ack?.accepted !== true || ack.operationId !== sent.operationId || ack.instanceId !== sent.expectedInstanceId || ack.mode !== 'immediate') fail('shutdown-uncertain', 'Immediate acknowledgement differs');
+        active.store.assertHeld();
+      })();
+      active.immediate = attempt;
+      void attempt.catch(() => { if (active.immediate === attempt) active.immediate = undefined; });
+    }
     await active.immediate; return this.#event(active, active.snapshot.operation!, 'progress');
   }
-  async #mutate(request: ManagerRequest, installDelivery?: Delivery, decision?: DependencyDecision, signal?: AbortSignal): Promise<ManagerEvent> {
+  async #mutate(request: ManagerRequest, installDelivery?: Delivery, decision?: DependencyDecision, signal?: AbortSignal, expectedOfferId?: string): Promise<ManagerEvent> {
     const checkCancellation = () => { if (signal?.aborted) fail('cancelled', 'Installation cancelled at a safe boundary'); };
     checkCancellation(); if (this.#active) fail('busy', 'Manager already owns an operation');
     const store = ControllerStore.acquire(this.location);
     let active: Active | undefined;
     try {
-      const inspected = store.inspect(); if (inspected.kind === 'corrupt') fail('controller-corrupt', inspected.reason);
+      const inspected = store.inspect();
+      if (expectedOfferId !== undefined && (inspected.kind !== 'present' ||
+        !inspected.snapshot.installation.activeReleaseId || inspected.snapshot.operation)) fail('offer-stale', 'The selected upgrade is no longer eligible');
+      if (inspected.kind === 'corrupt') fail('controller-corrupt', inspected.reason);
       if (inspected.kind === 'missing' && request.action !== 'install') fail('install-required', 'Installation is missing');
       if (inspected.kind === 'present' && inspected.snapshot.installation.activeReleaseId && request.action === 'install') fail('already-installed', 'Installation already exists; use upgrade');
       let initial: ControllerSnapshot = inspected.kind === 'present' ? inspected.snapshot : { schemaVersion: 1, revision: 0, installation: { schemaVersion: 1, installationId: this.location.installationId, dataHome: this.location.home, delivery: installDelivery! } };
       if (request.action === 'install' && installDelivery && !initial.installation.activeReleaseId) initial = { ...initial, installation: { ...initial.installation, delivery: installDelivery } };
+      if (request.action === 'install' && (initial.operation?.operationId === request.operationId ||
+        initial.lastResult?.operationId === request.operationId || store.hasOperationDirectory(request.operationId))) {
+        fail('operation-conflict', 'A fresh install requires an unused operation identity');
+      }
       const rawIntent = store.readOperationData(request.operationId, 'intent');
       const intent = rawIntent === undefined ? undefined : parseInstaller('managerRequest', rawIntent);
+      const noOpStop = { schemaVersion: 1, lastResult: initial.lastResult ?? null };
       if (intent && (intent.operationId !== request.operationId || intent.installationId !== this.location.installationId || !['install', 'upgrade', 'start', 'stop', 'restart'].includes(intent.action) || intent.installOllama !== undefined || (intent.action === 'upgrade' && !hash(intent.acceptedOfferId)))) fail('controller-corrupt', 'Stored operation intent is malformed or belongs to another operation');
       if (initial.lastResult?.operationId === request.operationId && !initial.operation && canonicalJson(intent) === canonicalJson(request)) return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: initial.lastResult, retryable: false });
+      if (!initial.operation && request.action === 'stop' && canonicalJson(intent) === canonicalJson(request)
+        && canonicalJson(store.readOperationData(request.operationId, 'no-op-stop')) === canonicalJson(noOpStop)) {
+        return parseInstaller('managerEvent', { protocolVersion: 1, operationId: request.operationId, kind: 'result', state: { operationId: request.operationId, phase: 'stopped' }, retryable: false });
+      }
       if (initial.operation && request.action !== 'retry-migration') fail('phase-conflict', 'Unfinished operation requires explicit same-candidate recovery');
       if (request.action === 'retry-migration' && (!initial.operation || initial.operation.operationId !== request.operationId)) fail('phase-conflict', 'Recovery must name the interrupted operation');
       if (intent && request.action !== 'retry-migration') fail('operation-conflict', 'Operation identity was already used');
       const recovering = request.action === 'retry-migration';
       if (recovering && !intent) fail('recovery-uncertain', 'Recovery requires the original operation intent');
-      const stopping = (recovering ? intent!.action : request.action) === 'stop';
+      const originalAction = recovering ? intent!.action : request.action;
+      const stopping = originalAction === 'stop';
+      const firstInstall = originalAction === 'install';
       this.#ports();
-      let interruptedPhase = initial.operation?.phase;
-      if (recovering && interruptedPhase === 'blocked') {
-        const interruption = store.readOperationData(request.operationId, 'interruption') as { phase?: OperationRecord['phase'] } | undefined;
-        interruptedPhase = interruption && Object.keys(interruption).join(',') === 'phase' && ['preparing', 'quiescing', 'migrating', 'activating'].includes(interruption.phase ?? '') ? interruption.phase : undefined;
-      }
+      const readOperation = (name: string) => store.readOperationData(request.operationId, name);
+      const interruptedPhase = recovering ? this.#interruptedPhase(initial.operation, readOperation) : initial.operation?.phase;
       if (recovering && intent!.action === 'install' && interruptedPhase === 'preparing'
         && canonicalJson(store.readOperationData(request.operationId, 'install-preparation')) === canonicalJson(this.#installPreparation(request.operationId))
         && store.readOperationData(request.operationId, 'delivery-preparation') === undefined
@@ -481,14 +637,28 @@ export class InstallerManager {
           this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
           await this.#quiesce(active);
         }
-        return this.#finish(active, { ...active.snapshot.operation!, phase: 'stopped', errorCode: undefined, message: undefined });
+        const noOp = active.shutdown === undefined;
+        if (noOp) store.writeOperationData(request.operationId, 'no-op-stop', noOpStop, true);
+        // Keep the confirmed stop that the next start uses to prove prior exit.
+        const stopped: OperationRecord = noOp ? { operationId: request.operationId, phase: 'stopped' }
+          : { ...active.snapshot.operation!, phase: 'stopped', errorCode: undefined, message: undefined };
+        return this.#finish(active, stopped, false, noOp);
       }
       const delivery = this.#delivery(initial.installation.delivery);
-      let migrate = request.action === 'upgrade' || request.action === 'install';
+      if (request.action === 'upgrade' && initial.installation.activeReleaseId === undefined) fail('install-required', 'Upgrade requires an installed managed predecessor');
+      let migrate = originalAction === 'upgrade';
+      let firstInstallReady = false;
       let offer: PreparedReleaseOffer | undefined;
+      if (recovering && (firstInstall || migrate)) await this.#trackOwner(active);
       if (!recovering) {
-        if (migrate) {
-          offer = this.#offer(await delivery.resolve(initial.installation.delivery), initial.installation.delivery, initial.installation.activeReleaseId);
+        if (firstInstall || migrate) {
+          try {
+            offer = this.#offer(await delivery.resolve(initial.installation.delivery, signal), initial.installation.delivery, initial.installation.activeReleaseId);
+          } catch (cause) {
+            checkCancellation();
+            if (expectedOfferId !== undefined) throw new InstallerError('offer-stale', 'The expected upgrade offer could not be resolved at admission', { cause });
+            throw cause;
+          }
           if (request.action === 'upgrade') {
             if (offer.kind === 'dev-source') acceptResolvedDevSource(this.location, initial.installation.activeReleaseId, offer, request.acceptedOfferId!);
             else if (request.acceptedOfferId !== this.#offerId(offer, initial.installation.delivery, initial.installation.activeReleaseId)) fail('offer-stale', 'Upgrade acceptance differs from the exact current offer');
@@ -498,11 +668,12 @@ export class InstallerManager {
         if (inspected.kind === 'missing') store.commit(initial, null);
         store.writeOperationData(request.operationId, 'intent', request);
         if (request.action === 'install') store.writeOperationData(request.operationId, 'install-preparation', this.#installPreparation(request.operationId));
-        this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
+        if (firstInstall || migrate) await this.#trackOwner(active);
         if (offer) store.writeOperationData(request.operationId, 'release-offer', offer.kind === 'bundle' && offer.descriptor
           ? { schemaVersion: 2, kind: 'bundle', descriptorSha256: offer.descriptorSha256, descriptor: offer.descriptor }
           : { schemaVersion: 1, offer });
         if (offer?.kind === 'dev-source') store.writeOperationData(request.operationId, 'dev-source', { schemaVersion: 1, sourceOffer: offer });
+        this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
       }
       const dependencyAttempt = this.#dependencyAttempt(active);
       this.#assertCurrent(active); checkCancellation();
@@ -520,13 +691,16 @@ export class InstallerManager {
       if (!report.runtimeReady || report.blockers.length) fail(recovering && dependencyAttempt ? 'dependency-uncertain' : 'dependency-blocked', report.blockers.join('; ') || 'Private runtime is unavailable');
       if (request.action === 'retry-migration') {
         const stored = store.readOperationData(request.operationId, 'candidate') as { releaseId?: unknown; descriptorSha256?: unknown; payloadSha256?: unknown; inventorySha256?: unknown } | undefined;
-        if (stored === undefined && (initial.installation.delivery.mode === 'dev' || dependencyAttempt)) {
-          if (active.interruptedPhase !== 'preparing' || !['install', 'upgrade'].includes(intent!.action)
-            || active.snapshot.operation?.candidateId !== undefined || store.readOperationData(request.operationId, 'admission') !== undefined
-            || store.readOperationData(request.operationId, 'shutdown') !== undefined
-            || active.snapshot.operation?.predecessorId !== initial.installation.activeReleaseId) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
-          const accepted = initial.installation.delivery.mode === 'dev' ? this.#acceptedSource(active) : this.#acceptedOffer(active);
-          if (intent!.action === 'upgrade' && intent!.acceptedOfferId !== this.#offerId(accepted, initial.installation.delivery, initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Original release consent differs from the interrupted operation');
+        const bundlePreparation = originalAction === 'upgrade' && initial.installation.delivery.mode === 'bundle' &&
+          initial.operation?.candidateId === undefined;
+        if (bundlePreparation || (stored === undefined && (initial.installation.delivery.mode === 'dev' || dependencyAttempt))) {
+          if (!bundlePreparation && (active.interruptedPhase !== 'preparing' || !['install', 'upgrade'].includes(intent!.action)
+            || active.snapshot.operation?.candidateId !== undefined || readOperation('admission') !== undefined
+            || readOperation('shutdown') !== undefined
+            || active.snapshot.operation?.predecessorId !== initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
+          const accepted = bundlePreparation ? this.#bundlePreparationOffer(initial, intent!, interruptedPhase, readOperation)
+            : initial.installation.delivery.mode === 'dev' ? this.#acceptedSource(active) : this.#acceptedOffer(initial.installation, readOperation);
+          if (!bundlePreparation && intent!.action === 'upgrade' && intent!.acceptedOfferId !== this.#offerId(accepted, initial.installation.delivery, initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Original release consent differs from the interrupted operation');
           // No candidate, shutdown or launch admission existed: data/lifecycle
           // disruption has not begun. Unknown preparation still blocks below.
           this.#update(active, 'preparing', { errorCode: undefined, message: undefined });
@@ -536,37 +710,64 @@ export class InstallerManager {
           if (source && (store.readOperationData(request.operationId, 'dev-preparation') !== undefined || !dependencyAttempt)) {
             if (!delivery.resumePreparation) fail('preparation-uncertain', 'Dev preparation recovery is unavailable');
             active.candidate = await delivery.resumePreparation(this.#lease(active, signal), preparation);
+          } else if (stored !== undefined && accepted.kind === 'bundle') {
+            active.candidate = await this.#open(active, accepted.manifest.releaseId);
           } else active.candidate = await delivery.prepare(this.#lease(active, signal), accepted, preparation);
           await this.#verify(active, active.candidate); checkCancellation();
           await this.#acceptedCandidate(active, accepted);
-          store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
+          const { releaseId, descriptorSha256, payloadSha256, inventorySha256 } = active.candidate;
+          const candidate = { releaseId, descriptorSha256, payloadSha256, inventorySha256 };
+          if (stored !== undefined && canonicalJson(stored) !== canonicalJson(candidate)) fail('candidate-conflict', 'Retained candidate differs from the accepted bundle');
+          await this.#preflightUpgrade(active);
+          if (stored === undefined) store.writeOperationData(request.operationId, 'candidate', candidate);
           this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
           active.disrupted = false;
           await this.#quiesce(active, intent!.shutdownMode);
-          migrate = true;
+          firstInstallReady = firstInstall;
         } else {
           if (!stored || Object.keys(stored).sort().join(',') !== 'descriptorSha256,inventorySha256,payloadSha256,releaseId' || typeof stored.releaseId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(stored.releaseId)) fail('recovery-uncertain', 'Missing candidate identity');
           active.candidate = await this.#open(active, stored.releaseId); await this.#verify(active, active.candidate);
           if (stored.releaseId !== active.candidate.releaseId || ['descriptorSha256', 'payloadSha256', 'inventorySha256'].some(key => (stored as Record<string, unknown>)[key] !== (active!.candidate as unknown as Record<string, unknown>)[key]) || active.snapshot.operation?.candidateId !== active.candidate.releaseId) fail('candidate-conflict', 'Recovery candidate differs');
           const admissionData = store.readOperationData(request.operationId, 'admission');
-          if (admissionData !== undefined) {
-            const admission = this.#checkAdmission(admissionData, active);
-            if (admission.purpose === 'activation') { const ready = await this.peers.lifecycle!.reconcileActivation(active.candidate, admission); if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain'); if (!await this.peers.migrations!.verifyInstalled(active.candidate, this.#context(active))) fail('migration-unvalidated', 'Recovered activation lacks migration validation'); this.#ready(active, admission, ready); return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true); }
+          const admission = admissionData === undefined ? undefined : this.#checkAdmission(admissionData, active);
+          if (admission?.purpose === 'activation') {
+            if (this.#launchWasNotStarted(active, admission)) {
+              // The previous owner proved it never invoked spawn for this
+              // admission. Revalidate migration state and create a new grant.
+              migrate = false;
+            } else {
+              const ready = await this.peers.lifecycle!.reconcileActivation(active.candidate, admission, this.#integrity(active));
+              if (!ready) fail('recovery-uncertain', 'Candidate activation is uncertain');
+              await this.#requireInstalledMigration(active, 'Recovered activation lacks migration validation');
+              this.#ready(active, admission, ready);
+              return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
+            }
+          } else if (admission && this.#launchWasNotStarted(active, admission)) {
+            if (originalAction !== 'upgrade') fail('recovery-uncertain', 'Only an interrupted upgrade can retry a migration launch');
+            migrate = true;
+          } else if (admission) {
+            if (originalAction !== 'upgrade') fail('recovery-uncertain', 'Migration admission does not match the original upgrade');
             const exitedSuccessfully = await this.#migrationExit(active, admission, false);
             const journal = await this.peers.migrations!.reconcileJournal(active.candidate, admission);
             if (!journal || journal.installationId !== admission.installationId || journal.operationId !== admission.operationId || journal.candidateReleaseId !== admission.candidateReleaseId || journal.candidateInventorySha256 !== admission.candidateInventorySha256 || journal.sessionId !== admission.sessionId) fail('recovery-uncertain', 'Journal belongs to another admitted runner');
-            if (exitedSuccessfully && journal.validated) { this.#journal(active, admission, journal); migrate = false; }
+            if (exitedSuccessfully && journal.validated) { this.#retainMigration(active, admission, journal); migrate = false; }
             else if (await this.peers.migrations!.allowRetry(active.candidate, admission) === true) migrate = true;
             else fail('migration-unvalidated', 'Hook policy did not authorize retry');
           } else {
             if (!['preparing', 'quiescing'].includes(active.interruptedPhase ?? '')) fail('recovery-uncertain', 'Interrupted launch admission is missing');
+            if (intent!.action === 'upgrade' && active.interruptedPhase === 'preparing'
+              && active.store.readOperationData(request.operationId, 'shutdown') === undefined) await this.#preflightUpgrade(active);
             if (!await this.#reconcileShutdown(active)) {
               if (active.interruptedPhase !== 'preparing') fail('recovery-uncertain', 'Interrupted launch phase lacks exact ownership evidence');
               if (intent!.action === 'start') {
                 if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined });
-              } else await this.#quiesce(active, intent!.shutdownMode);
+              } else {
+                if (originalAction === 'restart') await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated', false);
+                await this.#quiesce(active, intent!.shutdownMode);
+                firstInstallReady = firstInstall;
+              }
             }
-            migrate = intent!.action === 'install' || intent!.action === 'upgrade';
+            migrate = originalAction === 'upgrade';
           }
         }
       } else {
@@ -575,33 +776,58 @@ export class InstallerManager {
         active.candidate = offer ? await delivery.prepare(this.#lease(active, signal), offer, this.#preparation(active, offer.kind === 'dev-source' ? offer : undefined, signal)) : await this.#open(active, initial.installation.activeReleaseId ?? fail('install-required', 'No selected release'));
         await this.#verify(active, active.candidate);
         checkCancellation();
-        if (offer) await this.#acceptedCandidate(active, offer);
+        if (offer) {
+          await this.#acceptedCandidate(active, offer);
+          await this.#preflightUpgrade(active);
+        }
         store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
         this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
-        if (request.action !== 'start') await this.#quiesce(active);
+        if (request.action !== 'start') {
+          if (originalAction === 'restart') await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated', false);
+          await this.#quiesce(active);
+          firstInstallReady = firstInstall;
+        }
         else if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready' });
       }
       checkCancellation();
-      if (migrate) {
+      if (firstInstallReady) {
+        this.#retainFirstInstall(active);
+      } else if (migrate) {
         await this.#verify(active, active.candidate!);
         checkCancellation();
-        const admission = this.#admit(active, 'migration'); active.disrupted = true;
-        await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission));
+        const admission = this.#admit(active, 'migration');
+        try {
+          await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
+        } catch (error) {
+          if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, admission);
+          throw error;
+        }
         const journal = await this.peers.migrations!.waitForJournal(active.candidate!, admission);
-        await this.#migrationExit(active, admission); this.#journal(active, admission, journal);
-      } else if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', 'Installed migration state is unvalidated');
+        await this.#migrationExit(active, admission); this.#retainMigration(active, admission, journal);
+      } else await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();
-      const activation = this.#admit(active, 'activation'); active.disrupted = true;
-      const ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation)); this.#ready(active, activation, ready);
+      const activation = this.#admit(active, 'activation');
+      let ready: ReadyEvidence;
+      try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
+      catch (error) {
+        if (error instanceof LaunchNotStartedError) this.#recordLaunchNotStarted(active, activation);
+        throw error;
+      }
+      this.#ready(active, activation, ready);
       return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
     } catch (error) {
       if (active?.started || (active && request.action === 'retry-migration')) {
-        const base = error instanceof Error ? error.message.replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 3000) || 'Operation failed' : 'Operation failed';
+        const message = error instanceof Error ? error.message : 'Operation failed';
+        const hook = error instanceof MigrationPeerError && error.hookId && error.hookVersion && error.hookStage
+          ? `Migration hook ${error.hookId}@${error.hookVersion} (${error.hookStage}). ` : '';
+        const base = (hook + message).replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 3000) || 'Operation failed';
         const detail = active.dependencyServiceAdmitted && !base.includes(RETAINED_DEPENDENCY_NOTICE) ? `${base} ${RETAINED_DEPENDENCY_NOTICE}` : base;
         const code = error instanceof InstallerError ? error.code : 'operation-failed';
         const blocked = active.disrupted || code === 'preparation-uncertain' || code === 'dependency-uncertain';
-        const failed: OperationRecord = { ...active.snapshot.operation, operationId: request.operationId, phase: blocked ? 'blocked' : 'preparing', errorCode: code, message: detail };
+        const hookStatus = error instanceof MigrationPeerError ? { hookId: error.hookId, hookStage: error.hookStage } : {};
+        const failed: OperationRecord = { ...active.snapshot.operation, ...hookStatus, operationId: request.operationId,
+          phase: blocked ? 'blocked' : 'preparing', errorCode: code, message: detail };
         if (blocked) {
           // Preserve the interrupted phase before publishing blocked; later retries
           // cannot mistake a lost launch admission for pre-launch preparation.
@@ -613,6 +839,6 @@ export class InstallerManager {
         return this.#finish(active, failed, false, true);
       }
       throw error;
-    } finally { invalidateIntegrityOperation(active?.integrity); this.#active = undefined; store.close(); }
+    } finally { invalidateIntegrityOperation(active?.integrity); await this.#closeOwner(store, active); }
   }
 }

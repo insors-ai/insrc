@@ -1,0 +1,127 @@
+{
+  "status": "pass",
+  "stage": "complete",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "root": "/Users/insrc/i29-bzKFGI/src",
+  "ops": "/Users/insrc/i29-bzKFGI/ops",
+  "startedAt": "2026-11-29T17:08:46.073Z",
+  "runtime": {
+    "executable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "version": "v22.22.1",
+    "headers": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/include/node"
+  },
+  "uid": 501,
+  "profile": "slow-vm",
+  "timeBudgets": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 7200000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  },
+  "containing": {
+    "jobMs": 21600000,
+    "preflightMs": 2400000,
+    "setupAndDrainMs": 300000,
+    "diagnosticsMs": 480000,
+    "nativeMs": 18420000,
+    "supervisorMs": 18900000
+  },
+  "dependencyPreparation": {
+    "developmentOnly": true,
+    "oldRoot": "/Users/insrc/insrc-budget-2fca011a6",
+    "manifests": [
+      {
+        "path": "package.json",
+        "present": true,
+        "sha256": "b70080f6fb2208d11c54783ee22beeb55c512965eefd14e25bbb3b481bff65de"
+      },
+      {
+        "path": "package-lock.json",
+        "present": true,
+        "sha256": "764252e82220821e14635f4dc7c0cef6b312a552c7a6dede7d0992a978a1315d"
+      },
+      {
+        "path": ".npmrc",
+        "present": true,
+        "sha256": "e3e79d09e7f2541621c4ca7c11e5973d94c180cf559bb1c0d5026abdf18b6f17"
+      },
+      {
+        "path": "packages/project-memory/package.json",
+        "present": true,
+        "sha256": "1de88937c22edca18b8b9d76a4479a7353c71be6c925417d40a135542afa232d"
+      },
+      {
+        "path": "packages/project-memory/package-lock.json",
+        "present": false,
+        "sha256": null
+      }
+    ],
+    "copy": "APFS cp -cR into fresh source",
+    "oldRootMutated": false,
+    "qualificationHomeDependencyInjection": false,
+    "managedSourceWorkerNpmCi": "fresh at actual qualification"
+  },
+  "retiredVmActorClosure": "Prior qualification original SSH94501 exited1 with original scope closure; all old roots preserved, no root/actor adoption. VM saved/resumed normally.",
+  "buildRunId": "0260cf87-1fad-4f9a-8493-b2c1040430fc",
+  "buildWorkspace": "/Users/insrc/i29-bzKFGI/src/.insrc/tmp/test-harness/runs/0260cf87-1fad-4f9a-8493-b2c1040430fc",
+  "inputFingerprint": "16d78d4d742a45cebd2fbc60ea7848079e2965b79e42bc2bf52730adff21445d",
+  "prepared": {
+    "runId": "0260cf87-1fad-4f9a-8493-b2c1040430fc",
+    "canonicalRoot": "/Users/insrc/i29-bzKFGI/src",
+    "runtimeExecutable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-11-29T17:09:24.918Z",
+    "inputFingerprint": "16d78d4d742a45cebd2fbc60ea7848079e2965b79e42bc2bf52730adff21445d",
+    "outputFingerprint": "dc80296b738ad43ef848c7a464837c252eef05464b11256023b10d10c508c8c2",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-mcp.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/installer/native/control.node"
+    ]
+  },
+  "buildCleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "nativeHeadroom": {
+    "remainingMs": 21560903,
+    "requiredMs": 18900000
+  },
+  "nativeStartedAt": "2026-11-29T17:09:25.190Z",
+  "resultFile": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/result.json",
+  "finishedAt": "2026-11-29T19:50:21.038Z"
+}

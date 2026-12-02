@@ -1,0 +1,1499 @@
+{
+  "runId": "d2a41616-b8d8-46da-8b4d-300966c14203",
+  "runtime": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 2400000,
+    "fileMs": 3600000,
+    "runMs": 21600000,
+    "cleanupMs": 30000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/forbidden-spawn-scan.test.ts",
+    "scripts/__tests__/qualification-containment.test.ts",
+    "src/installer/__tests__/application-payload.test.ts",
+    "src/installer/__tests__/bootstrap-control.test.ts",
+    "src/installer/__tests__/bootstrap.test.ts",
+    "src/installer/__tests__/bridge-protocol.test.ts",
+    "src/installer/__tests__/bundle-recovery.test.ts",
+    "src/installer/__tests__/bundle.test.ts",
+    "src/installer/__tests__/contracts.test.ts",
+    "src/installer/__tests__/controller-store.test.ts",
+    "src/installer/__tests__/daemon-data-lease.test.ts",
+    "src/installer/__tests__/dependencies.test.ts",
+    "src/installer/__tests__/dependency-integration.test.ts",
+    "src/installer/__tests__/dependency-policy.test.ts",
+    "src/installer/__tests__/dev-complete-payload.test.ts",
+    "src/installer/__tests__/dev-git.test.ts",
+    "src/installer/__tests__/dev-manager.test.ts",
+    "src/installer/__tests__/dev-metadata.test.ts",
+    "src/installer/__tests__/dev-parent-integrity.test.ts",
+    "src/installer/__tests__/dev-payload.test.ts",
+    "src/installer/__tests__/dev-recovery.test.ts",
+    "src/installer/__tests__/dev-runtime.test.ts",
+    "src/installer/__tests__/dev-toolchain.test.ts",
+    "src/installer/__tests__/dev-worker.test.ts",
+    "src/installer/__tests__/fixture-allocation.test.ts",
+    "src/installer/__tests__/foundation-payload.test.ts",
+    "src/installer/__tests__/install-retry.test.ts",
+    "src/installer/__tests__/installed-dev.test.ts",
+    "src/installer/__tests__/installed-status.test.ts",
+    "src/installer/__tests__/lifecycle-evidence.test.ts",
+    "src/installer/__tests__/live-admission.test.ts",
+    "src/installer/__tests__/location.test.ts",
+    "src/installer/__tests__/manager.test.ts",
+    "src/installer/__tests__/official-runtime-input.test.ts",
+    "src/installer/__tests__/ollama-archive-matrix.test.ts",
+    "src/installer/__tests__/ollama-archive.test.ts",
+    "src/installer/__tests__/ollama-catalog.test.ts",
+    "src/installer/__tests__/ollama-prepare.test.ts",
+    "src/installer/__tests__/ollama-production-worker.test.ts",
+    "src/installer/__tests__/ollama-qualification.test.ts",
+    "src/installer/__tests__/ollama-read-sentinel.test.ts",
+    "src/installer/__tests__/ollama-recovery.test.ts",
+    "src/installer/__tests__/ollama-service-snapshot.test.ts",
+    "src/installer/__tests__/ollama-service.test.ts",
+    "src/installer/__tests__/ollama-signals.test.ts",
+    "src/installer/__tests__/ollama-tar.test.ts",
+    "src/installer/__tests__/ollama-validation.test.ts",
+    "src/installer/__tests__/ollama-zip-boundaries.test.ts",
+    "src/installer/__tests__/operation-control.test.ts",
+    "src/installer/__tests__/owned-runtime-home.test.ts",
+    "src/installer/__tests__/payload-source-links.test.ts",
+    "src/installer/__tests__/production-deadlines.test.ts",
+    "src/installer/__tests__/production-peers.test.ts",
+    "src/installer/__tests__/publisher.test.ts",
+    "src/installer/__tests__/qualification-installed.test.ts",
+    "src/installer/__tests__/qualification-manager.test.ts",
+    "src/installer/__tests__/qualification-runtime.test.ts",
+    "src/installer/__tests__/qualification-scopes.test.ts",
+    "src/installer/__tests__/qualification-time-budgets.test.ts",
+    "src/installer/__tests__/qualification-worker.test.ts",
+    "src/installer/__tests__/runtime-acquire.test.ts",
+    "src/installer/__tests__/runtime-install.test.ts",
+    "src/installer/__tests__/runtime-policy.test.ts",
+    "src/installer/__tests__/runtime-store.test.ts",
+    "src/installer/__tests__/terminal-abort.test.ts",
+    "src/installer/__tests__/terminal-install.test.ts",
+    "src/shared/__tests__/installation-home.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "scripts/__tests__/forbidden-spawn-scan.test.ts",
+      "childId": "5b7fb860-3f4e-4834-bfbb-e2b2d11ba618",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/0-scripts___tests___forbidden-spawn-scan.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/qualification-containment.test.ts",
+      "childId": "105f5ba3-3df9-4668-9963-87df953112d9",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/1-scripts___tests___qualification-containment.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/application-payload.test.ts",
+      "childId": "426a1081-835b-42f9-ae8c-a1c79a88cd30",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/2-src_installer___tests___application-payload.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/bootstrap-control.test.ts",
+      "childId": "8fc4e162-1b2c-4623-8efb-5ce56c23790e",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/3-src_installer___tests___bootstrap-control.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/bootstrap.test.ts",
+      "childId": "ad9adee4-7701-419e-96f1-0b99d20b833d",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/4-src_installer___tests___bootstrap.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/bridge-protocol.test.ts",
+      "childId": "d5f014d2-3075-4c17-a223-aa75fe7d1b44",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/5-src_installer___tests___bridge-protocol.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/bundle-recovery.test.ts",
+      "childId": "4b5bcb13-0d48-41e0-843b-ecf06ebafc05",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/6-src_installer___tests___bundle-recovery.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/bundle.test.ts",
+      "childId": "010e1ab7-1034-43f6-a469-9092fd23f312",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/7-src_installer___tests___bundle.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/contracts.test.ts",
+      "childId": "f223ef81-d1e4-4217-af1f-617adf7adaff",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/8-src_installer___tests___contracts.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/controller-store.test.ts",
+      "childId": "4f54b38b-6383-4760-9881-dab6d097bde6",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/9-src_installer___tests___controller-store.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/daemon-data-lease.test.ts",
+      "childId": "8f34a38a-5196-4a34-adc0-404a54ee0466",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/10-src_installer___tests___daemon-data-lease.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dependencies.test.ts",
+      "childId": "8db081c0-df9b-4415-948b-2e5283d9bc9e",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/11-src_installer___tests___dependencies.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dependency-integration.test.ts",
+      "childId": "fcb64b55-1fec-46af-859c-3ae1dbb53f1b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/12-src_installer___tests___dependency-integration.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dependency-policy.test.ts",
+      "childId": "1506ab14-d1fb-4eb4-8f8b-be8cec6cfb61",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/13-src_installer___tests___dependency-policy.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-complete-payload.test.ts",
+      "childId": "c361b81a-4c85-4ce9-a7b4-b30adc25ecac",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/14-src_installer___tests___dev-complete-payload.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-git.test.ts",
+      "childId": "58325f8b-6590-442f-a6f7-37467f50c747",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/15-src_installer___tests___dev-git.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-manager.test.ts",
+      "childId": "6b885c82-5f3f-4ba2-8517-4fbf0821896a",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/16-src_installer___tests___dev-manager.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-metadata.test.ts",
+      "childId": "d3303e19-e022-4d9b-b37a-60e6d626c949",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/17-src_installer___tests___dev-metadata.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-parent-integrity.test.ts",
+      "childId": "befbdd95-14be-400b-ac81-67a0177d121f",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/18-src_installer___tests___dev-parent-integrity.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-payload.test.ts",
+      "childId": "f1fe627f-1dc5-43ed-889f-10e5feedb311",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/19-src_installer___tests___dev-payload.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-recovery.test.ts",
+      "childId": "8eed5e47-abae-4341-92b9-c79175be6435",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/20-src_installer___tests___dev-recovery.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-runtime.test.ts",
+      "childId": "15fde64b-f8c0-4f63-ad35-d40f2de0a948",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/21-src_installer___tests___dev-runtime.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-toolchain.test.ts",
+      "childId": "d976d3c9-e18b-4f5a-858b-a3dfd785e736",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/22-src_installer___tests___dev-toolchain.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/dev-worker.test.ts",
+      "childId": "9cceddbd-2b0d-44e2-ad9c-24c91d0dc54b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/23-src_installer___tests___dev-worker.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/fixture-allocation.test.ts",
+      "childId": "e5196089-18e5-4b1c-9a05-f4a17677464f",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/24-src_installer___tests___fixture-allocation.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/foundation-payload.test.ts",
+      "childId": "bcffdbcb-d61d-4d6b-9bea-aac77f3292dd",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/25-src_installer___tests___foundation-payload.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/install-retry.test.ts",
+      "childId": "e63155c6-8c18-42c7-9f87-eca7825d1cdd",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/26-src_installer___tests___install-retry.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/installed-dev.test.ts",
+      "childId": "54f5af96-6774-4cce-80cb-c82853906290",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/27-src_installer___tests___installed-dev.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/installed-status.test.ts",
+      "childId": "2e753ba0-11d4-4e83-9797-91daa0074e8b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/28-src_installer___tests___installed-status.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/lifecycle-evidence.test.ts",
+      "childId": "bcc5ee53-7d9b-411c-b28c-87cb3eaf0ae7",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/29-src_installer___tests___lifecycle-evidence.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/live-admission.test.ts",
+      "childId": "49d1f41b-3445-4043-9edc-71511be269de",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/30-src_installer___tests___live-admission.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/location.test.ts",
+      "childId": "4eece789-ef21-46df-8e1f-b239a4c74b5c",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/31-src_installer___tests___location.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/manager.test.ts",
+      "childId": "68744ce4-195c-4818-83bd-62ce66eee43c",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/32-src_installer___tests___manager.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/official-runtime-input.test.ts",
+      "childId": "7a622585-4a2c-40cc-82d5-0232e277429b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/33-src_installer___tests___official-runtime-input.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-archive-matrix.test.ts",
+      "childId": "84dd091b-bfe9-472b-85de-ad8977f45e42",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/34-src_installer___tests___ollama-archive-matrix.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-archive.test.ts",
+      "childId": "2c3e1050-2314-4df7-83d2-fdafa0aa895b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/35-src_installer___tests___ollama-archive.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-catalog.test.ts",
+      "childId": "cc17f98a-4ea5-4e64-81bc-7e9447a56e03",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/36-src_installer___tests___ollama-catalog.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-prepare.test.ts",
+      "childId": "5a6b4fe2-4a3b-4895-bbe0-4d5805986480",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/37-src_installer___tests___ollama-prepare.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "childId": "e2d6ee38-2bf5-411e-9c2f-530060e03ebb",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/38-src_installer___tests___ollama-production-worker.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-qualification.test.ts",
+      "childId": "d67bb3f6-54bd-4308-af50-767aec230f8c",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/39-src_installer___tests___ollama-qualification.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-read-sentinel.test.ts",
+      "childId": "70fbd8b5-eb2d-4e57-bfd9-08f05c398abb",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/40-src_installer___tests___ollama-read-sentinel.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-recovery.test.ts",
+      "childId": "fe3c429c-2958-490a-a01f-7e7c2b69b26a",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/41-src_installer___tests___ollama-recovery.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-service-snapshot.test.ts",
+      "childId": "b701c8bb-2e14-4c23-b3dc-014946f71293",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/42-src_installer___tests___ollama-service-snapshot.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-service.test.ts",
+      "childId": "3490a252-95b8-4b2d-a537-65963163fd50",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/43-src_installer___tests___ollama-service.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-signals.test.ts",
+      "childId": "5248e288-ec3d-4799-a74c-02573ebcaf8b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/44-src_installer___tests___ollama-signals.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-tar.test.ts",
+      "childId": "8067b823-7d3a-4cc0-ae9a-37fb807d824a",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/45-src_installer___tests___ollama-tar.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-validation.test.ts",
+      "childId": "4552ca63-90ba-41cf-b53c-3fc2e9f559bb",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/46-src_installer___tests___ollama-validation.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/ollama-zip-boundaries.test.ts",
+      "childId": "868fb1e6-e84e-43ca-870d-11bab40998ae",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/47-src_installer___tests___ollama-zip-boundaries.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/operation-control.test.ts",
+      "childId": "7410c8de-b91b-4ea4-8a0d-9a88c635aed1",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/48-src_installer___tests___operation-control.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/owned-runtime-home.test.ts",
+      "childId": "d3e88fa2-e81b-47b4-8825-3943fe65cefa",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/49-src_installer___tests___owned-runtime-home.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 16,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/payload-source-links.test.ts",
+      "childId": "6c1c8077-31b7-44ac-b160-0456a23e0a5a",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/50-src_installer___tests___payload-source-links.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/production-deadlines.test.ts",
+      "childId": "a4c25620-2873-4a9e-b173-8b19c5218439",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/51-src_installer___tests___production-deadlines.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/production-peers.test.ts",
+      "childId": "29620b41-dc65-4e6d-b8e9-7be3e13c13b1",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/52-src_installer___tests___production-peers.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/publisher.test.ts",
+      "childId": "8be74915-3206-4140-8ef0-12f08cd6b1c1",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/53-src_installer___tests___publisher.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-installed.test.ts",
+      "childId": "31cb0c97-fae8-4918-9e75-3a69725519b1",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/54-src_installer___tests___qualification-installed.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-manager.test.ts",
+      "childId": "d83390d4-904d-458b-8cf4-0159f479e804",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/55-src_installer___tests___qualification-manager.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-runtime.test.ts",
+      "childId": "84a199a2-a3d0-42d2-a876-b3797588dbf8",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/56-src_installer___tests___qualification-runtime.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-scopes.test.ts",
+      "childId": "fbd87a82-7db4-48f9-9f24-fab945b77ea4",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/57-src_installer___tests___qualification-scopes.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-time-budgets.test.ts",
+      "childId": "917cac2a-8258-4216-93aa-8c3fac24b979",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/58-src_installer___tests___qualification-time-budgets.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/qualification-worker.test.ts",
+      "childId": "b7c07f93-1341-463a-be9a-f3e067301cf1",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/59-src_installer___tests___qualification-worker.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/runtime-acquire.test.ts",
+      "childId": "3bbe30fe-9397-498e-8715-22677ac9a926",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/60-src_installer___tests___runtime-acquire.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/runtime-install.test.ts",
+      "childId": "63a0224d-e22a-4762-a0f3-8bc17e110be6",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/61-src_installer___tests___runtime-install.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/runtime-policy.test.ts",
+      "childId": "a513c083-fe18-4250-ad48-1637a233ba50",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/62-src_installer___tests___runtime-policy.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/runtime-store.test.ts",
+      "childId": "7aa740ed-46e8-404b-8c7e-fa1f6eed7f0b",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/63-src_installer___tests___runtime-store.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/terminal-abort.test.ts",
+      "childId": "6f866fa3-9a45-4686-8a0b-b67a57cd2746",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/64-src_installer___tests___terminal-abort.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/installer/__tests__/terminal-install.test.ts",
+      "childId": "a7cf33e9-c00f-4672-9275-021ebb1d2f29",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/65-src_installer___tests___terminal-install.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/shared/__tests__/installation-home.test.ts",
+      "childId": "449e2c4d-b21c-4cbc-8abc-07bd73691b25",
+      "log": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/66-src_shared___tests___installation-home.test.ts.log",
+      "closeJournal": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/.insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/d2a41616-b8d8-46da-8b4d-300966c14203/cleanup.json",
+  "incomplete": false
+}

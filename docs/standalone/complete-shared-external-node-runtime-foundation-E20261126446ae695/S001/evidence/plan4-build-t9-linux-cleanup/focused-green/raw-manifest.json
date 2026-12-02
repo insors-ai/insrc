@@ -1,0 +1,95 @@
+{
+  "runId": "267ed14e-7c60-49a0-a717-ff9507046f44",
+  "files": [
+    {
+      "original": "0-src_installer___tests___owned-runtime-home.test.ts.log",
+      "rawBytes": 1178,
+      "rawSha256": "7bcb5bd25dd4cc256a7e61962ab32433e6ba7920c4c55471efacdacbc56ff655",
+      "retained": "focused-green/0-src_installer___tests___owned-runtime-home.test.ts.log.gz"
+    },
+    {
+      "original": "child-2e5d4aa9-ee98-4f96-89cf-2d9922829fee.log",
+      "rawBytes": 540,
+      "rawSha256": "5c4e7d8339151c080910997282a20db890479b2d8b68b61da246c2bfea6250a7",
+      "retained": "focused-green/child-2e5d4aa9-ee98-4f96-89cf-2d9922829fee.log.gz"
+    },
+    {
+      "original": "child-441130c8-6103-454b-b8c1-571b30c0dbc1.log",
+      "rawBytes": 729,
+      "rawSha256": "b2310c310541c050831c857de4da0a21ec31590b6057cd421da7f75b3c033b1c",
+      "retained": "focused-green/child-441130c8-6103-454b-b8c1-571b30c0dbc1.log.gz"
+    },
+    {
+      "original": "child-4921ddc5-d4a7-4711-aec2-cbc2bb0d6a01.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "focused-green/child-4921ddc5-d4a7-4711-aec2-cbc2bb0d6a01.log.gz"
+    },
+    {
+      "original": "child-7fb5c554-c956-4288-8ade-44d14f9bb1d7.log",
+      "rawBytes": 74,
+      "rawSha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9",
+      "retained": "focused-green/child-7fb5c554-c956-4288-8ade-44d14f9bb1d7.log.gz"
+    },
+    {
+      "original": "child-8a80a195-1e20-4ca5-b0f1-f851f9cc5016.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "focused-green/child-8a80a195-1e20-4ca5-b0f1-f851f9cc5016.log.gz"
+    },
+    {
+      "original": "child-920bccee-457d-499f-87ca-4377162fd725.log",
+      "rawBytes": 61,
+      "rawSha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+      "retained": "focused-green/child-920bccee-457d-499f-87ca-4377162fd725.log.gz"
+    },
+    {
+      "original": "child-9530fc7b-4974-4fb1-a327-7f2861ec2c14.log",
+      "rawBytes": 0,
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retained": "focused-green/child-9530fc7b-4974-4fb1-a327-7f2861ec2c14.log.gz"
+    },
+    {
+      "original": "child-admissions.jsonl",
+      "rawBytes": 980,
+      "rawSha256": "ab9536e7e4362548ddb7fbf9b782f04b2993f584ff41d6510e337c94e717ea83",
+      "retained": "focused-green/child-admissions.jsonl"
+    },
+    {
+      "original": "child-d6ec4d7a-8ac2-4066-8700-9cca1e3c389d.log",
+      "rawBytes": 218,
+      "rawSha256": "794c57d016cbeaeab8404326f1b15bf922d0ea7a72cd2f5741a4a8f950beb0db",
+      "retained": "focused-green/child-d6ec4d7a-8ac2-4066-8700-9cca1e3c389d.log.gz"
+    },
+    {
+      "original": "child-disposals.jsonl",
+      "rawBytes": 1150,
+      "rawSha256": "b791f4e9679dd70e24453998a6d33762efea4f5a5a49e9dd81a054bbf6e5670a",
+      "retained": "focused-green/child-disposals.jsonl"
+    },
+    {
+      "original": "child-results.jsonl",
+      "rawBytes": 3820,
+      "rawSha256": "3394151f72fd5cd404f7cc37bc9309b713f30578e54f19b48cff2b7b84a2faa4",
+      "retained": "focused-green/child-results.jsonl"
+    },
+    {
+      "original": "cleanup.json",
+      "rawBytes": 160,
+      "rawSha256": "be29394ff88331e4d57dfde300b2591e06fa1f73a2f71be66f3cdf0bb092b582",
+      "retained": "focused-green/cleanup.json"
+    },
+    {
+      "original": "prepared.json",
+      "rawBytes": 822,
+      "rawSha256": "21b98a4f369a21b34ced28f8786261ca399261cab0284708267477b4fd90d668",
+      "retained": "focused-green/prepared.json"
+    },
+    {
+      "original": "results.json",
+      "rawBytes": 1499,
+      "rawSha256": "263d31bed9c881e70b069de714854fb4b35788b7abe52653e824c231a75a99d3",
+      "retained": "focused-green/results.json"
+    }
+  ]
+}

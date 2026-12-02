@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: accepted-official-payload-is-user-only-and-discloses-install-and-start
+ok 1 - accepted-official-payload-is-user-only-and-discloses-install-and-start
+  ---
+  duration_ms: 44420.852875
+  type: 'test'
+  ...
+# Subtest: cancellation-and-eof-block-later-publication-or-service-admission
+ok 2 - cancellation-and-eof-block-later-publication-or-service-admission
+  ---
+  duration_ms: 239755.679459
+  type: 'test'
+  ...
+# Subtest: terminal-manager-dependency-context-preserves-stop-and-cancellation-regressions
+ok 3 - terminal-manager-dependency-context-preserves-stop-and-cancellation-regressions
+  ---
+  duration_ms: 144.532833
+  type: 'test'
+  ...
+# Subtest: dependency-uncertain-recovery-preserves-operation-and-prevents-duplicate-side-effects
+ok 4 - dependency-uncertain-recovery-preserves-operation-and-prevents-duplicate-side-effects
+  ---
+  duration_ms: 170.303541
+  type: 'test'
+  ...
+# Subtest: real-install-retry-waits-for-owned-actor-closure-and-cleans-original-policy
+ok 5 - real-install-retry-waits-for-owned-actor-closure-and-cleans-original-policy
+  ---
+  duration_ms: 48380.800042
+  type: 'test'
+  ...
+# Subtest: cancellation-after-ready-dependency-report-still-discloses-retained-service
+ok 6 - cancellation-after-ready-dependency-report-still-discloses-retained-service
+  ---
+  duration_ms: 50957.720958
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 384173.389042

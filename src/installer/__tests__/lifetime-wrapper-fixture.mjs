@@ -1,0 +1,67 @@
+// Isolated helper: the real lifetime wrapper drives one real child handle.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { join } from 'node:path';
+import { Writable } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
+import { resolveInstallationLocation } from '../../../out/installer/location.js';
+import { authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
+import { runLifetime } from '../../../out/installer/lifetime-wrapper.js';
+
+const frame = (await once(process, 'message'))[0];
+const home = process.env.INSRC_HOME;
+const location = resolveInstallationLocation('fixture', { home });
+const send = frame => new Promise((resolve, reject) => process.send(frame, error => error ? reject(error) : resolve()));
+async function waitExitBarrier() {
+  const path = join(home, 'fixture-allow-exit');
+  const deadline = Date.now() + 10_000;
+  while (!existsSync(path)) {
+    if (Date.now() >= deadline) throw new Error('Fixture exit barrier was not released');
+    await delay(20);
+  }
+  return readFileSync(path, 'utf8');
+}
+if (process.argv[2] === 'wrapper') {
+  const { admission, reference } = frame;
+  const loss = setInterval(() => {
+    if (existsSync(join(home, 'fixture-exit-wrapper'))) process.exit(23);
+  }, 20);
+  loss.unref();
+  await runLifetime({ location, admission, reference, target: { os: process.platform, arch: process.arch, baseline: 'fixture' },
+    daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
+    if (process.connected) process.send(event, () => {});
+  }, existsSync(join(home, 'fixture-no-ready')) ? {
+    readinessMs: 100,
+    stdout: new Writable({ write(_chunk, _encoding, done) { done(new Error('fixture sink unavailable')); } }),
+  } : undefined);
+} else {
+  const { admission, reference } = frame;
+  await authorizeLiveAdmission(location, admission, reference, 'lease');
+  const lease = DaemonDataLease.acquire(location);
+  await authorizeStoreAdmission(location, admission, reference, lease);
+  if (admission.purpose === 'migration') {
+    writeFileSync(join(home, 'fixture-migration-admitted'), admission.sessionId);
+    process.exitCode = Number(await waitExitBarrier());
+  } else {
+    const identity = { protocolVersion: 1, instanceId: admission.childInstanceId, installationId: location.installationId,
+      releaseId: admission.candidateReleaseId, state: 'ready' };
+    const evidence = { identity, endpoint: location.daemonEndpoint, sessionId: admission.sessionId,
+      completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 };
+    const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
+      completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
+    if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
+    else await send({ kind: 'ready', evidence });
+    if (!existsSync(join(home, 'fixture-unarmed'))) {
+      const armed = once(process, 'message');
+      await send({ kind: 'arm-shutdown', request });
+      if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
+    }
+    process.disconnect();
+    // The lease remains held after loss of the private channel, while the
+    // retained wrapper must wait for the exit of this exact child.
+    await waitExitBarrier();
+    process.exitCode = 17;
+  }
+}

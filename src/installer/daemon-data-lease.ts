@@ -1,14 +1,35 @@
 /** Daemon-owned OS lease; deliberately separate from the manager operation lock. */
 import { join } from 'node:path';
+import { lstatSync } from 'node:fs';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation } from './contracts.js';
 import { controlBinding } from './native.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
+import { assertRelativeFile, assertToken } from './location.js';
 
 // Native external handles finalize on GC. Losing an application reference must
 // never release its stores' lease. Retain through the daemon's actual exit:
 // the legacy native close(void) cannot attest OS-handle release on every target.
 const retained = new Set<DaemonDataLease>();
+
+export function probeDataLease(location: InstallationLocation): 'absent' | 'held' | 'released' | 'unknown' {
+  try {
+    assertPrivateLifecycleRoot(location);
+    const path = join(location.home, 'install', 'daemon-data.lock');
+    let before;
+    try { before = lstatSync(path, { bigint: true }); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'absent'; throw error; }
+    const native = controlBinding();
+    if (!native.safePath(path, false, true)) return 'unknown';
+    let handle: object;
+    try { handle = native.acquire(path); }
+    catch (error) { if ((error as { code?: string }).code === 'busy') return 'held'; throw error; }
+    try {
+      const current = lstatSync(path, { bigint: true });
+      return native.held(handle) && current.dev === before.dev && current.ino === before.ino ? 'released' : 'unknown';
+    } finally { native.close(handle); }
+  } catch { return 'unknown'; }
+}
 
 export class DaemonDataLease {
   readonly #handle: object;
@@ -35,6 +56,19 @@ export class DaemonDataLease {
       || location.daemonEndpoint.installationId !== this.#location.installationId) {
       throw new InstallerError('data-lease-lost', 'Daemon data lease does not belong to the selected installation');
     }
+  }
+  replaceMigrationJournal(operationId: string, stagedName: string): void {
+    this.assertHeld();
+    assertToken(operationId);
+    assertRelativeFile(operationId);
+    if (!/^\.migration-[a-f0-9-]{36}\.tmp$/.test(stagedName)) throw new InstallerError('path-invalid', 'Invalid migration journal stage');
+    const operations = join(this.#location.home, 'install', 'operations');
+    const directory = join(operations, operationId);
+    const staged = join(directory, stagedName);
+    const binding = controlBinding();
+    if (!binding.safePath(operations, true, true) || !binding.safePath(directory, true, true)
+      || !binding.safePath(staged, false, true)) throw new InstallerError('path-invalid', 'Migration journal must use private operation paths');
+    binding.replace(this.#handle, staged, join(directory, 'migration-journal.json'));
   }
   /** Complete only the application's real store/worker close barrier, never a
    * wire boolean. Success and failure both retain the native lease until exit.

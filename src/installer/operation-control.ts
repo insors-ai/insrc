@@ -21,9 +21,11 @@ function endpoint(location: InstallationLocation, nonce: string): string {
   const suffix = Buffer.from(nonce.slice(0, 14), 'hex').toString('base64url');
   return location.daemonEndpoint.kind === 'unix' ? join(location.home, `c${suffix}`) : `${location.daemonEndpoint.address}-control-${nonce.slice(0, 24)}`;
 }
-function discovery(location: InstallationLocation, operationId: string): Discovery {
+function discovery(location: InstallationLocation, operationId: string, record = 'control'): Discovery {
   assertToken(operationId); assertLocalControlRoot(location.home, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-  const value = readPrivateControlRecord(join(location.home, 'install/operations', operationId, 'control.json')) as Discovery;
+  const directory = join(location.home, 'install/operations', operationId);
+  assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+  const value = readPrivateControlRecord(join(directory, record + '.json')) as Discovery;
   if (!value || Object.keys(value).sort().join(',') !== 'endpoint,installationId,operationId,ownerNonce,protocolVersion'
     || value.protocolVersion !== 1 || value.installationId !== location.installationId || value.operationId !== operationId
     || typeof value.ownerNonce !== 'string' || !/^[a-f0-9]{64}$/.test(value.ownerNonce) || value.endpoint !== endpoint(location, value.ownerNonce)) throw unavailable();
@@ -55,7 +57,7 @@ function readFrame(socket: Socket, receive: (value: unknown) => void): void {
  * same-user capability: POSIX private modes / the inherited Windows user DACL
  * protect a fresh 256-bit owner nonce. No caller-supplied endpoint or PID is used. */
 export async function openOperationControl(location: InstallationLocation, store: ControllerStore, operationId: string,
-  ownerNonce: string, handle: (request: ManagerRequest) => Promise<ManagerEvent>): Promise<{ close(): Promise<void> }> {
+  ownerNonce: string, handle: (request: ManagerRequest) => Promise<ManagerEvent>, trackOwner = false): Promise<{ close(): Promise<void> }> {
   store.assertHeld();
   if (!/^[a-f0-9]{64}$/.test(ownerNonce)) throw unavailable();
   const record: Discovery = { protocolVersion: 1, installationId: location.installationId, operationId, ownerNonce, endpoint: endpoint(location, ownerNonce) };
@@ -72,8 +74,11 @@ export async function openOperationControl(location: InstallationLocation, store
           || canonicalJson(store.readOperationData(operationId, 'control')) !== canonicalJson(record)) throw unavailable();
         const request = immediate(message.request, location);
         if (request.operationId !== operationId) throw unavailable();
-        const event = await handle(request);
-        const reply = JSON.stringify({ ownerNonce, operationId, event }) + '\n';
+        const outcome = await handle(request).then(event => ({ event }), (error: unknown) => {
+          if (error instanceof InstallerError && error.code === 'shutdown-immediate-unsupported') return { error: error.code };
+          throw error;
+        });
+        const reply = JSON.stringify({ ownerNonce, operationId, ...outcome }) + '\n';
         if (Buffer.byteLength(reply) > MAX_CONTROL_BYTES) throw unavailable();
         socket.end(reply);
       })().catch(() => { if (!socket.destroyed) socket.end(JSON.stringify({ error: 'escalation-unavailable' }) + '\n'); });
@@ -90,8 +95,33 @@ export async function openOperationControl(location: InstallationLocation, store
     await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(record.endpoint, () => { server.off('error', reject); resolve(); }); });
     if (location.daemonEndpoint.kind === 'unix') chmodSync(record.endpoint, 0o600);
     store.assertHeld(); store.writeOperationData(operationId, 'control', record, true);
+    if (trackOwner) store.writeOperationData(operationId, 'owner-control', record, true);
     return { close };
   } catch (error) { for (const socket of sockets) socket.destroy(); await close(); throw error; }
+}
+
+/** Owner observation is advisory. Only a subsequent manager lock admission
+ * can authorize recovery or establish that a previous owner is gone. */
+export async function observeOperationOwner(location: InstallationLocation, operationId: string): Promise<'present' | 'unreachable' | 'unknown'> {
+  try {
+    // Older owners only listened during shutdown; their endpoint cannot
+    // distinguish ongoing preparation or migration from an abandoned operation.
+    const owner = discovery(location, operationId, 'owner-control');
+    const state = await new Promise<'present' | 'unreachable' | 'unknown'>(resolve => {
+      const socket = createConnection(owner.endpoint);
+      const finish = (state: 'present' | 'unreachable' | 'unknown') => {
+        clearTimeout(deadline);
+        socket.destroy();
+        resolve(state);
+      };
+      const deadline = setTimeout(() => finish('unknown'), IO_MS);
+      socket.once('connect', () => finish('present'));
+      socket.once('error', (error: NodeJS.ErrnoException) => {
+        finish(error.code === 'ENOENT' || error.code === 'ECONNREFUSED' ? 'unreachable' : 'unknown');
+      });
+    });
+    return canonicalJson(discovery(location, operationId, 'owner-control')) === canonicalJson(owner) ? state : 'unknown';
+  } catch { return 'unknown'; }
 }
 
 /** Forward before lock admission. Never acquires a lease or writes a snapshot,
@@ -106,16 +136,19 @@ export async function forwardImmediate(location: InstallationLocation, input: un
   } catch { throw unavailable(); }
   return new Promise((resolve, reject) => {
     const socket = createConnection(owner.endpoint); let settled = false;
-    const finish = (event?: ManagerEvent): void => {
+    const finish = (event?: ManagerEvent, error?: InstallerError): void => {
       if (settled) return; settled = true; clearTimeout(deadline); socket.destroy();
-      if (event) resolve(event); else reject(unavailable());
+      if (event) resolve(event); else reject(error ?? unavailable());
     };
     const deadline = setTimeout(() => finish(), IO_MS);
     socket.once('error', () => finish()); socket.once('close', () => finish());
     readFrame(socket, raw => {
       try {
-        const reply = raw as { ownerNonce?: unknown; operationId?: unknown; event?: unknown };
+        const reply = raw as { ownerNonce?: unknown; operationId?: unknown; event?: unknown; error?: unknown };
         if (!reply || reply.ownerNonce !== owner.ownerNonce || reply.operationId !== request.operationId || canonicalJson(discovery(location, request.operationId)) !== canonicalJson(owner)) throw unavailable();
+        if (reply.error === 'shutdown-immediate-unsupported' && Object.keys(reply).length === 3) {
+          finish(undefined, new InstallerError(reply.error, 'Immediate shutdown is unavailable on this installed target')); return;
+        }
         const event = parseInstaller('managerEvent', reply.event);
         if (event.operationId !== request.operationId) throw unavailable();
         finish(event);

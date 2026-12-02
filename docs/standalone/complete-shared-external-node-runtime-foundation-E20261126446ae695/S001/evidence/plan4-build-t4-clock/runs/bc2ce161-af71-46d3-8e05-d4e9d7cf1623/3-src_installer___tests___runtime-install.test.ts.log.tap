@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: runtime publication gives durable protection its work budget while reads and cancellation stay bounded
+ok 1 - runtime publication gives durable protection its work budget while reads and cancellation stay bounded
+  ---
+  duration_ms: 73441.571792
+  type: 'test'
+  ...
+# Subtest: runtime publication uses the native exclusive lock durable namespace and verified offline reuse
+ok 2 - runtime publication uses the native exclusive lock durable namespace and verified offline reuse
+  ---
+  duration_ms: 54515.938458
+  type: 'test'
+  ...
+# Subtest: runtime root-only interrupted native publication is retained and finalized offline by a later controller
+ok 3 - runtime root-only interrupted native publication is retained and finalized offline by a later controller
+  ---
+  duration_ms: 51370.224542
+  type: 'test'
+  ...
+# Subtest: runtime publication retains a root sealed before failing final durability and never reports success
+ok 4 - runtime publication retains a root sealed before failing final durability and never reports success
+  ---
+  duration_ms: 46732.037458
+  type: 'test'
+  ...
+# Subtest: runtime install rejects old unsealed and mixed canonical layouts without repair or network
+ok 5 - runtime install rejects old unsealed and mixed canonical layouts without repair or network
+  ---
+  duration_ms: 25929.976333
+  type: 'test'
+  ...
+# Subtest: runtime publication retains postpublication root close uncertainty until its captured descriptor closes
+ok 6 - runtime publication retains postpublication root close uncertainty until its captured descriptor closes
+  ---
+  duration_ms: 45471.101167
+  type: 'test'
+  ...
+# Subtest: runtime canonical stat failures are actionable coded errors and never trigger download or mutation
+ok 7 - runtime canonical stat failures are actionable coded errors and never trigger download or mutation
+  ---
+  duration_ms: 3.297792
+  type: 'test'
+  ...
+# Subtest: runtime publication never overwrites an incomplete destination and retains its stage
+ok 8 - runtime publication never overwrites an incomplete destination and retains its stage
+  ---
+  duration_ms: 42702.29625
+  type: 'test'
+  ...
+# Subtest: runtime publication rejects stale original owners and forged or tampered stages
+ok 9 - runtime publication rejects stale original owners and forged or tampered stages
+  ---
+  duration_ms: 21798.514625
+  type: 'test'
+  ...
+# Subtest: runtime publication verifies staged bytes and cannot publish a modified executable
+ok 10 - runtime publication verifies staged bytes and cannot publish a modified executable
+  ---
+  duration_ms: 23292.841208
+  type: 'test'
+  ...
+# Subtest: runtime publication stage is distinct from running Node and the loaded native library
+ok 11 - runtime publication stage is distinct from running Node and the loaded native library
+  ---
+  duration_ms: 42021.892583
+  type: 'test'
+  ...
+# Subtest: runtime publication retains verifier close uncertainty and refuses later discard
+ok 12 - runtime publication retains verifier close uncertainty and refuses later discard
+  ---
+  duration_ms: 26972.919875
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 454665.561709

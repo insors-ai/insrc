@@ -3,6 +3,7 @@ import type { ValidateFunction } from 'ajv';
 import { posix } from 'node:path';
 import { InstallerError, MAX_BRIDGE_BYTES, MAX_CONTROL_BYTES, PRIVATE_NODE_VERSION } from './contracts.js';
 import type * as C from './contracts.js';
+import type { InstallationInspection } from './manager-observation.js';
 import { assertRelativeFile, normalizeHome, sameInstallationHome } from './location.js';
 
 const text = (maxLength = 4096) => ({ type: 'string', minLength: 1, maxLength, pattern: '^[^\\u0000-\\u001f\\u007f]+$' });
@@ -21,6 +22,9 @@ const hook = object({ id: token, version: token, module: file });
 const endpoint = object({ kind: enumeration('unix', 'named-pipe'), address: text(512), installationId: token });
 const phase = enumeration('preparing', 'quiescing', 'migrating', 'activating', 'ready', 'stopped', 'blocked');
 const operation = object({ operationId: token, phase, predecessorId: token, candidateId: token, hookId: token, hookStage: enumeration('check', 'run', 'test'), errorCode: token, message: text() }, ['operationId', 'phase']);
+const revision = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
+const observedOperation = object({ operationId: token, phase, errorCode: token,
+  hook: object({ id: token, version: token, stage: enumeration('check', 'run', 'test') }) }, ['operationId', 'phase']);
 const installation = object({ schemaVersion: version, installationId: token, dataHome: text(), delivery, activeReleaseId: token, operationId: token }, ['schemaVersion', 'installationId', 'dataHome', 'delivery']);
 const frame = { type: 'string', minLength: 1, maxLength: MAX_BRIDGE_BYTES };
 const request = object({ protocolVersion: version, endpoint, rpcFrame: frame });
@@ -45,7 +49,15 @@ export const installerSchemas = {
   terminalLaunch: object({ operationId: token, installationId: token, home: text(), platform: enumeration('posix', 'powershell'), scriptPath: text(), scriptVersion: token, scriptSha256: hash, arguments: list(text(2048), 32), terminalName: { const: 'Insrc Installation' }, onInstallSuccess: { const: 'launch-tui' } }),
   terminalHandle: object({ operationId: token, terminalSessionId: token, state: enumeration('opened', 'reused', 'launch-failed') }),
   observation: object({ operationId: token, phase, daemonReady: boolean, errorCode: token }, ['operationId', 'phase', 'daemonReady']),
-  snapshot: object({ schemaVersion: version, revision: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER }, installation, operation, lastResult: operation }, ['schemaVersion', 'revision', 'installation']),
+  installationInspection: object({ schemaVersion: version, installationId: token, target,
+    status: enumeration('missing', 'unmanaged', 'unsupported', 'uncertain', 'ready', 'stopped', 'busy', 'blocked'),
+    code: enumeration('inspection-unsupported', 'inspection-uncertain', 'controller-corrupt', 'candidate-conflict'),
+    revision, selected: object({ mode: enumeration('bundle', 'dev'), releaseId: token, node: text(), managerEntry: text(), endpoint }),
+    daemon: object({ releaseId: token, instanceId: token, endpoint }),
+    active: observedOperation, last: observedOperation,
+    launch: object({ operationId: token, match: enumeration('active', 'last', 'uncorrelated') }), retry: object({ kind: enumeration('install-cleanup', 'upgrade'), operationId: token }),
+  }, ['schemaVersion', 'installationId', 'target', 'status']),
+  snapshot: object({ schemaVersion: version, revision, installation, operation, lastResult: operation }, ['schemaVersion', 'revision', 'installation']),
 } as const;
 
 interface WireTypes {
@@ -54,6 +66,7 @@ interface WireTypes {
   managerEvent: C.ManagerEvent; upgradeOffer: C.UpgradeOffer; dependencyReport: C.DependencyReport; dependencyDecision: C.DependencyDecision;
   migrationContext: C.MigrationContext; hookDecision: C.HookDecision; hookValidation: C.HookValidation; location: C.InstallationLocation;
   bridgeRequest: C.IpcBridgeRequest; bridgeEvent: C.BridgeEvent; bridgeCommand: C.BridgeCommand; bridgeHello: C.BridgeHello; bridgeReady: C.BridgeReady;
+  installationInspection: InstallationInspection;
   terminalLaunch: C.TerminalInstallLaunch; terminalHandle: C.TerminalInstallHandle; observation: C.InstallationObservation; snapshot: C.ControllerSnapshot;
 }
 const ajv = new Ajv({ strict: true, allErrors: false, coerceTypes: false, useDefaults: false, removeAdditional: false });

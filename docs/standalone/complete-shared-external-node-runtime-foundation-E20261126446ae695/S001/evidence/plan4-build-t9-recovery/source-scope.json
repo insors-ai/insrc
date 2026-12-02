@@ -1,0 +1,32 @@
+{
+  "source": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+  "prior": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "checkedHead": "d2e4b37f7f30f7f2d68cc502474c8f0fd4b0a2f2",
+  "buildInputs": [
+    "src",
+    "scripts",
+    "packages/project-memory/src",
+    "packages/project-memory/package.json",
+    "packages/project-memory/tsconfig.json",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsconfig.typecheck.json",
+    "copy-assets.mjs",
+    "vscode-plugin/src",
+    "vscode-plugin/package.json",
+    ".npmrc",
+    ".nvmrc"
+  ],
+  "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+  "sourceChanges": [
+    "src/installer/__tests__/runtime-install.test.ts",
+    "src/installer/controller-store.ts"
+  ],
+  "dirtyBuildInputs": "",
+  "sourceDiffAfterRecovery": "",
+  "locallyModifiedSteeringFilesOutsideBuildInputs": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ]
+}

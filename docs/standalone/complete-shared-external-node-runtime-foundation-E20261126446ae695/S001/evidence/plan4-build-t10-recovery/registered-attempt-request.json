@@ -1,0 +1,39 @@
+{
+  "phase": "validate",
+  "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+  "target": "TASK-446ae69566d352dd-s1-t10",
+  "summary": "The corrected source passed live runtime acquisition, interrupted publication recovery and same-inode offline reuse on UTM macOS and OrbStack Linux. Both real native bootstrap publication fixtures timed out at 40 minutes during concurrent VM and host work. The original scopes closed and disposed their managed homes. Both full native checks remain failed. Serial reruns are required before BUILD approval.",
+  "tests": [
+    {
+      "name": "UTM-macOS-fresh-live-acquisition-offline-reuse-and-isolated-installed-consumer-smoke",
+      "reported": {
+        "result": "fail",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/macos-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached."
+      }
+    },
+    {
+      "name": "OrbStack-Linux-fresh-live-acquisition-native-build-and-offline-reuse-smoke",
+      "reported": {
+        "result": "fail",
+        "evidence": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/evidence/plan4-build-t10-recovery/linux-first-failed.tar.gz and first-native-attempts.json. Real bootstrap publication case timed out at 2400000 ms. Full application and consumer checks were not reached."
+      }
+    },
+    {
+      "name": "unsupported-or-unavailable-target-is-not-enabled-by-cross-archive-metadata-or-foreign-tests",
+      "cases": [
+        {
+          "file": "src/installer/__tests__/publisher.test.ts",
+          "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publication remains gated without exact target runtime and live qualification"
+        },
+        {
+          "file": "src/installer/__tests__/controller-store.test.ts",
+          "title": "native publisher denies unqualified output before publishing target artifacts"
+        }
+      ]
+    }
+  ]
+}

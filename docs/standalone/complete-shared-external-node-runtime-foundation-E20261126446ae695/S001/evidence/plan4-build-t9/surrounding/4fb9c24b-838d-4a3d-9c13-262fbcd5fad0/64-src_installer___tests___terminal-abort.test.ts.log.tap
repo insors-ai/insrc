@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: terminal-eof-and-interrupt-request-one-drain-and-restore-handlers
+ok 1 - terminal-eof-and-interrupt-request-one-drain-and-restore-handlers
+  ---
+  duration_ms: 0.928166
+  type: 'test'
+  ...
+# Subtest: normal-terminal-close-removes-install-handlers-before-tui-handoff
+ok 2 - normal-terminal-close-removes-install-handlers-before-tui-handoff
+  ---
+  duration_ms: 0.209834
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.295083

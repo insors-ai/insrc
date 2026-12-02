@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-29T08:24:25.059Z",
+  "node": "v22.22.1",
+  "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+  "command": [
+    "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "node_modules/typescript/bin/tsc",
+    "--noEmit"
+  ],
+  "observedSession": 51383,
+  "observedExitCode": 0,
+  "observedOutput": "",
+  "sourceFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+  "scope": "Canonical application tsconfig excludes test files; separate42filetest/helper diagnostic delta is recorded. No fully type-clean test-tree claim.",
+  "diffCheckExitCode": 0
+}

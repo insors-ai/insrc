@@ -1,6 +1,6 @@
 import { createRun } from '../../../scripts/test-harness/context.mjs';
 import { withRun } from '../../../scripts/test-harness/process.mjs';
-import { bundleControlEntrypoint, assertCommittedSource } from '../../../scripts/package-installer.mjs';
+import { bundleControlEntrypoint, assertCommittedSource, readCommittedMigrations } from '../../../scripts/package-installer.mjs';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { devNull } from 'node:os';
@@ -20,12 +20,23 @@ await withRun(run, async scope => {
     const original = run.environment;
     run.environment = () => ({ ...original(), GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' });
     writeFileSync(join(root, 'tsconfig.json'), '{"compilerOptions":{}}');
-    for (const args of [['init', '--quiet'], ['add', 'tsconfig.json'], ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture']]) {
+    const migrations = [
+      { id: 'z-first', version: '1', module: 'out/daemon/first.js' },
+      { id: 'a-second', version: '1', module: 'out/daemon/second.js' },
+    ];
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ insrcInstaller: { schemaVersion: 1, migrations } }));
+    for (const args of [['init', '--quiet'], ['add', 'tsconfig.json', 'package.json'], ['-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture']]) {
       const result = await scope.start('git', args); assert.equal(result.code, 0, readFileSync(result.log, 'utf8'));
     }
     const head = await scope.start('git', ['rev-parse', 'HEAD']);
     const revision = readFileSync(head.log, 'utf8').trim();
     await assertCommittedSource(run, scope, revision);
+    assert.deepEqual(await readCommittedMigrations(run, scope, revision), migrations);
+    assert.deepEqual(await readCommittedMigrations(run, scope, revision, migrations), migrations);
+    await assert.rejects(readCommittedMigrations(run, scope, revision, []), /differ from the committed ordered hook list/);
+    await assert.rejects(readCommittedMigrations(run, scope, revision, migrations.toReversed()), /differ from the committed ordered hook list/);
+    writeFileSync(join(root, 'package.json'), '{}');
+    assert.deepEqual(await readCommittedMigrations(run, scope, revision), migrations);
     writeFileSync(join(root, 'tsconfig.json'), '{"compilerOptions":{"strict":false}}');
     await assert.rejects(assertCommittedSource(run, scope, revision), /source inputs are uncommitted/);
     return;

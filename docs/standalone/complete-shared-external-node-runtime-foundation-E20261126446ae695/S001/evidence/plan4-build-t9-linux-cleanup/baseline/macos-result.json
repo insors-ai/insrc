@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-runtime-foundation",
+  "target": {
+    "os": "darwin",
+    "arch": "arm64",
+    "baseline": "macos27.2.1-utm-arm64"
+  },
+  "platformRelease": "27.2.0",
+  "orchestrator": {
+    "executable": "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node",
+    "version": "v22.22.1"
+  },
+  "root": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP",
+  "home": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/hYBnJv0",
+  "profile": "slow-vm",
+  "timeBudgets": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 7200000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  },
+  "startedAt": "2026-11-29T17:09:28.858Z",
+  "releaseEnablement": false,
+  "status": "pass",
+  "runId": "6f817610-b900-4e4c-865d-8c80b2b9e326",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "sourceDigests": {
+    "inputFingerprint": "16d78d4d742a45cebd2fbc60ea7848079e2965b79e42bc2bf52730adff21445d",
+    "outputFingerprint": "dc80296b738ad43ef848c7a464837c252eef05464b11256023b10d10c508c8c2",
+    "qualifier": "c13f28b878b97a315144a557547180d0a70862aa5eb6cb0b78f73dc9108b14fa"
+  },
+  "interruptedPublication": {
+    "faultAfterActualNativeRename": true,
+    "rootBeforeRecovery": {
+      "dev": 16777232,
+      "ino": 1145616,
+      "mode": 448
+    },
+    "refusedReadOnlyResolution": true,
+    "recoveredUnderFreshController": true,
+    "offlineNetworkRequests": 0,
+    "retainedOriginalStage": [
+      "runtime-stage-2XMidN"
+    ]
+  },
+  "protectedPublication": {
+    "beforePublication": {
+      "dev": 16777232,
+      "ino": 1145616,
+      "mode": 448
+    },
+    "published": {
+      "dev": 16777232,
+      "ino": 1145616,
+      "mode": 320
+    },
+    "actualNativeCrossParentRename": true,
+    "ordinaryUid": 501,
+    "overwriteCreateUnlinkDenied": true
+  },
+  "runtime": {
+    "identity": {
+      "version": "22.22.1",
+      "target": {
+        "os": "darwin",
+        "arch": "arm64",
+        "baseline": "macos27.2.1-utm-arm64"
+      },
+      "sha256": "679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2",
+      "relativeExecutable": "bin/node"
+    },
+    "directory": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/hYBnJv0/runtimes/22.22.1/darwin-arm64-macos27.2.1-utm-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution",
+    "executable": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/hYBnJv0/runtimes/22.22.1/darwin-arm64-macos27.2.1-utm-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "inventorySha256": "e0e9f1ed798739cb51be5c5dd710c304b7fccdde21af345d149a896403bcb6a5",
+    "liveFirstAcquisition": true,
+    "offlineNetworkRequests": 0,
+    "sameExecutableInode": true,
+    "bindingProbeLog": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/.insrc/tmp/test-harness/runs/6f817610-b900-4e4c-865d-8c80b2b9e326/child-9b450e1e-dcef-4117-8d53-1ab2b1b50964.log",
+    "npmVersion": "10.9.4",
+    "publicationOutsideRunningNodeAndLoadedControl": true
+  },
+  "bootstrap": {
+    "shell": "/bin/sh",
+    "nativePlatform": "darwin",
+    "currentSourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+    "log": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/.insrc/tmp/test-harness/runs/6f817610-b900-4e4c-865d-8c80b2b9e326/child-e185b260-4867-4d9c-aec6-6df955f0a7a1.log",
+    "actualHelperStagedExecutableCompared": true,
+    "actualForegroundGroupSignals": [
+      "SIGINT",
+      "SIGTERM",
+      "SIGHUP"
+    ],
+    "shellPidOnlyOrPreForkPromptCancellationClaimed": false,
+    "controlledAssetTransport": true,
+    "daemonLifecycleTested": false
+  },
+  "application": {
+    "releaseId": "dev-f9a8ccb7993b0460ac3e0beb8b226040048a50a4f8e27ab7",
+    "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+    "files": 55099,
+    "payloadBytes": 1742984431,
+    "receiptVersion": 2,
+    "privateBuildPolicy": {
+      "cuda": "skip",
+      "nodeVersion": "22.22.1",
+      "npmVersion": "10.9.4",
+      "schemaVersion": 1
+    },
+    "nativeProbeLog": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/.insrc/tmp/test-harness/runs/6f817610-b900-4e4c-865d-8c80b2b9e326/child-f6eec548-ad7c-4c7a-ae01-31b6c1cf9843.log",
+    "freshManagerLog": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/.insrc/tmp/test-harness/runs/6f817610-b900-4e4c-865d-8c80b2b9e326/child-32849f5d-8d87-4fa0-bbf8-555ab24db75a.log",
+    "controllerPhase": "preparing",
+    "daemonActivationTested": false,
+    "ollamaInstalledOrStarted": false
+  },
+  "writableSdk": {
+    "directory": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/hYBnJv0/dev/checkouts/11dccc53-8e2a-4fc1-9673-aaded2d42dc3/.insrc/tmp/test-harness/runs/00bfe34a-4dfc-4df9-86e7-f63d7205f841/writable-sdk",
+    "ordinaryWritesSucceeded": true,
+    "canonicalStrictReverification": true,
+    "sameExecutableInode": true
+  },
+  "sourceWorkerEvidence": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/source-worker-evidence",
+  "confirmedClosed": true,
+  "finalActorCleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl",
+    "closureMode": "owned-groups"
+  },
+  "homeCleanup": {
+    "status": "disposed",
+    "capturedOriginalRoot": "/Users/insrc/i29-bzKFGI/q/iq-pKkMOP/hYBnJv0",
+    "actorDisposition": "original-scope-confirmed-closed"
+  },
+  "finishedAt": "2026-11-29T19:50:21.023Z"
+}

@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5369536a-ea82-45b5-a267-a6337ecd6b12",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:06:16.611Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Carry the expected upgrade offer into the shared terminal",
+      "parent": {
+        "entityId": "STORY-2829554c5b2cfbc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2829554c5b2cfbc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2829554c5b2cfbc5-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2829554c5b2cfbc5-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "77a4f04440fdede19e33a2daeadfba4bdcd43eed7471c2f2fe233e5cc5fd89ec",
+        "at": "2026-12-02T08:06:16.617Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:16.620Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Carry the expected upgrade offer into the shared terminal",
+    "summary": "Extend the canonical POSIX script and terminal entry with the optional expected offer ID and validate it through the existing terminal and manager APIs.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Reject invalid, repeated or incompatible flags before mutable work. Expected-offer mode requires an eligible managed upgrade for the selected installation and never enters first-install cleanup.",
+      "Freshly resolve the currently selected delivery offer and reject stale, absent or wrong-installation expectations before dependency prompts, service changes or daemon shutdown. Keep direct terminal confirmation for a matching offer.",
+      "Revalidate the same offer at owner admission and cover changes after terminal confirmation. A mismatch refuses before dependency actions, shutdown or candidate selection. Preserve the manual prompts, cancellation and same-terminal TUI."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+      },
+      {
+        "level": "integration",
+        "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown"
+      },
+      {
+        "level": "integration",
+        "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission"
+      },
+      {
+        "level": "integration",
+        "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

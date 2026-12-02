@@ -25,8 +25,9 @@ export async function managerFixture(existingHome?: string, initialize = !existi
       }
     }
     const identity = { protocolVersion: 1 as const, installationId: 'fixture', instanceId: 'incumbent', releaseId: 'old', state: 'ready' as const };
-    const state = { shutdowns: [] as ShutdownRequest[], migrations: [] as LaunchAdmission[], activations: [] as LaunchAdmission[], ownership: 'released' as 'released' | 'held' | 'unknown', receipt: undefined as MigrationExitReceipt | undefined, journalValidated: true, allowRetry: false, missingReceipt: false, badReady: false, observation: { state: 'present', identity, endpoint: location.daemonEndpoint } as DaemonObservation };
+    const state = { shutdowns: [] as ShutdownRequest[], migrations: [] as LaunchAdmission[], activations: [] as LaunchAdmission[], ownership: 'released' as 'released' | 'held' | 'unknown', receipt: undefined as MigrationExitReceipt | undefined, journalValidated: true, performedWork: false, allowRetry: false, missingReceipt: false, badReady: false, observation: { state: 'present', identity, endpoint: location.daemonEndpoint } as DaemonObservation };
     const peers: ManagerPeers = {
+      async preflightUpgrade() { /* Synthetic releases in the manager contract tests. */ },
       bundle: {
         async resolve() { return { kind: 'bundle', manifest: next.manifest, descriptorSha256: next.descriptorSha256 }; },
         async prepare() { return next; }, async open(_location, id) { return id === 'old' ? old : next; },
@@ -45,7 +46,9 @@ export async function managerFixture(existingHome?: string, initialize = !existi
         async reconcileActivation(_candidate, admission) { return this.activate(_candidate, admission, () => {}); },
       },
       migrations: {
-        async waitForJournal(_candidate, admission) { return { installationId: 'fixture', operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, validated: state.journalValidated, hooks: [] }; },
+        async waitForJournal(candidate, admission) { return { installationId: 'fixture', operationId: admission.operationId, candidateReleaseId: admission.candidateReleaseId, candidateInventorySha256: admission.candidateInventorySha256, sessionId: admission.sessionId, validated: state.journalValidated,
+          journalSha256: digest(admission.sessionId + '-journal'), performedWork: state.performedWork,
+          hooks: candidate.manifest.migrations.map(({ id, version }) => ({ id, version, passed: state.journalValidated })) }; },
         async reconcileJournal(_candidate, admission) { return this.waitForJournal(_candidate, admission); }, async allowRetry() { return state.allowRetry; }, async verifyInstalled() { return true; },
       },
     };

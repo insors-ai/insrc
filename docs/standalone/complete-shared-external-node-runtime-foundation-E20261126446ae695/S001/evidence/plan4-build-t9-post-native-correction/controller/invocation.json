@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-11-29T16:49:29.266677+00:00",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "files": [
+    "scripts/__tests__/test-harness.test.ts",
+    "scripts/__tests__/test-harness-coordinator.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "scripts/__tests__/test-harness-consumers.test.ts",
+    "scripts/__tests__/test-harness-probes.test.ts"
+  ],
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "--test-concurrency=1",
+    "scripts/__tests__/test-harness.test.ts",
+    "scripts/__tests__/test-harness-coordinator.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "scripts/__tests__/test-harness-consumers.test.ts",
+    "scripts/__tests__/test-harness-probes.test.ts"
+  ],
+  "scope": "Direct controller regression after current full343 pass and original owned coordinator closure; actual TAP retained; no force-exit flag."
+}

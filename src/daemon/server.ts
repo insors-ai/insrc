@@ -4,12 +4,16 @@ import { createServer, type Server, type Socket } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import type { TrustedRpcContext } from './request-context.js';
 import { RequestLifetime } from './request-context.js';
-import { rmSync } from 'node:fs';
+import { chmodSync } from 'node:fs';
 import type { AttachedClient, IpcRequest, IpcResponse, IpcStreamMessage } from '../shared/types.js';
 import { PATHS } from '../shared/paths.js';
 import { getLogger } from '../shared/logger.js';
 import { LmdbStoreLocksLostError, recordStoreFailureIfLockError } from '../db/graph/store.js';
 import type { FrameEnvelope, ReplyEnvelope, LocalRequestEnvelope } from './threads/channel.js';
+import { InstallerError, MAX_CONTROL_BYTES } from '../installer/contracts.js';
+import type { LifecycleControl } from './installation-lifecycle.js';
+import { isMainLifecycleMethod } from './threads/method-class.js';
+import type { MainLifecycleMethod } from './threads/method-class.js';
 
 const log = getLogger('ipc');
 
@@ -183,15 +187,27 @@ export class IpcServer {
   private closing: Promise<void> | null = null;
   private readonly pendingWrites = new Set<Promise<boolean>>();
   private writeFailed = false;
+  private draining = false;
+  private readonly admitted = new Map<Promise<void>, (() => void) | undefined>();
 
-  private writeLine(socket: Socket, line: string, onFailure?: () => void): Promise<boolean> {
+  beginDrain(): Promise<void> {
+    this.draining = true;
+    // Observers have no finite result. Cancel their streams, but wait for
+    // their registered cleanup along with all other admitted requests.
+    for (const cancel of this.admitted.values()) cancel?.();
+    return Promise.all([...this.admitted.keys()]).then(() => undefined);
+  }
+
+  private writeLine(socket: Socket, line: string, onFailure?: () => void, exact = false): Promise<boolean> {
     let complete!: (ok: boolean) => void;
     const pending = new Promise<boolean>(resolve => { complete = resolve; });
     this.pendingWrites.add(pending);
     let settled = false;
+    const deadline = exact ? setTimeout(() => finish(false), 3_000) : undefined;
     const finish = (ok: boolean): void => {
       if (settled) return;
       settled = true;
+      clearTimeout(deadline);
       socket.removeListener('close', failed);
       socket.removeListener('error', failed);
       this.pendingWrites.delete(pending);
@@ -204,7 +220,15 @@ export class IpcServer {
     const failed = (): void => finish(false);
     socket.once('close', failed);
     socket.once('error', failed);
-    try { socket.write(line, error => finish(!error)); } catch { finish(false); }
+    try {
+      let writeAccepted: boolean | undefined;
+      let callbackResult: boolean | undefined;
+      writeAccepted = socket.write(line, error => {
+        callbackResult = !error;
+        if (!exact || writeAccepted !== undefined) finish(!error && (!exact || writeAccepted === true));
+      });
+      if (exact && (!writeAccepted || callbackResult !== undefined)) finish(writeAccepted && callbackResult === true);
+    } catch { finish(false); }
     return pending;
   }
 
@@ -227,6 +251,21 @@ export class IpcServer {
     for (const socket of this.conns.keys()) socket.end();
   }
 
+  /** Final teardown after draining requests and replies. A peer can leave its
+   * writable half open indefinitely after receiving our FIN. */
+  async closeDrainedConnections(): Promise<void> {
+    const closed = this.close();
+    const disconnected = Promise.all([...this.conns.keys()].map(socket => new Promise<void>(resolve => {
+      socket.once('close', resolve);
+    })));
+    this.disconnectClients();
+    const deadline = setTimeout(() => {
+      for (const socket of this.conns.keys()) socket.destroy();
+    }, 1_000);
+    try { await Promise.all([closed, disconnected]); }
+    finally { clearTimeout(deadline); }
+  }
+
   /** In-memory registry of currently-attached socket connections (Story s4).
    *  Keyed by the live Socket; rebuilt purely from connect/message/close events,
    *  never persisted. Read out (read-only) by attachedClients() for the
@@ -241,7 +280,8 @@ export class IpcServer {
   private registryListener: ((clients: AttachedClient[]) => void) | undefined;
   private connectionCloseListener: ((context: TrustedRpcContext) => void) | undefined;
 
-  constructor(private readonly forward: ForwardRequest, now: () => number = Date.now, private readonly socketPath = PATHS.sockFile) {
+  constructor(private readonly forward: ForwardRequest, now: () => number = Date.now, private readonly socketPath = PATHS.sockFile,
+    private readonly lifecycle?: LifecycleControl) {
     this.now = now;
   }
 
@@ -283,7 +323,13 @@ export class IpcServer {
     await new Promise<void>((resolve, reject) => {
       this.server = createServer((socket: Socket) => this.handleConnection(socket));
       this.server.once('error', reject);
-      this.server.listen(this.socketPath, () => { log.info(`listening on ${this.socketPath}`); resolve(); });
+      this.server.listen(this.socketPath, () => {
+        try {
+          if (this.lifecycle && process.platform !== 'win32') chmodSync(this.socketPath, 0o600);
+          log.info(`listening on ${this.socketPath}`);
+          resolve();
+        } catch (error) { this.server?.close(() => reject(error)); }
+      });
     });
   }
 
@@ -354,6 +400,13 @@ export class IpcServer {
       return Promise.resolve();
     }
 
+    if (isMainLifecycleMethod(request.method)) {
+      return this.handleLifecycle(request, request.method, raw, socket);
+    }
+    if (this.draining) {
+      return this.send(socket, { id: request.id, error: 'daemon-draining' }).then(() => undefined);
+    }
+
     // Update the connection registry from the (validated) client identity +
     // the method just invoked (Story s4). Untrusted wire input is validated
     // before it touches the registry; a bad envelope leaves the connection
@@ -377,7 +430,13 @@ export class IpcServer {
     let pendingFrame: Promise<boolean> | undefined;
     const end = (): void => { ended = true; settle(); };
     // A terminal frame ends delivery; socket cancellation remains live through actual cleanup.
-    void Promise.all([lifetime.completed, lifetime.drained]).then(() => { running?.delete(requestId); settle(); });
+    const drained = Promise.all([lifetime.completed, lifetime.drained]).then(() => {
+      this.admitted.delete(drained);
+      running?.delete(requestId);
+      settle();
+    });
+    const observer = request.stream === true && ['approval.subscribe', 'progress.subscribe', 'todos.subscribe', 'understanding.watch'].includes(request.method);
+    this.admitted.set(drained, observer ? () => { lifetime.abort(); cancel(); } : undefined);
     const deliver: DeliverEnvelope = (envelope) => {
       // The socket closed: the reply or frame is dropped, as a write to a closed socket was.
       if (ended || !this.inflight.has(socket)) return;
@@ -412,6 +471,29 @@ export class IpcServer {
     if (running !== undefined && this.inflight.has(socket)) running.set(requestId, () => { lifetime.abort(); cancel(); settle(); });
     else if (!ended) settle();
     return settled;
+  }
+
+  private async handleLifecycle(request: IpcRequest, method: MainLifecycleMethod, raw: string, socket: Socket): Promise<void> {
+    const connection = this.conns.get(socket);
+    if (!connection) return;
+    const id = Number.isSafeInteger(request.id) ? request.id : -1;
+    if (!this.lifecycle) { await this.send(socket, { id, error: `unknown method: ${method}` }); return; }
+    if (id < 0 || request.stream || Buffer.byteLength(raw) > MAX_CONTROL_BYTES) {
+      await this.send(socket, { id, error: 'lifecycle-request-invalid' });
+      return;
+    }
+    let reply;
+    try { reply = await this.lifecycle(method, request.params, connection.controller.signal); }
+    catch (error) {
+      await this.send(socket, { id, error: error instanceof InstallerError ? error.code : 'lifecycle-control-failed' });
+      return;
+    }
+    if (connection.controller.signal.aborted) return;
+    const flushed = await this.writeLine(socket, JSON.stringify({ id, result: reply.result }) + '\n', undefined, true);
+    if (flushed) {
+      try { await reply.afterWrite?.(); }
+      catch { log.warn('acknowledged daemon shutdown could not complete'); }
+    }
   }
 
   private send(socket: Socket, response: IpcResponse): Promise<boolean> {

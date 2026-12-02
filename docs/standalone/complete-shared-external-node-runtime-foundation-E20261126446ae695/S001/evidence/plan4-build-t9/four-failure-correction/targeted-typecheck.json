@@ -1,0 +1,52 @@
+{
+  "scope": [
+    "src/installer/__tests__/_owned-runtime-home.ts",
+    "src/installer/__tests__/_dev-fixture-links.ts",
+    "src/installer/__tests__/owned-runtime-home.test.ts",
+    "src/installer/__tests__/ollama-production-worker.test.ts"
+  ],
+  "sourceFilesEdited": false,
+  "noEmit": true,
+  "baselineDiagnostics": 7,
+  "draftDiagnostics": 3,
+  "introduced": [],
+  "removed": [
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 2304,
+      "message": "Cannot find name 'lstatSync'."
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 2304,
+      "message": "Cannot find name 'lstatSync'."
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 2304,
+      "message": "Cannot find name 'lstatSync'."
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 2304,
+      "message": "Cannot find name 'lstatSync'."
+    }
+  ],
+  "remainingPreexisting": [
+    {
+      "file": "src/daemon/tools/__tests__/_proc.ts",
+      "code": 2304,
+      "message": "Cannot find name 'StopTarget'."
+    },
+    {
+      "file": "src/installer/__tests__/_ollama-fixture.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module 'yazl'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/node_modules/yazl/index.js' implicitly has an 'any' type.   Try `npm i --save-dev @types/yazl` if it exists or add a new declaration (.d.ts) file containing `declare module 'yazl';`"
+    },
+    {
+      "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+      "code": 7016,
+      "message": "Could not find a declaration file for module '../../../scripts/package-installer.mjs'. '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/scripts/package-installer.mjs' implicitly has an 'any' type."
+    }
+  ]
+}

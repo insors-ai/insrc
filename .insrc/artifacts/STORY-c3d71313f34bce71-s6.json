@@ -18,7 +18,30 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-c3d71313f34bce71-s6",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md"
+          },
+          "revision": 4,
+          "at": "2026-12-02T05:55:12.498Z",
+          "externalId": "7336431191"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-c3d71313f34bce71-s6",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-02T06:04:33.311Z",
+          "externalId": "7336607931"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#248",
@@ -26,7 +49,16 @@
           "relation": "tracked-by"
         },
         "createdAtRevision": 1,
-        "posted": []
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-02T05:54:18.482Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-02T05:54:20.575Z"
+          }
+        ]
       }
     },
     "lifecycle": {

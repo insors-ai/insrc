@@ -5,7 +5,7 @@ import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, RuntimeIdentity } from './contracts.js';
 import type { DownloadTransport } from './download.js';
 import type { ResolvedPrivateRuntime } from './runtime-metadata.js';
-import { assertLocalControlRoot, assertToken, sameInstallationHome } from './location.js';
+import { assertLocalControlRoot, assertRelativeFile, assertToken, sameInstallationHome } from './location.js';
 import { controlBinding } from './native.js';
 import { parseInstaller } from './schemas.js';
 import { flushDirectory, flushDirectoryTree, flushParents } from './durability.js';
@@ -43,6 +43,13 @@ function readRecord(file: string, maximum = MAX_CONTROL_BYTES): unknown {
 export { readRecord as readPrivateControlRecord };
 function present(path: string): boolean {
   try { lstatSync(path); return true; } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false; throw error; }
+}
+export function readPrivateOperationData(location: InstallationLocation, operationId: string, name: string): unknown {
+  assertToken(operationId); assertToken(name);
+  const directory = join(location.home, 'install', 'operations', operationId);
+  assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+  const file = join(directory, `${name}.json`);
+  return present(file) ? readRecord(file, name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES) : undefined;
 }
 function safeRoot(location: InstallationLocation): void {
   parseInstaller('location', location);
@@ -131,18 +138,31 @@ export class ControllerStore {
   }
   /** Manager-owned operation metadata. Candidate journals and wrapper receipts
    * use separate namespaces and are never written through this API. */
+  hasOperationDirectory(operationId: string): boolean {
+    this.assertHeld(); assertToken(operationId);
+    return present(join(this.#root, 'operations', operationId));
+  }
   readOperationData(operationId: string, name: string): unknown | undefined {
-    this.assertHeld(); assertToken(operationId); assertToken(name);
-    const directory = join(this.#root, 'operations', operationId);
-    assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-    const file = join(directory, `${name}.json`);
-    return present(file) ? readRecord(file, name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES) : undefined;
+    this.assertHeld();
+    return readPrivateOperationData(this.location, operationId, name);
   }
   writeOperationData(operationId: string, name: string, value: unknown, replace = false): void {
     this.assertHeld(); assertToken(operationId); assertToken(name);
     const bytes = JSON.stringify(value);
     if (!bytes || Buffer.byteLength(bytes) > (name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES)) throw new InstallerError('record-invalid', 'Operation metadata exceeds its bound');
     const directory = join(this.#root, 'operations', operationId);
+    this.#writePrivateRecord(directory, name, bytes, replace);
+  }
+  /** Release-keyed pointer for installed verification after the operation rolls forward. */
+  writeMigrationCompletion(releaseId: string, value: unknown): void {
+    this.assertHeld();
+    assertToken(releaseId); assertRelativeFile(releaseId);
+    const bytes = JSON.stringify(value);
+    if (!bytes || Buffer.byteLength(bytes) > MAX_CONTROL_BYTES) throw new InstallerError('record-invalid', 'Migration completion exceeds its bound');
+    this.#writePrivateRecord(join(this.#root, 'migration-completions'), releaseId, bytes, false);
+    flushDirectory(this.#root);
+  }
+  #writePrivateRecord(directory: string, name: string, bytes: string, replace: boolean): void {
     assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
     mkdirSync(directory, { recursive: true, mode: 0o700 }); controlBinding().protect(directory);
     const target = join(directory, `${name}.json`), temp = join(directory, `.record-${randomUUID()}.tmp`);
@@ -191,17 +211,19 @@ export class ControllerStore {
       throw new InstallerError('path-invalid', 'Runtime publication requires its exact owned stage');
     }
     const before = lstatSync(stage.directory);
-    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.verificationMs);
-    const verification = signal ? AbortSignal.any([deadline, signal]) : deadline;
+    // Protection and namespace durability perform thousands of writes. They use
+    // the acquisition/work allowance; each verifier retains its own read bound.
+    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.networkMs);
+    const operation = signal ? AbortSignal.any([deadline, signal]) : deadline;
     let publicationAttempted = false;
-    const held = () => { assertRuntimeStage(stage, this); verification.throwIfAborted(); };
+    const held = () => { assertRuntimeStage(stage, this); operation.throwIfAborted(); };
     try {
-      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, verification, 'source-stage'), verification);
+      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, operation, 'source-stage'), operation);
       const { protectRuntimeDescendants } = await import('./runtime-protection.js');
-      await closedRuntimeOperation(protectRuntimeDescendants(stage.directory, held), verification);
-      await closedRuntimeOperation(flushDirectoryTree(stage.directory, verification), verification);
-      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, verification, 'permission-transition'), verification);
-      assertRuntimeStage(stage, this); verification.throwIfAborted();
+      await closedRuntimeOperation(protectRuntimeDescendants(stage.directory, held), operation);
+      await closedRuntimeOperation(flushDirectoryTree(stage.directory, operation), operation);
+      await closedRuntimeOperation(verifyRuntimeEntry(stage.directory, stage.identity, operation, 'permission-transition'), operation);
+      assertRuntimeStage(stage, this); operation.throwIfAborted();
       const after = lstatSync(stage.directory);
       if (before.dev !== after.dev || before.ino !== after.ino) throw new InstallerError('runtime-invalid', 'Runtime candidate root changed');
       const destination = runtimeStorePaths(this.location.home, stage.identity).root;
@@ -215,7 +237,7 @@ export class ControllerStore {
       if (process.platform !== 'win32' && (lstatSync(stage.directory).mode & 0o7777) !== 0o700) throw new InstallerError('runtime-invalid', 'Runtime candidate root must remain0700');
       publicationAttempted = true;
       controlBinding().publishDirectory(this.#handle, stage.directory, destination);
-      await this.#finishRuntime(destination, stage.identity, verification, stage.workDirectory, held);
+      await this.#finishRuntime(destination, stage.identity, operation, stage.workDirectory, held);
       return destination;
     } catch (cause) {
       if (publicationAttempted && (cause as NodeJS.ErrnoException | undefined)?.code !== 'candidate-exists') {
@@ -230,10 +252,16 @@ export class ControllerStore {
   async finalizeRuntime(identity: RuntimeIdentity, external?: AbortSignal): Promise<void> {
     this.assertHeld();
     const root = runtimeStorePaths(this.location.home, identity).root;
-    if (process.platform !== 'win32' && (lstatSync(root).mode & 0o7777) !== 0o700) {
-      throw new InstallerError('runtime-invalid', 'Runtime finalization requires the exact root0700 permission-transition state');
+    if (process.platform !== 'win32') {
+      let mode: number;
+      try { mode = lstatSync(root).mode; }
+      catch (cause) { throw new InstallerError('runtime-invalid', `Cannot inspect shared Node runtime at "${root}"; retain the entry and request operator assistance`, { cause }); }
+      if ((mode & 0o7777) !== 0o700) {
+        throw new InstallerError('runtime-invalid', 'Runtime finalization requires the exact root0700 permission-transition state');
+      }
     }
-    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.verificationMs);
+    // Finalization spans two bounded reads and a durable permission change.
+    const deadline = AbortSignal.timeout(RUNTIME_LIMITS.networkMs);
     const signal = external ? AbortSignal.any([deadline, external]) : deadline;
     const { verifyRuntimeEntry } = await import('./runtime-store.js');
     const { closedRuntimeOperation } = await import('./runtime-acquire.js');

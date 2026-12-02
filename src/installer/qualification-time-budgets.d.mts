@@ -11,5 +11,6 @@ export interface QualificationTimeBudgetPolicy {
   readonly qualification: QualificationScopeBudgets;
   readonly git: QualificationScopeBudgets;
   readonly runtime: Readonly<{ acquisitionMs: number; verificationMs: number; resourceDrainMs: number }>;
+  readonly lifecycle: Readonly<{ shutdownMs: number }>;
 }
 export const QUALIFICATION_TIME_BUDGETS: QualificationTimeBudgetPolicy;

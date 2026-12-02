@@ -1,0 +1,16 @@
+scripts/qualify-runtime-foundation.mjs:305:        await allowDevFixtureLinks(capture); await capture.cleanup();
+src/installer/__tests__/dev-parent-integrity.test.ts:21:    try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/dev-payload.test.ts:19:  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/dev-manager.test.ts:20:  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/dev-recovery.test.ts:14:  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/dev-worker.test.ts:19:  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/owned-runtime-home.test.ts:152:    await allowDevFixtureLinks(home);
+src/installer/__tests__/owned-runtime-home.test.ts:250:    await allowDevFixtureLinks(home);
+src/installer/__tests__/owned-runtime-home.test.ts:289:    if (mode === 'unrelated-shape') await allowDevFixtureLinks(home);
+src/installer/__tests__/owned-runtime-home.test.ts:290:    else await assert.rejects(allowDevFixtureLinks(home), { code: 'fixture-cleanup-uncertain' });
+src/installer/__tests__/dev-complete-payload.test.ts:34:    try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/qualification-manager.test.ts:26:      try { await stopOwnedChildren(children); if (capture) await allowDevFixtureLinks(capture); }
+src/installer/__tests__/_dev-fixture-links.ts:6:export async function allowDevFixtureLinks(capture: Awaited<ReturnType<typeof ownedRuntimeHome>>): Promise<void> {
+src/installer/__tests__/installed-dev.test.ts:14:  try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }
+src/installer/__tests__/qualification-installed.test.ts:24:        try { await stopOwnedChildren(children); await allowDevFixtureLinks(capture); }
+src/installer/__tests__/dev-git.test.ts:23:    try { await allowDevFixtureLinks(capture); } catch (cause) { capture.retain(cause); }

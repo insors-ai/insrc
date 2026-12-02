@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission
+ok 1 - supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission
+  ---
+  duration_ms: 46254.554625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46562.638792

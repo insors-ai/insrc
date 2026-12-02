@@ -1,0 +1,131 @@
+{
+  "sourceCommit": "a6e69e03f94301921e0b7613d5eb1bc53e8b6552",
+  "runtime": {
+    "executable": "/Users/subhagho/.insrc/runtimes/node-v22.22.1-darwin-arm64/679ad4966339e4ef4900f57996714864e4211b898825bb840c3086c419fbcef2/distribution/bin/node",
+    "version": "v22.22.1"
+  },
+  "tests": 22,
+  "pass": 22,
+  "fail": 0,
+  "skipped": 0,
+  "originalDirectNodeExitCode": 0,
+  "testForceExitUsed": false,
+  "rawTapSha256": "2810046ba98f7e1889b4c7075db22b689dad5012d531db1a95af6ebc40982fcf",
+  "compilerInputFingerprintUnchanged": true,
+  "inputFingerprint": "82e06e5e5808845441172d46f811f00c381839278106735f7f78a92462cd317b",
+  "outputFingerprintAfterController": "539d8676edbc5a0c9f6d82bd376ff86817109f31ae7b3524cb384b14211909d9",
+  "canonicalRootLeaseAbsent": true,
+  "nestedFailedIncompleteFixtures": "Expected negative controls asserted by passing parent tests; not part of the341-test scoped regression and not relabeled as successful child runs",
+  "cases": [
+    {
+      "title": "Root and VSCode command overlap refuses before asset synchronization",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Build stages and specialized launcher gate policies survive wrapper integration",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Specialized stages retain writer ownership and reader closure precedes later mutation",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Native refusal and saved-mode controls remain enforced",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Retirement mutation refuses raw invocation without changing prepared output",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Retirement-package stale-output rebuild remains a serial mutation regression",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Prepared build excludes simultaneous writers and readers, validates helpers and rejects fingerprint drift",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Output mutation lane precedes ordinary prepared readers and source drift never passes",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "SIGINT/SIGTERM and deadline drain registered actors or retain blocked incomplete outcome",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Missing TAP destinations and failed build stages retain logs, actual closure and unavailable coverage",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Selector deduplication, explicit budgets and bounded concurrency reject invalid admission",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "A timed-out writer retains its reservation until its child closes",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Default prepared output requires the host native installer control binding",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Explicit live opt-in admits files serially without enabling services in the control",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Retained owned group drains after leader exit, including inherited output pipes",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Whole preparation budget spans commands and deadline cancellation uses owner channel",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Real panel type probes preserve positive and intended-negative diagnostics",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Compiler launch failure and interruption cannot pass a negative probe or pollute source includes",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Canonical-path contenders refuse overlap and preserve foreign/replaced/symlinked ownership",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Unsupported Node refuses before mutation and child environment resolves selected runtime",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Abandoned ownership cannot be stolen by age or PID absence",
+      "depth": 0,
+      "result": "pass"
+    },
+    {
+      "title": "Malformed lease records and parent symlinks refuse without removal",
+      "depth": 0,
+      "result": "pass"
+    }
+  ]
+}

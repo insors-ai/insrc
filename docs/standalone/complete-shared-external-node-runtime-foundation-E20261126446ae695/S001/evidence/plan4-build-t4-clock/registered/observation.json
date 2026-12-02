@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "sourceCommit": "7959b71ad",
+  "testsRevision": 37,
+  "buildRevision": 37,
+  "uniqueMappedCases": 12,
+  "settingsRestored": true,
+  "duplicateValidationStarted": false,
+  "finalStoryBuildApproved": false,
+  "nativeQualificationPassed": false
+}

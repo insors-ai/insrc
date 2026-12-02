@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels
+ok 1 - production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels
+  ---
+  duration_ms: 53098.177334
+  type: 'test'
+  ...
+# Subtest: supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission
+ok 2 - supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission
+  ---
+  duration_ms: 48577.913792
+  type: 'test'
+  ...
+# Subtest: supervisor-death-does-not-imply-retained-service-death-or-authorize-replay
+ok 3 - supervisor-death-does-not-imply-retained-service-death-or-authorize-replay
+  ---
+  duration_ms: 51871.607292
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153896.62825

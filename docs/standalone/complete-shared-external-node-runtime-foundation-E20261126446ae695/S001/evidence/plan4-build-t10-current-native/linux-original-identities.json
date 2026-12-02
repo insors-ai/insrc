@@ -1,0 +1,30 @@
+{
+  "archive": "linux-raw.tar.gz",
+  "archiveSha256": "d9ffcc7568be64d00135ea2bf41b0b250825008fa8ced950af596953ebcba11c",
+  "manifestDigestsVerified": true,
+  "runs": [
+    {
+      "prefix": "q4/iq-yMB2xL/.insrc/tmp/test-harness/runs/8fce229d-e85b-45e0-943e-06f290dfa725",
+      "originalCommandCount": 10,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    },
+    {
+      "prefix": "q4/iq-yMB2xL/source-worker-evidence",
+      "originalCommandCount": 25,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    },
+    {
+      "prefix": "src/.insrc/tmp/test-harness/runs/7146221a-f6b2-4bb9-a7ae-c4f9dd009409",
+      "originalCommandCount": 11,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    }
+  ],
+  "originalCommandCount": 46,
+  "scope": "Recorded original command identities only; this is not an OS-wide process count."
+}

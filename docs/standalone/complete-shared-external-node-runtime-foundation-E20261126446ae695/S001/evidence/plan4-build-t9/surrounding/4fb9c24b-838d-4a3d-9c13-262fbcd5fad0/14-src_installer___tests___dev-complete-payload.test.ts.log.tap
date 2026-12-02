@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: dev-complete-payload-native-probe-and-fresh-installed-manager-inspect
+not ok 1 - dev-complete-payload-native-probe-and-fresh-installed-manager-inspect
+  ---
+  duration_ms: 366956.92625
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/dev-complete-payload.test.ts:1:549'
+  failureType: 'testCodeFailure'
+  error: 'Owned fixture cleanup is uncertain; retained /private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/ids-avPzqu'
+  code: 'fixture-cleanup-uncertain'
+  name: 'InstallerError'
+  stack: |-
+    uncertain (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/_owned-runtime-home.ts:13:56)
+    dispose (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/_owned-runtime-home.ts:103:31)
+    async TestContext.<anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/dev-complete-payload.test.ts:35:11)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# {"kind":"local-dev-native-smoke","mode":"dev","sourceCommit":"756176a8556f20f4b0c2acf9def4039fc3af65d5","acceptedCommit":"756176a8556f20f4b0c2acf9def4039fc3af65d5","releaseId":"dev-5622115eebbc86facc873868f6224673331ec8a6873295c9","nodeVersion":"v22.22.1","npmVersion":"10.9.4","cuda":"skip","files":55099,"payloadBytes":1743020422,"nativeProbe":"passed","freshManagerInspect":"passed","target":{"os":"darwin","arch":"arm64","baseline":"fixture"},"qualification":"Local native/fixture evidence only; no VM, Windows, IDE or live migration qualification","confirmedClosed":true}
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367078.192084

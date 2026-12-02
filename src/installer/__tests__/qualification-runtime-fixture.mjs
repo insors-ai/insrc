@@ -77,6 +77,24 @@ if (mode === 'timers') {
     for (const decoder of decoders) { assert.ok(decoder.release); decoder.release(); await decoder.closed; assert.equal(decoder.stream.closed, true); }
     for (const file of archives) file.close();
   }
+} else if (mode === 'qualifier-early-failure') {
+  const { qualifyRuntimeFoundation } = await import('../../../scripts/qualify-runtime-foundation.mjs');
+  const { ControllerStore } = await import('../../../out/installer/controller-store.js');
+  const marker = Object.assign(new Error('controlled failure before the native publication fault'), { code: 'fixture-before-publication' });
+  const original = ControllerStore.prototype.ensureRuntime;
+  let attempts = 0;
+  ControllerStore.prototype.ensureRuntime = async function () { attempts++; throw marker; };
+  try {
+    await assert.rejects(qualifyRuntimeFoundation({ parent: root, baseline: 'qualifier-error-fixture' }), error => error === marker);
+    assert.equal(attempts, 1);
+    const evidence = readdirSync(root).filter(name => name.startsWith('iq-'));
+    assert.equal(evidence.length, 1);
+    const result = JSON.parse(readFileSync(join(root, evidence[0], 'result.json'), 'utf8'));
+    assert.equal(result.status, 'fail'); assert.equal(result.error.code, marker.code); assert.equal(result.error.message, marker.message);
+    assert.equal(result.homeCleanup.status, 'disposed'); assert.equal(result.finalActorCleanup.confirmedClosed, true);
+    assert.equal(existsSync(result.home), false);
+    assert.equal(result.runtime, undefined); assert.equal(result.application, undefined); assert.equal(result.releaseEnablement, false);
+  } finally { ControllerStore.prototype.ensureRuntime = original; }
 } else if (mode === 'closure') {
   const timer = globalThis.setTimeout, drains = [];
   globalThis.setTimeout = (callback, ms, ...args) => {

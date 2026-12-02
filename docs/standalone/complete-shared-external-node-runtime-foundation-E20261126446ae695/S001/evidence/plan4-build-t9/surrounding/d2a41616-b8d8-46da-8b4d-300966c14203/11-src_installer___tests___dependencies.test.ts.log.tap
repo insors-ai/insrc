@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: dependency fixture construction failure closes its original listener before owned-root cleanup
+ok 1 - dependency fixture construction failure closes its original listener before owned-root cleanup
+  ---
+  duration_ms: 16.105291
+  type: 'test'
+  ...
+# Subtest: dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable
+ok 2 - dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable
+  ---
+  duration_ms: 398548.457459
+  type: 'test'
+  ...
+# Subtest: healthy-service-without-path-binary-is-reused
+ok 3 - healthy-service-without-path-binary-is-reused
+  ---
+  duration_ms: 43615.940208
+  type: 'test'
+  ...
+# Subtest: inspect-and-decline-have-zero-mutation-or-process-side-effects
+ok 4 - inspect-and-decline-have-zero-mutation-or-process-side-effects
+  ---
+  duration_ms: 45591.66675
+  type: 'test'
+  ...
+# Subtest: stopped-existing-ollama-has-manual-guidance-without-start-action
+ok 5 - stopped-existing-ollama-has-manual-guidance-without-start-action
+  ---
+  duration_ms: 44815.450375
+  type: 'test'
+  ...
+# Subtest: agent-zero-one-many-detection-never-spawns-auth-model-or-install
+ok 6 - agent-zero-one-many-detection-never-spawns-auth-model-or-install
+  ---
+  duration_ms: 44640.857625
+  type: 'test'
+  ...
+# Subtest: private-runtime-provenance-rejects-path-node-and-wrong-target
+ok 7 - private-runtime-provenance-rejects-path-node-and-wrong-target
+  ---
+  duration_ms: 46198.260708
+  type: 'test'
+  ...
+# Subtest: redirect-target-local-listener-is-never-contacted
+ok 8 - redirect-target-local-listener-is-never-contacted
+  ---
+  duration_ms: 43189.353209
+  type: 'test'
+  ...
+# Subtest: ancestor-alias-blocker-preserves-canonical-home-authority
+ok 9 - ancestor-alias-blocker-preserves-canonical-home-authority
+  ---
+  duration_ms: 46779.769166
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 713686.296083

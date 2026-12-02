@@ -11,7 +11,7 @@ async function scenario(mode: string): Promise<void> {
   const runtime = await node22Fixture();
   try {
     for (const profile of ['normal', 'slow-vm']) {
-      const capture = await ownedRuntimeHome('insrc-runtime-budget-'), children: ChildProcess[] = [];
+      const capture = await ownedRuntimeHome(mode === 'qualifier-early-failure' ? 'qe-' : 'insrc-runtime-budget-'), children: ChildProcess[] = [];
       try {
         const child = runtime.trackChild(spawnFixture(runtime.executable,
           [realpathSync('src/installer/__tests__/qualification-runtime-fixture.mjs'), capture.root, mode],
@@ -30,3 +30,5 @@ async function scenario(mode: string): Promise<void> {
 test('slow-vm-runtime-download-verification-and-decoder-drain-have-no-hidden-normal-cap', async () => { await scenario('timers'); });
 test('profile-never-waives-positive-resource-or-process-closure', async () => { await scenario('closure'); });
 test('normal-runtime-identity-inventory-worker-wire-and-controller-schema-remain-unchanged', async () => { await scenario('compatibility'); });
+
+test('native qualifier preserves a pre-publication runtime failure and closes its original resources', async () => { await scenario('qualifier-early-failure'); });

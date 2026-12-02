@@ -1,0 +1,3 @@
+[forbidden-spawn-scan] exempt indexer/file-filter.ts (2): the FileFilter lists the tracked files of a repository with git ls-files and reads core.excludesFile for the indexer's own file walk, not on behalf of a caller; it is built synchronously, so it stays exempt until it is converted to the typed git tools (GitHub issue, see docs/plans/main-sync-conflicts.md)
+[forbidden-spawn-scan] exempt installer/dev-git.ts (1): the standalone installer resolves configured source refs and builds a fresh attempt checkout before or without a daemon/tool registry; all Git commands use its owned preparation scope, outside registered application repositories
+[forbidden-spawn-scan] 0 site(s) in failing mode, 2 exempt file(s), 0 unscanned

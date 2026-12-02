@@ -1,0 +1,963 @@
+{
+  "scopeFiles": 67,
+  "totals": {
+    "tests": 345,
+    "pass": 345,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "runs": [
+    {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "selected": 67,
+      "executed": 44,
+      "incomplete": true,
+      "failed": [
+        {
+          "file": "src/installer/__tests__/bootstrap.test.ts",
+          "code": 1,
+          "timedOut": false,
+          "counts": {
+            "tests": 12,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 7,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/installer/__tests__/bundle.test.ts",
+          "code": 1,
+          "timedOut": false,
+          "counts": {
+            "tests": 8,
+            "pass": 7,
+            "fail": 0,
+            "cancelled": 1,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "file": "src/installer/__tests__/ollama-recovery.test.ts",
+          "code": null,
+          "timedOut": true,
+          "counts": {}
+        },
+        {
+          "file": "src/installer/__tests__/ollama-service.test.ts",
+          "code": null,
+          "timedOut": null,
+          "counts": {}
+        }
+      ],
+      "unrun": [
+        "src/installer/__tests__/ollama-signals.test.ts",
+        "src/installer/__tests__/ollama-tar.test.ts",
+        "src/installer/__tests__/ollama-validation.test.ts",
+        "src/installer/__tests__/ollama-zip-boundaries.test.ts",
+        "src/installer/__tests__/operation-control.test.ts",
+        "src/installer/__tests__/owned-runtime-home.test.ts",
+        "src/installer/__tests__/payload-source-links.test.ts",
+        "src/installer/__tests__/production-deadlines.test.ts",
+        "src/installer/__tests__/production-peers.test.ts",
+        "src/installer/__tests__/publisher.test.ts",
+        "src/installer/__tests__/qualification-installed.test.ts",
+        "src/installer/__tests__/qualification-manager.test.ts",
+        "src/installer/__tests__/qualification-runtime.test.ts",
+        "src/installer/__tests__/qualification-scopes.test.ts",
+        "src/installer/__tests__/qualification-time-budgets.test.ts",
+        "src/installer/__tests__/qualification-worker.test.ts",
+        "src/installer/__tests__/runtime-acquire.test.ts",
+        "src/installer/__tests__/runtime-install.test.ts",
+        "src/installer/__tests__/runtime-policy.test.ts",
+        "src/installer/__tests__/runtime-store.test.ts",
+        "src/installer/__tests__/terminal-abort.test.ts",
+        "src/installer/__tests__/terminal-install.test.ts",
+        "src/shared/__tests__/installation-home.test.ts"
+      ],
+      "childClosures": 53,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      }
+    },
+    {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "selected": 27,
+      "executed": 27,
+      "incomplete": false,
+      "failed": [
+        {
+          "file": "src/installer/__tests__/runtime-policy.test.ts",
+          "code": 1,
+          "timedOut": false,
+          "counts": {
+            "tests": 4,
+            "pass": 3,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ],
+      "unrun": [],
+      "childClosures": 36,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      }
+    },
+    {
+      "runId": "0616d659-c5f8-488e-a73d-1367ba62f34c",
+      "selected": 1,
+      "executed": 1,
+      "incomplete": false,
+      "failed": [],
+      "unrun": [],
+      "childClosures": 10,
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl",
+        "closureMode": "owned-groups"
+      }
+    }
+  ],
+  "sourcePins": {
+    "2920da74-22e4-4838-91b1-659209a73c6b": {
+      "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+      "outputFingerprint": "a580b6a4c553257dafc6853a57da400a93683792a9ec589187856491b579c89b"
+    },
+    "08495825-0f5f-42d2-9ef9-27d54202504b": {
+      "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+      "outputFingerprint": "a580b6a4c553257dafc6853a57da400a93683792a9ec589187856491b579c89b"
+    },
+    "0616d659-c5f8-488e-a73d-1367ba62f34c": {
+      "inputFingerprint": "7cfa276886a4c05a616da1dbc3e00b26ebcab93d13522e39f7fe044f361d68b2",
+      "outputFingerprint": "a580b6a4c553257dafc6853a57da400a93683792a9ec589187856491b579c89b"
+    }
+  },
+  "originalSameRunChildClosures": 99,
+  "coverage": {
+    "scripts/__tests__/forbidden-spawn-scan.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/0-scripts___tests___forbidden-spawn-scan.test.ts.log"
+    },
+    "src/installer/__tests__/application-payload.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/1-src_installer___tests___application-payload.test.ts.log"
+    },
+    "src/installer/__tests__/bootstrap-control.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/2-src_installer___tests___bootstrap-control.test.ts.log"
+    },
+    "scripts/__tests__/qualification-containment.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/0-scripts___tests___qualification-containment.test.ts.log"
+    },
+    "src/installer/__tests__/bridge-protocol.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/4-src_installer___tests___bridge-protocol.test.ts.log"
+    },
+    "src/installer/__tests__/bundle-recovery.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/5-src_installer___tests___bundle-recovery.test.ts.log"
+    },
+    "src/installer/__tests__/contracts.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/7-src_installer___tests___contracts.test.ts.log"
+    },
+    "src/installer/__tests__/controller-store.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/8-src_installer___tests___controller-store.test.ts.log"
+    },
+    "src/installer/__tests__/daemon-data-lease.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/9-src_installer___tests___daemon-data-lease.test.ts.log"
+    },
+    "src/installer/__tests__/dependency-integration.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/11-src_installer___tests___dependency-integration.test.ts.log"
+    },
+    "src/installer/__tests__/dependency-policy.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/12-src_installer___tests___dependency-policy.test.ts.log"
+    },
+    "src/installer/__tests__/dependencies.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/10-src_installer___tests___dependencies.test.ts.log"
+    },
+    "src/installer/__tests__/dev-complete-payload.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/13-src_installer___tests___dev-complete-payload.test.ts.log"
+    },
+    "src/installer/__tests__/dev-manager.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/15-src_installer___tests___dev-manager.test.ts.log"
+    },
+    "src/installer/__tests__/dev-metadata.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/16-src_installer___tests___dev-metadata.test.ts.log"
+    },
+    "src/installer/__tests__/dev-parent-integrity.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/17-src_installer___tests___dev-parent-integrity.test.ts.log"
+    },
+    "src/installer/__tests__/dev-git.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/14-src_installer___tests___dev-git.test.ts.log"
+    },
+    "src/installer/__tests__/dev-payload.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/18-src_installer___tests___dev-payload.test.ts.log"
+    },
+    "src/installer/__tests__/dev-runtime.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/20-src_installer___tests___dev-runtime.test.ts.log"
+    },
+    "src/installer/__tests__/dev-toolchain.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/21-src_installer___tests___dev-toolchain.test.ts.log"
+    },
+    "src/installer/__tests__/dev-recovery.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/19-src_installer___tests___dev-recovery.test.ts.log"
+    },
+    "src/installer/__tests__/fixture-allocation.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/23-src_installer___tests___fixture-allocation.test.ts.log"
+    },
+    "src/installer/__tests__/dev-worker.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/22-src_installer___tests___dev-worker.test.ts.log"
+    },
+    "src/installer/__tests__/install-retry.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/25-src_installer___tests___install-retry.test.ts.log"
+    },
+    "src/installer/__tests__/installed-dev.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/26-src_installer___tests___installed-dev.test.ts.log"
+    },
+    "src/installer/__tests__/foundation-payload.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/24-src_installer___tests___foundation-payload.test.ts.log"
+    },
+    "src/installer/__tests__/lifecycle-evidence.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/28-src_installer___tests___lifecycle-evidence.test.ts.log"
+    },
+    "src/installer/__tests__/installed-status.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/27-src_installer___tests___installed-status.test.ts.log"
+    },
+    "src/installer/__tests__/location.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/30-src_installer___tests___location.test.ts.log"
+    },
+    "src/installer/__tests__/live-admission.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/29-src_installer___tests___live-admission.test.ts.log"
+    },
+    "src/installer/__tests__/official-runtime-input.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/32-src_installer___tests___official-runtime-input.test.ts.log"
+    },
+    "src/installer/__tests__/manager.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/31-src_installer___tests___manager.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-archive.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/34-src_installer___tests___ollama-archive.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-archive-matrix.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/33-src_installer___tests___ollama-archive-matrix.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-catalog.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/35-src_installer___tests___ollama-catalog.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-production-worker.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/37-src_installer___tests___ollama-production-worker.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-qualification.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/38-src_installer___tests___ollama-qualification.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-read-sentinel.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/39-src_installer___tests___ollama-read-sentinel.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-prepare.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/36-src_installer___tests___ollama-prepare.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-service-snapshot.test.ts": {
+      "runId": "2920da74-22e4-4838-91b1-659209a73c6b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/2920da74-22e4-4838-91b1-659209a73c6b/41-src_installer___tests___ollama-service-snapshot.test.ts.log"
+    },
+    "src/installer/__tests__/bundle.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/0-src_installer___tests___bundle.test.ts.log"
+    },
+    "src/installer/__tests__/bootstrap.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/0-src_installer___tests___bootstrap.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-service.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/2-src_installer___tests___ollama-service.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-recovery.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/1-src_installer___tests___ollama-recovery.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-tar.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/4-src_installer___tests___ollama-tar.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-signals.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/3-src_installer___tests___ollama-signals.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-zip-boundaries.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/6-src_installer___tests___ollama-zip-boundaries.test.ts.log"
+    },
+    "src/installer/__tests__/operation-control.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/7-src_installer___tests___operation-control.test.ts.log"
+    },
+    "src/installer/__tests__/owned-runtime-home.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 18,
+        "pass": 18,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/8-src_installer___tests___owned-runtime-home.test.ts.log"
+    },
+    "src/installer/__tests__/payload-source-links.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/9-src_installer___tests___payload-source-links.test.ts.log"
+    },
+    "src/installer/__tests__/production-deadlines.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/10-src_installer___tests___production-deadlines.test.ts.log"
+    },
+    "src/installer/__tests__/ollama-validation.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/5-src_installer___tests___ollama-validation.test.ts.log"
+    },
+    "src/installer/__tests__/publisher.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/12-src_installer___tests___publisher.test.ts.log"
+    },
+    "src/installer/__tests__/production-peers.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/11-src_installer___tests___production-peers.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-manager.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/14-src_installer___tests___qualification-manager.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-installed.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/13-src_installer___tests___qualification-installed.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-scopes.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/16-src_installer___tests___qualification-scopes.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-time-budgets.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/17-src_installer___tests___qualification-time-budgets.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-runtime.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/15-src_installer___tests___qualification-runtime.test.ts.log"
+    },
+    "src/installer/__tests__/qualification-worker.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/18-src_installer___tests___qualification-worker.test.ts.log"
+    },
+    "src/installer/__tests__/runtime-acquire.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/19-src_installer___tests___runtime-acquire.test.ts.log"
+    },
+    "src/installer/__tests__/runtime-store.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/22-src_installer___tests___runtime-store.test.ts.log"
+    },
+    "src/installer/__tests__/terminal-abort.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/23-src_installer___tests___terminal-abort.test.ts.log"
+    },
+    "src/installer/__tests__/runtime-install.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/20-src_installer___tests___runtime-install.test.ts.log"
+    },
+    "src/shared/__tests__/installation-home.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/25-src_shared___tests___installation-home.test.ts.log"
+    },
+    "src/installer/__tests__/terminal-install.test.ts": {
+      "runId": "08495825-0f5f-42d2-9ef9-27d54202504b",
+      "counts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/08495825-0f5f-42d2-9ef9-27d54202504b/24-src_installer___tests___terminal-install.test.ts.log"
+    },
+    "src/installer/__tests__/runtime-policy.test.ts": {
+      "runId": "0616d659-c5f8-488e-a73d-1367ba62f34c",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/0616d659-c5f8-488e-a73d-1367ba62f34c/0-src_installer___tests___runtime-policy.test.ts.log"
+    }
+  },
+  "rawArchiveSha256": "d09f79f8b16b0767826d3dcce41e8b42d4e2595329839f0f3b97b542dcc4250c"
+}

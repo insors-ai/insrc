@@ -1,0 +1,747 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 19,
+        "contentHash": "d9b3e3c4b45cc5650cd842c126c8bc6e6ab3457855dd51dacecfe77c00cbc8ec",
+        "at": "2026-12-02T05:08:18.467Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s5",
+    "createdAt": "2026-12-01T17:54:46.827Z",
+    "updatedAt": "2026-12-02T05:08:18.449Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "revision": 19
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "9c240873d",
+        "ranAt": "2026-12-01T17:57:08.336Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Migration journal rejects malformed or mismatched operation, module and session evidence",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-journal.test.ts",
+                "title": "Migration journal rejects malformed or mismatched operation, module and session evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Atomic journal replacement preserves the validated prefix and run-started marker",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-journal.test.ts",
+                "title": "Atomic journal replacement preserves the validated prefix and run-started marker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/migration-journal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1127,
+            "titles": [
+              {
+                "title": "Migration journal rejects malformed or mismatched operation, module and session evidence",
+                "result": "pass"
+              },
+              {
+                "title": "Atomic journal replacement preserves the validated prefix and run-started marker",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "c8e0f9ffd",
+        "ranAt": "2026-12-01T18:09:24.670Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+                "title": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "An interrupted run still requires a passing test when retry says not needed",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+                "title": "An interrupted run still requires a passing test when retry says not needed",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Managed migration dispatch requires exact admission and lease and closes only hook resources",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+                "title": "Managed migration dispatch requires exact admission and lease and closes only hook resources",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 154811,
+            "titles": [
+              {
+                "title": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage",
+                "result": "pass"
+              },
+              {
+                "title": "An interrupted run still requires a passing test when retry says not needed",
+                "result": "pass"
+              },
+              {
+                "title": "Managed migration dispatch requires exact admission and lease and closes only hook resources",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "31309c007",
+        "ranAt": "2026-12-02T04:58:51.782Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Bundle and dev inventory the same migration runner and use the private Node runtime",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-preflight.test.ts",
+                "title": "Bundle and dev inventory the same migration runner and use the private Node runtime",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/publisher.test.ts",
+                "title": "publisher rejects uncommitted compiler inputs despite unchanged source revision",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/dev-metadata.test.ts",
+                "title": "commit migration metadata preserves order and rejects malformed or duplicate hooks",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Preflight rejects an unsupported predecessor or missing runner before shutdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-preflight.test.ts",
+                "title": "Preflight rejects an unsupported predecessor or missing runner before shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/dev-metadata.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 975,
+            "titles": [
+              {
+                "title": "dev-source-offer-binds-repo-branch-commit-target-runtime-recipe-without-payload-hash",
+                "result": "pass"
+              },
+              {
+                "title": "dev-receipt-binds-final-manifest-inventory-and-contained-checkout-without-self-hash",
+                "result": "pass"
+              },
+              {
+                "title": "dev receipt2 and recipe reject legacy embedded formats without changing public manifest1",
+                "result": "pass"
+              },
+              {
+                "title": "invalid-option-like-ref-source-and-ambiguous-receipts-rejected",
+                "result": "pass"
+              },
+              {
+                "title": "preparation protocol binds paths source nonce run and bounded complete results",
+                "result": "pass"
+              },
+              {
+                "title": "commit migration metadata preserves order and rejects malformed or duplicate hooks",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/migration-preflight.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 95948,
+            "titles": [
+              {
+                "title": "Bundle and dev inventory the same migration runner and use the private Node runtime",
+                "result": "pass"
+              },
+              {
+                "title": "Preflight rejects an unsupported predecessor or missing runner before shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "Migration upgrade capability can be checked without running a candidate module",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/publisher.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 48233,
+            "titles": [
+              {
+                "title": "publisher format2 binds app-only inventory public manifest1 source and exact external runtime identity",
+                "result": "pass"
+              },
+              {
+                "title": "publisher rejects a real pinned Node archive even when renamed as an application resource",
+                "result": "pass"
+              },
+              {
+                "title": "publisher source provenance excludes renamed runtime inputs and preserves native dependency contributions",
+                "result": "pass"
+              },
+              {
+                "title": "production payload closure rejects missing entrypoints and escaping workspace links",
+                "result": "pass"
+              },
+              {
+                "title": "bundled manager excludes DB indexer model imports and consumer npm build",
+                "result": "pass"
+              },
+              {
+                "title": "published manual and both IDE installer script assets have exact byte parity",
+                "result": "pass"
+              },
+              {
+                "title": "real bundler produces one dependency-minimal control fixture under owned build scope",
+                "result": "pass"
+              },
+              {
+                "title": "publisher rejects uncommitted compiler inputs despite unchanged source revision",
+                "result": "pass"
+              },
+              {
+                "title": "publisher single-link reads reject replacement mutation and new symlinks after traversal",
+                "result": "pass"
+              },
+              {
+                "title": "release-owned Windows exclusion cannot be overridden by qualification flags or manual CI scope",
+                "result": "pass"
+              },
+              {
+                "title": "publisher native probe executes the shared protected runtime outside the application payload",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "bf5c2e72a",
+        "ranAt": "2026-12-01T18:29:14.598Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Migration peer bounds evidence reads and preserves the recorded failing hook and stage",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-port.test.ts",
+                "title": "Migration peer bounds evidence reads and preserves the recorded failing hook and stage",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Migration peer rejects stale journal, missing actual exit and held ownership",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-port.test.ts",
+                "title": "Migration peer rejects stale journal, missing actual exit and held ownership",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/migration-port.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 815,
+            "titles": [
+              {
+                "title": "Migration peer bounds evidence reads and preserves the recorded failing hook and stage",
+                "result": "pass"
+              },
+              {
+                "title": "Migration peer rejects stale journal, missing actual exit and held ownership",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "0c5e452fd",
+        "ranAt": "2026-12-01T23:29:14.917Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "First install runs no upgrade hooks and no-applicable upgrades record a validated no-op",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-cutover.test.ts",
+                "title": "First install runs no upgrade hooks and no-applicable upgrades record a validated no-op",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Validated original migration evidence is committed before exact activation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-cutover.test.ts",
+                "title": "Validated original migration evidence is committed before exact activation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/migration-cutover.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1516,
+            "titles": [
+              {
+                "title": "First install runs no upgrade hooks and no-applicable upgrades record a validated no-op",
+                "result": "pass"
+              },
+              {
+                "title": "Validated original migration evidence is committed before exact activation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "31309c007",
+        "ranAt": "2026-12-02T05:03:00.429Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Manager death and activation admission replacement retain original validated journal and receipt",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "Manager death and activation admission replacement retain original validated journal and receipt",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/manager.test.ts",
+                "title": "owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "A replacement manager resumes admissions interrupted before launch dispatch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+                "title": "An interrupted run still requires a passing test when retry says not needed",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A new cold start verifies the retained upgrade proof without invoking hooks",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "A new cold start verifies the retained upgrade proof without invoking hooks",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "Restart with missing migration proof leaves the healthy incumbent running",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/manager.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4112,
+            "titles": [
+              {
+                "title": "cancellation at pre-shutdown observation and control admission sends no shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "install is rejected even with a forged source/bootstrap marker",
+                "result": "pass"
+              },
+              {
+                "title": "required peer admission and exact offer state transitions fail closed",
+                "result": "pass"
+              },
+              {
+                "title": "manager death and candidate journal receipt projections cannot start duplicate runner",
+                "result": "pass"
+              },
+              {
+                "title": "corrupt controller revisions and immutable candidate mismatches fail closed",
+                "result": "pass"
+              },
+              {
+                "title": "owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt",
+                "result": "pass"
+              },
+              {
+                "title": "ordinary manager executable rejects forged install and terminal entry rejects redirected streams",
+                "result": "pass"
+              },
+              {
+                "title": "preparation receives no controller writer and post-drain tampering blocks migration",
+                "result": "pass"
+              },
+              {
+                "title": "free lease or unreachable endpoint alone cannot authorize ordinary startup",
+                "result": "pass"
+              },
+              {
+                "title": "explicit failed-hook recovery requires real prior exit and owning hook retry policy",
+                "result": "pass"
+              },
+              {
+                "title": "late foreign revision cannot be overwritten by readiness or error persistence",
+                "result": "pass"
+              },
+              {
+                "title": "stop and interrupted stop recovery bypass dependency health and payload checks",
+                "result": "pass"
+              },
+              {
+                "title": "pre-admission manager self exit recovers install and upgrade without duplicate hooks",
+                "result": "pass"
+              },
+              {
+                "title": "missing launch metadata in a later phase cannot masquerade as preparation recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/migration-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4005,
+            "titles": [
+              {
+                "title": "Manager death and activation admission replacement retain original validated journal and receipt",
+                "result": "pass"
+              },
+              {
+                "title": "A replacement manager resumes admissions interrupted before launch dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              },
+              {
+                "title": "A new cold start verifies the retained upgrade proof without invoking hooks",
+                "result": "pass"
+              },
+              {
+                "title": "Restart with missing migration proof leaves the healthy incumbent running",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/upgrade-hooks.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 156107,
+            "titles": [
+              {
+                "title": "Ordered hooks skip clean checks, record before mutation and stop at the first failed stage",
+                "result": "pass"
+              },
+              {
+                "title": "An interrupted run still requires a passing test when retry says not needed",
+                "result": "pass"
+              },
+              {
+                "title": "Managed migration dispatch requires exact admission and lease and closes only hook resources",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "31309c007",
+        "ranAt": "2026-12-02T05:08:18.449Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Installed bundle predecessor upgrades and explicitly retries with representative state",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/installed-migration.test.ts",
+                "title": "Installed bundle predecessor upgrades and explicitly retries with representative state",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/manager.test.ts",
+                "title": "required peer admission and exact offer state transitions fail closed",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Installed dev predecessor upgrades and explicitly retries with representative state",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/installed-migration.test.ts",
+                "title": "Installed dev predecessor upgrades and explicitly retries with representative state",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Fresh installed terminal completes readiness and launches the TUI after lock release",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/installed-migration.test.ts",
+                "title": "Fresh installed terminal completes readiness and launches the TUI after lock release",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/manager.test.ts",
+                "title": "ordinary manager executable rejects forged install and terminal entry rejects redirected streams",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/installed-migration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 222636,
+            "titles": [
+              {
+                "title": "Installed bundle predecessor upgrades and explicitly retries with representative state",
+                "result": "pass"
+              },
+              {
+                "title": "Installed dev predecessor upgrades and explicitly retries with representative state",
+                "result": "pass"
+              },
+              {
+                "title": "Fresh installed terminal completes readiness and launches the TUI after lock release",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/manager.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4354,
+            "titles": [
+              {
+                "title": "cancellation at pre-shutdown observation and control admission sends no shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "install is rejected even with a forged source/bootstrap marker",
+                "result": "pass"
+              },
+              {
+                "title": "required peer admission and exact offer state transitions fail closed",
+                "result": "pass"
+              },
+              {
+                "title": "manager death and candidate journal receipt projections cannot start duplicate runner",
+                "result": "pass"
+              },
+              {
+                "title": "corrupt controller revisions and immutable candidate mismatches fail closed",
+                "result": "pass"
+              },
+              {
+                "title": "owned manager self exit leaves candidate running and recovery needs actual wrapper exit receipt",
+                "result": "pass"
+              },
+              {
+                "title": "ordinary manager executable rejects forged install and terminal entry rejects redirected streams",
+                "result": "pass"
+              },
+              {
+                "title": "preparation receives no controller writer and post-drain tampering blocks migration",
+                "result": "pass"
+              },
+              {
+                "title": "free lease or unreachable endpoint alone cannot authorize ordinary startup",
+                "result": "pass"
+              },
+              {
+                "title": "explicit failed-hook recovery requires real prior exit and owning hook retry policy",
+                "result": "pass"
+              },
+              {
+                "title": "late foreign revision cannot be overwritten by readiness or error persistence",
+                "result": "pass"
+              },
+              {
+                "title": "stop and interrupted stop recovery bypass dependency health and payload checks",
+                "result": "pass"
+              },
+              {
+                "title": "pre-admission manager self exit recovers install and upgrade without duplicate hooks",
+                "result": "pass"
+              },
+              {
+                "title": "missing launch metadata in a later phase cannot masquerade as preparation recovery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

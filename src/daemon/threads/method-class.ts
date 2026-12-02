@@ -24,8 +24,16 @@ export interface MethodClassRegistry {
 	readonly entries: () => readonly MethodClassEntry[];
 }
 
+/** Served by the socket's main-thread control lane before worker dispatch. */
+export const MAIN_DAEMON_LIFECYCLE_METHODS = Object.freeze(['daemon.lifecycleStatus', 'daemon.shutdown'] as const);
+export type MainLifecycleMethod = typeof MAIN_DAEMON_LIFECYCLE_METHODS[number];
+export function isMainLifecycleMethod(method: string): method is MainLifecycleMethod {
+	return MAIN_DAEMON_LIFECYCLE_METHODS.some(name => name === method);
+}
+
 /** [method, class, stream] for every served method. */
 const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
+	...MAIN_DAEMON_LIFECYCLE_METHODS.map(method => [method, 'session', false] as const),
 	['progress.origin.open', 'session', false],
 	['progress.origin.bind', 'session', false],
 	['progress.origin.revoke', 'session', false],

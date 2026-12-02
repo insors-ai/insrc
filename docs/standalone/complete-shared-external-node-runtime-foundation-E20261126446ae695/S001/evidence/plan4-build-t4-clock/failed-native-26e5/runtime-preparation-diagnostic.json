@@ -1,0 +1,60 @@
+{
+  "diagnosticOnly": true,
+  "cleanupAuthorityClaimed": false,
+  "observedAt": "2026-11-29T12:32:11.590Z",
+  "nativeStatus": "running",
+  "actor": [
+    "563",
+    "562",
+    "3.2",
+    "19:42",
+    "/Users/insrc/insrc-sdk-20261127/node-v22.22.1-darwin-arm64/bin/node"
+  ],
+  "stage": {
+    "candidate": {
+      "mode": "700",
+      "bytes": 160,
+      "modified": "2026-11-29T12:26:19.130Z"
+    },
+    "candidate/distribution": {
+      "mode": "700",
+      "bytes": 192,
+      "modified": "2026-11-29T12:26:16.939Z"
+    },
+    "candidate/distribution/include": {
+      "mode": "700",
+      "bytes": 96,
+      "modified": "2026-11-29T12:18:51.509Z"
+    },
+    "candidate/distribution/include/node": {
+      "mode": "700",
+      "bytes": 2272,
+      "modified": "2026-11-29T12:26:16.681Z"
+    },
+    "candidate/distribution/lib": {
+      "mode": "700",
+      "bytes": 96,
+      "modified": "2026-11-29T12:13:28.554Z"
+    },
+    "candidate/distribution/lib/node_modules": {
+      "mode": "700",
+      "bytes": 96,
+      "modified": "2026-11-29T12:13:28.555Z"
+    },
+    "candidate/completion.json": {
+      "mode": "400",
+      "bytes": 406,
+      "modified": "2026-11-29T12:26:19.130Z"
+    },
+    "candidate/inventory.json": {
+      "mode": "600",
+      "bytes": 893800,
+      "modified": "2026-11-29T12:26:18.943Z"
+    }
+  },
+  "freeGiB": 74.03034973144531,
+  "openStagePaths": [
+    "/Users/insrc/i26-9WxA6L/q/iq-clbYUZ/haVEFSN/install/operation.lock",
+    "/Users/insrc/i26-9WxA6L/q/iq-clbYUZ/haVEFSN/install/runtime-stage-QD2Up2/candidate/distribution/include/node/openssl/archs/solaris64-x86_64-gcc/asm/include/openssl/configuration.h"
+  ]
+}

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: zip-extraction-uses-verified-descriptor-across-path-swap-and-positive-close
+ok 1 - zip-extraction-uses-verified-descriptor-across-path-swap-and-positive-close
+  ---
+  duration_ms: 9.896375
+  type: 'test'
+  ...
+# Subtest: cancelled-zip-waits-for-pending-descriptor-read-before-positive-close
+ok 2 - cancelled-zip-waits-for-pending-descriptor-read-before-positive-close
+  ---
+  duration_ms: 9.836875
+  type: 'test'
+  ...
+# Subtest: zip-close-error-is-resource-uncertainty-and-never-false-completion
+ok 3 - zip-close-error-is-resource-uncertainty-and-never-false-completion
+  ---
+  duration_ms: 4.265125
+  type: 'test'
+  ...
+# Subtest: abort-during-zip-close-cancels-after-positive-descriptor-release
+ok 4 - abort-during-zip-close-cancels-after-positive-descriptor-release
+  ---
+  duration_ms: 4.167458
+  type: 'test'
+  ...
+# Subtest: zip-cancellation-cannot-erase-unclosed-output-resource-evidence
+ok 5 - zip-cancellation-cannot-erase-unclosed-output-resource-evidence
+  ---
+  duration_ms: 4.67875
+  type: 'test'
+  ...
+# Subtest: large-deflated-zip-consumes-coalesced-output-with-fixed-read-bounds
+ok 6 - large-deflated-zip-consumes-coalesced-output-with-fixed-read-bounds
+  ---
+  duration_ms: 22.378791
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 318.813667

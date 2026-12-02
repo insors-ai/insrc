@@ -1,0 +1,30 @@
+{
+  "archive": "macos-raw.tar.gz",
+  "archiveSha256": "a2a16b097dcdbdd208c91971cdc8ccecc40613ba97fa34527a290974f8eca9d0",
+  "manifestDigestsVerified": true,
+  "runs": [
+    {
+      "prefix": "q2/iq-bdcUem/.insrc/tmp/test-harness/runs/4c6116a7-17f9-4fb2-baf6-2b08aeee7003",
+      "originalCommandCount": 10,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    },
+    {
+      "prefix": "q2/iq-bdcUem/source-worker-evidence",
+      "originalCommandCount": 25,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    },
+    {
+      "prefix": "src/.insrc/tmp/test-harness/runs/03d5993a-d266-454e-b92b-1e6b79fa0fab",
+      "originalCommandCount": 11,
+      "uniqueMatchingIds": true,
+      "allExitCodesZero": true,
+      "originalOwnedGroupsClosed": true
+    }
+  ],
+  "originalCommandCount": 46,
+  "scope": "Recorded original command identities only; this is not an OS-wide process count."
+}

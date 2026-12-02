@@ -7,6 +7,7 @@ import { ZipFile } from 'yazl';
 import { privateRuntimeTest } from './_private-runtime-test.js';
 import { archiveFixture } from './_runtime-fixture.js';
 import { managerFixture } from './_manager-fixture.js';
+import { installedControlFixture } from './_installed-control-fixture.js';
 import { bundleDelivery } from '../bundle-delivery.js';
 import { ControllerStore } from '../controller-store.js';
 import { InstallerError, MAX_CONTROL_BYTES } from '../contracts.js';
@@ -14,6 +15,8 @@ import { BUNDLE_LIMITS, canonicalJson, digest, parseReleaseDescriptor } from '..
 import type { ReleaseDescriptor } from '../release-descriptor.js';
 import { runtimeArchive } from '../runtime-policy.js';
 import { requireTerminal } from '../terminal-admission.js';
+import { observeInstallation } from '../manager-observation.js';
+import { openOperationControl } from '../operation-control.js';
 import type { DownloadTransport } from '../download.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 
@@ -69,11 +72,15 @@ privateRuntimeTest(import.meta.url, 'fresh-bundle-peer-validates-durable-descrip
     const ready = await f.peers.dependencies!.inspect(f.location);
     f.peers.dependencies!.inspect = async () => ({ ...ready, ollama: 'missing', ollamaInstallOffer: { id: 'offer', version: 'fixture', destination: f.home }, blockers: ['missing'] });
     f.peers.dependencies!.decide = async () => { throw new InstallerError('dependency-uncertain', 'Interrupted before bundle download'); };
-    const first = f.manager(), offer = await first.checkUpgrade(); assert.ok(offer);
+    const file = join(f.home, 'install/operations/durable-upgrade/release-offer.json');
+    const first = f.manager(event => {
+      if (event.state.phase === 'preparing') {
+        assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')).descriptor, descriptor, 'offer is durable before preparing becomes observable');
+      }
+    }), offer = await first.checkUpgrade(); assert.ok(offer);
     const blocked = await first.upgradeFromTerminal(requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }),
       { protocolVersion: 1, installationId: 'fixture', operationId: 'durable-upgrade', action: 'upgrade', acceptedOfferId: offer.offerId }, { offerId: 'offer', choice: 'install' });
     assert.equal(blocked.state.phase, 'blocked'); assert.equal(downloads, 0);
-    const file = join(f.home, 'install/operations/durable-upgrade/release-offer.json');
     const saved = JSON.parse(readFileSync(file, 'utf8')); assert.equal(saved.schemaVersion, 2); assert.deepEqual(saved.descriptor, descriptor);
     const originalDiscovery = discovery;
     // New adapter closure: it has never resolved any descriptor. Recovery can
@@ -97,6 +104,70 @@ privateRuntimeTest(import.meta.url, 'fresh-bundle-peer-validates-durable-descrip
     assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1);
     assert.equal(readFileSync(join(f.old.directory, 'marker'), 'utf8'), 'old'); assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), saved);
   } finally { await capture.cleanup(); }
+});
+
+privateRuntimeTest(import.meta.url, 'interrupted-bundle-preparation-retries-the-bound-offer-without-a-dependency-attempt', async () => {
+  const f = await managerFixture();
+  try {
+    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    const { zip, descriptor } = await payload(f);
+    const descriptorSha256 = digest(canonicalJson(descriptor));
+    const controlOffer = { schemaVersion: 2, kind: 'bundle', descriptor, descriptorSha256 };
+    let downloads = 0;
+    f.peers.bundle = bundleDelivery(f.target, { transport: async url => {
+      assert.equal(url.href, descriptor.payload.url, 'recovery must use the saved bundle without resolving latest');
+      downloads++;
+      return { status: 200, body: Readable.from([zip]) };
+    } });
+    f.peers.dependencies!.decide = async () => assert.fail('recovery must not replay dependency consent');
+    const installationId = f.location.installationId, operationId = 'interrupted-bundle';
+    const owner = ControllerStore.acquire(f.location);
+    try {
+      const prior = owner.inspect(); assert.equal(prior.kind, 'present');
+      const installation = { ...prior.snapshot.installation, operationId };
+      const acceptedOfferId = digest(canonicalJson({ location: f.location, current: f.old.releaseId,
+        delivery: installation.delivery, descriptor: descriptorSha256 }));
+      owner.writeOperationData(operationId, 'intent', { protocolVersion: 1, operationId, installationId, action: 'upgrade', acceptedOfferId });
+      const control = await openOperationControl(f.location, owner, operationId, 'c'.repeat(64), async () => assert.fail('unexpected escalation'), true);
+      await control.close();
+      owner.commit({ ...prior.snapshot, installation, revision: prior.snapshot.revision + 1,
+        operation: { operationId, phase: 'preparing', predecessorId: f.old.releaseId } }, prior.snapshot.revision);
+    } finally { owner.close(); }
+
+    const missingOffer = await observeInstallation(f.manager());
+    assert.equal(missingOffer.status, 'blocked');
+    assert.equal(missingOffer.retry, undefined, 'a legacy interruption without a retained offer has no exact retry');
+    const store = ControllerStore.acquire(f.location);
+    try {
+      assert.equal(store.readOperationData(operationId, 'dependency'), undefined);
+      store.writeOperationData(operationId, 'release-offer', controlOffer);
+    } finally { store.close(); }
+    assert.deepEqual((await observeInstallation(f.manager())).retry, { kind: 'upgrade', operationId });
+
+    const retry = () => f.manager().execute({ protocolVersion: 1, operationId, installationId, action: 'retry-migration' });
+    const commit = ControllerStore.prototype.commit;
+    ControllerStore.prototype.commit = function (next, ...args) {
+      if (next.operation?.phase === 'preparing' && next.operation.candidateId !== undefined) {
+        throw new InstallerError('fixture-interrupted', 'Interrupted after persisting the candidate and before committing its snapshot');
+      }
+      return commit.call(this, next, ...args);
+    };
+    try {
+      const interrupted = await retry();
+      assert.equal(interrupted.state.phase, 'blocked', interrupted.state.message);
+      assert.equal(interrupted.state.errorCode, 'fixture-interrupted');
+    } finally { ControllerStore.prototype.commit = commit; }
+    assert.equal(downloads, 1);
+    assert.equal(f.state.shutdowns.length, 0);
+
+    const result = await retry();
+    assert.equal(result.state.phase, 'ready', result.state.message);
+    assert.equal(result.operationId, operationId);
+    assert.equal(result.state.candidateId, descriptor.manifest.releaseId);
+    assert.equal(downloads, 1, 'the retained candidate is verified and reused after a checkpoint interruption');
+    assert.equal(f.state.shutdowns.length, 1);
+    assert.equal(f.state.activations.length, 1);
+  } finally { await f.cleanup(); }
 });
 
 privateRuntimeTest(import.meta.url, 'private-release-offer-bound-supports-full-descriptors-without-widening-other-records', async () => {

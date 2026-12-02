@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "c7fbec58ee2abbaff6ae19d92d3ba72462587d1f",
+  "tests": 22,
+  "pass": 19,
+  "fail": 3,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "exitCode": 1,
+  "forceExitFlag": false,
+  "inputFingerprint": "871c3ac0d08548661572e20258087b5297be5481776c96b216eb4a477f1cac52",
+  "outputFingerprintAfter": "f59bd69b4a4b2d12e130dce388c06f60970b5278877e09a2b08d78e149c5a66b",
+  "activeLeaseAbsent": true,
+  "stdoutCapture": "Exact unmodified stdout written directly by the original foreground Node process; no tool-output reconstruction or truncation.",
+  "raw": {
+    "file": "raw.tap",
+    "encoding": "identity",
+    "sha256": "77d76ed227ba75e496fbeaf7f7cc22d18f389cc771c7fcc88225c08d12af8eef",
+    "bytes": 10142
+  },
+  "finishedAt": "2026-11-29T23:51:36.220299+00:00"
+}

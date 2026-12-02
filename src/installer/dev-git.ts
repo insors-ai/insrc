@@ -12,7 +12,7 @@ import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { Delivery, HookReference, InstallationLocation, RuntimeIdentity, Target } from './contracts.js';
 import { canonicalJson } from './release-descriptor.js';
 import { createDevSourceOffer, devHashSchema, devNonceSchema, devObjectSchema, devPreparationPaths, devTokenSchema,
-  parseDevDelivery, parseDevHooks, parseDevPreparation, parseDevRecord, parseDevReleaseReceipt, parseDevSourceOffer } from './dev.js';
+  parseDevDelivery, parseDevPreparation, parseDevRecord, parseDevReleaseReceipt, parseDevSourceOffer, parseSourceMigrations } from './dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceOffer } from './dev.js';
 import { readVerifiedDevSourceResult } from './dev-worker.js';
 import { normalizeHome } from './location.js';
@@ -162,7 +162,7 @@ export async function prepareDevGit(run: BuildRun, scope: CommandScope, input: D
   if ((await git(['rev-parse', '--verify', 'HEAD'])).text.trim() !== offer.sourceCommit) throw new InstallerError('identity-mismatch', 'Checkout differs from the accepted commit');
   const pkg: unknown = JSON.parse((await git(['show', `${offer.sourceCommit}:package.json`])).text);
   if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new InstallerError('source-invalid', 'Accepted package metadata must be an object');
-  return { inputFingerprint: inputFingerprint(run.root), migrations: parseDevHooks((pkg as Record<string, unknown>)['insrcInstaller']),
+  return { inputFingerprint: inputFingerprint(run.root), migrations: parseSourceMigrations((pkg as Record<string, unknown>)['insrcInstaller']),
     compatiblePredecessors: predecessor ? [predecessor.manifest.releaseId] : [] };
   });
 }

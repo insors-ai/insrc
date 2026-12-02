@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-11-29T11:49:14.409034+00:00",
+  "sourceCommit": "a6e69e03f94301921e0b7613d5eb1bc53e8b6552",
+  "files": [
+    "scripts/__tests__/test-harness.test.ts",
+    "scripts/__tests__/test-harness-coordinator.test.ts",
+    "scripts/__tests__/test-harness-commands.test.ts",
+    "scripts/__tests__/test-harness-consumers.test.ts",
+    "scripts/__tests__/test-harness-probes.test.ts"
+  ],
+  "scope": "Direct controller regression after full341 pass and original coordinator closure; actual TAP retained",
+  "pluginDependencies": "npm ci with canonical Node22/npm, four packages; manifests unchanged verification follows"
+}

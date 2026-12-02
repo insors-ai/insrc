@@ -2,6 +2,7 @@
 import type { DependencyDecision, DependencyReport, Delivery, InstallationLocation, LocalEndpoint, MigrationContext, ReleaseManifest } from './contracts.js';
 import type { PreparedCandidate, PreparationLease } from './bundle.js';
 import type { DevSourceOffer, PreparationContext } from './dev.js';
+import type { IntegrityOperation } from './operation-integrity.js';
 import type { ReleaseDescriptor } from './release-descriptor.js';
 export interface DaemonIdentity { instanceId: string; installationId: string; releaseId: string; protocolVersion: 1; state: 'ready' | 'draining' | 'migration-blocked' }
 export interface ShutdownRequest { operationId: string; expectedInstanceId: string; mode: 'graceful' | 'immediate'; completionEndpoint: string; completionNonce: string }
@@ -17,7 +18,7 @@ export interface ReadyEvidence { identity: DaemonIdentity; endpoint: LocalEndpoi
 export type DaemonObservation = { state: 'present'; identity: DaemonIdentity; endpoint: LocalEndpoint }
   | { state: 'absent'; resourceOwnershipReleased: true; evidence: { kind: 'never-started' } | { kind: 'observed-exit'; identity: DaemonIdentity } } | { state: 'uncertain' };
 export interface DeliveryPort {
-  resolve(delivery: Delivery): Promise<PreparedReleaseOffer>;
+  resolve(delivery: Delivery, signal?: AbortSignal): Promise<PreparedReleaseOffer>;
   prepare(store: PreparationLease, offer: PreparedReleaseOffer, context: PreparationContext): Promise<PreparedCandidate>;
   resumePreparation?(store: PreparationLease, context: PreparationContext): Promise<PreparedCandidate>;
   open(location: InstallationLocation, releaseId: string, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<PreparedCandidate>;
@@ -43,17 +44,29 @@ export interface LifecyclePort {
   shutdown(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownAccepted>;
   waitShutdownCompletion(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownCompletion>;
   reconcileShutdown(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownCompletion | undefined>;
-  launchMigration(candidate: PreparedCandidate, admission: LaunchAdmission, assertLiveOwner: () => void): Promise<void>;
+  launchMigration(candidate: PreparedCandidate, admission: LaunchAdmission, assertLiveOwner: () => void, integrity?: IntegrityOperation): Promise<void>;
   readMigrationExitReceipt(expected: MigrationExitReceiptIdentity): Promise<MigrationExitReceipt>;
   migrationOwnership(expected: MigrationExitReceiptIdentity): Promise<'released' | 'held' | 'unknown'>;
-  activate(candidate: PreparedCandidate, admission: LaunchAdmission, assertLiveOwner: () => void): Promise<ReadyEvidence>;
-  reconcileActivation(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<ReadyEvidence | undefined>;
+  activate(candidate: PreparedCandidate, admission: LaunchAdmission, assertLiveOwner: () => void, integrity?: IntegrityOperation): Promise<ReadyEvidence>;
+  reconcileActivation(candidate: PreparedCandidate, admission: LaunchAdmission, integrity?: IntegrityOperation): Promise<ReadyEvidence | undefined>;
 }
-export interface MigrationEvidence { installationId: string; operationId: string; candidateReleaseId: string; candidateInventorySha256: string; sessionId: string; validated: boolean; hooks: Array<{ id: string; version: string; passed: boolean }> }
+export interface MigrationEvidence {
+  installationId: string;
+  operationId: string;
+  candidateReleaseId: string;
+  candidateInventorySha256: string;
+  sessionId: string;
+  validated: boolean;
+  journalSha256?: string | undefined;
+  performedWork?: boolean | undefined;
+  hooks: Array<{ id: string; version: string; passed: boolean }>;
+}
 export interface MigrationPort {
   waitForJournal(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<MigrationEvidence>;
   reconcileJournal(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<MigrationEvidence>;
   allowRetry(candidate: PreparedCandidate, admission: LaunchAdmission): Promise<boolean>;
   verifyInstalled(candidate: PreparedCandidate, context: MigrationContext): Promise<boolean>;
 }
-export interface ManagerPeers { bundle?: DeliveryPort | undefined; dev?: DeliveryPort | undefined; dependencies?: DependencyPort | undefined; lifecycle?: LifecyclePort | undefined; migrations?: MigrationPort | undefined }
+export interface ManagerPeers {
+  preflightUpgrade?(candidate: PreparedCandidate, predecessorId: string, delivery: Delivery, integrity?: IntegrityOperation): Promise<void>;
+  bundle?: DeliveryPort | undefined; dev?: DeliveryPort | undefined; dependencies?: DependencyPort | undefined; lifecycle?: LifecyclePort | undefined; migrations?: MigrationPort | undefined }

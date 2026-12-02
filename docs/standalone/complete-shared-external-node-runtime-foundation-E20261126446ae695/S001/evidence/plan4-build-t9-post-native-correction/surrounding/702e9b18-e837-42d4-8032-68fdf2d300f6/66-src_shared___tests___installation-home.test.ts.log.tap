@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: installed explicit home scopes socket config and daemon-owned data together
+ok 1 - installed explicit home scopes socket config and daemon-owned data together
+  ---
+  duration_ms: 158.063166
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 284.299666

@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import io from 'node:fs/promises';
@@ -17,6 +18,7 @@ import { stageRuntime, discardRuntimeStage } from '../runtime-acquire.js';
 import { ensurePrivateRuntime } from '../runtime-install.js';
 import { InstallerError } from '../contracts.js';
 import { verifyRuntimeEntry } from '../runtime-store.js';
+import { RUNTIME_LIMITS } from '../runtime-metadata.js';
 import { officialInputs } from './_runtime-profile-fixture.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
@@ -40,6 +42,68 @@ async function transport(): Promise<DownloadTransport> {
   };
 }
 const noNetwork: DownloadTransport = async () => { throw Error('network must not be reached'); };
+
+function mockRuntimeClock(t: TestContext) {
+  let now = 0;
+  const deadlines: { expiresAt: number; controller: AbortController }[] = [];
+  t.mock.method(AbortSignal, 'timeout', (delay: number) => {
+    const controller = new AbortController();
+    deadlines.push({ expiresAt: now + delay, controller });
+    return controller.signal;
+  });
+  return (elapsed: number) => {
+    now += elapsed;
+    for (const deadline of deadlines) {
+      if (deadline.expiresAt <= now) deadline.controller.abort(new DOMException('Simulated elapsed operation budget', 'TimeoutError'));
+    }
+  };
+}
+
+test('runtime publication gives durable protection its work budget while reads and cancellation stay bounded', { skip: process.platform === 'win32' ? 'Windows native qualification is deferred' : false }, async t => {
+  for (const expireWork of [false, true]) {
+    const f = await setup(), open = io.open; let store: ControllerStore | undefined;
+    try {
+      store = ControllerStore.acquire(f.location);
+      const stage = await stageRuntime(store, identity, { transport: await transport() });
+      let advanced = false, phase: 'protection' | 'read' = 'protection';
+      const advance = mockRuntimeClock(t);
+      t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
+        const handle = await open(...args);
+        return new Proxy(handle, { get(file, key) {
+          if (key === 'chmod') return async (mode: number) => {
+            await file.chmod(mode);
+            if (phase === 'protection' && !advanced) { advanced = true; advance((expireWork ? RUNTIME_LIMITS.networkMs : RUNTIME_LIMITS.verificationMs) + 1); }
+          };
+          if (key === 'read') return async (...input: unknown[]) => {
+            const value: unknown = await Reflect.apply(file.read, file, input);
+            if (phase === 'read' && !advanced) { advanced = true; advance(RUNTIME_LIMITS.verificationMs + 1); }
+            return value;
+          };
+          const value: unknown = Reflect.get(file, key); return typeof value === 'function' ? value.bind(file) : value;
+        } });
+      }); syncBuiltinESMExports();
+      const destination = runtimeStorePaths(f.home, identity).root;
+      if (expireWork) {
+        await assert.rejects(store.publishRuntime(stage), { name: 'TimeoutError' });
+        assert.equal(advanced, true, 'the deadline expires during an actual protected-inode write');
+        assert.equal(fs.existsSync(destination), false, 'expired work never reaches native publication');
+        assert.equal(fs.existsSync(stage.directory), true, 'the closed partial stage remains owned');
+        t.mock.restoreAll(); syncBuiltinESMExports();
+        await discardRuntimeStage(stage, store); assert.equal(fs.existsSync(stage.workDirectory), false);
+      } else {
+        assert.equal(await store.publishRuntime(stage), destination);
+        assert.equal(advanced, true, 'actual protection outlives the shorter read-only allowance');
+        assert.equal(fs.lstatSync(destination).mode & 0o7777, 0o500);
+        phase = 'read'; advanced = false;
+        await assert.rejects(verifyRuntimeEntry(destination, identity), { name: 'TimeoutError' });
+        assert.equal(advanced, true, 'a later read still expires at its separate verification bound');
+      }
+    } catch (cause) {
+      if ((cause as { code?: unknown } | undefined)?.code === 'resource-close-uncertain') f.capture.retain(cause);
+      throw cause;
+    } finally { t.mock.restoreAll(); syncBuiltinESMExports(); store?.close(); await f.clean(); }
+  }
+});
 
 test('runtime publication uses the native exclusive lock durable namespace and verified offline reuse', async t => {
   const f = await setup(); let store: ControllerStore | undefined;
@@ -129,8 +193,16 @@ test('runtime root-only interrupted native publication is retained and finalized
     });
     store.close(); store = ControllerStore.acquire(f.location);
     const changed: string[] = [];
+    const advance = mockRuntimeClock(t);
+    const verificationModes: number[] = [];
     t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
       const handle = await open(...args);
+      if (String(args[0]) === paths.completion && verificationModes.length < 2) {
+        // The transition and strict checks each fit their read budget, but exceed
+        // a single read budget together. Later launch resolution adds no delay.
+        verificationModes.push(fs.lstatSync(paths.root).mode & 0o7777);
+        advance(RUNTIME_LIMITS.verificationMs * 0.75);
+      }
       return new Proxy(handle, { get(file, key) {
         if (key === 'chmod') return async (value: number) => { changed.push(String(args[0])); return file.chmod(value); };
         const value = Reflect.get(file, key); return typeof value === 'function' ? value.bind(file) : value;
@@ -138,6 +210,7 @@ test('runtime root-only interrupted native publication is retained and finalized
     }); syncBuiltinESMExports();
     const runtime = await ensurePrivateRuntime(store, identity, { transport: noNetwork });
     assert.equal(runtime.node, join(paths.directory, identity.relativeExecutable));
+    assert.deepEqual(verificationModes, [0o700, 0o500]);
     assert.deepEqual(changed, [paths.root]);
     assert.equal(fs.lstatSync(paths.root).ino, before.ino);
     assert.equal(fs.lstatSync(paths.root).mode & 0o7777, 0o500);
@@ -251,17 +324,28 @@ test('runtime publication retains postpublication root close uncertainty until i
 test('runtime canonical stat failures are actionable coded errors and never trigger download or mutation', async t => {
   const f = await setup(), stat = io.lstat; let store: ControllerStore | undefined;
   const paths = runtimeStorePaths(f.home, identity); let requests = 0;
+  const denied = Object.assign(Error('injected denied canonical stat'), { code: 'EACCES' });
+  const assertStatDenied = (error: unknown) => {
+    assert.ok(error instanceof InstallerError); assert.equal(error.code, 'runtime-invalid');
+    assert.equal(error.message, `Cannot inspect shared Node runtime at "${paths.root}"; retain the entry and request operator assistance`);
+    assert.equal(error.cause, denied);
+    return true;
+  };
   try {
     store = ControllerStore.acquire(f.location);
     t.mock.method(io, 'lstat', async (...args: Parameters<typeof stat>) => {
-      if (String(args[0]) === paths.root) throw Object.assign(Error('injected denied canonical stat'), { code: 'EACCES' });
+      if (String(args[0]) === paths.root) throw denied;
       return stat(...args);
     }); syncBuiltinESMExports();
-    await assert.rejects(ensurePrivateRuntime(store, identity, { transport: async () => { requests++; throw Error('unexpected network'); } }), (error: unknown) => {
-      assert.ok(error instanceof InstallerError); assert.equal(error.code, 'runtime-invalid');
-      assert.equal(error.message, `Cannot inspect shared Node runtime at "${paths.root}"; retain the entry and request operator assistance`);
-      assert.equal((error.cause as NodeJS.ErrnoException).code, 'EACCES'); return true;
-    });
+    await assert.rejects(ensurePrivateRuntime(store, identity, { transport: async () => { requests++; throw Error('unexpected network'); } }), assertStatDenied);
+    if (process.platform !== 'win32') {
+      const statSync = fs.lstatSync;
+      t.mock.method(fs, 'lstatSync', (...args: Parameters<typeof statSync>) => {
+        if (String(args[0]) === paths.root) throw denied;
+        return statSync(...args);
+      }); syncBuiltinESMExports();
+      await assert.rejects(store.finalizeRuntime(identity), assertStatDenied);
+    }
     assert.equal(requests, 0); assert.equal(fs.existsSync(join(f.home, 'runtimes')), false);
     assert.deepEqual(fs.readdirSync(join(f.home, 'install')).filter(n => n.startsWith('runtime-stage-')), []);
   } finally { t.mock.restoreAll(); syncBuiltinESMExports(); store?.close(); await f.clean(); }

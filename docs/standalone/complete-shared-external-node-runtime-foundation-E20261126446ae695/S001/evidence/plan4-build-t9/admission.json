@@ -10,5 +10,17 @@
   "at": "2026-11-28T18:59:17.856882+00:00",
   "scope": "Universal fixture and qualifier source audit/corrections, current full scoped regression, all32 subject and review reconciliation. No native evidence required here; source corrections completed before evidence-only T10.",
   "actualDesignBase": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001",
-  "genericPromptPathNote": "Admission prompt uses docs/epics paths; actual approved standalone LLD8/PLAN4 above remain authoritative."
+  "genericPromptPathNote": "Admission prompt uses docs/epics paths; actual approved standalone LLD8/PLAN4 above remain authoritative.",
+  "recoveryWorktree": {
+    "repo": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "branch": "installer-t9-recovery",
+    "tool": "insrc_build_step",
+    "phase": "implement",
+    "target": "s1/t9",
+    "epicHash": "446ae69566d352dd",
+    "next": "implement",
+    "workflowId": "TASK-446ae69566d352dd-s1-t9",
+    "originalCheckoutBlockedRun": "71b84e75-f05f-42ec-aec0-e29249392c95",
+    "originalLeaseOrFixtureRecovered": false
+  }
 }

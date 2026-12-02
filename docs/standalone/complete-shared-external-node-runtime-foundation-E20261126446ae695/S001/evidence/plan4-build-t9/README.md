@@ -1,47 +1,111 @@
-# PLAN4 T9 implementation checkpoint
+# PLAN4 T9 validation checkpoint
 
-T9 is admitted under approved PLAN4 / LLD8. This is an implementation checkpoint,
-not a passed T9 gate or final Story BUILD approval. T1–T8 are accepted; the full
-current scoped regression, final reconciliation and evidence-only T10 remain.
+T9 is admitted under approved PLAN4 / LLD8. T1–T8 are accepted. The current
+committed-source full scoped regression and all22direct controller checks passed.
+Registered T9 validation also passed in BUILD36 / TESTS36. T10 native
+qualification and final human Story BUILD approval remain pending.
 
-The test scaffolding now captures fresh runtime homes before use and awaits the
-original process/resource closure before restoring directory write permissions
-and disposing those homes. Allocation failures are fenced before detached
-launches. SDK constructors, manager/dependency constructors and child-program
-wrappers retain their original handles through failure paths. Official fixture
-assets use bounded verified reads and exclusive creation; pre-existing invalid
-cache members are retained without repair. Three duplicate SDK materializers
-now use the common constructor.
+## Current execution
 
-The native qualifier source now checks actual canonical executable paths, native
-publication/finalization and writable SDK isolation, and retains its evidence
-outside the disposable captured home. Its bootstrap checks include the actual
-staged helper path and foreground-group INT/TERM/HUP. These changes do not
-constitute a current native VM qualification result. No daemon activation,
-Ollama installation/start or Windows native qualification is claimed.
+Source `a6e69e03f94301921e0b7613d5eb1bc53e8b6552`, canonical Node22.22.1,
+coordinator run `d2a41616-b8d8-46da-8b4d-300966c14203`: **341 tests passed
+across all67selected files**, zero failures, skips, cancellations or todos.
+Original coordinator cleanup confirmed `owned-groups`, with no evidence or
+cancellation errors, no remaining actor markers and no active checkout lease.
+Input and output fingerprints were checked before any subsequent controller
+build. All76original command admissions have matching close/disposal records.
 
-`surrounding/` contains original coordinator records and raw TAP for small
-targeted batches. Coverage summaries distinguish filtered tests, failed earlier
-source snapshots and the deliberately interrupted dependency-file run. The
-latest selected close-uncertainty recovery test, run
-`e8b05dfc-b858-4764-b6c9-c945c95534c5`, passed both injected fault phases and
-confirmed original owned-group closure. Its parent captures a fresh outer home
-before launch; no child-reported pathname authorizes deletion. The previously
-observed direct controller selection passed 18 cases, but its spec output is
-not retained raw TAP; the final controller regression must retain TAP.
+`full-scoped-regression.json` records the exact source, platform, command budgets,
+coverage and disposal evidence. `surrounding/d2a41616-b8d8-46da-8b4d-300966c14203/`
+retains the original reports, journals and all67raw TAP logs; its archive
+manifest preserves each original byte hash. This is the scoped installer,
+publisher, bootstrap, development, dependency, terminal and harness-boundary
+regression, not a claim about the entire repository test suite.
 
-The AST inventories are discovery aids, not ownership proof. The analyzer's
-repeated concept sections are not independent coverage. See
-`ownership-route-audit.md` for the bounded semantic audit and remaining work.
-`subject-reconciliation-draft.json` deliberately leaves all 32 subjects awaiting
-current regression or native evidence; old T9/T10 pass rows are historical.
+`subject-reconciliation.json` reproduces the unchanged approved ac1–ac6 mapping
+and reconciles all32LLDsubjects:29non-native subjects pass with current exact-case
+evidence; three native/target-guard subjects remain T10-owned and pending.
+`review-dispositions.json` reconciles all32review findings and accepted owner
+choices without relabeling historical native execution. No T9 acceptance or
+native pass is inferred from legacy BUILD rows.
 
-Storage observations and limitations are in `storage-incident-20261129.json`.
-Current cache/swap/fixture footprints do not establish the pre-reboot incident's
-sole cause. Existing uncertain roots, global SDKs/caches, daemon data and VMs
-were not deleted or adopted. The host daemon and Ollama were not changed.
+## Implementation and ownership
 
-Before T9 acceptance: finish the file/route audit, run the full scoped regression
-at a committed source pin, retain direct controller TAP, reconcile current
-cases with all 32 LLD subjects and review/owner decisions, then use the registered
-T9 validation gate. T10 must use that current source on macOS and Linux VMs.
+Fresh runtime homes are captured before use. Their original process/resource
+closure precedes nofollow whole-tree preflight, directory-only write restoration
+and disposal. Allocation failures are fenced before detached launches. SDK,
+manager/dependency constructors and child-program wrappers retain original
+handles through failure paths. Official fixture assets use bounded verified
+reads and exclusive creation; invalid pre-existing cache entries are preserved.
+
+The exact internal POSIX esbuild two-name/nlink2 pair is explicitly captured and
+rechecked before teardown; no file chmod occurs. Unknown, external, missing,
+replaced or expanded aliases retain the home. The canonical product runtime
+policy still rejects all hardlinks. All16common-owner tests, including the five
+new pair tests, passed in the full run. The actual complete development payload
+also passed its native probe, fresh installed-manager inspection and teardown.
+
+`ownership-file-dispositions.json` records126file dispositions with source
+hashes, covering111inventory files plus15supplementary helpers/child programs.
+The inventories are discovery aids, not ownership or execution proof. The
+analyzer's repeated concept sections are not independent coverage. See
+`ownership-route-audit.md` for explicit authorities, route limits and diagram
+source checks. Browser rendering was unavailable and is not claimed verified.
+
+The native qualifier checks actual canonical executable paths, native
+publication/finalization, Linux dash foreground-group INT/TERM/HUP, and writable
+SDK isolation. It retains evidence outside the disposable home. Source checks
+and host fixtures do not constitute current VM qualification. No daemon
+activation, Ollama installation/start, release enablement or Windows native pass
+is claimed.
+
+## Preserved history and limits
+
+The first completed sweep at `756176a85` had332passes and four genuine failures,
+with positive original actor closure. Its raw records remain in
+`surrounding/4fb9c24b-838d-4a3d-9c13-262fbcd5fad0/`. Causes and the exact seven-file
+correction are preserved in `four-failure-correction/`: esbuild pair disposal,
+a negative worker fixture cleanup error, a readiness test clock started before
+admission, and a stale terminal source guard. These corrections all passed in
+the current full run. Production deadline values were unchanged.
+
+The focused correction run `ec514e6d-c8c1-4abb-9a62-bce51d39b92d` passed25selected
+cases across5files with confirmed owned-group cleanup. Canonical application
+`tsc --noEmit` passed. The42-file diagnostic comparison introduced no new
+diagnostics against T9's starting source;25pre-existing test/declaration
+diagnostics remain. A fully type-clean test tree is not claimed.
+
+An earlier deliberately interrupted run left one unconfirmed nested fixture in
+the original checkout. Its lease/root remain preserved. Current work uses the
+separately registered `../insrc-installer-t9-recovery` worktree and branch with
+re-admission of the same T9. No blocked isolate or retained failed root was
+adopted, cleared or deleted. Original targeted batches and failed snapshots keep
+their original source pins and execution coverage.
+
+Storage observations remain in `storage-incident-20261129.json`; current
+footprints do not establish the pre-reboot incident's sole cause. Global
+SDKs/caches, daemon data, host v2 and host Ollama were not changed. Final human
+BUILD approval follows registered task validation and actual T10 macOS/Linux
+VM evidence; Windows remains deferred.
+
+## Registered T9 validation
+
+The registered call ran ten distinct mapped cases across six files, with all
+cases passing on `a6e69e03f`. Its MCP response timed out after300seconds while
+the original judge session continued. No duplicate validation was started.
+The original call persisted TESTS36 and then the successful BUILD36 ledger
+entry at `2026-11-29T12:00:44.820Z`. `registered/` preserves the original
+snapshots, ledger event, transport error and explicit observation. Other tasks'
+historical rows are not new execution evidence; current T10 remains pending.
+
+`controller/` retains all22passing direct controller cases across five files,
+the exact invocation and original raw TAP. The original Node process closed
+with exit0 without `--test-force-exit`; compiler input fingerprints stayed
+unchanged and the canonical-root lease was absent. Deliberately failing nested
+fixtures are negative controls asserted by passing parent tests.
+
+The temporary gate selector was checked against49static test declarations to
+select exactly the ten mapped titles. The full703-character command fits the
+existing setting limit. All three original build settings were restored and
+verified after the original result was recorded. No product source changed
+while the full regression, controller checks or gate ran.

@@ -1,0 +1,192 @@
+{
+  "readOnly": true,
+  "root": "/private/var/folders/78/fscmgmls2k72q89nnypxxfqm0000gn/T/ids-avPzqu",
+  "entriesObserved": 155395,
+  "exceptionCount": 36,
+  "entries": [
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/is-docker",
+      "type": "symlink",
+      "target": "../is-docker/cli.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/is-inside-container",
+      "type": "symlink",
+      "target": "../is-inside-container/cli.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build",
+      "type": "symlink",
+      "target": "../node-gyp-build/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/pino",
+      "type": "symlink",
+      "target": "../pino/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/prebuild-install",
+      "type": "symlink",
+      "target": "../prebuild-install/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/loose-envify",
+      "type": "symlink",
+      "target": "../loose-envify/cli.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/tsserver",
+      "type": "symlink",
+      "target": "../typescript/bin/tsserver"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/proto-loader-gen-types",
+      "type": "symlink",
+      "target": "../@grpc/proto-loader/build/bin/proto-loader-gen-types.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build-optional-packages-optional",
+      "type": "symlink",
+      "target": "../node-gyp-build-optional-packages/optional.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/rimraf",
+      "type": "symlink",
+      "target": "../rimraf/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-which",
+      "type": "symlink",
+      "target": "../which/bin/node-which"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/marked",
+      "type": "symlink",
+      "target": "../marked/bin/marked.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/tsx",
+      "type": "symlink",
+      "target": "../tsx/dist/cli.mjs"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/tsc",
+      "type": "symlink",
+      "target": "../typescript/bin/tsc"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/js-yaml",
+      "type": "symlink",
+      "target": "../js-yaml/bin/js-yaml.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/pino-pretty",
+      "type": "symlink",
+      "target": "../pino-pretty/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/crc32",
+      "type": "symlink",
+      "target": "../crc-32/bin/crc32.njs"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build-optional-packages",
+      "type": "symlink",
+      "target": "../node-gyp-build-optional-packages/bin.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/semver",
+      "type": "symlink",
+      "target": "../semver/bin/semver.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/arrow2csv",
+      "type": "symlink",
+      "target": "../apache-arrow/bin/arrow2csv.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build-optional",
+      "type": "symlink",
+      "target": "../node-gyp-build/optional.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/download-msgpackr-prebuilds",
+      "type": "symlink",
+      "target": "../msgpackr-extract/bin/download-prebuilds.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/is-in-ci",
+      "type": "symlink",
+      "target": "../is-in-ci/cli.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/esbuild",
+      "type": "symlink",
+      "target": "../esbuild/bin/esbuild"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/uuid",
+      "type": "symlink",
+      "target": "../uuid/dist/esm/bin/uuid"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/rc",
+      "type": "symlink",
+      "target": "../rc/cli.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build-test",
+      "type": "symlink",
+      "target": "../node-gyp-build/build-test.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/download-lmdb-prebuilds",
+      "type": "symlink",
+      "target": "../lmdb/bin/download-prebuilds.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/anthropic-ai-sdk",
+      "type": "symlink",
+      "target": "../@anthropic-ai/sdk/bin/cli"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/node-gyp-build-optional-packages-test",
+      "type": "symlink",
+      "target": "../node-gyp-build-optional-packages/build-test.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/.bin/mkdirp",
+      "type": "symlink",
+      "target": "../mkdirp/bin/cmd.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/@lancedb/lancedb/node_modules/.bin/openai",
+      "type": "symlink",
+      "target": "../openai/bin/cli"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/@insrc/project-memory",
+      "type": "symlink",
+      "target": "../../packages/project-memory"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/esbuild/bin/esbuild",
+      "type": "hardlink",
+      "nlink": 2,
+      "dev": 16777231,
+      "ino": 244288711
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/@grpc/grpc-js/node_modules/.bin/proto-loader-gen-types",
+      "type": "symlink",
+      "target": "../@grpc/proto-loader/build/bin/proto-loader-gen-types.js"
+    },
+    {
+      "path": "h/dev/checkouts/2aefa09e-5af9-4d87-b01a-a010955f9c65/node_modules/@esbuild/darwin-arm64/bin/esbuild",
+      "type": "hardlink",
+      "nlink": 2,
+      "dev": 16777231,
+      "ino": 244288711
+    }
+  ]
+}

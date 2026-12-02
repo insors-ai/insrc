@@ -5,19 +5,36 @@ import { join } from 'node:path';
 import { managerFixture } from './_manager-fixture.ts';
 import { openLiveAdmission, authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
+import { prepareLifetimeLaunch } from '../../../out/installer/lifetime-launch.js';
+import { resolveInstalledControl } from '../../../out/installer/installed-receipt.js';
 const [role, home] = process.argv.slice(2);
 const f = await managerFixture(home), lines = createInterface({ input: process.stdin });
 async function blocked(message) {
   await new Promise(resolve => process.stdout.write(message + '\n', resolve)); process.exit(0);
 }
-if (role === 'owner') {
+if (role === 'owner' || role === 'migration-owner' || role === 'detached-owner') {
   const abort = new AbortController(); let owner;
   f.state.observation = { state: 'absent', resourceOwnershipReleased: true,
     evidence: { kind: 'observed-exit', identity: f.state.observation.identity } };
-  f.peers.lifecycle.activate = async (_candidate, admission, assertLiveOwner) => {
+  if (role === 'detached-owner') {
+    f.peers.bundle.open = async (location, releaseId, integrity) =>
+      (await resolveInstalledControl(location, releaseId, f.target, { integrity })).candidate;
+  }
+  const method = role === 'migration-owner' ? 'launchMigration' : 'activate';
+  f.peers.lifecycle[method] = async (_candidate, admission, assertLiveOwner, integrity) => {
     owner = await openLiveAdmission(f.location, admission, assertLiveOwner, abort.signal);
     // This stdout is a retained private test pipe, never installer output/logs.
-    process.stdout.write(JSON.stringify({ admission, reference: owner.reference }) + '\n');
+    if (role === 'detached-owner') {
+      const prepared = await prepareLifetimeLaunch(f.location, f.target, admission, integrity);
+      const wrapper = await prepared.launch(owner.reference, assertLiveOwner);
+      wrapper.on('message', event => {
+        if (event.kind === 'ready') {
+          process.stdout.write(JSON.stringify({ admission, reference: owner.reference, wrapperPid: wrapper.pid, evidence: event.evidence }) + '\n');
+        }
+      });
+    } else {
+      process.stdout.write(JSON.stringify({ admission, reference: owner.reference }) + '\n');
+    }
     return new Promise(() => {});
   };
   void (async () => {
@@ -36,8 +53,14 @@ if (role === 'owner') {
     }
     process.exit(0);
   })();
-  await f.manager().execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'start' });
-  throw new Error('Fixture owner must remain in its activation');
+  const manager = f.manager();
+  if (role !== 'migration-owner') {
+    await manager.execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'start' });
+  } else {
+    const offer = await manager.checkUpgrade();
+    await manager.execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'upgrade', acceptedOfferId: offer.offerId });
+  }
+  throw new Error('Fixture owner must remain in its admitted operation');
 } else {
   const iterator = lines[Symbol.asyncIterator]();
   const first = await iterator.next(); if (first.done) throw new Error('Missing private actor configuration');

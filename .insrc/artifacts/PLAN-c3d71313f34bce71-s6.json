@@ -1,0 +1,473 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796190976191-1bgpf1",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:00:14.414Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 237858,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "storyId": "s6",
+    "lldRunId": "wf-1796189768964-cy9dxs",
+    "lldEffectiveHash": "ca69fcdcd2b019a9f896c3de33519f2abd2ac93ed18efe96c628ba08dee66d48",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "300aabcb2d3e8da02b25e12cbd0ad3cfbb0eb4980d7f7aea044f222a7875d373",
+        "at": "2026-12-02T06:00:14.502Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:00.728Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "310ff54d3d73605c1823975e9f69929ab54f1a20"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build the VS Code adapter around owner-provided cold discovery, typed readiness and recovery, and exact-offer terminal handoff shared with S7. These owner capabilities, launch-to-operation correlation after initial-install cleanup, and qualified script inputs are prerequisites for the affected integration paths. Validate the adapter with surrounding host tests per task and one combined scoped host run, including host counterparts to the LLD live scenarios. S8 retains macOS/Linux VM and platform release qualification, and Windows remains deferred."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Bind the shared installer control to the selected installation",
+        "summary": "Adapt owner-provided cold discovery, typed inspection and installed manager launch to VS Code. Require the owner prerequisites for the affected cases. Keep control verification, shell-free child launch input, and bounded protocol results at the adapter boundary.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Bounded, read-only discovery distinguishes missing, managed stopped/ready, busy/blocked, corrupt/uncertain, and unmanaged/unsupported. A fresh home requires neither a daemon process nor a private Node executable.",
+          "Launch only the exact owner-verified selected bundle or dev manager with its private runtime and canonical home/ID. Validate bounded NDJSON framing, matching installation and operation, timeout and cancellation. Missing or incompatible owner capability fails visibly.",
+          "Project typed active/last operation, ready instance and exact retry eligibility without opening owner files, journals or a native control handle from the extension."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "selected-control-discovery-matrix-and-read-only-missing-home"
+          },
+          {
+            "level": "integration",
+            "name": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Reuse startup and reconnect on verified readiness",
+        "summary": "Integrate nonblocking activation and owner-approved autostart; route existing daemon clients and once-per-ready-instance reconnection to the selected endpoint and verified MCP entry.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "The bounded startup probe and one initial settlement keep the extension responsive. Only a verified eligible managed stopped state triggers one autostart. A missing installation may offer Install, and busy/blocked, corrupt and unmanaged states cannot initiate a competing mutation.",
+          "Ordinary status/RPC, custom-timeout config calls and streaming use the resolved context. Preserve ordinary connectivity for the existing unmanaged context while keeping managed actions unavailable there.",
+          "Each newly verified selected installation/release/instance triggers deduplicated status/settings, registration/onboarding and managed MCP rebinding. Ignore stale async results after selection change or reload."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "startup-classifies-managed-legacy-missing-busy-and-corrupt"
+          },
+          {
+            "level": "integration",
+            "name": "autostart-uses-verified-control-on-selected-endpoint"
+          },
+          {
+            "level": "integration",
+            "name": "initial-settlement-and-one-reconnect-per-verified-ready-identity"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Verify target-matched installer assets in the VSIX",
+        "summary": "Consume the owner's qualified installer and metadata input in VS Code release packaging and verify final packaged bytes against each declared target. Expose asset capability to the terminal adapter.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Release jobs supply qualified owner assets and verify target, publication label, script version, digest and byte count in the final VSIX. Each admitted advertised target has its own matching manual installer bytes.",
+          "Missing, fixture, corrupt or wrong-target assets cannot make a package advertise installation for that target. Development packages without release assets can still use ordinary IPC and report install unavailable.",
+          "VSIX assets exclude private Node and Ollama bytes and retired installer names. S8 owns target matrix release qualification."
+        ],
+        "derivedFrom": [
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "qualified-target-vsix-and-host-mismatch"
+          },
+          {
+            "level": "integration",
+            "name": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Launch and reuse the native installer terminal",
+        "summary": "Bind Install and exact-offer Upgrade to the canonical qualified terminal command, keeping interactive prompting and TUI with the shared script. Implement launch ownership and terminal lifetime in the extension window.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Verify selected host/terminal/home access and packager capability before launch. Use the appropriate native shell, literal argument encoding and one command with explicit home, installation ID and launch ID. Preserve spaces, Unicode and quotes.",
+          "Upgrade passes the accepted offer ID as an expectation to the script owner. A changed offer is rejected before dependency handling or shutdown by the shared script; dismiss launches nothing. The terminal owns confirmation, Ollama consent and the TUI.",
+          "Same-window repeats focus the positively bound terminal while it is installing or hosting the TUI. Cross-window attempts can open terminals before manager admission; only the admitted mutation owns the operation. Reload and close never replay or infer success from terminal status.",
+          "Report terminal or context failure visibly. Offer an exact manual command only when its shell and target-qualified assets can be verified in that context."
+        ],
+        "derivedFrom": [
+          "c8",
+          "c9",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "native-shell-canonical-asset-and-literal-arguments"
+          },
+          {
+            "level": "integration",
+            "name": "same-window-focus-and-cross-window-manager-admission"
+          },
+          {
+            "level": "integration",
+            "name": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Wire VS Code lifecycle, upgrade and recovery actions",
+        "summary": "Connect activation and the existing command/status surfaces to startup upgrade offers, typed operation progress, explicit retry and owner-backed lifecycle controls. Consume the terminal handle and reconcile durable outcomes.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Each eligible startup, including an extension upgrade, checks the selected delivery for an exact offer. Explicit Upgrade opens the verified terminal handoff. Busy, corrupt or unmanaged selections cannot launch a competing mutation.",
+          "Show owner diagnostics including hook ID, version and stage when available. Retry Migration submits the exact eligible blocked operation ID to the verified installed manager. Retry Install invokes terminal cleanup, and replacement operation correlation is taken only from owner state.",
+          "Start, graceful stop and restart report verified results. Immediate override is separately confirmed and sends the existing operation ID to a matching live drain only when supported. Unsupported, stale or uncertain owner results preserve graceful progress and allow later inspection.",
+          "Use bounded observation and reconcile on terminal close or reload. Install/upgrade success requires matching owner completion and current selected-release readiness."
+        ],
+        "derivedFrom": [
+          "c4",
+          "c8",
+          "c10",
+          "c11"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "startup-and-extension-update-prompt-exact-offer"
+          },
+          {
+            "level": "unit",
+            "name": "dismiss-does-not-launch"
+          },
+          {
+            "level": "integration",
+            "name": "terminal-tui-close-reload-and-fresh-operation-correlation"
+          },
+          {
+            "level": "integration",
+            "name": "migration-diagnostics-and-exact-owner-eligible-retry"
+          },
+          {
+            "level": "integration",
+            "name": "graceful-stop-and-capability-gated-same-operation-immediate"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Validate the composed VS Code installer paths",
+        "summary": "Require the installed shared owner surfaces for the affected conditions, then run one combined scoped check of the completed adapter in a real extension host with disposable installed bundle and dev fixtures. Preserve surrounding installer regressions and record platform evidence limits for S8.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "Exercise startup, exact offer dismissal/revalidation, terminal input and original-terminal TUI, selected endpoint reconnect, installation/upgrade recovery, and operation-bound graceful/immediate lifecycle using the approved owner surface where applicable.",
+          "Verify final VSIX resource parity and run the combined surrounding VS Code and backend installer host tests with recorded results and cleanup.",
+          "Leave composed validation open if a required owner surface is unavailable. Record absent platform capabilities accurately. macOS/Linux VM and release qualification remain with S8, and Windows is deferred."
+        ],
+        "derivedFrom": [
+          "c4",
+          "c6",
+          "c8",
+          "c10",
+          "c11",
+          "c12"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "composed-host-vsix-install-to-ready-to-original-terminal-tui"
+          },
+          {
+            "level": "integration",
+            "name": "composed-host-bundle-dev-startup-and-exact-upgrade-handoff"
+          },
+          {
+            "level": "integration",
+            "name": "composed-host-migration-retry-and-platform-appropriate-stop"
+          },
+          {
+            "level": "smoke",
+            "name": "combined-scoped-vscode-and-surrounding-installer-host-regression-with-cleanup"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "startup-classifies-managed-legacy-missing-busy-and-corrupt",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "autostart-uses-verified-control-on-selected-endpoint",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "initial-settlement-and-one-reconnect-per-verified-ready-identity",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "startup-and-extension-update-prompt-exact-offer",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "dismiss-does-not-launch",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown",
+        "coveredByTaskIds": [
+          "t4",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "migration-diagnostics-and-exact-owner-eligible-retry",
+        "coveredByTaskIds": [
+          "t1",
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "graceful-stop-and-capability-gated-same-operation-immediate",
+        "coveredByTaskIds": [
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "native-shell-canonical-asset-and-literal-arguments",
+        "coveredByTaskIds": [
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "same-window-focus-and-cross-window-manager-admission",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "terminal-tui-close-reload-and-fresh-operation-correlation",
+        "coveredByTaskIds": [
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "qualified-target-vsix-and-host-mismatch",
+        "coveredByTaskIds": [
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "vsix-install-to-ready-to-original-terminal-tui",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "bundle-dev-startup-and-exact-upgrade-handoff",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "migration-retry-and-platform-appropriate-stop",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "findings": "- S1 private Node/control verification and one-target qualified scripts govern manager launch and VSIX staging. The extension consumes a shared discovery/inspection prerequisite for uninstalled, stopped and already managed homes. Release jobs must supply the appropriate owner-published assets.\n- S2 exact dev source receipts and bundle descriptors use the same control resolver. Plan adapter contract coverage for both forms and preserve the accepted offer identity and configured delivery through launch.\n- S3 dependency detection and consent stay in the terminal. Initial-install cleanup can create a fresh operation ID, which requires an owner-projected association for observation. Install recovery re-enters the shared terminal; upgrade retry preserves its original operation.\n- S4 supplies selected-instance readiness, graceful shutdown and live same-operation escalation. VS Code's coarse reachability must not be treated as exact managed readiness. S4 T12 remains failed on the recorded macOS VM fixture. Broader Linux qualification remains open, immediate exit is currently qualified only on macOS ARM64, and Windows is deferred.\n- S5 completed at 31309c007 with 7/7 tasks validated and 49 focused macOS host tests passing. Consume its original-operation retry and owner-projected hook diagnostics. Leave retained proof, candidate selection and launch reconciliation with the manager.\n- In the extension, existing activation, IPC, onboarding and configuration reads have reusable seams. Reconnect by exact selected installation/release/instance and route all relevant application IPC to its endpoint, including timeout/streaming calls. Preserve ordinary unmanaged connectivity while disabling managed mutations for that selection.",
+      "sources": [
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/TESTS.md",
+        "src/installer/installed-receipt.ts:42",
+        "src/installer/manager-entry.ts:25",
+        "src/installer/manager.ts:170",
+        "src/installer/terminal-install.ts:52",
+        "src/installer/operation-control.ts:102",
+        "src/installer/native.ts:17",
+        "src/installer/installed-launcher.ts:33",
+        "vscode-plugin/src/activation.ts:39",
+        "vscode-plugin/src/extension.ts:131",
+        "scripts/sync-client-runtime-assets.mjs:33",
+        ".github/workflows/vscode-plugin.yml:49",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/evidence/t7-host-validation.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:187"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:78"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:143"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:201"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "src/shared/ipc-client.ts:218"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:242"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "scripts/sync-client-runtime-assets.mjs:33"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:216"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:165"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:230"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:252"
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md:323"
+    }
+  ]
+}

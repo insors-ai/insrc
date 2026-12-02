@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: parent runtime failure and delayed resolution precede service admission and readiness
+ok 1 - parent runtime failure and delayed resolution precede service admission and readiness
+  ---
+  duration_ms: 49188.801958
+  type: 'test'
+  ...
+# Subtest: reuse-and-service-admission-never-rehash-installed-files
+ok 2 - reuse-and-service-admission-never-rehash-installed-files
+  ---
+  duration_ms: 52453.099166
+  type: 'test'
+  ...
+# Subtest: transient-presence-probe-timeout-preserves-service-readiness-window
+ok 3 - transient-presence-probe-timeout-preserves-service-readiness-window
+  ---
+  duration_ms: 53757.216625
+  type: 'test'
+  ...
+# Subtest: service-admission-is-durable-and-distinct-from-finite-preparation-drain
+ok 4 - service-admission-is-durable-and-distinct-from-finite-preparation-drain
+  ---
+  duration_ms: 54690.003542
+  type: 'test'
+  ...
+# Subtest: interrupted-attempt-reconciles-existing-receipt-without-duplicate-download-or-spawn
+ok 5 - interrupted-attempt-reconciles-existing-receipt-without-duplicate-download-or-spawn
+  ---
+  duration_ms: 105275.535375
+  type: 'test'
+  ...
+# Subtest: owned-service-start-port-conflict-and-readiness-failure-preserve-existing-listener
+ok 6 - owned-service-start-port-conflict-and-readiness-failure-preserve-existing-listener
+  ---
+  duration_ms: 157242.302625
+  type: 'test'
+  ...
+# Subtest: service-admission-cancellation-retains-only-explicitly-accepted-service-intent
+ok 7 - service-admission-cancellation-retains-only-explicitly-accepted-service-intent
+  ---
+  duration_ms: 164532.968083
+  type: 'test'
+  ...
+# Subtest: supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-started-diagnostics
+ok 8 - supervisor-log-validation-and-pre-spawn-failures-have-bounded-not-started-diagnostics
+  ---
+  duration_ms: 331154.183333
+  type: 'test'
+  ...
+# Subtest: retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness
+not ok 9 - retained-service-cancellation-is-explicit-and-total-deadline-bounds-readiness
+  ---
+  duration_ms: 52849.51575
+  type: 'test'
+  location: '/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/_private-runtime-test.ts:1:431'
+  failureType: 'testCodeFailure'
+  error: 'Private Ollama verification exceeded its remaining preparation budget; inspect the attempt before retrying'
+  code: 'dependency-blocked'
+  name: 'InstallerError'
+  stack: |-
+    startOllamaService (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/ollama-service.ts:254:42)
+    async <anonymous> (/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery/src/installer/__tests__/ollama-service.test.ts:314:24)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics
+ok 10 - pre-launch-failure-and-cancelled-failed-spawn-keep-bound-not-started-diagnostics
+  ---
+  duration_ms: 266431.611333
+  type: 'test'
+  ...
+# Subtest: retained-facts-survive-stale-finite-marker-without-repair-or-replay
+ok 11 - retained-facts-survive-stale-finite-marker-without-repair-or-replay
+  ---
+  duration_ms: 59070.029833
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 10
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1347025.383834

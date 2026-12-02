@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a5dee6287269d9864107d2a602d04a5d03f669adc576c8ccba7ec475a9d5eca7",
+        "at": "2026-12-02T06:13:30.903Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "createdAt": "2026-12-02T06:13:30.886Z",
+    "updatedAt": "2026-12-02T06:13:30.886Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t3",
+        "commit": "9e89cd7ff",
+        "ranAt": "2026-12-02T06:13:30.886Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "qualified-target-vsix-and-host-mismatch",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/__tests__/installer-assets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 543,
+            "titles": [
+              {
+                "title": "qualified-target-vsix-and-host-mismatch",
+                "result": "pass"
+              },
+              {
+                "title": "vsix-rejects-missing-fixture-corrupt-and-wrong-target-assets",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

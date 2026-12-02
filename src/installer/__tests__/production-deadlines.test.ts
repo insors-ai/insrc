@@ -30,6 +30,7 @@ async function probe(profile: string | undefined, trusted: boolean): Promise<voi
     assert.equal(RUNTIME_LIMITS.networkMs,expected);
     const verification=${trusted && profile === 'slow-vm' ? 480000 : 120000};
     assert.equal(RUNTIME_LIMITS.verificationMs,verification);
+    assert.equal(operationTimeBudgets().lifecycle.shutdownMs,verification);
     const {createRun,qualificationEnvironment}=await import(${JSON.stringify(pathToFileURL(resolve('scripts/test-harness/context.mjs')).href)});
     const {withRun}=await import(${JSON.stringify(pathToFileURL(resolve('scripts/test-harness/process.mjs')).href)});
     const run=createRun(root);

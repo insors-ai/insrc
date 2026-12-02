@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "sourceCommit": "6d8bd5a35d296e3b5d43f3e83156b2bc89425f77",
+  "buildRevision": 38,
+  "testsRevision": 38,
+  "uniqueMappedCases": 11,
+  "typecheckClean": true,
+  "fullRegression": {
+    "runId": "702e9b18-e837-42d4-8032-68fdf2d300f6",
+    "files": 67,
+    "tests": 343,
+    "passCount": 343,
+    "confirmedClosed": true
+  },
+  "controllerTests": 22,
+  "reviewedOwnershipFiles": 127,
+  "settingsRestored": true,
+  "duplicateValidationStarted": false,
+  "currentNativeQualificationPending": true,
+  "finalStoryBuildApproved": false
+}

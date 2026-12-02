@@ -75,7 +75,7 @@ test('omitted-child-profile-is-canonicalized-and-conflicting-profile-rejected', 
 test('normal-coordinator-and-git-role-caps-remain-exact', async () => {
   for (const profile of ['normal', 'slow-vm'] as const) {
     await isolated(profile, `const expected=p.profile==='normal'?{buildMs:600000,fileMs:600000,runMs:5400000,cleanupMs:5000}
-      :{buildMs:2400000,fileMs:2400000,runMs:14400000,cleanupMs:30000};
+      :{buildMs:2400000,fileMs:4800000,runMs:14400000,cleanupMs:30000};
       const run=createRun(root);assert.deepEqual(run.budgets,expected);
       await withRun(run,async scope=>{
         const result=await scope.start(process.execPath,['-e','process.stdout.write(process.env.INSRC_QUALIFICATION_PROFILE)']);

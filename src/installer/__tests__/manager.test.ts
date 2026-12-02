@@ -106,8 +106,11 @@ test('owned manager self exit leaves candidate running and recovery needs actual
   const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const program = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
-    const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'manager', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
+    const owner = f.capture!.trackChild(spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'manager', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }));
+    children.push(owner);
     const admission = JSON.parse(await childLine(owner)) as LaunchAdmission;
+    const { endpoint } = JSON.parse(readFileSync(join(f.home, 'install/operations/operation/owner-control.json'), 'utf8'));
+    f.capture!.allowFixtureSocket(endpoint, owner);
     assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
     const wrapper = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'wrapper', f.home, JSON.stringify(admission)], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(wrapper);
     assert.match(await childLine(wrapper), /ready/);
@@ -205,6 +208,8 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
     assert.equal(f.state.shutdowns.length, 1); assert.equal(f.state.migrations.length, 0); assert.equal(f.state.activations.length, 0); assert.equal(inspections, 0);
     const shutdown = f.state.shutdowns[0]!;
     f.peers.lifecycle!.reconcileShutdown = async () => undefined;
+    const incumbent = f.state.observation;
+    f.state.observation = { state: 'uncertain' };
     assert.equal((await stopOnly().execute(request('retry-migration'))).state.phase, 'blocked');
     f.peers.lifecycle!.reconcileShutdown = (location, expected) => { assert.deepEqual(expected, shutdown); return completion(location, expected); };
     const stopped = await stopOnly().execute(request('retry-migration'));
@@ -212,6 +217,7 @@ test('stop and interrupted stop recovery bypass dependency health and payload ch
     assert.equal(f.state.shutdowns.length, 1, 'recovery consumes the original exact completion instead of sending another shutdown');
     const current = inspectController(f.location); assert.equal(current.kind, 'present');
     if (current.kind === 'present') { assert.equal(current.snapshot.installation.activeReleaseId, 'old'); assert.equal(current.snapshot.operation, undefined); }
+    f.state.observation = incumbent;
     f.peers.lifecycle!.reconcileShutdown = completion;
     assert.equal((await stopOnly().execute(request('stop', 'another-stop'))).state.phase, 'blocked', 'a forged completion is still rejected for an ordinary stop');
     f.peers.lifecycle!.waitShutdownCompletion = completion;
@@ -233,8 +239,11 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
         } finally { store.close(); }
       }
       const program = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
-      const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'preparing', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
+      const owner = f.capture!.trackChild(spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'preparing', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }));
+      children.push(owner);
       assert.equal((await childLine(owner)).trim(), 'prepared');
+      const { endpoint } = JSON.parse(readFileSync(join(f.home, 'install/operations/operation/owner-control.json'), 'utf8'));
+      f.capture!.allowFixtureSocket(endpoint, owner);
       assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
       const closed = once(owner, 'close'); owner.stdin!.end('exit\n'); assert.deepEqual(await closed, [0, null]);
       const interrupted = inspectController(f.location); assert.equal(interrupted.kind, 'present');
@@ -248,8 +257,8 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
       f.state.observation = fresh ? { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } } : { state: 'present', identity: { protocolVersion: 1, installationId: 'fixture', instanceId: 'incumbent', releaseId: 'old', state: 'ready' }, endpoint: f.location.daemonEndpoint };
       const ready = await f.manager().execute(request('retry-migration'));
       assert.equal(ready.state.phase, 'ready'); assert.equal(ready.state.errorCode, undefined);
-      assert.equal(f.state.shutdowns.length, fresh ? 0 : 1); assert.equal(f.state.migrations.length, 1); assert.equal(f.state.activations.length, 1);
-      assert.equal(f.state.migrations[0]!.candidateReleaseId, 'next');
+      assert.equal(f.state.shutdowns.length, fresh ? 0 : 1); assert.equal(f.state.migrations.length, fresh ? 0 : 1); assert.equal(f.state.activations.length, 1);
+      assert.equal(f.state.activations[0]!.candidateReleaseId, 'next');
     } finally { await stopOwnedChildren(children); await f.cleanup(); }
   }
 });

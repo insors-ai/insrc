@@ -1,0 +1,82 @@
+{
+  "linuxSource": "24f81149b95b4535b3bfe1d6fe735647c3b14d19",
+  "macosSource": "e49e298ffdf23dd9cf29394e69333310d869c159",
+  "head": "9d006afd49797ebf2f78a7a2af077215a7cd197d",
+  "changedBuildInputs": [
+    "src/installer/__tests__/qualification-scopes.test.ts",
+    "src/installer/__tests__/qualification-time-budgets.test.ts",
+    "src/installer/operation-time-budgets.mjs"
+  ],
+  "localSteeringOutsideBuildInputs": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "dirtyBuildInputs": [],
+  "inputFingerprint": "d5b214eb5f72c4313206dc2af9dc846d7903bd36888c47541bdc71371fa12a7b",
+  "approvedTimingBuild": "BUILD-4293ac813c837915-s1",
+  "normalPolicyEqual": true,
+  "prior": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 7200000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  },
+  "current": {
+    "profile": "slow-vm",
+    "coordinator": {
+      "buildMs": 2400000,
+      "fileMs": 4800000,
+      "runMs": 14400000,
+      "cleanupMs": 30000
+    },
+    "manager": {
+      "buildMs": 2400000,
+      "fileMs": 2400000,
+      "runMs": 14400000,
+      "cleanupMs": 120000
+    },
+    "qualification": {
+      "buildMs": 7200000,
+      "fileMs": 10800000,
+      "runMs": 18000000,
+      "cleanupMs": 300000
+    },
+    "git": {
+      "buildMs": 2400000,
+      "fileMs": 120000,
+      "runMs": 180000,
+      "cleanupMs": 30000
+    },
+    "runtime": {
+      "acquisitionMs": 2400000,
+      "verificationMs": 480000,
+      "resourceDrainMs": 30000
+    }
+  }
+}

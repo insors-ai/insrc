@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: forbidden-spawn-scan.test.ts: one positive-control fixture per form is reported with its file, line and form
+ok 1 - forbidden-spawn-scan.test.ts: one positive-control fixture per form is reported with its file, line and form
+  ---
+  duration_ms: 480.359542
+  type: 'test'
+  ...
+# Subtest: forbidden-spawn-scan.test.ts: a command that is not git, gh or acli is not reported
+ok 2 - forbidden-spawn-scan.test.ts: a command that is not git, gh or acli is not reported
+  ---
+  duration_ms: 455.084625
+  type: 'test'
+  ...
+# Subtest: forbidden-spawn-scan.test.ts: the exact installer and indexer exemptions are listed with their reasons and are not violations
+ok 3 - forbidden-spawn-scan.test.ts: the exact installer and indexer exemptions are listed with their reasons and are not violations
+  ---
+  duration_ms: 452.530958
+  type: 'test'
+  ...
+# Subtest: forbidden-spawn-scan.test.ts: report mode exits 0 and failing mode exits 1 over the same sites
+ok 4 - forbidden-spawn-scan.test.ts: report mode exits 0 and failing mode exits 1 over the same sites
+  ---
+  duration_ms: 991.172459
+  type: 'test'
+  ...
+# Subtest: forbidden-spawn-scan.test.ts: an unparseable file is listed as unscanned and exits non-zero even in report mode
+ok 5 - forbidden-spawn-scan.test.ts: an unparseable file is listed as unscanned and exits non-zero even in report mode
+  ---
+  duration_ms: 475.661625
+  type: 'test'
+  ...
+# Subtest: forbidden-spawn-scan.test.ts: current src has no forbidden sites outside the exact active exemptions
+ok 6 - forbidden-spawn-scan.test.ts: current src has no forbidden sites outside the exact active exemptions
+  ---
+  duration_ms: 7411.769875
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10383.588167

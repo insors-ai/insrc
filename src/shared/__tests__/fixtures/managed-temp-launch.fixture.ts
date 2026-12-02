@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import type { Duplex } from 'node:stream';
 import { openManagedTempAuthority } from '../../managed-temp-authority.js';
-import { ManagedTempOwnership, currentManagedTempOwner } from '../../managed-temp-ownership.js';
+import { MANAGED_TEMP_LAUNCH_MODE, ManagedTempOwnership, currentManagedTempOwner } from '../../managed-temp-ownership.js';
 import { runManagedTempProcess } from '../../process-group.js';
 
 const [mode, state, checkout, binary, leasePath, payloadMarker] = process.argv.slice(2);
@@ -20,7 +20,7 @@ if (mode === 'before-spawn' || mode === 'before-bind') {
   await writeFile(`${leasePath}.reservation`, JSON.stringify(reservation));
   if (mode === 'before-bind') {
     const native = spawn(binary, [
-      'managed-temp', reservation.receiptDirectory, reservation.token, String(owner.pid),
+      MANAGED_TEMP_LAUNCH_MODE, reservation.receiptDirectory, reservation.token, String(owner.pid),
       process.execPath, '-e', 'require("node:fs").writeFileSync(process.argv[1], "unexpected exec")', payloadMarker,
     ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
     const gate = native.stdio[3] as Duplex;

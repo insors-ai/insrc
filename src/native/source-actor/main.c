@@ -190,8 +190,23 @@ static int closed_receipt(int directory, const char *token, pid_t root, const ch
  if (!ok || renameat(directory, "closed.tmp", directory, "closed") < 0 || fsync(directory) < 0) return -1;
  return 0;
 }
-/* The monitor is the bound borrower. Only the private controller channel can
- * authorize fork, and only the subreaper can publish a drained receipt. */
+static int managed_temp_armed(int directory, const char *token, const char *grant,
+                             const char *birth) {
+ int fd = openat(directory, "armed", O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+ if (fd < 0) return 0;
+ char expected[512], actual[512]; struct stat st;
+ int size = snprintf(expected, sizeof(expected), "ARM %s %s %ld %s\n",
+   token, grant, (long)getpid(), birth);
+ int valid = size > 0 && (size_t)size < sizeof(expected) &&
+   fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == getuid() &&
+   !(st.st_mode & 077) && st.st_nlink == 1 && st.st_size == size &&
+   read(fd, actual, sizeof(actual)) == size && !memcmp(actual, expected, (size_t)size);
+ close(fd);
+ return valid;
+}
+
+/* The controller and the committed authority marker must agree on this
+ * monitor before it may start the command. */
 static int managed_temp(int argc, char **argv) {
  if (argc < 6) return 2;
  const char *directory_path = argv[2], *token = argv[3];
@@ -205,10 +220,11 @@ static int managed_temp(int argc, char **argv) {
   || st.st_uid != getuid() || (st.st_mode & 077) || prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) < 0
   || marker(getpid(), birth, sizeof(birth)) < 0 || dead(parentfd) != 0) return 3;
  if (dprintf(3, "WAITING %s %ld %s\n", token, (long)getpid(), birth) < 0) return 3;
- char input[80], grant[80];
- snprintf(grant, sizeof(grant), "GO %s", token);
- if (line(3, input, sizeof(input), 10000) < 0 || strcmp(input, grant) || dead(parentfd) != 0) {
-  return closed_receipt(directory, token, getpid(), birth) == 0 ? 125 : 4;
+ char input[80];
+ if (line(3, input, sizeof(input), 10000) < 0 || strncmp(input, "GO ", 3) ||
+     strlen(input + 3) != 36 || strspn(input + 3, "0123456789abcdef-") != 36 ||
+     !managed_temp_armed(directory, token, input + 3, birth) || dead(parentfd) != 0) {
+  return 125;
  }
  struct launch_environment environment = receive_environment(3);
  if (!environment.values || dead(parentfd) != 0) {
@@ -353,7 +369,7 @@ int main(int argc, char **argv) {
  if (argc > 1 && !strcmp(argv[1], "control")) return client(argc - 1, argv + 1);
  if (argc > 1 && !strcmp(argv[1], "rpc")) return public_rpc(argc - 1, argv + 1);
  if (argc == 2 && !strcmp(argv[1], "managed-temp-peer")) return managed_temp_peer();
- if (argc > 1 && !strcmp(argv[1], "managed-temp")) return managed_temp(argc, argv);
+ if (argc > 1 && !strcmp(argv[1], "managed-temp-v2")) return managed_temp(argc, argv);
  int detached = argc > 1 && !strcmp(argv[1], "detached");
  if (detached) { argc--; argv++; }
  if (argc != (detached ? 8 : 7)) return 2;

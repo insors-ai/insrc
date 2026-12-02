@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Duplex } from 'node:stream';
-import { TempOwnershipError, currentManagedTempOwner } from './managed-temp-ownership.js';
+import { MANAGED_TEMP_LAUNCH_MODE, TempOwnershipError, currentManagedTempOwner } from './managed-temp-ownership.js';
 import type { LaunchReservation, ManagedTempOwnership, TempOwner } from './managed-temp-ownership.js';
 import type { ProcessGroupResult } from './process-group.js';
 
@@ -11,6 +11,9 @@ export interface ManagedTempLaunchOptions {
   readonly timeoutMs: number;
   readonly signal?: AbortSignal;
 }
+
+export type ManagedTempLaunchAuthority = Pick<ManagedTempOwnership,
+  'launchSupervisor' | 'reserveLaunch' | 'bindBorrower' | 'armBorrower' | 'confirmQuiescence'>;
 
 function waitForGate(channel: Duplex, pid: number, reservation: LaunchReservation): Promise<TempOwner> {
   return new Promise((resolve, reject) => {
@@ -62,7 +65,8 @@ function commandEnvironment(env: NodeJS.ProcessEnv): Buffer {
 
 /** Run a child under a reservation and the Linux subreaper's durable drain proof. */
 export async function runManagedTempProcess(
-  ownership: ManagedTempOwnership, leaseId: string, command: string, args: readonly string[], options: ManagedTempLaunchOptions,
+  ownership: ManagedTempLaunchAuthority, launch: string | LaunchReservation,
+  command: string, args: readonly string[], options: ManagedTempLaunchOptions,
 ): Promise<ProcessGroupResult> {
   if (!Number.isSafeInteger(options.timeoutMs) || options.timeoutMs <= 0) throw new TempOwnershipError('Managed temp launch requires a bounded timeout');
   const start = Date.now();
@@ -71,9 +75,9 @@ export async function runManagedTempProcess(
     return { stdout: '', stderr: '', exitCode: -1, timedOut: false, durationMs: 0, aborted: true };
   }
   const environment = commandEnvironment(options.env ?? process.env);
-  const reservation = await ownership.reserveLaunch(leaseId, owner);
+  const reservation = typeof launch === 'string' ? await ownership.reserveLaunch(launch, owner) : launch;
   const child = spawn(ownership.launchSupervisor, [
-    'managed-temp', reservation.receiptDirectory, reservation.token, String(owner.pid), command, ...args,
+    MANAGED_TEMP_LAUNCH_MODE, reservation.receiptDirectory, reservation.token, String(owner.pid), command, ...args,
   ], { cwd: options.cwd, env: {}, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
   let stdout = '', stderr = '', timedOut = false, aborted = false, spawnError: Error | undefined;
   child.stdout?.on('data', (chunk: Buffer) => { stdout += chunk.toString('utf8'); });
@@ -95,8 +99,12 @@ export async function runManagedTempProcess(
     const ready = waitForGate(channel, child.pid, reservation);
     if (options.signal?.aborted) onAbort();
     const monitor = await ready;
-    await ownership.bindBorrower(reservation.reservationId, { owner, monitor });
-    if (!channel.destroyed) channel.write(Buffer.concat([Buffer.from(`GO ${reservation.token}\n`), environment]));
+    const proof = { owner, monitor };
+    await ownership.bindBorrower(reservation.reservationId, proof);
+    if (!channel.destroyed) {
+      const arm = await ownership.armBorrower(reservation.reservationId, proof);
+      if (!channel.destroyed) channel.write(Buffer.concat([Buffer.from(`GO ${arm}\n`), environment]));
+    }
     child.stdin?.end(options.stdin ?? '');
     const exitCode = await exited;
     await ownership.confirmQuiescence(reservation.reservationId);

@@ -22,14 +22,15 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 
-import type { ManagedTempLaunchOptions } from './managed-temp-launch.js';
-import type { ManagedTempOwnership } from './managed-temp-ownership.js';
+import type { ManagedTempLaunchAuthority, ManagedTempLaunchOptions } from './managed-temp-launch.js';
+import type { LaunchReservation } from './managed-temp-ownership.js';
 
 export async function runManagedTempProcess(
-	ownership: ManagedTempOwnership, leaseId: string, command: string, args: readonly string[], options: ManagedTempLaunchOptions,
+	ownership: ManagedTempLaunchAuthority, reservation: string | LaunchReservation,
+	command: string, args: readonly string[], options: ManagedTempLaunchOptions,
 ): Promise<ProcessGroupResult> {
 	const launch = await import('./managed-temp-launch.js');
-	return launch.runManagedTempProcess(ownership, leaseId, command, args, options);
+	return launch.runManagedTempProcess(ownership, reservation, command, args, options);
 }
 
 export type ProcessDisposal =

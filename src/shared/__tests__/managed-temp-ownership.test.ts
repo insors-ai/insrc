@@ -32,9 +32,22 @@ async function setup(t: TestContext) {
     version: number;
     revision: number;
     claims?: object[];
-    entries: { id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null; pinned: boolean; launches?: object[] }[];
+    entries: {
+      id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null; pinned: boolean;
+      launches?: { id: string; monitor: object | null; settled: boolean; protocol?: number; arm?: string | null }[];
+    }[];
   };
   return { authority, scope, state, checkout, registry, registryPath };
+}
+
+function legacyRegistry(registry: Awaited<ReturnType<Awaited<ReturnType<typeof setup>>['registry']>>, version: 1 | 2) {
+  return {
+    ...registry, version,
+    entries: registry.entries.map(entry => ({
+      ...entry,
+      launches: entry.launches?.map(({ id, monitor, settled }) => ({ id, monitor, settled })),
+    })),
+  };
 }
 
 test('expired and uncertain owners remain protected and PID reuse cannot renew a stale lease', async t => {
@@ -165,10 +178,9 @@ test('omitted claim or launch metadata keeps both legacy and current scopes unce
   assert.equal((await storage.compareAndClaim(observation)).kind, 'granted');
   const complete = await f.registry();
 
-  for (const version of [1, 2]) {
+  for (const version of [1, 2, 3] as const) {
     for (const missing of ['claims', 'launches']) {
-      const incomplete = structuredClone(complete);
-      incomplete.version = version;
+      const incomplete = structuredClone(version === 3 ? complete : legacyRegistry(complete, version));
       if (missing === 'claims') delete incomplete.claims;
       else {
         const entry = incomplete.entries.find(entry => entry.id === scratch.entry.id);
@@ -197,14 +209,20 @@ test('a complete legacy scope migrates once with its claim and unresolved launch
   const before = await storage.observe(f.scope, cache.entry.id);
   assert.equal(before.kind, 'registered');
   assert.equal((await storage.compareAndClaim(before)).kind, 'granted');
-  const legacy = { ...await f.registry(), version: 1 };
+  const legacy = legacyRegistry(await f.registry(), 1);
   await writeFile(f.registryPath, JSON.stringify(legacy));
 
   const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 100 });
   assert.equal((await f.registry()).version, 1);
   const current = await reopened.observe(f.scope, cache.entry.id);
   assert.equal(current.kind, 'registered');
-  assert.deepEqual(await f.registry(), { ...legacy, version: 2, revision: legacy.revision + 1 });
+  assert.deepEqual(await f.registry(), {
+    ...legacy, version: 3, revision: legacy.revision + 1,
+    entries: legacy.entries.map(entry => ({
+      ...entry,
+      launches: entry.launches?.map(launch => ({ ...launch, protocol: 1, arm: null })),
+    })),
+  });
   assert.equal((await reopened.compareAndClaim(current)).kind, 'protected');
   await assert.rejects(reopened.release(scratch.leaseId, owner), /launch remains protected/);
   assert.equal((await f.registry()).revision, legacy.revision + 1);

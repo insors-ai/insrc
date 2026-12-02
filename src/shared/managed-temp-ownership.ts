@@ -19,6 +19,7 @@ const leaseToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})$/;
 const launchToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})\.([a-f0-9-]{36})$/;
 const limit = 8 * 1024 * 1024;
 const quarantinePrefix = '.insrc-quarantine-';
+export const MANAGED_TEMP_LAUNCH_MODE = 'managed-temp-v2';
 const scopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('project'), canonicalPath: z.string(), projectKey: z.string().regex(projectKey), root: z.string() }).strict(),
   z.object({ kind: z.literal('daemon'), installationId: z.string().regex(uuid), scopeKey: z.string().regex(daemonKey), root: z.string() }).strict(),
@@ -26,11 +27,15 @@ const scopeSchema = z.discriminatedUnion('kind', [
 const ownerSchema = z.object({ pid: z.number().int().positive().safe(), identity: z.string().min(1).max(256) }).strict();
 const anchorSchema = z.object({ wallMs: z.number().int().nonnegative().safe(), uptimeMs: z.number().int().nonnegative().safe(), boot: z.string().regex(uuid) }).strict();
 const retentionClass = z.enum(['scratch', 'cache', 'evidence']);
-const reservationSchema = z.object({
+const legacyReservationSchema = z.object({
   id: z.string().regex(uuid),
   monitor: ownerSchema.nullable(),
   settled: z.boolean(),
 }).strict();
+const reservationSchema = legacyReservationSchema.extend({
+  protocol: z.union([z.literal(1), z.literal(2)]),
+  arm: z.string().regex(uuid).nullable(),
+});
 const claimTargetSchema = z.string().refine(path =>
   !path.includes('\\') && !path.includes('\0') && path.split('/').every(part => part !== '' && part !== '.' && part !== '..'));
 const targetIdentitySchema = z.object({
@@ -46,7 +51,7 @@ const claimFenceSchema = z.object({
   claimant: ownerSchema.nullable(),
 }).strict();
 const evidenceHoldSchema = z.object({ holder: ownerSchema, retirementToken: z.string().regex(uuid) }).strict();
-const entrySchema = z.object({
+const legacyEntrySchema = z.object({
   id: z.string().regex(uuid),
   owner: ownerSchema,
   retentionClass,
@@ -56,25 +61,27 @@ const entrySchema = z.object({
   pinned: z.boolean(),
   pinGeneration: z.number().int().nonnegative().safe(),
   evidenceHold: evidenceHoldSchema.nullable(),
-  launches: z.array(reservationSchema),
+  launches: z.array(legacyReservationSchema),
 }).strict();
-const registrySchema = z.object({
-  // Both formats require complete protection fields. A partial v1 record
-  // cannot distinguish pre-feature state from a missing protection record.
-  version: z.union([z.literal(1), z.literal(2)]),
+const entrySchema = legacyEntrySchema.extend({ launches: z.array(reservationSchema) });
+const registryFields = z.object({
   revision: z.number().int().positive().safe(),
   scope: scopeSchema,
   rootDevice: z.string().regex(/^\d+$/),
   rootInode: z.string().regex(/^\d+$/),
-  entries: z.array(entrySchema),
   claims: z.array(claimFenceSchema),
 }).strict();
+const registrySchema = z.discriminatedUnion('version', [
+  registryFields.extend({ version: z.literal(1), entries: z.array(legacyEntrySchema) }),
+  registryFields.extend({ version: z.literal(2), entries: z.array(legacyEntrySchema) }),
+  registryFields.extend({ version: z.literal(3), entries: z.array(entrySchema) }),
+]);
 
 export type TempClass = z.infer<typeof retentionClass>;
 export type TempOwner = z.infer<typeof ownerSchema>;
 export type TempInactivityAnchor = z.infer<typeof anchorSchema>;
 type EntryRecord = z.infer<typeof entrySchema>;
-type Registry = z.infer<typeof registrySchema>;
+type Registry = Omit<z.infer<typeof registrySchema>, 'entries'> & { entries: EntryRecord[] };
 
 export interface TempEntry {
   readonly id: string;
@@ -321,14 +328,22 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     const bytes = Buffer.alloc(info.size + 1);
     const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
     if (bytesRead !== info.size) throw new TempOwnershipError('Managed temp registry changed while reading');
-    const result = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
+    const parsed = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
+    const result: Registry = parsed.version === 3 ? parsed : {
+      ...parsed,
+      entries: parsed.entries.map(entry => ({
+        ...entry,
+        launches: entry.launches.map(launch => ({ ...launch, protocol: 1, arm: null })),
+      })),
+    };
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
       || new Set(result.claims.map(claim => claim.id)).size !== result.claims.length
       || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
         || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0 || entry.evidenceHold === null))
         || (!entry.pinned && entry.evidenceHold !== null)
         || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
-        || entry.launches.some(launch => launch.settled && launch.monitor === null)
+        || entry.launches.some(launch => (launch.settled && launch.monitor === null)
+          || (launch.arm !== null && (launch.protocol !== 2 || launch.monitor === null)))
         || (entry.state !== 'active' && entry.launches.some(launch => !launch.settled)))) {
       throw new TempOwnershipError('Managed temp registry contains inconsistent entry state');
     }
@@ -474,8 +489,8 @@ export class ManagedTempOwnership {
     if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
       throw new TempOwnershipError('Managed temp payload scope identity changed');
     }
-    if (registry.version === 1) {
-      registry.version = 2;
+    if (registry.version !== 3) {
+      registry.version = 3;
       await commitRegistry(directory, registry, guard);
     }
     return registry;
@@ -522,7 +537,7 @@ export class ManagedTempOwnership {
       const existing = await readRegistry(directory);
       if (existing === undefined && stagedId !== undefined) throw new TempOwnershipError('A staged entry requires an admitted scope registry');
       const registry: Registry = existing === undefined
-        ? { version: 2 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
+        ? { version: 3 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
         : await this.#loadScope(directory, key, guard);
       if (!isDeepStrictEqual(scope, registry.scope)) throw new TempOwnershipError('Managed temp registry belongs to a different checkout');
       if (existing === undefined && (await readdir(scope.root)).length !== 0) {
@@ -789,7 +804,7 @@ export class ManagedTempOwnership {
       const token = randomUUID();
       const receiptDirectory = join(directory, `launch-${token}`);
       await mkdir(receiptDirectory, { mode: 0o700 });
-      entry.launches.push({ id: token, monitor: null, settled: false });
+      entry.launches.push({ id: token, protocol: 2, monitor: null, arm: null, settled: false });
       return { token, reservationId: `${leaseId}.${token}`, receiptDirectory };
     });
   }
@@ -798,7 +813,7 @@ export class ManagedTempOwnership {
     const [key, id, nonce] = parseLaunchToken(reservationId);
     await this.#updateLease(`${key}.${id}`, proof.owner, async (entry, _registry, directory) => {
       const launch = entry.launches.find(candidate => candidate.id === nonce);
-      if (entry.state !== 'active' || launch === undefined || launch.settled) {
+      if (entry.state !== 'active' || launch?.protocol !== 2 || launch.settled || launch.arm !== null) {
         throw new TempOwnershipError('Managed temp launch cannot be bound');
       }
       const monitor = proof.monitor;
@@ -806,7 +821,7 @@ export class ManagedTempOwnership {
         throw new TempOwnershipError('Cannot verify the supervised managed temp launch');
       }
       const command = readFileSync(`/proc/${monitor.pid}/cmdline`, 'utf8').split('\0');
-      if (command[1] !== 'managed-temp' || command[2] !== join(directory, `launch-${nonce}`)
+      if (command[1] !== MANAGED_TEMP_LAUNCH_MODE || command[2] !== join(directory, `launch-${nonce}`)
         || command[3] !== nonce || command[4] !== String(proof.owner.pid)
         || await realpath(`/proc/${monitor.pid}/exe`) !== await realpath(this.launchSupervisor)
         || linuxParent(monitor.pid) !== proof.owner.pid
@@ -818,6 +833,34 @@ export class ManagedTempOwnership {
       }
       launch.monitor = { ...monitor };
     });
+  }
+
+  /** Issue an exec grant only after the same monitor was durably bound. */
+  async armBorrower(reservationId: string, proof: BorrowerProof): Promise<string> {
+    const [key, id, nonce] = parseLaunchToken(reservationId);
+    const { arm, receiptDirectory } = await this.#updateLease(`${key}.${id}`, proof.owner, async (entry, _registry, directory) => {
+      const launch = entry.launches.find(candidate => candidate.id === nonce);
+      if (entry.state !== 'active' || launch?.protocol !== 2 || launch.settled || launch.arm !== null
+        || !isDeepStrictEqual(launch.monitor, proof.monitor)
+        || readSameUserBirth(proof.monitor.pid) !== proof.monitor.identity) {
+        throw new TempOwnershipError('Managed temp launch has no eligible bound monitor to arm');
+      }
+      const receiptDirectory = join(directory, `launch-${nonce}`);
+      await privateDirectory(receiptDirectory, false);
+      launch.arm = randomUUID();
+      return { arm: launch.arm, receiptDirectory };
+    });
+    // Native exec checks this exact marker through the open receipt directory.
+    // Publish it only after the guarded registry mutation is durable.
+    const file = await open(join(receiptDirectory, 'armed'), 'wx', 0o600);
+    try {
+      await file.writeFile(`ARM ${nonce} ${arm} ${proof.monitor.pid} ${proof.monitor.identity}\n`);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await syncDirectory(receiptDirectory);
+    return arm;
   }
 
   /** Reconcile a native drain receipt, including after the launching owner has exited. */

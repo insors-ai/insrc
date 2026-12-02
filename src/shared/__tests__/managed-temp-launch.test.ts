@@ -6,11 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
+import type { Duplex } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../managed-temp-authority.js';
-import { ManagedTempOwnership, currentManagedTempOwner } from '../managed-temp-ownership.js';
+import { MANAGED_TEMP_LAUNCH_MODE, ManagedTempOwnership, currentManagedTempOwner } from '../managed-temp-ownership.js';
 import type { LaunchReservation, TempLease } from '../managed-temp-ownership.js';
 import { readProcessIdentity } from '../daemon-process.js';
 import { runManagedTempProcess } from '../process-group.js';
@@ -62,8 +63,6 @@ test('a launcher crash before spawn leaves an unbound durable launch reservation
 test('EOF after native readiness and before borrower binding prevents the real command from executing', async t => {
   const f = await setup(t);
   await assert.rejects(execute(process.execPath, f.run('before-bind')), { code: 23 });
-  const reservation = JSON.parse(await readFile(`${f.leaseFile}.reservation`, 'utf8')) as LaunchReservation;
-  await waitFor(() => readFile(join(reservation.receiptDirectory, 'closed'), 'utf8'), 'native pre-bind EOF was not acknowledged');
   await assert.rejects(stat(f.marker), { code: 'ENOENT' });
   const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
   await ownership.observeInactivity(f.scope);
@@ -125,4 +124,60 @@ test('a managed launch can release after verified drain while missing supervisio
   await assert.rejects(runManagedTempProcess(unavailable, next.leaseId, process.execPath, ['-e', 'process.exit()'], { timeoutMs: 5000 }),
     /supervisor is unavailable/);
   await assert.rejects(unavailable.release(next.leaseId, owner), /launch remains protected/);
+});
+
+test('native exec requires an exact durable arm even after the gate receives GO', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const ownership = new ManagedTempOwnership(f.authority, { leaseMs: 2000, launchSupervisor: f.binary });
+  const lease = await ownership.allocate(f.scope, 'scratch', owner);
+  const reservation = await ownership.reserveLaunch(lease.leaseId, owner);
+  const native = spawn(f.binary, [
+    MANAGED_TEMP_LAUNCH_MODE, reservation.receiptDirectory, reservation.token, String(owner.pid),
+    process.execPath, '-e', 'require("node:fs").writeFileSync(process.argv[1], "unexpected exec")', f.marker,
+  ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
+  const exited = once(native, 'exit');
+  const gate = native.stdio[3] as Duplex;
+  // A rejecting monitor closes the socket without reading the environment.
+  gate.on('error', () => gate.destroy());
+  try {
+    const [ready] = await once(gate, 'data') as [Buffer];
+    assert.ok(ready.toString().startsWith(`WAITING ${reservation.token} `));
+    assert.ok(native.pid);
+    const monitor = readProcessIdentity(native.pid);
+    assert.ok(monitor);
+    await assert.rejects(ownership.armBorrower(reservation.reservationId, {
+      owner, monitor: { pid: monitor.pid, identity: monitor.startedAt },
+    }), /no eligible bound monitor/);
+    gate.write(`GO ${reservation.token}\nENV 0\n`);
+    assert.equal((await exited)[0], 125);
+    await assert.rejects(stat(f.marker), { code: 'ENOENT' });
+    await assert.rejects(stat(join(reservation.receiptDirectory, 'closed')), { code: 'ENOENT' });
+  } finally {
+    gate.destroy();
+    await exited;
+  }
+});
+
+test('a prepared launch runs once and refuses a reservation from a different scope', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const ownership = new ManagedTempOwnership(f.authority, { leaseMs: 2000, launchSupervisor: f.binary });
+  const lease = await ownership.allocate(f.scope, 'scratch', owner);
+  const reservation = await ownership.reserveLaunch(lease.leaseId, owner);
+  const otherScope = await f.authority.daemonScope();
+  const otherLease = await ownership.allocate(otherScope, 'scratch', owner);
+  const otherReservation = await ownership.reserveLaunch(otherLease.leaseId, owner);
+  const run = (prepared: LaunchReservation) => runManagedTempProcess(
+    ownership, prepared, process.execPath,
+    ['-e', 'require("node:fs").appendFileSync(process.argv[1], "exec\\n")', f.marker],
+    { timeoutMs: 5000 },
+  );
+  await assert.rejects(run({ ...reservation, reservationId: otherReservation.reservationId }), /verify the supervised/);
+  await assert.rejects(stat(f.marker), { code: 'ENOENT' });
+  assert.equal((await run(reservation)).exitCode, 0);
+  assert.equal((await f.registry()).entries[0]?.launches.length, 1);
+  await assert.rejects(run(reservation), /cannot be bound/);
+  assert.equal(await readFile(f.marker, 'utf8'), 'exec\n');
+  await ownership.release(lease.leaseId, owner);
 });

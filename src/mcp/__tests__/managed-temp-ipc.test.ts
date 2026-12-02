@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { openManagedTempAuthority } from '../../shared/managed-temp-authority.js';
 import { readProcessIdentity } from '../../shared/daemon-process.js';
-import { ManagedTempOwnership } from '../../shared/managed-temp-ownership.js';
+import { currentManagedTempOwner, MANAGED_TEMP_LAUNCH_MODE, ManagedTempOwnership } from '../../shared/managed-temp-ownership.js';
 import type { LaunchReservation, TempEvidenceHold, TempLease } from '../../shared/managed-temp-ownership.js';
 import { body, rpc, startDaemon, startMcp } from './helpers/mcp-e2e.js';
 
@@ -89,7 +89,7 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 	}), /cannot be bound/);
 	await assert.rejects(rpc(daemon.sock, 'temp.release', { fullProjectPath: checkout, leaseId: draft.leaseId }), /remains protected/);
 	const native = spawn(binary, [
-		'managed-temp', prepared.receiptDirectory, prepared.token, String(process.pid), '/bin/false',
+		MANAGED_TEMP_LAUNCH_MODE, prepared.receiptDirectory, prepared.token, String(process.pid), '/bin/false',
 	], { stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
 	const exited = once(native, 'exit');
 	const gate = native.stdio[3] as Duplex;
@@ -103,9 +103,10 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 			monitor: { pid: native.pid, identity: identity.startedAt },
 		};
 		assert.deepEqual(await rpc(daemon.sock, 'temp.bindBorrower', request), { ok: true });
-		gate.destroy();
-		await exited;
 		const local = new ManagedTempOwnership(await openManagedTempAuthority(state), { leaseMs: 1000 });
+		const arm = await local.armBorrower(prepared.reservationId, { owner: currentManagedTempOwner(), monitor: request.monitor });
+		gate.write(`GO ${arm}\nENV 0\n`);
+		await exited;
 		await local.confirmQuiescence(prepared.reservationId);
 		await assert.rejects(rpc(daemon.sock, 'temp.bindBorrower', request), /cannot be bound/);
 		assert.deepEqual(await rpc(daemon.sock, 'temp.release', { fullProjectPath: checkout, leaseId: draft.leaseId }), { ok: true });

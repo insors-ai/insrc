@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8b5e4175-d8f9-4709-bd3e-1bc8b73c2905",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.356Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Bind the shared installer control to the selected installation",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#454",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1cba1f815ad52d6cce979eed4201716d69baa55e558fed69c006f2213f185b5e",
+        "at": "2026-12-02T06:02:02.357Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.358Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Bind the shared installer control to the selected installation",
+    "summary": "Adapt owner-provided cold discovery, typed inspection and installed manager launch to VS Code. Require the owner prerequisites for the affected cases. Keep control verification, shell-free child launch input, and bounded protocol results at the adapter boundary.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Bounded, read-only discovery distinguishes missing, managed stopped/ready, busy/blocked, corrupt/uncertain, and unmanaged/unsupported. A fresh home requires neither a daemon process nor a private Node executable.",
+      "Launch only the exact owner-verified selected bundle or dev manager with its private runtime and canonical home/ID. Validate bounded NDJSON framing, matching installation and operation, timeout and cancellation. Missing or incompatible owner capability fails visibly.",
+      "Project typed active/last operation, ready instance and exact retry eligibility without opening owner files, journals or a native control handle from the extension."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "selected-control-discovery-matrix-and-read-only-missing-home"
+      },
+      {
+        "level": "integration",
+        "name": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

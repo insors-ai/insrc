@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "5e0424a52d0c41be5edc49d9d86daa1b5c914ef5401451ee8b56fc66c7ce59bb",
+        "at": "2026-12-02T06:14:34.511Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-100bb11a-a21e-452b-90b6-a8382d55af24",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:13:30.886Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "revision": 1,
+    "updatedAt": "2026-12-02T06:13:30.886Z",
+    "authoredBy": "controller",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t3",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: S1 qualified canonical scripts and private runtime policy, S2 bundle/dev delivery identity, S3 terminal dependency consent, S4 selected lifecycle control and S5 exact migration recovery remain shared owner boundaries. S6 T3 stages one qualified macOS/Linux target per VSIX, verifies owner bytes and target before publication, and exposes a verified asset selection or unavailable capability to the terminal adapter. Both mapped host tests passed with confirmed cleanup, and vsce 3.2.1 packaged and verified a macOS ARM64 VSIX using synthetic publisher-format inputs. T1 still requires the owner-provided cold discovery and typed observation. The expected-offer terminal handoff remains an owner prerequisite for T4 and composed validation; S8 retains native qualification.",
+    "testRecord": {
+      "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".github/workflows/vscode-plugin.yml"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/.gitignore"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/package.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/scripts/installer-package.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/installer-assets.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/installer-assets.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T06:13:30.886Z"
+      }
+    ],
+    "commit": "9e89cd7ff"
+  },
+  "citations": []
+}

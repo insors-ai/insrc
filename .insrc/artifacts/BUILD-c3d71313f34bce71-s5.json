@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 19,
+        "contentHash": "96f8191394b9a29190f352bd538b221703d1831fc2af74cae9f8a7dc751416e8",
+        "at": "2026-12-02T05:09:03.945Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 19,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T05:22:01.713Z",
+        "override": {
+          "reason": "The user explicitly approved the S5 BUILD with a review override and authorized proceeding despite the known presentation defect. The manual review findings were fixed at commit 31309c007, all 49 focused host tests passed, and all seven S5 tasks have passed workflow validation. Automated code review is unavailable."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-c371f6b2-51c0-461c-b847-7e36794f3131",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T17:54:46.827Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s5",
+    "revision": 19,
+    "updatedAt": "2026-12-02T05:08:18.449Z",
+    "authoredBy": "controller",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: S5 retains S1's immutable release and private Node runtime, S2's dev source receipt, S3's first-install cleanup, and S4's IPC shutdown, exclusive data lease, exit receipt and readiness checks. The review fixes use the committed hook list in both delivery modes, recover from interrupted launch admission without repeating completed migrations, check retained proof before restart shutdown, and print the same-operation installed-manager retry with hook, version and stage diagnostics. All 49 focused macOS host tests passed with confirmed cleanup in run 95f3f85f-fb38-4e7a-8692-20eb25a7ee86, including running the printed retry command in both installed fixtures. The prior S4 macOS VM failure remains open for combined epic validation.",
+    "testRecord": {
+      "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-journal-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-journal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/controller-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/daemon-data-lease.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-completion.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-journal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-boot.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/upgrade-hooks.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/upgrade-hooks.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/managed-launch.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "scripts/package-installer.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-preflight.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/dev-payload.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/installed-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-control.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-preflight.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/peer-contracts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/production-peers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/_manager-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/dev-source-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-port.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-port.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/manager-death-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/manager.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-cutover.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/terminal-install.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifecycle-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-recovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/installed-dev-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/installed-migration.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-application-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-hook-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-tui-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/production-peers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/evidence/t7-host-validation.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/dev-manager-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-activation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/dev-metadata.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/publisher-bundle-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/dev-delivery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/dev-git.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/dev.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/installed-launcher.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/terminal-install.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T05:08:18.449Z"
+      }
+    ],
+    "commit": "31309c007"
+  },
+  "citations": []
+}

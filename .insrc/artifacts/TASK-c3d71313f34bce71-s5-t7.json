@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-44112f93-5025-4331-a20e-3cce9b7c17c3",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T17:47:01.314Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Wire production peers and prove both installed upgrade paths",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s5-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#451",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "8cf924062993e16ca43117e976ad50646d373856e07ac4a272a889cf6b4c2346",
+        "at": "2026-12-01T17:47:01.314Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T17:47:01.316Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire production peers and prove both installed upgrade paths",
+    "summary": "Compose the migration peer in production peers and exercise the installed manager/launcher with representative populated managed bundle and dev predecessors in isolated homes. Prove initiating upgrade, retained state, explicit retry, cutover, and subsequent cold start. Use the real installed control path and S4 process, receipt and lease boundaries.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Both delivery modes exercise the same runner with exact private runtime and hook-owned data changes and validation.",
+      "An installed predecessor control can explicitly retry the original operation. A fresh install still hands off to the TUI after readiness and lock release.",
+      "Run focused installed-path and neighboring regression tests. Record native macOS and Windows qualification separately from the isolated host evidence."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Installed bundle predecessor upgrades and explicitly retries with representative state"
+      },
+      {
+        "level": "integration",
+        "name": "Installed dev predecessor upgrades and explicitly retries with representative state"
+      },
+      {
+        "level": "smoke",
+        "name": "Fresh installed terminal completes readiness and launches the TUI after lock release"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

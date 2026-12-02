@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-df3f4d8b-e362-42be-aab2-2d144b5fba80",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:06:16.581Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Expose typed managed installer observation",
+      "parent": {
+        "entityId": "STORY-2829554c5b2cfbc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2829554c5b2cfbc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9c3e869bcf36f3716ad6672b270672a921dd20efbcda5cd5c65825ff21135f39",
+        "at": "2026-12-02T08:06:16.588Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:16.590Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Expose typed managed installer observation",
+    "summary": "Extend the verified installed manager with one versioned, read-only response for the selected installation, using existing controller, receipt and lifecycle evidence.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Verify selected bundle or dev release, installed private Node and manager, installation ID, controller revision and endpoint without creating a lock or changing controller state.",
+      "Distinguish verified stopped, exact ready instance, busy/blocked, unsupported and uncertain. Reject mismatched release, instance, endpoint or a controller revision change across the read.",
+      "Return bounded selection, active/last operation, permitted hook ID/version/stage and exact eligible retry ID from owner evidence. Keep raw records, capabilities and proof private; retry still runs the existing owner gates.",
+      "Preserve existing manager requests and event frames. Clients can identify unsupported typed observation explicitly."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+      },
+      {
+        "level": "unit",
+        "name": "versioned-inspection-and-legacy-manager-wire-compatibility"
+      },
+      {
+        "level": "integration",
+        "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

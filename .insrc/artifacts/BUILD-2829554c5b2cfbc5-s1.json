@@ -1,0 +1,310 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 16,
+        "contentHash": "5dd9b4388b3dbbb329eeb469b1601be2d4640f49afd33ea91a2b70d285e00884",
+        "at": "2026-12-02T12:43:18.345Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 16,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T13:18:13.087Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-9b1a4db2-a41f-428b-b7e4-fb469935fd83",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:22:48.954Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "revision": 16,
+    "updatedAt": "2026-12-02T12:42:28.543Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "expose-shared-installer-discovery-exact-upgrade"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      }
+    ],
+    "summary": "Interrupted bundle upgrades recover the exact saved offer under the original operation ID, including after candidate publication. The uncached launcher forwards cancellation and drains its owned terminal child before staging cleanup. Discovery suppresses recovery when daemon identity conflicts with the selected installation, while retaining recovery for an exactly admitted successor. The macOS host runs passed 47 scoped cases and 13 follow-up cases, with cleanup confirmed.",
+    "testRecord": {
+      "md": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifecycle-peer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/manager-observation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/daemon-data-lease.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/daemon-identity-record.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifecycle-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager-entry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager-observation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/migration-journal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/native.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/native/control.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "scripts/install.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "scripts/package-installer.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "scripts/render-installer-bootstrap.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/canonical-installer-discovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/discovery-entry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifetime-receipts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/schemas.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/install-retry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/controller-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/terminal-install.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/expected-upgrade-offer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/terminal-main.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/evidence/t5-host-validation.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/manager-death-fixture.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/manager.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/migration-recovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/terminal-install.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/bundle-delivery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/dev-delivery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/operation-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/peer-contracts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/bundle-recovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T12:42:28.543Z"
+      }
+    ],
+    "commit": "ec0b24b57"
+  },
+  "citations": []
+}

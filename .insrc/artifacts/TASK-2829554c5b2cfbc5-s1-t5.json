@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d268d514-8038-4e39-bf0e-7ca03625fdb9",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:06:16.622Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify the composed shared installer on the host",
+      "parent": {
+        "entityId": "STORY-2829554c5b2cfbc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2829554c5b2cfbc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2829554c5b2cfbc5-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "504f4ae2781b74a7d8f685277f36b7fcf77f6c52bad583dc79eddecb3db6b982",
+        "at": "2026-12-02T08:06:16.628Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:16.630Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify the composed shared installer on the host",
+    "summary": "Run one combined scoped host check using the existing owner fixtures and the S6 VSIX asset validator. Record the boundary between exercised host behavior and release qualification.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Exercise fresh and managed discovery, legacy wire behavior, exact readiness and retry, install-ID recovery, and stale/matching/manual terminal flows with disposable homes and side-effect assertions.",
+      "Verify official-format rendered installer bytes remain compatible with the existing target-matched S6 asset gate and preserve first-install/upgrade terminal handoff on success.",
+      "Run scoped host installer and VSIX tests and record results and cleanup. Platform VM/release qualification and IDE wiring remain in their existing stories; Windows remains deferred.",
+      "Record fixture evidence explicitly as host-only and leave native platform qualification to the installer epic's validation."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "fresh-home-read-only-discovery-without-node-or-daemon"
+      },
+      {
+        "level": "integration",
+        "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+      },
+      {
+        "level": "integration",
+        "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics"
+      },
+      {
+        "level": "integration",
+        "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates"
+      },
+      {
+        "level": "integration",
+        "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+      },
+      {
+        "level": "integration",
+        "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown"
+      },
+      {
+        "level": "integration",
+        "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission"
+      },
+      {
+        "level": "integration",
+        "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui"
+      },
+      {
+        "level": "smoke",
+        "name": "host-installer-regressions-and-s6-vsix-asset-verification"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

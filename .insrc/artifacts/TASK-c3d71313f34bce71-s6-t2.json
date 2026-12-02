@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cff96ded-dccd-4089-82e7-5f78ebfd646c",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.359Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Reuse startup and reconnect on verified readiness",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#455",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e8ee6506cc44ffc02a6982c540f760d1f8a572d885ac4c0814dce144bac975e0",
+        "at": "2026-12-02T06:02:02.359Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.361Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Reuse startup and reconnect on verified readiness",
+    "summary": "Integrate nonblocking activation and owner-approved autostart; route existing daemon clients and once-per-ready-instance reconnection to the selected endpoint and verified MCP entry.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "The bounded startup probe and one initial settlement keep the extension responsive. Only a verified eligible managed stopped state triggers one autostart. A missing installation may offer Install, and busy/blocked, corrupt and unmanaged states cannot initiate a competing mutation.",
+      "Ordinary status/RPC, custom-timeout config calls and streaming use the resolved context. Preserve ordinary connectivity for the existing unmanaged context while keeping managed actions unavailable there.",
+      "Each newly verified selected installation/release/instance triggers deduplicated status/settings, registration/onboarding and managed MCP rebinding. Ignore stale async results after selection change or reload."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "startup-classifies-managed-legacy-missing-busy-and-corrupt"
+      },
+      {
+        "level": "integration",
+        "name": "autostart-uses-verified-control-on-selected-endpoint"
+      },
+      {
+        "level": "integration",
+        "name": "initial-settlement-and-one-reconnect-per-verified-ready-identity"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

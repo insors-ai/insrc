@@ -32,7 +32,7 @@
     "storyTitle": "Delegate upgrade migrations to ordered hooks",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 5,
         "contentHash": "6657f99d9525b1c14040f454a7ebdacf5a2974f0762383b62a52b2d8d8422f3d",

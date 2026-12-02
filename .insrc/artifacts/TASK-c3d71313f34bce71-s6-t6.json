@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6f73e00b-761a-4ca6-9111-bc6c6176a4c8",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.371Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Validate the composed VS Code installer paths",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#459",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a96b215af881d83e8ee79ca7bcf9c4a8a7da228a5efadaa53c6c10b15ea8aae1",
+        "at": "2026-12-02T06:02:02.371Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.374Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Validate the composed VS Code installer paths",
+    "summary": "Require the installed shared owner surfaces for the affected conditions, then run one combined scoped check of the completed adapter in a real extension host with disposable installed bundle and dev fixtures. Preserve surrounding installer regressions and record platform evidence limits for S8.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Exercise startup, exact offer dismissal/revalidation, terminal input and original-terminal TUI, selected endpoint reconnect, installation/upgrade recovery, and operation-bound graceful/immediate lifecycle using the approved owner surface where applicable.",
+      "Verify final VSIX resource parity and run the combined surrounding VS Code and backend installer host tests with recorded results and cleanup.",
+      "Leave composed validation open if a required owner surface is unavailable. Record absent platform capabilities accurately. macOS/Linux VM and release qualification remain with S8, and Windows is deferred."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "composed-host-vsix-install-to-ready-to-original-terminal-tui"
+      },
+      {
+        "level": "integration",
+        "name": "composed-host-bundle-dev-startup-and-exact-upgrade-handoff"
+      },
+      {
+        "level": "integration",
+        "name": "composed-host-migration-retry-and-platform-appropriate-stop"
+      },
+      {
+        "level": "smoke",
+        "name": "combined-scoped-vscode-and-surrounding-installer-host-regression-with-cleanup"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

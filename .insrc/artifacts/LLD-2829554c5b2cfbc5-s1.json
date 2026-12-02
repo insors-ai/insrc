@@ -30,7 +30,7 @@
     "triageRationale": "One cohesive installer-owner capability for two IDE clients. It needs a versioned read-only boundary that can be used before the private runtime exists, durable operation/readiness/retry projection, and a compatible terminal offer handoff and revalidation. Existing verification, lifecycle, offer and terminal code can be reused. Multiple bounded build tasks are needed within one standalone design.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "7d45b3c1d854ad741b8ef05c3f0949b66ba7d2dc75eac4e7e18ac36682aedc79",

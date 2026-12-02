@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1faf902f-32c3-4418-abe5-40aeeb498fa8",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.368Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Wire VS Code lifecycle, upgrade and recovery actions",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#458",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2dec984a04751721a42cd4d673e12a43b07c16c88ed60f11cb083bff52784fae",
+        "at": "2026-12-02T06:02:02.368Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.369Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire VS Code lifecycle, upgrade and recovery actions",
+    "summary": "Connect activation and the existing command/status surfaces to startup upgrade offers, typed operation progress, explicit retry and owner-backed lifecycle controls. Consume the terminal handle and reconcile durable outcomes.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Each eligible startup, including an extension upgrade, checks the selected delivery for an exact offer. Explicit Upgrade opens the verified terminal handoff. Busy, corrupt or unmanaged selections cannot launch a competing mutation.",
+      "Show owner diagnostics including hook ID, version and stage when available. Retry Migration submits the exact eligible blocked operation ID to the verified installed manager. Retry Install invokes terminal cleanup, and replacement operation correlation is taken only from owner state.",
+      "Start, graceful stop and restart report verified results. Immediate override is separately confirmed and sends the existing operation ID to a matching live drain only when supported. Unsupported, stale or uncertain owner results preserve graceful progress and allow later inspection.",
+      "Use bounded observation and reconcile on terminal close or reload. Install/upgrade success requires matching owner completion and current selected-release readiness."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "startup-and-extension-update-prompt-exact-offer"
+      },
+      {
+        "level": "unit",
+        "name": "dismiss-does-not-launch"
+      },
+      {
+        "level": "integration",
+        "name": "terminal-tui-close-reload-and-fresh-operation-correlation"
+      },
+      {
+        "level": "integration",
+        "name": "migration-diagnostics-and-exact-owner-eligible-retry"
+      },
+      {
+        "level": "integration",
+        "name": "graceful-stop-and-capability-gated-same-operation-immediate"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9c056b2e-c569-4ff7-a112-bf8d74931edc",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-01T17:47:01.306Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Integrate fresh install and validated upgrade cutover",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s5-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s5-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#449",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "7433a96ec0241fe824fdddc209cf5a81d00cfa01ae67264e8c7c30c53a7ca9fa",
+        "at": "2026-12-01T17:47:01.307Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T17:47:01.308Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate fresh install and validated upgrade cutover",
+    "summary": "Apply preflight before incumbent shutdown, then integrate the separate fresh-install outcome and explicit no-op upgrade outcome into the manager. Require exact S4 exit and released ownership plus validated ordered journal before publishing protected completion for normal activation. Preserve original consent, startup and TUI handoff.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Fresh install proves the home never started and calls zero upgrade hooks even with a nonempty manifest.",
+      "No-applicable and empty upgrade sequences create explicit validated no-migration outcomes.",
+      "Blocked cases cannot activate, and successful attempts retain original release/operation proof before replacing the migration admission."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "First install runs no upgrade hooks and no-applicable upgrades record a validated no-op"
+      },
+      {
+        "level": "integration",
+        "name": "Validated original migration evidence is committed before exact activation"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

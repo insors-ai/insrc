@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cb7a4b52-a92a-4231-ab2f-f610c5f43465",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T08:06:16.601Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Preserve the exact terminal launch ID after install cleanup",
+      "parent": {
+        "entityId": "STORY-2829554c5b2cfbc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2829554c5b2cfbc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-2829554c5b2cfbc5-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "3c6a5db9be21b674c76ce83d9d30972f6692e4d7e0bab96351ed3f5e4da36c2b",
+        "at": "2026-12-02T08:06:16.607Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:16.609Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Preserve the exact terminal launch ID after install cleanup",
+    "summary": "Keep S3's explicit cleanup on the old operation, then use the validated unused terminal launch identity to bind the fresh installation outcome without changing the controller schema.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Verify the optional launch ID is distinct and unused on fresh admission. Persist the matching install intent before fresh install side effects, under the existing operation owner. Keep cleanup on the old operation.",
+      "Project association only from matching verified active/last operation evidence in the selected installation. Reject duplicate or old IDs before admitting a fresh install. An uncertain or superseded record cannot report a correlated success.",
+      "Retain manual fresh-ID generation without an explicit launch ID, and preserve same-operation upgrade retry."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

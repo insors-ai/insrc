@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ef3e82af-562d-4254-bb21-70d60531c59c",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T06:02:02.365Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Launch and reuse the native installer terminal",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s6-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#457",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ce41cafb7ddb92b2a579d1f2bc46a93bbb80cbe93eb5ededcab5b0c21c1c9292",
+        "at": "2026-12-02T06:02:02.365Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T06:02:02.366Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Launch and reuse the native installer terminal",
+    "summary": "Bind Install and exact-offer Upgrade to the canonical qualified terminal command, keeping interactive prompting and TUI with the shared script. Implement launch ownership and terminal lifetime in the extension window.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Verify selected host/terminal/home access and packager capability before launch. Use the appropriate native shell, literal argument encoding and one command with explicit home, installation ID and launch ID. Preserve spaces, Unicode and quotes.",
+      "Upgrade passes the accepted offer ID as an expectation to the script owner. A changed offer is rejected before dependency handling or shutdown by the shared script; dismiss launches nothing. The terminal owns confirmation, Ollama consent and the TUI.",
+      "Same-window repeats focus the positively bound terminal while it is installing or hosting the TUI. Cross-window attempts can open terminals before manager admission; only the admitted mutation owns the operation. Reload and close never replay or infer success from terminal status.",
+      "Report terminal or context failure visibly. Offer an exact manual command only when its shell and target-qualified assets can be verified in that context."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "native-shell-canonical-asset-and-literal-arguments"
+      },
+      {
+        "level": "integration",
+        "name": "same-window-focus-and-cross-window-manager-admission"
+      },
+      {
+        "level": "integration",
+        "name": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

@@ -68,7 +68,8 @@ export function verifyInstallerAssets(files: InstallerAssetBytes, expectedTarget
 
   // The publication metadata predates target fields. Bind the canonical POSIX
   // script's single rendered target and exact control artifacts to its owner descriptor.
-  const targets = /^case "\$target" in\n([\s\S]*?)^esac$/m.exec(script.toString('utf8'))?.[1] ?? '';
+  const source = script.toString('utf8');
+  const targets = /^case "\$target" in\n([\s\S]*?)^esac$/m.exec(source)?.[1] ?? '';
   const cases = [...targets.matchAll(/^([a-z0-9-]+)\)$/gm)].map(match => match[1]);
   if (cases.length !== 1 || cases[0] !== expectedTarget) throw new Error('Installer script targets differ from the VSIX target');
   for (const name of ['bootstrap', 'native'] as const) {
@@ -76,7 +77,8 @@ export function verifyInstallerAssets(files: InstallerAssetBytes, expectedTarget
     const pinned = new RegExp(`^${name}_sha='([a-f0-9]{64})'$`, 'm').exec(targets)?.[1];
     if (!digest(control.sha256) || pinned !== control.sha256) throw new Error('Installer script control digest differs from the release');
   }
-  return { target: expectedTarget, scriptVersion: version, scriptSha256: sha256 };
+  return { target: expectedTarget, scriptVersion: version, scriptSha256: sha256,
+    supportsExpectedOffer: /^\s*--expected-offer-id\)/m.test(source) };
 }
 
 /** The terminal adapter supplies the execution host separately from its selected target. */

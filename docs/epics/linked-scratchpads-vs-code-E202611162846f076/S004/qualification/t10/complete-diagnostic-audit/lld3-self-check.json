@@ -1,0 +1,32 @@
+{
+  "artifact": "LLD-2846f076fd5f785f-s4",
+  "revision": 3,
+  "upstream": "HLD9 approved via registered tool with no skipped approvals; commit/push/attachments confirmed",
+  "preserved": [
+    "all previous dated/source data-model entries",
+    "internal API/shared-contract surface",
+    "UX definition",
+    "13 original sequence messages plus5 focus messages",
+    "ac1/ac2 acceptance mapping",
+    "all prior test-subject names (23LLD rows); PLAN remains11tasks/22named groups",
+    "S001/S002/S003 completed records, overrides and failures"
+  ],
+  "newDesign": "Public per-view NodeView.setSelection guard plus exact-current synchronous native focus-only scope; fixed actual-configured/native feasibility before production integration; current selection/lifecycle/other callbacks can fail the candidate. No private access, source/selection clearing or after-theft focus repair.",
+  "sourceInspectionHashes": {
+    "vscode-plugin/node_modules/prosemirror-view/package.json": "73d63e4f4025cb42e6389b650f7a7cee06c724bd7cb0336b08642cd601e1a48c",
+    "vscode-plugin/node_modules/prosemirror-view/src/viewdesc.ts": "c65a8354acabf70f60def83218d217a27ec2ceacac702b3138f2e3dfde7f1a31",
+    "vscode-plugin/node_modules/prosemirror-view/src/index.ts": "c23b713efa09d1b80e782a0c8159a07181342a3db7e4b725a47b233227647e72",
+    "vscode-plugin/node_modules/prosemirror-view/src/selection.ts": "69939007fe06b56c564ba15616a42b9f2d29f61873bde8a15cc896609bcfdf94",
+    "vscode-plugin/node_modules/@milkdown/core/package.json": "b67c1ec357ca6240d72ecdd8362334b7bdfbd086539891d722cfe1375e6cb821",
+    "vscode-plugin/node_modules/@milkdown/core/src/internal-plugin/editor-view.ts": "3227659141701d5a407154f10c77f4e3c308312a430082903038c5d560b3e30f",
+    "vscode-plugin/node_modules/@milkdown/components/package.json": "0a9b08e1cfbf0a9d8b52d707583303ef06543ee50d2f3c3b63aca8b3710b9ff3",
+    "vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts": "5224abf8f215a562ef8951b0633905d1ac3c3419b8085d8457a6d4289c722741"
+  },
+  "limitations": [
+    "Analyzer graph coverage is incomplete and inferred callers supplemented with direct reads.",
+    "Public vendor source/type inspection is not runtime feasibility proof; no implementation or tests claimed by design.",
+    "Generated sequence rendered in headless Chrome and source endpoints/18messages checked; initial100% view requires existing pan/zoom to inspect full graph.",
+    "Existing product focus failure remains open; Task10 incomplete and Task11 not admitted."
+  ],
+  "pendingApproval": true
+}

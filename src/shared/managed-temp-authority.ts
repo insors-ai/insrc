@@ -22,6 +22,11 @@ export interface DaemonTempLocation {
 
 export type ManagedTempScope = ProjectTempLocation | DaemonTempLocation;
 
+export interface ManagedTempScopeDiscovery {
+  readonly scopes: readonly ManagedTempScope[];
+  readonly faults: readonly { readonly scopeKey: string; readonly reason: string }[];
+}
+
 export class TempPathError extends Error {
   override readonly name = 'TempPathError';
 }
@@ -47,7 +52,7 @@ export interface ManagedTempAuthority {
   readonly payloadBase: string;
   resolve(fullProjectPath: string): Promise<ProjectTempLocation>;
   daemonScope(): Promise<DaemonTempLocation>;
-  listScopes(): Promise<readonly ManagedTempScope[]>;
+  listScopes(): Promise<ManagedTempScopeDiscovery>;
 }
 
 const BINDING = 'binding.json';

@@ -107,6 +107,48 @@ test('duplicate release keeps the first completion and retention class across re
   assert.equal(managedTempInactiveElapsed(anchor(140), { ...anchor(180), boot: 'another boot' }), undefined);
 });
 
+test('released and orphaned entries wait a complete proven interval after a boot change', async t => {
+  const f = await setup(t);
+  const actor = currentManagedTempOwner();
+  let identity: string | undefined = actor.identity;
+  let time = anchor(100);
+  const options = { leaseMs: 20, clock: () => time, readOwner: () => identity };
+  const storage = new ManagedTempOwnership(f.authority, options);
+  const released = await storage.allocate(f.scope, 'scratch', actor);
+  await storage.release(released.leaseId, actor);
+  const orphaned = await storage.allocate(f.scope, 'scratch', actor);
+  identity = undefined;
+  time = anchor(200);
+  await storage.observeInactivity(f.scope);
+  const first = await f.registry();
+  assert.deepEqual(first.entries.map(entry => entry.state), ['released', 'orphaned']);
+  time = { boot: '11111111-2222-3333-4444-555555555555', uptimeMs: 200, wallMs: 10_000_000 };
+  const observedAt = time;
+  const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), options);
+  for (const lease of [released, orphaned]) {
+    const observation = await reopened.observe(f.scope, lease.entry.id);
+    assert.equal(observation.kind, 'registered');
+    assert.ok(observation.retentionAnchor);
+    assert.equal(managedTempInactiveElapsed(observation.retentionAnchor, time), undefined);
+  }
+  await reopened.observeInactivity(f.scope);
+  const bootRevision = (await f.registry()).revision;
+  const hour = 3_600_000;
+  time = { ...time, uptimeMs: time.uptimeMs + hour - 1, wallMs: time.wallMs + hour - 1 };
+  await reopened.observeInactivity(f.scope);
+  assert.equal((await f.registry()).revision, bootRevision);
+  const reopenedAgain = new ManagedTempOwnership(await openManagedTempAuthority(f.state), options);
+  for (const lease of [released, orphaned]) {
+    const observation = await reopenedAgain.observe(f.scope, lease.entry.id);
+    assert.equal(observation.kind, 'registered');
+    assert.deepEqual(observation.inactiveAt, first.entries.find(entry => entry.id === lease.entry.id)?.inactiveAt);
+    assert.deepEqual(observation.retentionAnchor, observedAt);
+    assert.equal(managedTempInactiveElapsed(observation.retentionAnchor, time), hour - 1);
+    assert.equal(managedTempInactiveElapsed(observation.retentionAnchor,
+      { ...time, uptimeMs: time.uptimeMs + 1, wallMs: time.wallMs + 1 }), hour);
+  }
+});
+
 test('allocation failure after reservation returns no path and leaves a protected record', async t => {
   const f = await setup(t);
   const storage = new ManagedTempOwnership(f.authority, {
@@ -315,9 +357,9 @@ test('cleanup distinguishes registered and unregistered paths and rejects stale 
   const owner = currentManagedTempOwner();
   let time = anchor(100);
   const storage = new ManagedTempOwnership(f.authority, { leaseMs: 50, clock: () => time });
-  assert.deepEqual(await f.authority.listScopes(), []);
+  assert.deepEqual(await f.authority.listScopes(), { scopes: [], faults: [] });
   const first = await storage.allocate(f.scope, 'scratch', owner);
-  assert.deepEqual(await f.authority.listScopes(), [f.scope]);
+  assert.deepEqual(await f.authority.listScopes(), { scopes: [f.scope], faults: [] });
   const live = await storage.observe(f.scope, first.entry.id);
   assert.equal(live.kind, 'registered');
   assert.equal((await storage.compareAndClaim(live)).kind, 'protected');
@@ -330,12 +372,37 @@ test('cleanup distinguishes registered and unregistered paths and rejects stale 
   assert.equal(absent.kind, 'proven-absent');
   const daemon = await f.authority.daemonScope();
   await storage.allocate(daemon, 'scratch', owner);
-  assert.equal((await f.authority.listScopes()).length, 2);
+  assert.equal((await f.authority.listScopes()).scopes.length, 2);
   await storage.allocate(f.scope, 'cache', owner);
   assert.equal((await storage.compareAndClaim(absent)).kind, 'stale');
   await unlink(f.registryPath);
   assert.equal((await storage.observe(f.scope, unknown)).kind, 'uncertain');
-  await assert.rejects(f.authority.listScopes(), /incomplete/);
+  assert.deepEqual(await f.authority.listScopes(), {
+    scopes: [daemon],
+    faults: [{ scopeKey: f.scope.projectKey, reason: 'Managed temp scope registry is incomplete' }],
+  });
+});
+
+test('a corrupt scope is reported without hiding a healthy scope or weakening its own protection', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const ownership = new ManagedTempOwnership(f.authority, { leaseMs: 50 });
+  const healthy = await f.authority.daemonScope();
+  const healthyLease = await ownership.allocate(healthy, 'scratch', owner);
+  const corruptLease = await ownership.allocate(f.scope, 'scratch', owner);
+  await ownership.release(healthyLease.leaseId, owner);
+  await writeFile(f.registryPath, '{incomplete');
+  const result = await f.authority.listScopes();
+  assert.deepEqual(result.scopes, [healthy]);
+  assert.equal(result.faults[0]?.scopeKey, f.scope.projectKey);
+  assert.match(result.faults[0].reason, /unreadable or invalid/);
+  assert.equal((await ownership.observe(f.scope, corruptLease.entry.id)).kind, 'uncertain');
+  const observation = await ownership.observe(healthy, healthyLease.entry.id);
+  assert.equal(observation.kind, 'registered');
+  assert.equal((await ownership.compareAndClaim(observation)).kind, 'granted');
+
+  await writeFile(join(f.state, 'binding.json'), '{incomplete');
+  await assert.rejects(f.authority.listScopes());
 });
 
 test('registration and renewal compete with claims on the same managed target', async t => {

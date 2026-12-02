@@ -10,7 +10,7 @@ import { readProcessIdentity } from './daemon-process.js';
 import type { ProcessIdentity } from './daemon-process.js';
 import { acquireRunFileGuard, runFileGuardConflict } from './daemon-run-files.js';
 import type { RunFileGuard } from './daemon-run-files.js';
-import type { ManagedTempAuthority, ManagedTempScope } from './managed-temp-authority.js';
+import type { ManagedTempAuthority, ManagedTempScope, ManagedTempScopeDiscovery } from './managed-temp-authority.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectKey = /^[a-f0-9]{64}$/;
@@ -63,7 +63,10 @@ const legacyEntrySchema = z.object({
   evidenceHold: evidenceHoldSchema.nullable(),
   launches: z.array(legacyReservationSchema),
 }).strict();
-const entrySchema = legacyEntrySchema.extend({ launches: z.array(reservationSchema) });
+const entrySchema = legacyEntrySchema.extend({
+  launches: z.array(reservationSchema),
+  inactiveObservation: anchorSchema.optional(),
+});
 const registryFields = z.object({
   revision: z.number().int().positive().safe(),
   scope: scopeSchema,
@@ -143,6 +146,8 @@ export interface RegisteredObservation extends DeterminateObservation {
   readonly entryId: string;
   readonly retentionClass: TempClass;
   readonly inactiveAt: TempInactivityAnchor | null;
+  /** Same-boot comparison anchor after a conservative reobservation, or the original completion. */
+  readonly retentionAnchor: TempInactivityAnchor | null;
   readonly protectedEntry: boolean;
 }
 
@@ -350,6 +355,8 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
       || new Set(result.claims.map(claim => claim.id)).size !== result.claims.length
       || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
+        || (entry.inactiveObservation !== undefined
+          && (entry.inactiveAt === null || entry.inactiveObservation.boot === entry.inactiveAt.boot))
         || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0 || entry.evidenceHold === null))
         || (!entry.pinned && entry.evidenceHold !== null)
         || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
@@ -387,35 +394,50 @@ function guardedOwner(pid: number): ProcessIdentity | undefined {
   return identity === undefined ? undefined : { pid, startedAt: identity, commandLine: 'managed-temp' };
 }
 
-export async function listManagedTempScopes(authority: ManagedTempAuthority): Promise<readonly ManagedTempScope[]> {
+export async function listManagedTempScopes(authority: ManagedTempAuthority): Promise<ManagedTempScopeDiscovery> {
   await authority.daemonScope();
   const catalog = join(authority.stateDirectory, 'scopes');
-  const available = await privateDirectory(catalog, false).then(() => true, (error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return false;
+  const catalogIdentity = await privateDirectory(catalog, false).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return undefined;
     throw error;
   });
-  if (!available) {
+  if (catalogIdentity === undefined) {
     const payload = join(authority.payloadBase, '.insrc', 'temp');
     const entries = await privateDirectory(payload, false).then(() => readdir(payload)).catch((error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return [];
       throw error;
     });
     if (entries.length > 0) throw new TempOwnershipError('Managed temp scope catalog is missing for existing payload');
-    return [];
+    return { scopes: [], faults: [] };
   }
   const scopes: ManagedTempScope[] = [];
+  const faults: ManagedTempScopeDiscovery['faults'][number][] = [];
   for (const key of (await readdir(catalog)).sort()) {
-    if (!projectKey.test(key) && !daemonKey.test(key)) throw new TempOwnershipError('Managed temp scope catalog is inconsistent');
-    const directory = join(catalog, key);
-    await privateDirectory(directory, false);
-    const registry = await readRegistry(directory);
-    if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp scope registry is incomplete');
-    const scope = registry.scope;
-    const expected = scope.kind === 'project' ? await authority.resolve(scope.canonicalPath) : await authority.daemonScope();
-    if (!isDeepStrictEqual(scope, expected)) throw new TempOwnershipError('Managed temp scope does not match the authority');
-    scopes.push(scope);
+    try {
+      if (!projectKey.test(key) && !daemonKey.test(key)) throw new TempOwnershipError('Invalid managed temp scope key');
+      const directory = join(catalog, key);
+      await privateDirectory(directory, false);
+      const registry = await readRegistry(directory);
+      if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp scope registry is incomplete');
+      const scope = registry.scope;
+      const expected = scope.kind === 'project' ? await authority.resolve(scope.canonicalPath) : await authority.daemonScope();
+      if (!isDeepStrictEqual(scope, expected)) throw new TempOwnershipError('Managed temp scope does not match the authority');
+      const root = await privateDirectory(scope.root, false);
+      if (String(root.dev) !== registry.rootDevice || String(root.ino) !== registry.rootInode) {
+        throw new TempOwnershipError('Managed temp payload scope identity changed');
+      }
+      scopes.push(scope);
+    } catch (error) {
+      const reason = error instanceof TempOwnershipError ? error.message : 'Managed temp scope metadata is unreadable or invalid';
+      faults.push({ scopeKey: key, reason });
+    }
   }
-  return scopes;
+  const currentCatalog = await privateDirectory(catalog, false);
+  if (currentCatalog.dev !== catalogIdentity.dev || currentCatalog.ino !== catalogIdentity.ino) {
+    throw new TempOwnershipError('Managed temp scope catalog changed during discovery');
+  }
+  await authority.daemonScope();
+  return { scopes, faults };
 }
 
 export class ManagedTempOwnership {
@@ -713,6 +735,7 @@ export class ManagedTempOwnership {
     return {
       ...shared, kind: 'registered', entryId: known.id,
       retentionClass: known.retentionClass, inactiveAt: known.inactiveAt,
+      retentionAnchor: known.inactiveObservation ?? known.inactiveAt,
       protectedEntry: known.pinned || known.inactiveAt === null || known.launches.some(launch => !launch.settled),
     };
   }
@@ -977,7 +1000,15 @@ export class ManagedTempOwnership {
       const registry = await this.#loadScope(directory, key, guard);
       const recovered = await this.#recoverLaunches(directory, registry);
       let changed = recovered.some(result => result.kind !== 'protected');
+      const now = anchorSchema.parse(this.#clock());
       for (const entry of registry.entries) {
+        if (entry.inactiveAt !== null) {
+          if (entry.inactiveAt.boot !== now.boot && entry.inactiveObservation?.boot !== now.boot) {
+            entry.inactiveObservation = now;
+            changed = true;
+          }
+          continue;
+        }
         if (entry.state !== 'active' || entry.launches.some(launch => !launch.settled)) continue;
         const liveness = observeManagedTempOwner(entry.owner, this.#readOwner);
         if (liveness !== 'absent' && liveness !== 'replaced') continue;

@@ -54,7 +54,7 @@ test('separate producer and sweeper processes preserve hold and claim order acro
     process.stdout.write(JSON.stringify({ lease, hold }));
   `));
   const { lease, hold } = JSON.parse(stdout) as { lease: TempLease; hold: TempEvidenceHold };
-  assert.deepEqual(await f.authority.listScopes(), [f.scope]);
+  assert.deepEqual(await f.authority.listScopes(), { scopes: [f.scope], faults: [] });
   const storage = new ManagedTempOwnership(f.authority, { leaseMs: 1000 });
   const held = await storage.observe(f.scope, lease.entry.id);
   assert.equal(held.kind, 'registered');
@@ -120,7 +120,9 @@ test('separately opened consumers classify interrupted, corrupted and replaced s
     await writeFile(path, '{truncated');
     assert.equal((await storage.observe(f.scope, unregistered)).kind, 'uncertain');
     assert.equal((await storage.compareAndClaim(baseline)).kind, 'blocked');
-    await assert.rejects(f.authority.listScopes());
+    const discovery = await f.authority.listScopes();
+    assert.deepEqual(discovery.scopes, []);
+    assert.equal(discovery.faults[0]?.scopeKey, f.scope.projectKey);
   } finally {
     await writeFile(path, good);
   }

@@ -298,7 +298,7 @@ export function observeManagedTempOwner(owner: TempOwner, read: OwnerReader = re
   }
 }
 
-function currentClock(): TempInactivityAnchor {
+export function currentManagedTempClock(): TempInactivityAnchor {
   return anchorSchema.parse({
     wallMs: Date.now(), uptimeMs: Math.floor(uptime() * 1000),
     boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(),
@@ -451,7 +451,7 @@ export class ManagedTempOwnership {
       throw new TempOwnershipError('Managed temp lease duration must be a positive integer');
     }
     this.#readOwner = options.readOwner ?? readSameUserBirth;
-    this.#clock = options.clock ?? currentClock;
+    this.#clock = options.clock ?? currentManagedTempClock;
     this.#readMounts = options.readMounts ?? (() => readFileSync('/proc/self/mountinfo', 'utf8'));
     this.launchSupervisor = options.launchSupervisor ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
   }

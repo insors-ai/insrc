@@ -41,8 +41,8 @@ const targetIdentitySchema = z.object({
 const claimFenceSchema = z.object({
   id: z.string().regex(uuid),
   target: claimTargetSchema,
-  identity: targetIdentitySchema.nullable().default(null),
-  claimant: ownerSchema.nullable().default(null),
+  identity: targetIdentitySchema.nullable(),
+  claimant: ownerSchema.nullable(),
 }).strict();
 const evidenceHoldSchema = z.object({ holder: ownerSchema, retirementToken: z.string().regex(uuid) }).strict();
 const entrySchema = z.object({
@@ -53,18 +53,20 @@ const entrySchema = z.object({
   state: z.enum(['allocating', 'active', 'released', 'orphaned']),
   inactiveAt: anchorSchema.nullable(),
   pinned: z.boolean(),
-  pinGeneration: z.number().int().nonnegative().safe().default(0),
-  evidenceHold: evidenceHoldSchema.nullable().default(null),
-  launches: z.array(reservationSchema).default([]),
+  pinGeneration: z.number().int().nonnegative().safe(),
+  evidenceHold: evidenceHoldSchema.nullable(),
+  launches: z.array(reservationSchema),
 }).strict();
 const registrySchema = z.object({
-  version: z.literal(1),
+  // Both formats require complete protection fields. A partial v1 record
+  // cannot distinguish pre-feature state from a missing protection record.
+  version: z.union([z.literal(1), z.literal(2)]),
   revision: z.number().int().positive().safe(),
   scope: scopeSchema,
   rootDevice: z.string().regex(/^\d+$/),
   rootInode: z.string().regex(/^\d+$/),
   entries: z.array(entrySchema),
-  claims: z.array(claimFenceSchema).default([]),
+  claims: z.array(claimFenceSchema),
 }).strict();
 
 export type TempClass = z.infer<typeof retentionClass>;
@@ -439,13 +441,17 @@ export class ManagedTempOwnership {
     return { rootDevice: String(root.dev), rootInode: String(root.ino) };
   }
 
-  async #loadScope(directory: string, key: string): Promise<Registry> {
+  async #loadScope(directory: string, key: string, guard: RunFileGuard): Promise<Registry> {
     const registry = await readRegistry(directory);
     if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp registry scope is missing or inconsistent');
     await this.#verifyScope(registry.scope);
     const pin = await this.#payloadRoot(registry.scope, false);
     if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
       throw new TempOwnershipError('Managed temp payload scope identity changed');
+    }
+    if (registry.version === 1) {
+      registry.version = 2;
+      await commitRegistry(directory, registry, guard);
     }
     return registry;
   }
@@ -491,8 +497,8 @@ export class ManagedTempOwnership {
       const existing = await readRegistry(directory);
       if (existing === undefined && stagedId !== undefined) throw new TempOwnershipError('A staged entry requires an admitted scope registry');
       const registry: Registry = existing === undefined
-        ? { version: 1 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
-        : await this.#loadScope(directory, key);
+        ? { version: 2 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
+        : await this.#loadScope(directory, key, guard);
       if (!isDeepStrictEqual(scope, registry.scope)) throw new TempOwnershipError('Managed temp registry belongs to a different checkout');
       if (existing === undefined && (await readdir(scope.root)).length !== 0) {
         throw new TempOwnershipError('Managed temp scope has payload with no verified registry');
@@ -539,7 +545,7 @@ export class ManagedTempOwnership {
     const directory = await this.#scopeStorage(key, false);
     return this.#withGuard(directory, async guard => {
       this.#verifyOwner(owner);
-      const registry = await this.#loadScope(directory, key);
+      const registry = await this.#loadScope(directory, key, guard);
       const entry = registry.entries.find(item => item.id === id);
       if (entry === undefined || !isDeepStrictEqual(entry.owner, owner)) throw new TempOwnershipError('Managed temp lease owner does not match');
       if (registry.claims.some(claim => overlaps(claim.target, id))) throw new TempBusyError('A cleanup claim overlaps this lease');
@@ -577,7 +583,7 @@ export class ManagedTempOwnership {
     const directory = await this.#scopeStorage(key, false);
     return this.#withGuard(directory, async guard => {
       this.#verifyOwner(actor);
-      const registry = await this.#loadScope(directory, key);
+      const registry = await this.#loadScope(directory, key, guard);
       const entry = registry.entries.find(candidate => candidate.id === entryId);
       if (entry === undefined || entry.retentionClass !== 'evidence' || entry.state === 'allocating'
         || (entry.state === 'active' && !isDeepStrictEqual(entry.owner, actor))) {
@@ -662,7 +668,7 @@ export class ManagedTempOwnership {
       await this.#verifyScope(scope);
       const key = keyOf(scope);
       const directory = await this.#scopeStorage(key, false);
-      return await this.#withGuard(directory, async () => this.#observeTarget(await this.#loadScope(directory, key), target));
+      return await this.#withGuard(directory, async guard => this.#observeTarget(await this.#loadScope(directory, key, guard), target));
     } catch (error) {
       return { kind: 'uncertain', reason: error instanceof Error ? error.message : String(error) };
     }
@@ -674,7 +680,7 @@ export class ManagedTempOwnership {
       const key = keyOf(observation.scope);
       const directory = await this.#scopeStorage(key, false);
       return await this.#withGuard<ClaimResult>(directory, async guard => {
-        const registry = await this.#loadScope(directory, key);
+        const registry = await this.#loadScope(directory, key, guard);
         if (registry.revision !== observation.revision) return { kind: 'stale', reason: 'Managed registry revision changed' };
         const current = await this.#observeTarget(registry, observation.target);
         if (current.kind === 'uncertain') return { kind: 'blocked', reason: current.reason };
@@ -707,7 +713,7 @@ export class ManagedTempOwnership {
     }
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
-      const registry = await this.#loadScope(directory, key);
+      const registry = await this.#loadScope(directory, key, guard);
       const claim = registry.claims.find(item => item.id === id);
       if (claim === undefined || claim.claimant === null || claim.identity === null) {
         throw new TempOwnershipError('Managed cleanup claim lacks verified ownership');
@@ -769,7 +775,7 @@ export class ManagedTempOwnership {
     const [key, id, nonce] = parseLaunchToken(reservationId);
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
-      const registry = await this.#loadScope(directory, key);
+      const registry = await this.#loadScope(directory, key, guard);
       const launch = registry.entries.find(entry => entry.id === id)?.launches.find(candidate => candidate.id === nonce);
       if (launch === undefined || launch.monitor === null) throw new TempOwnershipError('Managed temp launch has no verified borrower');
       if (launch.settled) return;
@@ -797,7 +803,7 @@ export class ManagedTempOwnership {
     const key = keyOf(scope);
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
-      const registry = await this.#loadScope(directory, key);
+      const registry = await this.#loadScope(directory, key, guard);
       let changed = false;
       for (const entry of registry.entries) {
         if (entry.state !== 'active' || entry.launches.some(launch => !launch.settled)) continue;

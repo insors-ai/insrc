@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, realpath, readdir, rename, rm, stat, symlink, unlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, readdir, rename, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -29,8 +29,10 @@ async function setup(t: TestContext) {
   const scope = await authority.resolve(checkout);
   const registryPath = join(state, 'scopes', scope.projectKey, 'entries.json');
   const registry = async () => JSON.parse(await readFile(registryPath, 'utf8')) as {
+    version: number;
     revision: number;
-    entries: { id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null; pinned: boolean }[];
+    claims?: object[];
+    entries: { id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null; pinned: boolean; launches?: object[] }[];
   };
   return { authority, scope, state, checkout, registry, registryPath };
 }
@@ -148,6 +150,64 @@ test('a missing scope registry does not adopt an existing payload directory', as
   await unlink(f.registryPath);
   await assert.rejects(ownership.allocate(f.scope, 'cache', owner), /no verified registry/);
   assert.deepEqual(await readdir(f.scope.root), [lease.entry.id]);
+});
+
+test('omitted claim or launch metadata keeps both legacy and current scopes uncertain', async t => {
+  const f = await setup(t);
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 100 });
+  const owner = currentManagedTempOwner();
+  const cache = await storage.allocate(f.scope, 'cache', owner);
+  await storage.release(cache.leaseId, owner);
+  const scratch = await storage.allocate(f.scope, 'scratch', owner);
+  await storage.reserveLaunch(scratch.leaseId, owner);
+  const observation = await storage.observe(f.scope, cache.entry.id);
+  assert.equal(observation.kind, 'registered');
+  assert.equal((await storage.compareAndClaim(observation)).kind, 'granted');
+  const complete = await f.registry();
+
+  for (const version of [1, 2]) {
+    for (const missing of ['claims', 'launches']) {
+      const incomplete = structuredClone(complete);
+      incomplete.version = version;
+      if (missing === 'claims') delete incomplete.claims;
+      else {
+        const entry = incomplete.entries.find(entry => entry.id === scratch.entry.id);
+        assert.ok(entry?.launches?.length);
+        delete entry.launches;
+      }
+      const serialized = JSON.stringify(incomplete);
+      await writeFile(f.registryPath, serialized);
+      assert.equal((await storage.observe(f.scope, cache.entry.id)).kind, 'uncertain');
+      assert.equal((await storage.compareAndClaim(observation)).kind, 'blocked');
+      await assert.rejects(storage.release(scratch.leaseId, owner));
+      await assert.rejects(storage.allocate(f.scope, 'scratch', owner));
+      assert.equal(await readFile(f.registryPath, 'utf8'), serialized);
+    }
+  }
+});
+
+test('a complete legacy scope migrates once with its claim and unresolved launch intact', async t => {
+  const f = await setup(t);
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 100 });
+  const owner = currentManagedTempOwner();
+  const cache = await storage.allocate(f.scope, 'cache', owner);
+  await storage.release(cache.leaseId, owner);
+  const scratch = await storage.allocate(f.scope, 'scratch', owner);
+  await storage.reserveLaunch(scratch.leaseId, owner);
+  const before = await storage.observe(f.scope, cache.entry.id);
+  assert.equal(before.kind, 'registered');
+  assert.equal((await storage.compareAndClaim(before)).kind, 'granted');
+  const legacy = { ...await f.registry(), version: 1 };
+  await writeFile(f.registryPath, JSON.stringify(legacy));
+
+  const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 100 });
+  assert.equal((await f.registry()).version, 1);
+  const current = await reopened.observe(f.scope, cache.entry.id);
+  assert.equal(current.kind, 'registered');
+  assert.deepEqual(await f.registry(), { ...legacy, version: 2, revision: legacy.revision + 1 });
+  assert.equal((await reopened.compareAndClaim(current)).kind, 'protected');
+  await assert.rejects(reopened.release(scratch.leaseId, owner), /launch remains protected/);
+  assert.equal((await f.registry()).revision, legacy.revision + 1);
 });
 
 test('release preserves durable evidence holds and rejects a stale or unverified retirement', async t => {

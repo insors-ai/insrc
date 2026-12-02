@@ -20,8 +20,10 @@ import { join } from 'node:path';
 function bearsOnRegistry(line: string): boolean {
 	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return false; }
 	if (/^[["']/.test(line)) { return true; }
-	const key = (line.split('=')[0] ?? '').trim();
-	return !key.startsWith('//') && /registry/i.test(key.split(/[;#]/)[0] ?? '');
+	// Exactly the names the audit folder builder carries over ('registry' and '@scope:registry'); a setting
+	// that merely has 'registry' in its name, such as omit-lockfile-registry-resolved, is not one.
+	const key = ((line.split('=')[0] ?? '').trim().split(/[;#]/)[0] ?? '').trim();
+	return /^(?:.*:)?registry(?:\[\])?$/i.test(key) && !key.startsWith('//');
 }
 
 /**

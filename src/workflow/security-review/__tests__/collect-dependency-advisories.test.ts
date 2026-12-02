@@ -1044,6 +1044,8 @@ test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry p
 				'node_modules/alias': { name: 'real', version: '4.0.0', resolved: registry('real', '4.0.0') },
 				'node_modules/fromgit': { version: '5.0.0', resolved: 'git+ssh://git@github.com/o/fromgit.git#0123456' },
 				'node_modules/tarball': { version: '6.0.0', resolved: 'https://example.com/tarball.tgz' },
+				// The right path on a host that is not a registry the audit asks.
+				'node_modules/elsewhere': { version: '10.0.0', resolved: 'https://unrelated.example/elsewhere/-/elsewhere-10.0.0.tgz' },
 				'node_modules/swapped': { version: '7.0.0', resolved: registry('other', '7.0.0') },
 				'packages/member': { name: 'member', version: '8.0.0' },
 				'node_modules/member': { resolved: 'packages/member', link: true },
@@ -1063,6 +1065,7 @@ test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry p
 		const offRegistry = 'not verified -- it does not come from a package registry';
 		assert.deepEqual([...result.unresolvedDependencies].sort(), [
 			`npm:dangling: ${local}`,
+			`npm:elsewhere@10.0.0: ${offRegistry}`,
 			`npm:flagged@9.0.0: ${offRegistry}`,
 			`npm:fromgit@5.0.0: ${offRegistry}`,
 			`npm:member@8.0.0: ${local}`,
@@ -1162,6 +1165,8 @@ test('collectDependencyAdvisories: npm -- the project .npmrc need not be a revie
 		assert.notEqual(one, none);
 		assert.notEqual(await identityWith('registry=https://two.example/\n'), one);
 		assert.notEqual(await identityWith('registry=https://one.example/\n@a:registry=https://one.example/\n'), one);
+		// A setting that only has 'registry' in its name is not one the audit carries over.
+		assert.equal(await identityWith('registry=https://one.example/\nomit-lockfile-registry-resolved=true\n'), one);
 		// A change that cannot alter the registry leaves the identity as it was.
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=literal\nsave-exact=true\n; note\n'), one);
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=another\nsave-exact=false\n'), one);
@@ -1173,6 +1178,29 @@ test('collectDependencyAdvisories: npm -- the project .npmrc need not be a revie
 			return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } });
 		});
 		assert.equal((await collectDependencyAdvisories(repo, targets)).contentStable, false);
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: npm -- a tarball from the registry the audit asks is verified, one from another host is not', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: {
+				'node_modules/mine': { version: '1.0.0', resolved: 'https://registry.example/npm/mine/-/mine-1.0.0.tgz' },
+				'node_modules/public': { version: '2.0.0', resolved: 'https://registry.npmjs.org/public/-/public-2.0.0.tgz' },
+				'node_modules/other': { version: '3.0.0', resolved: 'https://registry.other.example/other/-/other-3.0.0.tgz' },
+			},
+		}));
+		_setConfigGetForTests(async () => shellOk('https://registry.example/npm/\n'));
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:mine@1.0.0', 'npm:public@2.0.0']);
+		assert.deepEqual(result.unresolvedDependencies, ['npm in .: npm:other@3.0.0: not verified -- it does not come from a package registry']);
 	} finally {
 		cleanup(repo);
 	}

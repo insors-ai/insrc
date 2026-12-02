@@ -18,6 +18,7 @@ const daemonKey = /^daemon-[a-f0-9-]{36}$/;
 const leaseToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})$/;
 const launchToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})\.([a-f0-9-]{36})$/;
 const limit = 8 * 1024 * 1024;
+const quarantinePrefix = '.insrc-quarantine-';
 const scopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('project'), canonicalPath: z.string(), projectKey: z.string().regex(projectKey), root: z.string() }).strict(),
   z.object({ kind: z.literal('daemon'), installationId: z.string().regex(uuid), scopeKey: z.string().regex(daemonKey), root: z.string() }).strict(),
@@ -109,7 +110,7 @@ export interface TempEvidenceHold {
 
 export type TempEvidenceDisposition = 'published' | 'no-longer-required';
 export type RelativeTarget = string;
-export type RemovalOutcome = 'removed' | 'unchanged' | 'unresolved';
+export type RemovalOutcome = 'unchanged' | 'unresolved' | { readonly kind: 'removed'; readonly receipt: string };
 
 interface DeterminateObservation {
   readonly scope: ManagedTempScope;
@@ -137,8 +138,30 @@ export type EligibilityObservation = RegisteredObservation | ProvenAbsentObserva
 };
 
 export type ClaimResult =
-  | { readonly kind: 'granted'; readonly claimId: string }
+  | { readonly kind: 'granted'; readonly claimId: string; readonly quarantineTarget: RelativeTarget }
   | { readonly kind: 'stale' | 'protected' | 'blocked'; readonly reason: string };
+
+export interface ManagedTempCleanupClaim {
+  readonly claimId: string;
+  readonly scope: ManagedTempScope;
+  readonly rootIdentity: DeterminateObservation['rootIdentity'];
+  readonly target: RelativeTarget;
+  readonly identity: DeterminateObservation['identity'] | null;
+  readonly claimant: TempOwner | null;
+  readonly quarantineTarget: RelativeTarget;
+}
+
+function cleanupClaim(registry: Registry, claim: Registry['claims'][number]): ManagedTempCleanupClaim {
+  return {
+    claimId: `${keyOf(registry.scope)}.${claim.id}`,
+    scope: registry.scope,
+    rootIdentity: { device: registry.rootDevice, inode: registry.rootInode },
+    target: claim.target,
+    identity: claim.identity,
+    claimant: claim.claimant,
+    quarantineTarget: `${quarantinePrefix}${claim.id}`,
+  };
+}
 
 export class TempOwnershipError extends Error {
   override readonly name = 'TempOwnershipError';
@@ -158,6 +181,8 @@ interface OwnershipOptions {
   readonly atAllocationBoundary?: (stage: AllocationBoundary) => void;
   readonly launchSupervisor?: string;
   readonly readMounts?: () => string;
+  /** Internal verifier supplied by the qualified contained removal implementation. */
+  readonly verifyRemovalReceipt?: (claim: ManagedTempCleanupClaim, receipt: string) => Promise<boolean>;
   readonly beforeClaimCommit?: () => void;
 }
 
@@ -645,6 +670,9 @@ export class ManagedTempOwnership {
   }
 
   async #observeTarget(registry: Registry, target: RelativeTarget): Promise<EligibilityObservation> {
+    if (target.startsWith(quarantinePrefix)) {
+      return { kind: 'uncertain', reason: 'Managed quarantine is owned by a cleanup claim' };
+    }
     const identity = await this.#targetIdentity(registry, target);
     if (identity === undefined) return { kind: 'uncertain', reason: 'Managed cleanup target is missing or changed' };
     const known = registry.entries.find(entry => overlaps(entry.id, target));
@@ -690,10 +718,15 @@ export class ManagedTempOwnership {
           return { kind: 'protected', reason: 'Managed entry or overlapping claim is protected' };
         }
         const id = randomUUID();
-        registry.claims.push({ id, claimant: currentManagedTempOwner(), target: current.target, identity: current.identity });
+        const claim = { id, claimant: currentManagedTempOwner(), target: current.target, identity: current.identity };
+        const { claimId, quarantineTarget } = cleanupClaim(registry, claim);
+        if (await this.#targetIdentity(registry, quarantineTarget) !== undefined) {
+          return { kind: 'blocked', reason: 'Managed cleanup quarantine is already occupied' };
+        }
+        registry.claims.push(claim);
         this.options.beforeClaimCommit?.();
         await commitRegistry(directory, registry, guard);
-        return { kind: 'granted', claimId: `${key}.${id}` };
+        return { kind: 'granted', claimId, quarantineTarget };
       });
     } catch (error) {
       const reason = (error as NodeJS.ErrnoException)?.code === 'ENOSPC' ? 'Managed temp authority cannot persist claim: ENOSPC'
@@ -702,13 +735,24 @@ export class ManagedTempOwnership {
     }
   }
 
-  /** Accept a verified filesystem result from the sweeper. Partial traversal or
-   * unresolved quarantine must retain the claim by reporting unresolved. */
+  /** Discover durable fences without relying on an earlier worker's response. */
+  async listCleanupClaims(scope: ManagedTempScope): Promise<readonly ManagedTempCleanupClaim[]> {
+    await this.#verifyScope(scope);
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, false);
+    return this.#withGuard(directory, async guard => {
+      const registry = await this.#loadScope(directory, key, guard);
+      return registry.claims.map(claim => cleanupClaim(registry, claim));
+    });
+  }
+
+  /** Confirm both final paths and require a qualified receipt for removal. */
   async settleClaim(claimId: string, result: RemovalOutcome): Promise<void> {
     const token = leaseToken.exec(claimId);
     const key = token?.[1], id = token?.[2];
     if (key === undefined || id === undefined || !uuid.test(id)) throw new TempOwnershipError('Invalid managed cleanup claim');
-    if (result !== 'removed' && result !== 'unchanged' && result !== 'unresolved') {
+    if (result !== 'unchanged' && result !== 'unresolved'
+      && (result?.kind !== 'removed' || typeof result.receipt !== 'string' || result.receipt.length === 0)) {
       throw new TempOwnershipError('Unknown managed cleanup outcome');
     }
     const directory = await this.#scopeStorage(key, false);
@@ -723,11 +767,17 @@ export class ManagedTempOwnership {
         throw new TempOwnershipError('Managed cleanup claimant state is live or uncertain');
       }
       if (result === 'unresolved') return;
+      const recovery = cleanupClaim(registry, claim);
+      const removed = result !== 'unchanged';
+      if (removed && await this.options.verifyRemovalReceipt?.(recovery, result.receipt) !== true) {
+        throw new TempOwnershipError('Managed cleanup has no verified removal receipt for this claim');
+      }
       const current = await this.#targetIdentity(registry, claim.target);
-      if (result === 'removed' ? current !== undefined : !isDeepStrictEqual(current, claim.identity)) {
+      const quarantine = await this.#targetIdentity(registry, recovery.quarantineTarget);
+      if (quarantine !== undefined || (removed ? current !== undefined : !isDeepStrictEqual(current, claim.identity))) {
         throw new TempOwnershipError('Managed cleanup result does not match the verified target');
       }
-      if (result === 'removed') registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
+      if (removed) registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
       registry.claims = registry.claims.filter(item => item.id !== id);
       await commitRegistry(directory, registry, guard);
     });

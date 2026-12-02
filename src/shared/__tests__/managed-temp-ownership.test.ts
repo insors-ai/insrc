@@ -412,7 +412,7 @@ test('authority exhaustion blocks a claim while exhausted payload writes leave m
   assert.equal((await fullPayload.observe(f.scope, lease.entry.id)).kind, 'registered');
 });
 
-test('a cleanup worker crash preserves its claim until a later worker verifies settlement', async t => {
+test('a restarted worker discovers a claim after the original worker exits without reporting it', async t => {
   const f = await setup(t);
   const owner = currentManagedTempOwner();
   const storage = new ManagedTempOwnership(f.authority, { leaseMs: 2000 });
@@ -420,26 +420,63 @@ test('a cleanup worker crash preserves its claim until a later worker verifies s
   await storage.release(lease.leaseId, owner);
   const authorityUrl = new URL('../managed-temp-authority.js', import.meta.url).href;
   const ownershipUrl = new URL('../managed-temp-ownership.js', import.meta.url).href;
-  const { stdout } = await execute(process.execPath, [
+  await assert.rejects(execute(process.execPath, [
     '--import', 'tsx', '--input-type=module', '--eval',
     `const { openManagedTempAuthority } = await import(process.argv[1]);
      const { ManagedTempOwnership } = await import(process.argv[2]);
      const authority = await openManagedTempAuthority(process.argv[3]);
      const storage = new ManagedTempOwnership(authority, { leaseMs: 2000 });
      const scope = await authority.resolve(process.argv[4]);
-     process.stdout.write(JSON.stringify(await storage.compareAndClaim(await storage.observe(scope, process.argv[5]))));`,
+     const result = await storage.compareAndClaim(await storage.observe(scope, process.argv[5]));
+     process.exit(result.kind === 'granted' ? 23 : 24);`,
     authorityUrl, ownershipUrl, f.state, f.checkout, lease.entry.id,
-  ]);
-  const prior = JSON.parse(stdout) as { kind: string; claimId: string };
-  assert.equal(prior.kind, 'granted');
+  ]), { code: 23, stdout: '' });
   const restarted = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 2000 });
+  const [prior] = await restarted.listCleanupClaims(f.scope);
+  assert.equal(prior?.target, lease.entry.id);
+  assert.ok(prior.claimant);
+  assert.notEqual(prior.claimant.pid, owner.pid);
   const observed = await restarted.observe(f.scope, lease.entry.id);
   assert.equal(observed.kind, 'registered');
   assert.equal((await restarted.compareAndClaim(observed)).kind, 'protected');
   await restarted.settleClaim(prior.claimId, 'unresolved');
   await assert.rejects(restarted.pin(f.scope, lease.entry.id, owner), TempBusyError);
-  await assert.rejects(restarted.settleClaim(prior.claimId, 'removed'), /does not match/);
-  await rm(lease.entry.path, { recursive: true });
-  await restarted.settleClaim(prior.claimId, 'removed');
+  await restarted.settleClaim(prior.claimId, 'unchanged');
+  assert.deepEqual(await restarted.listCleanupClaims(f.scope), []);
+});
+
+test('an interrupted quarantine retains the fence until exact verified removal', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 2000 });
+  const lease = await storage.allocate(f.scope, 'evidence', owner);
+  await storage.release(lease.leaseId, owner);
+  const observed = await storage.observe(f.scope, lease.entry.id);
+  assert.equal(observed.kind, 'registered');
+  const granted = await storage.compareAndClaim(observed);
+  assert.equal(granted.kind, 'granted');
+  const [claim] = await storage.listCleanupClaims(f.scope);
+  assert.equal(claim?.claimId, granted.claimId);
+  assert.equal(claim.quarantineTarget, granted.quarantineTarget);
+  const quarantine = join(f.scope.root, claim.quarantineTarget);
+  await rename(lease.entry.path, quarantine);
+  assert.equal((await storage.observe(f.scope, claim.quarantineTarget)).kind, 'uncertain');
+
+  const completion = { kind: 'removed' as const, receipt: 'fixture removal receipt' };
+  await assert.rejects(storage.settleClaim(claim.claimId, completion), /no verified removal receipt/);
+  await assert.rejects(storage.settleClaim(claim.claimId, 'unchanged'), /does not match/);
+  const resumed = new ManagedTempOwnership(await openManagedTempAuthority(f.state), {
+    leaseMs: 2000,
+    async verifyRemovalReceipt(candidate, receipt) {
+      assert.deepEqual(candidate, claim);
+      return receipt === completion.receipt;
+    },
+  });
+  await assert.rejects(resumed.settleClaim(claim.claimId, completion), /does not match/);
+  assert.deepEqual(await resumed.listCleanupClaims(f.scope), [claim]);
+  await rm(quarantine, { recursive: true });
+  await assert.rejects(resumed.settleClaim(claim.claimId, { ...completion, receipt: 'another claim receipt' }), /no verified removal receipt/);
+  await resumed.settleClaim(claim.claimId, completion);
+  assert.deepEqual(await resumed.listCleanupClaims(f.scope), []);
   assert.equal((await f.registry()).entries.length, 0);
 });

@@ -12,20 +12,22 @@ function requireScopedToken(value: string, projectKey: string): void {
 }
 
 export function managedTempHandlers(repos: () => Promise<readonly { path: string }[]>): RpcHandlers {
+  const readiness = (operation: 'allocate' | 'launch'): RpcHandlers[string] => async (params, context) => {
+    if (!context?.managedTempPeer) return { status: 'unsupported' };
+    const input = MANAGED_TEMP_INPUT.readiness.safeParse(params);
+    if (!input.success) return { status: 'scope-denied' };
+    try {
+      await admitManagedTempProject(input.data.fullProjectPath, repos);
+      return { status: await checkManagedTempStorage(operation) };
+    } catch (error) {
+      return { status: error instanceof ManagedTempScopeDenied ? 'scope-denied' : 'failed' };
+    }
+  };
   return {
-    'temp.readiness': async (params, context) => {
-      if (!context?.managedTempPeer) return { status: 'unsupported' };
-      const input = MANAGED_TEMP_INPUT.readiness.safeParse(params);
-      if (!input.success) return { status: 'scope-denied' };
-      try {
-        await admitManagedTempProject(input.data.fullProjectPath, repos);
-        return { status: await checkManagedTempStorage() };
-      } catch (error) {
-        return { status: error instanceof ManagedTempScopeDenied ? 'scope-denied' : 'failed' };
-      }
-    },
+    'temp.readiness': readiness('allocate'),
+    'temp.launchReadiness': readiness('launch'),
     ...Object.fromEntries((Object.keys(MANAGED_TEMP_INPUT) as (keyof typeof MANAGED_TEMP_INPUT)[])
-      .filter(operation => operation !== 'readiness').map(operation => [
+      .filter(operation => operation !== 'readiness' && operation !== 'launchReadiness').map(operation => [
         `temp.${operation}`,
         async (params: unknown, context?: TrustedRpcContext) => {
           const actor = context?.managedTempPeer;

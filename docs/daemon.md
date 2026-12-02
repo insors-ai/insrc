@@ -2150,6 +2150,32 @@ Runs online; typically takes < 10 s.
 
 Increase verbosity with `INSRC_LOG_LEVEL=debug ./daemon-ctl.sh restart`.
 
+### Provision an existing managed temp parent
+
+The managed allocator requires the installation user to own
+`<temp>/.insrc`.
+An existing parent with group or other write access, such as mode `0775`,
+reports `failed` readiness. Check that existing writers run as the
+installation user before removing shared write access.
+
+From the built backend root, run this as the daemon installation user with
+the daemon's temp and authority settings. The command verifies the bound
+directory and removes only its group and other write bits. Existing file
+permissions, logs and evidence stay in place.
+
+```bash
+node --input-type=module -e '
+  import { daemonTempAuthority } from "./out/daemon/managed-temp-resolve.js"
+  import { provisionManagedTempParent } from "./out/shared/managed-temp-authority.js"
+  await provisionManagedTempParent(await daemonTempAuthority())
+'
+```
+
+Use `insrc_temp_readiness` with `operation: "launch"` before supervised
+work. It checks the daemon's launch protocol, the host supervisor and the
+host's command approval capability without allocating payload. Omitting the
+operation checks direct allocation.
+
 ### Multi-turn state token seems corrupted
 
 The `insrc_analyze_step` server holds run state in memory keyed

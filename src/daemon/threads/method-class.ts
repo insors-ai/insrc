@@ -75,6 +75,7 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['temp.pin', 'session', false],
 	['temp.retirePin', 'session', false],
 	['temp.readiness', 'session', false],
+	['temp.launchReadiness', 'session', false],
 	['temp.bindBorrower', 'session', false],
 	['temp.armBorrower', 'session', false],
 	['temp.confirmLaunch', 'session', false],

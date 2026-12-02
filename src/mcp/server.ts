@@ -43,8 +43,10 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
-import { MANAGED_TEMP_INPUT } from '../shared/managed-temp-ipc.js';
-import { MANAGED_TEMP_RUN_INPUT, runMcpManagedTemp } from './managed-temp-launch.js';
+import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
+import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
+import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
+import { MANAGED_TEMP_RUN_INPUT, runMcpManagedTemp, supportsManagedTempHostLaunch } from './managed-temp-launch.js';
 import type { LaunchReservation } from '../shared/managed-temp-ownership.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
@@ -297,10 +299,18 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 		['insrc_temp_retire_pin', 'retirePin', 'insrc retire temp evidence pin', 'Retire the exact evidence hold using its generation, retirement token and explicit disposition.'],
 		['insrc_temp_readiness', 'readiness', 'insrc managed temp readiness', 'Check live peer, checkout admission and managed temp storage without creating payload or authority files.'],
 	] as const) {
-		const inputSchema: ZodRawShape = MANAGED_TEMP_INPUT[operation].shape;
+		const inputSchema: ZodRawShape = operation === 'readiness' ? MANAGED_TEMP_READINESS_INPUT.shape : MANAGED_TEMP_INPUT[operation].shape;
 		registerAndRecord(name, { title, description, inputSchema }, async args => {
 			try {
-				const result = operation === 'prepareLaunch'
+				let result: unknown;
+				if (operation === 'readiness') {
+					const { operation: intended, fullProjectPath } = MANAGED_TEMP_READINESS_INPUT.parse(args);
+					const launch = intended === 'launch';
+					const readiness = await managedTempCall<{ status: ManagedTempReadiness }>(launch ? 'launchReadiness' : 'readiness', { fullProjectPath });
+					const hostSupportsLaunch = supportsManagedTempHostLaunch(server) && (!allowedTools || allowedTools.has('insrc_temp_run_launch'));
+					result = launch && readiness.status === 'ready' && (!hostSupportsLaunch || !await probeManagedTempSupervisor())
+						? { status: 'unsupported' } : readiness;
+				} else result = operation === 'prepareLaunch'
 					? { reservationId: (await managedTempCall<LaunchReservation>(operation, args)).reservationId }
 					: await managedTempCall(operation, args);
 				return { content: [{ type: 'text', text: JSON.stringify(result) }] };

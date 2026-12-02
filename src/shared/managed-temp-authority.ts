@@ -58,6 +58,33 @@ export function captureManagedTempBase(): string {
   return tmpdir();
 }
 
+/** Explicit upgrade for an existing shared-write parent. Never called by readiness. */
+export async function provisionManagedTempParent(authority: ManagedTempAuthority): Promise<void> {
+  await authority.daemonScope();
+  const parent = join(authority.payloadBase, '.insrc');
+  const base = await lstat(authority.payloadBase, { bigint: true });
+  const directory = await open(parent, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try {
+    const info = await directory.stat({ bigint: true });
+    if (!info.isDirectory() || info.dev !== base.dev || info.uid !== BigInt(requireUid())
+      || !sameIdentity(identity(info), identity(await lstat(parent, { bigint: true })))) {
+      throw new TempPathError('Managed temp parent is not owned by the installation on its bound filesystem');
+    }
+    const mode = Number(info.mode & 0o7777n);
+    const ownerControlledMode = mode & ~0o022;
+    if (mode !== ownerControlledMode) {
+      await directory.chmod(ownerControlledMode);
+      await directory.sync();
+    }
+    const current = await lstat(parent, { bigint: true });
+    if (!sameIdentity(identity(info), identity(current)) || (current.mode & 0o022n) !== 0n) {
+      throw new TempPathError('Managed temp parent changed during provisioning');
+    }
+  } finally {
+    await directory.close();
+  }
+}
+
 function identity(info: { dev: bigint; ino: bigint }): FileIdentity {
   return { device: String(info.dev), inode: String(info.ino) };
 }

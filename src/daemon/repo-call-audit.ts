@@ -251,6 +251,7 @@ export const RPC_AUDIT: Readonly<Record<string, AuditEntry>> = {
 	'temp.pin': { kind: 'daemon-store', evidence: 'managed-temp-rpc.ts records a private evidence hold' },
 	'temp.retirePin': { kind: 'daemon-store', evidence: 'managed-temp-rpc.ts retires a private evidence hold' },
 	'temp.readiness': { kind: 'read-only', evidence: 'managed-temp-rpc.ts checks peer, scope and storage health without initializing authority' },
+	'temp.launchReadiness': { kind: 'read-only', evidence: 'managed-temp-rpc.ts checks the admitted scope, storage and installed launch protocol without initializing authority' },
 	'temp.bindBorrower': { kind: 'daemon-store', evidence: 'managed-temp-rpc.ts binds a verified process to a private launch reservation' },
 	'temp.armBorrower': { kind: 'daemon-store', evidence: 'managed-temp-rpc.ts records the one-shot native exec grant and its private marker' },
 	'temp.confirmLaunch': { kind: 'daemon-store', evidence: 'managed-temp-rpc.ts durably settles proved launch termination for the owning actor' },

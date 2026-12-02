@@ -2556,6 +2556,14 @@
           "type": "string",
           "minLength": 1,
           "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "operation": {
+          "description": "Check direct allocation or supervised launch. Defaults to allocate.",
+          "type": "string",
+          "enum": [
+            "allocate",
+            "launch"
+          ]
         }
       },
       "required": [

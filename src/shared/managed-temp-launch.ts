@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { Duplex } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { MANAGED_TEMP_LAUNCH_MODE, TempOwnershipError, currentManagedTempOwner } from './managed-temp-ownership.js';
@@ -20,6 +20,15 @@ export type ManagedTempLaunchAuthority = Pick<ManagedTempOwnership,
 export function managedTempSupervisorPath(): string {
   const testOverride = process.env['INSRC_TEST_HOOKS'] === '1' ? process.env['INSRC_TEST_MANAGED_TEMP_SUPERVISOR'] : undefined;
   return testOverride ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
+}
+
+export function probeManagedTempSupervisor(): Promise<boolean> {
+  if (process.platform !== 'linux') return Promise.resolve(false);
+  return new Promise(resolve => {
+    execFile(managedTempSupervisorPath(), [`${MANAGED_TEMP_LAUNCH_MODE}-probe`], {
+      env: {}, timeout: 2000, maxBuffer: 256,
+    }, (error, output) => resolve(error === null && output === `SUPPORTED ${MANAGED_TEMP_LAUNCH_MODE}\n`));
+  });
 }
 
 function waitForGate(channel: Duplex, pid: number, reservation: LaunchReservation): Promise<TempOwner> {

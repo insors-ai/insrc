@@ -8,6 +8,7 @@ import {
 } from '../shared/managed-temp-authority.js';
 import type { ProjectTempLocation } from '../shared/managed-temp-authority.js';
 import { PATHS } from '../shared/paths.js';
+import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 
 // Captured when the daemon runtime (or its worker) loads, before handling work.
@@ -56,7 +57,7 @@ export async function resolveManagedProjectTemp(
 }
 
 /** Read-only readiness can precede the first resolution and initializes no authority files. */
-export async function checkManagedTempStorage(): Promise<ManagedTempReadiness> {
+export async function checkManagedTempStorage(operation: 'allocate' | 'launch' = 'allocate'): Promise<ManagedTempReadiness> {
   const state = authorityPath();
   if (!isAbsolute(state) || dirname(state) === state) return 'failed';
   try {
@@ -73,17 +74,19 @@ export async function checkManagedTempStorage(): Promise<ManagedTempReadiness> {
     const payload = join(root, 'temp');
     const canonicalState = join(await realpath(dirname(state)), basename(state));
     if (canonicalState === payload || canonicalState.startsWith(`${payload}${sep}`)) return 'failed';
+    const baseInfo = await lstat(base);
+    if (!baseInfo.isDirectory()) return 'failed';
     for (const [path, mask] of [[root, 0o022], [payload, 0o077]] as const) {
       const info = await lstat(path).catch((error: NodeJS.ErrnoException) => {
         if (error.code === 'ENOENT') return undefined;
         throw error;
       });
       if (info === undefined) break;
-      if (!info.isDirectory() || info.uid !== process.getuid?.() || (info.mode & mask) !== 0) return 'failed';
+      if (!info.isDirectory() || info.dev !== baseInfo.dev || info.uid !== process.getuid?.() || (info.mode & mask) !== 0) return 'failed';
       await access(path, constants.W_OK | constants.X_OK);
     }
     await access(base, constants.W_OK | constants.X_OK);
-    return 'ready';
+    return operation === 'launch' && !await probeManagedTempSupervisor() ? 'unsupported' : 'ready';
   } catch {
     return 'failed';
   }

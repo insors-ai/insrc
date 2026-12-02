@@ -67,6 +67,19 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 	}
 	assert.deepEqual(body(await call('readiness')), { status: 'ready' });
 	assert.deepEqual(body(await call('readiness', { fullProjectPath: foreign })), { status: 'scope-denied' });
+	assert.deepEqual(body(await call('readiness', { operation: 'launch' })), { status: 'ready' });
+	assert.deepEqual(body(await call('readiness', { operation: 'launch', fullProjectPath: foreign })), { status: 'scope-denied' });
+	for (const executable of [join(root, 'missing-supervisor'), '/bin/true']) {
+		const client = await startMcp(home, checkout, 'unsupported-supervisor', {
+			...supervisorEnv, INSRC_TEST_MANAGED_TEMP_SUPERVISOR: executable,
+		}, () => assert.fail('readiness must never request command approval'));
+		clients.push(client);
+		const readiness = (operation: string) => client.client.callTool({
+			name: 'insrc_temp_readiness', arguments: { fullProjectPath: checkout, operation },
+		});
+		assert.deepEqual(body(await readiness('allocate')), { status: 'ready' });
+		assert.deepEqual(body(await readiness('launch')), { status: 'unsupported' });
+	}
 	await assert.rejects(stat(state), { code: 'ENOENT' });
 	await assert.rejects(stat(join(base, '.insrc')), { code: 'ENOENT' });
 	assert.equal((await call('allocate', { fullProjectPath: foreign, retentionClass: 'scratch' })).isError, true);
@@ -109,6 +122,9 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 	assert.match(JSON.stringify(wrongOwner.content), /owner does not match/);
 	const noApproval = await startMcp(home, checkout, 'unsupported-host', supervisorEnv);
 	clients.push(noApproval);
+	assert.deepEqual(body(await noApproval.client.callTool({
+		name: 'insrc_temp_readiness', arguments: { fullProjectPath: checkout, operation: 'launch' },
+	})), { status: 'unsupported' });
 	const unavailable = await noApproval.client.callTool({ name: 'insrc_temp_run_launch', arguments: { ...open, argv } });
 	assert.equal(unavailable.isError, true);
 	assert.match(JSON.stringify(unavailable.content), /requires host command approval/);

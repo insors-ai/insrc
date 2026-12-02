@@ -360,11 +360,18 @@ int main(int argc, char **argv) {
  const char *binary = argv[0];
  signal(SIGPIPE, SIG_IGN);
  signal(SIGCHLD, SIG_DFL); /* A direct child's PID cannot be reused before our waitpid. */
- if (argc == 2 && !strcmp(argv[1], "preflight")) {
+ int managed_probe = argc == 2 && !strcmp(argv[1], "managed-temp-v2-probe");
+ if (argc == 2 && (!strcmp(argv[1], "preflight") || managed_probe)) {
   int fd = pidfd(getpid());
   if (fd < 0 || prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) < 0
    || syscall(SYS_pidfd_send_signal, fd, 0, NULL, 0) < 0) return 3;
-  close(fd); puts("SUPPORTED"); return 0;
+  close(fd);
+  if (managed_probe) {
+   char birth[256];
+   if (marker(getpid(), birth, sizeof(birth)) < 0) return 3;
+   puts("SUPPORTED managed-temp-v2");
+  } else puts("SUPPORTED");
+  return 0;
  }
  if (argc > 1 && !strcmp(argv[1], "control")) return client(argc - 1, argv + 1);
  if (argc > 1 && !strcmp(argv[1], "rpc")) return public_rpc(argc - 1, argv + 1);

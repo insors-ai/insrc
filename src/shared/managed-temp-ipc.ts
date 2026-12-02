@@ -17,12 +17,16 @@ export const MANAGED_TEMP_INPUT = {
     disposition: z.enum(['published', 'no-longer-required']),
   }).strict(),
   readiness: z.object({ fullProjectPath }).strict(),
+  launchReadiness: z.object({ fullProjectPath }).strict(),
   openLaunch: z.object({ fullProjectPath, reservationId }).strict(),
   bindBorrower: z.object({ fullProjectPath, reservationId, monitor }).strict(),
   armBorrower: z.object({ fullProjectPath, reservationId, monitor }).strict(),
   confirmLaunch: z.object({ fullProjectPath, reservationId }).strict(),
 } as const;
 export type ManagedTempOperation = keyof typeof MANAGED_TEMP_INPUT;
+export const MANAGED_TEMP_READINESS_INPUT = MANAGED_TEMP_INPUT.readiness.extend({
+  operation: z.enum(['allocate', 'launch']).optional().describe('Check direct allocation or supervised launch. Defaults to allocate.'),
+});
 const PEER_METHODS: ReadonlySet<string> = new Set(Object.keys(MANAGED_TEMP_INPUT).map(operation => `temp.${operation}`));
 
 export function managedTempNeedsPeer(method: string): boolean {

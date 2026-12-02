@@ -8,8 +8,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import {
-  captureManagedTempBase, initializeManagedTempAuthority, openManagedTempAuthority, TempPathError,
+  captureManagedTempBase, initializeManagedTempAuthority, openManagedTempAuthority, provisionManagedTempParent, TempPathError,
 } from '../managed-temp-authority.js';
+import { currentManagedTempOwner, ManagedTempOwnership } from '../managed-temp-ownership.js';
 import type { DaemonTempLocation, ProjectTempLocation } from '../managed-temp-authority.js';
 import { body, rpc, startDaemon, startMcp } from '../../mcp/__tests__/helpers/mcp-e2e.js';
 
@@ -89,6 +90,33 @@ test('independent scoped clients resolve the same canonical project root', async
   const project = await daemon.resolve(f.checkout);
   assert.deepEqual((await resolveInChild(f.state, f.checkout, f.base)).project, project);
   assert.deepEqual(await (await openManagedTempAuthority(f.state)).resolve(f.checkout), project);
+});
+
+test('explicit provisioning upgrades a shared-write parent and preserves existing files', async t => {
+  const f = await fixture(t);
+  const parent = join(f.base, '.insrc');
+  await mkdir(parent);
+  await chmod(parent, 0o775);
+  const log = join(parent, 'daemon.log');
+  const evidence = join(parent, 'evidence.txt');
+  await writeFile(log, 'existing log', { mode: 0o644 });
+  await writeFile(evidence, 'retained evidence', { mode: 0o600 });
+  const authority = await initializeManagedTempAuthority(f.base, f.state);
+  const scope = await authority.resolve(f.checkout);
+  const ownership = new ManagedTempOwnership(authority, { leaseMs: 1000 });
+  const actor = currentManagedTempOwner();
+  await assert.rejects(ownership.allocate(scope, 'scratch', actor), /parent is not owner-controlled/);
+  const { ino } = await stat(parent);
+  await provisionManagedTempParent(authority);
+  await provisionManagedTempParent(authority);
+  const updated = await stat(parent);
+  assert.equal(updated.ino, ino);
+  assert.equal(updated.mode & 0o777, 0o755);
+  assert.equal(await readFile(log, 'utf8'), 'existing log');
+  assert.equal(await readFile(evidence, 'utf8'), 'retained evidence');
+  assert.equal((await stat(log)).mode & 0o777, 0o644);
+  assert.equal((await stat(evidence)).mode & 0o777, 0o600);
+  assert.ok((await stat((await ownership.allocate(scope, 'scratch', actor)).entry.path)).isDirectory());
 });
 
 test('child temp overrides cannot initialize or change the installed managed base', async t => {

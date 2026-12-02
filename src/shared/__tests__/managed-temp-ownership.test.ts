@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,7 @@ import {
   currentManagedTempOwner, managedTempInactiveElapsed, ManagedTempOwnership, observeManagedTempOwner, TempBusyError, TempOwnershipError,
 } from '../managed-temp-ownership.js';
 import type { TempInactivityAnchor } from '../managed-temp-ownership.js';
+import { readProcessIdentity } from '../daemon-process.js';
 
 const execute = promisify(execFile);
 const boot = '01234567-89ab-cdef-0123-456789abcdef';
@@ -154,7 +156,7 @@ test('release preserves durable evidence holds and rejects a stale or unverified
   const lease = await storage.allocate(f.scope, 'evidence', owner);
   const { id } = lease.entry;
   const first = await storage.pin(f.scope, id, owner);
-  assert.equal(await storage.pin(f.scope, id, owner), first);
+  assert.deepEqual(await storage.pin(f.scope, id, owner), first);
   await storage.release(lease.leaseId, owner);
   const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 50, clock: () => anchor(180) });
   const held = (await f.registry()).entries[0];
@@ -162,17 +164,32 @@ test('release preserves durable evidence holds and rejects a stale or unverified
   assert.equal(held.pinned, true);
   assert.equal(held.retentionClass, 'evidence');
   assert.deepEqual(held.inactiveAt, anchor(100));
-  await assert.rejects(reopened.retirePin(f.scope, id, first, { ...owner, identity: 'stale-owner' }), TempOwnershipError);
+  const other = spawn(process.execPath, ['-e', 'process.stdout.write("ready"); setInterval(() => {}, 1000)'], { stdio: ['ignore', 'pipe', 'ignore'] });
+  const exited = once(other, 'exit');
+  try {
+    await once(other.stdout, 'data');
+    assert.ok(other.pid);
+    const identity = readProcessIdentity(other.pid);
+    assert.ok(identity);
+    const authenticatedActor = { pid: identity.pid, identity: identity.startedAt };
+    await assert.rejects(reopened.pin(f.scope, id, authenticatedActor), /Only the existing evidence holder/);
+    await assert.rejects(reopened.retirePin(f.scope, id,
+      { ...first, retirementToken: 'f38ca538-7410-4ac7-a6fb-b54b52876188' }, 'published', authenticatedActor),
+    /not authorized/);
+  } finally {
+    other.kill();
+    await exited;
+  }
   assert.equal((await f.registry()).entries[0]?.pinned, true);
-  await reopened.retirePin(f.scope, id, first, owner);
+  await reopened.retirePin(f.scope, id, first, 'published', owner);
   const ordinary = (await f.registry()).entries[0];
   assert.equal(ordinary?.pinned, false);
   assert.deepEqual(ordinary?.inactiveAt, held.inactiveAt);
   assert.ok(ordinary?.inactiveAt);
   assert.equal(managedTempInactiveElapsed(ordinary.inactiveAt, anchor(180)), 80);
   const next = await reopened.pin(f.scope, id, owner);
-  assert.ok(next > first);
-  await assert.rejects(reopened.retirePin(f.scope, id, first, owner), /generation changed/);
+  assert.ok(next.generation > first.generation);
+  await assert.rejects(reopened.retirePin(f.scope, id, first, 'published', owner), /generation changed/);
   assert.equal((await f.registry()).entries[0]?.pinned, true);
 });
 
@@ -199,7 +216,7 @@ test('evidence holds share the guarded scope revision and reject overlapping cle
     assert.equal(result.entries[0]?.pinned, true);
     assert.ok(fence.status === 'rejected' ? fence.reason instanceof TempBusyError : fence.value === 'stale');
     assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'protected');
-    await storage.retirePin(f.scope, id, pin.value, owner);
+    await storage.retirePin(f.scope, id, pin.value, 'no-longer-required', owner);
     assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'stale');
     assert.deepEqual((await f.registry()).entries[0]?.inactiveAt, before.entries[0]?.inactiveAt);
   } else {

@@ -33,6 +33,7 @@ const reservationSchema = z.object({
 const claimTargetSchema = z.string().refine(path =>
   !path.includes('\\') && !path.includes('\0') && path.split('/').every(part => part !== '' && part !== '.' && part !== '..'));
 const claimFenceSchema = z.object({ id: z.string().regex(uuid), target: claimTargetSchema }).strict();
+const evidenceHoldSchema = z.object({ holder: ownerSchema, retirementToken: z.string().regex(uuid) }).strict();
 const entrySchema = z.object({
   id: z.string().regex(uuid),
   owner: ownerSchema,
@@ -42,6 +43,7 @@ const entrySchema = z.object({
   inactiveAt: anchorSchema.nullable(),
   pinned: z.boolean(),
   pinGeneration: z.number().int().nonnegative().safe().default(0),
+  evidenceHold: evidenceHoldSchema.nullable().default(null),
   launches: z.array(reservationSchema).default([]),
 }).strict();
 const registrySchema = z.object({
@@ -86,6 +88,13 @@ export interface BorrowerProof {
   readonly owner: TempOwner;
   readonly monitor: TempOwner;
 }
+
+export interface TempEvidenceHold {
+  readonly generation: number;
+  readonly retirementToken: string;
+}
+
+export type TempEvidenceDisposition = 'published' | 'no-longer-required';
 
 export class TempOwnershipError extends Error {
   override readonly name = 'TempOwnershipError';
@@ -215,7 +224,8 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
       || new Set(result.claims.map(claim => claim.id)).size !== result.claims.length
       || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
-        || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0))
+        || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0 || entry.evidenceHold === null))
+        || (!entry.pinned && entry.evidenceHold !== null)
         || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
         || entry.launches.some(launch => launch.settled && launch.monitor === null)
         || (entry.state !== 'active' && entry.launches.some(launch => !launch.settled)))) {
@@ -371,7 +381,7 @@ export class ManagedTempOwnership {
       }
       const entry: EntryRecord = {
         id: randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
-        state: 'allocating', inactiveAt: null, pinned: false, pinGeneration: 0, launches: [],
+        state: 'allocating', inactiveAt: null, pinned: false, pinGeneration: 0, evidenceHold: null, launches: [],
       };
       registry.entries.push(entry);
       await commitRegistry(directory, registry, guard);
@@ -424,9 +434,9 @@ export class ManagedTempOwnership {
     });
   }
 
-  async #updateEvidence(
-    scope: ManagedTempScope, entryId: string, actor: TempOwner, update: (entry: EntryRecord) => void,
-  ): Promise<number> {
+  async #updateEvidence<T>(
+    scope: ManagedTempScope, entryId: string, actor: TempOwner, update: (entry: EntryRecord) => T,
+  ): Promise<T> {
     await this.#verifyScope(scope);
     if (!uuid.test(entryId)) throw new TempOwnershipError('Invalid managed evidence entry');
     const key = keyOf(scope);
@@ -443,28 +453,45 @@ export class ManagedTempOwnership {
         throw new TempBusyError('An overlapping cleanup claim holds this evidence');
       }
       const previous = entry.pinned;
-      update(entry);
+      const result = update(entry);
       if (previous !== entry.pinned) await commitRegistry(directory, registry, guard);
-      return entry.pinGeneration;
+      return result;
     });
   }
 
   /** Callers provide the admitted scope and verified actor. A hold survives release. */
-  async pin(scope: ManagedTempScope, entryId: string, actor: TempOwner): Promise<number> {
+  async pin(scope: ManagedTempScope, entryId: string, actor: TempOwner): Promise<TempEvidenceHold> {
     return this.#updateEvidence(scope, entryId, actor, entry => {
-      if (entry.pinned) return;
+      if (entry.evidenceHold !== null) {
+        if (!isDeepStrictEqual(entry.evidenceHold.holder, actor)) {
+          throw new TempOwnershipError('Only the existing evidence holder can recover its retirement authorization');
+        }
+        return { generation: entry.pinGeneration, retirementToken: entry.evidenceHold.retirementToken };
+      }
       if (!Number.isSafeInteger(entry.pinGeneration + 1)) throw new TempOwnershipError('Evidence hold generation exhausted');
+      const retirementToken = randomUUID();
       entry.pinGeneration++;
       entry.pinned = true;
+      entry.evidenceHold = { holder: { ...actor }, retirementToken };
+      return { generation: entry.pinGeneration, retirementToken };
     });
   }
 
   /** Retire exactly the observed hold without moving the inactivity anchor. */
-  async retirePin(scope: ManagedTempScope, entryId: string, generation: number, actor: TempOwner): Promise<void> {
-    if (!Number.isSafeInteger(generation) || generation <= 0) throw new TempOwnershipError('Invalid evidence hold generation');
+  async retirePin(
+    scope: ManagedTempScope, entryId: string, hold: TempEvidenceHold, disposition: TempEvidenceDisposition, actor: TempOwner,
+  ): Promise<void> {
+    if (!Number.isSafeInteger(hold.generation) || hold.generation <= 0) throw new TempOwnershipError('Invalid evidence hold generation');
+    if (disposition !== 'published' && disposition !== 'no-longer-required') {
+      throw new TempOwnershipError('Evidence retirement requires an explicit disposition');
+    }
     await this.#updateEvidence(scope, entryId, actor, entry => {
-      if (generation !== entry.pinGeneration) throw new TempOwnershipError('Evidence hold generation changed');
+      if (hold.generation !== entry.pinGeneration) throw new TempOwnershipError('Evidence hold generation changed');
+      if (entry.evidenceHold === null || entry.evidenceHold.retirementToken !== hold.retirementToken) {
+        throw new TempOwnershipError('Evidence retirement is not authorized by this hold');
+      }
       entry.pinned = false;
+      entry.evidenceHold = null;
     });
   }
 

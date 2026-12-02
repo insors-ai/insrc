@@ -157,12 +157,15 @@ function interpreterLine(file: string): string[] | undefined {
  * same order is used. `env` is the reduced environment, whose cargo home (if any)
  * is already known to lie outside the repository.
  */
-export function cargoAuditSearchEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+export function cargoAuditSearchEnvironment(env: NodeJS.ProcessEnv, reviewedRepo: string): NodeJS.ProcessEnv {
 	const cargoHome = env['CARGO_HOME'] ?? (env['HOME'] !== undefined && isAbsolute(env['HOME']) ? join(env['HOME'], '.cargo') : undefined);
 	if (cargoHome === undefined || !isAbsolute(cargoHome)) { return env; }
+	// The home is outside the repository, but its `bin` folder may be a link that leads in.
+	const bin = `${cargoHome}${sep}bin`;
+	if (isInsideRepo(bin, reviewedRepo)) { return env; }
 	const key = Object.keys(env).find(name => (process.platform === 'win32' ? name.toUpperCase() : name) === 'PATH') ?? 'PATH';
 	const searchPath = env[key];
-	return { ...env, [key]: [realPathOf(`${cargoHome}${sep}bin`), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
+	return { ...env, [key]: [realPathOf(bin), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
 }
 
 /**

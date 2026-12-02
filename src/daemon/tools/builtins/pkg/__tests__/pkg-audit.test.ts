@@ -417,10 +417,21 @@ test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, fo
 		} finally { _setPkgAuditShellForTests(); }
 
 		// The search environment puts only an absolute cargo home first, and leaves the rest alone.
-		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: '/h' })['PATH'], ['/h/bin', '/a'].join(delimiter));
-		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', HOME: '/u' })['PATH'], ['/u/.cargo/bin', '/a'].join(delimiter));
-		assert.deepEqual(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: 'relative' }), { PATH: '/a', CARGO_HOME: 'relative' });
+		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: '/h' }, s.repo)['PATH'], ['/h/bin', '/a'].join(delimiter));
+		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', HOME: '/u' }, s.repo)['PATH'], ['/u/.cargo/bin', '/a'].join(delimiter));
+		assert.deepEqual(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: 'relative' }, s.repo), { PATH: '/a', CARGO_HOME: 'relative' });
 		assert.deepEqual(auditArgv('cargo').argv, ['cargo', 'audit', '--json']);
+
+		// A cargo home outside the repository whose bin folder leads into it adds nothing to the search path.
+		const linkedHome = join(s.root, 'linked-home');
+		mkdirSync(linkedHome);
+		mkdirSync(join(s.repo, 'cargo-bin'));
+		symlinkSync(join(s.repo, 'cargo-bin'), join(linkedHome, 'bin'));
+		assert.deepEqual(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: linkedHome }, s.repo), { PATH: '/a', CARGO_HOME: linkedHome });
+		// ... so an auditor placed there is never found, and one outside is.
+		s.program(join(s.repo, 'cargo-bin', 'cargo-audit'));
+		const outside = s.program(join(s.tools, 'cargo-audit'));
+		assert.deepEqual(findReviewedProgram('cargo-audit', s.repo, cargoAuditSearchEnvironment({ PATH: s.tools, CARGO_HOME: linkedHome }, s.repo)), { ok: true, path: outside });
 	} finally { s.cleanup(); }
 });
 

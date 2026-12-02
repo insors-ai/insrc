@@ -591,7 +591,7 @@ export const pkgAuditTool: Tool = {
       // The program is looked up, and started, on one and the same environment: its '#!' line is
       // resolved from the child's own search path, so that is what has to be checked.
       env = reviewedRepoEnvironment(reviewedRepo);
-      if (argv[0] === 'cargo-audit') { env = cargoAuditSearchEnvironment(env); }
+      if (argv[0] === 'cargo-audit') { env = cargoAuditSearchEnvironment(env, reviewedRepo); }
       const program = findReviewedProgram(argv[0]!, reviewedRepo, env);
       if (!program.ok) { return fail('pkg_audit', program.reason); }
       // What was checked is what runs.

@@ -23,6 +23,17 @@
           "revision": 2,
           "at": "2026-12-02T16:06:58.071Z",
           "externalId": "7351460805"
+        },
+        {
+          "target": {
+            "entityId": "HLD-5324e04f06fc2842",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E202612025324e04f/HLD.md"
+          },
+          "revision": 3,
+          "at": "2026-12-02T19:15:25.889Z",
+          "externalId": "7355870481"
         }
       ],
       "binding": {

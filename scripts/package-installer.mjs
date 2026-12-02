@@ -176,6 +176,20 @@ export async function assertCommittedSource(run, scope, sourceCommit) {
   const status = await scope.start('git', ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS], { budgetMs: run.budgets.fileMs });
   if (status.code !== 0 || readFileSync(status.log, 'utf8').trim()) throw new Error('Release source inputs are uncommitted');
 }
+export async function readCommittedMigrations(run, scope, sourceCommit, configured) {
+  run.assertOwner();
+  if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sourceCommit)) throw new Error('Expected an exact release source revision');
+  const result = await scope.start('git', ['cat-file', 'blob', `${sourceCommit}:package.json`], { outputLimitBytes: 4 * 1024 * 1024 });
+  if (result.code !== 0 || result.timedOut || result.interrupted || result.launchError) throw new Error('Cannot read committed package metadata');
+  run.assertOwner();
+  const pkg = JSON.parse(readFileSync(result.log, 'utf8'));
+  if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) throw new Error('Committed package metadata must be an object');
+  const { parseSourceMigrations } = await import('../out/installer/dev.js');
+  const { canonicalJson } = await import('../out/installer/release-descriptor.js');
+  const migrations = parseSourceMigrations(pkg.insrcInstaller);
+  if (configured !== undefined && canonicalJson(configured) !== canonicalJson(migrations)) throw new Error('Configured migrations differ from the committed ordered hook list');
+  return migrations;
+}
 /** Production build must be called only under canonical writer ownership. */
 export async function packageInstaller(run, scope, config) {
   run.assertOwner();
@@ -183,7 +197,7 @@ export async function packageInstaller(run, scope, config) {
   const root = run.root;
   // Reject missing real entries before target qualification or large copying.
   validateEntrypoints(root, ENTRIES);
-  const { target, qualification, runtimeArchive, sourceCommit, releaseId, baseUrl, outputDirectory, compatiblePredecessors = [], migrations = [] } = config;
+  const { target, qualification, runtimeArchive, sourceCommit, releaseId, baseUrl, outputDirectory, compatiblePredecessors = [] } = config;
   const archiveKey = `${target.os}-${target.arch}`, archiveSha = policy.archives[archiveKey];
   if (!archiveSha) throw new Error('Runtime target does not match official policy');
   const { requireNativeQualification, requireEnabledNativeTarget } = await import('../out/installer/native-qualification.js');
@@ -192,6 +206,7 @@ export async function packageInstaller(run, scope, config) {
   const binding = join(root, 'out/installer/native/control.node'), nativeBytes = readFileSync(binding);
   requireNativeQualification(target, sha256(nativeBytes), qualification);
   await assertCommittedSource(run, scope, sourceCommit);
+  const migrations = await readCommittedMigrations(run, scope, sourceCommit, config.migrations);
   let parent = resolve(outputDirectory);
   for (const input of ['out', 'src', 'scripts', 'packages', 'node_modules']) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot be inside source inputs');
   mkdirSync(parent, { recursive: true, mode: 0o700 });

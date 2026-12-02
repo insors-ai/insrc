@@ -176,7 +176,7 @@ export function parseDevPreparation(input: unknown): DevPreparationRecord {
   return record;
 }
 
-export function parseDevHooks(input: unknown): HookReference[] {
+export function parseSourceMigrations(input: unknown): HookReference[] {
   if (input === undefined) return [];
   const value = parseDevRecord(hooksValidator, input), seen = new Set<string>();
   for (const hook of value.migrations) {

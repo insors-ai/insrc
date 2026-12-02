@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDevSourceOffer, devCandidateFromReceipt, devPreparationPaths, installedReceiptMode, parseDevDelivery,
-  parseDevHooks, parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer } from '../dev.js';
+  parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer, parseSourceMigrations } from '../dev.js';
 import type { DevPreparationRecord, DevReleaseReceipt, DevSourceIntent } from '../dev.js';
 import { parseDevPreparationResult, parseDevWorkerCancel, parseDevWorkerLaunch } from '../dev-worker.js';
 import type { DevPreparationResult } from '../dev-worker.js';
@@ -150,10 +150,10 @@ test('preparation protocol binds paths source nonce run and bounded complete res
 });
 
 test('commit migration metadata preserves order and rejects malformed or duplicate hooks', () => {
-  assert.deepEqual(parseDevHooks(undefined), []);
+  assert.deepEqual(parseSourceMigrations(undefined), []);
   const migrations = [{ id: 'second', version: '2', module: 'hooks/second.js' }, { id: 'first', version: '1', module: 'hooks/first.js' }];
-  assert.deepEqual(parseDevHooks({ schemaVersion: 1, migrations }), migrations);
+  assert.deepEqual(parseSourceMigrations({ schemaVersion: 1, migrations }), migrations);
   for (const value of [null, {}, { schemaVersion: 2, migrations }, { schemaVersion: 1, migrations, extra: true },
     { schemaVersion: 1, migrations: [...migrations, migrations[0]] }, { schemaVersion: 1, migrations: [{ ...migrations[0], module: '../escape' }] },
-    { schemaVersion: 1, migrations: [{ ...migrations[0], execute: true }] }]) assert.throws(() => parseDevHooks(value));
+    { schemaVersion: 1, migrations: [{ ...migrations[0], execute: true }] }]) assert.throws(() => parseSourceMigrations(value));
 });

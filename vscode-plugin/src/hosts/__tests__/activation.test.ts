@@ -19,17 +19,16 @@ test('extension.ts constructs the AiHostRegistry (HostSpecs + real HostEnv/HostF
   assert.match(entry, /vscode\.env\.uriScheme/, 'binds the real uriScheme into HostEnv');
   assert.match(entry, /defaultHostFileSystem/, 'uses the real node:fs HostFileSystem');
   assert.match(entry, /registerHostCommands\(\{\s*commands,\s*consent,\s*status,\s*registry\s*\}\)/, 'wires the durable command with the s1 surfaces');
-  // launch target resolved from the SAME daemon home S002 installs (reuse, not a new path).
-  assert.match(entry, /join\(daemonRoot, 'scripts', 'insrc-mcp'\)/, 'resolves the launch target from the S002 daemon home');
+  assert.match(entry, /installerActivation\.mcpTarget\(\)/, 'uses the verified managed launch target');
+  assert.match(entry, /if \(managed \|\| !installerActivation\.allowsLegacyMcp\(\)\) return managed/);
+  assert.match(entry, /join\(PATHS\.insrc, 'daemon', 'scripts', 'insrc-mcp'\)/, 'legacy MCP uses the configured daemon home');
 });
 
 test('the activation-time host-wire step runs through the guarded runOnboarding sequence (S005 coalescing) and only fires when present hosts exist', () => {
   const entry = readFileSync(join(PKG, 'src', 'extension.ts'), 'utf8');
-  // S005: the host-wire offer now runs inside the coalesced runOnboarding sequence
-  // (the registry is passed in), not a standalone activation IIFE. offerHostWiring
-  // still internally no-ops (no prompt) when no host is present.
   assert.match(entry, /runOnboarding\(\{[^}]*registry[^}]*\}\)/, 'the wire step flows through runOnboarding');
-  assert.match(entry, /void \(async \(\) =>[\s\S]*runOnboarding[\s\S]*catch \{/, 'onboarding (incl. the wire step) is fire-and-forget + guarded');
+  assert.match(entry, /createInstallerActivation\(\{[^}]*onReady: onDaemonReady/);
+  assert.match(entry, /if \(!signal\.aborted\) await runOnboarding\(/, 'readiness cancellation guards host wiring');
 });
 
 test('contributes.commands includes insrc.hosts.wire alongside the S002 daemon entries (palette reachability, k6)', () => {
@@ -45,7 +44,9 @@ test('contributes.commands includes insrc.hosts.wire alongside the S002 daemon e
 
 test('sync-assets bundles the canonical steering block so the steering body ships with the extension', () => {
   const pkg = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8'));
-  assert.match(pkg.scripts?.['sync-assets'] ?? '', /sync-client-runtime-assets\.mjs vscode/, 'sync-assets copies the canonical steering block');
+  assert.match(pkg.scripts?.['sync-assets'] ?? '', /installer-package\.ts stage/);
+  const stage = readFileSync(join(PKG, 'scripts', 'installer-package.ts'), 'utf8');
+  assert.match(stage, /syncClientRuntimeAssets\('vscode', undefined\)/, 'installer asset staging also copies the canonical steering block');
   const source = readFileSync(join(PKG, '..', 'src', 'prompts', 'steering-block.md'));
   const bundled = readFileSync(join(PKG, 'assets', 'steering-block.md'));
   assert.ok(source.equals(bundled), 'assets/steering-block.md byte-matches src/prompts/steering-block.md (run `npm run sync-assets`)');

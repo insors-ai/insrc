@@ -87,6 +87,32 @@ test('selected-control-discovery-matrix-and-read-only-missing-home', async () =>
   }
 });
 
+test('confirmed immediate control rechecks the complete drain before spawning the manager', async () => {
+  const { root, control, selected, frame, mockObservation } = await setup();
+  try {
+    await mkdir(dirname(selected.node), { recursive: true });
+    await writeFile(selected.node, `#!/bin/sh\nexec ${quote(process.execPath)} "$@"\n`, { mode: 0o700 });
+    await mkdir(dirname(selected.managerEntry), { recursive: true });
+    const proof = { operationId: 'existing-drain', releaseId: selected.releaseId, instanceId: 'daemon-1' };
+    const request = { action: 'stop', shutdownMode: 'immediate', operationId: proof.operationId } as const;
+    const active = { operationId: proof.operationId, phase: 'quiescing' as const };
+    const busy = { ...frame, status: 'busy' as const, selected, active };
+    const response = { protocolVersion: 1, operationId: proof.operationId, kind: 'progress', state: active, retryable: false };
+    await writeFile(selected.managerEntry, `
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+assert.deepEqual(JSON.parse(readFileSync(0, 'utf8')), ${JSON.stringify({ ...request, protocolVersion: 1, installationId: frame.installationId })});
+process.stdout.write(${JSON.stringify(JSON.stringify(response) + '\n')});
+`);
+    await mockObservation(busy);
+    await assert.rejects(control.execute(request, { selected, expectedImmediate: proof }), { code: 'selection-changed' });
+    await mockObservation({ ...busy, immediateStop: { ...proof, instanceId: 'stale' } });
+    await assert.rejects(control.execute(request, { selected, expectedImmediate: proof }), { code: 'selection-changed' });
+    await mockObservation({ ...busy, immediateStop: proof });
+    assert.deepEqual(await control.execute(request, { selected, expectedImmediate: proof }), response);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test('installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames', async () => {
   const { root, home, control, selected, frame, mockObservation } = await setup();
   try {

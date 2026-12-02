@@ -14,6 +14,11 @@ import type { DisposableLike, DisposableSink, RegisterCommandFn } from './types.
 export type InsrcCommandId =
   | 'insrc.daemon.install'
   | 'insrc.daemon.upgrade'
+  | 'insrc.daemon.start'
+  | 'insrc.daemon.stop'
+  | 'insrc.daemon.restart'
+  | 'insrc.daemon.retryMigration'
+  | 'insrc.daemon.retryInstall'
   | 'insrc.hosts.wire'
   | 'insrc.workspace.register'
   | 'insrc.settings.refresh'

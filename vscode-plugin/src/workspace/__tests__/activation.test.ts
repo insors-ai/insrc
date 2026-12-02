@@ -20,12 +20,10 @@ test('extension.ts constructs the WorkspaceRegistrar over the shared client + re
 });
 
 test('the activation-time workspace register runs through the guarded runOnboarding sequence (S005 coalescing; S001 never-throws)', () => {
-  // S005 replaced the standalone activation-time offerWorkspaceRegistration IIFE
-  // with the coalesced runOnboarding capstone, which drives the register step
-  // (over the same registrar/folders/prompts) inside one guarded fire-and-forget IIFE.
   const entry = readFileSync(join(PKG, 'src', 'extension.ts'), 'utf8');
   assert.match(entry, /runOnboarding\(\{[^}]*registrar[^}]*folders[^}]*prompts[^}]*\}\)/, 'the register step flows through runOnboarding');
-  assert.match(entry, /void \(async \(\) =>[\s\S]*runOnboarding[\s\S]*catch \{/, 'onboarding (incl. the register step) is fire-and-forget + guarded');
+  assert.match(entry, /createInstallerActivation\(\{[^}]*onReady: onDaemonReady/);
+  assert.match(entry, /if \(!signal\.aborted\) await runOnboarding\(/, 'readiness cancellation guards registration');
 });
 
 test('contributes.commands includes insrc.workspace.register alongside the S002 daemon + S003 hosts entries (k6)', () => {

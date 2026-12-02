@@ -11,17 +11,16 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ONBOARDING_SRC = join(HERE, '..');
 const PKG = join(HERE, '..', '..', '..'); // vscode-plugin/
 
-test('extension.ts calls runOnboarding exactly ONCE (guarded fire-and-forget) and NO LONGER fires the three separate offer IIFEs', () => {
+test('extension.ts routes one coalesced onboarding call through guarded daemon readiness', () => {
   const entry = readFileSync(join(PKG, 'src', 'extension.ts'), 'utf8');
-  assert.match(entry, /runOnboarding\(\{ registrar, registry, consent, status, folders, prompts, onboarded \}\)/, 'one coalesced runOnboarding call');
+  assert.match(entry, /runOnboarding\(\{ registrar, registry, consent, status, folders, prompts, onboarded,/);
+  assert.equal((entry.match(/await runOnboarding\(/g) ?? []).length, 1, 'one coalesced runOnboarding call');
   // The scattered offers no longer run directly from activation.
   assert.doesNotMatch(entry, /await offerDaemonInstall\(/, 'offerDaemonInstall no longer fired directly from activation');
   assert.doesNotMatch(entry, /await offerHostWiring\(/, 'offerHostWiring no longer fired directly from activation');
   assert.doesNotMatch(entry, /await offerWorkspaceRegistration\(/, 'offerWorkspaceRegistration no longer fired directly from activation');
-  // Exactly one fire-and-forget IIFE remains (the guarded onboarding call).
-  const iifes = entry.match(/void \(async \(\) =>/g) ?? [];
-  assert.equal(iifes.length, 1, 'the three scattered offer IIFEs collapse into one');
-  assert.match(entry, /void \(async \(\) =>[\s\S]*runOnboarding[\s\S]*catch \{/, 'the onboarding call is fire-and-forget + guarded (S001 never-throws)');
+  assert.match(entry, /createInstallerActivation\(\{[^}]*onReady: onDaemonReady/);
+  assert.match(entry, /if \(!signal\.aborted\) await runOnboarding\(/);
   // The OnboardingStore is built over workspaceState, distinct key from the S004 dismissed flag.
   assert.match(entry, /ONBOARDED_KEY/, 'the onboarded flag uses a distinct workspaceState key');
   assert.match(entry, /context\.workspaceState\.(get|update)/, 'the OnboardingStore persists via context.workspaceState');

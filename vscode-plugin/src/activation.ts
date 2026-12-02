@@ -116,6 +116,8 @@ export function createDaemonConnection(address: string) {
 interface InstallerActivationDeps extends Pick<ActivationDeps, 'client' | 'status' | 'probeTimeoutMs' | 'onSettled'> {
   control?: Pick<InstallerControl, 'location' | 'inspect' | 'execute'> | undefined;
   onReady(signal: AbortSignal, managed: boolean): Promise<void> | void;
+  operationId?: () => string | undefined;
+  onObservation?: (value: InstallationInspection | undefined, autostarting: boolean) => string | undefined;
   pollMs?: number;
 }
 
@@ -130,6 +132,7 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
   let mcpTarget: McpLaunchTarget | undefined;
   let legacy = deps.control === undefined;
   let started = false;
+  let autostarting = false;
 
   function clearReady() {
     mcpTarget = undefined;
@@ -164,7 +167,9 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
         const deadline = setTimeout(() => probe.abort(), budget);
         const expired = new Promise<undefined>(resolve => probe.signal.addEventListener('abort', () => resolve(undefined), { once: true }));
         try {
-          observation = await Promise.race([control.inspect({ signal: probe.signal, timeoutMs: budget }), expired]);
+          const operationId = deps.operationId?.();
+          observation = await Promise.race([control.inspect({ signal: probe.signal, timeoutMs: budget,
+            ...(operationId ? { operationId } : {}) }), expired]);
         } catch { /* A package without discovery can still use ordinary IPC. */ }
         finally { clearTimeout(deadline); }
       }
@@ -172,6 +177,7 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
         if (pendingProbe === probe && !lifecycle.signal.aborted) {
           clearReady();
           legacy = false;
+          deps.onObservation?.(undefined, autostarting);
           deps.status.set({ state: 'errored', detail: 'Installer discovery timed out' });
         }
         return;
@@ -179,6 +185,7 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
 
       legacy = !control || observation?.status === 'unmanaged' || observation?.status === 'unsupported';
       if (!observation || legacy) {
+        deps.onObservation?.(undefined, autostarting);
         const state = await runReachabilityProbe({ ...deps, probeTimeoutMs: Math.max(1, until - performance.now()), signal: probe.signal });
         if (!current()) return;
         mcpTarget = undefined;
@@ -188,29 +195,34 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
       }
 
       const { selected, daemon, status } = observation;
+      const startSelected = !!control && autostart && status === 'stopped' && !!selected;
+      const observationDetail = deps.onObservation?.(observation, startSelected || autostarting);
       if (control && status === 'ready' && selected && daemon) {
         const { home, installationId } = control.location;
         const key = JSON.stringify([installationId, daemon.releaseId, daemon.instanceId, daemon.endpoint.address]);
         mcpTarget = selected.mcpEntry ? { command: '/usr/bin/env',
           args: ['-u', 'NODE_OPTIONS', '-u', 'NODE_PATH', '-u', 'NODE_COMPILE_CACHE',
             `INSRC_HOME=${home}`, `INSRC_INSTALLATION_ID=${installationId}`, selected.node, selected.mcpEntry] } : undefined;
-        if (ready?.key !== key) {
-          deps.status.set({ state: 'running' });
-          reconcile(key, true);
+        if (ready?.key !== key || observationDetail !== undefined || deps.status.current().state !== 'running') {
+          deps.status.set(observationDetail === undefined ? { state: 'running' } : { state: 'running', detail: observationDetail });
         }
+        if (ready?.key !== key) reconcile(key, true);
         return;
       }
 
       clearReady();
-      if (control && autostart && status === 'stopped' && selected) {
+      if (control && startSelected && selected) {
+        autostarting = true;
         deps.status.set({ state: 'unknown', detail: 'Starting the selected daemon' });
         void control.execute({ action: 'start', operationId: randomUUID() }, { selected, signal: lifecycle.signal })
-          .then(() => refresh(), async () => {
+          .catch(() => { /* State comes from a subsequent owner observation. */ })
+          .then(async () => {
+            autostarting = false;
             if (lifecycle.signal.aborted) return;
             await refresh();
           }).catch(() => { /* State comes from a subsequent owner observation. */ });
       } else {
-        const detail = observation.code ?? (status === 'missing' ? 'Daemon installation is missing' : `Installation is ${status}`);
+        const detail = observationDetail ?? observation.code ?? (status === 'missing' ? 'Daemon installation is missing' : `Installation is ${status}`);
         deps.status.set({ state: status === 'stopped' || status === 'missing' ? 'stopped' : status === 'busy' ? 'unknown' : 'errored', detail });
       }
     } finally {

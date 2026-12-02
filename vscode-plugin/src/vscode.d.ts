@@ -161,6 +161,7 @@ declare module 'vscode' {
     export function showTextDocument(document: unknown, options?: { readonly preview?: boolean | undefined; readonly preserveFocus?: boolean | undefined }): PromiseLike<unknown>;
     /** Surface a non-blocking warning toast (S006 edit-governance notes, e.g. non-git revert). */
     export function showWarningMessage(message: string, ...items: string[]): PromiseLike<string | undefined>;
+    export function showWarningMessage(message: string, options: MessageOptions, ...items: string[]): PromiseLike<string | undefined>;
     /** Create a webview panel in `showOptions` column (S004 sc9 WebviewPanelHost). */
     export function createWebviewPanel(
       viewType: string,

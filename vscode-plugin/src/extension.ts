@@ -119,7 +119,10 @@ export function activate(context: vscode.ExtensionContext): void {
   }
   const connection = createDaemonConnection(installerControl?.location.daemonEndpoint.address ?? PATHS.sockFile);
   const { client, read: readDaemon } = connection;
-  const installerActivation = createInstallerActivation({ control: installerControl, client, status, onReady: onDaemonReady });
+  const installerActivation = createInstallerActivation({ control: installerControl, client, status, onReady: onDaemonReady,
+    operationId: () => installerCommands.operationId(),
+    onObservation: (observation, autostarting) => installerCommands.observe(observation, autostarting),
+  });
   context.subscriptions.push(installerActivation);
   // Connection sessions outlive every manager view; no socket is opened until requested.
   const connectionsOwner = new ConnectionsWorkbenchOwner({ openLane: connection.openLane });
@@ -135,7 +138,7 @@ export function activate(context: vscode.ExtensionContext): void {
     (command, callback) => vscode.commands.registerCommand(command, callback),
     context.subscriptions,
   );
-  context.subscriptions.push(registerInstallerTerminalCommands({
+  const installerCommands = registerInstallerTerminalCommands({
     commands,
     host: vscode.window,
     extensionPath: context.extensionPath,
@@ -146,6 +149,12 @@ export function activate(context: vscode.ExtensionContext): void {
       `Open the installer terminal to upgrade insrc from ${offer.currentReleaseId} to ${offer.candidateReleaseId}?`,
       {}, 'Open Installer',
     ) === 'Open Installer',
+    confirmImmediate: async () => await vscode.window.showWarningMessage(
+      'Stop the daemon immediately? Active work may be interrupted.', { modal: true }, 'Stop Immediately',
+    ) === 'Stop Immediately',
+    showOutcome: message => { void vscode.window.showInformationMessage(`insrc: ${message}`, {}); },
+    showProgress: detail => status.set({ state: 'unknown', detail }),
+    refresh: installerActivation.refresh,
     noUpgrade: () => { void vscode.window.showInformationMessage('The selected insrc installation is current.', {}); },
     showFailure: (reason, manualCommand) => {
       if (manualCommand === undefined) { void vscode.window.showErrorMessage(`insrc: ${reason}`); return; }
@@ -154,7 +163,8 @@ export function activate(context: vscode.ExtensionContext): void {
         return undefined;
       }).catch(() => { void vscode.window.showErrorMessage('insrc: Could not copy the installer command.'); });
     },
-  }));
+  });
+  context.subscriptions.push(installerCommands);
   const consent = createConsentGate((message, options, ...items) =>
     vscode.window.showInformationMessage(message, options, ...items),
   );
@@ -397,7 +407,11 @@ export function activate(context: vscode.ExtensionContext): void {
         dispose: () => panel.dispose(),
       };
     },
-    pickMenu: (items) => Promise.resolve(vscode.window.showQuickPick(items, { placeHolder: 'insrc' })),
+    pickMenu: async items => {
+      const picked = await vscode.window.showQuickPick([...items, ...installerCommands.menuActions()], { placeHolder: 'insrc' });
+      if (picked && 'run' in picked) { await picked.run(); return undefined; }
+      return picked;
+    },
     gateway: daemonData,
     logger: panelLog,
     // S005: the daemon + workflows tab bodies. S006: the Debug tab body (mcp clients

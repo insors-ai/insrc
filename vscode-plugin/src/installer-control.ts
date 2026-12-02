@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { isAbsolute, join, relative } from 'node:path';
 import { INSTALLED_MCP_ENTRY, InstallerError, MAX_CONTROL_BYTES } from '../../src/installer/contracts.js';
-import type { InstallationLocation, LocalEndpoint, ManagerEvent, ManagerRequest } from '../../src/installer/contracts.js';
+import type { ImmediateStopEligibility, InstallationLocation, LocalEndpoint, ManagerEvent, ManagerRequest } from '../../src/installer/contracts.js';
 import { assertToken, resolveInstallationLocation } from '../../src/installer/location.js';
 import type { InstallationInspection } from '../../src/installer/manager-observation.js';
 import { parseInstaller, parseManagerRequest } from '../../src/installer/schemas.js';
@@ -122,13 +122,16 @@ function validInspection(result: InstallationInspection, location: InstallationL
   return true;
 }
 
-function admitsRequest(observation: InstallationInspection, request: ControlRequest): boolean {
+function admitsRequest(observation: InstallationInspection, request: ControlRequest, expected?: ImmediateStopEligibility): boolean {
   if (request.action === 'retry-migration') {
-    return observation.retry?.kind === 'upgrade' && observation.retry.operationId === request.operationId;
+    return observation.status === 'blocked' && observation.retry?.kind === 'upgrade'
+      && observation.retry.operationId === request.operationId && observation.active?.operationId === request.operationId;
   }
   if (request.action === 'stop' && request.shutdownMode === 'immediate') {
-    return observation.active?.phase === 'quiescing' && observation.active.operationId === request.operationId
-      && observation.status === 'busy';
+    const proof = observation.immediateStop;
+    return !!proof && !!expected && observation.status === 'busy' && observation.active?.phase === 'quiescing'
+      && observation.active.operationId === request.operationId && proof.operationId === request.operationId
+      && expected.operationId === proof.operationId && expected.releaseId === proof.releaseId && expected.instanceId === proof.instanceId;
   }
   return observation.status === 'ready' || observation.status === 'stopped';
 }
@@ -170,6 +173,7 @@ export class InstallerControl {
 
   async execute(request: ControlRequest, options: ControlOptions & {
     selected: Pick<Selection, 'releaseId' | 'mode'>;
+    expectedImmediate?: ImmediateStopEligibility;
     onProgress?: (event: ManagerEvent) => void;
   }): Promise<ManagerEvent> {
     const { home, installationId } = this.location;
@@ -179,7 +183,8 @@ export class InstallerControl {
     const wire = parseManagerRequest({ ...request, protocolVersion: 1, installationId });
     const inspection = await this.inspect(options);
     const { selected } = inspection;
-    if (!selected || selected.releaseId !== options.selected.releaseId || selected.mode !== options.selected.mode || !admitsRequest(inspection, request)) {
+    if (!selected || selected.releaseId !== options.selected.releaseId || selected.mode !== options.selected.mode ||
+      !admitsRequest(inspection, request, options.expectedImmediate)) {
       throw controlError('selection-changed', 'The selected installation does not currently admit this operation');
     }
     const env = { ...process.env };

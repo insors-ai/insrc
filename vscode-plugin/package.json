@@ -44,6 +44,31 @@
         "category": "insrc"
       },
       {
+        "command": "insrc.daemon.start",
+        "title": "Start daemon",
+        "category": "insrc"
+      },
+      {
+        "command": "insrc.daemon.stop",
+        "title": "Stop daemon gracefully",
+        "category": "insrc"
+      },
+      {
+        "command": "insrc.daemon.restart",
+        "title": "Restart daemon",
+        "category": "insrc"
+      },
+      {
+        "command": "insrc.daemon.retryMigration",
+        "title": "Retry migration",
+        "category": "insrc"
+      },
+      {
+        "command": "insrc.daemon.retryInstall",
+        "title": "Retry installation",
+        "category": "insrc"
+      },
+      {
         "command": "insrc.hosts.wire",
         "title": "Wire AI hosts",
         "category": "insrc"

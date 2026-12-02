@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import type { Target, UpgradeOffer } from '../../../src/installer/contracts.js';
 import type { InstallationInspection } from '../../../src/installer/manager-observation.js';
 import { InstallerControl } from '../installer-control.js';
-import { createInstallerTerminal } from '../installer-terminal.js';
+import { createInstallerTerminal, registerInstallerTerminalCommands } from '../installer-terminal.js';
+import { createCommandRegistry } from '../surfaces/command-registry.js';
 import { fixtureAssets, writeAssets } from './_installer-assets-fixture.js';
 
 const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'fixture' };
@@ -168,6 +169,56 @@ test('terminal-revalidates-accepted-offer-before-dependencies-or-shutdown', asyn
     assert.deepEqual(runCommand(window.opened[0].terminal.commands[0]), [home, offer.installationId, launch.operationId, offer.offerId]);
   } finally {
     launcher.dispose();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('palette upgrade hands off only the accepted offer and reports command failure', async () => {
+  const { root, home, control, options, window } = await setup();
+  const handlers = new Map<string, () => unknown>();
+  const commands = createCommandRegistry((id, run) => {
+    handlers.set(id, run);
+    return { dispose() { handlers.delete(id); } };
+  }, []);
+  const selected = { mode: 'bundle' as const, releaseId: 'previous', node: join(home, 'runtimes', 'node'),
+    managerEntry: join(home, 'releases', 'previous', 'manager.mjs'), endpoint: control.location.daemonEndpoint };
+  const offer: UpgradeOffer = { offerId: 'a'.repeat(64), installationId: control.location.installationId,
+    currentReleaseId: selected.releaseId, candidateReleaseId: 'next',
+    delivery: { mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' } };
+  const failures: string[] = [];
+  let accepted = false;
+  const controller = registerInstallerTerminalCommands({
+    ...options, commands,
+    createControl: () => ({
+      location: control.location,
+      inspect: async () => ({ schemaVersion: 1, installationId: control.location.installationId, target, status: 'stopped', selected }),
+      execute: async request => ({ protocolVersion: 1, operationId: request.operationId, kind: 'result', retryable: false,
+        state: { phase: 'stopped', operationId: request.operationId, message: JSON.stringify({ offer }) } }),
+    }),
+    acceptOffer: async value => {
+      assert.deepEqual(value, offer);
+      return accepted;
+    },
+    noUpgrade: () => assert.fail('The fixture has an offer'),
+    showFailure: reason => failures.push(reason),
+  });
+  try {
+    await handlers.get('insrc.daemon.install')!();
+    assert.deepEqual(failures, ['The selected installation cannot start this install']);
+    await handlers.get('insrc.daemon.upgrade')!();
+    assert.equal(window.opened.length, 0, 'dismissing the offer opens no terminal');
+    accepted = true;
+    await handlers.get('insrc.daemon.upgrade')!();
+    assert.equal(window.opened.length, 1);
+    assert.equal(runCommand(window.opened[0]!.terminal.commands[0]!)[3], offer.offerId);
+    await handlers.get('insrc.daemon.upgrade')!();
+    assert.deepEqual(window.opened[0]!.terminal.shown, [false, false]);
+    assert.equal(window.opened[0]!.terminal.commands.length, 1);
+    controller.dispose();
+    await handlers.get('insrc.daemon.upgrade')!();
+    assert.equal(window.opened.length, 1);
+  } finally {
+    controller.dispose();
     await rm(root, { recursive: true, force: true });
   }
 });

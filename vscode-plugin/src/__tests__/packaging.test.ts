@@ -56,8 +56,8 @@ test('remaining durable host/workspace contributes.commands are preserved + the 
   assert.ok(!ids.includes('insrc.status.menu'), 'insrc.status.menu is a status-bar command, not a palette entry');
   assert.deepEqual(
     ids.slice().sort(),
-    [...shipped, 'insrc.settings.refresh', 'insrc.status.detailed', 'insrc.status.repoConfig', 'insrc.status.modelTiers', 'insrc.models.setTier', 'insrc.chat.open', 'insrc.chat.docsReview', 'insrc.delivery.openBoard', 'insrc.openDataSources', 'insrc.connections.add', 'insrc.connections.edit', 'insrc.connections.test', 'insrc.connections.remove'].sort(),
-    'all shipped commands plus the five approved S005 Connections routes and Story S001\'s Model Tiers route, no unintended additions',
+    [...shipped, 'insrc.daemon.install', 'insrc.daemon.upgrade', 'insrc.settings.refresh', 'insrc.status.detailed', 'insrc.status.repoConfig', 'insrc.status.modelTiers', 'insrc.models.setTier', 'insrc.chat.open', 'insrc.chat.docsReview', 'insrc.delivery.openBoard', 'insrc.openDataSources', 'insrc.connections.add', 'insrc.connections.edit', 'insrc.connections.test', 'insrc.connections.remove'].sort(),
+    'the package exposes the approved daemon, host, workspace, panel, model, chat, delivery and connection commands',
   );
 });
 

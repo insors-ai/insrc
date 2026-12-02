@@ -34,6 +34,16 @@
   "contributes": {
     "commands": [
       {
+        "command": "insrc.daemon.install",
+        "title": "Install daemon",
+        "category": "insrc"
+      },
+      {
+        "command": "insrc.daemon.upgrade",
+        "title": "Upgrade daemon",
+        "category": "insrc"
+      },
+      {
         "command": "insrc.hosts.wire",
         "title": "Wire AI hosts",
         "category": "insrc"

@@ -110,6 +110,48 @@ test('offer changed or disappeared after terminal consent is rejected under the 
   }
 });
 
+test('two terminal launches keep the original manager admission and one mutation', async () => {
+  const f = await managerFixture();
+  const entered = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
+  try {
+    const offer = await f.manager().checkUpgrade();
+    assert.ok(offer);
+    const port = f.peers.bundle!, prepare = port.prepare.bind(port);
+    port.prepare = async (...args) => {
+      entered.resolve();
+      await resume.promise;
+      return prepare(...args);
+    };
+    const options = { location: f.location, target: f.target, peers: f.peers, expectedOfferId: offer.offerId };
+    const first = runTerminalInstall({
+      ...options, ui: terminal(['yes', 'yes']).ui, operationId: 'first-window',
+      select: async () => ({ node: 'fixture', entry: 'fixture-tui', managerEntry: 'fixture-manager', releaseId: f.next.releaseId, location: f.location }),
+      publish: () => '', launch: async () => ({ code: 0, signal: null }),
+    });
+    try {
+      await Promise.race([entered.promise, first.then(result => assert.fail(`First terminal did not reach admission: ${result.errorCode}`))]);
+      assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
+      const declined = terminal([]);
+      const other = await runTerminalInstall({ ...options, ui: declined.ui, operationId: 'second-window' });
+      assert.equal(other.kind, 'failed');
+      assert.equal(other.errorCode, 'offer-stale');
+      assert.deepEqual(declined.asked, []);
+      const active = f.manager().inspect();
+      assert.equal(active.kind, 'present');
+      assert.equal(active.snapshot.operation?.operationId, 'first-window');
+      resume.resolve();
+      const result = await first;
+      assert.equal(result.kind, 'completed');
+      assert.equal(result.event?.operationId, 'first-window');
+      assert.equal(f.state.shutdowns.length, 1);
+      assert.equal(f.state.activations.length, 1);
+    } finally {
+      resume.resolve();
+      await first;
+    }
+  } finally { await f.cleanup(); }
+});
+
 test('manual and matching expected upgrades keep terminal consent and the same TUI handoff', async () => {
   for (const exact of [false, true]) {
     const f = await managerFixture();

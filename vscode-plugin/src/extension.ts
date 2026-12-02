@@ -24,6 +24,8 @@ import { createStatusSurface } from './surfaces/status-surface.js';
 import { createCommandRegistry } from './surfaces/command-registry.js';
 import { createConsentGate } from './surfaces/consent-gate.js';
 import { activateExtension } from './activation.js';
+import { InstallerControl } from './installer-control.js';
+import { registerInstallerTerminalCommands } from './installer-terminal.js';
 import type { ModelDefinitions } from './models/definitions.js';
 import { defaultHostFileSystem } from './hosts/fs.js';
 import { createHostRegistry } from './hosts/adapter.js';
@@ -122,6 +124,29 @@ export function activate(context: vscode.ExtensionContext): void {
     (command, callback) => vscode.commands.registerCommand(command, callback),
     context.subscriptions,
   );
+  context.subscriptions.push(registerInstallerTerminalCommands({
+    commands,
+    host: vscode.window,
+    extensionPath: context.extensionPath,
+    createControl: () => new InstallerControl(context.extensionPath, {
+      home: PATHS.insrc,
+      installationId: process.env['INSRC_INSTALLATION_ID'] ?? 'default',
+    }),
+    isLocal: vscode.env.remoteName === undefined,
+    cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? homedir(),
+    acceptOffer: async offer => await vscode.window.showInformationMessage(
+      `Open the installer terminal to upgrade insrc from ${offer.currentReleaseId} to ${offer.candidateReleaseId}?`,
+      {}, 'Open Installer',
+    ) === 'Open Installer',
+    noUpgrade: () => { void vscode.window.showInformationMessage('The selected insrc installation is current.', {}); },
+    showFailure: (reason, manualCommand) => {
+      if (manualCommand === undefined) { void vscode.window.showErrorMessage(`insrc: ${reason}`); return; }
+      void Promise.resolve(vscode.window.showErrorMessage(`insrc: ${reason}`, 'Copy Installer Command')).then(choice => {
+        if (choice === 'Copy Installer Command') return vscode.env.clipboard.writeText(manualCommand);
+        return undefined;
+      }).catch(() => { void vscode.window.showErrorMessage('insrc: Could not copy the installer command.'); });
+    },
+  }));
   const consent = createConsentGate((message, options, ...items) =>
     vscode.window.showInformationMessage(message, options, ...items),
   );

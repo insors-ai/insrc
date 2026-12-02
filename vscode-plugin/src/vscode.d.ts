@@ -138,6 +138,13 @@ declare module 'vscode' {
     deserializeWebviewPanel(panel: WebviewPanel, state: unknown): Thenable<void> | void;
   }
 
+  export interface Terminal {
+    readonly exitStatus: { readonly code: number | undefined } | undefined;
+    show(preserveFocus?: boolean): void;
+    sendText(text: string, addNewLine?: boolean): void;
+    dispose(): void;
+  }
+
   export namespace window {
     /** Current text editor, absent when only a webview is active. */
     export const activeTextEditor: { readonly document: { readonly uri: Uri } } | undefined;
@@ -146,7 +153,10 @@ declare module 'vscode' {
     export function createStatusBarItem(alignment?: StatusBarAlignment, priority?: number): StatusBarItem;
     export function showInformationMessage(message: string, options: MessageOptions, ...items: string[]): PromiseLike<string | undefined>;
     /** Surface a non-blocking error toast (sc8 Notifier — a rejected config write). */
-    export function showErrorMessage(message: string): PromiseLike<string | undefined>;
+    export function showErrorMessage(message: string, ...items: string[]): PromiseLike<string | undefined>;
+    export function createTerminal(options: { name: string; cwd: string; shellPath: string; shellArgs: string[];
+      env: Record<string, string>; strictEnv: boolean }): Terminal;
+    export function onDidCloseTerminal(listener: (terminal: Terminal) => void): Disposable;
     /** Show a document in an editor (the approval prompt's full call). */
     export function showTextDocument(document: unknown, options?: { readonly preview?: boolean | undefined; readonly preserveFocus?: boolean | undefined }): PromiseLike<unknown>;
     /** Surface a non-blocking warning toast (S006 edit-governance notes, e.g. non-git revert). */
@@ -188,6 +198,8 @@ declare module 'vscode' {
   }
 
   export namespace env {
+    export const remoteName: string | undefined;
+    export const clipboard: { writeText(value: string): Thenable<void> };
     /** The running editor's product name (e.g. 'Visual Studio Code', 'Cursor'). */
     export const appName: string;
     /** The running editor's uri scheme (e.g. 'vscode', 'cursor'). */

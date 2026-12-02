@@ -12,6 +12,8 @@ import type { DisposableLike, DisposableSink, RegisterCommandFn } from './types.
 
 /** The closed set of first-class command ids the extension exposes. */
 export type InsrcCommandId =
+  | 'insrc.daemon.install'
+  | 'insrc.daemon.upgrade'
   | 'insrc.hosts.wire'
   | 'insrc.workspace.register'
   | 'insrc.settings.refresh'

@@ -6,6 +6,7 @@ import type { TerminalInstallHandle, UpgradeOffer } from '../../src/installer/co
 import { parseInstaller } from '../../src/installer/schemas.js';
 import { resolveInstallerAsset } from './installer-assets.js';
 import type { InstallerControl } from './installer-control.js';
+import type { CommandRegistry } from './surfaces/command-registry.js';
 
 interface Terminal {
   readonly exitStatus: unknown;
@@ -142,10 +143,84 @@ export function createInstallerTerminal(options: {
       try { return await opening; }
       finally { opening = undefined; }
     },
+    focus,
     dispose() {
       cancellation.abort();
       closing.dispose();
       bound = undefined;
     },
+  };
+}
+
+/** Explicit palette actions. The startup upgrade check can reuse the same offer handoff. */
+export function registerInstallerTerminalCommands(options: {
+  commands: CommandRegistry;
+  host: TerminalHost;
+  extensionPath: string;
+  createControl: () => Pick<InstallerControl, 'location' | 'inspect' | 'execute'>;
+  isLocal: boolean;
+  cwd: string;
+  acceptOffer: (offer: UpgradeOffer) => PromiseLike<boolean>;
+  noUpgrade: () => void;
+  showFailure: (reason: string, manualCommand?: string) => void;
+}) {
+  const cancellation = new AbortController();
+  let control: ReturnType<typeof options.createControl> | undefined;
+  let terminal: ReturnType<typeof createInstallerTerminal> | undefined;
+  let pendingUpgrade: Promise<void> | undefined;
+
+  function connected() {
+    cancellation.signal.throwIfAborted();
+    if (!options.isLocal) throw new Error('The native terminal and selected installation must be on the same host');
+    control ??= options.createControl();
+    terminal ??= createInstallerTerminal({
+      host: options.host, extensionPath: options.extensionPath, control, isLocal: options.isLocal, cwd: options.cwd,
+    });
+    return { control, terminal };
+  }
+
+  function report(result: LaunchResult) {
+    if (!cancellation.signal.aborted && result.state === 'launch-failed') options.showFailure(result.reason, result.manualCommand);
+  }
+
+  async function launch(intent: Intent) {
+    try { report(await connected().terminal.launch(intent)); } catch (error) {
+      report(failed(error instanceof Error ? error.message : 'Installer terminal is unavailable'));
+    }
+  }
+
+  async function checkUpgrade() {
+    try {
+      const { control: selectedControl, terminal: selectedTerminal } = connected();
+      const existing = selectedTerminal.focus();
+      if (existing) { report(existing); return; }
+      const signal = cancellation.signal;
+      const observation = await selectedControl.inspect({ signal });
+      if (!observation.selected || (observation.status !== 'ready' && observation.status !== 'stopped')) {
+        throw new Error('The selected installation cannot check for an upgrade');
+      }
+      const event = await selectedControl.execute({ action: 'check-upgrade', operationId: randomUUID() },
+        { selected: observation.selected, signal, timeoutMs: 30_000 });
+      const reply = JSON.parse(event.state.message ?? '{}') as { offer?: unknown } | null;
+      signal.throwIfAborted();
+      if (reply?.offer === null) { options.noUpgrade(); return; }
+      const offer = parseInstaller('upgradeOffer', reply?.offer);
+      if (offer.installationId !== selectedControl.location.installationId || offer.currentReleaseId !== observation.selected.releaseId
+        || offer.delivery.mode !== observation.selected.mode) throw new Error('The upgrade offer is for a different installation or release');
+      if (await options.acceptOffer(offer)) await launch({ action: 'upgrade', offer });
+    } catch (error) {
+      report(failed(error instanceof Error ? error.message : 'Could not resolve an upgrade offer'));
+    }
+  }
+
+  options.commands.register({ id: 'insrc.daemon.install', title: 'Install daemon' }, () => launch({ action: 'install' }));
+  options.commands.register({ id: 'insrc.daemon.upgrade', title: 'Upgrade daemon' }, async () => {
+    if (pendingUpgrade) return pendingUpgrade;
+    pendingUpgrade = checkUpgrade();
+    try { await pendingUpgrade; } finally { pendingUpgrade = undefined; }
+  });
+  return {
+    launch,
+    dispose() { cancellation.abort(); terminal?.dispose(); },
   };
 }

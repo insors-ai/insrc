@@ -3,6 +3,9 @@ import { once } from 'node:events';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
+import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import type { DependencyReport } from '../contracts.js';
@@ -152,8 +155,16 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
     const native = readFileSync(new URL('../../../out/installer/native/control.node', import.meta.url));
     const descriptor = { target: f.target, bootstrap: { url: 'https://fixture.invalid/bootstrap', sha256: digest(bootstrapBytes) },
       native: { url: 'https://fixture.invalid/native', sha256: digest(native) } };
+    const buildOptions = (entry: 'discovery-entry' | 'terminal-entry') => ({
+      entryPoints: [fileURLToPath(new URL(`../../../out/installer/${entry}.js`, import.meta.url))],
+      bundle: true, platform: 'node' as const, format: 'esm' as const, target: 'node22', metafile: true,
+      define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(f.target) },
+      banner: { js: 'import {createRequire as __insrcCreateRequire} from "node:module"; const require=__insrcCreateRequire(import.meta.url);' },
+    });
+    const inspection = buildSync({ ...buildOptions('discovery-entry'), write: false });
+    assertManagerBoundary(inspection.metafile);
     const script = join(f.home, 'qualified-install.sh');
-    writeFileSync(script, renderInstallerBootstrap('posix', { [`${f.target.os}-${f.target.arch}`]: descriptor }), { mode: 0o700 });
+    writeFileSync(script, renderInstallerBootstrap('posix', { [`${f.target.os}-${f.target.arch}`]: descriptor }, inspection.outputFiles[0]!.text), { mode: 0o700 });
     const accepted = 'a'.repeat(64), fresh = join(f.home, 'fresh-exact');
     const base = ['--home', fresh, '--installation-id', 'fixture'];
     const run = async (command: string, args: string[]) => {
@@ -164,29 +175,45 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
       return { code, signal, output };
     };
     for (const flags of [['--expected-offer-id', 'invalid'], ['--expected-offer-id', accepted, '--expected-offer-id', accepted],
-      ['--inspect', '--expected-offer-id', accepted]]) {
+      ['--inspect', '--expected-offer-id', accepted], ['--operation-id', ''], ['--operation-id', 'bad ID']]) {
       const rejected = await run('/bin/sh', [script, ...base, ...flags]);
       assert.equal(rejected.code, 1);
       assert.match(rejected.output, /schema-invalid/);
     }
+    const read = await run('/bin/sh', [script, ...base, '--inspect']);
+    assert.equal(read.code, 0, read.output);
+    assert.deepEqual(JSON.parse(read.output), { schemaVersion: 1, installationId: 'fixture', target: f.target, status: 'missing' });
+    const malformedIdentity = await run('/bin/sh', [script, '--home', fresh, '--installation-id', 'invalid id']);
+    assert.equal(malformedIdentity.code, 1);
+    assert.match(malformedIdentity.output, /schema-invalid/);
     const missing = await run('/bin/sh', [script, ...base, '--expected-offer-id', accepted]);
     assert.equal(missing.code, 1);
     assert.match(missing.output, /offer-stale/);
     assert.equal(existsSync(fresh), false);
     assert.equal(existsSync(result), false);
 
-    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     const control = join(f.home, 'install', 'bootstrap', `${descriptor.bootstrap.sha256}-${descriptor.native.sha256}`);
     mkdirSync(join(control, 'native'), { recursive: true, mode: 0o700 });
     writeFileSync(join(control, 'bootstrap.mjs'), bootstrapBytes, { mode: 0o600 });
     copyFileSync(join(f.old.directory, 'native/control.node'), join(control, 'native/control.node'));
     const args = [script, '--home', f.home, '--installation-id', 'fixture', '--operation-id', 'terminal-exact', '--expected-offer-id', accepted];
     const quote = (arg: string) => "'" + arg.replaceAll("'", "'\\''") + "'";
-    const pty = process.platform === 'darwin' ? ['-q', '/dev/null', '/bin/sh', ...args] :
-      ['-q', '-e', '-c', ['/bin/sh', ...args].map(quote).join(' '), '/dev/null'];
-    const launched = await run('/usr/bin/script', pty);
+    const inTerminal = (argv: string[]) => run('/usr/bin/script', process.platform === 'darwin'
+      ? ['-q', '/dev/null', ...argv] : ['-q', '-e', '-c', argv.map(quote).join(' '), '/dev/null']);
+    const launched = await inTerminal(['/bin/sh', ...args]);
     assert.equal(launched.code, 0, launched.output);
     assert.deepEqual(JSON.parse(readFileSync(result, 'utf8')), { args: args.slice(1), tty: [true, true, true] });
+    const terminalEntry = join(f.home, 'terminal-entry.mjs');
+    assertManagerBoundary(buildSync({ ...buildOptions('terminal-entry'), outfile: terminalEntry }).metafile);
+    const before = readFileSync(join(f.home, 'install/controller.json'));
+    for (const flags of [['--expected-offer-id', 'invalid'], ['--expected-offer-id', accepted, '--expected-offer-id', accepted],
+      ['--launch-tui', '--expected-offer-id', accepted]]) {
+      const rejected = await inTerminal([runtime.node, terminalEntry, '--home', f.home, '--installation-id', 'fixture', ...flags]);
+      assert.match(rejected.output, /schema-invalid/);
+      assert.doesNotMatch(rejected.output, /Delivery mode|Install and start Ollama|Upgrade this installation/);
+      assert.deepEqual(readFileSync(join(f.home, 'install/controller.json')), before);
+    }
     assert.equal(readdirSync(join(f.home, 'install')).some(name => name.startsWith('bootstrap-stage.')), false);
   } finally { await f.cleanup(); }
 });

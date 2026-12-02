@@ -8,12 +8,12 @@ if [ "${ONNXRUNTIME_NODE_INSTALL_CUDA+x}" != x ]; then ONNXRUNTIME_NODE_INSTALL_
 home=; identity=default; operation=; inspect_mode=0; seen_home=0; seen_identity=0; seen_operation=0; expected_offer=; seen_offer=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --home) [ "$#" -ge 2 ] && [ -n "$2" ] && [ "$seen_home" -eq 0 ] || fail 'invalid --home'; seen_home=1; home=$2; shift 2;;
-    --installation-id) [ "$#" -ge 2 ] && [ "$seen_identity" -eq 0 ] || fail 'invalid --installation-id'; seen_identity=1; identity=$2; shift 2;;
-    --operation-id) [ "$#" -ge 2 ] && [ "$seen_operation" -eq 0 ] || fail 'invalid --operation-id'; seen_operation=1; operation=$2; shift 2;;
+    --home) [ "$#" -ge 2 ] && [ -n "$2" ] && [ "$seen_home" -eq 0 ] || fail 'schema-invalid: invalid --home'; seen_home=1; home=$2; shift 2;;
+    --installation-id) [ "$#" -ge 2 ] && [ "$seen_identity" -eq 0 ] || fail 'schema-invalid: invalid --installation-id'; seen_identity=1; identity=$2; shift 2;;
+    --operation-id) [ "$#" -ge 2 ] && [ -n "$2" ] && [ "$seen_operation" -eq 0 ] || fail 'schema-invalid: invalid --operation-id'; seen_operation=1; operation=$2; shift 2;;
     --expected-offer-id) [ "$#" -ge 2 ] && [ "$seen_offer" -eq 0 ] || fail 'schema-invalid: invalid --expected-offer-id'; seen_offer=1; expected_offer=$2; shift 2;;
-    --inspect) [ "$inspect_mode" -eq 0 ] || fail 'duplicate --inspect'; inspect_mode=1; shift;;
-    *) fail "unsupported argument: $1";;
+    --inspect) [ "$inspect_mode" -eq 0 ] || fail 'schema-invalid: duplicate --inspect'; inspect_mode=1; shift;;
+    *) fail "schema-invalid: unsupported argument: $1";;
   esac
 done
 if [ "$seen_offer" -eq 1 ]; then
@@ -98,6 +98,11 @@ verify_managed_node() {
   else return 1; fi
   [ "${actual%% *}" = "$node_sha" ] && [ ! -L "$canonical_node" ] && [ "$(inspect_stat "$canonical_node")" = "$before_node" ] || return 1
 }
+endpoint_fits() {
+  endpoint="$home/daemon.sock"
+  if [ "$os" = darwin ]; then endpoint_limit=103; else endpoint_limit=107; fi
+  [ "${#endpoint}" -le "$endpoint_limit" ]
+}
 inspect_cancel() {
   inspect_signals=$((inspect_signals + 1))
   if [ "$inspect_signals" -eq 1 ]; then
@@ -107,12 +112,8 @@ inspect_cancel() {
 }
 inspect_installation() {
   LC_ALL=C; export LC_ALL
-  inspect_token "$identity" || fail 'invalid inspection installation identity'
-  if [ "$seen_operation" -eq 1 ]; then inspect_token "$operation" || fail 'invalid inspection operation identity'; fi
   case "$home" in ''|*[[:cntrl:]]*) inspect_uncertain; return;; esac
-  endpoint="$home/daemon.sock"
-  if [ "$os" = darwin ]; then endpoint_limit=103; else endpoint_limit=107; fi
-  if [ "${#endpoint}" -gt "$endpoint_limit" ]; then inspect_uncertain; return; fi
+  endpoint_fits || { inspect_uncertain; return; }
 
   if inspect_directory "$home"; then :
   else
@@ -159,12 +160,14 @@ inspect_installation() {
   if [ "$inspect_exit" -ne 0 ]; then return "$inspect_exit"; fi
   return "$status"
 }
+LC_ALL=C inspect_token "$identity" || fail 'schema-invalid: invalid installation identity'
+if [ "$seen_operation" -eq 1 ]; then LC_ALL=C inspect_token "$operation" || fail 'schema-invalid: invalid operation identity'; fi
 if [ "$inspect_mode" -eq 1 ]; then inspect_installation; exit "$?"; fi
 
+case "$home" in ''|*[[:cntrl:]]*) fail 'schema-invalid: invalid installation home';; esac
+LC_ALL=C endpoint_fits || fail 'schema-invalid: daemon socket path exceeds its target limit'
 if [ "$seen_offer" -eq 1 ]; then
-  inspect_token "$identity" || fail 'schema-invalid: invalid installation identity'
-  if [ "$seen_operation" -eq 1 ]; then inspect_token "$operation" || fail 'schema-invalid: invalid operation identity'; fi
-  [ -n "$home" ] && verify_managed_node || fail 'offer-stale: an existing managed installation and private runtime are required'
+  verify_managed_node || fail 'offer-stale: an existing managed installation and private runtime are required'
   [ -t 0 ] && [ -t 1 ] && [ -t 2 ] || fail 'install-terminal-required: upgrade requires a native terminal'
 fi
 

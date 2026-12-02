@@ -238,6 +238,28 @@ export function requirementsReferences(line: string): { readonly kind: 'requirem
 	return found;
 }
 
+/** The names of the options on a line other than the include and constraint options and their values. */
+export function otherOptionNames(line: string): string[] {
+	const words = requirementsWords(line);
+	const names: string[] = [];
+	for (let i = 0; i < words.length; i += 1) {
+		const word = words[i]!;
+		if (/^-[rc]/.test(word)) { if (word.length === 2) { i += 1; } continue; }
+		if (word.startsWith('--') && word.length > 2) {
+			const equals = word.indexOf('=');
+			const name = equals < 0 ? word : word.slice(0, equals);
+			if ((['--requirement', '--constraint'] as const).some(full => name.length > 2 && full.startsWith(name))) {
+				if (equals < 0) { i += 1; }
+				continue;
+			}
+			names.push(name);
+		} else if (word.startsWith('-') && word.length > 1) {
+			names.push(word.slice(0, 2));
+		}
+	}
+	return names;
+}
+
 /** The first file a requirements line names (see requirementsReferences). */
 export function requirementsReference(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string } | undefined {
 	return requirementsReferences(line)[0];

@@ -22,7 +22,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
-import { requirementsLogicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
+import { otherOptionNames, requirementsLogicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
 
 export interface LockfileExportResult {
 	readonly requirementsPath: string;
@@ -419,6 +419,8 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			const where = `${shownFile} entry ${index + 1}`;
 			const includes = requirementsReferences(line).filter(reference => reference.kind === 'requirement');
 			if (includes.length > 0) {
+				// Other options on the same line are recorded like any other option.
+				for (const option of otherOptionNames(line)) { unresolvedDependencies.push(`${where}: ${shownRepositoryText(option)} not applied -- not audited`); }
 				for (const reference of includes) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }

@@ -430,6 +430,13 @@ test('every line of a requirements file is read whatever ends it, and every pin 
 			assert.ok(result.unresolvedDependencies.includes(`${name}: its source is not established as PyPI -- not audited`), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
 		}
 		assert.ok(result.unresolvedDependencies.some(n => /^four: version-uncertain/.test(n)), JSON.stringify(result.unresolvedDependencies));
+		// An option that shares a line with an include is recorded like any other option.
+		writeFileSync(join(manifest, 'requirements.txt'), 'requests==2.25.1\n--prefer-binary -r more.txt\n');
+		writeFileSync(join(manifest, 'more.txt'), 'six==1.16.0\n');
+		mkdirSync(join(root, 'out2'));
+		const shared = generatePipRequirementsExport(manifest, join(root, 'out2'));
+		assert.ok(shared.unresolvedDependencies.some(n => /--prefer-binary not applied/.test(n)), JSON.stringify(shared.unresolvedDependencies));
+		assert.ok(shared.includedNames.has('six') && shared.includedNames.has('requests'));
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

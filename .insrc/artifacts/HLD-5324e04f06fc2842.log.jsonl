@@ -1,0 +1,1 @@
+359	{"artifactId":"HLD-5324e04f06fc2842","entry":{"id":"5dc623d878ee449a9ce09741d3e439fa","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-02T16:04:44.179Z","operation":"approve","revision":{"number":2,"contentHash":"9b741dc21ff20099c51d6097cb969c25deed64fd19b58f463ed06f027849a123"},"status":{"from":"draft","to":"approved"}}}

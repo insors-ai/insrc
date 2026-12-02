@@ -20,7 +20,12 @@
           "relation": "tracked-by"
         },
         "createdAtRevision": 1,
-        "posted": []
+        "posted": [
+          {
+            "kind": "design",
+            "at": "2026-12-02T16:04:48.652Z"
+          }
+        ]
       }
     },
     "lifecycle": {

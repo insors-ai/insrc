@@ -1,0 +1,392 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796199788408-rs5onx",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:26:33.739Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 202182,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s1",
+    "lldRunId": "wf-1796199143407-vzper9",
+    "lldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0e97c01b6f011c80bdb76a6441a1083514f89b9843c621f0c0e065defd13af97",
+        "at": "2026-12-02T08:26:34.676Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:18.483Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "d5ed0946fbee111cf23476813dcf55ebdf398a97"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build one authority shared by daemon, MCP and standalone producers. Qualify canonical scope, crash-safe subprocess reservations, durable leases and holds, and overlap-safe claims before downstream Stories consume them."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Resolve and bind managed scopes",
+        "summary": "Add shared canonical checkout and daemon-scope resolution in the paths layer. Read or initialize one user-private authority binding with its configured state location, payload filesystem identity and disjoint daemon key. Require explicit isolated context for standalone tests. Preserve OS temp provenance through child overrides.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Golden hash, alias and worktree vectors match across daemon, local and scoped clients.",
+          "A daemon restart retains the same internal scope; wrong identity and inherited ambient override cannot open a different namespace."
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Canonical checkout aliases, nested inputs, worktree separation and full-path hash vectors."
+          },
+          {
+            "level": "integration",
+            "name": "Independent local and daemon clients resolve matching roots."
+          },
+          {
+            "level": "integration",
+            "name": "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides."
+          },
+          {
+            "level": "integration",
+            "name": "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Implement durable entry and lease lifecycle",
+        "summary": "Publish versioned scope and entry state through a process-safe transaction boundary. Allocate before writes, renew with the current verified owner, preserve unknown liveness, and record completion and orphan inactivity conservatively across clock and restart changes.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A failed allocation exposes no unprotected writable path.",
+          "Lease expiry or a reused PID cannot change ownership while liveness is uncertain; duplicate release preserves recorded class and time."
+        ],
+        "derivedFrom": [
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Confirmed process exit, PID reuse, unknown liveness and expired live leases."
+          },
+          {
+            "level": "integration",
+            "name": "Interrupted allocation and restart recovery preserve incomplete records."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Protect launches and borrowers across process failure",
+        "summary": "Extend the existing owned launch seam with persistent pre-exec reservation, verified binding and a fail-closed gate. Close reservations only after verified never-started or drained proof and require every reservation to close before release. Qualify process identity per platform.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Crash before spawn, before binding and with a live grandchild keeps the allocation protected.",
+          "An unsupported or uncertain platform result preserves ownership; EOF before authorization prevents the real child from executing."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Implement evidence pin lifecycle",
+        "summary": "Implement generation-safe pin and authorized retirement on the existing entry transaction boundary. Keep ordinary evidence retention based on durable inactivity. Record holds separately from lease ownership.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Release preserves pins and evidence class; unauthorized retirement fails.",
+          "Retirement resumes ordinary evidence eligibility and is serialized with conflicting claim decisions."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Release preserves retention class and pins."
+          },
+          {
+            "level": "integration",
+            "name": "Ordinary evidence vs durable pin, authorized retirement and pin races with claims."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Publish typed cleanup observations and recoverable claims",
+        "summary": "Expose scope enumeration and registered, proven-absent and uncertain observations with normalized target and identity. Acquire and settle versioned, overlapping claims through the writer and pin transaction. Keep Story 2 containment and eligibility policy outside this task.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "A stale generation, ambiguous metadata or protection conflict cannot grant a claim.",
+          "When payload space is exhausted, writable authority storage still grants claims. Authority exhaustion blocks deletion; interrupted claims remain fenced until verified settlement."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Registration, renewal and pin races against cleanup claims on overlapping paths."
+          },
+          {
+            "level": "integration",
+            "name": "Symlink, mount and root replacement fail closed."
+          },
+          {
+            "level": "integration",
+            "name": "Payload and authority exhaustion, claim conflict and interrupted claim settlement."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Expose repo-scoped MCP operations and readiness",
+        "summary": "Register documented resolve, allocate, renew, release, launch preparation, pin, retirement and non-mutating readiness operations. Enforce admitted repository scope and verified process/token binding through daemon IPC; leave daemon-only scope and sweep controls internal.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "MCP and local resolution agree. Repo mismatch and stale launch token cannot allocate or bind.",
+          "Readiness distinguishes ready, unsupported, scope-denied, unreachable and failed without writing payload."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Registered tool schema, repository admission, canonical key parity and scoped lease ownership."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Qualify the ownership contract for consumers",
+        "summary": "Exercise separately launched processes with an isolated authority and payload, including authority/payload exhaustion, filesystem identity replacement and restart recovery. Publish contract test evidence for S2 and S3.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t5",
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "No interrupted or corrupt state degrades into proven absence.",
+          "Consumer-facing tests cover scope discovery, reservation and borrower lifecycle, pin/claim races and typed error propagation.",
+          "Record the supported platform and authority conditions, contract outcome fixtures, and operator-visible blocked reasons alongside qualification."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Authority contract qualification across guarded processes and filesystems."
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Canonical checkout aliases, nested inputs, worktree separation and full-path hash vectors.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Confirmed process exit, PID reuse, unknown liveness and expired live leases.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Release preserves retention class and pins.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Independent local and daemon clients resolve matching roots.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Interrupted allocation and restart recovery preserve incomplete records.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Registration, renewal and pin races against cleanup claims on overlapping paths.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Symlink, mount and root replacement fail closed.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Registered tool schema, repository admission, canonical key parity and scoped lease ownership.",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Payload and authority exhaustion, claim conflict and interrupted claim settlement.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Ordinary evidence vs durable pin, authorized retirement and pin races with claims.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of the Epic has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "No upstream build. This Story publishes the scope, ownership and launch protocols all consumers use.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md#6-interaction-with-shared-contracts"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md#7-error-paths"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md#8-test-strategy"
+    }
+  ]
+}

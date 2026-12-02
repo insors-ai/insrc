@@ -308,6 +308,8 @@ This moves the failure to the place the language author writes the unit, which c
 
 - `qb8c6b2c2` — Item cd3: s4 api errors entries name refusal outcomes, not thrown error classes, because none of the three APIs throws; confirm that is acceptable for the 'concrete error type' check.
   - **resolved**: Accept as is: the declared error types are the refusal types — User chose option A in chat: none of the three APIs throws by design. For LanguageRegistry.register the declared error type is RegistrationRefusal (inside RegistrationOutcome); for ToolingSessionProvider.sessionFor it is ToolingRefusal. The LLD text stays as written. _(2026-12-02T17:24:10.148Z)_
+- `q870cce4f` — Item dm1: callSites collect-dependency-advisories.ts and test-locate.ts are not in this LLD's s1 bundles (they appear only in the Epic's earlier context); the entities are new, so callSites name the existing places whose facts they replace.
+  - **resolved**: Keep reference-only call sites — User chose reference-only in chat. collect-dependency-advisories.ts and test-locate.ts are traceability references to the existing facts the new s1 types replace, not s1 implementation targets; switching those tools over is s7's scope, so s1 changes neither file. _(2026-12-02T17:25:52.536Z)_
 
 ## Citations
 

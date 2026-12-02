@@ -48,6 +48,13 @@
         "choice": "Accept as is: the declared error types are the refusal types",
         "rationale": "User chose option A in chat: none of the three APIs throws by design. For LanguageRegistry.register the declared error type is RegistrationRefusal (inside RegistrationOutcome); for ToolingSessionProvider.sessionFor it is ToolingRefusal. The LLD text stays as written.",
         "resolvedAt": "2026-12-02T17:24:10.148Z"
+      },
+      "q870cce4f": {
+        "question": "Item dm1: callSites collect-dependency-advisories.ts and test-locate.ts are not in this LLD's s1 bundles (they appear only in the Epic's earlier context); the entities are new, so callSites name the existing places whose facts they replace.",
+        "status": "resolved",
+        "choice": "Keep reference-only call sites",
+        "rationale": "User chose reference-only in chat. collect-dependency-advisories.ts and test-locate.ts are traceability references to the existing facts the new s1 types replace, not s1 implementation targets; switching those tools over is s7's scope, so s1 changes neither file.",
+        "resolvedAt": "2026-12-02T17:25:52.536Z"
       }
     }
   },

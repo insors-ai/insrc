@@ -1,0 +1,16 @@
+{
+  "validationCallsBeforeLaunch": [
+    { "code": "daemon-unreachable", "errno": "ENOENT" },
+    { "code": "daemon-unreachable", "errno": "ECONNREFUSED" }
+  ],
+  "daemonRecovery": "Installed daemon started through its existing control/service helpers with the verified release-owned Node22.22.1. No fetch, dependency install, build, data-store reset or workflow IPC bypass was used. The first start exited; a subsequent detached service start followed the temporary-space recovery.",
+  "temporarySpaceRecovery": {
+    "original": "/tmp/scratch-responsive-uXV1Mr/profile",
+    "owningRun": "8246fcb7-d062-47c8-bb10-d1dd86a70b7d",
+    "owningRunCleanupConfirmed": true,
+    "archive": "/home/subho/.insrc/q28094975/archived-browser-profile.tar.gz",
+    "archiveSha256": "7484c25745c27e39e8843a3e0aab4bcaa8f2d69d27f0d9c8f66418d9ac77e243",
+    "verifiedRegularFiles": 381,
+    "verification": "Every archived regular file was hashed against its original before removing this session's closed profile copy from tmpfs. Source, reports, logs, runtime assets and all other users' files were retained."
+  }
+}

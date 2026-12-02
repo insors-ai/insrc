@@ -8,13 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { nativeBrowserAction } from './fixtures/scratch-native-cdp.js';
 import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
-test('fixed public code focus compatibility preserves source selection callback styling and lifecycle',async t=>{
+for(const mode of (process.env['INSRC_FOCUS_STYLING_DIAGNOSTIC']==='1'?['baseline','candidate']:['acceptance'])) test(mode+': fixed public code focus compatibility preserves source selection callback styling and lifecycle',async t=>{
  const chrome=['/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);assert.ok(chrome);
  const root=await mkdtemp(join(tmpdir(),'insrc-code-focus-browser-'));t.diagnostic('Retained focus compatibility: '+root);
- await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-code-focus-browser.ts',import.meta.url))],outfile:join(root,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
+ await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-code-focus-browser.ts',import.meta.url))],outfile:join(root,'fixture.js'),banner:{js:mode==='acceptance'?'':`globalThis.__scratchFocusDiagnosticMode=${JSON.stringify(mode)};`},bundle:true,platform:'browser',format:'iife',target:'chrome120',loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
  await writeFile(join(root,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script defer src="fixture.js"></script>');
  const html=await runScratchBrowser(chrome,root,'scratch-result','',async port=>{await nativeBrowserAction(port,'body[data-focus-probe-ready="true"] .milkdown-code-block-placeholder',{timeoutMs:15000,click:true});});await writeFile(join(root,'result.html'),html);
  const match=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(html);assert.ok(match,html.slice(-4000));
  const result=JSON.parse(match[1]!.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
- await writeFile(join(root,'browser-result.json'),JSON.stringify(result,null,2));assert.equal(result.passed,true);assert.equal(result.audit.created,result.audit.destroyed);assert.ok(result.audit.denied>0);assert.ok(result.sourceBytes<4096);
+ await writeFile(join(root,'browser-result.json'),JSON.stringify(result,null,2));if(mode!=='acceptance'){assert.equal(result.diagnosticOnly,true);assert.equal(result.mode,mode);assert.equal(result.sourceUnchanged,true);assert.equal(result.audit.created,result.audit.destroyed);return;}assert.equal(result.passed,true);assert.equal(result.audit.created,result.audit.destroyed);assert.ok(result.audit.denied>0);assert.ok(result.sourceBytes<4096);
 });

@@ -1,0 +1,16 @@
+{
+  "status": "diagnostic-only-not-feasibility-acceptance",
+  "runId": "877e98f4-abcb-4554-90ef-9d67bfdef158",
+  "userDecision": "Approved focused diagnostics after PLAN4 halt; no production integration authorized by this record",
+  "inputs": {
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-browser.ts": "d14afd48311628119bbc6224336b949e07bc1a7837da91449d53606ad27a1bea",
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts": "f272a38b46417b02b429adeedc045ba49836c5ce87c8f71c34c623c54ec71f82",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-candidate.ts": "03cc3ed0b950a54d059171f0192062ca6fba65a41c9e586bd3edb636fa49e502"
+  },
+  "finding": "Both modes move from node selection anchor26 to text selection anchor56 after two frames and invoke selectNode then deselectNode; selected class absent in both. The failed stable-node-style expectation conflicts with the configured runtime behavior.",
+  "sourceUnchanged": true,
+  "destroyOnceBothModes": true,
+  "productionIntegrated": false,
+  "task10Passed": false,
+  "task11Admitted": false
+}

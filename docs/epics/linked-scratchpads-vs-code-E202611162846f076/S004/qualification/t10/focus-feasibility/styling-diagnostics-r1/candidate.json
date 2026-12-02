@@ -1,0 +1,64 @@
+{
+  "diagnosticOnly": true,
+  "mode": "candidate",
+  "nodeSnapshots": [
+    {
+      "phase": "before",
+      "selection": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "selected": false,
+      "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+      "calls": {
+        "stopEvent": 1
+      }
+    },
+    {
+      "phase": "immediate",
+      "selection": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1
+      }
+    },
+    {
+      "phase": "two-frames",
+      "selection": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1,
+        "deselectNode": 1
+      }
+    }
+  ],
+  "sourceUnchanged": true,
+  "audit": {
+    "enabled": true,
+    "installed": 1,
+    "created": 1,
+    "destroyed": 1,
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 1,
+      "deselectNode": 1
+    },
+    "forwarded": 0,
+    "blocked": 0,
+    "scoped": 3,
+    "denied": 1,
+    "disposed": 1
+  }
+}

@@ -12,7 +12,8 @@ async function run() {
   const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx)),codec=crepe.editor.action(scratchMilkdownCodec);
   view.dom.tabIndex=0;
   const original=codec.serialize(view.state.doc),initialDoc=view.state.doc;
-  const control=installFocusCandidate(view,true);
+  const diagnosticGlobal=globalThis as typeof globalThis & { __scratchFocusDiagnosticMode?: 'baseline' | 'candidate' };
+  const control=installFocusCandidate(view,diagnosticGlobal.__scratchFocusDiagnosticMode!=='baseline');
   let codePosition=-1,paragraphPosition=-1;view.state.doc.forEach((node,pos)=>{if(node.type.name==='code_block')codePosition=pos;if(node.type.name==='paragraph'&&paragraphPosition<0)paragraphPosition=pos;});
   ensure(codePosition>=0&&paragraphPosition>=0,'Configured source nodes exist');
   // Public selection operations are intentional fixture setup, not diagnostic
@@ -30,8 +31,18 @@ async function run() {
   control.explicit(false,()=>view.focus());ensure(document.activeElement===field,'Refused intentional scope cannot acquire focus');
   control.explicit(true,()=>{view.dom.focus();view.focus();});ensure(root.contains(document.activeElement),'Explicit public return reaches editor');
   ensure(JSON.stringify(view.state.selection.toJSON())===JSON.stringify(selection),'Explicit return retains current model selection');
+  const nodeSnapshots: unknown[]=[];
+  const snapshot=(phase: string)=>({phase,selection:view.state.selection.toJSON(),selected:!!root.querySelector('.milkdown-code-block.selected'),active:document.activeElement?.className,calls:{...focusAudit.calls}});
+  nodeSnapshots.push(snapshot('before'));
   control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc,codePosition))));
+  nodeSnapshots.push(snapshot('immediate'));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  nodeSnapshots.push(snapshot('two-frames'));
+  if(diagnosticGlobal.__scratchFocusDiagnosticMode){
+    const sourceUnchanged=codec.serialize(view.state.doc)===original;
+    await crepe.destroy();control.dispose();
+    return {diagnosticOnly:true,mode:diagnosticGlobal.__scratchFocusDiagnosticMode,nodeSnapshots,sourceUnchanged,audit:focusAudit};
+  }
   ensure(!!root.querySelector('.milkdown-code-block.selected'),'Public node selection styling retained');
   control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,paragraphPosition+2))));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));

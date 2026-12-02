@@ -1,0 +1,870 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796198797371-isbgg0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:12:05.015Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 325043,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s4",
+    "hldBaseRunId": "wf-1796198484268-9se1w3",
+    "hldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Adopt managed temp across controlled producers",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "ea8b26d84f9c14b6de147f35610d61f5db57fef5d3415164877065e8959aaa8f",
+        "at": "2026-12-02T08:12:06.144Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:22:30.529Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Use a local durable authority for scope, leases, launch reservations, pins and cleanup claims. Locate coordination state independently of disposable payloads so the daemon can still authorize cleanup when the payload volume is full and the authority store can write. The daemon worker is the only scheduled cleanup authority. [[c1]] [[c2]]",
+      "ownedContracts": [],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Managed temp scope and base",
+          "purpose": "Unify project identity, stable daemon scope and effective temp base across callers.",
+          "interfaceSketch": "type ManagedTempScope = ProjectTempLocation | DaemonTempLocation\ninterface ProjectTempLocation { kind: 'project'; canonicalPath: string; projectKey: string; root: string }\ninterface DaemonTempLocation { kind: 'daemon'; installationId: string; scopeKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }\ninterface ManagedTempAuthority { daemonScope(): Promise<DaemonTempLocation>; listScopes(): Promise<readonly ManagedTempScope[]> }\n// Authority binding defines base, filesystem identity and local/daemon provenance. Only project resolution is exposed through the repository-scoped MCP path.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Temp ownership and deletion authority",
+          "purpose": "Share class, writer and borrower protection, evidence holds, typed observations and durable cleanup.",
+          "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence'\ntype EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | UncertainObservation\ntype RemovalOutcome = 'removed' | 'unchanged' | 'unresolved'\ninterface TempOwnership {\n  allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>\n  renew(leaseId: string, owner: TempOwner): Promise<TempLease>\n  reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>\n  bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>\n  confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>\n  release(leaseId: string, owner: TempOwner): Promise<void>\n  pin(entryId: string): Promise<void>\n  retirePin(entryId: string): Promise<void>\n  observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>\n  compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>\n  settleClaim(claimId: string, result: RemovalOutcome): Promise<void>\n}\n// Observations bind scope, target and authority version. Registered observations supply class, retention anchor and overlapping protection. Uncertainty never authorizes deletion. An unresolved launch or claim stays protected.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc3",
+          "name": "Temp cleanup observation",
+          "purpose": "Provide correlated volume reports and attempt coverage for operators and producer qualification.",
+          "interfaceSketch": "interface TempSweepReport { mode: 'normal' | 'pressure'; beforePct: number; afterPct: number; reclaimedBytes: number; skippedEntries: number; pressurePersists: boolean }\ninterface TempSweepAttempt { sweepId: string; filesystemId: string; observedAt: number; coverage: 'complete' | 'partial' | 'inconclusive'; coveredScopeKeys: readonly string[]; report?: TempSweepReport; blockedReason?: string }\n// S4 uses a fresh attempt plus filesystem assertions for entry attribution. Last successful metrics and latest attempt must be distinguishable.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc4",
+          "name": "Published managed-temp guidance",
+          "purpose": "Provide normative actions and compatibility checks for hosts and producer qualification.",
+          "interfaceSketch": "interface ManagedTempGuidance { canonicalSource: string; managedRegion: string; requiredActions: readonly string[] }\ntype ManagedTempReadiness = 'ready' | 'unsupported' | 'scope-denied' | 'unreachable' | 'failed'\n// The canonical section defines an ordered action list and probes live MCP admission before applying the requirement.",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "boundary": {
+        "storyId": "s4",
+        "owns": [],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "internal": "Own the producer matrix, scoped child routing, caller-owned shutdown and evidence classification and publication. Qualify actual paths, native cache detachment and durable references, including readiness and sweep outcomes."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "Own authoritative base provenance, project and daemon scope, per-user metadata placement, launch reservation and borrower state, process observation, pin lifecycle, claim fencing and recovery, and the MCP/local contracts. Define the supported proof boundary and fail closed when it cannot be established."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own supervised cadence, configured class retention, strict 85% mode selection, aged-unregistered progress, contained platform removal, volume telemetry and local pressure delivery. Reclaim only from a recognized scope using a valid claim and tested platform primitives."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own the canonical agent instructions and prove propagation across daemon refresh and packaged hosts. Gate managed requirements against live admitted operations and document compatibility outcomes."
+        }
+      ],
+      "rolloutPhase": "Phase C — producer cutover",
+      "nonFunctional": {
+        "performance": "One sweep per backing managed filesystem. Bound worker resources and provide resumable or fair pressure scanning, with visible reasons for unqualifiable scopes. Default to one hour; pressure never accelerates scheduling or changes admission.",
+        "security": "Enforce user, scope, target identity, overlap fencing and mount and symlink containment throughout deletion. Never authorize destructive behavior from ambiguous observations. If a platform cannot verify confinement, preserve the candidate and record why.",
+        "observability": "Emit fresh correlated sweep attempts and volume metrics, distinguish incomplete and blocked work, and surface persistent pressure through local daemon status, including connected operator views and later reattachment. Separate measured reclamation from candidate estimates.",
+        "durability": "Durably commit reservations, borrowers, pins, claims and retention anchors across process failure and restart. Keep control state outside the disposable payload tree. Fail closed with a local diagnostic when control state cannot write. Publish retained evidence references before relinquishing protection over their source."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "ProjectTempResolver.resolve",
+          "signature": "resolve(fullProjectPath: string): Promise<ProjectTempLocation>",
+          "parameters": [
+            {
+              "name": "fullProjectPath",
+              "type": "string",
+              "purpose": "Canonicalizable project path obtained from the operation rather than process-global state.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ProjectTempLocation>",
+            "meaning": "Common path and hash used by the producer."
+          },
+          "errors": [
+            {
+              "type": "Scope unavailable",
+              "condition": "A project-bound operation lacks canonicalizable project context."
+            }
+          ],
+          "preconditions": [
+            "The producer declares project or daemon ownership explicitly."
+          ],
+          "postconditions": [
+            "A project-bound operation cannot use another project or generic fallback."
+          ]
+        },
+        {
+          "name": "TempOwnership.allocate",
+          "signature": "allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>",
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "ManagedTempScope",
+              "purpose": "Authority-issued project or internal daemon scope.",
+              "optional": false
+            },
+            {
+              "name": "retentionClass",
+              "type": "TempClass",
+              "purpose": "Purpose selected by the producer.",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "TempOwner",
+              "purpose": "Owner whose process identity and lifecycle cover the child or owned run.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<TempLease>",
+            "meaning": "Allocation and renewable protection consumed by the producer."
+          },
+          "errors": [
+            {
+              "type": "Ownership unavailable",
+              "condition": "The authority cannot establish a durable allocation for the scope."
+            }
+          ],
+          "preconditions": [
+            "Allocate before work writes or a child starts."
+          ],
+          "postconditions": [
+            "Protect the child with pre-exec reservation and borrower binding. Release only after verified quiescence and committed evidence publication or hold."
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "prose": "Route producer work by explicit request checkout or the stable authority-issued daemon scope. A daemonless coordinator uses the same authority binding or a deliberate isolated fixture authority. Preserve request provenance across async and worker launches. Set one child's environment and tool-specific options after a durable reservation and pre-exec bind. Keep credentials and global process environment intact. Read the base from the bound authority instead of inheriting child temp as a new base.\n\nFor native VS Code, hold the mixed profile while the owned process group can write. Enumerate required JSON, retainedRoot-relative files, qualification logs and published references. Copy retained files into an independently registered evidence bundle, preserve relative paths consumed by reports, verify contents and publish the stable evidence reference manifest with an atomic current-generation switch. For new runs retainedRoot points to a compatibility-shaped evidence bundle. Existing unmanaged references remain at their published paths. When publication or external export fails, retain protected source and a durable handoff intent. Resume idempotently after drain, copy, verify, publish or release interruptions. After publication, verify using the report reader and then release scratch, while the separate cache allocation or independently detached cache can age. Published durable evidence needs no long-lived temp pin. Holds are explicit when a future consumer still requires the managed copy.\n\nUse the producer inventory and checking rules below. Qualify real writes in every covered family, including native Electron profile caches and the test coordinator's tsx cache. Assert before/after linked evidence and unmanaged sentinels, and correlate the new sc3 attempt with filesystem outcomes.",
+      "audience": "technical"
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Controlled producer ownership",
+        "change": "invariant-change",
+        "details": "Each producer invocation owns one explicit scope and zero or more independently classified managed allocations. For native qualification, a durable handoff record links one run to its draining profile, optional separate cache, staged evidence bundle and one published evidence generation. The source is not eligible during copying or an uncertain publication. Reconcile by reading the durable current manifest before retry. A published generation points only to verified evidence, and source release can be retried idempotently.",
+        "callSites": [
+          "src/agent/providers/cli-provider.ts",
+          "src/daemon/steps/build-step/validation-checks.ts",
+          "src/daemon/source-release-qualification.ts",
+          "scripts/test-harness/run.mjs",
+          "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
+        ]
+      },
+      {
+        "entity": "Provider and direct agent launch",
+        "change": "invariant-change",
+        "details": "Project context for agent turns; daemon scope for provider probes. Schema and turn-local exports are scratch; explicitly retained diagnostics are evidence. The process-group adapter binds the child and drains it before release. Test CLI provider, shared Vibe and direct IDE Vibe launch with distinct concurrent checkouts.",
+        "callSites": [
+          "src/agent/providers/cli-provider.ts",
+          "src/shared/vibe-adapter.ts",
+          "vscode-plugin/src/chat/cli-adapter.ts",
+          "src/daemon/model-check.ts"
+        ]
+      },
+      {
+        "entity": "Daemon validation, analyze and tests",
+        "change": "invariant-change",
+        "details": "Use the resolved operation checkout or declared daemon scope for projectless health checks. Validation TAP and analyzer diagnostics classify as evidence only when retained, with an explicit export. Pytest JUnit and Go coverage are scratch unless referenced by a report. Keep record readers working after release. Test blocked validation, cancellation and report lookup.",
+        "callSites": [
+          "src/daemon/steps/build-step/validation-checks.ts",
+          "src/analyze/context/driver.ts",
+          "src/daemon/tools/builtins/test/index.ts"
+        ]
+      },
+      {
+        "entity": "Tool and workflow scratch",
+        "change": "invariant-change",
+        "details": "Use the invoking checkout for Git, Kubernetes, cloud-tool payloads and workflow handoff. Allocate scratch, keep secret material private and preserve earlier immediate deletion after verified drain. Release after result ingestion or atomic export. Test per-family override and cancellation with local stand-ins.",
+        "callSites": [
+          "src/daemon/tools/builtins/git/op-table.ts",
+          "src/daemon/tools/builtins/k8s/index.ts",
+          "src/daemon/tools/builtins/cloud/aws/cloudformation.ts",
+          "src/daemon/tools/builtins/cloud/aws/lambda.ts",
+          "src/daemon/tools/builtins/cloud/gcp/functions.ts",
+          "src/daemon/tools/builtins/cloud/gcp/secrets.ts",
+          "src/workflow/team/handoff.ts"
+        ]
+      },
+      {
+        "entity": "Native test and tsx cache",
+        "change": "invariant-change",
+        "details": "Use the coordinator checkout or explicit isolated authority. Classify per-run code/profile workspace as scratch, regenerable native and tsx caches as cache, and selected result/log paths as evidence. Verify effective paths independently of TMPDIR, including existing tool-specific overrides. Keep process-group shutdown and report handoff before release. Exercise a real native run and a controlled tsx child.",
+        "callSites": [
+          "scripts/test-harness/run.mjs",
+          "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts",
+          "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts"
+        ]
+      },
+      {
+        "entity": "Daemon lifecycle and maintenance utilities",
+        "change": "invariant-change",
+        "details": "Use the verified source checkout for checkouts that actually carry project context and the stable daemon scope for projectless work. Source qualification scratch and connection probe output use managed allocation. Keep trust, transaction-local adjacent rename targets and managed release staging in their existing dedicated owner locations where atomicity or trust requires it. Preserve each producer's transaction cleanup and test rollback and busy paths.",
+        "callSites": [
+          "src/daemon/source-release-qualification.ts",
+          "src/cli/services/connection-maintenance.ts",
+          "src/shared/source-actor-client.ts",
+          "src/daemon/managed-release-staging.ts",
+          "src/daemon/legacy-cutover-admission.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Resolve checkout or the private stable daemon scope with the common binding, and propagate authoritative provenance to nested children."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Reserve durably before spawn, bind before exec, drain all borrowers, then publish evidence or pin and release. Ordinary evidence retains its class deadline."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Join a new sweep ID to filesystem identity, fixture scope coverage and test timestamps. Verify physical outcomes separately from volume metrics. An old or blocked attempt cannot pass qualification."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Use the canonical ordered action and readiness oracle to test packaged and runtime launch behavior together."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Producer lacks attributable checkout",
+          "detection": "Request has missing or ambiguous project provenance",
+          "response": "Fail project-bound work before creating output. Route explicitly projectless work via the daemon-owned scope authority.",
+          "userImpact": "Actionable scope error without mixing projects.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Allocating, renewing or pinning fails",
+          "detection": "Authority returns a durable-state or ownership error",
+          "response": "Avoid launching with unprotected storage. Signal and drain an already running owned child if its protection cannot be ensured. Preserve lease/evidence state for recovery or retry.",
+          "userImpact": "No silent loss of retained evidence.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Child interrupted or output export fails",
+          "detection": "Timeout, abnormal child exit, or evidence verification failure",
+          "response": "Drain the owned process group. Leave recoverable evidence in its independently protected path until verified export or pin.",
+          "userImpact": "Evidence remains available for retry.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Live profile contains both caches and evidence",
+          "detection": "Fixture detects mixed layout",
+          "response": "Keep ancestor protected while the runtime is live. Separate evidence and remaining cache after shutdown before marking the cache eligible.",
+          "userImpact": "Retention is independent after the run.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Gate cannot bind the borrower",
+          "detection": "Launch identity or the authority's durable bind fails",
+          "response": "Close the pre-exec gate and reconcile or preserve the reservation before retry.",
+          "userImpact": "No unprotected real child writes.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Crash during evidence publication",
+          "detection": "Handoff intent exists but current manifest and staged evidence are in different generations",
+          "response": "Reconcile current valid manifest and verify protected source before continuing. Keep scratch fenced until the stable evidence reference can be opened.",
+          "userImpact": "No published native link points at reclaimable source bytes.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Sweep evidence is stale",
+          "detection": "Attempt ID, backing filesystem, time or covered scope fails the fixture correlation",
+          "response": "Fail qualification and keep test output available for diagnosis.",
+          "userImpact": "A different project's cleanup cannot satisfy this fixture.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Controlled producer lacks project provenance",
+          "detection": "Request scope missing or ambiguous",
+          "response": "Fail before writing for project-bound operations. Use daemon scope only for declared projectless work.",
+          "userImpact": "Prevents cross-project attribution.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Nested child sees TMPDIR already managed",
+          "expected": "Reuse explicit base/scope provenance from parent protocol. Do not derive a second managed tree from child TMPDIR."
+        },
+        {
+          "input": "Repository lacks a running daemon",
+          "expected": "Use Story 1 local authority where supported with the same path and registry; fail early where broker access is required."
+        },
+        {
+          "input": "Published evidence, socket/atomic rename staging or release-trust directories",
+          "expected": "Honor existing dedicated destinations and same-filesystem requirements. Inventory separately and expose the ownership reason for any required fixed location."
+        },
+        {
+          "input": "Current run publishes retainedRoot and cleanup removes cache",
+          "expected": "Use the same report reader after cleanup and verify the published paths resolve."
+        },
+        {
+          "input": "Legacy path outside managed storage",
+          "expected": "Never admit it to a managed sweep."
+        },
+        {
+          "input": "Tool ignores TMPDIR",
+          "expected": "Qualify its supported override or document a fixed owner exception with reason."
+        }
+      ],
+      "invariantsToPreserve": []
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Prove every controlled temp producer is attributed and classified",
+          "subjects": [
+            "Producer inventory coverage",
+            "Concurrent project and daemon-scope routing",
+            "Child scoped environment and ownership"
+          ],
+          "fixturesNeeded": [
+            "Spawn recorder, two checkouts, fixture with no daemon, supported process ownership probes"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Native cache/evidence and filesystem pressure",
+          "subjects": [
+            "Native VS Code cache and evidence",
+            "Legacy unmanaged sentinel",
+            "Both cleanup modes and persistent pressure"
+          ],
+          "fixturesNeeded": [
+            "One isolated backing-scope fixture, seed legacy data outside managed roots, injected samples for threshold, local notification sink"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Verify packaged and local entrypoints use the same root",
+          "subjects": [
+            "Packaged host guidance/producer parity",
+            "Evidence export and blocked launch recovery"
+          ],
+          "fixturesNeeded": [
+            "Supported host bundles and test coordinator"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise reviewed cross-story failure boundaries",
+          "subjects": [
+            "Two real scope contexts and daemonless harness with nested children and verified effective temp and cache writes.",
+            "Source scan plus producer matrix against wrappers, fixed-location exclusions, and tsx cache behavior.",
+            "Real native report reader before and after eligible cache cleanup, protected live group, and handoff failure at each publication boundary.",
+            "Fresh sweep ID and scope coverage plus targeted on-disk evidence and cache assertions.",
+            "Historical unmanaged sentinel and old published path remain accessible after both modes."
+          ],
+          "fixturesNeeded": [
+            "Isolated authority and payload filesystem probes, with interrupted-process and mixed-version test doubles where applicable."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Producer inventory coverage",
+            "Concurrent project and daemon-scope routing",
+            "Child scoped environment and ownership",
+            "Packaged host guidance/producer parity",
+            "Two real scope contexts and daemonless harness with nested children and verified effective temp and cache writes.",
+            "Source scan plus producer matrix against wrappers, fixed-location exclusions, and tsx cache behavior."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Native VS Code cache and evidence",
+            "Both cleanup modes and persistent pressure",
+            "Evidence export and blocked launch recovery",
+            "Real native report reader before and after eligible cache cleanup, protected live group, and handoff failure at each publication boundary.",
+            "Fresh sweep ID and scope coverage plus targeted on-disk evidence and cache assertions."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Legacy unmanaged sentinel",
+            "Historical unmanaged sentinel and old published path remain accessible after both modes."
+          ]
+        }
+      ],
+      "testFramework": "Repository test coordinator and Node test runner, with deterministic fixtures and injected clock or filesystem probes where necessary."
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Per operation ownership",
+        "oneLineSummary": "Lease work at each producer boundary.",
+        "approach": "Route scoped allocations per operation, using the shared launch protocol and a transactional handoff for retained evidence.",
+        "pros": [
+          "Preserves provenance, process ownership and evidence separation."
+        ],
+        "cons": [
+          "Requires inventory and qualification across launch paths."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Global temp override",
+        "oneLineSummary": "Set temp variables once for the daemon.",
+        "approach": "Point the process-wide environment at a single temp directory inherited by producers by default.",
+        "pros": [
+          "Reduces edits at launch sites."
+        ],
+        "cons": [
+          "Cannot distinguish concurrent projects, classifications or durable evidence."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A global override conflates project context, producer ownership and lifetime classes."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "componentDependencyDefinition": {
+      "id": "managed-temp-producers",
+      "narrative": "Producer families consume shared scope and ownership. Qualification checks the agent instructions and cleanup observations across those same launch paths.",
+      "components": [
+        {
+          "id": "provider",
+          "label": "Daemon and IDE provider launches",
+          "description": "Move provider schema, output and failure storage and child environment into owned scopes.",
+          "path": "src/agent/providers/cli-provider.ts"
+        },
+        {
+          "id": "validate",
+          "label": "Validation and built-in test execution",
+          "description": "Route reports and transient tool outputs according to their separate lifetimes.",
+          "path": "src/daemon/steps/build-step/validation-checks.ts"
+        },
+        {
+          "id": "source",
+          "label": "Release qualification",
+          "description": "Use explicit daemon scope when no project applies and preserve transaction-local staging requirements.",
+          "path": "src/daemon/source-release-qualification.ts"
+        },
+        {
+          "id": "harness",
+          "label": "Test coordinator",
+          "description": "Owns scoped test children and local authority bootstrap.",
+          "path": "scripts/test-harness/run.mjs"
+        },
+        {
+          "id": "native",
+          "label": "Native VS Code fixture",
+          "description": "Separates profile scratch, regenerable cache and selected test evidence.",
+          "path": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
+        },
+        {
+          "id": "authority",
+          "label": "Story 1 authority",
+          "description": "Resolves managed scope and enforces allocations, leases and pins."
+        },
+        {
+          "id": "sweep",
+          "label": "Story 2 cleanup report",
+          "description": "Proves mode, reclamation and pressure behavior on the backing filesystem."
+        },
+        {
+          "id": "steering",
+          "label": "Story 3 managed guidance",
+          "description": "Defines discovery, child routing and evidence actions for all supported agents."
+        },
+        {
+          "id": "qualify",
+          "label": "End-to-end qualification",
+          "description": "Compares real routing and retention to the shared contracts."
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "provider",
+          "to": "authority",
+          "label": "allocates for child lifecycle"
+        },
+        {
+          "from": "validate",
+          "to": "authority",
+          "label": "allocates and pins reports"
+        },
+        {
+          "from": "source",
+          "to": "authority",
+          "label": "binds explicit scope"
+        },
+        {
+          "from": "harness",
+          "to": "authority",
+          "label": "uses local or daemon authority"
+        },
+        {
+          "from": "native",
+          "to": "harness",
+          "label": "inherits run provenance"
+        },
+        {
+          "from": "native",
+          "to": "authority",
+          "label": "binds borrowers and publishes evidence before release"
+        },
+        {
+          "from": "qualify",
+          "to": "native",
+          "label": "checks live protection and reclaimed caches"
+        },
+        {
+          "from": "qualify",
+          "to": "sweep",
+          "label": "correlates attempt and verifies files"
+        },
+        {
+          "from": "qualify",
+          "to": "steering",
+          "label": "checks packaged guidance and launch actions"
+        }
+      ]
+    },
+    "sequenceDefinition": {
+      "id": "native-evidence-handoff",
+      "narrative": "Source evidence stays protected throughout the native launch and publication. An incomplete handoff leaves the prior published reference or protected source available for retry.",
+      "participants": [
+        {
+          "id": "harness",
+          "label": "Native fixture",
+          "description": "Owns supervision and handoff."
+        },
+        {
+          "id": "authority",
+          "label": "Temp authority",
+          "description": "Serializes launch and evidence protection."
+        },
+        {
+          "id": "editor",
+          "label": "Native VS Code process tree",
+          "description": "Writes profile, cache and qualification output."
+        },
+        {
+          "id": "reader",
+          "label": "Qualification report reader",
+          "description": "Opens stable published evidence before and after cleanup."
+        }
+      ],
+      "messages": [
+        {
+          "from": "harness",
+          "to": "authority",
+          "label": "Reserve gated launch",
+          "description": "Commit before spawn.",
+          "kind": "call"
+        },
+        {
+          "from": "harness",
+          "to": "editor",
+          "label": "Start behind pre-exec gate",
+          "description": "Bind verified borrower before allowing real child writes.",
+          "kind": "call"
+        },
+        {
+          "from": "harness",
+          "to": "authority",
+          "label": "Confirm process tree drained",
+          "description": "A timeout or uncertainty keeps the source protected.",
+          "kind": "call"
+        },
+        {
+          "from": "harness",
+          "to": "authority",
+          "label": "Stage and verify the independent evidence bundle",
+          "description": "Keep the source leased through copy and verification.",
+          "kind": "call"
+        },
+        {
+          "from": "harness",
+          "to": "reader",
+          "label": "Atomically publish generation and verify published paths",
+          "description": "On interruption reconcile manifest before release.",
+          "kind": "call"
+        },
+        {
+          "from": "harness",
+          "to": "authority",
+          "label": "Release scratch and independent cache after publication",
+          "description": "Held evidence and stable published references remain usable.",
+          "kind": "call"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No earlier Story has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "S4 owns the complete producer matrix and transactional evidence handoff. It consumes all shared contracts.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/sequence-diagram.html",
+        "title": "Sequence diagram"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/component-dependency.html",
+        "title": "Component dependencies"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "s4"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/daemon/source-release-qualification.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "scripts/test-harness/run.mjs"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts"
+    },
+    {
+      "id": "c13",
+      "kind": "code",
+      "ref": "src/daemon/model-check.ts"
+    },
+    {
+      "id": "c14",
+      "kind": "code",
+      "ref": "src/analyze/context/driver.ts"
+    },
+    {
+      "id": "c15",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/test/index.ts"
+    },
+    {
+      "id": "c16",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/git/op-table.ts"
+    },
+    {
+      "id": "c17",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/k8s/index.ts"
+    },
+    {
+      "id": "c18",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/cloud/aws/cloudformation.ts"
+    },
+    {
+      "id": "c19",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/cloud/aws/lambda.ts"
+    },
+    {
+      "id": "c20",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/cloud/gcp/functions.ts"
+    },
+    {
+      "id": "c21",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/cloud/gcp/secrets.ts"
+    },
+    {
+      "id": "c22",
+      "kind": "code",
+      "ref": "src/workflow/team/handoff.ts"
+    },
+    {
+      "id": "c23",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts"
+    },
+    {
+      "id": "c24",
+      "kind": "code",
+      "ref": "src/cli/services/connection-maintenance.ts"
+    },
+    {
+      "id": "c25",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c26",
+      "kind": "code",
+      "ref": "src/daemon/managed-release-staging.ts"
+    },
+    {
+      "id": "c27",
+      "kind": "code",
+      "ref": "src/daemon/legacy-cutover-admission.ts"
+    }
+  ]
+}

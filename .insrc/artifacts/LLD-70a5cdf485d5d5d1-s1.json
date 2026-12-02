@@ -1,0 +1,633 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796223015020-g31ylg",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T14:53:49.992Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 212071,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "epicSlug": "restore-managed-temp-protection-launch-handoff",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796223015020-g31ylg",
+    "hldEffectiveHash": "b621665d6e1c6d13476b6464707507ffe6594d6e0ff96cfac5983ed4b73f1959",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Restore managed temp protection, launch handoff, and crash recovery",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "dd89ffde175bd3921e902a75a111aa1d91c71359bbbe6b357997999b4b51308c",
+        "at": "2026-12-02T14:53:51.245Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T14:57:16.169Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9b47e7da9cfcb224605e087424959fdc7fe9315b"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "The managed temp authority protects incomplete records and gives owning hosts and cleanup workers a supported restart recovery path. Launch readiness covers executable support, while directory upgrades and retention recovery preserve existing work and evidence."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Restore managed temp protection, launch handoff, and crash recovery"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "public",
+      "api": [
+        {
+          "name": "runManagedTempProcess",
+          "signature": "runManagedTempProcess(ownership: ManagedTempLaunchAuthority, launch: ManagedTempLaunchInput, command: ApprovedHostCommand, options: ManagedTempLaunchOptions): Promise<ProcessGroupResult>",
+          "parameters": [
+            {
+              "name": "ownership",
+              "type": "ManagedTempLaunchAuthority",
+              "purpose": "Use the local authority or authenticated IPC under the owning host.",
+              "optional": false
+            },
+            {
+              "name": "launch",
+              "type": "ManagedTempLaunchInput",
+              "purpose": "Consume a prepared reservation once or preserve the local reserve-and-run behavior.",
+              "optional": false
+            },
+            {
+              "name": "command",
+              "type": "ApprovedHostCommand",
+              "purpose": "Use the installed host execution boundary and its normal command authorization.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "ManagedTempLaunchOptions",
+              "purpose": "Bound timeout, signal and streams.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ProcessGroupResult>",
+            "meaning": "Execution result and authority-confirmed drain on the qualified path."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The relevant scope, actor, current durable state or requested proof cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "Reservation belongs to the admitted repo, lease and owning process.",
+            "The host authorizes the command through its normal execution policy before arming."
+          ],
+          "postconditions": [
+            "Each reservation consumes at most one arm grant.",
+            "The native gate starts the child only after the authority commits an exact monitor bind and arm.",
+            "Failures with uncertain child state retain protection."
+          ]
+        },
+        {
+          "name": "checkManagedTempStorage",
+          "signature": "checkManagedTempStorage(operation?: ManagedTempOperation): Promise<ManagedTempReadiness>",
+          "parameters": [
+            {
+              "name": "operation",
+              "type": "ManagedTempOperation",
+              "purpose": "Select direct allocation or supervised launch. Omitted retains the existing storage-oriented check.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ManagedTempReadiness>",
+            "meaning": "Whether the intended installed path is available."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The relevant scope, actor, current durable state or requested proof cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "Check admitted repository and verified live IPC first."
+          ],
+          "postconditions": [
+            "Launch ready requires the installed executable and protocol, peer/handle support and an authorized host path.",
+            "The probe writes no authority or payload files."
+          ]
+        },
+        {
+          "name": "listManagedTempScopes",
+          "signature": "listManagedTempScopes(authority: ManagedTempAuthority): Promise<ManagedTempScopeDiscovery>",
+          "parameters": [
+            {
+              "name": "authority",
+              "type": "ManagedTempAuthority",
+              "purpose": "The revalidated installation binding.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ManagedTempScopeDiscovery>",
+            "meaning": "Healthy scopes and scoped uncertainty for entries that cannot be read."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The relevant scope, actor, current durable state or requested proof cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "Global installation binding and catalog container must be verified."
+          ],
+          "postconditions": [
+            "Scope faults never produce positive absence. Healthy scopes remain available."
+          ]
+        },
+        {
+          "name": "managedTempInactiveElapsed",
+          "signature": "managedTempInactiveElapsed(first: TempInactivityAnchor, now: TempInactivityAnchor): number | undefined",
+          "parameters": [
+            {
+              "name": "first",
+              "type": "TempInactivityAnchor",
+              "purpose": "Use a durable same-boot observation of already inactive state.",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "TempInactivityAnchor",
+              "purpose": "Current qualified time sample.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "number | undefined",
+            "meaning": "Proven lower bound or uncertainty."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The relevant scope, actor, current durable state or requested proof cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "Preserve the original completion record and any active, pinned or uncertain protection."
+          ],
+          "postconditions": [
+            "An old-boot entry receives a separately persisted conservative anchor only after revalidation."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Scope registry",
+        "change": "invariant-change",
+        "details": "One installation owns many scopes. Each scope owns one registry with many entries and claims. Require safety-critical fields in current version and admit legacy only where the complete old schema actually proves protection. Perform durable migration under the same guard. Report malformed scope as uncertain.",
+        "callSites": [
+          "src/shared/managed-temp-ownership.ts"
+        ]
+      },
+      {
+        "entity": "Launch reservation",
+        "change": "invariant-change",
+        "details": "Each lease owns zero or more reservations, each with at most one exact monitor and one arm grant. Persist reserved, bound, and armed milestones and distinct validated never-started/drained outcomes. The native supervisor validates authority-issued arm evidence on its private controller path. The admitted owning MCP process starts the monitor and calls the existing bind path, with bound one-shot grant and verified receipt settlement through the authority. Recovery discovers unresolved records by scope. A never-armed state counts as never-started only when the enforced protocol rule applies to that record version. Armed-without-proof remains protected.",
+        "callSites": [
+          "src/shared/managed-temp-ownership.ts",
+          "src/shared/managed-temp-launch.ts",
+          "src/daemon/managed-temp-rpc.ts",
+          "src/mcp/server.ts"
+        ]
+      },
+      {
+        "entity": "Cleanup claim",
+        "change": "invariant-change",
+        "details": "A claim belongs to exactly one scope and original target identity. In one durable grant, record the claim ID, claimant birth and deterministic same-volume quarantine identity reference before returning. The authority enumerates outstanding claims and recovery requires affirmative owner inactivity or existing exact ownership. Only accept a typed outcome from the trusted contained removal boundary tied to the same claim, original, and quarantine. Original absence alone preserves the fence. Story 2 implements native traversal and produces the bound evidence.",
+        "callSites": [
+          "src/shared/managed-temp-ownership.ts",
+          "src/shared/__tests__/managed-temp-qualification.test.ts"
+        ]
+      },
+      {
+        "entity": "Inactivity clocks and scope discovery",
+        "change": "field-add",
+        "details": "An inactive entry keeps one original completion anchor and at most one conservative current-boot observation. A catalog result carries zero or more healthy scopes and scoped failure records. For existing temp parents, give the operator a bounded provisioning action that verifies parent owner and inode and removes only disallowed write bits, preserving existing files and read/search permissions.",
+        "callSites": [
+          "src/shared/managed-temp-ownership.ts",
+          "src/daemon/managed-temp-resolve.ts",
+          "src/shared/__tests__/managed-temp-qualification.test.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Incomplete or unrecognized registry",
+          "detection": "Strict versioned validation or invariant check fails",
+          "response": "Block mutation and destructive decisions for the scope. Surface scoped uncertainty.",
+          "userImpact": "Existing content and fences remain preserved.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unknown launch outcome",
+          "detection": "No verifiable exact monitor bind, arm milestone or receipt matches",
+          "response": "Preserve the reservation. Recover only when the recorded gate protocol proves never-armed or the monitor proves drained.",
+          "userImpact": "The lease may stay protected until evidence is available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Worker exits after claim commit",
+          "detection": "An enumerated fence has an affirmatively inactive claimant",
+          "response": "Revalidate origin, target and quarantine generation. Keep unresolved where trusted completion proof is missing.",
+          "userImpact": "A replacement worker can discover the fence without an earlier RPC result.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Existing parent has shared-write permission",
+          "detection": "Readiness checks owner, mode, mount and path identity",
+          "response": "Report failed and provide the verified provisioning procedure. Keep the probe read-only.",
+          "userImpact": "Existing files stay accessible according to their current permissions.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An authority write cannot commit",
+          "detection": "Guarded journal write or fsync returns a failure",
+          "response": "Deny new authorization and avoid interpreting journal uncertainty as absence.",
+          "userImpact": "Allocation or cleanup pauses for the affected scope.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Released entry after reboot with retained payload",
+          "expected": "Persist a new-boot lower-bound observation without changing the original completion anchor."
+        },
+        {
+          "input": "Healthy scopes next to a corrupt scope",
+          "expected": "Return healthy scopes and a scoped error. A global binding error still stops the sweep."
+        },
+        {
+          "input": "Same valid reservation retried after consumption",
+          "expected": "Report the terminal or in-progress state without launching twice."
+        }
+      ],
+      "invariantsToPreserve": []
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Verify registry, timestamp and discovery rules using isolated state.",
+          "subjects": [
+            "Omitted claim and launch metadata blocks mutation and deletion claims",
+            "Only complete legacy records migrate under the scope guard",
+            "Released and orphaned entries wait a provable full interval across boot changes",
+            "A corrupt scope is reported while healthy scopes remain discoverable"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove process identity and restart boundaries through real installed entry points on Linux.",
+          "subjects": [
+            "MCP allocate, prepare, launch, drain and release uses one authenticated actor",
+            "Premature, repeated and wrong-scope arm cannot start another command",
+            "Restart discovers and settles verified never-started or drained launches",
+            "Restart discovers a durable claim with no returned ID",
+            "Original absence after interrupted quarantine preserves the claim",
+            "Existing 0775 parent upgrades through explicit provisioning with files intact",
+            "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path"
+          ],
+          "fixturesNeeded": [
+            "Isolated payload and authority volumes, installed launch supervisor, daemon/MCP fixture and independent process crash boundaries."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Omitted claim and launch metadata blocks mutation and deletion claims",
+            "Only complete legacy records migrate under the scope guard"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "MCP allocate, prepare, launch, drain and release uses one authenticated actor",
+            "Premature, repeated and wrong-scope arm cannot start another command",
+            "Restart discovers and settles verified never-started or drained launches"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Restart discovers a durable claim with no returned ID",
+            "Original absence after interrupted quarantine preserves the claim"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Existing 0775 parent upgrades through explicit provisioning with files intact",
+            "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "Released and orphaned entries wait a provable full interval across boot changes",
+            "A corrupt scope is reported while healthy scopes remain discoverable"
+          ]
+        }
+      ],
+      "testFramework": "Node 22 node:test with TypeScript fixtures and the repository test coordinator."
+    },
+    "migration": {
+      "stateBefore": "The analyzed ManagedTempOwnership, runManagedTempProcess and readiness surfaces use version-1 scope state, storage readiness and independent reservation paths.",
+      "stateAfter": "Every admitted scope has complete versioned safety state. The owning host can consume and reconcile reservations. Existing artifacts retain their storage and protection.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Keep new launch readiness disabled until old mutation-capable processes have stopped or have been fenced from the upgraded format.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Validate and convert only complete legacy scope records under the authority guard. Preserve unresolved old reservations and claims when the old protocol cannot prove an outcome. Report incomplete or unknown formats as scoped faults.",
+          "rollbackable": false
+        },
+        {
+          "order": 3,
+          "action": "For a verified owner-controlled but group-writable parent, provide an explicit operator provisioning action that removes only disallowed write bits while leaving the existing content and any read/search permissions in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Qualify local and MCP launch paths, restart discovery, and read-only readiness against the new record format before dependent steering is enabled.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Existing callers that omit the readiness operation retain the storage probe. Existing local reserve-and-launch remains supported. Older writers are blocked by the new journal format. No automatic rollback after new-format writes without a compatible, independently qualified recovery path.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": true
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Keep one authority and consume in the owning host",
+        "oneLineSummary": "Use the existing owner and daemon authority with a scoped host launch path and durable recovery records.",
+        "approach": "The MCP-side owning broker uses its existing verified IPC identity and starts the existing native supervisor through the permitted host execution boundary. The authority governs the one-shot bind, recovery discovery and evidence, durable anchors, and per-scope status.",
+        "pros": [
+          "Reuses owner verification and the local native supervisor.",
+          "Keeps destructive traversal in Story 2 and consumption policy in Stories 3 and 4."
+        ],
+        "cons": [
+          "The owning host must support the execution boundary and report unsupported when absent."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Transfer launch ownership to a dedicated process broker",
+        "oneLineSummary": "Introduce an explicit delegation and takeover protocol for prepared launches.",
+        "approach": "The authority delegates a reservation from the MCP owner to a separately authenticated launcher. Its process identities and proof states are tracked and independently recoverable while an owner retains the writer lease.",
+        "pros": [
+          "Multiple future launchers could consume compatible authorized handoffs."
+        ],
+        "cons": [
+          "Adds delegation and concurrency states beyond the required supported host path.",
+          "More migration and qualification work."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Delegated ownership can cover these constraints with additional identities and failure cases."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "managed-temp-launch",
+      "narrative": "The same owning host prepares and consumes the reservation. Durable bind precedes arming, and successful completion waits for verified quiescence.",
+      "participants": [
+        {
+          "id": "agent",
+          "label": "Agent",
+          "description": "Requests managed work in an admitted checkout."
+        },
+        {
+          "id": "host",
+          "label": "Owning host",
+          "description": "Checks the existing execution policy and uses the authenticated owner identity."
+        },
+        {
+          "id": "authority",
+          "label": "Authority",
+          "description": "Commits lease, bind, arm and completion state."
+        },
+        {
+          "id": "monitor",
+          "label": "Native supervisor",
+          "description": "Verifies the arm, starts the command, drains its process tree and publishes a receipt."
+        }
+      ],
+      "messages": [
+        {
+          "from": "agent",
+          "to": "host",
+          "label": "Prepare managed launch",
+          "description": "Identify the active scoped lease.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "authority",
+          "label": "Reserve durably",
+          "description": "Persist a unique reservation owned by the authenticated peer.",
+          "kind": "call"
+        },
+        {
+          "from": "authority",
+          "to": "host",
+          "label": "Reservation",
+          "description": "Return an opaque reservation for the owning host to consume.",
+          "kind": "return"
+        },
+        {
+          "from": "agent",
+          "to": "host",
+          "label": "Consume reservation",
+          "description": "Authorize the intended command through the existing execution policy.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "monitor",
+          "label": "Start gated supervisor",
+          "description": "Start only the verified native monitor and wait for its identity.",
+          "kind": "call"
+        },
+        {
+          "from": "monitor",
+          "to": "host",
+          "label": "Waiting with process identity",
+          "description": "Return the monitor identity on the private channel.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "authority",
+          "label": "Bind and arm",
+          "description": "Commit the exact monitor bind and one-shot arm before authorization.",
+          "kind": "call"
+        },
+        {
+          "from": "authority",
+          "to": "host",
+          "label": "Durable arm evidence",
+          "description": "Return the authority-issued authorization.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "monitor",
+          "label": "Authorize exec",
+          "description": "Present the verified arm evidence through the private protocol.",
+          "kind": "call"
+        },
+        {
+          "from": "monitor",
+          "to": "authority",
+          "label": "Publish drain evidence",
+          "description": "Write the qualified receipt after the child tree has drained.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "authority",
+          "label": "Confirm quiescence",
+          "description": "Accept only the receipt bound to this reservation and monitor.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "agent",
+          "label": "Return command result",
+          "description": "Release the lease only after every reservation settles.",
+          "kind": "return"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone issue anchored to the completed draft Story 1 build.",
+      "storiesCovered": [],
+      "findings": "The original epic owns downstream adoption.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "kind": "prior-artifact",
+      "ref": "ISSUE-70a5cdf485d5d1",
+      "id": "c1"
+    },
+    {
+      "kind": "doc",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md:12-18",
+      "id": "c2"
+    },
+    {
+      "kind": "doc",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/PLAN.md:50-56",
+      "id": "c3"
+    },
+    {
+      "kind": "doc",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md:12-14",
+      "id": "c4"
+    },
+    {
+      "kind": "code",
+      "ref": "src/shared/managed-temp-ownership.ts",
+      "id": "c5"
+    },
+    {
+      "kind": "code",
+      "ref": "src/shared/managed-temp-launch.ts",
+      "id": "c6"
+    },
+    {
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-rpc.ts",
+      "id": "c7"
+    },
+    {
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-resolve.ts",
+      "id": "c8"
+    },
+    {
+      "kind": "code",
+      "ref": "src/mcp/server.ts",
+      "id": "c9"
+    },
+    {
+      "kind": "code",
+      "ref": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+      "id": "c10"
+    }
+  ]
+}

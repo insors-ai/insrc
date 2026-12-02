@@ -51,16 +51,18 @@ export function quotedSettingName(line: string): string | null {
 }
 
 /** What a line contributes: its own text when it is a registry setting, the word below for a section
- *  header or a quoted name that is, or may be, a registry setting (the audit folder builder refuses the file
- *  for those, whatever they say), and nothing for any other line -- a quoted name that decodes to some other
- *  setting included. A host credential ('//host/:_authToken') is none. */
-const REFUSED_FORM = '(a section header or a quoted registry name: the file is not carried over)';
+ *  header or a quoted name that cannot be decoded (the audit folder builder refuses the file for those,
+ *  whatever they say), and nothing for any other line -- a quoted name that decodes to some other setting
+ *  included. A quoted name that decodes to a registry setting contributes its own text, as an unquoted one does. A host credential ('//host/:_authToken') is none. */
+const REFUSED_FORM = '(a section header or a quoted name that cannot be read: the file is not carried over)';
 function contribution(line: string): string | undefined {
 	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return undefined; }
 	if (line.startsWith('[')) { return REFUSED_FORM; }
 	if (line.startsWith('"') || line.startsWith('\'')) {
 		const name = quotedSettingName(line);
-		return name === null || isRegistrySettingName(name) ? REFUSED_FORM : undefined;
+		if (name === null) { return REFUSED_FORM; }
+		// A quoted registry setting is a registry line like any other: its own text binds (the builder refuses the file for it).
+		return isRegistrySettingName(name) ? line : undefined;
 	}
 	const key = ((line.split('=')[0] ?? '').trim().split(/[;#]/)[0] ?? '').trim();
 	return isRegistrySettingName(key) ? line : undefined;

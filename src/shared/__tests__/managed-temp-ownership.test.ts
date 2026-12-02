@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -188,18 +187,25 @@ test('evidence holds share the guarded scope revision and reject overlapping cle
   await storage.release(evidence.leaseId, owner);
   const before = await f.registry();
 
-  // Seed the durable state after a competing cleanup decision. Acquisition and
-  // settlement of this fence are covered by the subsequent claims task.
-  const claim = { id: randomUUID(), target: `${id}/report.json` };
-  await writeFile(f.registryPath, JSON.stringify({ ...before, revision: before.revision + 1, claims: [claim] }));
-  await assert.rejects(storage.pin(f.scope, id, owner), TempBusyError);
-  assert.equal((await f.registry()).entries[0]?.pinned, false);
-  await writeFile(f.registryPath, JSON.stringify({ ...before, revision: before.revision + 2, claims: [] }));
-  const generation = await storage.pin(f.scope, id, owner);
-  const pinned = await f.registry();
-  assert.equal(pinned.revision, before.revision + 3);
-  await storage.retirePin(f.scope, id, generation, owner);
-  const retired = await f.registry();
-  assert.equal(retired.revision, pinned.revision + 1);
-  assert.deepEqual(retired.entries[0]?.inactiveAt, before.entries[0]?.inactiveAt);
+  const target = `${id}/report.json`;
+  const peer = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 50 });
+  const [pin, fence] = await Promise.allSettled([
+    storage.pin(f.scope, id, owner),
+    peer.reserveCleanupFence(f.scope, target, before.revision),
+  ]);
+  const result = await f.registry();
+  assert.equal(result.revision, before.revision + 1);
+  if (pin.status === 'fulfilled') {
+    assert.equal(result.entries[0]?.pinned, true);
+    assert.ok(fence.status === 'rejected' ? fence.reason instanceof TempBusyError : fence.value === 'stale');
+    assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'protected');
+    await storage.retirePin(f.scope, id, pin.value, owner);
+    assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'stale');
+    assert.deepEqual((await f.registry()).entries[0]?.inactiveAt, before.entries[0]?.inactiveAt);
+  } else {
+    assert.ok(pin.reason instanceof TempBusyError);
+    assert.deepEqual(fence, { status: 'fulfilled', value: 'recorded' });
+    assert.equal(result.entries[0]?.pinned, false);
+    await assert.rejects(storage.pin(f.scope, id, owner), TempBusyError);
+  }
 });

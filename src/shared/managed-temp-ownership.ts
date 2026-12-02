@@ -468,6 +468,27 @@ export class ManagedTempOwnership {
     });
   }
 
+  /** Guarded registry decision used when acquiring cleanup claims. A fence alone
+   * holds conflicting updates; it carries no filesystem removal authorization. */
+  async reserveCleanupFence(scope: ManagedTempScope, target: string, expectedRevision: number): Promise<'recorded' | 'stale' | 'protected'> {
+    await this.#verifyScope(scope);
+    if (!claimTargetSchema.safeParse(target).success) throw new TempOwnershipError('Invalid managed cleanup target');
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, false);
+    return this.#withGuard(directory, async guard => {
+      const registry = await this.#loadScope(directory, key);
+      if (registry.revision !== expectedRevision) return 'stale';
+      if (registry.claims.some(claim => overlaps(claim.target, target))
+        || registry.entries.some(entry => overlaps(entry.id, target)
+          && (entry.pinned || entry.state === 'active' || entry.state === 'allocating'))) {
+        return 'protected';
+      }
+      registry.claims.push({ id: randomUUID(), target });
+      await commitRegistry(directory, registry, guard);
+      return 'recorded';
+    });
+  }
+
   async reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation> {
     return this.#updateLease(leaseId, owner, async (entry, _registry, directory) => {
       if (entry.state !== 'active') throw new TempOwnershipError('Managed temp launch requires an active lease');

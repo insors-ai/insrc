@@ -27,3 +27,13 @@ The first corrected current-host matrix passed, then /tmp returned disk-quota er
 ## Parent-story limits
 
 This is the responsive bugfix qualification, not completion of S004. Existing Task9/Task10 freezes/verdicts remain historical and have not been restamped as current. After human approval of this bugfix BUILD, reconcile the parent records and finish Task11. No new full-bound typing/Find timing or whole-story performance pass is claimed. The original S003 performance failures and unchanged S004 limits remain in force. The S004 companion tracker-attachment metadata limitation remains separate.
+
+## Registered validation result — human override required
+
+Registered gate1 completed and its immutable response is in registered-gate-1.json; the daemon's actual TAP is retained in gate-tap/. Backend typecheck and the daemon-run browser test pass. The judge accepts the localized implementation, real browser regression, scope and separately retained native/package/runtime qualification, but its overall verdict is **failed** because automatic touched-file selection runs the opt-in native files without their flags and obtains only skipped native cases. File-level exit0 is not represented here as actual native execution.
+
+The small-bugfix/no-LLD route uses the standalone `trivial` routing flag. `src/daemon/steps/build-step/phases/validate.ts` explicitly ignores supplied test mappings on that route and selects touched test files; therefore its API cannot classify these native results as reported live groups as the parent planned Story can. No framework implementation, test flags, acceptance checks, opt-in behavior or recorded outcomes were changed to force a passing verdict. The real required native tests were executed under the owned coordinator with their explicit flags on both hosts, with passing results and exact source/runtime bindings already retained above.
+
+The BUILD is presented for a human override limited to this native-test accounting limitation. Approval has not been granted. No override is requested for source integrity, actual native behavior, skipped required native execution, or S004 performance. The daemon's failed verdict remains visible in BUILD/TESTS.
+
+Home TMPDIR was used only for correctness qualification and validation infrastructure recovery. Preserve/re-establish the original performance workload's storage conditions before Task11; do not silently reuse the relocated correctness output directory as a change to its timing environment.

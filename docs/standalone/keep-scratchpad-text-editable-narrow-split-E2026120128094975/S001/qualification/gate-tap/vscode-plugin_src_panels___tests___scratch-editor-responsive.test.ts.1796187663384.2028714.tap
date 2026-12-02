@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: production scratchpad preserves usable text bounds across narrow and wide editor viewports
+ok 1 - production scratchpad preserves usable text bounds across narrow and wide editor viewports
+  ---
+  duration_ms: 1156.038722
+  type: 'test'
+  ...
+# Retained responsive browser evidence: /home/subho/.insrc/q28094975/scratch-responsive-k7Z2oZ
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1158.402595

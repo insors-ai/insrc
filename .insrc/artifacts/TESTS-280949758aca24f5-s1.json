@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "aec67b10fe7f3055797cfc1edc103cada0fca0746022678f5388e9c4b3fcfdd8",
+        "at": "2026-12-02T05:01:03.739Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "280949758aca24f5",
+    "storyId": "s1",
+    "createdAt": "2026-12-02T05:01:03.702Z",
+    "updatedAt": "2026-12-02T05:01:03.702Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-01T20:41:11.398Z",
+    "epicSlug": "keep-scratchpad-text-editable-narrow-split",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "8d232781c",
+        "ranAt": "2026-12-02T05:01:03.702Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 200,
+            "titles": [
+              {
+                "title": "trusted native dated-matrix qualifies current source on floor or current VSCode",
+                "result": "skipped"
+              },
+              {
+                "title": "trusted native dated-grouped qualifies current source on floor or current VSCode",
+                "result": "skipped"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 181,
+            "titles": [
+              {
+                "title": "trusted native scratchpad remains editable in equal-width splits with exact native history",
+                "result": "skipped"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1378,
+            "titles": [
+              {
+                "title": "production scratchpad preserves usable text bounds across narrow and wide editor viewports",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

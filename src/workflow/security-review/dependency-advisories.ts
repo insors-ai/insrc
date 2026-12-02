@@ -198,7 +198,9 @@ export function requirementsWords(line: string): string[] {
 		} else if (ch === '\\' && i + 1 < line.length) {
 			word = (word ?? '') + line[i + 1]!;
 			i += 1;
-		} else if (/\s/.test(ch)) {
+		} else if (' \t\r\n'.includes(ch)) {
+			// Only these four separate words, as in Python's shlex: a no-break space or any other
+			// space character stays inside the word.
 			if (word !== undefined) { words.push(word); word = undefined; }
 		} else if (ch === '#' && word === undefined) {
 			break;

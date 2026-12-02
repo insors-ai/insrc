@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 12 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t3
 
@@ -83,3 +83,37 @@ Run at 2026-12-02T15:27:06.624Z on commit `c272e257e`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/installer/__tests__/expected-upgrade-offer.test.ts` | 0 | 5 | 60.8 s |  |
 | `vscode-plugin/src/__tests__/installer-terminal.test.ts` | 0 | 4 | 0.8 s |  |
+
+## t2
+
+Run at 2026-12-02T15:55:25.683Z on commit `1010db989`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: startup-classifies-managed-legacy-missing-busy-and-corrupt**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | startup-classifies-managed-legacy-missing-busy-and-corrupt | `vscode-plugin/src/__tests__/activation.test.ts` |
+| pass | startup timeout aborts the owner probe without admitting an autostart | `vscode-plugin/src/__tests__/activation.test.ts` |
+
+**integration: autostart-uses-verified-control-on-selected-endpoint**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | autostart-uses-verified-control-on-selected-endpoint | `vscode-plugin/src/__tests__/activation.test.ts` |
+| pass | installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames | `vscode-plugin/src/__tests__/installer-control.test.ts` |
+
+**integration: initial-settlement-and-one-reconnect-per-verified-ready-identity**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | initial-settlement-and-one-reconnect-per-verified-ready-identity | `vscode-plugin/src/__tests__/activation.test.ts` |
+| pass | activation observes a busy installation becoming ready and later instance changes | `vscode-plugin/src/__tests__/activation.test.ts` |
+| pass | selected MCP rebinding updates existing insrc wiring without adding a new registration | `vscode-plugin/src/hosts/__tests__/adapter.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/__tests__/activation.test.ts` | 0 | 14 | 0.6 s |  |
+| `vscode-plugin/src/__tests__/installer-control.test.ts` | 0 | 2 | 1.5 s |  |
+| `vscode-plugin/src/hosts/__tests__/adapter.test.ts` | 0 | 9 | 0.4 s |  |

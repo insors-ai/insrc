@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 4,
-        "contentHash": "dd5b60dbe5ed50cba96c182cb9f74fdaf9873d965bd144af92881f305330c70b",
-        "at": "2026-12-02T15:28:16.899Z",
+        "number": 6,
+        "contentHash": "bb02bbe945dd6e7559ad30a510d2cfd7c45b2ece6be63abd62d6ed118cb1ba28",
+        "at": "2026-12-02T15:56:36.909Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "c3d71313f34bce71",
     "storyId": "s6",
-    "revision": 4,
-    "updatedAt": "2026-12-02T15:27:06.624Z",
+    "revision": 6,
+    "updatedAt": "2026-12-02T15:55:25.683Z",
     "authoredBy": "controller",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
   },
@@ -47,9 +47,13 @@
       {
         "id": "t4",
         "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
       }
     ],
-    "summary": "Epic impact: S6 consumes S1’s private runtime and qualified script, S2’s selected bundle/dev receipts, S3’s terminal consent and install recovery, S4’s verified readiness and operation-bound lifecycle, and S5’s durable upgrade retry and hook diagnostics. T1 binds VS Code to read-only discovery and the verified installed manager. T4 registers Install and Upgrade commands with the VS Code window, verifies the target-qualified VSIX asset, opens a bound native terminal with the accepted offer ID, and reports launch failures visibly. Shared owner tests confirm that competing terminals yield only one admitted mutation and stale offers do not reach dependency handling or shutdown.",
+    "summary": "Epic impact: S6 uses S1’s qualified installer and private runtime, S2’s selected bundle and dev delivery, S3’s terminal consent and recovery, S4’s verified selected-daemon readiness and operation-bound lifecycle, and S5’s durable migration recovery. T2 routes ordinary, timed and streaming IPC to the selected endpoint, starts only a verified stopped managed daemon once at initial activation, and rebinds settings, workflow approvals, onboarding and MCP when an exact ready instance is observed. The production activation controller keeps a bounded, nonoverlapping readiness observer so initially busy installations and later daemon instance changes get the same reconciliation.",
     "testRecord": {
       "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/TESTS.md"
     },
@@ -59,115 +63,213 @@
           "file": ".insrc/artifacts/DEF-c3d71313f34bce71.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/STORY-c3d71313f34bce71-s5.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/_installer-assets-fixture.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/installer-assets.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/installer-control.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/installer-control.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/installer-assets.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/installer-terminal.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "src/installer/__tests__/expected-upgrade-offer.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/package.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/packaging.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/extension.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/surfaces/command-registry.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/vscode.d.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:27:06.624Z"
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/ipc-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/activation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/activation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/approval-subscribe.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/config/sync-engine.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/config/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/__tests__/adapter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/commands.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/mcp-writer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/toml-mcp-writer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/hosts/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/onboarding/onboarding.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/commands.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:55:25.683Z"
       }
     ],
-    "commit": "c272e257e"
+    "commit": "1010db989"
   },
   "citations": []
 }

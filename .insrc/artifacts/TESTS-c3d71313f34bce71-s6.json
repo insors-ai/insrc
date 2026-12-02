@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 4,
-        "contentHash": "3750f54c4089fd4b1e700d380f9d9b1ff7550a6992c7e3664eb92d776d112ba6",
-        "at": "2026-12-02T15:27:06.664Z",
+        "number": 6,
+        "contentHash": "9a13e867647c93345639a7147f50ca39ab841d9b7b4aee511602a6b1e91a53db",
+        "at": "2026-12-02T15:55:25.700Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "c3d71313f34bce71",
     "storyId": "s6",
     "createdAt": "2026-12-02T06:13:30.886Z",
-    "updatedAt": "2026-12-02T15:27:06.624Z",
+    "updatedAt": "2026-12-02T15:55:25.683Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
-    "revision": 4
+    "revision": 6
   },
   "body": {
     "tasks": [
@@ -257,6 +257,202 @@
               },
               {
                 "title": "palette upgrade hands off only the accepted offer and reports command failure",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "1010db989",
+        "ranAt": "2026-12-02T15:55:25.683Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "startup-classifies-managed-legacy-missing-busy-and-corrupt",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/activation.test.ts",
+                "title": "startup-classifies-managed-legacy-missing-busy-and-corrupt",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/activation.test.ts",
+                "title": "startup timeout aborts the owner probe without admitting an autostart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "autostart-uses-verified-control-on-selected-endpoint",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/activation.test.ts",
+                "title": "autostart-uses-verified-control-on-selected-endpoint",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+                "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "initial-settlement-and-one-reconnect-per-verified-ready-identity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/activation.test.ts",
+                "title": "initial-settlement-and-one-reconnect-per-verified-ready-identity",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/activation.test.ts",
+                "title": "activation observes a busy installation becoming ready and later instance changes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/hosts/__tests__/adapter.test.ts",
+                "title": "selected MCP rebinding updates existing insrc wiring without adding a new registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/__tests__/activation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 579,
+            "titles": [
+              {
+                "title": "runReachabilityProbe pushes the derived running/stopped/errored state into the status surface",
+                "result": "pass"
+              },
+              {
+                "title": "runReachabilityProbe degrades a hung probe to errored within the bounded deadline",
+                "result": "pass"
+              },
+              {
+                "title": "runReachabilityProbe never throws even if reachability() rejects",
+                "result": "pass"
+              },
+              {
+                "title": "activateExtension returns synchronously without throwing and leaves status at unknown until the probe resolves",
+                "result": "pass"
+              },
+              {
+                "title": "the extension package is scaffolded (package.json + tsconfig + activate/deactivate entry)",
+                "result": "pass"
+              },
+              {
+                "title": "only extension.ts imports vscode, and it reaches the daemon only via the shared ipc-client (k2/k5)",
+                "result": "pass"
+              },
+              {
+                "title": "runReachabilityProbe answers the state it pushed into the status surface",
+                "result": "pass"
+              },
+              {
+                "title": "activation settles once after reachable, stopped, rejected and timed out probes",
+                "result": "pass"
+              },
+              {
+                "title": "settings pull and onboarding are driven by the selected daemon readiness binding",
+                "result": "pass"
+              },
+              {
+                "title": "startup-classifies-managed-legacy-missing-busy-and-corrupt",
+                "result": "pass"
+              },
+              {
+                "title": "startup timeout aborts the owner probe without admitting an autostart",
+                "result": "pass"
+              },
+              {
+                "title": "autostart-uses-verified-control-on-selected-endpoint",
+                "result": "pass"
+              },
+              {
+                "title": "initial-settlement-and-one-reconnect-per-verified-ready-identity",
+                "result": "pass"
+              },
+              {
+                "title": "activation observes a busy installation becoming ready and later instance changes",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1545,
+            "titles": [
+              {
+                "title": "selected-control-discovery-matrix-and-read-only-missing-home",
+                "result": "pass"
+              },
+              {
+                "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/hosts/__tests__/adapter.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 395,
+            "titles": [
+              {
+                "title": "detectPresent: by-extension-id → getExtension; by-editor-env → appName/uriScheme; never throws (indeterminate → false)",
+                "result": "pass"
+              },
+              {
+                "title": "wire writes BOTH the mcpServers.insrc entry + the steering block; skips the mcp entry (steering only) when the launch target is absent",
+                "result": "pass"
+              },
+              {
+                "title": "selected MCP rebinding updates existing insrc wiring without adding a new registration",
+                "result": "pass"
+              },
+              {
+                "title": "unwire removes exactly the insrc key + the marker block, restoring prior content (reversible)",
+                "result": "pass"
+              },
+              {
+                "title": "wire-then-unwire when insrc CREATED the files leaves an empty mcpServers + empty steering (documented reversibility edge, matches the JetBrains reference)",
+                "result": "pass"
+              },
+              {
+                "title": "AiHostRegistry.detectPresent returns only present adapters and omits a throwing one; adapters() returns the full set",
+                "result": "pass"
+              },
+              {
+                "title": "createHostAdapter builds an adapter from a data-only HostSpec (ac3): a new HostSpec plugs in with no existing-adapter change",
+                "result": "pass"
+              },
+              {
+                "title": "HOST_SPECS: the vibe entry detects by home path, targets ~/.vibe/config.toml (toml) + ~/.vibe/AGENTS.md",
+                "result": "pass"
+              },
+              {
+                "title": "vibe adapter wire() writes the [[mcp_servers]] insrc TOML entry + the steering block; unwire() reverses both",
                 "result": "pass"
               }
             ],

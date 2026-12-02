@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, readdir, rename, rm, stat, symlink, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -204,25 +204,137 @@ test('evidence holds share the guarded scope revision and reject overlapping cle
   await storage.release(evidence.leaseId, owner);
   const before = await f.registry();
 
-  const target = `${id}/report.json`;
+  const target = id;
+  const observation = await storage.observe(f.scope, target);
+  assert.equal(observation.kind, 'registered');
   const peer = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 50 });
   const [pin, fence] = await Promise.allSettled([
     storage.pin(f.scope, id, owner),
-    peer.reserveCleanupFence(f.scope, target, before.revision),
+    peer.compareAndClaim(observation),
   ]);
   const result = await f.registry();
   assert.equal(result.revision, before.revision + 1);
   if (pin.status === 'fulfilled') {
     assert.equal(result.entries[0]?.pinned, true);
-    assert.ok(fence.status === 'rejected' ? fence.reason instanceof TempBusyError : fence.value === 'stale');
-    assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'protected');
+    assert.ok(fence.status === 'fulfilled' && (fence.value.kind === 'stale' || fence.value.kind === 'blocked'));
+    const pinnedObservation = await peer.observe(f.scope, target);
+    assert.equal(pinnedObservation.kind, 'registered');
+    assert.equal((await peer.compareAndClaim(pinnedObservation)).kind, 'protected');
     await storage.retirePin(f.scope, id, pin.value, 'no-longer-required', owner);
-    assert.equal(await peer.reserveCleanupFence(f.scope, target, result.revision), 'stale');
+    assert.equal((await peer.compareAndClaim(pinnedObservation)).kind, 'stale');
     assert.deepEqual((await f.registry()).entries[0]?.inactiveAt, before.entries[0]?.inactiveAt);
   } else {
     assert.ok(pin.reason instanceof TempBusyError);
-    assert.deepEqual(fence, { status: 'fulfilled', value: 'recorded' });
+    assert.ok(fence.status === 'fulfilled' && fence.value.kind === 'granted');
     assert.equal(result.entries[0]?.pinned, false);
     await assert.rejects(storage.pin(f.scope, id, owner), TempBusyError);
   }
+});
+
+test('cleanup distinguishes registered and unregistered paths and rejects stale registration or renewal revisions', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  let time = anchor(100);
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 50, clock: () => time });
+  assert.deepEqual(await f.authority.listScopes(), []);
+  const first = await storage.allocate(f.scope, 'scratch', owner);
+  assert.deepEqual(await f.authority.listScopes(), [f.scope]);
+  const live = await storage.observe(f.scope, first.entry.id);
+  assert.equal(live.kind, 'registered');
+  assert.equal((await storage.compareAndClaim(live)).kind, 'protected');
+  time = anchor(120);
+  await storage.renew(first.leaseId, owner);
+  assert.equal((await storage.compareAndClaim(live)).kind, 'stale');
+  const unknown = 'unregistered';
+  await mkdir(join(f.scope.root, unknown), { mode: 0o700 });
+  const absent = await storage.observe(f.scope, unknown);
+  assert.equal(absent.kind, 'proven-absent');
+  const daemon = await f.authority.daemonScope();
+  await storage.allocate(daemon, 'scratch', owner);
+  assert.equal((await f.authority.listScopes()).length, 2);
+  await storage.allocate(f.scope, 'cache', owner);
+  assert.equal((await storage.compareAndClaim(absent)).kind, 'stale');
+  await unlink(f.registryPath);
+  assert.equal((await storage.observe(f.scope, unknown)).kind, 'uncertain');
+  await assert.rejects(f.authority.listScopes(), /incomplete/);
+});
+
+test('symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 2000 });
+  const lease = await storage.allocate(f.scope, 'scratch', owner);
+  await storage.release(lease.leaseId, owner);
+  await symlink(f.checkout, join(f.scope.root, 'alias'));
+  assert.equal((await storage.observe(f.scope, 'alias')).kind, 'uncertain');
+  assert.equal((await storage.observe(f.scope, '../outside')).kind, 'uncertain');
+  const before = await storage.observe(f.scope, lease.entry.id);
+  assert.equal(before.kind, 'registered');
+  const mounted = new ManagedTempOwnership(f.authority, {
+    leaseMs: 2000,
+    readMounts: () => `41 40 0:1 / ${lease.entry.path}/nested rw - tmpfs tmpfs rw\n`,
+  });
+  assert.equal((await mounted.observe(f.scope, lease.entry.id)).kind, 'uncertain');
+  assert.equal((await mounted.compareAndClaim(before)).kind, 'blocked');
+  await rename(f.scope.root, `${f.scope.root}-moved`);
+  await mkdir(f.scope.root, { mode: 0o700 });
+  assert.equal((await storage.compareAndClaim(before)).kind, 'blocked');
+});
+
+test('authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const space = Object.assign(new Error('controlled ENOSPC'), { code: 'ENOSPC' });
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 2000 });
+  const lease = await storage.allocate(f.scope, 'cache', owner);
+  await storage.release(lease.leaseId, owner);
+  const fullPayload = new ManagedTempOwnership(f.authority, {
+    leaseMs: 2000,
+    atAllocationBoundary(stage) { if (stage === 'reservation-durable') throw space; },
+  });
+  await assert.rejects(fullPayload.allocate(f.scope, 'scratch', owner), { code: 'ENOSPC' });
+  const observation = await fullPayload.observe(f.scope, lease.entry.id);
+  assert.equal(observation.kind, 'registered');
+  const fullAuthority = new ManagedTempOwnership(f.authority, {
+    leaseMs: 2000,
+    beforeClaimCommit() { throw space; },
+  });
+  assert.deepEqual(await fullAuthority.compareAndClaim(observation),
+    { kind: 'blocked', reason: 'Managed temp authority cannot persist claim: ENOSPC' });
+  const granted = await fullPayload.compareAndClaim(observation);
+  assert.equal(granted.kind, 'granted');
+  await fullPayload.settleClaim(granted.claimId, 'unchanged');
+  assert.equal((await fullPayload.observe(f.scope, lease.entry.id)).kind, 'registered');
+});
+
+test('a cleanup worker crash preserves its claim until a later worker verifies settlement', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 2000 });
+  const lease = await storage.allocate(f.scope, 'evidence', owner);
+  await storage.release(lease.leaseId, owner);
+  const authorityUrl = new URL('../managed-temp-authority.js', import.meta.url).href;
+  const ownershipUrl = new URL('../managed-temp-ownership.js', import.meta.url).href;
+  const { stdout } = await execute(process.execPath, [
+    '--import', 'tsx', '--input-type=module', '--eval',
+    `const { openManagedTempAuthority } = await import(process.argv[1]);
+     const { ManagedTempOwnership } = await import(process.argv[2]);
+     const authority = await openManagedTempAuthority(process.argv[3]);
+     const storage = new ManagedTempOwnership(authority, { leaseMs: 2000 });
+     const scope = await authority.resolve(process.argv[4]);
+     process.stdout.write(JSON.stringify(await storage.compareAndClaim(await storage.observe(scope, process.argv[5]))));`,
+    authorityUrl, ownershipUrl, f.state, f.checkout, lease.entry.id,
+  ]);
+  const prior = JSON.parse(stdout) as { kind: string; claimId: string };
+  assert.equal(prior.kind, 'granted');
+  const restarted = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 2000 });
+  const observed = await restarted.observe(f.scope, lease.entry.id);
+  assert.equal(observed.kind, 'registered');
+  assert.equal((await restarted.compareAndClaim(observed)).kind, 'protected');
+  await restarted.settleClaim(prior.claimId, 'unresolved');
+  await assert.rejects(restarted.pin(f.scope, lease.entry.id, owner), TempBusyError);
+  await assert.rejects(restarted.settleClaim(prior.claimId, 'removed'), /does not match/);
+  await rm(lease.entry.path, { recursive: true });
+  await restarted.settleClaim(prior.claimId, 'removed');
+  assert.equal((await f.registry()).entries.length, 0);
 });

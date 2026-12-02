@@ -32,7 +32,18 @@ const reservationSchema = z.object({
 }).strict();
 const claimTargetSchema = z.string().refine(path =>
   !path.includes('\\') && !path.includes('\0') && path.split('/').every(part => part !== '' && part !== '.' && part !== '..'));
-const claimFenceSchema = z.object({ id: z.string().regex(uuid), target: claimTargetSchema }).strict();
+const targetIdentitySchema = z.object({
+  device: z.string().regex(/^\d+$/),
+  inode: z.string().regex(/^\d+$/),
+  changeNs: z.string().regex(/^-?\d+$/),
+  type: z.enum(['directory', 'file']),
+}).strict();
+const claimFenceSchema = z.object({
+  id: z.string().regex(uuid),
+  target: claimTargetSchema,
+  identity: targetIdentitySchema.nullable().default(null),
+  claimant: ownerSchema.nullable().default(null),
+}).strict();
 const evidenceHoldSchema = z.object({ holder: ownerSchema, retirementToken: z.string().regex(uuid) }).strict();
 const entrySchema = z.object({
   id: z.string().regex(uuid),
@@ -95,6 +106,37 @@ export interface TempEvidenceHold {
 }
 
 export type TempEvidenceDisposition = 'published' | 'no-longer-required';
+export type RelativeTarget = string;
+export type RemovalOutcome = 'removed' | 'unchanged' | 'unresolved';
+
+interface DeterminateObservation {
+  readonly scope: ManagedTempScope;
+  readonly target: RelativeTarget;
+  readonly revision: number;
+  readonly rootIdentity: { readonly device: string; readonly inode: string };
+  readonly identity: z.infer<typeof targetIdentitySchema>;
+}
+
+export interface RegisteredObservation extends DeterminateObservation {
+  readonly kind: 'registered';
+  readonly entryId: string;
+  readonly retentionClass: TempClass;
+  readonly inactiveAt: TempInactivityAnchor | null;
+  readonly protectedEntry: boolean;
+}
+
+export interface ProvenAbsentObservation extends DeterminateObservation {
+  readonly kind: 'proven-absent';
+}
+
+export type EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | {
+  readonly kind: 'uncertain';
+  readonly reason: string;
+};
+
+export type ClaimResult =
+  | { readonly kind: 'granted'; readonly claimId: string }
+  | { readonly kind: 'stale' | 'protected' | 'blocked'; readonly reason: string };
 
 export class TempOwnershipError extends Error {
   override readonly name = 'TempOwnershipError';
@@ -113,6 +155,8 @@ interface OwnershipOptions {
   readonly clock?: () => TempInactivityAnchor;
   readonly atAllocationBoundary?: (stage: AllocationBoundary) => void;
   readonly launchSupervisor?: string;
+  readonly readMounts?: () => string;
+  readonly beforeClaimCommit?: () => void;
 }
 
 function keyOf(scope: ManagedTempScope): string {
@@ -121,6 +165,36 @@ function keyOf(scope: ManagedTempScope): string {
 
 function overlaps(first: string, second: string): boolean {
   return first === second || first.startsWith(`${second}/`) || second.startsWith(`${first}/`);
+}
+
+async function candidateIdentity(registry: Registry, target: string, mountInfo: string) {
+  if (!claimTargetSchema.safeParse(target).success) throw new TempOwnershipError('Invalid managed cleanup target');
+  if (mountInfo.length === 0) throw new TempOwnershipError('Cannot establish mount identity');
+  const candidate = join(registry.scope.root, target);
+  for (const line of mountInfo.trim().split('\n')) {
+    const field = line.split(' ')[4];
+    if (field === undefined) throw new TempOwnershipError('Cannot read mount identity');
+    const mount = field.replace(/\\([0-7]{3})/g, (_whole, octal: string) => String.fromCharCode(parseInt(octal, 8)));
+    if ((mount === registry.scope.root || mount.startsWith(`${registry.scope.root}/`)) && overlaps(mount, candidate)) {
+      throw new TempOwnershipError('Managed cleanup target intersects a mount boundary');
+    }
+  }
+  let next = registry.scope.root;
+  for (const part of target.split('/')) {
+    next = join(next, part);
+    const info = await lstat(next, { bigint: true }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return undefined;
+      throw error;
+    });
+    if (info === undefined) return undefined;
+    if (info.isSymbolicLink() || String(info.dev) !== registry.rootDevice || (next !== candidate && !info.isDirectory())) {
+      throw new TempOwnershipError('Managed cleanup target escapes its verified path or filesystem');
+    }
+    if (next !== candidate) continue;
+    if (!info.isDirectory() && !info.isFile()) throw new TempOwnershipError('Unrecognized managed cleanup target type');
+    return { device: String(info.dev), inode: String(info.ino), changeNs: String(info.ctimeNs), type: info.isDirectory() ? 'directory' as const : 'file' as const };
+  }
+  return undefined;
 }
 
 function parseLaunchToken(value: string): [string, string, string] {
@@ -260,9 +334,41 @@ function guardedOwner(pid: number): ProcessIdentity | undefined {
   return identity === undefined ? undefined : { pid, startedAt: identity, commandLine: 'managed-temp' };
 }
 
+export async function listManagedTempScopes(authority: ManagedTempAuthority): Promise<readonly ManagedTempScope[]> {
+  await authority.daemonScope();
+  const catalog = join(authority.stateDirectory, 'scopes');
+  const available = await privateDirectory(catalog, false).then(() => true, (error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  });
+  if (!available) {
+    const payload = join(authority.payloadBase, '.insrc', 'temp');
+    const entries = await privateDirectory(payload, false).then(() => readdir(payload)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    if (entries.length > 0) throw new TempOwnershipError('Managed temp scope catalog is missing for existing payload');
+    return [];
+  }
+  const scopes: ManagedTempScope[] = [];
+  for (const key of (await readdir(catalog)).sort()) {
+    if (!projectKey.test(key) && !daemonKey.test(key)) throw new TempOwnershipError('Managed temp scope catalog is inconsistent');
+    const directory = join(catalog, key);
+    await privateDirectory(directory, false);
+    const registry = await readRegistry(directory);
+    if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp scope registry is incomplete');
+    const scope = registry.scope;
+    const expected = scope.kind === 'project' ? await authority.resolve(scope.canonicalPath) : await authority.daemonScope();
+    if (!isDeepStrictEqual(scope, expected)) throw new TempOwnershipError('Managed temp scope does not match the authority');
+    scopes.push(scope);
+  }
+  return scopes;
+}
+
 export class ManagedTempOwnership {
   readonly #readOwner: OwnerReader;
   readonly #clock: () => TempInactivityAnchor;
+  readonly #readMounts: () => string;
   readonly launchSupervisor: string;
 
   constructor(private readonly authority: ManagedTempAuthority, private readonly options: OwnershipOptions) {
@@ -271,6 +377,7 @@ export class ManagedTempOwnership {
     }
     this.#readOwner = options.readOwner ?? readSameUserBirth;
     this.#clock = options.clock ?? currentClock;
+    this.#readMounts = options.readMounts ?? (() => readFileSync('/proc/self/mountinfo', 'utf8'));
     this.launchSupervisor = options.launchSupervisor ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
   }
 
@@ -383,6 +490,7 @@ export class ManagedTempOwnership {
         id: randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
         state: 'allocating', inactiveAt: null, pinned: false, pinGeneration: 0, evidenceHold: null, launches: [],
       };
+      if (registry.claims.some(claim => overlaps(claim.target, entry.id))) throw new TempBusyError('A cleanup claim overlaps this allocation');
       registry.entries.push(entry);
       await commitRegistry(directory, registry, guard);
       this.options.atAllocationBoundary?.('reservation-durable');
@@ -409,6 +517,7 @@ export class ManagedTempOwnership {
       const registry = await this.#loadScope(directory, key);
       const entry = registry.entries.find(item => item.id === id);
       if (entry === undefined || !isDeepStrictEqual(entry.owner, owner)) throw new TempOwnershipError('Managed temp lease owner does not match');
+      if (registry.claims.some(claim => overlaps(claim.target, id))) throw new TempBusyError('A cleanup claim overlaps this lease');
       const previous = structuredClone(entry);
       const result = await update(entry, registry, directory);
       if (!isDeepStrictEqual(previous, entry)) await commitRegistry(directory, registry, guard);
@@ -495,24 +604,101 @@ export class ManagedTempOwnership {
     });
   }
 
-  /** Guarded registry decision used when acquiring cleanup claims. A fence alone
-   * holds conflicting updates; it carries no filesystem removal authorization. */
-  async reserveCleanupFence(scope: ManagedTempScope, target: string, expectedRevision: number): Promise<'recorded' | 'stale' | 'protected'> {
-    await this.#verifyScope(scope);
-    if (!claimTargetSchema.safeParse(target).success) throw new TempOwnershipError('Invalid managed cleanup target');
-    const key = keyOf(scope);
+  async #targetIdentity(registry: Registry, target: RelativeTarget) {
+    const identity = await candidateIdentity(registry, target, this.#readMounts());
+    const pin = await this.#payloadRoot(registry.scope, false);
+    if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
+      throw new TempOwnershipError('Managed cleanup root changed during observation');
+    }
+    return identity;
+  }
+
+  async #observeTarget(registry: Registry, target: RelativeTarget): Promise<EligibilityObservation> {
+    const identity = await this.#targetIdentity(registry, target);
+    if (identity === undefined) return { kind: 'uncertain', reason: 'Managed cleanup target is missing or changed' };
+    const known = registry.entries.find(entry => overlaps(entry.id, target));
+    const shared = {
+      scope: registry.scope, target, revision: registry.revision, identity,
+      rootIdentity: { device: registry.rootDevice, inode: registry.rootInode },
+    };
+    if (known === undefined) return { ...shared, kind: 'proven-absent' };
+    if (known.id !== target || known.state === 'allocating') {
+      return { kind: 'uncertain', reason: 'Managed cleanup target overlaps incomplete or differently scoped entry state' };
+    }
+    return {
+      ...shared, kind: 'registered', entryId: known.id,
+      retentionClass: known.retentionClass, inactiveAt: known.inactiveAt,
+      protectedEntry: known.pinned || known.inactiveAt === null || known.launches.some(launch => !launch.settled),
+    };
+  }
+
+  async observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation> {
+    try {
+      await this.#verifyScope(scope);
+      const key = keyOf(scope);
+      const directory = await this.#scopeStorage(key, false);
+      return await this.#withGuard(directory, async () => this.#observeTarget(await this.#loadScope(directory, key), target));
+    } catch (error) {
+      return { kind: 'uncertain', reason: error instanceof Error ? error.message : String(error) };
+    }
+  }
+
+  async compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult> {
+    try {
+      await this.#verifyScope(observation.scope);
+      const key = keyOf(observation.scope);
+      const directory = await this.#scopeStorage(key, false);
+      return await this.#withGuard<ClaimResult>(directory, async guard => {
+        const registry = await this.#loadScope(directory, key);
+        if (registry.revision !== observation.revision) return { kind: 'stale', reason: 'Managed registry revision changed' };
+        const current = await this.#observeTarget(registry, observation.target);
+        if (current.kind === 'uncertain') return { kind: 'blocked', reason: current.reason };
+        if (!isDeepStrictEqual(current, observation)) return { kind: 'stale', reason: 'Managed cleanup observation changed' };
+        if ((current.kind === 'registered' && current.protectedEntry)
+          || registry.claims.some(claim => overlaps(claim.target, current.target))) {
+          return { kind: 'protected', reason: 'Managed entry or overlapping claim is protected' };
+        }
+        const id = randomUUID();
+        registry.claims.push({ id, claimant: currentManagedTempOwner(), target: current.target, identity: current.identity });
+        this.options.beforeClaimCommit?.();
+        await commitRegistry(directory, registry, guard);
+        return { kind: 'granted', claimId: `${key}.${id}` };
+      });
+    } catch (error) {
+      const reason = (error as NodeJS.ErrnoException)?.code === 'ENOSPC' ? 'Managed temp authority cannot persist claim: ENOSPC'
+        : error instanceof Error ? error.message : String(error);
+      return { kind: 'blocked', reason };
+    }
+  }
+
+  /** Accept a verified filesystem result from the sweeper. Partial traversal or
+   * unresolved quarantine must retain the claim by reporting unresolved. */
+  async settleClaim(claimId: string, result: RemovalOutcome): Promise<void> {
+    const token = leaseToken.exec(claimId);
+    const key = token?.[1], id = token?.[2];
+    if (key === undefined || id === undefined || !uuid.test(id)) throw new TempOwnershipError('Invalid managed cleanup claim');
+    if (result !== 'removed' && result !== 'unchanged' && result !== 'unresolved') {
+      throw new TempOwnershipError('Unknown managed cleanup outcome');
+    }
     const directory = await this.#scopeStorage(key, false);
-    return this.#withGuard(directory, async guard => {
+    await this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key);
-      if (registry.revision !== expectedRevision) return 'stale';
-      if (registry.claims.some(claim => overlaps(claim.target, target))
-        || registry.entries.some(entry => overlaps(entry.id, target)
-          && (entry.pinned || entry.state === 'active' || entry.state === 'allocating'))) {
-        return 'protected';
+      const claim = registry.claims.find(item => item.id === id);
+      if (claim === undefined || claim.claimant === null || claim.identity === null) {
+        throw new TempOwnershipError('Managed cleanup claim lacks verified ownership');
       }
-      registry.claims.push({ id: randomUUID(), target });
+      const alive = observeManagedTempOwner(claim.claimant);
+      if (!isDeepStrictEqual(claim.claimant, currentManagedTempOwner()) && alive !== 'absent' && alive !== 'replaced') {
+        throw new TempOwnershipError('Managed cleanup claimant state is live or uncertain');
+      }
+      if (result === 'unresolved') return;
+      const current = await this.#targetIdentity(registry, claim.target);
+      if (result === 'removed' ? current !== undefined : !isDeepStrictEqual(current, claim.identity)) {
+        throw new TempOwnershipError('Managed cleanup result does not match the verified target');
+      }
+      if (result === 'removed') registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
+      registry.claims = registry.claims.filter(item => item.id !== id);
       await commitRegistry(directory, registry, guard);
-      return 'recorded';
     });
   }
 

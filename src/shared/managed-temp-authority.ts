@@ -47,6 +47,7 @@ export interface ManagedTempAuthority {
   readonly payloadBase: string;
   resolve(fullProjectPath: string): Promise<ProjectTempLocation>;
   daemonScope(): Promise<DaemonTempLocation>;
+  listScopes(): Promise<readonly ManagedTempScope[]>;
 }
 
 const BINDING = 'binding.json';
@@ -245,7 +246,7 @@ async function openAuthority(directory: string, payloadBase?: string): Promise<M
       throw new TempPathError('Managed temp authority changed after it was opened');
     }
   }
-  return {
+  const authority: ManagedTempAuthority = {
     stateDirectory: directory,
     payloadBase: binding.payloadBase,
     async resolve(fullProjectPath) {
@@ -260,7 +261,12 @@ async function openAuthority(directory: string, payloadBase?: string): Promise<M
       const scopeKey = `daemon-${installationId}`;
       return { kind: 'daemon', installationId, scopeKey, root: join(managed, scopeKey) };
     },
+    async listScopes() {
+      const { listManagedTempScopes } = await import('./managed-temp-ownership.js');
+      return listManagedTempScopes(authority);
+    },
   };
+  return authority;
 }
 
 /** An initializer must pass the captured host base explicitly. Existing bindings cannot be changed here. */

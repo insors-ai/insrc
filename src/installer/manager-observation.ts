@@ -11,6 +11,8 @@ import { BUNDLE_LIMITS, canonicalJson } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertRuntimeBinding } from './runtime-binding.js';
 
+export const managerInspectionFlag = '--inspect-v1';
+
 interface ObservedOperation {
   operationId: string;
   phase: OperationRecord['phase'];

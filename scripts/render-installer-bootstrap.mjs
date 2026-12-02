@@ -5,7 +5,7 @@ const quotePs = value => "'" + value.replaceAll("'", "''") + "'";
 const publisher = readFileSync(new URL('./bootstrap-publish.cjs', import.meta.url), 'utf8');
 /** Pure publisher helper. runtime policy overrides are deliberately not accepted.
  * Test fixtures replace download tools/bytes, never product URL/hash overrides. */
-export function renderInstallerBootstrap(platform, assets) {
+export function renderInstallerBootstrap(platform, assets, inspectionSource) {
   if (!['posix', 'powershell'].includes(platform)) throw new Error('unknown bootstrap platform');
   const windows = platform === 'powershell', quote = windows ? quotePs : quoteSh;
   const cases = [];
@@ -19,6 +19,7 @@ export function renderInstallerBootstrap(platform, assets) {
     if (typeof baseline !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(baseline) || `${asset.target.os}-${asset.target.arch}` !== target) throw new Error('invalid bootstrap target identity');
     const profile = policy.profiles[target], headers = policy.supplemental.headers, library = policy.supplemental.libraries[target.endsWith('-arm64') ? 'arm64' : 'x64'];
     const values = { runtime_url: `https://nodejs.org/download/release/v${policy.nodeVersion}/${root}.${windows ? 'zip' : 'tar.gz'}`, runtime_sha: policy.archives[target], runtime_bytes: String(profile.archiveBytes), runtime_root: root, node_sha: profile.nodeSha256, baseline,
+      ...(!windows ? { runtime_expanded_bytes: String(profile.expandedBytes) } : {}),
       headers_url: headers.url, headers_sha: headers.sha256, headers_bytes: String(headers.bytes), library_url: library.url, library_sha: library.sha256, library_bytes: String(library.bytes),
       bootstrap_url: asset.bootstrap.url, bootstrap_sha: asset.bootstrap.sha256, native_url: asset.native.url, native_sha: asset.native.sha256 };
     const assignments = Object.entries(values).map(([name, value]) => `${windows ? '$' + name.replace(/_([a-z])/g, (_, c) => c.toUpperCase()) : name}=${quote(value)}`).join(windows ? '; ' : '\n');
@@ -29,5 +30,12 @@ export function renderInstallerBootstrap(platform, assets) {
   const publication = windows
     ? `& $node -e ${quote(publisher)} $HomeDirectory $InstallationId $stage $controlSource $bootstrapSha $nativeSha`
     : `"$node" -e ${quote(publisher)} "$home" "$identity" "$stage" "$control_source" "$bootstrap_sha" "$native_sha"`;
-  return source.replace('# @@TARGETS@@', targets).replace('# @@PUBLISH_FOUNDATION@@', publication);
+  const script = source.replace('# @@TARGETS@@', () => targets).replace('# @@PUBLISH_FOUNDATION@@', () => publication);
+  if (windows) return script;
+  if (inspectionSource !== undefined && (typeof inspectionSource !== 'string' || !inspectionSource || Buffer.byteLength(inspectionSource) > 1024 * 1024 || inspectionSource.includes('\0'))) {
+    throw new Error('Invalid embedded installer inspection program');
+  }
+  const rendered = script.replace('# @@INSPECTION_PROGRAM@@', () => inspectionSource === undefined ? ':' : `inspection_program=${quoteSh(inspectionSource)}`);
+  if (Buffer.byteLength(rendered) > 2 * 1024 * 1024) throw new Error('POSIX installer exceeds the VSIX asset byte limit');
+  return rendered;
 }

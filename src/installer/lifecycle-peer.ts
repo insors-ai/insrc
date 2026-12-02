@@ -172,7 +172,7 @@ export async function observeInstalledDaemon(location: InstallationLocation, sna
     }
     const shutdown = previousShutdown(location, snapshot, record.ready.identity);
     if (!shutdown) return unclear;
-    confirmedExit(location, record, shutdown, readShutdownExit(location, shutdown), true);
+    confirmedExit(location, record, shutdown, readShutdownExit(location, shutdown, { readOnly: true }), true);
     if (daemonSocketMatch(location, record) === 'different') return unclear;
     return { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: record.ready.identity } };
   } catch { return unclear; }

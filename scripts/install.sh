@@ -5,24 +5,29 @@ umask 077
 fail() { printf '%s\n' "insrc: $*" >&2; exit 1; }
 unset NODE_OPTIONS NODE_PATH
 if [ "${ONNXRUNTIME_NODE_INSTALL_CUDA+x}" != x ]; then ONNXRUNTIME_NODE_INSTALL_CUDA=skip; export ONNXRUNTIME_NODE_INSTALL_CUDA; fi
-for tool in uname mktemp mkdir chmod rm wc; do command -v "$tool" >/dev/null 2>&1 || fail "prerequisite missing: $tool (install it as your user)"; done
-if command -v shasum >/dev/null 2>&1; then hash_kind=shasum
-elif command -v sha256sum >/dev/null 2>&1; then hash_kind=sha256sum
-else fail 'prerequisite missing: SHA-256 utility'; fi
-case "$(uname -s)" in Darwin) os=darwin;; Linux) os=linux;; *) fail 'target unsupported';; esac
-case "$(uname -m)" in arm64|aarch64) arch=arm64;; x86_64|amd64) arch=x64;; *) fail 'architecture unsupported';; esac
-target="$os-$arch"
-# @@TARGETS@@
-[ -n "${runtime_url-}" ] || fail 'this source template has no qualified release assets; use a published installer'
-home="${HOME:?}/.insrc"; identity=default; operation=
+home=; identity=default; operation=; inspect_mode=0; seen_home=0; seen_identity=0; seen_operation=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --home) [ "$#" -ge 2 ] || fail '--home requires value'; home=$2; shift 2;;
-    --installation-id) [ "$#" -ge 2 ] || fail '--installation-id requires value'; identity=$2; shift 2;;
-    --operation-id) [ "$#" -ge 2 ] || fail '--operation-id requires value'; operation=$2; shift 2;;
+    --home) [ "$#" -ge 2 ] && [ -n "$2" ] && [ "$seen_home" -eq 0 ] || fail 'invalid --home'; seen_home=1; home=$2; shift 2;;
+    --installation-id) [ "$#" -ge 2 ] && [ "$seen_identity" -eq 0 ] || fail 'invalid --installation-id'; seen_identity=1; identity=$2; shift 2;;
+    --operation-id) [ "$#" -ge 2 ] && [ "$seen_operation" -eq 0 ] || fail 'invalid --operation-id'; seen_operation=1; operation=$2; shift 2;;
+    --inspect) [ "$inspect_mode" -eq 0 ] || fail 'duplicate --inspect'; inspect_mode=1; shift;;
     *) fail "unsupported argument: $1";;
   esac
 done
+# Inspection uses the host target tools even when the caller supplies a custom PATH.
+host_uname() {
+  if [ "$inspect_mode" -eq 0 ]; then uname "$1"
+  elif [ -x /usr/bin/uname ]; then /usr/bin/env -i /usr/bin/uname "$1"
+  else /usr/bin/env -i /bin/uname "$1"; fi
+}
+case "$(host_uname -s)" in Darwin) os=darwin;; Linux) os=linux;; *) fail 'target unsupported';; esac
+case "$(host_uname -m)" in arm64|aarch64) arch=arm64;; x86_64|amd64) arch=x64;; *) fail 'architecture unsupported';; esac
+target="$os-$arch"
+runtime_url=
+# @@TARGETS@@
+[ -n "${runtime_url-}" ] || fail 'this source template has no qualified release assets; use a published installer'
+if [ "$seen_home" -eq 0 ]; then home="${HOME:?}/.insrc"; fi
 case "$home" in /*) ;; *) fail 'home must be absolute';; esac
 case "$home/" in *'/../'*|*'/./'*|//* ) fail 'unsafe home';; esac
 # Match the helper's canonical POSIX home before constructing any child path.
@@ -30,6 +35,128 @@ while :; do
   case "$home" in *'//'*) home=${home%%//*}/${home#*//};; *) break;; esac
 done
 home=${home%/}
+runtime_entry="$home/runtimes/22.22.1/$target-$baseline/$runtime_sha"
+canonical_node="$runtime_entry/distribution/bin/node"
+
+inspect_result() {
+  if [ "$#" -eq 2 ]; then
+    printf '{"schemaVersion":1,"installationId":"%s","target":{"os":"%s","arch":"%s","baseline":"%s"},"status":"%s","code":"%s"}\n' "$identity" "$os" "$arch" "$baseline" "$1" "$2"
+  else
+    printf '{"schemaVersion":1,"installationId":"%s","target":{"os":"%s","arch":"%s","baseline":"%s"},"status":"%s"}\n' "$identity" "$os" "$arch" "$baseline" "$1"
+  fi
+}
+inspect_uncertain() { inspect_result uncertain inspection-uncertain; }
+inspect_token() {
+  case "$1" in ''|[!A-Za-z0-9]*|*[!A-Za-z0-9._-]*) return 1;; esac
+  [ "${#1}" -le 128 ]
+}
+# Check ancestors before interpreting an absent child as missing. Only known
+# marker paths are examined; a fresh home needs no private runtime.
+inspect_directory() {
+  if [ "$1" != / ]; then
+    inspect_parent=${1%/*}
+    inspect_directory "${inspect_parent:-/}" || return "$?"
+  fi
+  [ ! -L "$1" ] || return 2
+  if [ ! -e "$1" ]; then absent_parent=${1%/*}; return 1; fi
+  [ -d "$1" ] && [ -r "$1" ] && [ -x "$1" ] || return 2
+}
+inspect_stat() {
+  if [ "$os" = darwin ]; then /usr/bin/env -i /usr/bin/stat -f '%u %OLp %l %d %i %z' "$1"
+  else /usr/bin/env -i /usr/bin/stat -c '%u %a %h %d %i %s' "$1"; fi
+}
+inspect_private_runtime() {
+  uid=$(/usr/bin/env -i /usr/bin/id -u) || return 1
+  runtime_component=${canonical_node%/*}
+  while :; do
+    info=$(inspect_stat "$runtime_component") || return 1
+    set -- $info
+    [ "$#" -eq 6 ] && [ "$1" = "$uid" ] || return 1
+    case "$2" in 500|700) ;; *) return 1;; esac
+    [ "$runtime_component" != "$home" ] || break
+    runtime_component=${runtime_component%/*}
+  done
+  before_node=$(inspect_stat "$canonical_node") || return 1
+  set -- $before_node
+  [ "$#" -eq 6 ] && [ "$1" = "$uid" ] && [ "$2" = 555 ] && [ "$3" = 1 ] && [ "$6" -gt 0 ] && [ "$6" -le "$runtime_expanded_bytes" ]
+}
+inspect_cancel() {
+  inspect_signals=$((inspect_signals + 1))
+  if [ "$inspect_signals" -eq 1 ]; then
+    inspect_exit=$1
+    if [ -n "$inspect_pid" ]; then kill -TERM "$inspect_pid" 2>/dev/null || :; fi
+  fi
+}
+inspect_installation() {
+  LC_ALL=C; export LC_ALL
+  inspect_token "$identity" || fail 'invalid inspection installation identity'
+  if [ "$seen_operation" -eq 1 ]; then inspect_token "$operation" || fail 'invalid inspection operation identity'; fi
+  case "$home" in ''|*[[:cntrl:]]*) inspect_uncertain; return;; esac
+  endpoint="$home/daemon.sock"
+  if [ "$os" = darwin ]; then endpoint_limit=103; else endpoint_limit=107; fi
+  if [ "${#endpoint}" -gt "$endpoint_limit" ]; then inspect_uncertain; return; fi
+
+  if inspect_directory "$home"; then :
+  else
+    if [ "$?" -eq 1 ] && [ -w "${absent_parent:-/}" ]; then inspect_result missing; else inspect_uncertain; fi
+    return
+  fi
+  if [ ! -e "$home/install" ] && [ ! -L "$home/install" ]; then
+    legacy=0
+    for marker in daemon.sock daemon.pid daemon config.json graph.lmdb graph.lmdb-lock graph lance duckdb.db config-store repos daemon.update-outcome.json; do
+      if [ -L "$home/$marker" ]; then inspect_uncertain; return; fi
+      if [ -e "$home/$marker" ]; then
+        if [ ! -r "$home/$marker" ]; then inspect_uncertain; return; fi
+        legacy=1
+      fi
+    done
+    for marker in runtimes releases; do
+      if [ -L "$home/$marker" ]; then inspect_uncertain; return; fi
+    done
+    if [ "$legacy" -eq 1 ]; then inspect_result unmanaged
+    elif [ -e "$home/runtimes" ] || [ -e "$home/releases" ] || [ ! -w "$home" ]; then inspect_uncertain
+    else inspect_result missing; fi
+    return
+  fi
+  inspect_directory "$home/install" && inspect_directory "${canonical_node%/*}" || { inspect_uncertain; return; }
+  for record in enrollment controller; do
+    file="$home/install/$record.json"
+    [ -f "$file" ] && [ ! -L "$file" ] && [ -r "$file" ] || { inspect_uncertain; return; }
+  done
+  [ -f "$canonical_node" ] && [ ! -L "$canonical_node" ] && [ -r "$canonical_node" ] && [ -x "$canonical_node" ] || { inspect_uncertain; return; }
+  inspect_private_runtime || { inspect_uncertain; return; }
+  if [ -x /usr/bin/sha256sum ]; then actual=$(/usr/bin/env -i /usr/bin/sha256sum < "$canonical_node") || { inspect_uncertain; return; }
+  elif [ -x /usr/bin/shasum ]; then actual=$(/usr/bin/env -i /usr/bin/shasum -a 256 < "$canonical_node") || { inspect_uncertain; return; }
+  else inspect_uncertain; return; fi
+  [ "${actual%% *}" = "$node_sha" ] && [ ! -L "$canonical_node" ] && [ "$(inspect_stat "$canonical_node")" = "$before_node" ] || { inspect_uncertain; return; }
+
+  # The first pipeline command is a shell builtin. A pipe avoids both the
+  # argv byte limit and large here-documents being spooled by some shells.
+  inspection_program=
+  # @@INSPECTION_PROGRAM@@
+  [ -n "$inspection_program" ] || { inspect_result unsupported inspection-unsupported; return; }
+  inspect_pid=; inspect_signals=0; inspect_exit=0
+  trap 'inspect_cancel 143' TERM
+  trap 'inspect_cancel 130' INT
+  trap 'inspect_cancel 129' HUP
+  printf '%s' "$inspection_program" | /usr/bin/env -i "$canonical_node" --input-type=module - "$home" "$identity" "$operation" &
+  inspect_pid=$!
+  if [ "$inspect_signals" -ne 0 ]; then kill -TERM "$inspect_pid" 2>/dev/null || :; fi
+  while :; do
+    before_wait=$inspect_signals
+    if wait "$inspect_pid"; then status=0; else status=$?; fi
+    [ "$before_wait" -ne "$inspect_signals" ] || break
+  done
+  trap - TERM INT HUP
+  if [ "$inspect_exit" -ne 0 ]; then return "$inspect_exit"; fi
+  return "$status"
+}
+if [ "$inspect_mode" -eq 1 ]; then inspect_installation; exit "$?"; fi
+
+for tool in mktemp mkdir chmod rm wc; do command -v "$tool" >/dev/null 2>&1 || fail "prerequisite missing: $tool (install it as your user)"; done
+if command -v shasum >/dev/null 2>&1; then hash_kind=shasum
+elif command -v sha256sum >/dev/null 2>&1; then hash_kind=sha256sum
+else fail 'prerequisite missing: SHA-256 utility'; fi
 current=$home
 while :; do [ ! -L "$current" ] || fail 'home ancestor is a symlink'; [ "$current" != / ] || break; current=${current%/*}; [ -n "$current" ] || current=/; done
 mkdir -p "$home/install"
@@ -62,8 +189,6 @@ verify() {
   actual=${actual%% *}; [ "$actual" = "$2" ] || fail 'asset digest mismatch'
 }
 verify_size() { count=$(wc -c < "$1"); [ "$count" -eq "$2" ] || fail 'asset size mismatch'; }
-runtime_entry="$home/runtimes/22.22.1/$target-$baseline/$runtime_sha"
-canonical_node="$runtime_entry/distribution/bin/node"
 node=$canonical_node
 if [ -e "$runtime_entry" ] || [ -L "$runtime_entry" ]; then
   verify "$node" "$node_sha"

@@ -60,7 +60,7 @@ function publish(location: InstallationLocation, path: string, value: object, no
   point?.('directory-flushed');
 }
 
-function read(location: InstallationLocation, path: string, nonce: string): unknown {
+function read(location: InstallationLocation, path: string, nonce: string, settle = true): unknown {
   try {
     const base = rootFor(location, path, false);
     const before = lstatSync(path, { bigint: true });
@@ -83,7 +83,7 @@ function read(location: InstallationLocation, path: string, nonce: string): unkn
         || !timingSafeEqual(receiptSeal(frame['receipt'], opened, nonce), Buffer.from(frame['seal'], 'hex'))) throw uncertain();
       // Recovery can finish directory durability if the exact private,
       // single-link, file-flushed receipt survived a publication interruption.
-      flushParents(dirname(path), base);
+      if (settle) flushParents(dirname(path), base);
       return frame['receipt'];
     } finally { closeOwnedDescriptor(fd); }
   } catch (cause) { throw new InstallerError('lifetime-receipt-uncertain', 'Exact durable child exit evidence is unavailable', { cause }); }
@@ -114,6 +114,6 @@ export function publishShutdownExit(location: InstallationLocation, request: Shu
   publish(location, shutdownPath(location, request), parseShutdownCompletion(completion, request), request.completionNonce);
 }
 
-export function readShutdownExit(location: InstallationLocation, request: ShutdownRequest): ShutdownCompletion {
-  return parseShutdownCompletion(read(location, shutdownPath(location, request), request.completionNonce), request);
+export function readShutdownExit(location: InstallationLocation, request: ShutdownRequest, options: { readOnly?: boolean } = {}): ShutdownCompletion {
+  return parseShutdownCompletion(read(location, shutdownPath(location, request), request.completionNonce, !options.readOnly), request);
 }

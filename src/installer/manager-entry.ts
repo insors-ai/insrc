@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
-import { resolveInstallationLocation } from './location.js';
+import { assertToken, resolveInstallationLocation } from './location.js';
 import { controlBinding } from './native.js';
 import { parseInstaller, parseManagerRequest } from './schemas.js';
 import { canonicalJson } from './release-descriptor.js';
@@ -11,7 +11,7 @@ import { readInstalledReceipt, resolveInstalledControl } from './installed-recei
 import { assertRuntimeBinding } from './runtime-binding.js';
 import { InstallerManager } from './manager.js';
 import { productionPeers } from './production-peers.js';
-import { observeInstallation } from './manager-observation.js';
+import { managerInspectionFlag, observeInstallation } from './manager-observation.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 async function readManagerRequest() {
@@ -22,13 +22,16 @@ async function readManagerRequest() {
 
 /** Ordinary CLI owns no prompts and cannot construct an install admission. */
 export async function managerMain(args: readonly string[] = process.argv.slice(2)): Promise<void> {
-  const inspection = args[0] === '--inspect-v1';
+  const inspection = args[0] === managerInspectionFlag;
   const request = inspection ? undefined : await readManagerRequest();
   if (inspection) args = args.slice(1);
   let home: string | undefined, installationId = 'default';
   for (let index = 0; index < args.length; index += 2) {
     const value = args[index + 1]; if (!value) throw new InstallerError('schema-invalid', 'Missing manager argument');
-    if (args[index] === '--home') home = value; else if (args[index] === '--installation-id') installationId = value; else throw new InstallerError('schema-invalid', 'Unknown manager argument');
+    if (args[index] === '--home') home = value;
+    else if (args[index] === '--installation-id') installationId = value;
+    else if (inspection && args[index] === '--operation-id') assertToken(value);
+    else throw new InstallerError('schema-invalid', 'Unknown manager argument');
   }
   const location = resolveInstallationLocation(installationId, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
   if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the installed manager for this platform');

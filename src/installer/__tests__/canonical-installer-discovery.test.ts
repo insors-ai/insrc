@@ -1,0 +1,276 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
+import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
+import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
+import { verifyInstallerAssets } from '../../../vscode-plugin/src/installer-assets.js';
+import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
+import { spawnFixture, waitFor } from '../../daemon/tools/__tests__/_proc.js';
+import type { PreparedCandidate } from '../bundle.js';
+import type { ControllerSnapshot, Target } from '../contracts.js';
+import { ControllerStore } from '../controller-store.js';
+import { createDevSourceOffer } from '../dev.js';
+import { migrationReceiptPath } from '../lifecycle-evidence.js';
+import { publishShutdownExit } from '../lifetime-receipts.js';
+import { controlBinding } from '../native.js';
+import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
+import { canonicalJson, digest } from '../release-descriptor.js';
+import { privateRuntimeIdentity } from '../runtime-policy.js';
+import { parseInstaller } from '../schemas.js';
+import { installedControlFixture } from './_installed-control-fixture.js';
+import { managerFixture } from './_manager-fixture.js';
+import { ownedRuntimeHome } from './_owned-runtime-home.js';
+
+const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'fixture' };
+const targetName = `${target.os}-${target.arch}` as InstallerTarget;
+const bootstrap = { url: 'https://fixture.invalid/bootstrap', sha256: 'a'.repeat(64), bytes: 10 };
+const native = { url: 'https://fixture.invalid/native', sha256: 'b'.repeat(64), bytes: 10 };
+const assets = { [targetName]: { target, bootstrap, native } };
+
+function controlSource(entry: 'discovery-entry' | 'manager-entry') {
+  const bundle = buildSync({
+    entryPoints: [fileURLToPath(new URL(`../../../out/installer/${entry}.js`, import.meta.url))],
+    bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false, metafile: true,
+    define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(target) },
+    banner: { js: 'import {createRequire as __insrcCreateRequire} from "node:module"; const require=__insrcCreateRequire(import.meta.url);' },
+  });
+  assertManagerBoundary(bundle.metafile);
+  return bundle.outputFiles[0]!.text;
+}
+
+type Capture = Awaited<ReturnType<typeof ownedRuntimeHome>>;
+function harness(capture: Capture, source: string) {
+  const script = join(capture.root, 'install.sh');
+  writeFileSync(script, source, { mode: 0o700 });
+  const tools = join(capture.root, 'trap-tools');
+  mkdirSync(tools);
+  const sentinel = join(capture.root, 'tool-called');
+  for (const name of ['node', 'uname', 'curl', 'mktemp', 'mkdir', 'chmod', 'rm', 'tar']) {
+    writeFileSync(join(tools, name), '#!/bin/sh\nprintf called > "$TRAP_SENTINEL"\nexit 99\n', { mode: 0o700 });
+  }
+  const launch = (home: string, additional: string[] = [], env: NodeJS.ProcessEnv = {}) => {
+    const child = capture.trackChild(spawnFixture('/bin/sh', [script, '--inspect', '--home', home, '--installation-id', 'fixture', ...additional], {
+      cwd: capture.root,
+      env: { PATH: tools, TRAP_SENTINEL: sentinel, NODE_PATH: '/untrusted', NODE_OPTIONS: '--require=/untrusted',
+        NODE_COMPILE_CACHE: join(capture.root, 'unexpected-cache'), ...env },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }));
+    let stdout = '', stderr = '';
+    child.stdout!.on('data', chunk => { stdout += String(chunk); });
+    child.stderr!.on('data', chunk => { stderr += String(chunk); });
+    const done = once(child, 'close').then(([code, signal]) => ({ code, signal, stdout, stderr }));
+    return { child, done };
+  };
+  const read = async (home: string, additional?: string[]) => {
+    const { code, stdout, stderr } = await launch(home, additional).done;
+    assert.equal(code, 0, stderr);
+    assert.equal(stderr, '');
+    assert.equal(stdout.indexOf('\n'), stdout.length - 1);
+    return parseInstaller('installationInspection', JSON.parse(stdout) as unknown);
+  };
+  return { launch, read, sentinel, script };
+}
+
+test('fresh discovery is read-only without Node, network, daemon or publication tools', async () => {
+  const capture = await ownedRuntimeHome('id-');
+  try {
+    const h = harness(capture, renderInstallerBootstrap('posix', assets, 'throw Error("fresh inspection must stop before Node");'));
+    const fresh = join(capture.root, "x $(no) Ω's");
+    assert.deepEqual(await h.read(join(fresh, 'nested')), { schemaVersion: 1, installationId: 'fixture', target, status: 'missing' });
+    assert.equal(existsSync(fresh), false);
+    mkdirSync(fresh);
+    assert.equal((await h.read(fresh)).status, 'missing');
+    assert.deepEqual(readdirSync(fresh), []);
+
+    const legacy = join(capture.root, 'legacy'); mkdirSync(legacy);
+    writeFileSync(join(legacy, 'daemon.pid'), 'legacy');
+    assert.equal((await h.read(legacy)).status, 'unmanaged');
+    mkdirSync(join(legacy, 'install'));
+    assert.equal((await h.read(legacy)).status, 'uncertain');
+    assert.deepEqual(readdirSync(join(legacy, 'install')), []);
+
+    const linked = join(capture.root, 'linked');
+    symlinkSync(fresh, linked); capture.allowFixtureSymlink(linked);
+    assert.equal((await h.read(join(linked, 'missing'))).status, 'uncertain');
+    const inaccessible = join(capture.root, 'inaccessible');
+    mkdirSync(inaccessible, { mode: 0o000 });
+    try {
+      if (process.getuid?.() !== 0) assert.equal((await h.read(join(inaccessible, 'missing'))).status, 'uncertain');
+    } finally { chmodSync(inaccessible, 0o700); }
+    assert.equal(existsSync(h.sentinel), false);
+    assert.equal(existsSync(join(capture.root, 'unexpected-cache')), false);
+  } finally { await capture.cleanup(); }
+});
+
+type Fixture = Awaited<ReturnType<typeof managerFixture>>;
+function editController(f: Fixture, update: (snapshot: ControllerSnapshot) => ControllerSnapshot): void {
+  const owner = ControllerStore.acquire(f.location);
+  try {
+    const previous = owner.inspect();
+    assert.equal(previous.kind, 'present');
+    owner.commit({ ...update(previous.snapshot), revision: previous.snapshot.revision + 1 }, previous.snapshot.revision);
+  } finally { owner.close(); }
+}
+
+function replaceFixtureManager(candidate: PreparedCandidate, receipt: '.release.json' | '.dev-release.json', source: string): void {
+  const path = join(candidate.directory, candidate.manifest.managerEntry);
+  const inventoryPath = join(candidate.directory, 'inventory.json');
+  const receiptPath = join(candidate.directory, receipt);
+  writeFileSync(path, source);
+  const inventory = JSON.parse(readFileSync(inventoryPath, 'utf8'));
+  const entry = inventory.files.find((row: { path: string }) => row.path === candidate.manifest.managerEntry);
+  assert.ok(entry);
+  entry.bytes = Buffer.byteLength(source); entry.sha256 = digest(source);
+  const bytes = canonicalJson(inventory);
+  writeFileSync(inventoryPath, bytes);
+  const descriptor = JSON.parse(readFileSync(receiptPath, 'utf8'));
+  descriptor.inventorySha256 = digest(bytes);
+  if (receipt === '.dev-release.json') descriptor.manifest.payloadSha256 = descriptor.inventorySha256;
+  writeFileSync(receiptPath, canonicalJson(descriptor));
+}
+
+test('canonical managed discovery binds bundle and dev selection to exact daemon evidence', async () => {
+  const f = await managerFixture();
+  try {
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
+    const manager = controlSource('manager-entry');
+    writeFileSync(join(f.old.directory, f.old.manifest.managerEntry), manager);
+    const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
+    const { installationId, daemonEndpoint } = f.location;
+    const ctl = join(f.home, 'install/controller.json');
+    editController(f, value => value);
+    const initial = readFileSync(ctl);
+    const id = { installationId, operationId: 'previous', candidateReleaseId: f.old.releaseId,
+      candidateInventorySha256: f.old.inventorySha256, sessionId: 'ready-session', childInstanceId: 'ready-instance', completionNonce: 'a'.repeat(64) };
+    const admission: LaunchAdmission = { ...id, schemaVersion: 1, purpose: 'activation', ownerNonce: 'b'.repeat(64),
+      controllerRevision: 1, receiptPath: migrationReceiptPath(f.location, id) };
+    const exact = { protocolVersion: 1, installationId, releaseId: f.old.releaseId, instanceId: id.childInstanceId, state: 'ready' };
+    let live = exact;
+    const calls: string[] = [];
+    const server = createServer(socket => socket.once('data', bytes => {
+      const frame = JSON.parse(String(bytes));
+      calls.push(frame.method);
+      assert.deepEqual(frame.params, { installationId, capability: id.completionNonce });
+      socket.end(JSON.stringify({ id: frame.id, result: live }) + '\n');
+    }));
+    const nativeBinding = controlBinding();
+    const lease = nativeBinding.acquire(join(f.home, 'install/daemon-data.lock'));
+    try {
+      server.listen(daemonEndpoint.address);
+      await once(server, 'listening');
+      chmodSync(daemonEndpoint.address, 0o600);
+      const socket = lstatSync(daemonEndpoint.address, { bigint: true });
+      writeFileSync(join(f.home, 'install/daemon-identity.json'), canonicalJson({
+        schemaVersion: 1, admission, socket: { device: socket.dev.toString(), inode: socket.ino.toString() },
+        ready: { identity: exact, endpoint: daemonEndpoint, sessionId: id.sessionId, completionNonce: id.completionNonce,
+          candidateInventorySha256: id.candidateInventorySha256 },
+      }), { mode: 0o600 });
+
+      const ready = await h.read(f.home, ['--operation-id', 'previous']);
+      assert.equal(ready.status, 'ready', JSON.stringify({ ready, calls }));
+      assert.deepEqual(ready.daemon, { releaseId: 'old', instanceId: 'ready-instance', endpoint: daemonEndpoint });
+      assert.equal(ready.selected?.mode, 'bundle');
+      assert.equal(ready.selected?.node, runtime.node);
+      live = { ...exact, instanceId: 'foreign-instance' };
+      const foreign = await h.read(f.home);
+      assert.equal(foreign.status, 'uncertain');
+      assert.equal(foreign.daemon, undefined);
+      assert.deepEqual(calls, ['daemon.lifecycleStatus', 'daemon.lifecycleStatus']);
+      assert.deepEqual(readFileSync(ctl), initial);
+    } finally {
+      nativeBinding.close(lease);
+      if (server.listening) { server.close(); await once(server, 'close'); }
+    }
+
+    const request: ShutdownRequest = { operationId: 'stopped', expectedInstanceId: id.childInstanceId, mode: 'graceful',
+      completionEndpoint: join(f.home, 's0123456789'), completionNonce: 'c'.repeat(64) };
+    const shutdown = join(f.home, 'install/operations/stopped/shutdown.json');
+    mkdirSync(dirname(shutdown), { recursive: true, mode: 0o700 });
+    writeFileSync(shutdown, canonicalJson(request), { mode: 0o600 });
+    publishShutdownExit(f.location, request, { operationId: request.operationId, instanceId: request.expectedInstanceId,
+      completionNonce: request.completionNonce, resourceOwnershipReleased: true });
+    editController(f, value => ({ ...value, lastResult: { operationId: request.operationId, phase: 'stopped', candidateId: 'old' } }));
+    assert.equal((await h.read(f.home)).status, 'stopped');
+
+    const delivery = { mode: 'dev' as const, repository: join(f.home, 'unavailable-source'), branch: 'installer' };
+    const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: f.next.manifest.sourceCommit,
+      target, runtime: runtime.identity, recipeVersion: 'dev-v2-app-only' });
+    const dev = { ...f.next, releaseId: sourceOffer.releaseId, directory: join(f.home, 'releases', sourceOffer.releaseId) };
+    dev.manifest = { ...dev.manifest, releaseId: dev.releaseId, runtime: runtime.identity };
+    mkdirSync(dev.directory);
+    writeFileSync(join(dev.directory, dev.manifest.managerEntry), manager);
+    await installedControlFixture(f.location, f.target, dev, f.capture);
+    unlinkSync(join(dev.directory, '.release.json'));
+    writeFileSync(join(dev.directory, '.dev-release.json'), canonicalJson({
+      schemaVersion: 2, mode: 'dev', sourceOffer, manifest: { ...dev.manifest, payloadSha256: dev.inventorySha256 },
+      inventorySha256: dev.inventorySha256, checkoutRelativePath: 'dev/checkouts/fixture',
+    }), { mode: 0o600 });
+    editController(f, value => ({ ...value, installation: { ...value.installation, activeReleaseId: dev.releaseId, delivery } }));
+    const selected = await h.read(f.home);
+    assert.equal(selected.selected?.releaseId, dev.releaseId);
+    assert.equal(selected.selected?.mode, 'dev');
+    assert.equal(selected.status, 'uncertain', 'the prior bundle exit does not prove dev stopped');
+
+    const marker = join(f.home, 'legacy-manager-ran');
+    replaceFixtureManager(dev, '.dev-release.json', `import {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(marker)}, 'ran');`);
+    assert.equal((await h.read(f.home)).status, 'unsupported');
+    assert.equal(existsSync(marker), false);
+    assert.equal(existsSync(h.sentinel), false);
+  } finally { await f.cleanup(); }
+});
+
+test('the canonical asset preserves verification and refuses malformed or cancelled inspector I/O', async () => {
+  const f = await managerFixture();
+  try {
+    const source = renderInstallerBootstrap('posix', assets, controlSource('discovery-entry'));
+    const h = harness(f.capture!, source);
+    const script = Buffer.from(source);
+    assert.ok(script.length > 128 * 1024, 'the executed fixture exercises the stdin lane beyond a single Linux argv limit');
+    const releaseId = 'fixture-asset', sourceCommit = 'a'.repeat(40);
+    verifyInstallerAssets({
+      'install.sh': script,
+      'installer-assets.json': Buffer.from(JSON.stringify({ schemaVersion: 1, publication: 'qualified', scriptVersion: releaseId, sourceCommit,
+        assets: { 'install.sh': { bytes: script.length, sha256: digest(script) } } })),
+      'release.json': Buffer.from(JSON.stringify({ schemaVersion: 2, publication: 'qualified', manifest: { releaseId, sourceCommit, target,
+        runtime: privateRuntimeIdentity(target) }, bootstrap, native })),
+    }, targetName);
+    for (const args of [['--inspect'], ['--home', '/unsolicited'], ['--operation-id', '$(false)'], ['--expected-offer-id', 'unknown']]) {
+      const rejected = await h.launch(f.home, args).done;
+      assert.equal(rejected.code, 1);
+      assert.equal(rejected.stdout, '');
+    }
+    const foreign = { ...target, arch: target.arch === 'arm64' ? 'x64' as const : 'arm64' as const };
+    writeFileSync(h.script, renderInstallerBootstrap('posix', { [`${target.os}-${foreign.arch}`]: { target: foreign, bootstrap, native } }));
+    const wrongTarget = await h.launch(f.home, [], { runtime_url: 'https://bad.invalid/ambient' }).done;
+    assert.equal(wrongTarget.code, 1);
+    assert.equal(wrongTarget.stdout, '');
+    writeFileSync(h.script, source);
+
+    const entry = join(f.old.directory, f.old.manifest.managerEntry);
+    writeFileSync(entry, '// fixture manager');
+    await installedControlFixture(f.location, f.target, f.old, f.capture);
+    replaceFixtureManager(f.old, '.release.json', 'if (process.argv[2] === "--inspect-v1") process.stdout.write("{}\\n".repeat(40000));');
+    assert.equal((await h.read(f.home)).status, 'uncertain');
+    assert.equal(existsSync(h.sentinel), false);
+
+    const marker = join(f.home, 'owned-inspector-pid');
+    replaceFixtureManager(f.old, '.release.json', `import {writeFileSync} from 'node:fs';
+if (process.argv[2] !== '--inspect-v1' || process.env.NODE_OPTIONS || process.env.NODE_PATH || process.env.NODE_COMPILE_CACHE
+  || process.argv[process.argv.indexOf('--operation-id') + 1] !== 'exact-launch') process.exit(97);
+writeFileSync(${JSON.stringify(marker)}, String(process.pid));
+setInterval(() => {}, 1000);`);
+    const invocation = h.launch(f.home, ['--operation-id', 'exact-launch']);
+    assert.ok(await waitFor(() => existsSync(marker) || invocation.child.exitCode !== null, 90_000));
+    assert.ok(existsSync(marker), 'the selected manager receives only eligible environment and literal args');
+    const pid = Number(readFileSync(marker, 'utf8'));
+    invocation.child.kill('SIGTERM');
+    assert.equal((await invocation.done).code, 143);
+    assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' }, 'the owned inspector is drained before the shell exits');
+    assert.equal(existsSync(join(f.capture!.root, 'unexpected-cache')), false);
+  } finally { await f.cleanup(); }
+});

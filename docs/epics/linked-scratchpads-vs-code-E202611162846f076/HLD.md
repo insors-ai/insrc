@@ -422,3 +422,54 @@ Investigate an upstream fix or released public seam under a separately approved 
 - **[[c73]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/viewdesc.ts:83` — "Return false if the editor should re-read the selection or re-parse the range around the mutation, true if it can safely be ignored."
 - **[[c74]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:193`
 - **[[c75]]** `analyze-bundle` `s1.analyzeBundles` — "Client structural, reuse, import and convention exploration; related slices without a proven complete selection-ownership adapter. Graph coverage incomplete."
+
+## Citations
+
+- **[[c1]]** `doc` `docs/reqs/enhanced-scratchpad-prd.html` — "Settled mock UI decisions: menu cap 10; list panel 20 pads newest-first, 3-line previews, per-row delete, in-panel relevance search; pad = built-in Markdown Editor locked with pencil inline-edit; sepa"
+- **[[c4]]** `code` `src/db/doc-relations.ts` — "Daemon link extraction targets files only, strips fragments; no symbol/artifact resolution, no backlink projection."
+- **[[c14]]** `code` `src/workflow/artifact-ids.ts` — "ArtifactIds is 'the one identity scheme for every artifact' — it already builds and parses every artifact id form (DEF-<h>, LLD-<h>-s1, TASK-<h>-s1-t3, AMD-<h>-2, ...) and RequirementIds does the same"
+- **[[c16]]** `code` `vscode-plugin/src/chat/scratch-store.ts` — "ScratchEntry is {id, name, mtime, size} only; listScratches() is pure readdir+stat; it reads no file content. Neither a real title nor body preview text exists today for the list to show."
+- **[[c20]]** `code` `vscode-plugin/src/chat/scratch-host.ts`
+- **[[c21]]** `code` `vscode-plugin/src/panels/scratch-panels.ts`
+- **[[c22]]** `code` `vscode-plugin/src/hosts/specs.ts`
+- **[[c23]]** `code` `vscode-plugin/src/hosts/types.ts`
+- **[[c24]]** `code` `vscode-plugin/src/extension.ts`
+- **[[c25]]** `code` `src/db/entities.ts`
+- **[[c26]]** `code` `src/db/relations.ts`
+- **[[c27]]** `code` `vscode-plugin/src/chat/chat-panel.ts`
+- **[[c40]]** `stakeholder` `User chat — Milkdown direction selected, 2026-11-27` — "User rejected clipboard/two views, requested embeddable JS Markdown libraries, checked Milkdown and said it looks good. Normal VS Code save behavior accepted; Send requires a click and only inserts in"
+- **[[c41]]** `doc` `https://milkdown.dev/docs/api/crepe` — "Crepe has a configurable floating selection toolbar; library controls and plugins are owned by the embedding application. Source confirms editable control and customizable tooltip; no integration/roun"
+- **[[c42]]** `doc` `https://code.visualstudio.com/api/extension-guides/custom-editors` — "CustomTextEditorProvider renders an owned webview over a VS Code TextDocument; changes must synchronize to that document."
+- **[[c43]]** `analyze-bundle` `design.epic/context.assemble — scratchpad profile/import/convention and selection-reuse analysis` — "Existing scratchpad controller, store, scratch host, activation and tests provide integration seams. Graph coverage is incomplete and supplemented by direct reads."
+- **[[c44]]** `code` `vscode-plugin/src/panels/scratch-idle-validation.ts:15-67` — "One running immutable candidate and the latest typing generation."
+- **[[c45]]** `code` `vscode-plugin/src/panels/scratch-validation-client.ts:139-168` — "Superseded work loses candidate publication rights; only explicit revocation also clears an established source proof."
+- **[[c46]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json` — "Final foreground floor passes; final foreground current resumed sample39 is1681.2ms."
+- **[[c47]]** `analyze-bundle` `design.epic/context.assemble — validation scheduling discovery` — "Located ScratchIdleValidation, observeScratchMarkdown, ScratchValidationClient and the browser validator factory; source inspection supplements incomplete usage graph."
+- **[[c48]]** `stakeholder` `Current conversation: retain1500ms and design validation-scheduling fix` — "Keep 1.5 s and design a validation-scheduling fix (recommended) - yes"
+- **[[c49]]** `stakeholder` `Current conversation: fix task10 native authoring failure` — "so fix the failure"
+- **[[c50]]** `analyze-bundle` `design.epic/context.assemble — exact whitespace codec and ownership discovery` — "Existing shared configured codec is consumed by editor/observer and fixed configured browser worker; partial reuse, no complete whitespace-preserving serializer. Direct source inspection supplements i"
+- **[[c51]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-DIAGNOSIS.json` — "Configured codec drops final paragraph space during reparse. Temporary text-handler character-reference prototype preserves the reported paragraph's exact intent; marked-edge and synthetic multiline m"
+- **[[c52]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t5/T5-EMPTY-BODY-PREFLIGHT.json` — "Configured serializer omits intended empty paragraph; reparsed document lacks it. Explicit standard break parses to intended empty paragraph but current source admission refuses it."
+- **[[c53]]** `code` `vscode-plugin/src/panels/scratch-markdown.ts:157` — "The draft does not preserve the intended editor document."
+- **[[c54]]** `analyze-bundle` `design.epic/context.assemble — source admission and saved projection rules` — "Saved projection retains three physical body lines and folds complete normalized Markdown source for search, not rendered text."
+- **[[c55]]** `analyze-bundle` `design.epic/context.assemble — configured scratchpad codec structural map` — "Configured codec exports shared schema/codec and exact document intent/proof hooks; consumers include live pane, observer and configured browser worker. Graph import/convention completeness is not est"
+- **[[c56]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t4/registered-gate-3.json` — "All Task4 acceptance checks supported by daemon-passed coverage; exact current source/runtime binding and actual native entry/day/document Undo/Redo evidence passed."
+- **[[c57]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/BUILD.md` — "Corrected floor ordinary p95 acknowledgement1991.5ms and resumed1829.6ms exceed1500ms; current cohort withheld. Story completed only by explicit user override; failures remain."
+- **[[c58]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/SUMMARY.md` — "Task10 remains failed/incomplete; Task11 is not admitted."
+- **[[c59]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/current-find-edge-passive-stack-failure.json` — "AssertionError [ERR_ASSERTION]: Native Find edge deadline"
+- **[[c60]]** `analyze-bundle` `s1.analyzeBundles[0]` — "Analyzer locates ScratchEditorPane/createScratchCrepe in scratch-editor-webview.ts and registerScratchEditor/focusForCommand in scratch-editor-native.ts."
+- **[[c61]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md`
+- **[[c62]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/node-view.d.ts:17` — "selected: import("vue").Ref<boolean, boolean>;"
+- **[[c63]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:381` — "this.selected.value = true"
+- **[[c64]]** `doc` `https://prosemirror.net/docs/ref/#view.NodeView.selectNode` — "Can be used to override the way the node's selected status (as a node selection) is displayed."
+- **[[c65]]** `doc` `https://github.com/ProseMirror/website/blob/master/pages/examples/codemirror/index.md`
+- **[[c66]]** `code` `vscode-plugin/src/panels/scratch-find-code.ts`
+- **[[c67]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/native-causal-r1.json`
+- **[[c68]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/index.d.ts:3` — "export { CodeMirrorBlock };"
+- **[[c69]]** `analyze-bundle` `s1.analyzeBundles[1]` — "Whole-client module profile and reuse check found partial scratchpad editor, native and Find implementations, with no clear match for complete focus-neutral behavior."
+- **[[c70]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/FINDING.md`
+- **[[c71]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/candidate-browser-result.json`
+- **[[c72]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/domobserver.ts:80`
+- **[[c73]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/viewdesc.ts:83` — "Return false if the editor should re-read the selection or re-parse the range around the mutation, true if it can safely be ignored."
+- **[[c74]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:193`
+- **[[c75]]** `analyze-bundle` `s1.analyzeBundles` — "Client structural, reuse, import and convention exploration; related slices without a proven complete selection-ownership adapter. Graph coverage incomplete."

@@ -440,3 +440,63 @@ Type resolution, dependency singleton identity and negative-control paths must b
 - **[[c88]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
 - **[[c89]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/index.js`
 - **[[c90]]** `doc` `https://docs.npmjs.com/cli/v10/using-npm/package-spec/`
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/panels/scratch-markdown-milkdown.ts` — "Existing observer captures immutable document and serializes for recovery; full checks run after the typing gap."
+- **[[c2]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S002/LLD.md`
+- **[[c3]]** `code` `vscode-plugin/src/panels/scratch-find-view.ts`
+- **[[c4]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/diagnostic-focus-complete/human-override.json`
+- **[[c5]]** `stakeholder` `Current conversation: S004 dated-entry interaction decisions` — "Editing an existing dated block stays in that block; bottom edit icon adds a new dated block. Original date remains. New block at top is fine."
+- **[[c6]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c7]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Graph coverage incomplete; no existing dated-entry capability established. Guessed scratch-editor subdirectory profile failed; actual renderer modules are files."
+- **[[c40]]** `stakeholder` `User chat — Milkdown direction selected, 2026-11-27` — "User rejected clipboard/two views, requested embeddable JS Markdown libraries, checked Milkdown and said it looks good. Normal VS Code save behavior accepted; Send requires a click and only inserts in"
+- **[[c41]]** `doc` `https://milkdown.dev/docs/api/crepe` — "Crepe has a configurable floating selection toolbar; library controls and plugins are owned by the embedding application. Source confirms editable control and customizable tooltip; no integration/roun"
+- **[[c42]]** `doc` `https://code.visualstudio.com/api/extension-guides/custom-editors` — "CustomTextEditorProvider renders an owned webview over a VS Code TextDocument; changes must synchronize to that document."
+- **[[c43]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Existing scratchpad controller, store, scratch host, activation and tests provide integration seams. Graph coverage is incomplete and supplemented by direct reads."
+- **[[c44]]** `code` `vscode-plugin/src/panels/scratch-idle-validation.ts:15-67` — "One running immutable candidate and the latest typing generation."
+- **[[c45]]** `code` `vscode-plugin/src/panels/scratch-validation-client.ts:139-168` — "Superseded work loses candidate publication rights; only explicit revocation also clears an established source proof."
+- **[[c46]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-PERFORMANCE.json` — "Final foreground floor passes; final foreground current resumed sample39 is1681.2ms."
+- **[[c47]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Located ScratchIdleValidation, observeScratchMarkdown, ScratchValidationClient and the browser validator factory; source inspection supplements incomplete usage graph."
+- **[[c48]]** `stakeholder` `Current conversation: retain1500ms and design validation-scheduling fix` — "Keep 1.5 s and design a validation-scheduling fix (recommended) - yes"
+- **[[c49]]** `stakeholder` `Current conversation: fix task10 native authoring failure` — "so fix the failure"
+- **[[c50]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Existing shared configured codec is consumed by editor/observer and fixed configured browser worker; partial reuse, no complete whitespace-preserving serializer. Direct source inspection supplements i"
+- **[[c51]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-WHITESPACE-DIAGNOSIS.json` — "Configured codec drops final paragraph space during reparse. Temporary text-handler character-reference prototype preserves the reported paragraph's exact intent; marked-edge and synthetic multiline m"
+- **[[c52]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t5/T5-EMPTY-BODY-PREFLIGHT.md`
+- **[[c53]]** `code` `vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts`
+- **[[c55]]** `stakeholder` `Current conversation: explicit approval of HLD revision8 empty-body compatibility amendment, 2026-12-01`
+- **[[c56]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md`
+- **[[c58]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/SUMMARY.md` — "Task10 remains failed/incomplete; Task11 is not admitted."
+- **[[c59]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/current-find-edge-passive-stack-failure.json` — "AssertionError [ERR_ASSERTION]: Native Find edge deadline"
+- **[[c61]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c62]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md`
+- **[[c63]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/viewdesc.ts`
+- **[[c64]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/index.ts`
+- **[[c65]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/current-find-edge-passive-stack-failure.json`
+- **[[c66]]** `code` `vscode-plugin/node_modules/@milkdown/core/src/internal-plugin/editor-view.ts`
+- **[[c67]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md`
+- **[[c68]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/node-view.d.ts:17` — "selected: import("vue").Ref<boolean, boolean>;"
+- **[[c69]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:381` — "this.selected.value = true"
+- **[[c70]]** `code` `vscode-plugin/src/panels/scratch-find-code.ts`
+- **[[c71]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md` — "Approved revision11 records exported public-state support and failed r3 outer-selection preservation."
+- **[[c72]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md` — "Approved revision11 retains styling diagnostics, r3failed aggregate and all earlier focus failures."
+- **[[c73]]** `doc` `https://prosemirror.net/docs/ref/#view.NodeView`
+- **[[c57]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/BUILD.md` — "Corrected floor ordinary p95 acknowledgement1991.5ms and resumed1829.6ms exceed1500ms; current cohort withheld. Story completed only by explicit user override; failures remain."
+- **[[c54]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md` — "Saved projection retains three physical body lines and folds complete normalized Markdown source for search, not rendered text."
+- **[[c74]]** `code` `vscode-plugin/node_modules/prosemirror-view/src/viewdesc.ts:425`
+- **[[c75]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:193`
+- **[[c76]]** `prior-artifact` `https://github.com/insors-ai/insrc/blob/a1358a750935fb1d50b31edfb67dfe39e7dde063/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md` — "Native focus-request declaration/validation and pane/native/Find reuse anchors located; graph coverage incomplete."
+- **[[c77]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/index.d.ts:3` — "export { CodeMirrorBlock };"
+- **[[c78]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/styling-diagnostics-r1/FINDING.md`
+- **[[c79]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/FINDING.md`
+- **[[c80]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/candidate-browser-result.json`
+- **[[c81]]** `doc` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md`
+- **[[c82]]** `code` `vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:193`
+- **[[c83]]** `code` `vscode-plugin/package-lock.json`
+- **[[c84]]** `doc` `https://docs.npmjs.com/cli/v10/configuring-npm/package-json/#overrides`
+- **[[c85]]** `code` `vscode-plugin/esbuild.mjs`
+- **[[c86]]** `code` `scripts/test-harness/build.mjs`
+- **[[c87]]** `analyze-bundle` `s1.analyzeBundles[0]` — "Existing editor/native/Find, bundle/bundleScratchEditor, owned preparation/fingerprint and fixture/dependency anchors located; no patched artifact/provenance verifier established."
+- **[[c88]]** `prior-artifact` `docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md`
+- **[[c89]]** `code` `vscode-plugin/node_modules/@milkdown/components/lib/code-block/index.js`
+- **[[c90]]** `doc` `https://docs.npmjs.com/cli/v10/using-npm/package-spec/`

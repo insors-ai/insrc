@@ -23,6 +23,17 @@
           "revision": 1,
           "at": "2026-12-02T06:04:54.817Z",
           "externalId": "7336614207"
+        },
+        {
+          "target": {
+            "entityId": "HLD-05067746c91deddd",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+          },
+          "revision": 2,
+          "at": "2026-12-02T08:07:25.662Z",
+          "externalId": "7339031629"
         }
       ],
       "binding": {

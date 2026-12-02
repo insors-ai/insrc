@@ -368,7 +368,7 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 		if (content.includes('\0')) { notes.push(`${shownFile}: is not plain text, so the sources it names cannot be read`); return; }
 		// pip does not continue a comment line, and ends a line at more than '\n':
 		// both readings are searched.
-		const readings = [requirementsLogicalLines(content), content.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)];
+		const readings = [requirementsLogicalLines(content), content.replace(/^\uFEFF/, '').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)];
 		for (const lines of readings) {
 			lines.forEach((raw, index) => {
 				const line = raw.replace(/(^|\s)#.*$/, '').trim();

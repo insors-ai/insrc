@@ -159,10 +159,11 @@ export type ClosureCoverage =
  *  '\' is joined with the physical line that follows it -- a '-r' directive split
  *  that way names one reference, not a path ending in '\'. */
 export function requirementsLogicalLines(content: string): string[] {
-	// pip ends a line at every separator Python's splitlines knows, not only at '\n'.
-	return content.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/).reduce<string[]>((lines, raw) => {
+	// pip ends a line at every separator Python's splitlines knows, not only at '\n', and drops a leading byte order mark.
+	return content.replace(/^\uFEFF/, '').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/).reduce<string[]>((lines, raw) => {
 		const prev = lines.at(-1);
-		if (prev !== undefined && prev.endsWith('\\')) {
+		// pip does not continue a comment line: whatever follows it stands alone.
+		if (prev !== undefined && prev.endsWith('\\') && !/^\s*#/.test(prev)) {
 			lines[lines.length - 1] = prev.slice(0, -1) + raw;
 		} else {
 			lines.push(raw);

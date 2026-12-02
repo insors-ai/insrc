@@ -385,6 +385,7 @@ test('a package source other than PyPI, in any form or included file, stops ever
 		'plain http': { 'requirements.txt': '-i http://pypi.org/simple\nrequests==2.25.1\n' },
 		'variable': { 'requirements.txt': '-i ${INDEX_URL}\nrequests==2.25.1\n' },
 		'after a comment ending in a backslash': { 'requirements.txt': `# note \\\n--index-url ${secret}\nrequests==2.25.1\n` },
+		'byte order mark before the option': { 'requirements.txt': `\uFEFF-i ${secret}\nrequests==2.25.1\n` },
 		'carriage return only': { 'requirements.txt': `requests==2.25.1\r-i ${secret}\r` },
 		'included file': { 'requirements.txt': '-r more.txt\n', 'more.txt': `-i ${secret}\nrequests==2.25.1\n` },
 		'constraint of a constraint': { 'requirements.txt': 'requests==2.25.1\n-c one.txt\n', 'one.txt': '--constraint=two.txt\n', 'two.txt': `-i ${secret}\n` },
@@ -430,6 +431,12 @@ test('every line of a requirements file is read whatever ends it, and every pin 
 			assert.ok(result.unresolvedDependencies.includes(`${name}: its source is not established as PyPI -- not audited`), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
 		}
 		assert.ok(result.unresolvedDependencies.some(n => /^four: version-uncertain/.test(n)), JSON.stringify(result.unresolvedDependencies));
+		// A comment ending in a backslash does not continue: the line after it is its own entry.
+		writeFileSync(join(manifest, 'requirements.txt'), '# note \\\nrequests==2.25.1\n# another \\\nfour>=4\n--index-url https://private.example/simple\n');
+		mkdirSync(join(root, 'out3'));
+		const afterComment = generatePipRequirementsExport(manifest, join(root, 'out3'));
+		assert.ok(afterComment.unresolvedDependencies.includes('requests: its source is not established as PyPI -- not audited'), JSON.stringify(afterComment.unresolvedDependencies));
+		assert.ok(afterComment.unresolvedDependencies.some(n => /^four: version-uncertain/.test(n)), JSON.stringify(afterComment.unresolvedDependencies));
 		// An option that shares a line with an include is recorded like any other option.
 		writeFileSync(join(manifest, 'requirements.txt'), 'requests==2.25.1\n--prefer-binary -r more.txt\n');
 		writeFileSync(join(manifest, 'more.txt'), 'six==1.16.0\n');

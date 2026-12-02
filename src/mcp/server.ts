@@ -42,7 +42,7 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, type UnaryRpcDeps } from './daemon-stream.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
 import type { ZodRawShape } from 'zod';
@@ -267,6 +267,23 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 			...(sink !== undefined ? { onProgress: (data: unknown) => sink(progressEventOf(data)) } : {}),
 		});
 	};
+
+	registerAndRecord(
+		'insrc_temp_resolve',
+		{
+			title: 'insrc resolve project temp',
+			description: 'Resolve the canonical checkout hash and managed temp root for a registered repository. This does not create or allocate payload.',
+			inputSchema: { fullProjectPath: z.string().min(1).describe('Full absolute path of the registered checkout or an alias of that checkout.') },
+		},
+		async ({ fullProjectPath }) => {
+			try {
+				const location = await resolveProjectTemp(fullProjectPath);
+				return { content: [{ type: 'text', text: JSON.stringify(location) }] };
+			} catch (error) {
+				return errorEnvelope('temp-resolve', 'TempPathError', error instanceof Error ? error.message : String(error), false);
+			}
+		},
+	);
 
 	registerAndRecord(
 		'insrc_analyze',

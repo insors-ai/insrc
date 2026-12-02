@@ -30,6 +30,7 @@ import type { RunWorkflowResult, WorkflowProgress } from '../daemon/workflow-rpc
 import type { RunStatus } from '../daemon/workflow-run-registry.js';
 import type { WorkflowApproveResult, WorkflowCorrectResult } from '../workflow/gates.js';
 import type { StepClient } from '../shared/step-context.js';
+import type { ProjectTempLocation } from '../shared/managed-temp-authority.js';
 import type { WorkflowPendingError, WorkflowPendingResult } from '../workflow/pending.js';
 import type { DocGenOutcome, RenderedDocumentShell, SerializableDocTypeRegistration } from '../docgen/types.js';
 import type { InsrcGuideResult } from '../daemon/guide-sections.js';
@@ -298,6 +299,10 @@ export function pollRun(runId: string, cursor: number, deps: UnaryRpcDeps = {}):
  *  daemon is never misread as "no repo". */
 export function resolveRepoForCwd(cwd: string, deps: UnaryRpcDeps = {}): Promise<string | null> {
 	return unaryRpc<{ path: string | null }>('repo.resolveForCwd', { cwd }, deps).then(r => r.path);
+}
+
+export function resolveProjectTemp(fullProjectPath: string, deps: UnaryRpcDeps = {}): Promise<ProjectTempLocation> {
+	return unaryRpc<ProjectTempLocation>('temp.resolve', { fullProjectPath }, deps);
 }
 
 /** Forward a workflow-approval request to the daemon `workflow.approve` IPC

@@ -66,6 +66,7 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['daemon.backup', 'indexing', false],
 	['docSummary.restoreFromBackup', 'indexing', false],
 	// Session: every other unary method.
+	['temp.resolve', 'session', false],
 	// Full-runtime diagnostic; the admin worker's limited handler map does not serve it.
 	['daemon.qualificationState', 'session', false],
 	['access.revoke', 'session', false],

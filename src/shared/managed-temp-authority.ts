@@ -26,6 +26,8 @@ export class TempPathError extends Error {
   override readonly name = 'TempPathError';
 }
 
+export class TempAuthorityMissingError extends TempPathError {}
+
 interface FileIdentity {
   readonly device: string;
   readonly inode: string;
@@ -230,7 +232,7 @@ async function openAuthority(directory: string, payloadBase?: string): Promise<M
     });
     binding = await readBinding(directory);
   }
-  if (binding === undefined) throw new TempPathError('Managed temp authority has not been initialized');
+  if (binding === undefined) throw new TempAuthorityMissingError('Managed temp authority has not been initialized');
   if (payloadBase !== undefined && binding.payloadBase !== payloadBase) {
     throw new TempPathError('Startup temp base differs from the installed managed temp binding');
   }
@@ -264,7 +266,7 @@ async function openAuthority(directory: string, payloadBase?: string): Promise<M
 /** An initializer must pass the captured host base explicitly. Existing bindings cannot be changed here. */
 export async function initializeManagedTempAuthority(
   startupBase: string,
-  statePath: string = PATHS.managedTempAuthority,
+  statePath: string,
 ): Promise<ManagedTempAuthority> {
   requireUid();
   const payloadBase = await canonicalDirectory(startupBase);

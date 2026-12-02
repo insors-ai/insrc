@@ -109,11 +109,16 @@ export interface RunningMcp {
 }
 
 /** Start the real MCP server (src/bin/insrc-mcp.ts) over stdio with HOME in `home`, in `cwd`. */
-export async function startMcp(home: string, cwd: string, clientName = 'claude-code'): Promise<RunningMcp> {
+export async function startMcp(
+	home: string,
+	cwd: string,
+	clientName = 'claude-code',
+	env: Record<string, string> = {},
+): Promise<RunningMcp> {
 	const transport = new StdioClientTransport({
 		command: process.execPath,
 		args:    ['--import', ISOLATE_STORES, '--import', TSX_ESM, join(REPO_ROOT, 'src', 'bin', 'insrc-mcp.ts')],
-		env:     childEnv(home),
+		env:     { ...childEnv(home), ...env },
 		cwd,
 		stderr:  'ignore',
 	});

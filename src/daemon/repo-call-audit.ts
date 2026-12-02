@@ -242,6 +242,7 @@ export const RPC_AUDIT: Readonly<Record<string, AuditEntry>> = {
 	'repo.gitHooks.status': { kind: 'read-only', evidence: 'git-hooks-methods.ts status reads the hook files of the registered repository and writes nothing' },
 	'repo.gitHooks.uninstall': { kind: 'modifying', repoParam: 'repo', pathParams: [], evidence: 'git-hooks-methods.ts apply removes the marked block from the hook files of the registered repository; repo is required' },
 	'repo.list': { kind: 'read-only', evidence: 'handler-runtime.ts:388 reads the registry' },
+	'temp.resolve': { kind: 'daemon-store', evidence: 'managed-temp-resolve.ts gates on the registry and initializes only the private daemon authority; it creates no project payload' },
 	'repo.reindex': { kind: 'daemon-store', evidence: 'changes the daemon\'s registry, graph and index queue for a repository; it writes no file in the repository (repo.reindex)' },
 	'repo.remove': { kind: 'daemon-store', evidence: 'changes the daemon\'s registry, graph and index queue for a repository; it writes no file in the repository (repo.remove)' },
 	'repo.resolveForCwd': { kind: 'read-only', evidence: 'handler-runtime.ts:433-440 looks a cwd up in the registry' },

@@ -8,7 +8,8 @@ import { initializeManagedTempAuthority } from '../../shared/managed-temp-author
 import { ManagedTempOwnership, currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
 import { sampleManagedTempVolume } from '../managed-temp-policy.js';
 import {
-  readManagedTempStability, readyManagedTempStabilityTargets, resumeManagedTempTraversal, rotateManagedTempScopes,
+  completeManagedTempTraversalPage, forgetManagedTempStability, readManagedTempStability,
+  readyManagedTempStabilityTargets, resumeManagedTempTraversal, rotateManagedTempScopes,
   scanManagedTempSubtree, trackManagedTempStability, writeManagedTempStability,
 } from '../managed-temp-stability.js';
 
@@ -79,13 +80,15 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   assert.equal(trackManagedTempStability(state, key, target, bounded).kind, 'protected');
   const page = await resumeManagedTempTraversal(state, start, 1);
   assert.equal(page.status, 'partial');
-  assert.equal(state.traversal[0]?.offset, 1);
+  assert.equal(state.traversal[0]?.offset, 0);
   const child = page.targets[0];
   assert.ok(child);
   const leaf = await f.observe(child);
   const snapshot = await scanManagedTempSubtree(leaf, f.volume, 2, () => clock(100));
   assert.equal(snapshot.kind, 'complete');
   assert.equal(trackManagedTempStability(state, key, child, snapshot).kind, 'waiting');
+  completeManagedTempTraversalPage(state, page);
+  assert.equal(state.traversal[0]?.offset, 1);
   await writeManagedTempStability(f.authority.stateDirectory, state);
   const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
   assert.deepEqual(reopened, state);
@@ -104,12 +107,14 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   assert.deepEqual(rootAfter.identity, start.identity);
   const resumed = await resumeManagedTempTraversal(reopened, rootAfter, 2);
   assert.equal(resumed.status, 'partial');
+  completeManagedTempTraversalPage(reopened, resumed);
   assert.equal(reopened.traversal[0]?.offset, 3);
   assert.ok(resumed.targets.every(name => name !== child));
   await writeManagedTempStability(f.authority.stateDirectory, reopened);
   const reloaded = await readManagedTempStability(f.authority.stateDirectory, f.volume);
   const last = await resumeManagedTempTraversal(reloaded, await f.observe(target), 2);
   assert.equal(last.status, 'split');
+  completeManagedTempTraversalPage(reloaded, last);
   assert.equal(new Set([...page.targets, ...resumed.targets, ...last.targets]).size, 4);
   assert.equal(reloaded.traversal[0]?.status, 'split');
   await writeManagedTempStability(f.authority.stateDirectory, reloaded);
@@ -122,6 +127,7 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   assert.notEqual(changedRoot.identity.changeNs, start.identity.changeNs);
   const reset = await resumeManagedTempTraversal(durable, changedRoot, 1);
   assert.equal(reset.status, 'partial');
+  completeManagedTempTraversalPage(durable, reset);
   assert.equal(durable.traversal[0]?.offset, 1);
 });
 
@@ -139,6 +145,43 @@ test('a full checkpoint reports saturation and preserves already matured endpoin
     kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted',
   });
   assert.equal(readyManagedTempStabilityTargets(state, key, clock(day + 100)).length, 256);
+});
+
+test('a saturated resumed page is replayed after restart and advances once a child checkpoint fits', async t => {
+  const f = await fixture(t);
+  const key = f.scope.projectKey;
+  const target = 'wide';
+  await mkdir(join(f.scope.root, target));
+  for (const name of ['first', 'second', 'third']) await writeFile(join(f.scope.root, target, name), 'data');
+  const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  const start = await f.observe(target);
+  const firstPage = await resumeManagedTempTraversal(state, start, 1);
+  const first = firstPage.targets[0];
+  assert.ok(first);
+  const initial = await scanManagedTempSubtree(await f.observe(first), f.volume, 2, () => clock(100));
+  assert.equal(trackManagedTempStability(state, key, first, initial).kind, 'waiting');
+  completeManagedTempTraversalPage(state, firstPage);
+  assert.equal(initial.kind, 'complete');
+  for (let i = 0; i < 255; i++) state.endpoints.push({
+    scopeKey: key, target: `backlog-${i}`, fingerprint: initial.proof.fingerprint, completedAt: clock(100),
+  });
+  const retry = await resumeManagedTempTraversal(state, start, 1);
+  const pending = retry.targets[0];
+  assert.ok(pending);
+  const scan = await scanManagedTempSubtree(await f.observe(pending), f.volume, 2, () => clock(day + 100));
+  assert.deepEqual(trackManagedTempStability(state, key, pending, scan), {
+    kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted',
+  });
+  await writeManagedTempStability(f.authority.stateDirectory, state);
+  const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  assert.equal(reopened.traversal[0]?.offset, 1);
+  forgetManagedTempStability(reopened, key, 'backlog-0');
+  const replayed = await resumeManagedTempTraversal(reopened, start, 1);
+  assert.deepEqual(replayed.targets, retry.targets);
+  assert.equal(trackManagedTempStability(reopened, key, pending, scan).kind, 'waiting');
+  completeManagedTempTraversalPage(reopened, replayed);
+  assert.equal(reopened.traversal[0]?.offset, 2);
+  assert.throws(() => completeManagedTempTraversalPage(reopened, replayed), /stale/);
 });
 
 test('a descendant change invalidates a complete checkpoint even when the subtree root identity is stable', async t => {

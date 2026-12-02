@@ -202,6 +202,27 @@ export interface TempTraversalPage {
   readonly targets: readonly string[];
   readonly status: 'partial' | 'split' | 'unqualifiable';
   readonly reason: string;
+  readonly advance?: {
+    readonly scopeKey: string;
+    readonly target: string;
+    readonly generation: string;
+    readonly from: number;
+    readonly to: number;
+  } | undefined;
+}
+
+/** Advance only after the worker has handled every hint without a retryable failure.
+ * Persist the cursor together with new endpoints in the same checkpoint write. */
+export function completeManagedTempTraversalPage(state: TempStabilityCheckpoint, page: TempTraversalPage): void {
+  const advance = page.advance;
+  if (advance === undefined) return;
+  const row = state.traversal.find(item => item.scopeKey === advance.scopeKey && item.target === advance.target);
+  if (row === undefined || row.generation !== advance.generation || row.offset !== advance.from) {
+    throw new Error('Managed temp traversal page is stale');
+  }
+  row.offset = advance.to;
+  row.status = page.status;
+  row.reason = page.reason;
 }
 
 /** Resume independent-child discovery for a tree too large for one complete proof.
@@ -219,11 +240,19 @@ export async function resumeManagedTempTraversal(
   const offset = previous?.generation === generation ? previous.offset : 0;
   state.cursor = key;
   forgetManagedTempStability(state, key, target);
-  const finish = (status: TempTraversalPage['status'], reason: string, next: number, targets: readonly string[] = []) => {
-    const row = { scopeKey: key, target, generation, offset: next, status, reason: reason.slice(0, 1024) };
+  const finish = (status: TempTraversalPage['status'], reason: string, next: number, targets: readonly string[] = []): TempTraversalPage => {
+    const reasonText = reason.slice(0, 1024);
+    const buffered = targets.length > 0;
+    const row = {
+      scopeKey: key, target, generation, offset: buffered ? offset : next,
+      status: buffered ? 'partial' as const : status,
+      reason: buffered ? 'Independent child page awaits processing' : reasonText,
+    };
     if (priorIndex >= 0) state.traversal[priorIndex] = row;
     else if (state.traversal.length < maxRecords) state.traversal.push(row);
-    return { status, reason: row.reason, targets };
+    return { status, reason: reasonText, targets, ...(buffered ? {
+      advance: { scopeKey: key, target, generation, from: offset, to: next },
+    } : {}) };
   };
   if (previous === undefined && state.traversal.length >= maxRecords) {
     const finished = state.traversal.findIndex(row => row.status === 'split');

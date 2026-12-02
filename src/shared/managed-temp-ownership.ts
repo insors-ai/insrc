@@ -797,13 +797,33 @@ export class ManagedTempOwnership {
 
   /** Confirm both final paths and require a qualified receipt for removal. */
   async settleClaim(claimId: string, result: RemovalOutcome): Promise<void> {
-    const token = leaseToken.exec(claimId);
-    const key = token?.[1], id = token?.[2];
-    if (key === undefined || id === undefined || !uuid.test(id)) throw new TempOwnershipError('Invalid managed cleanup claim');
+    this.#verifyRemovalOutcome(result);
+    await this.#completeCleanupClaim(claimId, async () => result);
+  }
+
+  /** Run the native actor while the exact claim still owns its scope transaction. */
+  async applyCleanupClaim(
+    expected: ManagedTempCleanupClaim, apply: () => Promise<RemovalOutcome>,
+  ): Promise<void> {
+    await this.#completeCleanupClaim(expected.claimId, async current => {
+      if (!isDeepStrictEqual(current, expected)) throw new TempOwnershipError('Managed cleanup claim changed before native handoff');
+      return apply();
+    });
+  }
+
+  #verifyRemovalOutcome(result: RemovalOutcome): void {
     if (result !== 'unchanged' && result !== 'unresolved'
       && (result?.kind !== 'removed' || typeof result.receipt !== 'string' || result.receipt.length === 0)) {
       throw new TempOwnershipError('Unknown managed cleanup outcome');
     }
+  }
+
+  async #completeCleanupClaim(
+    claimId: string, outcome: (claim: ManagedTempCleanupClaim) => Promise<RemovalOutcome>,
+  ): Promise<void> {
+    const token = leaseToken.exec(claimId);
+    const key = token?.[1], id = token?.[2];
+    if (key === undefined || id === undefined || !uuid.test(id)) throw new TempOwnershipError('Invalid managed cleanup claim');
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key, guard);
@@ -815,8 +835,10 @@ export class ManagedTempOwnership {
       if (!isDeepStrictEqual(claim.claimant, currentManagedTempOwner()) && alive !== 'absent' && alive !== 'replaced') {
         throw new TempOwnershipError('Managed cleanup claimant state is live or uncertain');
       }
-      if (result === 'unresolved') return;
       const recovery = cleanupClaim(registry, claim);
+      const result = await outcome(recovery);
+      this.#verifyRemovalOutcome(result);
+      if (result === 'unresolved') return;
       const removed = result !== 'unchanged';
       if (removed && await this.options.verifyRemovalReceipt?.(recovery, result.receipt) !== true) {
         throw new TempOwnershipError('Managed cleanup has no verified removal receipt for this claim');

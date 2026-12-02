@@ -208,3 +208,22 @@ test('a receipt with a changed high bit cannot retire a native removal fence', l
   await writeFile(path, altered);
   assert.equal((await f.removal.recover(claim, true)).kind, 'removed');
 });
+
+test('recovery rejects a retired journaled claim before native execution after a new pin', linux, async t => {
+  const f = await fixture(t);
+  const { observation, proof } = await f.observe();
+  const interrupted = join(f.root, 'stop-before-stage');
+  await actor(f, interrupted, 'exit 23\n');
+  assert.equal((await (await f.reopen(interrupted)).remove(observation, proof)).kind, 'unresolved');
+  const [claim] = await f.removal.storage.listCleanupClaims(f.scope);
+  assert.ok(claim);
+  await f.removal.storage.settleClaim(claim.claimId, 'unchanged');
+  await f.removal.storage.pin(f.scope, f.target, f.owner);
+  const unexpected = join(f.root, 'unexpected-recovery');
+  await actor(f, unexpected, ': > "$0.started"\nexec "$0.native" "$@"\n');
+  const recovery = await (await f.reopen(unexpected)).recover(claim, true);
+  assert.equal(recovery.kind, 'unresolved');
+  await assert.rejects(lstat(unexpected + '.started'), { code: 'ENOENT' });
+  assert.equal(await readFile(f.child, 'utf8'), 'protected data');
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), []);
+});

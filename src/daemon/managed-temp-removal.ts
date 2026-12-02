@@ -119,24 +119,25 @@ export class ManagedTempRemoval {
   }
 
   async #apply(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>): Promise<TempRemovalResult> {
-    const record = await readJournal(claim, paths);
-    if (record === undefined) {
-      await this.storage.settleClaim(claim.claimId, 'unchanged');
-      return { kind: 'unchanged', claimId: claim.claimId };
-    }
-    const receipt = await readPrivate(paths.receipt);
-    if (receipt === undefined) {
-      const manifest = await readPrivate(paths.manifest);
-      if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
-        throw new Error('Managed temp removal manifest cannot be verified');
+    let kind: 'unchanged' | 'removed' = 'unchanged';
+    await this.storage.applyCleanupClaim(claim, async () => {
+      const record = await readJournal(claim, paths);
+      if (record === undefined) return 'unchanged';
+      const receipt = await readPrivate(paths.receipt);
+      if (receipt === undefined) {
+        const manifest = await readPrivate(paths.manifest);
+        if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
+          throw new Error('Managed temp removal manifest cannot be verified');
+        }
+        await execute(this.#binary, [
+          'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
+          claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
+        ], { env: {}, timeout: 30_000, maxBuffer: 4096 });
       }
-      await execute(this.#binary, [
-        'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
-        claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
-      ], { env: {}, timeout: 30_000, maxBuffer: 4096 });
-    }
-    await this.storage.settleClaim(claim.claimId, { kind: 'removed', receipt: record.hash });
-    return { kind: 'removed', claimId: claim.claimId };
+      kind = 'removed';
+      return { kind, receipt: record.hash };
+    });
+    return { kind, claimId: claim.claimId };
   }
 
   async remove(observation: Candidate, proof: TempSubtreeProof): Promise<TempRemovalResult> {
@@ -167,6 +168,7 @@ export class ManagedTempRemoval {
   }
 
   async recover(claim: ManagedTempCleanupClaim, priorNativeDrained: boolean): Promise<TempRemovalResult> {
+    if (process.platform !== 'linux') return { kind: 'blocked', reason: 'Managed temp native removal is disabled on this OS' };
     const claimant = claim.claimant;
     if (!priorNativeDrained || claimant === null) {
       return { kind: 'unresolved', claimId: claim.claimId, reason: 'Prior managed temp removal actor is not proven drained' };

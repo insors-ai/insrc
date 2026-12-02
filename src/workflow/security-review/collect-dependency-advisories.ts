@@ -249,26 +249,30 @@ function addGap(inventory: LockfileInventory, coordinatePrefix: string, name: st
 const EXACT_VERSION = /^v?[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 /** The public registries a lockfile's addresses commonly name; the audit's own registry is added to them. */
-const PUBLIC_REGISTRY_ORIGINS = ['https://registry.npmjs.org', 'https://registry.yarnpkg.com'];
+const PUBLIC_REGISTRY_PREFIXES = ['https://registry.npmjs.org/', 'https://registry.yarnpkg.com/'];
 
-/** The origins whose tarballs the audit can vouch for: the registry it asks, and the public ones. */
-function trustedRegistryOrigins(configuredDestination: string): ReadonlySet<string> {
-	const origins = new Set(PUBLIC_REGISTRY_ORIGINS);
+/** The address prefixes whose tarballs the audit can vouch for: the registry it asks (its whole address,
+ *  path included), and the public ones. */
+function trustedRegistryPrefixes(configuredDestination: string): readonly string[] {
+	const prefixes = [...PUBLIC_REGISTRY_PREFIXES];
 	const address = /^(https?:\/\/\S+) \(/.exec(configuredDestination)?.[1];
 	if (address !== undefined) {
-		try { origins.add(new URL(address).origin); } catch { /* not an address: only the public ones */ }
+		try {
+			const href = new URL(address).href;
+			prefixes.push(href.endsWith('/') ? href : `${href}/`);
+		} catch { /* not an address: only the public ones */ }
 	}
-	return origins;
+	return prefixes;
 }
 
 /** Whether `resolved` is a tarball of exactly this release from a registry the audit speaks for:
  *  '<registry>/<name>/-/<name without scope>-<version>.tgz'. */
-function isRegistryTarball(resolved: string, name: string, version: string, origins: ReadonlySet<string>): boolean {
+function isRegistryTarball(resolved: string, name: string, version: string, prefixes: readonly string[]): boolean {
 	let path: string;
 	try {
 		const url = new URL(resolved);
 		if (url.protocol !== 'https:' && url.protocol !== 'http:') { return false; }
-		if (!origins.has(url.origin)) { return false; }
+		if (!prefixes.some(prefix => url.href.startsWith(prefix))) { return false; }
 		path = decodeURIComponent(url.pathname);
 	} catch {
 		return false;
@@ -286,7 +290,7 @@ function isRegistryTarball(resolved: string, name: string, version: string, orig
  *  from the lockfile to let a cleanly-audited (not vulnerable) package still
  *  be accounted for. An alias is accounted for under the name of the package it
  *  installs, which is the name npm asks about. */
-function readNpmLockfileInventory(auditedDir: string, origins: ReadonlySet<string>): LockfileInventory {
+function readNpmLockfileInventory(auditedDir: string, prefixes: readonly string[]): LockfileInventory {
 	const inventory = emptyInventory();
 	const record = (path: string, pathName: string, entry: Record<string, unknown>, local: boolean): void => {
 		const raw = typeof entry.version === 'string' ? entry.version : undefined;
@@ -303,7 +307,7 @@ function readNpmLockfileInventory(auditedDir: string, origins: ReadonlySet<strin
 		const resolved = typeof entry.resolved === 'string' ? entry.resolved : undefined;
 		// No source at all means the configured registry.
 		const why = local ? 'it is a local package of the project'
-			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version, origins)) ? 'it does not come from a package registry'
+			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes)) ? 'it does not come from a package registry'
 			: undefined;
 		if (why !== undefined) {
 			inventory.unverified.add(`${name}@${version}`);
@@ -562,7 +566,7 @@ function mapAuditOutput(manager: Manager, auditedDir: string, parsed: unknown, a
 		const mapped = mapPipAuditOutput(parsed, advisoryDestination, coordinatePrefix, allowedNames);
 		return mapped === undefined ? undefined : { ...mapped, gaps: [] };
 	}
-	if (manager === 'npm' || manager === 'pnpm') { return mapNpmAuditOutput(parsed, advisoryDestination, `${manager} audit`, coordinatePrefix, readNpmLockfileInventory(auditedDir, trustedRegistryOrigins(advisoryDestination))); }
+	if (manager === 'npm' || manager === 'pnpm') { return mapNpmAuditOutput(parsed, advisoryDestination, `${manager} audit`, coordinatePrefix, readNpmLockfileInventory(auditedDir, trustedRegistryPrefixes(advisoryDestination))); }
 	if (manager === 'cargo') { return mapCargoAuditOutput(parsed, advisoryDestination, coordinatePrefix, readCargoInventory(auditedDir)); }
 	return undefined;
 }

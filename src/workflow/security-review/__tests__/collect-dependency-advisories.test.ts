@@ -1194,13 +1194,16 @@ test('collectDependencyAdvisories: npm -- a tarball from the registry the audit 
 				'node_modules/mine': { version: '1.0.0', resolved: 'https://registry.example/npm/mine/-/mine-1.0.0.tgz' },
 				'node_modules/public': { version: '2.0.0', resolved: 'https://registry.npmjs.org/public/-/public-2.0.0.tgz' },
 				'node_modules/other': { version: '3.0.0', resolved: 'https://registry.other.example/other/-/other-3.0.0.tgz' },
+				// The registry's host, but not the registry's address: another path of the same host.
+				'node_modules/sibling': { version: '4.0.0', resolved: 'https://registry.example/other/sibling/-/sibling-4.0.0.tgz' },
+				'node_modules/climbs': { version: '5.0.0', resolved: 'https://registry.example/npm/../other/climbs/-/climbs-5.0.0.tgz' },
 			},
 		}));
 		_setConfigGetForTests(async () => shellOk('https://registry.example/npm/\n'));
 		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
 		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:mine@1.0.0', 'npm:public@2.0.0']);
-		assert.deepEqual(result.unresolvedDependencies, ['npm in .: npm:other@3.0.0: not verified -- it does not come from a package registry']);
+		assert.deepEqual([...result.unresolvedDependencies].sort(), ['climbs@5.0.0', 'other@3.0.0', 'sibling@4.0.0'].map(c => `npm in .: npm:${c}: not verified -- it does not come from a package registry`));
 	} finally {
 		cleanup(repo);
 	}

@@ -1,0 +1,834 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796227801845-fsqjjn",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T16:15:48.495Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 342945,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-02T15:00:33.186Z",
+    "epicHash": "5324e04f06fc2842",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796226365523-gyhua2",
+    "hldEffectiveHash": "8a501020ee83ab9695f24e0520a09ebfddab96245609cf7a38f1448dc61670e8",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Add a language by describing it once",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "c25731464b1fbedf42c25f5a5451f4e8bfb33b94dfbe7d341648d899d61cfe3b",
+        "at": "2026-12-02T16:15:49.901Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1,
+    "questionResolutions": {
+      "qb8c6b2c2": {
+        "question": "Item cd3: s4 api errors entries name refusal outcomes, not thrown error classes, because none of the three APIs throws; confirm that is acceptable for the 'concrete error type' check.",
+        "status": "resolved",
+        "choice": "Accept as is: the declared error types are the refusal types",
+        "rationale": "User chose option A in chat: none of the three APIs throws by design. For LanguageRegistry.register the declared error type is RegistrationRefusal (inside RegistrationOutcome); for ToolingSessionProvider.sessionFor it is ToolingRefusal. The LLD text stays as written.",
+        "resolvedAt": "2026-12-02T17:24:10.148Z"
+      }
+    }
+  },
+  "body": {
+    "summary": {
+      "prose": "This Story adds a new module beside review-round that holds the shared vocabulary every later language Story builds on: the language unit (a data descriptor plus hooks), the coverage vocabulary and the dependency coordinate and provenance types. It adds a registry that accepts a unit only when its descriptor is complete and consistent and otherwise refuses it with the exact parts that are missing or inconsistent, and a default tooling-session provider that refuses every request so nothing can run project code until a later Story supplies the permission gate. It builds no dispatcher, report, stop rule, advisory client or permission gate, and it changes no existing review path.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated data descriptor plus typed behaviour hooks. A shared core, not any language, owns dispatch (every unit that claims a path runs, with no precedence), the coverage ledger and its vocabulary, the stop rule, the public-only advisory client and the per-repo permission gate for running project tooling. The build gate, the package tool, the analyzer and the security review read the descriptor part directly, so data that is data stays out of language code, while resolution through an ecosystem's own tooling, version rules and failure reasons live in each unit's hooks. Required coverage for files in a language with no package ecosystem is by explicit declaration in a per-repo setting that defaults to empty; undeclared files are listed as not recognised and never block. The stop rule is enforced from its first release with no flag: it applies to the security review, the only review that is live today, which runs only when a user or agent calls it, so no gate depends on it.",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language, plus the base types every later Story shares: the claimed-project record, the repository file view, the tooling-session types and the unreadable-setting marker. Registration refuses an incomplete or inconsistent unit and names the missing part.",
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];            // manifests, lockfiles, directories this language claims\n  readonly skipDirectories: readonly string[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];       // regular-expression sources, one per naming convention\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;          // defined in sc3, same owner\n}\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor {\n  readonly projectKind: string;\n  readonly graphSource: 'files' | 'tooling';       // read from repository files, or needs the ecosystem's own tooling\n  readonly auditable: boolean;                     // false = recognised but not audited\n}\ninterface ClaimedProject {\n  readonly languageId: string;\n  readonly projectKind: string;\n  readonly directory: string;                      // repository-relative\n  readonly manifests: readonly string[];\n  readonly lockfiles: readonly string[];\n}\ninterface RepositoryFiles {\n  list(directory: string): readonly string[];      // repository-relative entries of one directory\n  read(path: string): Promise<string>;             // repository-relative, read-only\n}\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;\n  compareVersions?(a: string, b: string): VersionOrder;   // only when versionScheme is 'custom'\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome =\n  | { readonly registered: true; readonly languageId: string }\n  | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry {\n  register(unit: LanguageUnit): RegistrationOutcome;   // a refusal names the missing or inconsistent part\n  units(): readonly LanguageUnit[];\n}\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject): ToolingSession | ToolingRefusal }\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }   // a per-repo setting that could not be read; never treated as empty or as a default",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage vocabulary",
+          "purpose": "The one set of states and reasons every review reports in, so audited, not-checked, unavailable, recognised-but-not-audited, not-recognised and refused-to-resolve mean the same thing for every language and every tool.",
+          "interfaceSketch": "type CoverageState = 'audited' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'resolution-refused' | 'failed';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ninterface CoverageEntry {\n  readonly languageId: string | null;          // null when no unit claims the path\n  readonly path: string;                       // repository-relative directory or manifest\n  readonly subject: string;                    // project, ecosystem or coordinate the entry is about\n  readonly state: CoverageState;\n  readonly notCheckedReason?: NotCheckedReason;\n  readonly detail: string;                     // what is missing or why; never empty for a non-audited state\n}\ntype StopKind = 'unsupported-ecosystem' | 'graph-not-established' | 'resolution-refused' | 'unit-failed' | 'advisory-unavailable' | 'required-coverage-missing';\ninterface StopReason { readonly kind: StopKind; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate and provenance model",
+          "purpose": "How a resolved dependency is identified and where it came from, plus the version-scheme identifiers and the graph outcome a hook returns; the vocabulary the advisory client and the dispatcher both rely on to apply the private-package rules.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }\ninterface ResolvedDependency {\n  readonly coordinate: Coordinate;\n  readonly direct: boolean;\n  readonly source: SourceKind;\n  readonly registryHost?: string;\n}\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface GraphOutcome {\n  readonly established: boolean;                 // false = the graph could not be fully established\n  readonly dependencies: readonly ResolvedDependency[];\n  readonly reason?: string;                      // required when established is false\n}",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s5",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ]
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2",
+          "sc3"
+        ],
+        "depends": [],
+        "internal": "The descriptor schema and its validator, the registry's storage and refusal messages, the schema-version rule, the default ToolingSessionProvider that refuses everything, the version-scheme table for the named schemes, and how a draft Gradle unit and a draft Go unit are used in tests to check the schema before it is frozen. The three contracts it owns are the shared vocabulary every later Story builds on."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "How the repository is walked (skip lists, symbolic links, bounds), how claims are collected and attributed, how a unit's failure is caught and turned into a UnitRun, and the deterministic sort that makes registration order irrelevant."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc2",
+            "sc4"
+          ],
+          "internal": "Grouping rules that place each entry under exactly one heading, the wording of the headings and the explicit 'all audited' line, and the rendering used by the review report."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "The evaluation order for stops, the wording that names what is missing and what would resolve it, how declared limits are kept out of the stop path, how the required-coverage setting is stored, validated and read from the repository's own entry, the refusal to treat an unreadable setting as empty, and wiring the stop into the security review so it applies from the first release."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service choice and its request batching, the provenance-to-outcome mapping, the mirror declaration setting, the per-scheme matching of an installed version to an affected range, and the retry and timeout behaviour that decides when a lookup is 'unavailable'."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "The permission setting row and its default, the private workspace layout and the way the checkout is made read-only for the run, the environment given to a tooling run, the check that the checkout is unchanged afterwards, and the guidance text that tells the user how to enable permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc4"
+          ],
+          "internal": "How each of the four tools is switched to read the contents query, the legacy markers that keep npm, pip-family and cargo on their present paths until migrated, and the tests that show the four tools agree for a language described once."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and its fixture layout, how a missing real tool turns a case into a skipped result, the rule that a language is not declared complete from skipped cases alone, and the report format language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase A — shared vocabulary and the language unit contract",
+      "nonFunctional": {
+        "performance": "Target (to be confirmed by measurement in the s2 and s5 LLDs and adjusted there if it does not hold): the repository is walked once per review, so cost grows with file count and not with registered languages times files; a walk of a 50,000-file repository completes within 10 seconds on a developer machine. Advisory lookups are batched at most 100 coordinates per request, run one at a time (the project forbids concurrent provider calls), and a lookup that has not answered within 60 seconds is reported as unavailable. Accuracy is preferred to speed throughout: a stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, and a coordinate that is not provably public is not sent. Project code runs only through the isolated runner and only when the per-repo permission is on; the default is off and the lockfile-only path stays the default. The review never fetches git-URL or tarball sources. An unreadable settings file stops the review instead of falling back to a default.",
+        "observability": "Every outcome is a CoverageEntry with a state and a non-empty reason, every stop names what is missing and what would resolve it, and every unit run records whether it completed, failed or could not run, so a reader can tell what a review did without running it again.",
+        "durability": "The descriptor carries a schema version from its first release, and a unit whose version the registry does not know is refused with the version named. Per-repo settings live in the repository's own entry in the daemon's repo-config file, written only by the daemon, so no client writes them directly."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "LanguageRegistry.register",
+          "signature": "register(unit: LanguageUnit): RegistrationOutcome",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "The descriptor and hooks of one language, as the HLD sketches them in sc1.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RegistrationOutcome",
+            "meaning": "{ registered: true, languageId } when the unit was stored; { registered: false, refusal } otherwise, where refusal.missing names every required part that is absent or empty and refusal.inconsistent names every rule the unit breaks."
+          },
+          "errors": [
+            {
+              "type": "none thrown for a refused unit",
+              "condition": "A unit that fails any check is returned as a refusal; nothing is stored and the language is not treated as supported."
+            },
+            {
+              "type": "refusal with missing ['descriptor']",
+              "condition": "The value passed is not an object with a descriptor and hooks (a trust-boundary check, because units are written by language epics)."
+            }
+          ],
+          "preconditions": [
+            "The registry exists; registration order does not matter to any result."
+          ],
+          "postconditions": [
+            "A refused unit is not stored and not returned by units().",
+            "missing lists any of: languageId, claims (at least one rule), projects (at least one project kind), testFileNaming (at least one pattern), versionScheme, resultFormat, and a typecheckCommand or testCommand key that is absent (null is allowed, an absent key is not).",
+            "inconsistent lists any of: a schemaVersion the registry does not know (the version is named); a claim rule whose projectKind is not among the descriptor's projects; a project kind with graphSource 'tooling' and no resolveWithTooling hook; a project kind that is auditable with graphSource 'files' and no readGraph hook; versionScheme 'custom' with no compareVersions hook; a testFileNaming entry that is not a valid regular expression; a typecheckCommand or testCommand that is an empty list; a languageId that is already registered.",
+            "Two units whose claim rules name the same file name are both accepted; claim rules are not compared across units."
+          ]
+        },
+        {
+          "name": "LanguageRegistry.units",
+          "signature": "units(): readonly LanguageUnit[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly LanguageUnit[]",
+            "meaning": "Every registered unit, sorted by languageId, so the result does not depend on registration order."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The returned list is a copy; changing it does not change the registry.",
+            "Units are returned as registered; the registry does not alter a descriptor."
+          ]
+        },
+        {
+          "name": "ToolingSessionProvider.sessionFor",
+          "signature": "sessionFor(project: ClaimedProject): ToolingSession | ToolingRefusal",
+          "parameters": [
+            {
+              "name": "project",
+              "type": "ClaimedProject",
+              "purpose": "The claimed project a tooling run would be for.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ToolingSession | ToolingRefusal",
+            "meaning": "The default implementation this Story ships always returns a refusal with reason 'permission-off' and a detail that says project tooling is not permitted, so a unit's tooling hook can never obtain a session until the permission gate (a later Story) replaces it."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The default implementation never returns a ToolingSession and never starts a process."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "LanguageDescriptor, ClaimRule, ProjectKindDescriptor",
+        "change": "new",
+        "details": "The data half of a language unit, exactly the fields of sc1: language id, schema version, claim rules (file name, manifest or lockfile, project kind), skipped directories, project kinds (graph source 'files' or 'tooling', auditable or not), test-file naming patterns as regular-expression sources, typecheck and test commands as argument lists or null, result format, and version scheme. It replaces the facts held today as MANIFEST_FILES and SKIP_DIRS in the security review, PROJECT_MARKERS, PROJECT_TYPE_GUIDANCE and PROJECT_TEST_FILE in the build gate, and the test-file patterns in the analyzer. Each ClaimRule names a project kind that must exist in the same descriptor; a project kind is claimed by one or more rules.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts",
+          "src/daemon/steps/build-step/validation-checks.ts",
+          "src/analyze/explore/test-locate.ts"
+        ]
+      },
+      {
+        "entity": "ClaimedProject, RepositoryFiles",
+        "change": "new",
+        "details": "ClaimedProject records one directory a unit claims (language id, project kind, repository-relative directory, manifests, lockfiles). RepositoryFiles is a read-only view of repository files (list a directory, read a file) that a unit's file-reading hook is given. Both are defined here because sc1 uses them, and are consumed by the dispatcher and the other Stories.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts"
+        ]
+      },
+      {
+        "entity": "LanguageHooks, LanguageUnit, RegistrationRefusal, RegistrationOutcome",
+        "change": "new",
+        "details": "LanguageHooks holds three optional hooks (read a graph from files, resolve with tooling, compare versions). LanguageUnit pairs one descriptor with one set of hooks. RegistrationOutcome is a registered result or a refusal that carries two lists of part names. No hook is called by this Story.",
+        "callSites": [
+          "src/workflow/review-round/evidence-provider.ts"
+        ]
+      },
+      {
+        "entity": "ToolingRequest, ToolingResult, ToolingSession, ToolingRefusal, ToolingSessionProvider, SettingUnreadable",
+        "change": "new",
+        "details": "The tooling-session types a unit's tooling hook is given and the marker for a per-repo setting that could not be read, defined here so every later Story that uses them can depend only on s1. The default provider returns ToolingRefusal with reason 'permission-off'.",
+        "callSites": [
+          "src/daemon/steps/build-step/command-setting.ts"
+        ]
+      },
+      {
+        "entity": "CoverageState, NotCheckedReason, CoverageEntry, StopKind, StopReason",
+        "change": "new",
+        "details": "The coverage vocabulary of sc2, as sketched: seven states, five not-checked reasons, an entry with language id (or null), path, subject, state, optional reason and a detail that is never empty for a non-audited state, and the stop kinds and reason. Types only; nothing here builds or renders entries.",
+        "callSites": [
+          "src/workflow/security-review/collect-dependency-advisories.ts"
+        ]
+      },
+      {
+        "entity": "SourceKind, VersionSchemeId, Coordinate, ResolvedDependency, VersionOrder, GraphOutcome",
+        "change": "new",
+        "details": "The coordinate and provenance vocabulary of sc3, as sketched: eight source kinds, seven version-scheme ids (the six named ones and 'custom'), a coordinate, a resolved dependency with its source kind, the four-valued version order, and the graph outcome a hook returns (established or not, with a reason when not). Types only; version matching is the advisory Story's.",
+        "callSites": [
+          "src/workflow/security-review/collect-dependency-advisories.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "This Story is the owner of sc1 and defines every type in its sketch (descriptor, claim rule, project kind, claimed project, repository files, hooks, unit, refusal, outcome, registry, tooling request, result, session, refusal and provider, and the unreadable-setting marker) plus the registry and the default refusing provider. The sketch is used as written; the only addition is behaviour for the checker's missing and inconsistent lists."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Owner of sc2: defines the coverage and stop vocabulary as type declarations exactly as sketched. It adds no behaviour; the ledger, report and stop rule belong to s2, s3 and s4."
+      },
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "Owner of sc3: defines the coordinate, source-kind, version-scheme and graph-outcome types as sketched. The named version schemes are ids only; the comparison rules for each are the advisory Story's (s5), and a unit that needs its own rules uses the 'custom' scheme with a compareVersions hook."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A unit is registered with a missing required part (no claim rules, no project kinds, no test-file naming, no version scheme, no result format, or an absent typecheck or test command key).",
+          "detection": "register runs the descriptor check before storing anything and collects every required part that is absent or empty into the missing list; it does not stop at the first.",
+          "response": "Returns { registered: false, refusal } with the language id (or an empty id when that is what is missing) and every missing part named; nothing is stored.",
+          "userImpact": "The language epic's author sees all gaps in one refusal and the language is not treated as supported, so no review claims it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit's descriptor contradicts itself or its hooks (a claim rule names a project kind that is not in the descriptor; a 'tooling' project kind with no resolveWithTooling hook; an auditable 'files' project kind with no readGraph hook; version scheme 'custom' with no compareVersions hook; an empty typecheck or test command list).",
+          "detection": "The same pass cross-checks descriptor fields against each other and against which hooks are present and appends one named entry per broken rule to the inconsistent list.",
+          "response": "Refusal with the inconsistent entries named; nothing is stored.",
+          "userImpact": "A unit that would claim a project it cannot establish a graph for is never registered, so the stop rule can rely on every registered unit being able to do what its descriptor says.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit declares a schema version the registry does not know (including a version that is not a positive whole number).",
+          "detection": "The schema version is looked up in the registry's set of known versions before any other rule is applied to the unit.",
+          "response": "Refusal whose inconsistent list names the version that was given and the versions the registry knows; the other rules are still reported so the author sees everything in one pass.",
+          "userImpact": "A unit written for a newer schema is not half-understood; it is refused with the version named.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A test-file naming entry is not a valid regular expression.",
+          "detection": "The checker compiles each entry once as a regular expression inside a guarded block and catches the failure; it never runs a pattern against a file name.",
+          "response": "The failing pattern is named in the inconsistent list and the unit is refused.",
+          "userImpact": "A malformed pattern is found at registration, not later in the build gate or the analyzer when it fails on a project.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language id is registered a second time.",
+          "detection": "register looks the id up in the registry's own store before storing.",
+          "response": "Refusal with the duplicate id named in the inconsistent list; the first unit stays registered and unchanged.",
+          "userImpact": "A second unit cannot silently replace the first, which would change what a review covers without anyone noticing.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A value that is not a unit is passed (null, a value with no descriptor or hooks), as can happen from code that is not type-checked.",
+          "detection": "register checks that it received an object holding a descriptor object and a hooks object before reading any field.",
+          "response": "Refusal whose missing list is ['descriptor'] (or ['hooks']); register never throws for a bad unit.",
+          "userImpact": "A bad registration cannot crash the daemon at start-up; it is refused with a reason.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit's own object is changed after it was registered.",
+          "detection": "Not detected afterwards; prevented: the registry stores a frozen copy of the descriptor taken at registration (hooks are kept by reference), so a later change to the caller's object does not change what was validated.",
+          "response": "units() returns the stored frozen copies; an attempt to change one throws in strict mode.",
+          "userImpact": "What the registry validated is what every later reader sees; a unit cannot become inconsistent after the fact.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The default tooling-session provider is asked for a session.",
+          "detection": "Every call to sessionFor reaches the default implementation, which has no other branch.",
+          "response": "Returns a ToolingRefusal with reason 'permission-off' and a detail saying project tooling is not permitted; it never throws and never starts a process.",
+          "userImpact": "A unit's tooling hook cannot run project code before the permission gate (a later Story) exists, which keeps k4 true from the first release.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two units whose claim rules name the same file name (for example both claim build.gradle).",
+          "expected": "Both register; the registry does not compare claim rules across units, which is what lets a repository with two languages in one directory be run by both."
+        },
+        {
+          "input": "Units registered in different orders.",
+          "expected": "units() returns the same list sorted by language id, so nothing downstream depends on registration order."
+        },
+        {
+          "input": "A descriptor whose typecheck command or test command is null.",
+          "expected": "Accepted: null means the language gives no command, and the build gate reports that as 'none'; an empty list is the inconsistent case, not null."
+        },
+        {
+          "input": "A unit that supplies a compareVersions hook while its version scheme is a named one (for example 'semver').",
+          "expected": "Accepted; the hook is ignored because only 'custom' uses it, and the registry does not refuse a harmless extra."
+        },
+        {
+          "input": "A unit with an auditable project kind whose graph source is 'files', no readGraph hook, and a second project kind that is not auditable.",
+          "expected": "Refused for the auditable one only; the non-auditable project kind needs no hook because it is only recognised, never audited."
+        },
+        {
+          "input": "A language id that differs only in case or has surrounding spaces from a registered one.",
+          "expected": "Treated as a different id (ids compare exactly) except that an empty or all-space id is missing; the checker does not normalise ids."
+        },
+        {
+          "input": "A descriptor with no skipped directories.",
+          "expected": "Accepted: skipDirectories may be empty."
+        },
+        {
+          "input": "A draft Gradle unit and a draft Go unit registered together in the tests.",
+          "expected": "Both register without refusal, which is the check that the schema can describe a no-lockfile Gradle build and a lockfile Go module before the schema is frozen."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "No existing review path changes: the security review, the package tool, the build gate and the analyzer keep reading their own tables until a later Story migrates them, and the existing npm, pip-family and cargo audits are untouched (k6).",
+          "source": "c3"
+        },
+        {
+          "text": "The EvidenceProvider contract and its registry type in review-round keep their present shape; the new module sits beside them and does not edit them.",
+          "source": "c1"
+        },
+        {
+          "text": "A per-repo setting that cannot be read is never treated as empty or as a default: SettingUnreadable carries that rule into the new vocabulary the same way BuildSettingUnreadable does for the build commands.",
+          "source": "c3"
+        },
+        {
+          "text": "The new module follows the neighbouring module's conventions: the copyright header block, plain interfaces, node:test tests in a __tests__ folder, and compile-time type tests in a __type-tests__ folder whose @ts-expect-error lines must really be errors.",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the descriptor check names every missing and every inconsistent part, and that the registry stores, refuses, sorts and freezes as the contract says.",
+          "subjects": [
+            "the descriptor check (each missing-part rule and each inconsistent rule, alone and together)",
+            "LanguageRegistry.register (refused units are not stored, duplicate id, non-object value, frozen stored copy)",
+            "LanguageRegistry.units (sorted by language id, returned list is a copy)",
+            "the default ToolingSessionProvider (always a 'permission-off' refusal, never a session)"
+          ],
+          "fixturesNeeded": [
+            "a minimal valid descriptor and hooks built in the test file",
+            "one broken copy of it per rule"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the schema can describe two real, different ecosystems before it is frozen: a Gradle build with no lockfile whose graph needs tooling, and a Go module whose graph is read from files.",
+          "subjects": [
+            "a draft Gradle unit and a draft Go unit registered together through the registry and read back with claim rules, project kinds, test-file naming and commands intact"
+          ],
+          "fixturesNeeded": [
+            "draft Gradle and Go units written in the test file (descriptor data and stub hooks that are never called)"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof that the shared types keep their exact shapes for the six Stories that consume them.",
+          "subjects": [
+            "LanguageDescriptor, ClaimRule, ProjectKindDescriptor, ClaimedProject, LanguageUnit, RegistrationOutcome, ToolingRefusal, CoverageEntry, ResolvedDependency and GraphOutcome field shapes (readonly, optional and union members)"
+          ],
+          "fixturesNeeded": [
+            "a __type-tests__ file whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/draft-units.test.ts: the draft Gradle and Go units are registered and units() returns each unit's claim rules unchanged",
+            "src/workflow/language-coverage/__tests__/registry.test.ts: units() returns the claim rules exactly as registered"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/draft-units.test.ts: the draft Gradle project kind states graph source 'tooling' and the draft Go project kind states 'files'",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: a project kind with graph source 'tooling' and no resolveWithTooling hook is refused as inconsistent",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: an auditable project kind with graph source 'files' and no readGraph hook is refused as inconsistent"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: every missing required part is named in one refusal",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: every inconsistent rule is named in one refusal, with the unknown schema version named",
+            "src/workflow/language-coverage/__tests__/registry.test.ts: a refused unit is not stored and is not returned by units()",
+            "src/workflow/language-coverage/__tests__/registry.test.ts: a duplicate language id is refused and the first unit stays registered",
+            "src/workflow/language-coverage/__tests__/registry.test.ts: a value that is not a unit is refused with 'descriptor' missing and does not throw"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/registry.test.ts: two units that both claim build.gradle both register and both are returned"
+          ]
+        },
+        {
+          "criterionId": "ac28",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: version scheme 'custom' with no compareVersions hook is refused as inconsistent",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: a named version scheme is accepted with no compareVersions hook",
+            "src/workflow/language-coverage/__tests__/draft-units.test.ts: the draft Gradle unit names the 'maven' scheme and the draft Go unit names 'go-module'"
+          ]
+        },
+        {
+          "criterionId": "ac29",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/draft-units.test.ts: the draft Go unit's test-file naming, typecheck command, test command and result format are returned unchanged",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: a null typecheck or test command is accepted and an empty list is refused",
+            "src/workflow/language-coverage/__tests__/descriptor-check.test.ts: a test-file naming entry that is not a valid regular expression is refused and named"
+          ]
+        }
+      ],
+      "testFramework": "node:test with node:assert/strict, run with `npx tsx --test` as the repository's build gate does, in __tests__ folders with *.test.ts files; compile-time type tests as *.typecheck.ts files in a __type-tests__ folder checked by tsc, as review-round does (src/workflow/review-round/__tests__/evidence-provider.test.ts and src/workflow/review-round/__type-tests__/finding.typecheck.ts)."
+    },
+    "migration": {
+      "stateBefore": "Language and ecosystem knowledge is written separately in the security review (manifest and lockfile tables and a skip list in dependency-advisories.ts), the package tool, the build gate (project markers, per-type typecheck and test text and test-file patterns in validation-checks.ts) and the analyzer (test-file patterns in test-locate.ts), and the build commands are read from the repository's own entry in repo-config by command-setting.ts. There is no module in src/workflow that describes a language, no shared coverage vocabulary and no tooling-session type; review-round holds only the EvidenceProvider contract and the security-finding types, and nothing in it is about languages.",
+      "stateAfter": "A new language-coverage module sits beside review-round and holds the shared vocabulary (language unit contract, coverage vocabulary, coordinate and provenance types), a registry that accepts only complete and consistent units and refuses the rest with the missing and inconsistent parts named, and a default tooling-session provider that refuses every request. Nothing in the existing review paths calls the new module yet, and no existing table is changed or removed.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the new module as a sibling of review-round with the type declarations for sc1, sc2 and sc3 and a version-scheme id table; no other file changes.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the registry with its descriptor check and the default refusing tooling-session provider; register nothing in it.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the unit tests, the draft Gradle and Go unit tests and the compile-time type tests, and run them with the build gate's own command.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing behaviour changes. The security review, the package tool, the build gate and the analyzer keep reading their own tables, the existing npm, pip-family and cargo audits are untouched (k6), and the EvidenceProvider contract is not edited. The new module is additive: nothing imports it until s2 and later Stories do, so removing it again leaves the repository as it is today.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Plain interfaces with a hand-written descriptor check",
+        "oneLineSummary": "The three contracts are TypeScript interfaces in a new language-coverage module, and the registry validates a descriptor with ordinary code that returns the missing and inconsistent parts.",
+        "approach": "A new sibling directory under src/workflow holds the contract types as plain TypeScript interfaces and type aliases exactly as the HLD sketches them (sc1, sc2, sc3), a version-scheme table for the named schemes, a registry that stores units, a checker that inspects a descriptor and a unit's hooks and returns the list of missing parts and the list of inconsistent parts, and a default tooling-session provider that always refuses. Registration calls the checker, stores the unit only when both lists are empty, and otherwise returns a refusal that names every entry in both lists.\n\nThis follows how review-round is built (plain interfaces, one file per concern, node:test tests and compile-time type tests) and adds no dependency. The cost is that the shape rules (required fields, allowed values, schema version) are written as code, so a new descriptor field needs an edit to the interface and to the checker, and a reader cannot export the shape for use outside TypeScript.",
+        "pros": [
+          "Smallest change that fully meets the Story: no new dependency and no new format, so the whole Story is type declarations, one checker, one registry and one refusing provider.",
+          "Matches the neighbouring module's style (plain interfaces, node:test tests, compile-time type tests), so a maintainer finds nothing new to learn.",
+          "Both parts of ac3 are checked in one pass in ordinary code, including the descriptor-versus-hooks consistency rule (a descriptor that says a graph needs tooling must carry a tooling hook), which a JSON schema cannot express."
+        ],
+        "cons": [
+          "A new descriptor field needs two edits (the interface and the checker), and nothing but a test keeps them in step.",
+          "The descriptor shape cannot be handed as a schema to a tool outside TypeScript, for example a future editor check on descriptor files.",
+          "Error wording for each missing part is written by hand for every rule, so the message set grows with the descriptor."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "A JSON Schema for the descriptor, checked with ajv, plus a code consistency check",
+        "oneLineSummary": "The descriptor's shape is a JSON Schema constant validated with ajv, which the repository already depends on, and only the descriptor-versus-hooks rules are written as code.",
+        "approach": "The descriptor shape (required fields, allowed values, array and string forms) is one JSON Schema constant. Registration validates the descriptor against it with ajv, turns each ajv error into a named missing or inconsistent part, and then runs a small code check for what a schema cannot say: a graph source of 'tooling' needs a tooling hook, a custom version scheme needs a compare hook, every claim rule names a project kind that exists, and an unknown schema version is refused with the version named. The contract types remain TypeScript interfaces for the compiler.\n\nThe schema is then the single description of the descriptor's shape and can be exported to other tools. The cost is a second statement of the shape (the interface for the compiler and the schema for the validator) that must be kept in step, an error-mapping layer from ajv's wording to the refusal messages ac3 requires, and a dependency on ajv's behaviour for a check that is otherwise a few dozen lines.",
+        "pros": [
+          "The shape rules live in one data constant that other tools can read, so a descriptor file could later be checked without running TypeScript.",
+          "ajv is already a dependency of the repository and is used by other modules (the analyze planner and classifier schemas), so no new package is added.",
+          "Adding a plain field to the descriptor is one schema edit plus the interface."
+        ],
+        "cons": [
+          "Two statements of the same shape (interface and schema) can drift, and a compile-time check would be needed to keep them equal.",
+          "ajv's messages (for example a required-property error) must be mapped to the exact missing-part wording ac3 asks for, which is extra code and extra tests.",
+          "The cross-field rules still need the code check, so the Story carries both mechanisms."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Meets the criteria but adds a second statement of the descriptor shape and an error-mapping layer that ac3's exact wording makes costly, for a benefit (exporting the shape) nobody in the Epic asked for."
+      },
+      {
+        "id": "a3",
+        "name": "A define-time builder that validates when a unit is written",
+        "oneLineSummary": "A language author calls a builder function that validates the unit at definition time and returns a frozen unit; the registry accepts only units the builder produced.",
+        "approach": "Instead of validating at registration, the contract exposes a builder that takes the descriptor and hooks, runs the checks, and returns either a frozen unit or a refusal. The registry then accepts only builder output, so an unvalidated object cannot be registered. The builder holds the same checks as a1 (missing parts, inconsistent parts, schema version).\n\nThis moves the failure to the place the language author writes the unit, which can read better in a language epic's own tests. It does not change what is checked, adds a second entry point (the builder and the registry both guard the contract), and the Story's acceptance criterion says the refusal happens when the unit is registered, so registration would still have to re-check or trust a brand on the object.",
+        "pros": [
+          "A mistake in a unit surfaces where the unit is written, not later where it is registered.",
+          "A frozen unit cannot be altered after it was validated, which closes a gap where a unit is changed between validation and use."
+        ],
+        "cons": [
+          "Two entry points guard the same contract, so the registry must either re-check or rely on a brand that a caller could forge, which is the risk the check exists to remove.",
+          "Adds an abstraction the Story did not ask for: ac3 says refusal happens when the description is registered.",
+          "A language epic would have to learn the builder and the registry, not just the registry."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Adds a second entry point and a brand the registry must trust or re-check, and moves refusal away from the registration moment ac3 names."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "Item cd3: s4 api errors entries name refusal outcomes, not thrown error classes, because none of the three APIs throws; confirm that is acceptable for the 'concrete error type' check.",
+      "Item dm1: callSites collect-dependency-advisories.ts and test-locate.ts are not in this LLD's s1 bundles (they appear only in the Epic's earlier context); the entities are new, so callSites name the existing places whose facts they replace.",
+      "Item alt2: the alternatives are scored against ac1 to ac29 and sc1 to sc3 but not against each Epic constraint k1 to k11 one by one."
+    ],
+    "erDefinition": {
+      "id": "language-unit-contract",
+      "narrative": "Shows what one registered language unit holds: one descriptor with its claim rules and project kinds, and its hooks; each claim rule points at a project kind of the same descriptor.",
+      "classes": {
+        "LanguageUnit": {
+          "description": "A registered language: one descriptor and one set of hooks.",
+          "attributes": {
+            "descriptor": {
+              "description": "The language's data description; exactly one per unit.",
+              "range": "LanguageDescriptor",
+              "required": true
+            },
+            "hooks": {
+              "description": "The language's behaviour hooks; any of the three may be absent when the descriptor does not need it.",
+              "range": "LanguageHooks",
+              "required": true
+            }
+          }
+        },
+        "LanguageDescriptor": {
+          "description": "The data half of a unit: what the language claims, how its tests are named and run, and how its versions compare.",
+          "attributes": {
+            "languageId": {
+              "description": "Unique id of the language within the registry.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "schemaVersion": {
+              "description": "Version of the descriptor schema; an unknown version is refused.",
+              "range": "integer",
+              "required": true
+            },
+            "versionScheme": {
+              "description": "Named version-comparison scheme, or custom when a hook compares versions.",
+              "range": "string",
+              "required": true
+            },
+            "claims": {
+              "description": "Claim rules; at least one is required.",
+              "range": "ClaimRule",
+              "required": true,
+              "multivalued": true,
+              "minimum_cardinality": 1
+            },
+            "projects": {
+              "description": "Project kinds the language can have; at least one is required.",
+              "range": "ProjectKindDescriptor",
+              "required": true,
+              "multivalued": true,
+              "minimum_cardinality": 1
+            },
+            "testFileNaming": {
+              "description": "Regular-expression sources naming this language's test files; at least one is required.",
+              "range": "string",
+              "required": true,
+              "multivalued": true,
+              "minimum_cardinality": 1
+            }
+          }
+        },
+        "ClaimRule": {
+          "description": "One file name the language claims and whether it is a manifest or a lockfile.",
+          "attributes": {
+            "fileName": {
+              "description": "The file name that claims a directory for the language.",
+              "range": "string",
+              "required": true
+            },
+            "kind": {
+              "description": "Manifest or lockfile.",
+              "range": "string",
+              "required": true
+            },
+            "projectKind": {
+              "description": "Name of a project kind in the same descriptor; a name that is not there makes the unit inconsistent.",
+              "range": "ProjectKindDescriptor",
+              "required": true
+            }
+          }
+        },
+        "ProjectKindDescriptor": {
+          "description": "One kind of project the language has, such as a Gradle project, and how its graph is established.",
+          "attributes": {
+            "projectKind": {
+              "description": "Name of the project kind, unique within the descriptor.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "graphSource": {
+              "description": "Files when the graph is read from repository files, tooling when it needs the ecosystem's own tooling.",
+              "range": "string",
+              "required": true
+            },
+            "auditable": {
+              "description": "False means the project is recognised but not audited.",
+              "range": "boolean",
+              "required": true
+            }
+          }
+        },
+        "LanguageHooks": {
+          "description": "The behaviour half of a unit; each hook is optional but required by some descriptor choices.",
+          "attributes": {
+            "readGraph": {
+              "description": "Reads a project's dependency graph from repository files; required by an auditable project kind whose graph source is files.",
+              "range": "string"
+            },
+            "resolveWithTooling": {
+              "description": "Establishes a graph with the ecosystem's own tooling; required by a project kind whose graph source is tooling.",
+              "range": "string"
+            },
+            "compareVersions": {
+              "description": "Compares two versions; required when the version scheme is custom.",
+              "range": "string"
+            }
+          }
+        }
+      }
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "s1 is the first Story of the Epic and no other Story has an approved BUILD yet.",
+      "storiesCovered": [],
+      "findings": "Nothing built yet in this Epic to analyse.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E202612025324e04f/S001/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/review-round/evidence-provider.ts",
+      "quotedText": "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/review-round/__tests__/evidence-provider.test.ts",
+      "quotedText": "import { describe, it } from 'node:test';"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/command-setting.ts",
+      "quotedText": "export class BuildSettingUnreadable extends Error {"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts",
+      "quotedText": "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts",
+      "quotedText": "const PROJECT_MARKERS: ReadonlyArray<readonly [Exclude<ProjectType, 'unknown'>, readonly string[]]> = ["
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/analyze/explore/test-locate.ts",
+      "quotedText": "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts",
+      "quotedText": "const MANAGER_MODE: Record<Manager, PerManagerMode> = {"
+    }
+  ]
+}

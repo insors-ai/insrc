@@ -210,6 +210,17 @@
           "revision": 9,
           "at": "2026-12-02T08:00:40.930Z",
           "externalId": "7338890243"
+        },
+        {
+          "target": {
+            "entityId": "HLD-2846f076fd5f785f",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
+          },
+          "revision": 10,
+          "at": "2026-12-02T11:37:37.953Z",
+          "externalId": "7344181559"
         }
       ],
       "binding": {

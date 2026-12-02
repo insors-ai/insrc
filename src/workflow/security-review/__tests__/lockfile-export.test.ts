@@ -409,14 +409,29 @@ test('a package source other than PyPI, in any form or included file, stops ever
 			assert.equal(result.includedNames.size, 0, name);
 			assert.match(result.refusal ?? '', /a package source other than PyPI/, name);
 			assert.ok(result.unresolvedDependencies.some(n => /transitive dependencies were not resolved/.test(n)), name);
-			// A file with carriage returns only holds no line the export reads as a pin.
-			if (name !== 'carriage return only') {
+			{
 				assert.ok(result.unresolvedDependencies.includes('requests: its source is not established as PyPI -- not audited'), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
 			}
 			assert.equal(result.unresolvedDependencies.some(n => /secret-token|host\.example/.test(n)), false, name);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
+	}
+});
+
+test('every line of a requirements file is read whatever ends it, and every pin of a refused export is recorded', () => {
+	const { root, manifest, out } = folders();
+	try {
+		// Lines ended by carriage returns, form feeds and the Unicode separators, as Python's splitlines ends them.
+		writeFileSync(join(manifest, 'requirements.txt'), 'one==1.0\rtwo==2.0\x0cthree==3.0\u2028four>=4\u2029--index-url https://private.example/simple\x85');
+		const result = generatePipRequirementsExport(manifest, out);
+		assert.equal(readFileSync(result.requirementsPath, 'utf8'), '');
+		for (const name of ['one', 'two', 'three']) {
+			assert.ok(result.unresolvedDependencies.includes(`${name}: its source is not established as PyPI -- not audited`), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
+		}
+		assert.ok(result.unresolvedDependencies.some(n => /^four: version-uncertain/.test(n)), JSON.stringify(result.unresolvedDependencies));
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });
 

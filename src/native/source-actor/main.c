@@ -19,6 +19,9 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#ifndef SO_PEERPIDFD
+#define SO_PEERPIDFD 77
+#endif
 
 static int pidfd(pid_t pid) { return (int)syscall(SYS_pidfd_open, pid, 0); }
 static int dead(int fd) {
@@ -121,6 +124,18 @@ static int peer_capability(int socketfd, long owner, const char *expected) {
   return -1;
  }
  return capability;
+}
+static int managed_temp_peer(void) {
+ struct ucred peer; socklen_t size = sizeof(peer); char birth[256], verified[256];
+ if (getsockopt(3, SOL_SOCKET, SO_PEERCRED, &peer, &size) < 0 || peer.uid != getuid() || peer.pid <= 0) return 3;
+ int capability = -1; socklen_t capability_size = sizeof(capability);
+ if (getsockopt(3, SOL_SOCKET, SO_PEERPIDFD, &capability, &capability_size) < 0 || capability < 0
+  || prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) < 0 || dead(capability) != 0
+  || syscall(SYS_pidfd_send_signal, capability, 0, NULL, 0) < 0 || marker(peer.pid, birth, sizeof(birth)) < 0
+  || marker(peer.pid, verified, sizeof(verified)) < 0 || strcmp(birth, verified) || dead(capability) != 0) return 3;
+ printf("PEER %ld %s\n", (long)peer.pid, birth);
+ close(capability);
+ return 0;
 }
 /* Only the two public lifecycle RPCs are supported; no workflow or arbitrary RPC transport. */
 static int public_rpc(int argc, char **argv) {
@@ -337,6 +352,7 @@ int main(int argc, char **argv) {
  }
  if (argc > 1 && !strcmp(argv[1], "control")) return client(argc - 1, argv + 1);
  if (argc > 1 && !strcmp(argv[1], "rpc")) return public_rpc(argc - 1, argv + 1);
+ if (argc == 2 && !strcmp(argv[1], "managed-temp-peer")) return managed_temp_peer();
  if (argc > 1 && !strcmp(argv[1], "managed-temp")) return managed_temp(argc, argv);
  int detached = argc > 1 && !strcmp(argv[1], "detached");
  if (detached) { argc--; argv++; }

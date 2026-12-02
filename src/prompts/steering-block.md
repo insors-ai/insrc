@@ -117,6 +117,13 @@ a multi-turn tool). Call `insrc_guide({ workflow })` for a workflow's procedure.
 | `insrc_workflow_correct` | Repair ONE lifecycle-managed artifact's stale `revision.contentHash` via the governed `'correct'` operation — only after `insrc_present` has opened it and the user gave an explicit in-chat yes naming this correction. Returns the artifact to `draft` (any stale approval/review no longer covers unverified content) rather than preserving it. |
 | `insrc_present` | Declare the documents (artifact ids or repo-relative paths) you are asking the user to review, so the chat opens them — call it before asking for approval. |
 | `insrc_temp_resolve` | Resolve the managed temp root and hash of a registered checkout. |
+| `insrc_temp_readiness` | Check managed temp support and checkout admission without creating files. |
+| `insrc_temp_allocate` | Allocate a classified managed temp entry and renewable lease for the checkout. |
+| `insrc_temp_renew` | Renew the current verified owner's temp lease. |
+| `insrc_temp_prepare_launch` | Reserve an owned supervised launch before the child starts. |
+| `insrc_temp_release` | Release a temp lease after its supervised work has stopped. |
+| `insrc_temp_pin` | Hold evidence independently of its lease and return retirement authorization. |
+| `insrc_temp_retire_pin` | Retire an authorized evidence hold with an explicit disposition. |
 | `insrc_schema` | Return any insrc_* tool's registered input shape + accepted phases. |
 | `insrc_guide` | Return one workflow's full step-by-step procedure from the canonical steering source. |
 

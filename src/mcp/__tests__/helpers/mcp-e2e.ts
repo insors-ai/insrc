@@ -42,11 +42,11 @@ export function sockOf(home: string): string {
 }
 
 /** One unary request to a daemon socket. */
-export function rpc(sock: string, method: string, params: unknown = {}): Promise<unknown> {
+export function rpc(sock: string, method: string, params: unknown = {}, client?: { label: string; pid: number }): Promise<unknown> {
 	return new Promise((resolve, reject) => {
 		const s = createConnection(sock);
 		let buf = '';
-		s.on('connect', () => s.write(JSON.stringify({ id: 1, method, params }) + '\n'));
+		s.on('connect', () => s.write(JSON.stringify({ id: 1, method, params, ...(client === undefined ? {} : { client }) }) + '\n'));
 		s.on('data', (d: Buffer) => {
 			buf += d.toString();
 			const nl = buf.indexOf('\n');

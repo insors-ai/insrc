@@ -1,5 +1,6 @@
 import type { ConnectionExecutionContext } from '../shared/step-context.js';
 import type { MessagePort } from 'node:worker_threads';
+import type { TempOwner } from '../shared/managed-temp-ownership.js';
 import type { ConnectionAccessContext, ConnectionSessionAudience } from '../shared/connection-management.js';
 export interface TrustedConnectionSession {
 	readonly role: 'control' | 'data';
@@ -16,6 +17,7 @@ export interface TrustedRpcContext {
 	/** Main-thread minted request nonce; the only review authority carried over the worker wire. */
 	readonly connectionIdentity: string;
 	readonly daemonEpoch: string;
+	readonly managedTempPeer?: TempOwner | null;
 	readonly connectionExecution?: ConnectionExecutionContext | undefined;
 	readonly connectionSession?: TrustedConnectionSession | undefined;
 	/** Connection lifetime, including after a prior unary request completed. */

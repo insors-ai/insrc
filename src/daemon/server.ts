@@ -5,6 +5,8 @@ import { DaemonRunFileOwnership, daemonRunFiles } from './run-file-ownership.js'
 import { randomUUID } from 'node:crypto';
 import type { TrustedRpcContext } from './request-context.js';
 import { RequestLifetime } from './request-context.js';
+import { managedTempNeedsPeer } from '../shared/managed-temp-ipc.js';
+import { managedTempSocketPeer } from './managed-temp-peer.js';
 import { rmSync } from 'node:fs';
 import type { AttachedClient, IpcRequest, IpcResponse, IpcStreamMessage } from '../shared/types.js';
 import { StructuredIpcError, type SerializedIpcError } from '../shared/ipc-error.js';
@@ -357,7 +359,7 @@ export class IpcServer {
   }
 
   /** Serve one line; the promise settles when the request ends (its reply, its stream's done/error frame, or its socket's close). */
-  private handleMessage(raw: string, socket: Socket): Promise<void> {
+  private async handleMessage(raw: string, socket: Socket): Promise<void> {
     let request: IpcRequest;
     try {
       request = JSON.parse(raw) as IpcRequest;
@@ -384,6 +386,9 @@ export class IpcServer {
     // 'unknown'/pid undefined.
     const conn = this.conns.get(socket);
     if (conn === undefined) return Promise.resolve();
+    const managedTempPeer = managedTempNeedsPeer(request.method) && request.stream !== true
+      ? await managedTempSocketPeer(socket) : undefined;
+    if (this.conns.get(socket) !== conn) return;
     const client = validClient(request.client);
     if (conn !== undefined) {
       if (typeof request.method === 'string') conn.lastMethod = request.method;
@@ -435,7 +440,8 @@ export class IpcServer {
       ...(client !== undefined ? { session: client } : {}),
       trustedContext: request.method === 'progress.subscribe'
         ? { ...this.connectionContext(conn), awaitProgressWrite: () => pendingFrame ?? Promise.resolve(false) }
-        : { ...this.connectionContext(conn), ...(updateReply === undefined ? {} : { awaitUpdateReply: () => updateReply }) },
+        : { ...this.connectionContext(conn), ...(updateReply === undefined ? {} : { awaitUpdateReply: () => updateReply }),
+          ...(managedTempPeer === undefined ? {} : { managedTempPeer }) },
       ...(lifetime ? { lifetime } : {}),
     }, deliver); }
     catch (error) {

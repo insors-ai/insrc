@@ -44,7 +44,7 @@ export interface RequestEnvelope {
 	readonly trackCompletion?: true | undefined;
 	readonly session?: SessionId | undefined;
 	/** Constructed by the socket server; session label/pid and params are untrusted. */
-	readonly trustedContext?: Pick<TrustedRpcContext, 'connectionIdentity' | 'daemonEpoch' | 'executorProgressPort'> | undefined;
+	readonly trustedContext?: Pick<TrustedRpcContext, 'connectionIdentity' | 'daemonEpoch' | 'executorProgressPort' | 'managedTempPeer'> | undefined;
 	/**
 	 * Set on a cross-class request made by a handler that already holds the
 	 * daemon maintenance lock (a nested in-daemon call): the serving worker does
@@ -70,6 +70,7 @@ export function wireRequest(request: LocalRequestEnvelope, opts: { readonly ack?
 		...(request.underHold !== undefined ? { underHold: request.underHold } : {}),
 		...(request.trustedContext ? { trustedContext: {
 			connectionIdentity: request.trustedContext.connectionIdentity, daemonEpoch: request.trustedContext.daemonEpoch,
+			...(request.trustedContext.managedTempPeer !== undefined ? { managedTempPeer: request.trustedContext.managedTempPeer } : {}),
 			...(request.trustedContext.executorProgressPort !== undefined ? { executorProgressPort: request.trustedContext.executorProgressPort } : {}),
 		} } : {}),
 	};

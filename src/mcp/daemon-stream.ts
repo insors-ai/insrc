@@ -31,6 +31,7 @@ import type { RunStatus } from '../daemon/workflow-run-registry.js';
 import type { WorkflowApproveResult, WorkflowCorrectResult } from '../workflow/gates.js';
 import type { StepClient } from '../shared/step-context.js';
 import type { ProjectTempLocation } from '../shared/managed-temp-authority.js';
+import type { ManagedTempOperation } from '../shared/managed-temp-ipc.js';
 import type { WorkflowPendingError, WorkflowPendingResult } from '../workflow/pending.js';
 import type { DocGenOutcome, RenderedDocumentShell, SerializableDocTypeRegistration } from '../docgen/types.js';
 import type { InsrcGuideResult } from '../daemon/guide-sections.js';
@@ -219,6 +220,7 @@ export function runWorkflowStream(
 /** Test seam: inject the socket factory for the unary calls. */
 export interface UnaryRpcDeps {
 	readonly connect?: (() => Socket) | undefined;
+	readonly timeoutMs?: number | undefined;
 }
 
 /** Send one JSON-RPC request to the daemon and resolve its `result`. Rejects on
@@ -227,6 +229,10 @@ function unaryRpc<T>(method: string, params: unknown, deps: UnaryRpcDeps): Promi
 	return new Promise<T>((resolve, reject) => {
 		const socket = deps.connect !== undefined ? deps.connect() : createConnection(PATHS.sockFile);
 		let   buffer = '';
+		if (deps.timeoutMs !== undefined) {
+			socket.setTimeout(deps.timeoutMs, () => socket.destroy(new Error('daemon request timed out')));
+			socket.once('close', () => reject(new Error('daemon closed the connection before responding')));
+		}
 
 		socket.on('connect', () => {
 			socket.write(JSON.stringify({ id: _nextId++, method, params, client: { label: 'mcp', pid: process.pid } }) + '\n');
@@ -303,6 +309,10 @@ export function resolveRepoForCwd(cwd: string, deps: UnaryRpcDeps = {}): Promise
 
 export function resolveProjectTemp(fullProjectPath: string, deps: UnaryRpcDeps = {}): Promise<ProjectTempLocation> {
 	return unaryRpc<ProjectTempLocation>('temp.resolve', { fullProjectPath }, deps);
+}
+
+export function managedTempCall(operation: Exclude<ManagedTempOperation, 'bindBorrower'>, args: unknown): Promise<unknown> {
+	return unaryRpc(`temp.${operation}`, args, { timeoutMs: 10_000 });
 }
 
 /** Forward a workflow-approval request to the daemon `workflow.approve` IPC

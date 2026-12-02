@@ -25,6 +25,7 @@ import { injectSteeringBlock, type SteeringSelection } from './steering-inject.j
 import { registerMcpClients, daemonInstallRoot } from './mcp-register.js';
 import { PATHS } from '../shared/paths.js';
 import { resolveManagedProjectTemp } from './managed-temp-resolve.js';
+import { managedTempHandlers } from './managed-temp-rpc.js';
 import { getLogger } from '../shared/logger.js';
 import { getDb } from '../db/client.js';
 import { gateHandlers, gateRepoCall } from './repo-call-gate.js';
@@ -488,6 +489,7 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return await withCompleteness(await listRepos(db), r => r.path);
 		},
 		'temp.resolve': (params) => resolveManagedProjectTemp(params, () => listRepos(db)),
+		...managedTempHandlers(() => listRepos(db)),
 
 		// Combined per-repo index statistics in one call (Story
 		// add-new-repo-stats-daemon-ipc / S001). Read-only: scans the graph +

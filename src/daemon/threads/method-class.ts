@@ -67,6 +67,14 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['docSummary.restoreFromBackup', 'indexing', false],
 	// Session: every other unary method.
 	['temp.resolve', 'session', false],
+	['temp.allocate', 'session', false],
+	['temp.renew', 'session', false],
+	['temp.release', 'session', false],
+	['temp.prepareLaunch', 'session', false],
+	['temp.pin', 'session', false],
+	['temp.retirePin', 'session', false],
+	['temp.readiness', 'session', false],
+	['temp.bindBorrower', 'session', false],
 	// Full-runtime diagnostic; the admin worker's limited handler map does not serve it.
 	['daemon.qualificationState', 'session', false],
 	['access.revoke', 'session', false],

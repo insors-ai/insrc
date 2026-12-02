@@ -2467,6 +2467,154 @@
     }
   },
   {
+    "name": "insrc_temp_allocate",
+    "title": "insrc allocate project temp",
+    "description": "Allocate a classified managed temp entry and a renewable lease for the admitted checkout.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "scratch",
+            "cache",
+            "evidence"
+          ]
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "retentionClass"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_pin",
+    "title": "insrc pin temp evidence",
+    "description": "Hold evidence independently of its lease. Retain the returned retirement token for when the obligation ends.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "entryId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "The scoped evidence entry identifier."
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "entryId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_prepare_launch",
+    "title": "insrc prepare managed temp launch",
+    "description": "Record a single supervised launch reservation before starting the owned launcher. Preparing does not execute or authorize the child to start.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "leaseId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque lease identifier returned by this project allocation."
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "leaseId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_readiness",
+    "title": "insrc managed temp readiness",
+    "description": "Check live peer, checkout admission and managed temp storage without creating payload or authority files.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        }
+      },
+      "required": [
+        "fullProjectPath"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_release",
+    "title": "insrc release project temp lease",
+    "description": "Release a scoped temp lease after all supervised launches have verified quiescence.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "leaseId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque lease identifier returned by this project allocation."
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "leaseId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_renew",
+    "title": "insrc renew project temp lease",
+    "description": "Renew the current verified owner’s scoped temp lease.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "leaseId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Opaque lease identifier returned by this project allocation."
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "leaseId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "insrc_temp_resolve",
     "title": "insrc resolve project temp",
     "description": "Resolve the canonical checkout hash and managed temp root for a registered repository. This does not create or allocate payload.",
@@ -2481,6 +2629,52 @@
       },
       "required": [
         "fullProjectPath"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_temp_retire_pin",
+    "title": "insrc retire temp evidence pin",
+    "description": "Retire the exact evidence hold using its generation, retirement token and explicit disposition.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fullProjectPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
+        },
+        "entryId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "description": "The scoped evidence entry identifier."
+        },
+        "generation": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "retirementToken": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "published",
+            "no-longer-required"
+          ]
+        }
+      },
+      "required": [
+        "fullProjectPath",
+        "entryId",
+        "generation",
+        "retirementToken",
+        "disposition"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
     }

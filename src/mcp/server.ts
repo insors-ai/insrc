@@ -42,7 +42,8 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { MANAGED_TEMP_INPUT } from '../shared/managed-temp-ipc.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
 import type { ZodRawShape } from 'zod';
@@ -284,6 +285,32 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 			}
 		},
 	);
+
+	for (const [name, operation, title, description] of [
+		['insrc_temp_allocate', 'allocate', 'insrc allocate project temp', 'Allocate a classified managed temp entry and a renewable lease for the admitted checkout.'],
+		['insrc_temp_renew', 'renew', 'insrc renew project temp lease', 'Renew the current verified owner’s scoped temp lease.'],
+		['insrc_temp_release', 'release', 'insrc release project temp lease', 'Release a scoped temp lease after all supervised launches have verified quiescence.'],
+		['insrc_temp_prepare_launch', 'prepareLaunch', 'insrc prepare managed temp launch', 'Record a single supervised launch reservation before starting the owned launcher. Preparing does not execute or authorize the child to start.'],
+		['insrc_temp_pin', 'pin', 'insrc pin temp evidence', 'Hold evidence independently of its lease. Retain the returned retirement token for when the obligation ends.'],
+		['insrc_temp_retire_pin', 'retirePin', 'insrc retire temp evidence pin', 'Retire the exact evidence hold using its generation, retirement token and explicit disposition.'],
+		['insrc_temp_readiness', 'readiness', 'insrc managed temp readiness', 'Check live peer, checkout admission and managed temp storage without creating payload or authority files.'],
+	] as const) {
+		const inputSchema: ZodRawShape = MANAGED_TEMP_INPUT[operation].shape;
+		registerAndRecord(name, { title, description, inputSchema }, async args => {
+			try {
+				const result = await managedTempCall(operation, args);
+				return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+			} catch (error) {
+				const message = error instanceof Error ? error.message : String(error);
+				if (operation === 'readiness') {
+					const status = /unknown method|method not found/i.test(message) ? 'unsupported'
+						: /not running|timed out|closed the connection|EPIPE|ECONNRESET/.test(message) ? 'unreachable' : 'failed';
+					return { content: [{ type: 'text', text: JSON.stringify({ status }) }] };
+				}
+				return errorEnvelope('managed-temp', 'TempOwnershipError', message, false);
+			}
+		});
+	}
 
 	registerAndRecord(
 		'insrc_analyze',

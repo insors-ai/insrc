@@ -33,7 +33,14 @@ const EXPECTED_TOOLS = [
 	'insrc_review_step',
 	'insrc_schema',
 	'insrc_security_review_step',
+	'insrc_temp_allocate',
+	'insrc_temp_pin',
+	'insrc_temp_prepare_launch',
+	'insrc_temp_readiness',
+	'insrc_temp_release',
+	'insrc_temp_renew',
 	'insrc_temp_resolve',
+	'insrc_temp_retire_pin',
 	'insrc_triage',
 	'insrc_workflow_approve',
 	'insrc_workflow_correct',
@@ -56,7 +63,8 @@ const EXPECTED_PHASES: Record<string, string[]> = {
 	insrc_workflow_run: ['start', 'poll', 'abort'],
 };
 
-const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_workflow_correct', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present', 'insrc_temp_resolve'];
+const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_workflow_correct', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present',
+	...EXPECTED_TOOLS.filter(name => name.startsWith('insrc_temp_')) ];
 
 test('registry key set matches the registered tool set', () => {
 	const { schemaRegistry } = buildInsrcMcpServerWithRegistry();

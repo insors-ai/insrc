@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "7b81cf0c8978c52c96cb0eb5892a850c67e638ecf43ebe6614d4015efbe94d79",
+        "at": "2026-12-02T15:41:45.411Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:42:48.182Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-10869fdc-bb56-407a-a89a-d36c02963b6b",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T15:32:55.465Z",
+    "epicCreatedAt": "2026-12-02T15:14:44.793Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "8938bbe78df5abc6",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "expose-verified-selected-release-mcp-entry",
+    "updatedAt": "2026-12-02T15:41:01.535Z"
+  },
+  "body": {
+    "focus": "Expose the verified selected-release MCP entry in installer discovery",
+    "producesLld": false,
+    "commit": "73305e142",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Canonical installer discovery reports the selected release’s MCP entry when installed-control verification succeeds and the entry is in the receipt-bound inventory. The installed manager emits its existing inspection response, and VS Code checks the optional path against the exact selected release directory. The focused macOS host tests covered bundle and dev selection, an unlisted file, same-size modified bytes, the existing manager protocol and rejection of a different release’s path.",
+    "testRecord": {
+      "md": "docs/standalone/expose-verified-selected-release-mcp-entry-E202612028938bbe7/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/installer/__tests__/canonical-installer-discovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/contracts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/discovery-entry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/installed-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager-observation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/schemas.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/installer-control.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/installer-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:41:01.535Z"
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "c740a807743c5f35bbd4f1c5e6b93509e76e19086b96798e015be7db3f3355cb",
+        "at": "2026-12-02T15:41:01.547Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "8938bbe78df5abc6",
+    "storyId": "s1",
+    "createdAt": "2026-12-02T15:41:01.535Z",
+    "updatedAt": "2026-12-02T15:41:01.535Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-02T15:14:44.793Z",
+    "epicSlug": "expose-verified-selected-release-mcp-entry",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "73305e142",
+        "ranAt": "2026-12-02T15:41:01.535Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/canonical-installer-discovery.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/__tests__/installer-control.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/__tests__/installer-control.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 115045,
+            "titles": [
+              {
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              },
+              {
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1973,
+            "titles": [
+              {
+                "title": "selected-control-discovery-matrix-and-read-only-missing-home",
+                "result": "pass"
+              },
+              {
+                "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796224472297-5h8bpn",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T15:14:44.793Z",
+    "epicCreatedAt": "2026-12-02T15:14:44.793Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 12495,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "8938bbe78df5abc6",
+    "epicSlug": "expose-verified-selected-release-mcp-entry",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4b80d311148367db55752b4d38bf62728cfd9c2ebdaaafa26448ef7d2285c7e8",
+        "at": "2026-12-02T15:14:44.804Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:32:33.243Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "8938bbe78df5abc6",
+      "slug": "EPIC-8938bbe78df5abc6"
+    }
+  },
+  "body": {
+    "title": "Expose the verified selected-release MCP entry in installer discovery",
+    "reproduction": "Run read-only installer discovery for a managed macOS or Linux bundle or dev installation whose selected release contains the MCP executable. The selected result lists the private Node and manager paths. The VS Code startup task also needs the verified MCP entry to rebind the MCP client to that installation.",
+    "rootCause": "Installed control verification checks the packaged MCP file when it belongs to the selected release inventory. The discovery result carries the selected release ID, private Node, manager entry and daemon endpoint. It omits the MCP file and its verified inventory membership.",
+    "fixIntent": "Project the verified MCP entry for the selected bundle or dev release through read-only discovery. Leave the capability absent when the owner cannot prove a file belongs to the selected release. Preserve the installed manager protocol for existing releases and validate both delivery modes, missing membership and changed bytes."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/discovery-entry.ts:83-119"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/installer/installed-control.ts:20-43"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/PLAN.md"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/installer/dev-payload.ts:74"
+    }
+  ]
+}

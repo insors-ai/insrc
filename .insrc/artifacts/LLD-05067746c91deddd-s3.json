@@ -1,0 +1,539 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796198802973-128yrq",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:11:57.418Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 311852,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s3",
+    "hldBaseRunId": "wf-1796198484268-9se1w3",
+    "hldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Publish explicit temp guidance to agents",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "10499aed09185a1212ee575228023d4d10dbfca5b3559aa42a3a121259a475a1",
+        "at": "2026-12-02T08:11:58.519Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:22:29.450Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Use a local durable authority for scope, leases, launch reservations, pins and cleanup claims. Locate coordination state independently of disposable payloads so the daemon can still authorize cleanup when the payload volume is full and the authority store can write. The daemon worker is the only scheduled cleanup authority. [[c1]] [[c2]]",
+      "ownedContracts": [
+        {
+          "id": "sc4",
+          "name": "Published managed-temp guidance",
+          "purpose": "Provide normative actions and compatibility checks for hosts and producer qualification.",
+          "interfaceSketch": "interface ManagedTempGuidance { canonicalSource: string; managedRegion: string; requiredActions: readonly string[] }\ntype ManagedTempReadiness = 'ready' | 'unsupported' | 'scope-denied' | 'unreachable' | 'failed'\n// The canonical section defines an ordered action list and probes live MCP admission before applying the requirement.",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Managed temp scope and base",
+          "purpose": "Unify project identity, stable daemon scope and effective temp base across callers.",
+          "interfaceSketch": "type ManagedTempScope = ProjectTempLocation | DaemonTempLocation\ninterface ProjectTempLocation { kind: 'project'; canonicalPath: string; projectKey: string; root: string }\ninterface DaemonTempLocation { kind: 'daemon'; installationId: string; scopeKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }\ninterface ManagedTempAuthority { daemonScope(): Promise<DaemonTempLocation>; listScopes(): Promise<readonly ManagedTempScope[]> }\n// Authority binding defines base, filesystem identity and local/daemon provenance. Only project resolution is exposed through the repository-scoped MCP path.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Temp ownership and deletion authority",
+          "purpose": "Share class, writer and borrower protection, evidence holds, typed observations and durable cleanup.",
+          "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence'\ntype EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | UncertainObservation\ntype RemovalOutcome = 'removed' | 'unchanged' | 'unresolved'\ninterface TempOwnership {\n  allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>\n  renew(leaseId: string, owner: TempOwner): Promise<TempLease>\n  reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>\n  bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>\n  confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>\n  release(leaseId: string, owner: TempOwner): Promise<void>\n  pin(entryId: string): Promise<void>\n  retirePin(entryId: string): Promise<void>\n  observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>\n  compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>\n  settleClaim(claimId: string, result: RemovalOutcome): Promise<void>\n}\n// Observations bind scope, target and authority version. Registered observations supply class, retention anchor and overlapping protection. Uncertainty never authorizes deletion. An unresolved launch or claim stays protected.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "boundary": {
+        "storyId": "s3",
+        "owns": [
+          "sc4"
+        ],
+        "depends": [
+          "sc1",
+          "sc2"
+        ],
+        "internal": "Own the canonical agent instructions and prove propagation across daemon refresh and packaged hosts. Gate managed requirements against live admitted operations and document compatibility outcomes."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "Own authoritative base provenance, project and daemon scope, per-user metadata placement, launch reservation and borrower state, process observation, pin lifecycle, claim fencing and recovery, and the MCP/local contracts. Define the supported proof boundary and fail closed when it cannot be established."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own supervised cadence, configured class retention, strict 85% mode selection, aged-unregistered progress, contained platform removal, volume telemetry and local pressure delivery. Reclaim only from a recognized scope using a valid claim and tested platform primitives."
+        },
+        {
+          "storyId": "s4",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Own the producer matrix, scoped child routing, caller-owned shutdown and evidence classification and publication. Qualify actual paths, native cache detachment and durable references, including readiness and sweep outcomes."
+        }
+      ],
+      "rolloutPhase": "Phase B — cleanup and steering",
+      "nonFunctional": {
+        "performance": "One sweep per backing managed filesystem. Bound worker resources and provide resumable or fair pressure scanning, with visible reasons for unqualifiable scopes. Default to one hour; pressure never accelerates scheduling or changes admission.",
+        "security": "Enforce user, scope, target identity, overlap fencing and mount and symlink containment throughout deletion. Never authorize destructive behavior from ambiguous observations. If a platform cannot verify confinement, preserve the candidate and record why.",
+        "observability": "Emit fresh correlated sweep attempts and volume metrics, distinguish incomplete and blocked work, and surface persistent pressure through local daemon status, including connected operator views and later reattachment. Separate measured reclamation from candidate estimates.",
+        "durability": "Durably commit reservations, borrowers, pins, claims and retention anchors across process failure and restart. Keep control state outside the disposable payload tree. Fail closed with a local diagnostic when control state cannot write. Publish retained evidence references before relinquishing protection over their source."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "ManagedTempGuidance",
+          "signature": "interface ManagedTempGuidance { canonicalSource: string; managedRegion: string; requiredActions: readonly string[] }",
+          "parameters": [],
+          "returns": {
+            "type": "ManagedTempGuidance",
+            "meaning": "Canonical source and marker-delimited guidance for host parity and producer qualification."
+          },
+          "errors": [
+            {
+              "type": "Managed temp tools unavailable",
+              "condition": "Mixed-version host or older daemon. The instructions explain the availability check and safe stop for work that needs managed temporary storage."
+            }
+          ],
+          "preconditions": [
+            "Follow the repository's existing steering selection, opt-in and host lifecycle."
+          ],
+          "postconditions": [
+            "Guidance names the authoritative path and lease lifecycle. User-authored text outside managed markers is preserved."
+          ]
+        },
+        {
+          "name": "ManagedTempReadiness",
+          "signature": "type ManagedTempReadiness = 'ready' | 'unsupported' | 'scope-denied' | 'unreachable' | 'failed'",
+          "parameters": [],
+          "returns": {
+            "type": "ManagedTempReadiness",
+            "meaning": "Documented handling derived from Story 1 read-only readiness operation and tool discovery."
+          },
+          "errors": [
+            {
+              "type": "Unsupported tool route",
+              "condition": "MCP listing or backing daemon lacks the operation or platform capability."
+            }
+          ],
+          "preconditions": [
+            "Capability and scope are checked for this checkout and requested operation."
+          ],
+          "postconditions": [
+            "Ready alone enables the managed requirement. Managed runtime failures are surfaced before unmanaged output."
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "prose": "Add one canonical managed-temp section and keep managed-region boundaries across daemon refresh, VS Code packaged assets and JetBrains resources. Preserve user guidance and host opt-outs. The section supplies an ordered action contract shared with test fixtures. For a project-bound operation: (1) discover the required tools and probe insrc_temp_readiness for the admitted checkout and intended operation, (2) resolve via insrc_temp_resolve, (3) allocate scratch, cache or evidence via insrc_temp_allocate before writes, (4) for child work prepare a one-time supervised launch via insrc_temp_prepare_launch and pass only entry-scoped temp settings, (5) renew active lease with insrc_temp_renew, (6) wait for verified quiescence, (7) publish retained evidence or explicitly pin it with insrc_temp_pin, and (8) release via insrc_temp_release. Default evidence follows seven-day class retention. Retire a pin through insrc_temp_retire_pin after the hold obligation ends. A launcher crash never authorizes release.\n\nUse a read-only end-to-end probe, not version claims from static text. Missing host/MCP configuration and absent tool listing mean unsupported. A new MCP with old daemon has no executable managed operations and also returns unsupported. A scope denial asks the agent to report repo admission; daemon offline or timeout reports unreachable; a current admitted operation error reports failed and may be retried. Only ready applies the managed requirement. Existing pre-cutover legacy behavior remains available where governed by the existing host rules. An already opted-in managed operation stops and reports an actionable failure before unmanaged writes or spawn. Packaged offline text explains discovery and its outcomes without calling nonexistent tools.",
+      "audience": "technical"
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Managed steering region",
+        "change": "invariant-change",
+        "details": "The canonical source owns one temp guidance section. Each supported configured target has at most one managed region authored by injection. A target file can also contain arbitrary user guidance. Generated VS Code and JetBrains copies are packaging mirrors, with a parity check against the canonical section. Treat the ordered canonical action list and readiness matrix as the machine-checkable sc4 oracle. Package parity verifies exact managed section content and action order. Runtime tests use fake current/legacy MCP and daemon endpoints to check the named operations and status outcomes.",
+        "callSites": [
+          "src/prompts/steering-block.md",
+          "src/daemon/steering-inject.ts",
+          "scripts/sync-client-runtime-assets.mjs",
+          "vscode-plugin/src/hosts/steering-body.ts",
+          "vscode-plugin/src/hosts/specs.ts",
+          "jetbrains-plugin/build.gradle.kts",
+          "src/daemon/status.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Steering directs callers to resolve the full checkout path through the published MCP resolver and use the returned location. Host code neither hashes the path nor manufactures a project key."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Use Story 1's typed readiness and launch protection, lease renewal, evidence pin/retirement and verified-quiescence release. No ownership transfer is advertised until Story 1 supports it."
+      },
+      {
+        "contractId": "sc4",
+        "role": "implements",
+        "howDetails": "Publish the ordered action list and readiness outcomes in the canonical section. S4 qualifies actual launches against those actions, and package parity checks the same section in all managed host deliveries."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Host and daemon support different tool sets",
+          "detection": "Status or MCP discovery lacks managed-temp support",
+          "response": "Publish the conditional availability wording and instruct the agent to surface the blocker before producing unmanaged temp.",
+          "userImpact": "The user can identify which runtime is missing support.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Existing file contains custom guidance",
+          "detection": "Only a managed region is replaceable by existing inject and refresh.",
+          "response": "Keep notes, other sections and explicit opt-outs intact.",
+          "userImpact": "Custom steering survives refresh.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Refresh target cannot be written",
+          "detection": "Existing injection reports a failed outcome.",
+          "response": "Surface the target failure and allow a later refresh; no partial rewrite or false readiness.",
+          "userImpact": "That target can still hold its previous instructions.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Tool listing and daemon differ",
+          "detection": "Current MCP probe cannot execute the requested admitted capability",
+          "response": "Report unsupported, distinguish unreachable and scope-denied, and do not start an opted-in managed write.",
+          "userImpact": "Clear recovery action for missing capability or admission.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Packaged host is offline at install",
+          "detection": "Managed block loads before compatibility can be probed",
+          "response": "Keep conditional discovery instructions and apply the requirement only after ready.",
+          "userImpact": "Existing host setup behavior remains available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Managed operation fails after readiness",
+          "detection": "Allocation, prepare launch or evidence call returns a transient or durable failure",
+          "response": "Stop before unmanaged writes, preserve protection already acquired and report the exact failed operation.",
+          "userImpact": "Avoids unsafe fallback.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Second refresh with the same managed block",
+          "expected": "Byte-stable output for unmodified targets."
+        },
+        {
+          "input": "Packaged asset used before daemon connection",
+          "expected": "Managed capability precondition is visible and tool calls are contingent on discovery."
+        },
+        {
+          "input": "Managed region already present",
+          "expected": "Replace only the managed region and preserve adjacent text and opt-outs."
+        },
+        {
+          "input": "MCP absent or old in either version direction",
+          "expected": "Keep conditional guidance; classify per readiness matrix."
+        }
+      ],
+      "invariantsToPreserve": []
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Exact agent actions and tool discovery",
+          "subjects": [
+            "Guidance actions and capability matrix"
+          ],
+          "fixturesNeeded": [
+            "Current and pre-capability daemon/MCP versions"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Managed refresh and package parity",
+          "subjects": [
+            "Marked refresh preservation",
+            "Packaged steering parity"
+          ],
+          "fixturesNeeded": [
+            "Opted-in and opted-out repos, custom text, supported host bundles"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Exercise reviewed cross-story failure boundaries",
+          "subjects": [
+            "Exact ordered action oracle including reserve, quiescence, evidence hold and retirement.",
+            "Mixed MCP and daemon versions, missing host setup, admission denial, timeout and post-readiness operation errors.",
+            "Daemon refresh and packaged host parity preserve user text with refresh repeated."
+          ],
+          "fixturesNeeded": [
+            "Isolated authority and payload filesystem probes, with interrupted-process and mixed-version test doubles where applicable."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Guidance actions and capability matrix",
+            "Packaged steering parity",
+            "Exact ordered action oracle including reserve, quiescence, evidence hold and retirement.",
+            "Mixed MCP and daemon versions, missing host setup, admission denial, timeout and post-readiness operation errors."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Marked refresh preservation",
+            "Packaged steering parity",
+            "Daemon refresh and packaged host parity preserve user text with refresh repeated."
+          ]
+        }
+      ],
+      "testFramework": "Repository test coordinator and Node test runner, with deterministic fixtures and injected clock or filesystem probes where necessary."
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Canonical steering section",
+        "oneLineSummary": "Publish one capability-gated section through supported hosts.",
+        "approach": "Distribute canonical guidance and require a live admitted compatibility probe before applying the managed producer contract.",
+        "pros": [
+          "Keeps managed instructions fresh across hosts."
+        ],
+        "cons": [
+          "Requires mixed-version tests across refresh and packaged fallback."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Host-specific snippets",
+        "oneLineSummary": "Maintain separate instructions for each host.",
+        "approach": "Add manual template fragments independently to each supported agent and publish examples in documentation.",
+        "pros": [
+          "Host-specific wording is directly editable."
+        ],
+        "cons": [
+          "Duplicated instructions drift and existing repos may stay stale."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Separate templates drift across existing repositories and package releases."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "componentDependencyDefinition": {
+      "id": "managed-temp-steering",
+      "narrative": "The daemon and packaged hosts share a canonical action oracle. A live admitted readiness probe determines when the guidance requires managed behavior.",
+      "components": [
+        {
+          "id": "canonical",
+          "label": "Canonical steering",
+          "description": "Owns explicit agent guidance.",
+          "path": "src/prompts/steering-block.md"
+        },
+        {
+          "id": "refresh",
+          "label": "Daemon refresh",
+          "description": "Updates selected managed regions, preserving user text.",
+          "path": "src/daemon/steering-inject.ts"
+        },
+        {
+          "id": "vscode",
+          "label": "VS Code host setup",
+          "description": "Reads the packaged steering asset for configured hosts.",
+          "path": "vscode-plugin/src/hosts/steering-body.ts"
+        },
+        {
+          "id": "jetbrains",
+          "label": "JetBrains host package",
+          "description": "Packages steering for supported host setup.",
+          "path": "jetbrains-plugin/build.gradle.kts"
+        },
+        {
+          "id": "authority",
+          "label": "Story 1 MCP tools",
+          "description": "Publish path resolution and ownership lifecycle."
+        },
+        {
+          "id": "qualify",
+          "label": "Story 4 qualification",
+          "description": "Checks launch behavior against the normative instructions."
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "refresh",
+          "to": "canonical",
+          "label": "refreshes from"
+        },
+        {
+          "from": "vscode",
+          "to": "canonical",
+          "label": "mirrors through asset sync"
+        },
+        {
+          "from": "jetbrains",
+          "to": "canonical",
+          "label": "packages canonical steering"
+        },
+        {
+          "from": "canonical",
+          "to": "authority",
+          "label": "checks admitted live readiness and describes launches"
+        },
+        {
+          "from": "qualify",
+          "to": "canonical",
+          "label": "verifies required actions"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No earlier Story has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "S3 follows admitted MCP operations and owns readiness guidance and host parity.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/component-dependency.html",
+        "title": "Component dependencies"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "s4"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/prompts/steering-block.md"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/steering-inject.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "scripts/sync-client-runtime-assets.mjs"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "vscode-plugin/src/hosts/steering-body.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "vscode-plugin/src/hosts/specs.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "jetbrains-plugin/build.gradle.kts"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "src/daemon/status.ts"
+    }
+  ]
+}

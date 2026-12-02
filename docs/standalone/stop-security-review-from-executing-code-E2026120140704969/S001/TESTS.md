@@ -76,7 +76,7 @@ Run at 2026-12-02T07:13:47.558Z on commit `09a637509`. Tests check: **passed**. 
 
 ## t3
 
-Run at 2026-12-02T08:15:20.258Z on commit `702a196ab`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-02T09:20:23.556Z on commit `fff2a68c4`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note**
 
@@ -150,7 +150,7 @@ Run at 2026-12-02T08:42:11.666Z on commit `ce1476ee8`. Tests check: **passed**. 
 
 ## t5
 
-Run at 2026-12-02T08:38:53.828Z on commit `ce1476ee8`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-02T09:23:33.834Z on commit `eaf14e961`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited**
 
@@ -210,7 +210,7 @@ Run at 2026-12-02T08:38:53.828Z on commit `ce1476ee8`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts` | 0 | 56 | 2.4 s |  |
+| `src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts` | 0 | 57 | 2.6 s |  |
 
 ## t6
 

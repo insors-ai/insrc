@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d3e67fc0-1436-4bce-84e8-5e1bc03f0ec9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.496Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Export only checked exact pins for Python",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "c3d615dd34f452ef855372d63ee90e242a7b5208c22416672c4b7228cda53dc9",
+        "at": "2026-12-02T04:37:44.547Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.497Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Export only checked exact pins for Python",
+    "summary": "Check every name and version written by the poetry and Pipfile export against the allowed forms, write into a caller-given output folder, and add the plain pip export that reads requirements.txt and its -r includes and keeps exact pins only. When requirements.txt, any file it includes or constrains with, or a Pipfile.lock names a package source other than PyPI, no pin is exported and the export carries a refusal reason that the audit folder builder returns. The one caller passes an output folder.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Every written line is an allowed name, ==, and an allowed exact version",
+      "A name or version holding a line break, space, path or address writes no line and is recorded as unresolved",
+      "Plain pip ranges, markers, addresses, local paths, options and editable entries are recorded as unresolved; extras, hashes and trailing comments on an exact pin are dropped",
+      "The generated file is written only inside the given output folder",
+      "A plain pip export always carries the note that transitive dependencies were not resolved, including when it refuses",
+      "When any requirements, included or constraint file names a package source other than PyPI, in any spelling, no pin is exported, every pin is recorded as not audited and the refusal reason is returned; a PyPI index alone leaves the pins; a Pipfile.lock naming a non-PyPI source exports only entries that name a PyPI index"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note"
+      },
+      {
+        "level": "unit",
+        "name": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line"
+      },
+      {
+        "level": "unit",
+        "name": "a package source other than PyPI, in any form or included file, stops every pin being exported"
+      },
+      {
+        "level": "unit",
+        "name": "PyPI named as the index, and options that name no source, leave the pins"
+      },
+      {
+        "level": "unit",
+        "name": "a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

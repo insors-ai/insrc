@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796126102525-zpybuo",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T11:55:38.913Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 36388,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "4070496962fd438d",
+    "epicSlug": "stop-security-review-from-executing-code",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5e9e830f3c5b09770491c4804d07367234884aadae19ffa3572cbacc78402239",
+        "at": "2026-12-01T11:55:38.919Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T12:00:58.504Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "4070496962fd438d",
+      "slug": "EPIC-4070496962fd438d"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-02T13:22:09.846Z"
+    }
+  },
+  "body": {
+    "title": "Stop the security review from executing code in the reviewed repository",
+    "reproduction": "Verified on Linux with Yarn 1.22.22 installed in a temporary folder.\n\n1. Create a git repository with a package manifest, a yarn lock file, one source file, and a script inside the repository that appends a line to a marker file and prints a fake registry address.\n2. Point Yarn at that script with `yarnPath` in `.yarnrc.yml` (first case) or `yarn-path` in `.yarnrc` (second case).\n3. Run the dependency advisory collection with only the source file as the review target.\n\nObserved in both cases: the repository's script ran with the arguments `config get registry` and wrote the marker file. The collection then recorded the yarn manager as unsupported, so no audit was requested, but the code had already run. The address printed by the script was recorded as the configured destination.\n\nExpected: reviewing a repository never executes any file from it.\n\nThe reproduction called the collector directly, with the registered-repository check replaced by a test stub; the review step calls the same collector. pnpm and Yarn 2 or later were not tested. npm was not tested for this.",
+    "rootCause": "The collector resolves each npm, pnpm or yarn registry address by running the manager itself, `config get registry`, with the manifest directory of the reviewed repository as the working directory. This happens for every detected manifest directory before the check that decides whether the review targets cover that manager, so the targets do not limit it. The command inherits the daemon's user and environment. Yarn lets a repository's own configuration name the program that Yarn runs for any command, so running Yarn inside an untrusted repository executes that program.\n\nA second path exists by reading the code, not by test: when a manager is covered, the shared package audit tool runs `yarn audit --json` or `pnpm audit --json` in the same directory, which goes through the same binary selection.",
+    "fixIntent": "A security review must not execute any file or program chosen by the reviewed repository, both when resolving the configured destination and when auditing a covered manager. This includes manifest directories outside the review targets.\n\nWhere a manager cannot be run without letting the repository choose what executes, the review must not run it and must report that source as unverified coverage, not as clean.\n\nBehaviour has to be established for pnpm and for newer Yarn releases and covered by tests that fail if a repository-supplied program runs. Whether the Python audit path can execute repository code through dependency builds has not been investigated and should be checked during design."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:113",
+      "quotedText": "const result = await runConfigGet([manager, 'config', 'get', 'registry'], manifestDir);"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:532",
+      "quotedText": "const configuredDestination = await resolveConfiguredDestination(manager, manifestDir);"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/pkg/index.ts:182-183",
+      "quotedText": "case 'yarn':   return { argv: ['yarn', 'audit', '--json'],   expectsJson: false, nonZeroOk: true };"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/security-review/handle-security-review-step.ts:347",
+      "quotedText": "const collectAdvisories = testDeps.collectDependencyAdvisories ?? collectDependencyAdvisories;"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "Callers of collectDependencyAdvisories and the registry lookup in the dependency advisory collector"
+    }
+  ]
+}

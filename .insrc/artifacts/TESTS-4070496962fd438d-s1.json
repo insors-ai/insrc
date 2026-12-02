@@ -1,0 +1,1259 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 71,
+        "contentHash": "6903e6b05be8cb5e722da15bf3dbd63c9ff31e169b144df6e63589af7ac1c87b",
+        "at": "2026-12-02T09:23:34.016Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "createdAt": "2026-12-01T15:16:01.096Z",
+    "updatedAt": "2026-12-02T09:23:33.834Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "epicSlug": "stop-security-review-from-executing-code",
+    "revision": 71
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "fe418fd0f",
+        "ranAt": "2026-12-02T05:59:54.239Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a strict session that fails on the new flag is not retried without it",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "a strict session that fails on the new flag is not retried without it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 44607,
+            "titles": [
+              {
+                "title": "claude reviewer-session arguments allow reading and insrc analyze only",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments use a read-only sandbox and ONE combined native per-server allowlist",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is not registered, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is registered but globally disabled, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments quote a dotted (or otherwise special) server name as a TOML key, not as a dotted -c path",
+                "result": "pass"
+              },
+              {
+                "title": "a claude read-only session runs in the repo with the session arguments and returns the checked answer",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session takes the LAST message as the answer",
+                "result": "pass"
+              },
+              {
+                "title": "a session with no checked answer fails",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexProjectMcpServersUnexcludableError and calls neither discoverCodexMcpServers nor runCodex when walkProjectMcpConfigLayers returns true",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws ReadOnlySessionTimeoutError and never calls runCodex when discovery consumes the entire remaining budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce calls runCodex with the recomputed remaining timeoutMs, not the original, after discovery consumes part of the budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 1 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 2 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce proceeds normally (no new error) when the servers list includes an ordinary server whose override codex accepts, and runCodex succeeds, exactly as today",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce re-throws the original, unmodified error when runCodex fails for a reason that does NOT match the bootstrap-rejection wording (e.g. a generic non-zero exit, or the existing 'no agent_message item' case)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce retries once with the offending server removed from the disable list, and succeeds, when the first attempt throws CodexMcpServerOverrideUnsafeError and the servers list has another, safe server remaining",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce retries once with no non-insrc disable overrides at all, and succeeds, when the first attempt's unsafe server was the only non-insrc entry",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce clears every unexcludable server it encounters in turn, and succeeds once none are left to disable",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError at the bound (never an unbounded loop) when every attempt, including the last override-free one, still reports a bootstrap-rejection match",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce re-throws the original, unmodified error (no retry attempted) when the first attempt's failure does not match the bootstrap-rejection pattern",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's retry uses the recomputed remaining budget, not a fresh one, and still throws ReadOnlySessionTimeoutError if the combined attempts exhaust it",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is retried once",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is never retried more than once",
+                "result": "pass"
+              },
+              {
+                "title": "an error that is not transient is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "a session is stopped at its deadline and that is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "the retry gets only the time that remains",
+                "result": "pass"
+              },
+              {
+                "title": "no attempt starts once the deadline has passed",
+                "result": "pass"
+              },
+              {
+                "title": "one-shot calls and the edit session build the same arguments as before",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session that produces no model output is killed early and retried once as a fresh run",
+                "result": "pass"
+              },
+              {
+                "title": "a codex run silent twice fails with its session named, and a run that is answering is never cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "only the read-only session is watched: a one-shot codex call that is silent at first is not cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints no output and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints an item event and then goes silent, stallMs after its last output",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call that keeps printing within stallMs completes, and without stallMs no watchdog is armed",
+                "result": "pass"
+              },
+              {
+                "title": "claude ignores stallMs and read-only sessions keep the first-output watchdog",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session given stallMs is killed after that much stdout silence, also after an early item event, and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session without stallMs keeps the first-output watchdog: model output printed early then a long silence is not a stall",
+                "result": "pass"
+              },
+              {
+                "title": "a size refusal in a claude session envelope is now an InputTooLargeError, and a codex session refusal still is",
+                "result": "pass"
+              },
+              {
+                "title": "with effort, claude invocations carry --effort <e> and codex invocations carry -c model_reasoning_effort=<e>, in complete, structured, edit session and both review sessions",
+                "result": "pass"
+              },
+              {
+                "title": "without effort every argv is byte-identical to today's",
+                "result": "pass"
+              },
+              {
+                "title": "capabilityPolicy omitted skips the qualification check entirely (zero calls), defaulting to write-sandboxed -- today's exact dispatch is unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession rejects an unqualified provider's strict-read-analyze request before spawning any subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession dispatches normally for a qualified provider requesting strict-read-analyze",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's retry attempt carries the identical capabilityPolicy value as the original call",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's unsafe-MCP-server retry loop carries the identical capabilityPolicy across every attempt, even for codex under 'write-sandboxed' (the only policy codex qualifies for)",
+                "result": "pass"
+              },
+              {
+                "title": "a qualified claude session under capabilityPolicy:'strict-read-analyze' actually closes the MCP surface: its argv carries --strict-mcp-config + an --mcp-config naming ONLY the insrc server, unlike a 'write-sandboxed' session's argv, which carries neither",
+                "result": "pass"
+              },
+              {
+                "title": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+                "result": "pass"
+              },
+              {
+                "title": "a strict session that fails on the new flag is not retried without it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "09a637509",
+        "ranAt": "2026-12-02T07:13:47.558Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "auditArgv adds --disable-pip with --no-deps and the npm flags only when asked",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "auditArgv adds --disable-pip with --no-deps and the npm flags only when asked",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "pkg_audit without reviewedRepo passes the same command, directory and environment as before",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "pkg_audit without reviewedRepo passes the same command, directory and environment as before",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a program outside the repository that leads into it, or whose interpreter does, is not started",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "a program outside the repository that leads into it, or whose interpreter does, is not started",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+                "title": "with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 320,
+            "titles": [
+              {
+                "title": "pkgAuditTool.execute: noDeps:true -> argv includes --no-deps",
+                "result": "pass"
+              },
+              {
+                "title": "pkgAuditTool.execute: noDeps omitted/false -> argv is identical to today",
+                "result": "pass"
+              },
+              {
+                "title": "auditArgv('pip', {requirementsPath}) appends -r <requirementsPath>",
+                "result": "pass"
+              },
+              {
+                "title": "auditArgv('npm') with no new params is unchanged from today",
+                "result": "pass"
+              },
+              {
+                "title": "auditArgv: pipenv/poetry stay on their own native audit command when requirementsPath is omitted",
+                "result": "pass"
+              },
+              {
+                "title": "auditArgv: pipenv/poetry switch to pip-audit -r <requirementsPath> when a requirementsPath is given",
+                "result": "pass"
+              },
+              {
+                "title": "pkgAuditTool's inputSchema declares requirementsPath and noDeps as optional (not in `required`)",
+                "result": "pass"
+              },
+              {
+                "title": "auditArgv adds --disable-pip with --no-deps and the npm flags only when asked",
+                "result": "pass"
+              },
+              {
+                "title": "pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository",
+                "result": "pass"
+              },
+              {
+                "title": "pkg_audit without reviewedRepo passes the same command, directory and environment as before",
+                "result": "pass"
+              },
+              {
+                "title": "reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository",
+                "result": "pass"
+              },
+              {
+                "title": "a program outside the repository that leads into it, or whose interpreter does, is not started",
+                "result": "pass"
+              },
+              {
+                "title": "with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data",
+                "result": "pass"
+              },
+              {
+                "title": "with reviewedRepo, a cargo audit starts the cargo-audit program itself, found as cargo finds it and checked like any other",
+                "result": "pass"
+              },
+              {
+                "title": "a '..' after a symbolic link is the parent of the link's target: it reaches the repository however the path is spelled",
+                "result": "pass"
+              },
+              {
+                "title": "with reviewedRepo, the folder and the requirements file are used as the real paths that were checked, however a '..' after a link spells them",
+                "result": "pass"
+              },
+              {
+                "title": "a listed value that names the repository through an alias is not passed on, whatever the alias holds or stands beside",
+                "result": "pass"
+              },
+              {
+                "title": "an interpreter line is read exactly as the system reads it: control characters and over-long lines are refused, only spaces and tabs separate words",
+                "result": "pass"
+              },
+              {
+                "title": "a backslash in a name is part of the name outside Windows: a link, program or repository so named is judged on what it is",
+                "result": "pass"
+              },
+              {
+                "title": "the interpreters a program is started through are followed to the end: an outside interpreter that is a script into the repository is refused",
+                "result": "pass"
+              },
+              {
+                "title": "an interpreter under another name, or one given a path in the repository, is judged on what it is handed",
+                "result": "pass"
+              },
+              {
+                "title": "an interpreter line that is not valid text is refused, as decoding it would name another file than the system starts",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "fff2a68c4",
+        "ranAt": "2026-12-02T09:20:23.556Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+                "title": "a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+                "title": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a package source other than PyPI, in any form or included file, stops every pin being exported",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+                "title": "a package source other than PyPI, in any form or included file, stops every pin being exported",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "PyPI named as the index, and options that name no source, leave the pins",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+                "title": "PyPI named as the index, and options that name no source, leave the pins",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+                "title": "a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/security-review/__tests__/lockfile-export.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 313,
+            "titles": [
+              {
+                "title": "generateLockfileExport(poetry): a poetry.lock entry with a git/path/url source -> excluded, added to unresolvedDependencies",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(poetry): a poetry.lock entry with an exact PyPI pin is included in the generated requirementsPath",
+                "result": "pass"
+              },
+              {
+                "title": "findVersionUncertainPipRequirements: a plain pip requirements.txt entry with a version range -> recorded in unresolvedDependencies as version-uncertain",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(poetry): a poetry.lock '[package.source]' using single-quoted TOML strings (type = 'git') is still excluded, not just double-quoted",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(poetry): a '[package.source]' header with a trailing inline TOML comment is still recognized, not treated as an unknown section",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(poetry): a package source table written with spaces around its dotted name or in an inline table is still a source",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(poetry): a poetry.lock entry with a 'markers' (environment-marker) condition is excluded, not exported as an unconditional pin",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(pipenv): an entry whose 'index' resolves (via _meta.sources) to the standard PyPI url is plain PyPI, NOT a private index",
+                "result": "pass"
+              },
+              {
+                "title": "a lockfile whose every package comes from another source refuses with that reason, not with \"no pin\"",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(pipenv): an entry whose 'index' resolves to a DIFFERENT (non-PyPI) url is still excluded as a secondary index",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(pipenv): an index name that a private source shares with PyPI, in either order, is not PyPI",
+                "result": "pass"
+              },
+              {
+                "title": "generateLockfileExport(pipenv): a Pipfile.lock entry with both a 'url' and a 'version' is still excluded as a non-standard source",
+                "result": "pass"
+              },
+              {
+                "title": "findVersionUncertainPipRequirements: a pip 'wildcard match' pin (e.g. '==2.*') is a range, not an exact pin -- also recorded as version-uncertain",
+                "result": "pass"
+              },
+              {
+                "title": "a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note",
+                "result": "pass"
+              },
+              {
+                "title": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line",
+                "result": "pass"
+              },
+              {
+                "title": "an export never writes through a file or link already in the output folder",
+                "result": "pass"
+              },
+              {
+                "title": "a package source other than PyPI, in any form or included file, stops every pin being exported",
+                "result": "pass"
+              },
+              {
+                "title": "every line of a requirements file is read whatever ends it, and every pin of a refused export is recorded",
+                "result": "pass"
+              },
+              {
+                "title": "PyPI named as the index, and options that name no source, leave the pins",
+                "result": "pass"
+              },
+              {
+                "title": "a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "ce1476ee8",
+        "ranAt": "2026-12-02T08:42:11.666Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/audit-workspace.test.ts",
+                "title": "the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/audit-workspace.test.ts",
+                "title": "a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a lockfile with a path or address used as a package name is not audited",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/audit-workspace.test.ts",
+                "title": "a lockfile with a path or address used as a package name is not audited",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "an audit folder that would lie inside the repository starts nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/audit-workspace.test.ts",
+                "title": "an audit folder that would lie inside the repository starts nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/security-review/__tests__/audit-workspace.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 425,
+            "titles": [
+              {
+                "title": "the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure",
+                "result": "pass"
+              },
+              {
+                "title": "a cargo folder holds Cargo.lock alone and a Python folder its generated pins alone",
+                "result": "pass"
+              },
+              {
+                "title": "a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value",
+                "result": "pass"
+              },
+              {
+                "title": "a lockfile with a path or address used as a package name is not audited",
+                "result": "pass"
+              },
+              {
+                "title": "an audit folder that would lie inside the repository starts nothing",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that cannot be removed is left with a warning, not an error",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that was made but could not be secured is not left behind",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "eaf14e961",
+        "ranAt": "2026-12-02T09:23:33.834Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "an uncovered npm manager starts no program and records no destination",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "an uncovered npm manager starts no program and records no destination",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "no pin and missing lockfile cases are reported as not audited",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "no pin and missing lockfile cases are reported as not audited",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+                "title": "collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2600,
+            "titles": [
+              {
+                "title": "collectDependencyAdvisories: succeeds (and threads the exact trusted execution through) under a BOUND saved connection-execution context, not just unbound -- regression: both dispatcher calls (git_rev_parse via computeContentIdentity, pkg_audit) must carry it explicitly, never omit it",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a generated requirementsPath (poetry) is ALWAYS invoked with noDeps:true, using the actual generated file",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a generated requirementsPath (pipenv) is ALWAYS invoked with noDeps:true, using the actual generated file",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: plain pip is audited from generated exact pins with noDeps, never the repository's own requirements.txt",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager's closure is covered:true pre-audit and covered:true post-audit -> no effect on contentStable",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager's closure is covered:true pre-audit but covered:false post-audit (a new file appeared during the audit and was never removed) -> contentStable:false, the manager's own results are still returned",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a targets.entries file is deleted between the pre- and post-collection computeContentIdentity calls -> contentStable:false, no exception escapes collectDependencyAdvisories",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: the FIRST computeContentIdentity call fails its own repoPath-level precondition -> the error DOES propagate (distinct from the second-call case)",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a cleanly-audited coordinate with no advisory match -> appears in queriedCoordinates only",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: pkg_audit spawnError for a manager still checks post-audit closure coverage, not just pre-audit",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a version-uncertain pip pin is recorded in unresolvedDependencies as an input-fidelity gap, alongside (not instead of) the actually-audited coordinate in queriedCoordinates",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a confirmed match is NEVER suppressed because an UNRELATED manager's directory recorded an unresolved gap for the same bare package name (different ecosystems can share a name without being the same coordinate)",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a pip-audit dependency entry with no 'vulns' key at all, alongside one with an exact-pin match, both reconcile correctly (regression for unresolvedCoordinates carrying the full coordinate instead of a bare name)",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: the exact same coordinate reported BOTH clean and as a match (duplicate/conflicting entries) is kept only in matches, never also in queriedCoordinates",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: an npm audit entry whose 'via' names only OTHER vulnerable packages (no advisory objects of its own) is unresolved, never reported as cleanly audited",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: duplicate raw entries for the SAME coordinate -- one with no 'vulns' key (unresolved) and one with a confirmed vuln (match) -- reconcile to the match, never also unresolved",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: duplicate raw entries for the SAME coordinate -- one with no 'vulns' key (unresolved) and one cleanly audited -- reconcile to clean, never also unresolved",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm audit only reports VULNERABLE packages -- a package in package-lock.json's own inventory that audit never flagged is still accounted for in queriedCoordinates",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a pip-audit dependency entry with a non-empty but entirely malformed 'vulns' array (e.g. [null]) is unresolved, never silently dropped from every bucket",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a pip-audit dependency entry with no 'vulns' key at all is unresolved, never reported as cleanly audited",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: pkg_audit spawnError for a manager -> recorded in unavailableSources",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: every attempted manager's perManagerMode entry carries a configuredDestination",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a vulnerable package name with TWO different locked instances only reports the affected node path, and the OTHER instance stays in queriedCoordinates as clean",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: cargo -- two locked versions of the same crate, only one reported vulnerable by cargo-audit -- the match uses the REPORTED version, the other stays clean",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a pip-audit response naming a package EXCLUDED from the generated poetry export (not in includedNames) is rejected, never accepted as a clean coordinate",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm's configuredDestination is resolved by shelling out to the manager's OWN 'config get registry' -- never a hand-parsed .npmrc",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm's configuredDestination is reported 'unknown' (never silently the public default) when 'config get registry' itself fails to run",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a genuine manager ambiguity (two lockfiles of the same family in one directory) is recorded as a coverage gap, never silently dropped from the evidence",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- two advisories under the SAME package name cover DISJOINT version ranges; each applies only to the installed instance its own range actually covers",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- an advisory whose range (or the instance's own version) is not valid semver is reported as unresolved, never silently matched or silently clean",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a vulnerabilities entry with an entirely EMPTY 'via' array is unresolved, never silently dropped from every bucket (regression: it must not vanish from matches, queriedCoordinates AND unresolvedDependencies all at once)",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a pip-audit response naming a package under a DIFFERENT but PEP-503-equivalent spelling (typing_extensions vs typing-extensions) is NOT rejected as unexpected",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm v1 lockfile -- a nested dependency (a different version bundled under a parent) is still part of the clean inventory, not just the top-level one",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- an instance whose version is outside every advisory OBJECT's range, but whose 'via' ALSO carries an unexplained transitive STRING entry, is unresolved, never silently clean",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager the targets do not cover is reported as unverified coverage, never clean -- npm manifest and lockfile outside the targets",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager the targets do not cover is reported as unverified coverage, never clean -- npm manifest with no lockfile",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager the targets do not cover is reported as unverified coverage, never clean -- pyproject with no requirements file",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: a manager the targets do not cover is reported as unverified coverage, never clean -- a manifest in a subdirectory",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: the coverage note for a large closure names a few files and counts the rest",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: an unaudited manager is named with its directory when the lockfile export fails",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: an unaudited manager is named with its directory when the audit does not run",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: an unaudited manager is named with its directory when the audit output cannot be read",
+                "result": "pass"
+              },
+              {
+                "title": "pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited",
+                "result": "pass"
+              },
+              {
+                "title": "an uncovered npm manager starts no program and records no destination",
+                "result": "pass"
+              },
+              {
+                "title": "every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment",
+                "result": "pass"
+              },
+              {
+                "title": "no pin and missing lockfile cases are reported as not audited",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- with the audit registry unknown, an entry that names no source is not clean either",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a version match against an instance from another source is a lead, not a finding; a verified copy of the same version still is one",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a scoped package that names no source is not clean, whoever sets its scope's registry; an unscoped one still is",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a package with no known installed version is a lead, never a confirmed finding, even when the audit range is one exact version",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a package the audit reports but the lockfile gives no version is never inferred clean from the audit range",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is",
+                "result": "pass"
+              },
+              {
+                "title": "collectDependencyAdvisories: npm -- a tarball from the registry the audit asks is verified, one from another host is not, and the public registries count only when the audit asks one of them",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "5c53a9bfb",
+        "ranAt": "2026-12-02T07:31:07.735Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
+                "title": "a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
+                "title": "stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
+                "title": "the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "real npm audit from an audit folder against a local registry stand-in returns mapped results for a workspace lockfile and runs nothing from a hostile repository",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, npm 11.19.0, INSRC_LIVE_TESTS=1; npm 10.9.4 and 11.21.3 passed in the earlier re-run)"
+            }
+          },
+          {
+            "name": "real pip-audit with a repository pip package and a local-path requirement runs nothing",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, pip-audit 2.10.1)"
+            }
+          },
+          {
+            "name": "real pnpm and real current Yarn, when installed, are not started by the collector",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (passed in 'Re-run after the gate rounds of the revised plan': pnpm 12.25.1, Yarn 4.19.0. NOT re-run after the second review's fixes: neither is installed on this machine now, so the test skipped; the collector returns before any launch for these managers and the fixes did not touch that path)"
+            }
+          },
+          {
+            "name": "real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, Claude Code 2.1.333)"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 801,
+            "titles": [
+              {
+                "title": "a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it",
+                "result": "pass"
+              },
+              {
+                "title": "stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run",
+                "result": "pass"
+              },
+              {
+                "title": "the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "s1",
+        "commit": "d5da47413",
+        "ranAt": "2026-12-02T06:20:34.809Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts: reviewedRepoEnvironment lists, findReviewedProgram provenance, protected-mode input contract, npm flags",
+            "level": "unit",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts: inventory from the audited copy, not-verified npm and cargo entries, .npmrc registry binding in the identity",
+            "level": "unit",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/lockfile-export.test.ts: non-PyPI sources in every form, PyPI index kept, Pipfile.lock sources",
+            "level": "unit",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/content-identity.test.ts: existing identity behaviour unchanged",
+            "level": "unit",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
+            "level": "integration",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/hostile-repository.live.test.ts",
+            "level": "live",
+            "source": "none",
+            "cases": [],
+            "files": []
+          },
+          {
+            "name": "src/workflow/security-review/__tests__/collect-dependency-advisories.live.test.ts",
+            "level": "live",
+            "source": "none",
+            "cases": [],
+            "files": []
+          }
+        ],
+        "files": [],
+        "note": "the LLD names no test file"
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796126164942-6jg93r",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T11:56:25.096Z",
+    "epicCreatedAt": "2026-12-01T11:56:25.096Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 20154,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "8564c5c383af5c83",
+    "epicSlug": "report-skipped-package-managers-unverified-coverage",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b2c52f83d9b036b585af70a7bdc791e59766d47f4897458172e2e32a3a088204",
+        "at": "2026-12-01T11:56:25.103Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T12:01:01.155Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "8564c5c383af5c83",
+      "slug": "EPIC-8564c5c383af5c83"
+    }
+  },
+  "body": {
+    "title": "Report skipped package managers as unverified coverage in the security review",
+    "reproduction": "Verified on Linux by calling the dependency advisory collector and the report assembly on temporary git repositories, with the registered-repository check replaced by a test stub and one source file as the only review target.\n\nThree repositories were used:\n1. A package manifest and lock file pinning lodash 4.17.11, a release with published advisories.\n2. A package manifest declaring that dependency, with no lock file.\n3. A Python project file pinning jinja2 2.10, with no other dependency files.\n\nObserved in all three: the manager was detected and recorded as unsupported, no audit was run, and the unresolved and unavailable lists were both empty. The report section read \"Confirmed affected dependencies: None confirmed.\" and \"Unverified coverage: None.\"\n\nExpected: the report lists each detected manager that was not audited as unverified coverage, with the reason.",
+    "rootCause": "When the collector finds that the review targets do not cover a detected manager's dependency files, it records the manager only as unsupported in the per-manager mode list and moves on. It adds nothing to the unresolved dependencies or the unavailable sources. The security review report is built from the matches and those two lists and does not carry the per-manager mode list, so the skipped audit disappears from the report and its coverage section says there are no gaps.",
+    "fixIntent": "Every detected package manager that is not audited appears in the report as unverified coverage, naming the manager, the directory and why it was skipped. A report may say there is no unverified coverage only when every detected manager was audited and returned a usable result."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:534-537",
+      "quotedText": "perManagerMode.push({ manager, mode: 'unsupported', configuredDestination });"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:130",
+      "quotedText": "const gapsSection = [...advisoryEvidence.unresolvedDependencies, ...advisoryEvidence.unavailableSources].length > 0"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:156",
+      "quotedText": "unresolvedDependencies: advisoryEvidence.unresolvedDependencies,"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": "Callers of collectDependencyAdvisories and the registry lookup in the dependency advisory collector"
+    }
+  ]
+}

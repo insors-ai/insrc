@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3e609e80-3bf9-4abc-bfe9-636985f25153",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.498Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build the private audit folder with checked data",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-4070496962fd438d-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d792a3e4a619735b119c611739c5bfe12ef703fa6e514c6ef5a1aaaea45e7038",
+        "at": "2026-12-01T15:11:23.498Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.499Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build the private audit folder with checked data",
+    "summary": "Add the audit folder builder: an owner-only folder under the insrc home temporary area that is refused when it resolves inside the repository, holding the reduced npm manifest, a name- and path-checked lockfile and allowed registry lines, or the Python requirements export, or Cargo.lock alone, with removal that only logs on failure.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "The npm folder holds only the reduced package.json, the checked package-lock.json and, when present, an .npmrc of literal registry lines; workspace member manifests are not copied",
+      "A registry line with a variable, credentials or another scheme, a section header, or a non-regular or symbolic-link .npmrc refuses the folder with a reason that omits the value",
+      "A lockfile with an absolute or parent path or an address used as a package name refuses the folder",
+      "A missing package.json, package-lock.json or Cargo.lock, or a Python project with no exact pin, refuses the folder with a reason; a workspace member directory without its own lockfile is refused saying it has no package-lock.json",
+      "A folder that would resolve inside the repository is refused; folders are owner-only and a failed removal only logs a warning"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure"
+      },
+      {
+        "level": "unit",
+        "name": "a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value"
+      },
+      {
+        "level": "unit",
+        "name": "a lockfile with a path or address used as a package name is not audited"
+      },
+      {
+        "level": "unit",
+        "name": "an audit folder that would lie inside the repository starts nothing"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

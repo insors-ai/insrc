@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4d7c8342-51aa-4f02-8cbd-99ff8815f3de",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.494Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Tighten the shared audit tool for a reviewed repository",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "ac699915ae53ce926697e57c031cf9e8eb8fdfc6ed0ffb1254f98d24f98180fc",
+        "at": "2026-12-02T04:37:44.542Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.495Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Tighten the shared audit tool for a reviewed repository",
+    "summary": "The shared tool and its launch boundary, in src/daemon/tools/reviewed-repo-env.ts and src/daemon/tools/builtins/pkg/index.ts: build the child environment for a reviewed repository from a list of names instead of copying it, locate the program and its interpreter outside the repository and start exactly that file, give pkg_audit the optional reviewed-repository input that accepts only supported managers and folders of audit data and refuses a working directory inside the repository, add the npm flags that make npm ask about every dependency, and make noDeps also disable pip. The collector's registry lookup uses the same program check, so its launch function in the collector is part of this task.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "The child environment holds only listed variables whose values lie outside the reviewed repository; search-path entries that are relative or whose real path is inside the repository, including through a symbolic link, are removed; PYTHONSAFEPATH is set to 1; a variable whose value names the repository is dropped",
+      "The program, and the interpreter of its '#!' line including one found through env, is refused when missing or when its real path is inside the repository, and exactly the file checked is started, for the audit and for the npm registry lookup",
+      "A working directory inside the reviewed repository starts nothing and returns a tool failure; with a reviewed repository, only npm, pip, pipenv, poetry and cargo are accepted, a Python manager needs noDeps and a requirements.txt of exact pins in the working directory, npm and cargo take neither, and the working directory may hold only that audit's files",
+      "npm gains --package-lock-only, --ignore-scripts, --include=prod, --include=dev, --include=optional, --include=peer, --offline=false, --audit=true and --workspaces=null only when the reviewed repository is given",
+      "noDeps adds both --no-deps and --disable-pip",
+      "Without the new input the command, directory and environment are unchanged, and the shell helper's defaults are unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "auditArgv adds --disable-pip with --no-deps and the npm flags only when asked"
+      },
+      {
+        "level": "unit",
+        "name": "pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository"
+      },
+      {
+        "level": "unit",
+        "name": "pkg_audit without reviewedRepo passes the same command, directory and environment as before"
+      },
+      {
+        "level": "unit",
+        "name": "reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository"
+      },
+      {
+        "level": "unit",
+        "name": "a program outside the repository that leads into it, or whose interpreter does, is not started"
+      },
+      {
+        "level": "unit",
+        "name": "with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

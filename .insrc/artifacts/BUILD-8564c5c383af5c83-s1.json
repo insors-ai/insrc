@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "e3716ce7d09604303a71f6b947289fd81732d5080a1213200904cf04e2332e04",
+        "at": "2026-12-01T12:07:35.269Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T12:09:13.711Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-d701370d-d091-4c79-9d96-ca86ceabae75",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T12:02:06.882Z",
+    "epicCreatedAt": "2026-12-01T11:56:25.096Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "8564c5c383af5c83",
+    "storyId": "s1",
+    "revision": 3,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "report-skipped-package-managers-unverified-coverage",
+    "updatedAt": "2026-12-01T12:06:35.469Z"
+  },
+  "body": {
+    "focus": "Report skipped package managers as unverified coverage in the security review\n\nReproduction: with one source file as the only review target, repositories with (1) a package manifest and lock file pinning lodash 4.17.11, (2) a manifest with no lock file, and (3) a Python project file pinning jinja2 2.10 each had the manager detected and recorded as unsupported, no audit run, empty unresolved and unavailable lists, and a report reading 'Confirmed affected dependencies: None confirmed.' and 'Unverified coverage: None.' Expected: the report lists each detected manager that was not audited as unverified coverage, with the reason.\n\nRoot cause: when the collector finds that the review targets do not cover a detected manager's dependency files, it records the manager only as unsupported in the per-manager mode list and moves on. It adds nothing to the unresolved dependencies or the unavailable sources. The security review report is built from the matches and those two lists and does not carry the per-manager mode list, so the skipped audit disappears from the report.\n\nFix intent: every detected package manager that is not audited appears in the report as unverified coverage, naming the manager, the directory and why it was skipped. A report may say there is no unverified coverage only when every detected manager was audited and returned a usable result.",
+    "producesLld": false,
+    "commit": "669474892",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Every detected package manager that is not audited now appears in the report's unverified coverage with the manager, its repo-relative directory and the reason: targets that do not cover its dependency files (previously reported as \"Unverified coverage: None\"), a failed lockfile export, an audit that did not run, and unreadable audit output. Eight new tests cover these paths. The five for the uncovered path were confirmed to fail without the change. The typecheck is clean; live tests are skipped.",
+    "testRecord": {
+      "md": "docs/standalone/report-skipped-package-managers-unverified-coverage-E202612018564c5c3/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:06:35.469Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/security-review/collect-dependency-advisories.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T12:06:35.469Z"
+      }
+    ]
+  },
+  "citations": []
+}

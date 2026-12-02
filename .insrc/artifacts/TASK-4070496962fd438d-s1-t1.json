@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bfc8906d-1a95-4234-85c3-2d2788099ec3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.491Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Keep repository settings out of the reviewer session",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "70f88ecbb0d6b1d3186971a999f81d8632744093788b002473da409acd6b739d",
+        "at": "2026-12-01T15:11:23.492Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.493Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Keep repository settings out of the reviewer session",
+    "summary": "In the claude read-only session arguments, add the user-only setting sources for the strict read-and-analyze policy, and start the analyze server with the daemon's own Node path. Update the tests that assert these arguments. Done first because it closes the route that needs no package manager.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "Arguments for strict-read-analyze include --setting-sources user; arguments for write-sandboxed are unchanged",
+      "The analyze server command in the strict configuration is the running process's Node executable path",
+      "A session that fails on the new flag is not retried without it",
+      "Tool allowlist and MCP restriction are unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path"
+      },
+      {
+        "level": "unit",
+        "name": "a strict session that fails on the new flag is not retried without it"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

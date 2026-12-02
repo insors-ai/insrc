@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6eed2c82-f21d-468b-9650-78941700d46b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.500Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Run only supported managers from audit folders",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-4070496962fd438d-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-4070496962fd438d-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "eb54878d12b0ef16dedb0c00eac2b19c255b1e9598409005c0ed0c96ccb27c11",
+        "at": "2026-12-02T04:37:44.555Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.502Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Run only supported managers from audit folders",
+    "summary": "The collector and the content identity. pnpm, yarn and go start nothing and are reported as not audited; npm, Python and cargo check coverage first, then build the audit folder, resolve the npm destination there, run pkg_audit there with the reviewed repository and remove the folder. Result mapping changes: the clean inventory is read from the audited copy of the lockfile, and local, linked, git, off-registry and no-version npm packages and crates not from crates.io are reported as not verified, never clean. The registry lines of a project .npmrc are bound into the content identity (src/workflow/security-review/npmrc-registry.ts and content-identity.ts) without making the file a review target.",
+    "size": "L",
+    "order": 5,
+    "acceptanceChecks": [
+      "No program is started for pnpm, yarn or go, covered or not, and each manager and directory is named in unavailableSources",
+      "An uncovered manager starts no program and records no destination",
+      "Every launch uses an audit folder outside the repository as working directory with the filtered environment, and pkg_audit still goes through the shared dispatcher with the bound connection execution",
+      "Every manager that cannot be audited, including a missing program or a refused folder, has an unavailableSources entry, and no coordinate is reported clean for it",
+      "The audit folder is removed after success and after failure",
+      "Matches, match precedence and contentStable keep their meaning; the clean inventory is read from the audited copy, a package or crate that was not checked is listed as not verified and never clean, and an npm alias is accounted under the installed package",
+      "A change to a registry-bearing line of the project .npmrc changes the content identity and makes contentStable false when it happens during an audit; a change to any other line does not; the file is not required among the review targets"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited"
+      },
+      {
+        "level": "unit",
+        "name": "an uncovered npm manager starts no program and records no destination"
+      },
+      {
+        "level": "unit",
+        "name": "every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment"
+      },
+      {
+        "level": "unit",
+        "name": "no pin and missing lockfile cases are reported as not audited"
+      },
+      {
+        "level": "unit",
+        "name": "collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs"
+      },
+      {
+        "level": "unit",
+        "name": "collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean"
+      },
+      {
+        "level": "unit",
+        "name": "collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package"
+      },
+      {
+        "level": "unit",
+        "name": "collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile"
+      },
+      {
+        "level": "unit",
+        "name": "collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

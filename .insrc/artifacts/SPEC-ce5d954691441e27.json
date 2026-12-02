@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "workflow": "brainstorm",
+    "runId": "wf-1796207990211-zl1mjy",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T11:56:41.943Z",
+    "epicCreatedAt": "2026-12-02T11:56:41.943Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 4611732,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "specHash": "ce5d954691441e27",
+    "epicSlug": "complete-language-coverage-across-reviews",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6d476870abb2c88e7981ceab8dcecb9d9711d7685b76dbaab17cdbe631d8d5cd",
+        "at": "2026-12-02T11:56:41.951Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T11:57:01.542Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Complete language coverage across reviews",
+    "category": "requirements",
+    "intent": "Deliver complete end-to-end review coverage through a foundation epic establishing a shared coverage contract, delegate framework, and shared acceptance suite, followed by one epic per implicated language. Each language epic must provide parsing/indexing for analyzer and review workflows, direct and transitive dependency auditing across its pinned ecosystem roster, and passing evidence from the shared acceptance suite.",
+    "scopeBoundary": "Inventory and pin each language’s required package managers and build systems. Use isolated ecosystem tooling when repository files cannot establish the complete dependency graph, requiring explicit approval before executing project code. Unsupported ecosystems or unresolved coverage gaps stop the review.",
+    "nonGoals": [
+      "Executing project code during dependency resolution without explicit approval.",
+      "Allowing a review to complete with unsupported ecosystems or unresolved coverage gaps.",
+      "Dependency security coverage",
+      "Coverage transparency first",
+      "Missing ecosystems first",
+      "All repository languages",
+      "Coverage reporting first",
+      "Framework plus migration of existing support",
+      "Return findings with an incomplete verdict",
+      "Allow an explicit scoped verdict",
+      "Direct dependencies only",
+      "Require complete repository evidence",
+      "Isolated full ecosystem execution",
+      "Local metadata only",
+      "Every ecosystem for that language",
+      "Only ecosystems in current repositories",
+      "Representative repository validation",
+      "Epic-specific evidence"
+    ],
+    "decisions": [
+      {
+        "chosen": "End-to-end review coverage",
+        "ruledOut": [
+          "Dependency security coverage",
+          "Coverage transparency first"
+        ],
+        "reason": "The reported problem includes both silent dependency-audit omissions and semantic review limits. Defining completion determines the foundation contract and acceptance criteria for every language epic."
+      },
+      {
+        "chosen": "All implicated languages",
+        "ruledOut": [
+          "Missing ecosystems first",
+          "All repository languages"
+        ],
+        "reason": "End-to-end coverage is settled. Pinning the language roster establishes a finite scope for the foundation and the subsequent language epics."
+      },
+      {
+        "chosen": "Coverage contract and shared delegate framework",
+        "ruledOut": [
+          "Coverage reporting first",
+          "Framework plus migration of existing support"
+        ],
+        "reason": "End-to-end completeness and inclusion of all implicated languages are settled. This decision fixes the boundary between shared foundation work and each language epic."
+      },
+      {
+        "chosen": "Stop the review",
+        "ruledOut": [
+          "Return findings with an incomplete verdict",
+          "Allow an explicit scoped verdict"
+        ],
+        "reason": "The foundation now owns the coverage contract; its most consequential remaining rule is how missing coverage affects the review outcome."
+      },
+      {
+        "chosen": "Direct and transitive dependencies",
+        "ruledOut": [
+          "Direct dependencies only"
+        ],
+        "reason": "End-to-end coverage and stopping on gaps are settled; the dependency depth defining a gap is still open."
+      },
+      {
+        "chosen": "Resolve through ecosystem tooling",
+        "ruledOut": [
+          "Require complete repository evidence"
+        ],
+        "reason": "Direct and transitive coverage is required, and incomplete coverage must stop the review; this decides what evidence delegates may obtain before declaring coverage incomplete."
+      },
+      {
+        "chosen": "Isolated resolution; gate project code execution",
+        "ruledOut": [
+          "Isolated full ecosystem execution",
+          "Local metadata only"
+        ],
+        "reason": "Ecosystem tooling is already chosen. The remaining boundary is what that tooling may download, change, or execute to establish the complete graph."
+      },
+      {
+        "chosen": "Inventory and pin the ecosystem roster",
+        "ruledOut": [
+          "Every ecosystem for that language",
+          "Only ecosystems in current repositories"
+        ],
+        "reason": "The language scope is settled, but one language can have multiple dependency ecosystems—for example, Java can use Maven or Gradle. A language roster alone does not define an epic's completion boundary."
+      },
+      {
+        "chosen": "Shared acceptance suite",
+        "ruledOut": [
+          "Representative repository validation",
+          "Epic-specific evidence"
+        ],
+        "reason": "The scope and failure policy are settled; the remaining question is how to prove that each language satisfies the shared completeness contract."
+      }
+    ],
+    "openItems": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1"
+    },
+    {
+      "id": "c2",
+      "kind": "stakeholder",
+      "ref": "user confirmation in chat of the converged spec",
+      "quotedText": "Additions presented and confirmed in chat: (1) Advisory source: online lookups; only public-registry coordinates are sent; internal or private packages are reported 'not checked: private source'; a failed lookup is 'unavailable', never clean. (2) Epic order after the foundation: TS/JS completion (pnpm, yarn), Go, JVM (Java, Kotlin, Scala as one epic), Ruby (also adds a parser), C#; PHP and others deferred until a repository needs them; Python and Rust also covered. (3) Delegate model: a handler per language; every claiming handler runs and results merge with no first-match precedence, so polyglot repositories work; files no handler claims are reported as not recognised. (4) npm, pip/pipenv/poetry and cargo migrate to the new contract inside their own language epics, not the foundation. (5) The foundation owns all common seams: handler contract and dispatcher, coverage contract, reporting templates, advisory client, coordinate and provenance model with per-ecosystem version rules, resolver contract with a per-repo permission setting (default off), acceptance-suite harness. (6) Out of scope: language-aware code-pass prompts (a separate cross-cutting epic afterwards), code review parity (the review is being rewritten), honest-reporting-first sequencing, a local advisory database. (7) Left for the foundation epic to define: what counts as 'required coverage', so that a stray script in an unsupported language does not block every review."
+    }
+  ]
+}

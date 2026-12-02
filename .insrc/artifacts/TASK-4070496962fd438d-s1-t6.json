@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7035e888-9853-4db9-865c-361a592756dd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T15:11:23.503Z",
+    "epicCreatedAt": "2026-12-01T11:55:38.913Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4070496962fd438d",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove that nothing from the repository runs",
+      "parent": {
+        "entityId": "STORY-4070496962fd438d-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-4070496962fd438d-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-4070496962fd438d-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-4070496962fd438d-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "7babdabf535fa64ede4de04cc7c4ed82ea64f70fb73dd58d01640d9703a93887",
+        "at": "2026-12-02T04:37:44.631Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T15:11:23.505Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Prove that nothing from the repository runs",
+    "summary": "Add integration tests that run the real collector and tool against a hostile repository with marker-writing settings and stand-in programs, and gated live tests for npm (10 and 11), pip-audit, pnpm, Yarn and claude, including user settings that would make npm ask about less or nothing. Update the existing live collector test for the new Python behaviour, and record the live runs in the evidence file.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "The integration test fails if any marker is written or any stand-in program runs inside the repository",
+      "The integration test is run once against the pre-Story code and the failures it reports there are recorded",
+      "Live tests are gated by INSRC_LIVE_TESTS=1, skip when a program is missing, and contact only a local stand-in server",
+      "The claude live test uses a dummy key and an unreachable address and covers settings.json and settings.local.json",
+      "The npm live test sets offline, omit and workspaces settings in the user's configuration and requires the development dependency and the workspace member's dependency at the registry stand-in, and its runs are recorded in the evidence file"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it"
+      },
+      {
+        "level": "integration",
+        "name": "stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run"
+      },
+      {
+        "level": "integration",
+        "name": "the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it"
+      },
+      {
+        "level": "live",
+        "name": "real npm audit from an audit folder against a local registry stand-in returns mapped results for a workspace lockfile and runs nothing from a hostile repository"
+      },
+      {
+        "level": "live",
+        "name": "real pip-audit with a repository pip package and a local-path requirement runs nothing"
+      },
+      {
+        "level": "live",
+        "name": "real pnpm and real current Yarn, when installed, are not started by the collector"
+      },
+      {
+        "level": "live",
+        "name": "real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

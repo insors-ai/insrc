@@ -1,0 +1,1 @@
+360	{"artifactId":"SPEC-ce5d954691441e27","entry":{"id":"b86314602bad48b092f4e541e7f64f79","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-02T11:57:01.542Z","operation":"approve","revision":{"number":1,"contentHash":"6d476870abb2c88e7981ceab8dcecb9d9711d7685b76dbaab17cdbe631d8d5cd"},"status":{"from":"draft","to":"approved"}}}

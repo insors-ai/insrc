@@ -35,3 +35,10 @@ After the project `.npmrc` stopped being a required review target (its registry 
 
 Date: 2026-12-02, Linux, on the code at commit c1902f001 (the last t3 fix). Same versions as above: Node v22.22.1, npm 10.9.4, pip-audit 2.10.1, pnpm 12.25.1, Yarn 4.19.0, Claude Code 2.1.333. 5 tests, 5 passed, 0 skipped. The npm test was also run on its own with npm 11 (installed in a temporary folder with install scripts disabled): 1 passed. cargo and govulncheck are not installed, so no live test covers them.
 
+
+## Re-run after the second code review's fixes
+
+Date: 2026-12-02, Linux, on the code at commit a7d4c42c5. Node v24.21.0 (the shell's own; the gate runs under v22.22.1), npm 11.19.0, pip-audit 2.10.1, Claude Code 2.1.333. Command as above.
+Result: 5 tests, 4 passed, 0 failed, **1 skipped**. The skipped test is the one for real pnpm and Yarn: neither is installed on this machine this time, so unlike the earlier runs it did not run. cargo, cargo-audit and govulncheck are not installed either, so no live test covers them (the integration test uses stand-ins, now named `cargo-audit`).
+
+The npm test's lockfile now takes its packages from the registry stand-in the audit asks, not from `registry.npmjs.org`: since the second review's fix the public registries count as covered by an audit only when the audit asks one of them, and the stand-in is not.

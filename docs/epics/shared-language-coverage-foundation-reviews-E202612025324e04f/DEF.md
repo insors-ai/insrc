@@ -6,6 +6,7 @@
 
 **Flavor:** enhancement
 **Seeded from:** `SPEC-ce5d954691441e27`
+**Tracker:** [insors-ai/insrc#484](https://github.com/insors-ai/insrc/issues/484)
 
 Every review should say plainly what it checked and refuse to call a repository covered when part of it was not. This epic lays the shared groundwork that lets each language be added one at a time: one agreed way for a language to describe what it understands, one place that gathers every language in a repository and reports gaps, and one agreed bar a language must clear to count as supported. Once it lands, adding a language no longer means editing four separate places, and a repository that uses an unsupported ecosystem is stopped with a clear explanation instead of passing quietly.
 
@@ -265,3 +266,24 @@ A language epic can show, with evidence that is the same for every language, tha
 ## 8. Open questions
 
 - Item s1d: Decide, in the foundation's design, the definition of required coverage for a file in a language with no package ecosystem (ac13, lc2), so a stray script in an unsupported language does not block every review. Private packages are not part of this question: they are a declared limit that does not stop a review (k9, ac34).
+
+## Resolved questions
+
+- `q9fc26052` — Item s1d: Decide, in the foundation's design, the definition of required coverage for a file in a language with no package ecosystem (ac13, lc2), so a stray script in an unsupported language does not block every review. Private packages are not part of this question: they are a declared limit that does not stop a review (k9, ac34).
+  - **resolved**: Explicit declaration — User chose A in chat: files in a language with no package ecosystem are required only when the repository's review configuration declares them required; undeclared files are listed under not recognised in the coverage section and never block. The per-repo required-languages/paths setting defaults to empty and sits beside the per-repo tooling permission (k4). _(2026-12-02T15:34:20.217Z)_
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+- **[[c2]]** `code` `src/daemon/tools/builtins/pkg/index.ts:41-44` — "export type Manager ="
+- **[[c3]]** `code` `src/daemon/steps/build-step/validation-checks.ts:52` — "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
+- **[[c4]]** `code` `src/analyze/explore/test-locate.ts:47-48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+- **[[c5]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+- **[[c6]]** `doc` `docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md` — "Unsupported ecosystems or unresolved coverage gaps stop the review."
+- **[[c7]]** `stakeholder` `user confirmation in chat of the converged SPEC` — "Advisory source: online lookups; only public-registry coordinates are sent; internal or private packages are reported 'not checked: private source'; a failed lookup is 'unavailable', never clean."
+- **[[c8]]** `code` `src/indexer/resolver.ts:365-368` — "return EXT_TO_LANG[ext] ?? 'config';"
+- **[[c9]]** `prior-artifact` `docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/LLD.md`
+- **[[c10]]** `analyze-bundle` `s1 analyzeBundles[0]` — "a repo with pom.xml, build.gradle.kts, Gemfile, composer.json and a .csproj returned no managers and no note"
+- **[[c12]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:64` — "readonly unavailableSources: readonly string[];"
+- **[[c13]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+- **[[c14]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "1. I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code 2. I'd treat them as public only if the repository declares the proxy a mirror, - ok"

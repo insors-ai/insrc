@@ -56,6 +56,15 @@
       "epicStatus": "open",
       "storyStatus": {},
       "lastSyncedAt": "2026-12-02T15:07:42.607Z"
+    },
+    "questionResolutions": {
+      "q9fc26052": {
+        "question": "Item s1d: Decide, in the foundation's design, the definition of required coverage for a file in a language with no package ecosystem (ac13, lc2), so a stray script in an unsupported language does not block every review. Private packages are not part of this question: they are a declared limit that does not stop a review (k9, ac34).",
+        "status": "resolved",
+        "choice": "Explicit declaration",
+        "rationale": "User chose A in chat: files in a language with no package ecosystem are required only when the repository's review configuration declares them required; undeclared files are listed under not recognised in the coverage section and never block. The per-repo required-languages/paths setting defaults to empty and sits beside the per-repo tooling permission (k4).",
+        "resolvedAt": "2026-12-02T15:34:20.217Z"
+      }
     }
   },
   "body": {

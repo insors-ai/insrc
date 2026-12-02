@@ -1,0 +1,110 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t10",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
+        "satisfied": false,
+        "evidence": "scratch-dated-t10-native.test.ts and dated-matrix fixtures exercise these behaviors, but the retained both-host passes precede the proposed integration. focus-feasibility/manifest.json explicitly records productionIntegrated:false and does not claim Task10 qualification. Final integrated floor/current evidence is absent."
+      },
+      {
+        "check": "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
+        "satisfied": false,
+        "evidence": "Existing authoring and lifecycle live tests contain substantive native source, recovery, conflict, Send and 15-role assertions. However, NativeDatedAuthoringLifecycle is currently reported failed, with no daemon-run cases. The cited manifest exists and confirms incomplete feasibility and no final integrated runtime."
+      },
+      {
+        "check": "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
+        "satisfied": false,
+        "evidence": "scratch-dated-grouped-host.ts tests real Space/Tab, aria, prose/caption/code reveal, source identity and query caret preservation. Current NativeGroupedFindAndAccessibility remains reported failed/unqualified. The new native comparison covers six settled Search shortcuts, not the complete final grouped Find/accessibility qualification."
+      },
+      {
+        "check": "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
+        "satisfied": false,
+        "evidence": "All 112 inputs in pre-browser-cohort-freeze-r2.json match the checkout. Native evidence records VS Code 1.148.0, identical compiled baseline/candidate bodies and confirmed process closure; diagnostic reads use context-fenced observe mode. These are partial-cohort records, without complete final integrated both-host provenance and cleanup evidence."
+      },
+      {
+        "check": "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance.",
+        "satisfied": false,
+        "evidence": "The existing dated matrix explicitly checks all four creation cases, immediate typing, independent proof and separate exact Undo/Redo. Those retained executions do not qualify the proposed final adapter runtime: the manifest states that production integration has not occurred."
+      },
+      {
+        "check": "Before production wiring, freeze and run one fixed small actual-configured-Crepe public NodeView compatibility fixture plus owned genuine native CustomTextEditorProvider/Search qualification on the current host that reproduced the defect. It must prove no external focus theft, correct current selection on pointer/Tab/Escape/native-command return, callback availability/original receivers/dom identity/update/multiType/selected styling, startup reconstruction/lazy mount/unmount/destroy-once and no leaked listeners/scopes. Mock-only, copied-asset timing-sensitive pass or static API inspection is insufficient. Preserve rapid/settled failures and every attempt; stop for design/human decision if any public seam, selectNode/delegated callback, reentry or lifecycle requirement fails.",
+        "satisfied": false,
+        "evidence": "Run e42b6345-8599-4e2b-9240-f16e7d3dbd87 records one executed test, zero passes and one failure: 'Public node selection styling retained'. In scratch-code-focus-browser.ts this failure precedes deselection and destroy-once assertions. The manifest correctly halts for a design/human decision; complete reentry and lifecycle compatibility remains unproved."
+      },
+      {
+        "check": "Only after that fixed gate passes, integrate the proposed public per-view factory/setSelection adapter before positive editor initialization readiness. Synchronously check live exact pane/view/native-document/root active focus; background sync lacking ownership cannot enter the focus-taking callback. Deliberate native focus may use only the exact current validated synchronous focus-only scope with existing identity/version/sequence/conflict/deletion/readiness checks BEFORE transfer and finally cleanup. No scope across awaits, public IPC/source/proof change, vendor-private fields/prototype patch, stale selection replay, selection clearing, synthetic source edits or after-theft Search refocus.",
+        "satisfied": false,
+        "evidence": "Commit 64ce571f5 adds a fixture-only adapter under vscode-plugin/src/panels/__tests__/fixtures. The native feasibility test injects it through test bundling. Production integration is explicitly false, so the required production readiness, ownership and validated focus-scope behavior has not been implemented or qualified."
+      },
+      {
+        "check": "Following integration, refresh affected Task8 safety, Task9 actual package/portable rollback/new pre-cohort freeze, then rerun BOTH required hosts against exact final runtime: full authoring/actions/15-role lifecycle, source/history/proof/lock/Save/autosave/recovery/IME/Send, dated creation/guards/grouped/caption/lazy/folded Find and native Search focus. Include rapid and settled real shortcuts from prose/code/query, other-field/peer-pane/native-window focus, canonical edits while away and exact current selection/styling on return. Old runtime passes and prototype passes are historical, never final-current qualification.",
+        "satisfied": false,
+        "evidence": "The manifest states productionSourcesMatchTask9Revision4:true and productionIntegrated:false. No post-integration Task8/Task9 refresh or final both-host cohort exists. The added native test runs only current VS Code 1.148.0; its shortcut precondition requires at least 300 ms of settled focus and does not supply the required rapid-transition matrix."
+      },
+      {
+        "check": "Task10 remains incomplete until all existing and added checks pass registered validation, without accounting/performance override. This explicit forward revisit of t8/t9 after bounded t10 integration preserves original IDs/dependencies and historical Task5 ordering exception; it is not a retroactive order claim. Task11 remains unadmitted until current Task10 passes.",
+        "satisfied": true,
+        "evidence": "BUILD-2846f076fd5f785f-s4.json retains t10 passed:false. The current TESTS artifact records both required live groups failed. The feasibility manifest explicitly disclaims Task10 passage and Task11 admission/performance passage; Task11 still depends on Task10."
+      },
+      {
+        "check": "Fixed feasibility requires a causal negative control: on the pinned current host and same real configured candidate fixture, retain the unadapted Search-focus-then-code-focus-theft result with passive context-fenced diagnostics. Then rerun the same fixed source/configuration/input sequence with ONLY the proposed public adapter added. Baseline non-reproduction, stack-wrapper-only or timing/workload variation is inconclusive/failed feasibility and stops integration; never select a passing retry. Preserve all failures and configuration differences. This correctness proof does not alter original performance input, clocks or foreground focus.",
+        "satisfied": true,
+        "evidence": "native-causal-r1.json retains the reproduced baseline failure on locked CodeMirror after Search became visible, plus the candidate's six successful Search-focus cases. Both use VS Code 1.148.0 and compiled body hash 14a75dbce6528461c1b9c969334ff325eee06e0c931b93d1e20fe6f01c8bf140; only the guard-enabling bootstrap boolean differs. The candidate blocks five callbacks. Diagnostics are context-fenced observations. This establishes the limited causal comparison, not overall compatibility."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The task commit stays within qualification fixtures and evidence, but public styling compatibility fails, production integration and final both-host qualification are absent, and both required live groups remain failed.",
+    "testsPassed": false,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 11767,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": false,
+        "command": "",
+        "exitCode": null,
+        "timedOut": false,
+        "durationMs": 0,
+        "outputTail": "",
+        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility",
+        "files": [],
+        "namedTests": [
+          {
+            "name": "NativeDatedAuthoringLifecycle",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/manifest.json; configured-browser public selected-node styling compatibility fails in run e42b6345-8599-4e2b-9240-f16e7d3dbd87; complete feasibility and final integrated runtime absent."
+            }
+          },
+          {
+            "name": "NativeGroupedFindAndAccessibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/native-causal-r1.json records partial current-native causal Search success; manifest.json records overall compatibility failure/no production integration, so full named group remains failed/unqualified."
+            }
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#443: recorded 0, posted 0"
+}

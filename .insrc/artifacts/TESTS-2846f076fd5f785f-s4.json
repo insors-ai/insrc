@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 25,
-        "contentHash": "a11b4299b91dba8f628c472ede7554b52fe2b7d9eadf4ae5396ef33b488d8e97",
-        "at": "2026-12-02T06:14:39.459Z",
+        "number": 26,
+        "contentHash": "41418c84fd117ad8af8e56c74f552cd45d0bbbf71caeb26bbeae08a9ca484384",
+        "at": "2026-12-02T09:27:00.479Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T06:14:39.382Z",
+    "updatedAt": "2026-12-02T09:27:00.239Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 25
+    "revision": 26
   },
   "body": {
     "tasks": [
@@ -1084,9 +1084,9 @@
       },
       {
         "taskId": "t10",
-        "commit": "f241de435",
-        "ranAt": "2026-12-02T06:14:39.382Z",
-        "testsPassed": true,
+        "commit": "64ce571f5",
+        "ranAt": "2026-12-02T09:27:00.239Z",
+        "testsPassed": false,
         "tests": [
           {
             "name": "NativeDatedAuthoringLifecycle",
@@ -1095,8 +1095,8 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/diagnostic-focus-refresh/manifest.json; fresh floor/current authoring + context-fenced observation checks; remaining matrix/native/actions/lifecycle/guards/IME: qualification/t10/responsive-refresh/manifest.json"
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/manifest.json; configured-browser public selected-node styling compatibility fails in run e42b6345-8599-4e2b-9240-f16e7d3dbd87; complete feasibility and final integrated runtime absent."
             }
           },
           {
@@ -1106,13 +1106,13 @@
             "cases": [],
             "files": [],
             "reported": {
-              "result": "pass",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/manifest.json; both current-runtime dated-grouped/Find edges/guards pass; fresh full native Find authoring diagnostics/focus restoration: qualification/t10/diagnostic-focus-refresh/manifest.json"
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/native-causal-r1.json records partial current-native causal Search success; manifest.json records overall compatibility failure/no production integration, so full named group remains failed/unqualified."
             }
           }
         ],
         "files": [],
-        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility"
       }
     ]
   },

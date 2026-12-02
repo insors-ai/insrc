@@ -245,14 +245,14 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-02T06:14:39.382Z on commit `f241de435`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-02T09:27:00.239Z on commit `64ce571f5`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
-the gate ran no test: every named test of this Task was reported by the builder
+no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/diagnostic-focus-refresh/manifest.json; fresh floor/current authoring + context-fenced observation checks; remaining matrix/native/actions/lifecycle/guards/IME: qualification/t10/responsive-refresh/manifest.json
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/manifest.json; configured-browser public selected-node styling compatibility fails in run e42b6345-8599-4e2b-9240-f16e7d3dbd87; complete feasibility and final integrated runtime absent.
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/manifest.json; both current-runtime dated-grouped/Find edges/guards pass; fresh full native Find authoring diagnostics/focus restoration: qualification/t10/diagnostic-focus-refresh/manifest.json
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/native-causal-r1.json records partial current-native causal Search success; manifest.json records overall compatibility failure/no production integration, so full named group remains failed/unqualified.

@@ -6,7 +6,7 @@ import type { ManagerPeers } from './peer-contracts.js';
 import { requireTerminal } from './terminal-admission.js';
 import { parseInstaller } from './schemas.js';
 import { CODING_CLI_RECOMMENDATION } from './dependency-context.js';
-import { launchInstalledTui, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
+import { launchInstalledTui, migrationRetryCommand, publishInstalledLauncher, retryCommand, selectInstalledTui } from './installed-launcher.js';
 import type { TuiExit, TuiSelection } from './installed-launcher.js';
 
 export interface TerminalUI {
@@ -105,7 +105,19 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
     if (ready.state.phase !== 'ready' || ready.state.errorCode || !ready.state.candidateId) throw new InstallerError(ready.state.errorCode ?? 'installation-blocked', ready.state.message ?? 'Installation did not reach verified readiness');
   } catch (error) {
     const cancelled = options.signal?.aborted === true || error instanceof Error && (error.name === 'AbortError' || error.name === 'TerminalClosedError' || error instanceof InstallerError && error.code === 'cancelled');
-    try { ui.write(cancelled ? `Installation cancelled.${ready?.state.message ? '\n' + ready.state.message : ''}\n` : `${error instanceof InstallerError ? error.code : 'install-failed'}: ${error instanceof Error ? error.message : 'Installation failed'}\n`); } catch { /* The terminal may already be closed; never retry the operation. */ }
+    try {
+      ui.write(cancelled ? `Installation cancelled.${ready?.state.message ? '\n' + ready.state.message : ''}\n` : `${error instanceof InstallerError ? error.code : 'install-failed'}: ${error instanceof Error ? error.message : 'Installation failed'}\n`);
+      if (!cancelled) {
+        const inspected = manager.inspect();
+        if (inspected.kind === 'present' && inspected.upgradeRetryOperationId && inspected.snapshot.installation.activeReleaseId) {
+          const original = inspected.upgradeRetryOperationId, state = inspected.snapshot.operation;
+          if (state?.message && ready?.operationId !== original) ui.write(`${state.errorCode ?? 'upgrade-blocked'}: ${state.message}\n`);
+          ui.write(`To retry upgrade ${original} with the same candidate, run:\n`);
+          try { ui.write(`${await migrationRetryCommand(location, target, inspected.snapshot.installation.activeReleaseId, original)}\n`); }
+          catch { ui.write(`Verify the installed manager and private runtime at ${location.home} before retrying operation ${original}.\n`); }
+        }
+      }
+    } catch { /* The terminal may already be closed; never retry the operation. */ }
     return { kind: cancelled ? 'cancelled' : 'failed', code: cancelled ? 130 : 1, event: ready, errorCode: error instanceof InstallerError ? error.code : undefined };
   } finally { ui.close(); }
   // Manager returned only after ready commit and native lock release. No

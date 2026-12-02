@@ -42,18 +42,25 @@ export class InstallerManager {
     this.location = structuredClone(location); Object.freeze(this.location.daemonEndpoint); Object.freeze(this.location);
     this.target = Object.freeze(structuredClone(target));
   }
-  inspect(): ControllerInspection & { installRetryOperationId?: string | undefined } {
+  inspect(): ControllerInspection & { installRetryOperationId?: string | undefined; upgradeRetryOperationId?: string | undefined } {
     const inspection = inspectController(this.location);
     if (inspection.kind !== 'present') return inspection;
     const id = inspection.snapshot.operation?.operationId ?? inspection.snapshot.lastResult?.operationId;
     if (!id) return inspection;
+    const read = (name: string) => {
+      const directory = join(this.location.home, 'install/operations', id);
+      assertLocalControlRoot(directory, this.target.os === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+      const file = join(directory, `${name}.json`);
+      return existsSync(file) ? readPrivateControlRecord(file) : undefined;
+    };
+    const { installation, operation } = inspection.snapshot;
     try {
-      this.#installRetryState(inspection.snapshot, id, name => {
-        const directory = join(this.location.home, 'install/operations', id);
-        assertLocalControlRoot(directory, this.target.os === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-        const file = join(directory, `${name}.json`);
-        return existsSync(file) ? readPrivateControlRecord(file) : undefined;
-      });
+      if (operation && installation.activeReleaseId && operation.predecessorId === installation.activeReleaseId) {
+        const intent = parseInstaller('managerRequest', read('intent'));
+        if (intent.action === 'upgrade' && intent.installationId === this.location.installationId && intent.operationId === id
+          && hash(intent.acceptedOfferId) && intent.installOllama === undefined) return { ...inspection, upgradeRetryOperationId: id };
+      }
+      this.#installRetryState(inspection.snapshot, id, read);
       return { ...inspection, installRetryOperationId: id };
     } catch { return inspection; } // Unknown/later work is never offered install cleanup.
   }
@@ -755,7 +762,10 @@ export class InstallerManager {
       return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined }, true);
     } catch (error) {
       if (active?.started || (active && request.action === 'retry-migration')) {
-        const base = error instanceof Error ? error.message.replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 3000) || 'Operation failed' : 'Operation failed';
+        const message = error instanceof Error ? error.message : 'Operation failed';
+        const hook = error instanceof MigrationPeerError && error.hookId && error.hookVersion && error.hookStage
+          ? `Migration hook ${error.hookId}@${error.hookVersion} (${error.hookStage}). ` : '';
+        const base = (hook + message).replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 3000) || 'Operation failed';
         const detail = active.dependencyServiceAdmitted && !base.includes(RETAINED_DEPENDENCY_NOTICE) ? `${base} ${RETAINED_DEPENDENCY_NOTICE}` : base;
         const code = error instanceof InstallerError ? error.code : 'operation-failed';
         const blocked = active.disrupted || code === 'preparation-uncertain' || code === 'dependency-uncertain';

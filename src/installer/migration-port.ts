@@ -23,12 +23,14 @@ import { parseInstaller } from './schemas.js';
 
 export class MigrationPeerError extends InstallerError {
   readonly hookId: string | undefined;
+  readonly hookVersion: string | undefined;
   readonly hookStage: OperationRecord['hookStage'];
 
   constructor(code: string, message: string, journal?: MigrationJournal) {
     super(code, message);
     const current = journal?.hooks.find(hook => hook.stage === 'check' || hook.stage === 'run' || hook.stage === 'test');
     this.hookId = current?.id;
+    this.hookVersion = current?.version;
     if (current?.stage === 'check' || current?.stage === 'run' || current?.stage === 'test') this.hookStage = current.stage;
   }
 }

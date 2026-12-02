@@ -88,9 +88,16 @@ test("createDependencySbomEvidenceProvider: category is 'dependency-sbom' and ru
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
+		// The audit's report is a finding only for a package the lockfile says is installed.
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: { '': { name: 'root', version: '1.0.0' }, 'node_modules/flask': { version: '2.0.0', resolved: 'https://registry.npmjs.org/flask/-/flask-2.0.0.tgz' } },
+		}));
+		execFileSync('git', ['add', '.'], { cwd: repo });
+		execFileSync('git', ['commit', '-q', '-m', 'lock flask'], { cwd: repo });
 		_setPkgAuditExecuteForTests(async (input: ToolInput) => {
 			assert.equal(input['manager'], 'npm');
-			return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: { flask: { range: '2.0.0', via: [{ source: 1, severity: 'high', url: 'https://example.com/advisory' }] } } } });
+			return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: { flask: { range: '2.0.0', nodes: ['node_modules/flask'], via: [{ source: 1, severity: 'high', url: 'https://example.com/advisory' }] } } } });
 		});
 		const provider = createDependencySbomEvidenceProvider(repo);
 		assert.equal(provider.category, 'dependency-sbom');

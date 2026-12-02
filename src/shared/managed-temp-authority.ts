@@ -2,7 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { link, lstat, mkdir, open, realpath, stat, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join } from 'node:path';
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { PATHS } from './paths.js';
 
 export interface ProjectTempLocation {
@@ -69,11 +70,12 @@ function requireUid(): number {
 }
 
 async function stateDirectory(path: string, create: boolean): Promise<string> {
-  if (!isAbsolute(path) || path === dirname(path)) {
+  const requested = resolve(path);
+  if (!isAbsolute(path) || requested === dirname(requested)) {
     throw new TempPathError('Managed temp state requires a dedicated absolute directory');
   }
-  const parent = await realpath(dirname(path));
-  const directory = join(parent, basename(path));
+  const parent = await realpath(dirname(requested));
+  const directory = join(parent, basename(requested));
   if (create) {
     try {
       await mkdir(directory, { mode: 0o700 });
@@ -152,9 +154,8 @@ async function readBinding(directory: string): Promise<AuthorityBinding | undefi
     const bytes = Buffer.alloc(Number(before.size) + 1);
     const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
     const after = await file.stat({ bigint: true });
-    if (BigInt(bytesRead) !== before.size || after.ctimeNs !== before.ctimeNs
-      // Removing the publisher's staging hard link can change ctime without changing the record.
-      && (after.mtimeNs !== before.mtimeNs || after.size !== before.size)) {
+    // Removing the publisher's staging hard link can change ctime without changing the record.
+    if (BigInt(bytesRead) !== before.size || after.mtimeNs !== before.mtimeNs || after.size !== before.size) {
       throw new TempPathError('Managed temp authority record changed during read');
     }
     if (!sameIdentity(identity(before), identity(await lstat(path, { bigint: true })))) {
@@ -225,17 +226,23 @@ async function openAuthority(directory: string, startupBase?: string): Promise<M
   await verifyBinding(binding, directory);
   const checkedBinding = binding;
   const managed = join(binding.payloadBase, '.insrc', 'temp');
+  async function verifyCurrentBinding(): Promise<void> {
+    await verifyBinding(checkedBinding, directory);
+    if (!isDeepStrictEqual(await readBinding(directory), checkedBinding)) {
+      throw new TempPathError('Managed temp authority changed after it was opened');
+    }
+  }
   return {
     stateDirectory: directory,
     payloadBase: binding.payloadBase,
     async resolve(fullProjectPath) {
-      await verifyBinding(checkedBinding, directory);
+      await verifyCurrentBinding();
       const canonicalPath = await canonicalDirectory(fullProjectPath);
       const projectKey = createHash('sha256').update(canonicalPath, 'utf8').digest('hex');
       return { kind: 'project', canonicalPath, projectKey, root: join(managed, projectKey) };
     },
     async daemonScope() {
-      await verifyBinding(checkedBinding, directory);
+      await verifyCurrentBinding();
       const installationId = checkedBinding.installationId;
       const scopeKey = `daemon-${installationId}`;
       return { kind: 'daemon', installationId, scopeKey, root: join(managed, scopeKey) };

@@ -1,0 +1,30 @@
+{
+  "task": "s4/t10",
+  "status": "halted-at-approved-feasibility-gate",
+  "productionIntegrated": false,
+  "productionSourcesMatchTask9Revision4": true,
+  "nativeCausalComparison": {
+    "passed": true,
+    "file": "native-causal-r1.json",
+    "coordinator": "d853eb1e-1cbd-457c-bcc4-8babf61198f2",
+    "baseline": "Original Search-focus-then-CodeMirror-focus theft reproduced on current VSCode with passive setSelection trace.",
+    "candidate": "Same compiled editor body and fixed host/inputs; only bootstrap boolean enables public guard. All6shortcut cases pass and background callbacks were blocked.",
+    "cleanup": "Both owned native processes confirmed closed."
+  },
+  "configuredBrowserCompatibility": {
+    "passed": false,
+    "coordinator": "e42b6345-8599-4e2b-9240-f16e7d3dbd87",
+    "freeze": "pre-browser-cohort-freeze-r2.json",
+    "failure": "Public node selection styling retained",
+    "scope": "After real pointer initialization and public NodeSelection transition, expected selected-node class assertion fails. Cause is unresolved: no claim of proven product regression versus fixture expectation.",
+    "notClaimed": [
+      "full current-selection/reentry compatibility",
+      "complete lifecycle/public-seam feasibility",
+      "production fix",
+      "Task10 pass",
+      "Task11 admission/performance pass"
+    ]
+  },
+  "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
+  "requiredDecision": "Approved PLAN4 mandates stop for design/human decision on selected styling/current selection/public-seam failure. Further diagnostic work or design revision requires that decision; no workaround or broad integration attempted."
+}

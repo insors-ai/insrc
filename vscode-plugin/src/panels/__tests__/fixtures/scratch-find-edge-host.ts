@@ -106,6 +106,7 @@ export async function run() {
     assert.equal(document.getText(), source); assert.equal(document.version, version); assert.equal(document.isDirty, false);
     assert.equal(await readFile(resolved.filePath, 'utf8'), source);
     result.rendererFocus=await read('.scratch-pane','return globalThis.__nativeRendererFocus;');
+    if(process.env['INSRC_NATIVE_CODE_FOCUS_TESTS']==='1')result.focusCandidate=await read('.scratch-pane','return globalThis.__scratchCodeFocusAudit;');
     result.events = await read('.scratch-pane', 'return globalThis.__findEdges.events;');
     assert.ok(result.events.some((event: any) => event.type === 'compositionstart' && event.trusted));
     // VS Code's preload may synthesize the ending event after actual protocol
@@ -114,6 +115,6 @@ export async function run() {
     assert.ok(result.events.some((event: any) => event.type === 'pointerdown' && event.target === 'Next match (Enter)' && event.trusted && event.disabled && event.prevented));
     assert.ok(result.events.some((event: any) => event.type === 'wheel' && event.trusted));
     result.sourceSha256 = createHash('sha256').update(source).digest('hex'); result.passed = true;
-  } catch (error) { result.error = String(error); result.stack = error instanceof Error ? error.stack : undefined; result.probe = await state().catch(() => undefined); result.workbenchFocus=await read('.monaco-workbench','return globalThis.__nativeSearchFocus;').catch(()=>undefined);result.rendererFocus=await read('.scratch-pane','return globalThis.__nativeRendererFocus;').catch(()=>undefined); result.events = await read('.scratch-pane', 'return globalThis.__findEdges?.events;').catch(() => undefined); throw error; }
+  } catch (error) { if(process.env['INSRC_NATIVE_CODE_FOCUS_TESTS']==='1')result.focusCandidate=await read('.scratch-pane','return globalThis.__scratchCodeFocusAudit;').catch(()=>undefined); result.error = String(error); result.stack = error instanceof Error ? error.stack : undefined; result.probe = await state().catch(() => undefined); result.workbenchFocus=await read('.monaco-workbench','return globalThis.__nativeSearchFocus;').catch(()=>undefined);result.rendererFocus=await read('.scratch-pane','return globalThis.__nativeRendererFocus;').catch(()=>undefined); result.events = await read('.scratch-pane', 'return globalThis.__findEdges?.events;').catch(() => undefined); throw error; }
   finally { await writeFile(join(root, 'find-edges.json'), JSON.stringify(result, null, 2)); await host.dispose(); }
 }

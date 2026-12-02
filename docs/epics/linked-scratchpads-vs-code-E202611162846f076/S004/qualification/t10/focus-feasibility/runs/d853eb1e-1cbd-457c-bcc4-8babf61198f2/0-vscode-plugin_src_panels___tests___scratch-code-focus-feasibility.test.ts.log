@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+not ok 1 - fixed public code focus compatibility preserves source selection callback styling and lifecycle
+  ---
+  duration_ms: 822.738317
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:1:335'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Actual lazy CodeMirror mounted; {"audit":{"enabled":true,"installed":1,"created":1,"destroyed":0,"calls":{},"forwarded":0,"blocked":0,"scoped":1,"denied":0,"disposed":0},"active":"&lt;div contenteditable=\"false\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" tabindex=\"0\"&gt;&lt;div contenteditable=\"false\" class=\"ProseMirror-widget\"&gt;&lt;/","selection":{"type":"text","anchor":28,"head":28},"html":"&lt;div class=\"milkdown\"&gt;&lt;div contenteditable=\"false\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" tabindex=\"0\"&gt;&lt;div contenteditable=\"false\" class=\"ProseMirror-widget\"&gt;&lt;/div&gt;&lt;h1 id=\"focus\"&gt;Focus&lt;/h1&gt;&lt;p&gt;Before paragraph.&lt;/p&gt;&lt;div class=\"milkdown-code-block\" contenteditable=\"false\"&gt;&lt;pre class=\"milkdown-code-block-placeholder\"&gt;&lt;code&gt;function demo() { return 1; }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;After paragraph.&lt;/p&gt;&lt;/div&gt;&lt;div class=\"crepe-drop-cursor milkdown-drop-indicator\" style=\"position: fixed; pointer-events: none; display: none; top: 0px; left: 0px;\"&gt;&lt;/div&gt;&lt;div class=\"milkdown-link-preview\" data-v-app=\"\" data-show=\"false\"&gt;&lt;div class=\"link-preview\"&gt;&lt;span class=\"milkdown-icon button link-icon\"&gt;&lt;svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\" width=\"24px\" fill=\"none\"&gt;\n    &lt;path d=\"M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z\"&gt;&lt;/path&gt;\n  &lt;/svg&gt;&lt;/span&gt;&lt;a href=\"\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"link-display\"&gt;&lt;/a&gt;&lt;span class=\"milkdown-icon button link-edit-button\"&gt;&lt;svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"&gt;\n    &lt;g clip-path=\"url(#clip0_1013_1585)\"&gt;\n      &lt;path d=\"M14.06 9.02L14.98 9.94L5.92 19H5V18.08L14.06 9.02ZM17.66 3C17.41 3 17.15 3.1 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04C21.1 6.6"}
+    Error: Actual lazy CodeMirror mounted; {"audit":{"enabled":true,"installed":1,"created":1,"destroyed":0,"calls":{},"forwarded":0,"blocked":0,"scoped":1,"denied":0,"disposed":0},"active":"&lt;div contenteditable=\"false\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" tabindex=\"0\"&gt;&lt;div contenteditable=\"false\" class=\"ProseMirror-widget\"&gt;&lt;/","selection":{"type":"text","anchor":28,"head":28},"html":"&lt;div class=\"milkdown\"&gt;&lt;div contenteditable=\"false\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" tabindex=\"0\"&gt;&lt;div contenteditable=\"false\" class=\"ProseMirror-widget\"&gt;&lt;/div&gt;&lt;h1 id=\"focus\"&gt;Focus&lt;/h1&gt;&lt;p&gt;Before paragraph.&lt;/p&gt;&lt;div class=\"milkdown-code-block\" contenteditable=\"false\"&gt;&lt;pre class=\"milkdown-code-block-placeholder\"&gt;&lt;code&gt;function demo() { return 1; }&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;After paragraph.&lt;/p&gt;&lt;/div&gt;&lt;div class=\"crepe-drop-cursor milkdown-drop-indicator\" style=\"position: fixed; pointer-events: none; display: none; top: 0px; left: 0px;\"&gt;&lt;/div&gt;&lt;div class=\"milkdown-link-preview\" data-v-app=\"\" data-show=\"false\"&gt;&lt;div class=\"link-preview\"&gt;&lt;span class=\"milkdown-icon button link-icon\"&gt;&lt;svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\" width=\"24px\" fill=\"none\"&gt;\n    &lt;path d=\"M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z\"&gt;&lt;/path&gt;\n  &lt;/svg&gt;&lt;/span&gt;&lt;a href=\"\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"link-display\"&gt;&lt;/a&gt;&lt;span class=\"milkdown-icon button link-edit-button\"&gt;&lt;svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"&gt;\n    &lt;g clip-path=\"url(#clip0_1013_1585)\"&gt;\n      &lt;path d=\"M14.06 9.02L14.98 9.94L5.92 19H5V18.08L14.06 9.02ZM17.66 3C17.41 3 17.15 3.1 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04C21.1 6.6"}
+        at ensure (http://127.0.0.1:33483/fixture.js:140073:21)
+        at run2 (http://127.0.0.1:33483/fixture.js:140099:5)</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:33483/fixture.js:140073:21)
+    run2 (http://127.0.0.1:33483/fixture.js:140099:5)</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:15:13)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained focus compatibility: /home/subho/.insrc/q28094975/insrc-code-focus-browser-aYldOf
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 961.077008

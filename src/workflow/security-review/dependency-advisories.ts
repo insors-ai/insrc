@@ -278,8 +278,8 @@ export function requirementsPhysicalLines(content: string): string[] {
 
 /**
  * The requirements files a manifest names, read ONCE: the root file and every file reachable from
- * it with '-r' or '-c', by any line reading that could name one (joined lines and physical lines
- * both, so no reader finds a file this one did not). A file is read only when it is admitted
+ * it with '-r' or '-c', as pip reads the directives (continued lines joined). The source scan reads the
+ * physical lines too, but only to look for package sources: it follows no file the walk did not reach. A file is read only when it is admitted
  * (a review target, when `admitted` is given) and a plain file; any other stays in `reached` so
  * coverage reports it, is never read and never followed. Everything that later needs a file's text
  * (the source scan, the pin export) takes it from `files`, never from the path again.
@@ -312,10 +312,10 @@ export function readRequirementsSnapshot(root: string, admitted?: ReadonlySet<st
 			return;
 		}
 		files.set(file, content);
-		for (const lines of [requirementsLogicalLines(content), requirementsPhysicalLines(content)]) {
-			for (const line of lines) {
-				for (const reference of requirementsReferences(line)) { walk(resolve(dirname(file), reference.path)); }
-			}
+		// Files are followed from the merged (logical) directives only, as pip reads them: a physical fragment of a
+		// continued line (`-r more.txt \`) is no directive of its own and must not name a path of its own.
+		for (const line of requirementsLogicalLines(content)) {
+			for (const reference of requirementsReferences(line)) { walk(resolve(dirname(file), reference.path)); }
 		}
 	};
 	walk(resolve(root));

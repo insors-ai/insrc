@@ -378,3 +378,26 @@ test('verifyManagerClosureCoverage: the pip snapshot holds exactly the files tha
 		rmSync(repo, { recursive: true, force: true });
 	}
 });
+
+test('verifyManagerClosureCoverage: a continued include with every real file declared as a target is covered, and the export reads it', async () => {
+	const repo = tmpRepo();
+	try {
+		// '-r \<newline>more.txt' is one directive naming more.txt; its first physical fragment names no file.
+		writeFileSync(join(repo, 'requirements.txt'), '-r \\\nmore.txt\nflask==2.0.0\n');
+		writeFileSync(join(repo, 'more.txt'), 'six==1.16.0\n');
+		const entries = [{ path: 'requirements.txt' }, { path: 'more.txt' }];
+		const covered = await verifyManagerClosureCoverage(repo, { entries }, 'pip', repo);
+		assert.equal(covered.covered, true, JSON.stringify(covered));
+		const { generatePipRequirementsExport } = await import('../lockfile-export.js');
+		const out = mkdtempSync(join(tmpdir(), 'insrc-closure-out-'));
+		try {
+			const exported = covered.covered ? generatePipRequirementsExport(repo, out, covered.requirements) : undefined;
+			assert.deepEqual([...(exported?.includedNames ?? [])].sort(), ['flask', 'six']);
+		} finally { rmSync(out, { recursive: true, force: true }); }
+		// The same with Windows line ends.
+		writeFileSync(join(repo, 'requirements.txt'), '-r \\\r\nmore.txt\r\nflask==2.0.0\r\n');
+		assert.equal((await verifyManagerClosureCoverage(repo, { entries }, 'pip', repo)).covered, true);
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
+});

@@ -49,6 +49,7 @@ export const PATHS = {
   // an error pane). A startup reconciler in the workbench prunes any
   // file here that no open editor references.
   tmp:         join(INSRC_DIR, 'tmp'),
+  managedTempAuthority: join(INSRC_DIR, 'managed-temp-authority'),
   /**
    * Returns the per-session output spill directory
    * (conversation-flow-refinement.md Phase 2). The spill-writer

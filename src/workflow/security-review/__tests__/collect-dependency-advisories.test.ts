@@ -281,14 +281,17 @@ test("collectDependencyAdvisories: a confirmed match is NEVER suppressed because
 		// an input-fidelity gap. The two are different packages in different
 		// ecosystems and must never be conflated.
 		writeFileSync(join(repo, 'package.json'), '{}\n');
-		writeFileSync(join(repo, 'package-lock.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: { '': { name: 'root', version: '1.0.0' }, 'node_modules/flask': { version: '2.0.0', resolved: 'https://registry.npmjs.org/flask/-/flask-2.0.0.tgz' } },
+		}));
 		mkdirSync(join(repo, 'sub'));
 		writeFileSync(join(repo, 'sub', 'requirements.txt'), 'flask>=2.0.0\n');
 		execFileSync('git', ['add', '.'], { cwd: repo });
 		execFileSync('git', ['commit', '-q', '-m', 'add managers'], { cwd: repo });
 		_setPkgAuditExecuteForTests(async (input: ToolInput) => {
 			if (input['manager'] === 'npm') {
-				return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: { flask: { range: '2.0.0', via: [{ source: 1, severity: 'high', url: 'https://example.com/advisory' }] } } } });
+				return okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: { flask: { range: '2.0.0', nodes: ['node_modules/flask'], via: [{ source: 1, severity: 'high', url: 'https://example.com/advisory' }] } } } });
 			}
 			return okResult({ manager: 'pip', exitCode: 0, parsed: { dependencies: [] } });
 		});
@@ -1144,27 +1147,46 @@ test('collectDependencyAdvisories: npm -- a version match against an instance fr
 	}
 });
 
-test('collectDependencyAdvisories: npm -- a scoped package that names no source is not clean when the project sends its scope to another registry', async () => {
+test('collectDependencyAdvisories: npm -- a scoped package that names no source is not clean, whoever sets its scope\'s registry; an unscoped one still is', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
 		writeFileSync(join(repo, 'package.json'), '{}\n');
-		writeFileSync(join(repo, '.npmrc'), 'registry=https://registry.npmjs.org/\n@corp:registry=https://private.example/\n');
+		// No scope mapping in the project: npm's user or global settings may still send a scope elsewhere.
 		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
 			lockfileVersion: 3,
 			packages: {
 				'': { name: 'root', version: '1.0.0' },
 				'node_modules/@corp/pkg': { version: '1.0.0' },
-				'node_modules/@other/pkg': { version: '2.0.0' },
+				'node_modules/@sourced/pkg': { version: '2.0.0', resolved: 'https://registry.npmjs.org/@sourced/pkg/-/pkg-2.0.0.tgz' },
 				'node_modules/plain': { version: '3.0.0' },
 			},
 		}));
 		_setConfigGetForTests(async () => shellOk('https://registry.npmjs.org/\n'));
 		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
-		// Only the scope with a registry of its own is held back; the others still come from the registry the audit asked.
-		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:@other/pkg@2.0.0', 'npm:plain@3.0.0']);
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:@sourced/pkg@2.0.0', 'npm:plain@3.0.0']);
 		assert.ok(result.unresolvedDependencies.some(n => n.includes('npm:@corp/pkg@1.0.0')), JSON.stringify(result.unresolvedDependencies));
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: npm -- a package with no known installed version is a lead, never a confirmed finding, even when the audit range is one exact version', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages: { '': { name: 'root', version: '1.0.0' }, 'node_modules/demo': {} } }));
+		_setConfigGetForTests(async () => ({ stdout: '', stderr: 'no', code: 1, spawnError: false, timedOut: false, stdoutTruncated: false }));
+		_setPkgAuditExecuteForTests(async () => okResult({
+			manager: 'npm', exitCode: 1,
+			parsed: { vulnerabilities: { demo: { range: '1.0.0', severity: 'high', via: [{ url: 'GHSA-1', range: '<2.0.0' }], nodes: ['node_modules/demo'] } } },
+		}));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.matches], []);
+		assert.deepEqual([...result.queriedCoordinates], []);
+		assert.ok(result.unresolvedDependencies.some(n => n.includes('npm:demo')), JSON.stringify(result.unresolvedDependencies));
 	} finally {
 		cleanup(repo);
 	}

@@ -1,0 +1,260 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { constants } from 'node:fs';
+import { link, lstat, mkdir, open, realpath, stat, unlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join } from 'node:path';
+import { PATHS } from './paths.js';
+
+export interface ProjectTempLocation {
+  readonly kind: 'project';
+  readonly canonicalPath: string;
+  readonly projectKey: string;
+  readonly root: string;
+}
+
+export interface DaemonTempLocation {
+  readonly kind: 'daemon';
+  readonly installationId: string;
+  readonly scopeKey: string;
+  readonly root: string;
+}
+
+export type ManagedTempScope = ProjectTempLocation | DaemonTempLocation;
+
+export class TempPathError extends Error {
+  override readonly name = 'TempPathError';
+}
+
+interface FileIdentity {
+  readonly device: string;
+  readonly inode: string;
+}
+
+interface AuthorityBinding {
+  readonly version: 1;
+  readonly installationId: string;
+  readonly payloadBase: string;
+  readonly payloadIdentity: FileIdentity;
+  readonly stateDirectory: string;
+  readonly stateIdentity: FileIdentity;
+}
+
+export interface ManagedTempAuthority {
+  readonly stateDirectory: string;
+  readonly payloadBase: string;
+  resolve(fullProjectPath: string): Promise<ProjectTempLocation>;
+  daemonScope(): Promise<DaemonTempLocation>;
+}
+
+const BINDING = 'binding.json';
+const BINDING_LIMIT = 64 * 1024;
+
+/** Capture at daemon or isolated-run startup, before constructing child environments. */
+export function captureManagedTempBase(): string {
+  return tmpdir();
+}
+
+function identity(info: { dev: bigint; ino: bigint }): FileIdentity {
+  return { device: String(info.dev), inode: String(info.ino) };
+}
+
+function sameIdentity(first: FileIdentity, second: FileIdentity): boolean {
+  return first.device === second.device && first.inode === second.inode;
+}
+
+function requireUid(): number {
+  const uid = process.getuid?.();
+  if (uid === undefined) throw new TempPathError('Managed temp authority requires verified filesystem ownership');
+  return uid;
+}
+
+async function stateDirectory(path: string, create: boolean): Promise<string> {
+  if (!isAbsolute(path) || path === dirname(path)) {
+    throw new TempPathError('Managed temp state requires a dedicated absolute directory');
+  }
+  const parent = await realpath(dirname(path));
+  const directory = join(parent, basename(path));
+  if (create) {
+    try {
+      await mkdir(directory, { mode: 0o700 });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+    // A directory created by a concurrent initializer must also be durable.
+    await syncDirectory(parent);
+  }
+  return directory;
+}
+
+async function verifyState(path: string): Promise<FileIdentity> {
+  const info = await lstat(path, { bigint: true });
+  if (!info.isDirectory() || info.uid !== BigInt(requireUid()) || (info.mode & 0o077n) !== 0n
+    || await realpath(path) !== path) {
+    throw new TempPathError('Managed temp state directory is not private, owned and canonical');
+  }
+  return identity(info);
+}
+
+async function canonicalDirectory(path: string): Promise<string> {
+  if (!isAbsolute(path)) throw new TempPathError('Managed temp requires an absolute directory path');
+  try {
+    const canonical = await realpath(path);
+    if (!(await stat(canonical)).isDirectory()) throw new TempPathError('Managed temp path must be a directory');
+    return canonical;
+  } catch (cause) {
+    if (cause instanceof TempPathError) throw cause;
+    throw new TempPathError('Managed temp path cannot be canonicalized', { cause });
+  }
+}
+
+function isIdentity(value: unknown): value is FileIdentity {
+  return typeof value === 'object' && value !== null && 'device' in value && 'inode' in value
+    && typeof value.device === 'string' && /^\d+$/.test(value.device)
+    && typeof value.inode === 'string' && /^\d+$/.test(value.inode);
+}
+
+function readRecord(bytes: Buffer): AuthorityBinding {
+  let value: unknown;
+  try {
+    value = JSON.parse(bytes.toString('utf8'));
+  } catch (cause) {
+    throw new TempPathError('Invalid managed temp authority record', { cause });
+  }
+  if (typeof value !== 'object' || value === null || !('version' in value) || value.version !== 1
+    || !('installationId' in value) || typeof value.installationId !== 'string'
+    || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.installationId)
+    || !('payloadBase' in value) || typeof value.payloadBase !== 'string' || !isAbsolute(value.payloadBase)
+    || !('stateDirectory' in value) || typeof value.stateDirectory !== 'string' || !isAbsolute(value.stateDirectory)
+    || !('payloadIdentity' in value) || !isIdentity(value.payloadIdentity)
+    || !('stateIdentity' in value) || !isIdentity(value.stateIdentity)) {
+    throw new TempPathError('Invalid managed temp authority record');
+  }
+  return {
+    version: value.version, installationId: value.installationId, payloadBase: value.payloadBase,
+    payloadIdentity: value.payloadIdentity, stateDirectory: value.stateDirectory, stateIdentity: value.stateIdentity,
+  };
+}
+
+async function readBinding(directory: string): Promise<AuthorityBinding | undefined> {
+  const path = join(directory, BINDING);
+  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return undefined;
+      throw error;
+    });
+  if (file === undefined) return undefined;
+  try {
+    const before = await file.stat({ bigint: true });
+    if (!before.isFile() || before.uid !== BigInt(requireUid()) || (before.mode & 0o077n) !== 0n
+      || before.size > BigInt(BINDING_LIMIT)) {
+      throw new TempPathError('Managed temp authority record is not a bounded, private, owned file');
+    }
+    const bytes = Buffer.alloc(Number(before.size) + 1);
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
+    const after = await file.stat({ bigint: true });
+    if (BigInt(bytesRead) !== before.size || after.ctimeNs !== before.ctimeNs
+      // Removing the publisher's staging hard link can change ctime without changing the record.
+      && (after.mtimeNs !== before.mtimeNs || after.size !== before.size)) {
+      throw new TempPathError('Managed temp authority record changed during read');
+    }
+    if (!sameIdentity(identity(before), identity(await lstat(path, { bigint: true })))) {
+      throw new TempPathError('Managed temp authority record was replaced during read');
+    }
+    return readRecord(bytes.subarray(0, bytesRead));
+  } finally {
+    await file.close();
+  }
+}
+
+async function syncDirectory(path: string): Promise<void> {
+  const directory = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try { await directory.sync(); } finally { await directory.close(); }
+}
+
+async function publishBinding(binding: AuthorityBinding): Promise<void> {
+  const directory = binding.stateDirectory;
+  const staged = join(directory, `.binding-${randomUUID()}`);
+  const file = await open(staged, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(JSON.stringify(binding) + '\n');
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    if (!sameIdentity(await verifyState(directory), binding.stateIdentity)) {
+      throw new TempPathError('Managed temp state directory changed during publication');
+    }
+    try {
+      await link(staged, join(directory, BINDING));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+  } finally {
+    // Do not act on a staging pathname once its containing directory has changed.
+    if (sameIdentity(await verifyState(directory), binding.stateIdentity)) await unlink(staged);
+  }
+  await syncDirectory(directory);
+}
+
+async function verifyBinding(binding: AuthorityBinding, directory: string): Promise<void> {
+  if (binding.stateDirectory !== directory || !sameIdentity(await verifyState(directory), binding.stateIdentity)) {
+    throw new TempPathError('Managed temp state directory does not match the authority binding');
+  }
+  if (await canonicalDirectory(binding.payloadBase) !== binding.payloadBase
+    || !sameIdentity(identity(await stat(binding.payloadBase, { bigint: true })), binding.payloadIdentity)) {
+    throw new TempPathError('Managed temp payload filesystem does not match the authority binding');
+  }
+}
+
+async function openAuthority(directory: string, startupBase?: string): Promise<ManagedTempAuthority> {
+  const stateIdentity = await verifyState(directory);
+  const payloadBase = startupBase === undefined ? undefined : await canonicalDirectory(startupBase);
+  let binding = await readBinding(directory);
+  if (binding === undefined && payloadBase !== undefined) {
+    await publishBinding({
+      version: 1, installationId: randomUUID(), payloadBase,
+      payloadIdentity: identity(await stat(payloadBase, { bigint: true })), stateDirectory: directory, stateIdentity,
+    });
+    binding = await readBinding(directory);
+  }
+  if (binding === undefined) throw new TempPathError('Managed temp authority has not been initialized');
+  if (payloadBase !== undefined && binding.payloadBase !== payloadBase) {
+    throw new TempPathError('Startup temp base differs from the installed managed temp binding');
+  }
+  await verifyBinding(binding, directory);
+  const checkedBinding = binding;
+  const managed = join(binding.payloadBase, '.insrc', 'temp');
+  return {
+    stateDirectory: directory,
+    payloadBase: binding.payloadBase,
+    async resolve(fullProjectPath) {
+      await verifyBinding(checkedBinding, directory);
+      const canonicalPath = await canonicalDirectory(fullProjectPath);
+      const projectKey = createHash('sha256').update(canonicalPath, 'utf8').digest('hex');
+      return { kind: 'project', canonicalPath, projectKey, root: join(managed, projectKey) };
+    },
+    async daemonScope() {
+      await verifyBinding(checkedBinding, directory);
+      const installationId = checkedBinding.installationId;
+      const scopeKey = `daemon-${installationId}`;
+      return { kind: 'daemon', installationId, scopeKey, root: join(managed, scopeKey) };
+    },
+  };
+}
+
+/** An initializer must pass the captured host base explicitly. Existing bindings cannot be changed here. */
+export async function initializeManagedTempAuthority(
+  startupBase: string,
+  statePath: string = PATHS.managedTempAuthority,
+): Promise<ManagedTempAuthority> {
+  requireUid();
+  if (!isAbsolute(startupBase)) throw new TempPathError('Managed temp startup base must be absolute');
+  return openAuthority(await stateDirectory(statePath, true), startupBase);
+}
+
+/** Daemon, MCP, and nested local consumers use the binding instead of their ambient temp environment. */
+export async function openManagedTempAuthority(statePath: string = PATHS.managedTempAuthority): Promise<ManagedTempAuthority> {
+  requireUid();
+  return openAuthority(await stateDirectory(statePath, false));
+}

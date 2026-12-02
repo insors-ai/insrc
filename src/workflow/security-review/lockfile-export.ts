@@ -278,7 +278,9 @@ function foreignSourceNotes(root: string, manifestDir: string, files: ReadonlyMa
 				// pip expands ${NAME} (capitals, digits and underscore) before it reads the line, from the environment
 				// of whoever installs: an option or a path built that way is unknown here.
 				if (/\$\{[A-Z0-9_]+\}/.test(line)) { note(index, 'uses an environment variable, so what the line names is unknown'); }
-				for (const reference of requirementsReferences(line)) {
+				// Only the merged directives name files (as pip reads them, and as the coverage walk follows them);
+				// the physical reading is searched for sources alone.
+				for (const reference of lines === readings[0] ? requirementsReferences(line) : []) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }
 					const text = files.get(included);

@@ -245,14 +245,14 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-01T20:41:38.480Z on commit `fa03d139b`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-02T06:01:43.959Z on commit `e84b7305e`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
-no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle
+the gate ran no test: every named test of this Task was reported by the builder
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/README.md; T10-EVIDENCE.json; native-reports/5207a10f-b451-46ce-beed-14672518b6db/current-authoring.json; narrow-pane/insrc-scratch-host-svRLDe/authoring.json records222pxviewport/H1width0. Both-host other passed native roles retained, no waiver or product fix.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/manifest.json; both-host dated-matrix, authoring, native-actions, guards and15-role lifecycle reports. Fresh final-runtime native/guard/edge runs963f4045 andf9c89594; approved-fix actual authoring/creation runs27304488,15d17d38(matrix pass only) andb8ad48ad. Exact runtime/current source matches recorded pre-cohort freezes; all required cases actually ran.
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/floor-dated-grouped.json and current-dated-grouped.json; coordinator7163e597-3538-49ca-901e-fcab97fb21ba and72a8b348-ff5f-493f-b73a-801639f850f6; frozen T10-FREEZE-r7.json unchanged product/runtime; exact prose/caption/lazyfoldedcode, locked/editable, caret/focus, trustedkeyboard/Tab, cancelledreveal, no source/actions, both screenshots inspected.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/floor-dated-grouped.json and current-dated-grouped.json; original pre-cohort native-cohort-basis.json SHA bound in each report. Both-host locked/editable keyboard/Tab/counts, exact prose/caption/lazy folded code, focus/caret/source/reveal cancellation pass. Narrow responsive-native and refreshed find-edge reports supplement; no skipped native execution or override.

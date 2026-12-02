@@ -325,3 +325,39 @@ test('initial-settlement-and-one-reconnect-per-verified-ready-identity', async (
     assert.equal(settlements, 1);
   } finally { activation.dispose(); }
 });
+
+test('activation observes a busy installation becoming ready and later instance changes', async () => {
+  const f = selectedHome();
+  const status = new FakeStatus();
+  let view = f.observation('busy');
+  let reads = 0;
+  let settlements = 0;
+  const signals: AbortSignal[] = [];
+  const ready = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  const activation = createInstallerActivation({ status, client: clientReturning('stopped'),
+    control: { location: f.location, inspect: async () => { reads++; return view; },
+      execute: async () => assert.fail('the observer admits no mutation') },
+    pollMs: 10, onSettled: () => { settlements++; },
+    onReady: signal => { signals.push(signal); ready[signals.length - 1]?.resolve(); },
+  });
+  try {
+    activation.start();
+    await settle();
+    assert.equal(settlements, 1);
+    assert.equal(status.current().state, 'unknown');
+    view = f.ready('release-1', 'instance-1');
+    await ready[0]!.promise;
+    await settle();
+    assert.equal(signals.length, 1);
+    view = f.ready('release-1', 'instance-2');
+    await ready[1]!.promise;
+    assert.equal(signals[0]!.aborted, true);
+    assert.equal(status.current().state, 'running');
+    const beforeDispose = reads;
+    activation.dispose();
+    await settle();
+    assert.equal(reads, beforeDispose);
+    assert.equal(signals[1]!.aborted, true);
+    assert.equal(settlements, 1);
+  } finally { activation.dispose(); }
+});

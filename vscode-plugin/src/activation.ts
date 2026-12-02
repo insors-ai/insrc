@@ -68,7 +68,7 @@ export async function runReachabilityProbe(deps: ActivationDeps): Promise<Daemon
   }
 
   const state = toUiState(reachability);
-  if (!deps.signal?.aborted) deps.status.set({ state });
+  if (!deps.signal?.aborted && deps.status.current().state !== state) deps.status.set({ state });
   return state;
 }
 
@@ -116,6 +116,7 @@ export function createDaemonConnection(address: string) {
 interface InstallerActivationDeps extends Pick<ActivationDeps, 'client' | 'status' | 'probeTimeoutMs' | 'onSettled'> {
   control?: Pick<InstallerControl, 'location' | 'inspect' | 'execute'> | undefined;
   onReady(signal: AbortSignal, managed: boolean): Promise<void> | void;
+  pollMs?: number;
 }
 
 /** Classifies one selected installation per window and reconciles verified readiness on demand. */
@@ -123,6 +124,7 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
   const lifecycle = new AbortController();
   const budget = deps.probeTimeoutMs ?? DEFAULT_PROBE_TIMEOUT_MS;
   let pendingProbe: AbortController | undefined;
+  let poll: ReturnType<typeof setTimeout> | undefined;
   let ready: { key: string; abort: AbortController } | undefined;
   const completed = new Set<string>();
   let mcpTarget: McpLaunchTarget | undefined;
@@ -216,13 +218,23 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
     }
   }
 
+  function observeLater() {
+    if (!deps.control || lifecycle.signal.aborted) return;
+    poll = setTimeout(() => {
+      poll = undefined;
+      if (pendingProbe) { observeLater(); return; }
+      void refresh().catch(() => { /* The next bounded observation can retry. */ }).finally(observeLater);
+    }, deps.pollMs ?? 15_000);
+    poll.unref();
+  }
+
   return {
     start() {
       if (started || lifecycle.signal.aborted) return;
       started = true;
       activateExtension({ ...deps, signal: lifecycle.signal, probe: async () => {
         await new Promise<void>(resolve => setImmediate(resolve));
-        await refresh(true);
+        try { await refresh(true); } finally { observeLater(); }
       } });
     },
     refresh: () => refresh(),
@@ -230,6 +242,7 @@ export function createInstallerActivation(deps: InstallerActivationDeps) {
     allowsLegacyMcp: () => legacy,
     dispose() {
       lifecycle.abort();
+      if (poll !== undefined) clearTimeout(poll);
       pendingProbe?.abort();
       clearReady();
     },

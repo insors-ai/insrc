@@ -27,7 +27,7 @@
     "storyTitle": "Dated entries in pads",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 5,
         "contentHash": "b06a80a8f1ff756bf84dc053112e9f3e1a938c14b83b4c47df735492897e9b3b",
@@ -38,9 +38,20 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:50:48.880Z"
+      }
     },
     "envelope": {
+      "description": "",
+      "references": [],
       "attachments": []
     },
     "revision": 5

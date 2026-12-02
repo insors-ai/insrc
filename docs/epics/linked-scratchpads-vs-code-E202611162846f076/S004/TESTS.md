@@ -245,14 +245,14 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-02T11:05:55.628Z on commit `e5a0ad5b1`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-02T13:39:42.544Z on commit `c41556d4c`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/manifest.json; configured-browser background selectNode steals external focus and changes model selection; corrected styling checks pass, complete feasibility and final runtime absent.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/manifest.json; readonly explicit-return failure in both baseline/candidate occurs before actual inner-selection, selected-state/lazy/final lifecycle proof. No final integrated both-host runtime.
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md; native-causal-r1.json remains partial Search proof, insufficient to waive newly reproduced selectNode focus theft or qualify full group.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/FINDING.md; this round is inconclusive before mandatory background-node negative control, no new native causal/reentry coverage. Prior native-causal-r1 partial proof retained as historical.

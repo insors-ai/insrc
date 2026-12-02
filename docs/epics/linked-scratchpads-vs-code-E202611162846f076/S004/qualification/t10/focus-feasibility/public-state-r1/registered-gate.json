@@ -1,0 +1,125 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t10",
+    "passed": false,
+    "checks": [
+      {
+        "check": "Trusted bottom click, existing-entry edits/date retention, locked unlock/create, correct top focus and repeated click handling pass on actual required floor/current host versions.",
+        "satisfied": false,
+        "evidence": "Relevant native creation assertions exist in scratch-dated-t10-native.test.ts and scratch-dated-matrix-host.ts, but no final integrated floor/current qualification exists. The current public-state baseline and candidate both fail explicit return."
+      },
+      {
+        "check": "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
+        "satisfied": false,
+        "evidence": "Historical lifecycle evidence is retained, but public-state-r1/FINDING.md explicitly reports no final integrated both-host runtime. NativeDatedAuthoringLifecycle is reported failed, with no gate-run cases."
+      },
+      {
+        "check": "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
+        "satisfied": false,
+        "evidence": "scratch-dated-grouped-host.ts exercises Enter/Space toggles, aria-expanded, Tab exclusion, prose/caption/lazy-code reveal, folding and unchanged source. These checks have no passing current Task10 execution; NativeGroupedFindAndAccessibility is reported failed."
+      },
+      {
+        "check": "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
+        "satisfied": false,
+        "evidence": "pre-browser-freeze.json records input/tool hashes and the retained run records Node v22.22.1; cleanup.json confirms closure without evidence errors. However, this aborted browser round supplies no complete final both-host native qualification and associated provenance."
+      },
+      {
+        "check": "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance.",
+        "satisfied": false,
+        "evidence": "The native matrix fixture contains all four creation variants and exact separate creation/typing Undo/Redo assertions. No current integrated candidate run qualifies them; historical reports cannot meet this requirement."
+      },
+      {
+        "check": "Before production wiring, freeze one fixed small actual-configured public-state candidate and genuine owned current-native causal comparison. Verify original runtime instance against exported typed CodeMirrorBlock and selected Ref; no unchecked casts/private field access. Adapt selectNode only through that authoritative public selected value, never original focus-taking selectNode, even within an intentional focus scope. Prove selected/deselected styling while actual NodeSelection is current, exact model kind/range/direction and external focus preserved during background text/node synchronization, delegated receiver/return/optional callback availability, dom/contentDOM/multiType/update identity, startup reconstruction, selected unmounted placeholder followed by actual CM mount, offscreen teardown/rebuild, config/theme/preview behavior and destroy/listener/scope cleanup. Include current selection on pointer/Tab/Escape/native-command return after canonical updates/Undo/lock changes, rapid and settled native Search from locked/editable code/prose/query and sibling/peer/native-window ownership. Original selectNode also initialized lazy CM: public selected assignment alone is not lifecycle proof. Mock-only/static API/partial Search success is insufficient. Preserve every attempt and stop for human/design decision if public state, another delegated callback, current-selection/reentry or lifecycle fails.",
+        "satisfied": false,
+        "evidence": "The fixture genuinely imports CodeMirrorBlock, narrows with instanceof and assigns original block.selected.value without calling original selectNode in candidate mode. Nevertheless, retained TAP records 0 passes and 2 failures at 'Explicit public return reaches editor'. manifest.json states nodeSelectionAdaptationExercised=false and nodeDestroyOnceProved=false; lifecycle, styling and reentry proof were not reached."
+      },
+      {
+        "check": "Only after complete fixed feasibility passes integrate the typed per-view public factory/selection-state adapter before positive initialization readiness. Sole delegation exception is selectNode display via verified original selected.value, with original focus-neutral deselectNode and all other optional callbacks/receivers/return values preserved. Do not force CSS classes or maintain a second selected store. Original focus-taking setSelection runs only for exact live pane/view/native-document/root focus ownership or an independently validated synchronous exact-view focus-only scope. Check identity/version/sequence/conflict/deletion/failure/readiness BEFORE transfer and clear scope in finally. Use current model/user-selected caret on explicit return; no cached replay, forced model selection, clearing, fake input, source/proof/public IPC change, vendor-private fields/prototype patches, renderer/library replacement or after-theft refocus. Missing/foreign public instance/state withholds readiness; no automatic fallback implementation.",
+        "satisfied": false,
+        "evidence": "Commit c41556d4c changes only qualification fixtures and evidence. The adapter is explicitly fixture-only, and public-state-r1/manifest.json records productionIntegrated=false. Halting was appropriate, but the required production integration and readiness behavior are absent."
+      },
+      {
+        "check": "Following integration, refresh affected Task8 safety, Task9 actual package/portable rollback/new pre-cohort freeze, then rerun BOTH required hosts against exact final runtime: full authoring/actions/15-role lifecycle, source/history/proof/lock/Save/autosave/recovery/IME/Send, dated creation/guards/grouped/caption/lazy/folded Find and native Search focus. Include rapid and settled real shortcuts from prose/code/query, other-field/peer-pane/native-window focus, canonical edits while away and exact current selection/styling on return. Old runtime passes and prototype passes are historical, never final-current qualification.",
+        "satisfied": false,
+        "evidence": "Production integration never occurred. The new freeze references the previous Task9 revision-4 certificate; no post-integration Task8/9 refresh or final both-host cohort exists. FINDING.md explicitly says no new native cohort was attempted."
+      },
+      {
+        "check": "Task10 remains incomplete until all existing and added checks pass registered validation, without accounting/performance override. This explicit forward revisit of t8/t9 after bounded t10 integration preserves original IDs/dependencies and historical Task5 ordering exception; it is not a retroactive order claim. Task11 remains unadmitted until current Task10 passes.",
+        "satisfied": true,
+        "evidence": "The current manifest records task10Passed=false and task11Admitted=false. Task11 retains its dependency on Task10; Task8/9 amendments describe the forward refresh without changing original dependency IDs. Registered Task10 tests remain failed."
+      },
+      {
+        "check": "Fixed feasibility requires a causal negative control: on the pinned current host and same real configured candidate fixture, retain the unadapted Search-focus-then-code-focus-theft result with passive context-fenced diagnostics. Then rerun the same fixed source/configuration/input sequence with ONLY the proposed public adapter added. Baseline non-reproduction, stack-wrapper-only or timing/workload variation is inconclusive/failed feasibility and stops integration; never select a passing retry. Preserve all failures and configuration differences. This correctness proof does not alter original performance input, clocks or foreground focus. Retain styling-diagnostics-r1 and select-node-failure-r1 including false registered verdicts. Configured public-API background node-selection baseline must reproduce external focus and model-selection failure with the previous unadapted callback, then prove both remain correct with the public-state candidate. This browser baseline does not substitute for genuine native Search negative control or full native reentry coverage.",
+        "satisfied": false,
+        "evidence": "Historical native-causal-r1.json retains the VSCode 1.148.0 negative control and partial candidate success; styling-diagnostics-r1 and select-node-failure-r1 are also retained. For the new public-state candidate, manifest.json records baselineReproduced=false. Both modes fail before the mandatory background-node comparison, and FINDING.md identifies a changed readonly handoff. Current causal feasibility is inconclusive."
+      },
+      {
+        "check": "The HLD10/LLD4 extension of PublicViewCompatibilityGate is NEW focus feasibility work executed under open Task10 and its existing NativeDatedAuthoringLifecycle/NativeGroupedFindAndAccessibility groups. Coverage may reference historical Task1 for unchanged day-view behavior plus Task10 for the amended public-state obligations. Never relabel Task1's earlier pass as public-state qualification, reopen/erase completed outcomes, add duplicate named groups or bypass current Task10 validation.",
+        "satisfied": true,
+        "evidence": "TESTS.md retains Task1's historical PublicViewCompatibilityGate result separately. The current Task10 entry uses the two existing live group names, reports both failed and does not claim Task1 qualifies the public-state amendment."
+      },
+      {
+        "check": "live: NativeDatedAuthoringLifecycle",
+        "satisfied": false,
+        "evidence": "TESTS-2846f076fd5f785f-s4.json contains cases=[] and files=[] for this group and reports fail. The cited public-state-r1/manifest.json exists and agrees with the retained two-failure TAP. Relevant native fixtures exist, but nothing ran under this named group in the gate."
+      },
+      {
+        "check": "live: NativeGroupedFindAndAccessibility",
+        "satisfied": false,
+        "evidence": "The registered group has cases=[] and files=[] and reports fail. Its cited FINDING.md exists and confirms the aborted comparison, missing background-node proof and absent new native coverage. Historical Search success is explicitly partial."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "Task commit c41556d4c stays within qualification fixtures and evidence, but feasibility fails before mandatory proofs; production integration, refreshed packaging and final both-host qualification are absent, and both required live groups fail.",
+    "testsPassed": false,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10526,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": false,
+        "command": "",
+        "exitCode": null,
+        "timedOut": false,
+        "durationMs": 0,
+        "outputTail": "",
+        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility",
+        "files": [],
+        "namedTests": [
+          {
+            "name": "NativeDatedAuthoringLifecycle",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/manifest.json; readonly explicit-return failure in both baseline/candidate occurs before actual inner-selection, selected-state/lazy/final lifecycle proof. No final integrated both-host runtime."
+            }
+          },
+          {
+            "name": "NativeGroupedFindAndAccessibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/FINDING.md; this round is inconclusive before mandatory background-node negative control, no new native causal/reentry coverage. Prior native-causal-r1 partial proof retained as historical."
+            }
+          }
+        ]
+      },
+      "testRecord": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/TESTS.md"
+    }
+  },
+  "passed": false,
+  "commentSync": "comment sync on insors-ai/insrc#443: recorded 0, posted 0"
+}

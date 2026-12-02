@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 27,
-        "contentHash": "f9280621f17e0785b77c401b1a2ba4117c6be5ef3caae0732366ee6df872b064",
-        "at": "2026-12-02T11:05:55.685Z",
+        "number": 28,
+        "contentHash": "84bd39dd4de949c136561b2ded587e62e7fa433dc90f833a513a796290af5ff7",
+        "at": "2026-12-02T13:39:42.740Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T11:05:55.628Z",
+    "updatedAt": "2026-12-02T13:39:42.544Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 27
+    "revision": 28
   },
   "body": {
     "tasks": [
@@ -1084,8 +1084,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "e5a0ad5b1",
-        "ranAt": "2026-12-02T11:05:55.628Z",
+        "commit": "c41556d4c",
+        "ranAt": "2026-12-02T13:39:42.544Z",
         "testsPassed": false,
         "tests": [
           {
@@ -1096,7 +1096,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/manifest.json; configured-browser background selectNode steals external focus and changes model selection; corrected styling checks pass, complete feasibility and final runtime absent."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/manifest.json; readonly explicit-return failure in both baseline/candidate occurs before actual inner-selection, selected-state/lazy/final lifecycle proof. No final integrated both-host runtime."
             }
           },
           {
@@ -1107,7 +1107,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md; native-causal-r1.json remains partial Search proof, insufficient to waive newly reproduced selectNode focus theft or qualify full group."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/FINDING.md; this round is inconclusive before mandatory background-node negative control, no new native causal/reentry coverage. Prior native-causal-r1 partial proof retained as historical."
             }
           }
         ],

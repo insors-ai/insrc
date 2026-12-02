@@ -209,28 +209,65 @@ test('unqualifiable traversal records report eviction and cannot starve later di
   assert.equal(reopened.traversal.at(-1)?.target, 'later');
 });
 
-test('full active traversal rotates the least recently advanced cursor', async t => {
+test('a full active traversal backlog keeps existing progress until a slot completes', async t => {
   const f = await fixture(t);
   const key = f.scope.projectKey;
   const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
-  for (let i = 0; i < 256; i++) state.traversal.push({
+  for (const target of ['admitted', 'waiting']) {
+    await mkdir(join(f.scope.root, target));
+    for (const name of ['first', 'second']) await writeFile(join(f.scope.root, target, name), 'data');
+  }
+  const admitted = await f.observe('admitted');
+  const first = await resumeManagedTempTraversal(state, admitted, 1);
+  const child = first.targets[0];
+  assert.ok(child);
+  const firstScan = await scanManagedTempSubtree(await f.observe(child), f.volume, 2, () => clock(100));
+  assert.equal(trackManagedTempStability(state, key, child, firstScan).kind, 'waiting');
+  completeManagedTempTraversalPage(state, first);
+  for (let i = 0; i < 255; i++) state.traversal.push({
     scopeKey: key, target: `active-${i}`, generation: 'prior',
     offset: 1, status: 'partial', reason: 'prior cursor awaiting more work',
   });
   await writeManagedTempStability(f.authority.stateDirectory, state);
   const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
-  for (const target of ['first-new', 'second-new']) {
-    await mkdir(join(f.scope.root, target));
-    await writeFile(join(f.scope.root, target, 'candidate'), 'data');
-  }
-  const page = await resumeManagedTempTraversal(reopened, await f.observe('first-new'), 1);
-  assert.equal(page.evicted?.target, 'active-0');
-  const scan = await scanManagedTempSubtree(await f.observe('first-new/candidate'), f.volume, 2, () => clock(100));
-  assert.equal(trackManagedTempStability(reopened, key, 'first-new/candidate', scan).kind, 'waiting');
-  completeManagedTempTraversalPage(reopened, page);
-  const next = await resumeManagedTempTraversal(reopened, await f.observe('second-new'), 1);
-  assert.ok(next.targets.includes('second-new/candidate'));
+  const waiting = await f.observe('waiting');
+  const deferred = await resumeManagedTempTraversal(reopened, waiting, 1);
+  assert.equal(deferred.status, 'deferred');
+  assert.deepEqual(deferred.resumeFirst, { scopeKey: key, target: 'admitted' });
+  await writeManagedTempStability(f.authority.stateDirectory, reopened);
+  const nextPass = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  const remaining = await resumeManagedTempTraversal(nextPass, await f.observe(deferred.resumeFirst.target), 1);
+  assert.equal(remaining.status, 'split');
+  assert.equal(remaining.targets.length, 1);
+  assert.ok(!remaining.targets.includes(child));
+  const nextChild = remaining.targets[0];
+  assert.ok(nextChild);
+  const scan = await scanManagedTempSubtree(await f.observe(nextChild), f.volume, 2, () => clock(100));
+  assert.equal(trackManagedTempStability(nextPass, key, nextChild, scan).kind, 'waiting');
+  completeManagedTempTraversalPage(nextPass, remaining);
+  const page = await resumeManagedTempTraversal(nextPass, waiting, 1);
+  assert.equal(page.evicted?.target, 'admitted');
+  assert.equal(page.targets.length, 1);
+  assert.equal(nextPass.traversal.filter(row => row.status === 'partial').length, 256);
   assert.equal(reopened.traversal.length, 256);
+});
+
+test('repeatedly unacknowledged traversal becomes a persisted diagnostic', async t => {
+  const f = await fixture(t);
+  await mkdir(join(f.scope.root, 'stalled'));
+  await writeFile(join(f.scope.root, 'stalled', 'child'), 'data');
+  const observation = await f.observe('stalled');
+  let state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  for (let i = 0; i < 3; i++) {
+    const page = await resumeManagedTempTraversal(state, observation, 1);
+    assert.deepEqual(page.targets, ['stalled/child']);
+    await writeManagedTempStability(f.authority.stateDirectory, state);
+    state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  }
+  const exhausted = await resumeManagedTempTraversal(state, observation, 1);
+  assert.equal(exhausted.status, 'unqualifiable');
+  assert.equal(state.traversal[0]?.status, 'unqualifiable');
+  assert.match(exhausted.reason, /no acknowledged traversal progress/);
 });
 
 test('a descendant change invalidates a complete checkpoint even when the subtree root identity is stable', async t => {

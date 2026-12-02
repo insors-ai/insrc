@@ -15,6 +15,7 @@ const windowMs = 86_400_000;
 const maxRecords = 256;
 const maxCheckpointBytes = 2 * 1024 * 1024;
 const maxDirectoryWindow = 4096;
+const maxRestarts = 3;
 const scopeKey = z.string().regex(/^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})$/);
 const inode = z.string().regex(/^\d+$/);
 const anchor = z.object({
@@ -26,6 +27,8 @@ const endpoint = z.object({
 const traversal = z.object({
   scopeKey, target: z.string().min(1).max(4096), generation: z.string().min(1).max(512),
   offset: z.number().int().min(0).max(maxDirectoryWindow),
+  restarts: z.number().int().nonnegative().max(maxRestarts).optional(),
+  retriesAtOffset: z.number().int().nonnegative().max(maxRestarts).optional(),
   status: z.enum(['partial', 'split', 'unqualifiable']),
   reason: z.string().min(1).max(1024),
 }).strict();
@@ -201,9 +204,10 @@ export function rotateManagedTempScopes(keys: readonly string[], cursor: string 
 
 export interface TempTraversalPage {
   readonly targets: readonly string[];
-  readonly status: 'partial' | 'split' | 'unqualifiable';
+  readonly status: 'partial' | 'split' | 'unqualifiable' | 'deferred';
   readonly reason: string;
   readonly evicted?: { readonly scopeKey: string; readonly target: string; readonly reason: string } | undefined;
+  readonly resumeFirst?: { readonly scopeKey: string; readonly target: string } | undefined;
   readonly advance?: {
     readonly scopeKey: string;
     readonly target: string;
@@ -218,6 +222,7 @@ export interface TempTraversalPage {
 export function completeManagedTempTraversalPage(state: TempStabilityCheckpoint, page: TempTraversalPage): void {
   const advance = page.advance;
   if (advance === undefined) return;
+  if (page.status === 'deferred') throw new Error('Deferred managed temp traversal cannot advance');
   const index = state.traversal.findIndex(item => item.scopeKey === advance.scopeKey && item.target === advance.target);
   const row = state.traversal[index];
   if (row === undefined || row.generation !== advance.generation || row.offset !== advance.from) {
@@ -226,6 +231,7 @@ export function completeManagedTempTraversalPage(state: TempStabilityCheckpoint,
   row.offset = advance.to;
   row.status = page.status;
   row.reason = page.reason;
+  row.retriesAtOffset = 0;
   state.traversal.splice(index, 1);
   state.traversal.push(row);
 }
@@ -243,14 +249,17 @@ export async function resumeManagedTempTraversal(
   const priorIndex = state.traversal.findIndex(item => item.scopeKey === key && item.target === target);
   const previous = state.traversal[priorIndex];
   const offset = previous?.generation === generation ? previous.offset : 0;
+  const restarts = previous === undefined ? 0 : Math.min(maxRestarts,
+    (previous.restarts ?? 0) + (previous.generation === generation ? 0 : 1));
+  const retriesAtOffset = previous?.generation === generation ? Math.min(maxRestarts, (previous.retriesAtOffset ?? 0) + 1) : 0;
   let evicted: TempTraversalPage['evicted'];
   state.cursor = key;
   forgetManagedTempStability(state, key, target);
-  const finish = (status: TempTraversalPage['status'], reason: string, next: number, targets: readonly string[] = []): TempTraversalPage => {
+  const finish = (status: Exclude<TempTraversalPage['status'], 'deferred'>, reason: string, next: number, targets: readonly string[] = []): TempTraversalPage => {
     const reasonText = reason.slice(0, 1024);
     const buffered = targets.length > 0;
     const row = {
-      scopeKey: key, target, generation, offset: buffered ? offset : next,
+      scopeKey: key, target, generation, offset: buffered ? offset : next, restarts, retriesAtOffset,
       status: buffered ? 'partial' as const : status,
       reason: buffered ? 'Independent child page awaits processing' : reasonText,
     };
@@ -263,14 +272,22 @@ export async function resumeManagedTempTraversal(
   if (previous === undefined && state.traversal.length >= maxRecords) {
     const split = state.traversal.findIndex(row => row.status === 'split');
     const terminal = state.traversal.findIndex(row => row.status === 'unqualifiable');
-    // Child eligibility is independently recorded. Recycling a stalled routing
-    // cursor can require a rescan but cannot promote a child or the parent.
-    const replace = split >= 0 ? split : terminal >= 0 ? terminal : 0;
+    const replace = split >= 0 ? split : terminal;
+    if (replace < 0) {
+      const first = state.traversal[0];
+      return {
+        status: 'deferred', reason: 'Complete an admitted traversal page before admitting another directory', targets: [],
+        ...(first === undefined ? {} : { resumeFirst: { scopeKey: first.scopeKey, target: first.target } }),
+      };
+    }
     const [old] = state.traversal.splice(replace, 1);
     if (old !== undefined) evicted = { scopeKey: old.scopeKey, target: old.target, reason: old.reason };
   }
   if (previous?.generation === generation && (previous.status === 'split' || previous.offset >= maxDirectoryWindow)) {
     return { status: previous.status, reason: previous.reason, targets: [] };
+  }
+  if (restarts >= maxRestarts || retriesAtOffset >= maxRestarts) {
+    return finish('unqualifiable', 'Managed subtree repeatedly changed or made no acknowledged traversal progress', offset);
   }
   const handles: FileHandle[] = [];
   try {

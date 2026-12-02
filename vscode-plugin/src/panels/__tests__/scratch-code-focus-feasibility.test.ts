@@ -25,7 +25,7 @@ for(const mode of ['baseline','candidate']) test(mode+': fixed public code focus
   if(mode==='candidate'){
    await nativeBrowserAction(port,'body[data-handoff-stage="pointer"] .cm-content',{timeoutMs:15000,click:true,afterInputExpression:"document.body.dataset.pointerDone='true';return true;"});
    await nativeBrowserAction(port,'body[data-handoff-stage="tab"] .focus-sibling',{timeoutMs:15000,click:true,keys:[{key:'Tab'}],afterInputExpression:"document.body.dataset.tabDone='true';return true;"});
-   await nativeBrowserAction(port,'body[data-handoff-stage="reverse-keyboard"] .cm-content',{timeoutMs:15000,keys:[{key:'Home'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowLeft',shift:true},{key:'ArrowLeft',shift:true},{key:'ArrowLeft',shift:true}],afterInputExpression:"document.body.dataset.reverseKeyboardDone='true';return true;"});
+   await nativeBrowserAction(port,'body[data-handoff-stage="reverse-keyboard"] .cm-content',{timeoutMs:15000,click:true,expression:"if(document.activeElement!==el&&!el.contains(document.activeElement))throw new Error('Directional input requires this exact CM text surface focus');return true;",keys:[{key:'Home'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowRight'},{key:'ArrowLeft',shift:true},{key:'ArrowLeft',shift:true},{key:'ArrowLeft',shift:true}],afterInputExpression:"document.body.dataset.reverseKeyboardDone='true';return true;"});
   }
  });await writeFile(join(root,'result.html'),html);
  const match=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(html);assert.ok(match,html.slice(-4000));

@@ -25,7 +25,9 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
     if (active === view.dom) return true;
     if (!(dom instanceof HTMLElement)) return false;
-    const element = dom.querySelector<HTMLElement>('.cm-editor');
+    const elements = dom.querySelectorAll<HTMLElement>('.cm-editor');
+    if (elements.length !== 1) return false;
+    const element = elements.item(0);
     const cm = element ? CodeView.findFromDOM(element) : undefined;
     return !!cm && cm.root === view.root && !!active &&
       (active === cm.contentDOM || cm.contentDOM.contains(active));
@@ -46,7 +48,9 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
       try { position = args[2](); } catch { return undefined; }
       if (position === undefined || position < 0 || view.nodeDOM(position) !== node.dom) return undefined;
       const currentNode = view.state.doc.nodeAt(position);
-      const element = node.dom.querySelector<HTMLElement>('.cm-editor');
+      const elements = node.dom.querySelectorAll<HTMLElement>('.cm-editor');
+      if (elements.length !== 1) return undefined;
+      const element = elements.item(0);
       const cm = element ? CodeView.findFromDOM(element) : undefined;
       if (!currentNode || currentNode.type !== view.state.schema.nodes['code_block'] || !cm ||
         !cm.dom.isConnected || !cm.contentDOM.isConnected || !node.dom.contains(cm.dom) ||

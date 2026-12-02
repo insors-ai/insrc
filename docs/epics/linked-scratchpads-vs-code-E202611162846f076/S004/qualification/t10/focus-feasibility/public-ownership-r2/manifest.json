@@ -1,0 +1,30 @@
+{
+  "runId": "9d625626-cffc-4794-87e1-19e3aba06a8d",
+  "passed": false,
+  "status": "halted-confirmed-directional-bridge-failure",
+  "observations": 42,
+  "passedObservations": 41,
+  "failedObservations": [
+    "trusted-reverse-keyboard-outer-direction"
+  ],
+  "innerSelection": {
+    "anchor": 5,
+    "head": 2
+  },
+  "expectedOuter": {
+    "anchor": 32,
+    "head": 29
+  },
+  "actualOuter": {
+    "anchor": 29,
+    "head": 32
+  },
+  "attribution": "existing vendor forwardUpdate dispatch from sorted from/to",
+  "directionalFocusPrecheckPassed": true,
+  "duplicateCMGuardAdded": true,
+  "strictBrowserTypecheckPassed": true,
+  "productionIntegrated": false,
+  "nativeRun": false,
+  "task11Admitted": false,
+  "cleanupConfirmed": true
+}

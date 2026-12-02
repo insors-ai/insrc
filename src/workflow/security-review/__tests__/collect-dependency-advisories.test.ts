@@ -821,10 +821,10 @@ test('collectDependencyAdvisories: the coverage note for a large closure names a
 		const includes = Array.from({ length: 8 }, (_, i) => `f${i}.txt`);
 		writeFileSync(join(repo, 'requirements.txt'), includes.map(f => `-r ${f}\n`).join(''));
 		for (const file of includes) { writeFileSync(join(repo, file), 'six==1.0\n'); }
-		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }] });
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'requirements.txt' }] });
 		assert.equal(result.unavailableSources.length, 1, JSON.stringify(result.unavailableSources));
-		// app.ts is targeted; requirements.txt and the eight files it includes are not.
-		assert.match(result.unavailableSources[0]!, /^pip in \.: not audited -- the review targets do not include .+ and 4 more$/);
+		// requirements.txt is targeted and read; the eight files it includes are not.
+		assert.match(result.unavailableSources[0]!, /^pip in \.: not audited -- the review targets do not include .+ and 3 more$/);
 	} finally {
 		cleanup(repo);
 	}
@@ -937,7 +937,7 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		mkdirSync(join(repo, 'node_modules', '.bin'), { recursive: true });
 		// Stand-ins found outside the repository; their launch is replaced below.
 		const tools = mkdtempSync(join(tmpdir(), 'insrc-collect-tools-'));
-		for (const name of ['npm', 'pip-audit', 'cargo']) { writeFileSync(join(tools, name), '#!/bin/sh\n'); chmodSync(join(tools, name), 0o755); }
+		for (const name of ['npm', 'pip-audit', 'cargo-audit']) { writeFileSync(join(tools, name), '#!/bin/sh\n'); chmodSync(join(tools, name), 0o755); }
 		const searchPath = [tools, before.PATH].join(delimiter);
 		process.env['PATH'] = [join(repo, 'node_modules', '.bin'), searchPath].join(delimiter);
 		process.env['PYTHONPATH'] = repo;
@@ -961,7 +961,7 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 			const argv = [basename(command[0]!), ...command.slice(1)];
 			record(argv, options!.cwd!, options!.env);
 			// A failing and a throwing audit leave no folder behind either.
-			if (argv[0] === 'cargo') { throw new Error('boom'); }
+			if (argv[0] === 'cargo-audit') { throw new Error('boom'); }
 			if (argv[0] === 'pip-audit') { return { stdout: '', stderr: 'ENOENT', code: null, spawnError: true, timedOut: false, stdoutTruncated: false }; }
 			return shellOk(JSON.stringify({ vulnerabilities: {} }));
 		});
@@ -970,7 +970,7 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 
 		const summary = launches.map(l => `${l.argv.map(a => (a.startsWith(l.cwd) ? '<folder>' + a.slice(l.cwd.length) : a)).join(' ')} | ${l.files.join(',')}`);
 		assert.deepEqual(summary.sort(), [
-			'cargo audit --json | Cargo.lock',
+			'cargo-audit audit --json | Cargo.lock',
 			'npm audit --json --package-lock-only --ignore-scripts --include=prod --include=dev --include=optional --include=peer --offline=false --audit=true --workspaces=null | package-lock.json,package.json',
 			'npm config get registry | package-lock.json,package.json',
 			'pip-audit -f json -r <folder>/requirements.txt --no-deps --disable-pip | requirements.txt',
@@ -1062,7 +1062,7 @@ test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry p
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
 		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:@s/scoped@2.0.0', 'npm:plain@1.0.0', 'npm:real@4.0.0', 'npm:unsourced@3.0.0']);
 		const local = 'not verified -- it is a local package of the project';
-		const offRegistry = 'not verified -- it does not come from a package registry';
+		const offRegistry = 'not verified -- it does not come from the registry the audit asked';
 		assert.deepEqual([...result.unresolvedDependencies].sort(), [
 			`npm:dangling: ${local}`,
 			`npm:elsewhere@10.0.0: ${offRegistry}`,
@@ -1094,7 +1094,7 @@ test('collectDependencyAdvisories: npm -- the older lockfile shape: an alias kee
 		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
 		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:inner@2.0.0', 'npm:real@1.0.0']);
-		assert.deepEqual([...result.unresolvedDependencies].sort(), ['fromgit', 'local'].map(name => `npm in .: npm:${name}: not verified -- it does not come from a package registry`));
+		assert.deepEqual([...result.unresolvedDependencies].sort(), ['fromgit', 'local'].map(name => `npm in .: npm:${name}: not verified -- it does not come from the registry the audit asked`));
 	} finally {
 		cleanup(repo);
 	}
@@ -1188,7 +1188,7 @@ test('collectDependencyAdvisories: npm -- the project .npmrc need not be a revie
 	}
 });
 
-test('collectDependencyAdvisories: npm -- a tarball from the registry the audit asks is verified, one from another host is not', async () => {
+test('collectDependencyAdvisories: npm -- a tarball from the registry the audit asks is verified, one from another host is not, and the public registries count only when the audit asks one of them', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);
 	try {
@@ -1207,8 +1207,20 @@ test('collectDependencyAdvisories: npm -- a tarball from the registry the audit 
 		_setConfigGetForTests(async () => shellOk('https://registry.example/npm/\n'));
 		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
 		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
-		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:mine@1.0.0', 'npm:public@2.0.0']);
-		assert.deepEqual([...result.unresolvedDependencies].sort(), ['climbs@5.0.0', 'other@3.0.0', 'sibling@4.0.0'].map(c => `npm in .: npm:${c}: not verified -- it does not come from a package registry`));
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:mine@1.0.0']);
+		// A private registry saying "nothing found" is no evidence about a release taken from the public registry.
+		assert.deepEqual([...result.unresolvedDependencies].sort(), ['climbs@5.0.0', 'other@3.0.0', 'public@2.0.0', 'sibling@4.0.0'].map(c => `npm in .: npm:${c}: not verified -- it does not come from the registry the audit asked`));
+		// Asking the public registry itself vouches for the public registries' releases (and for none of the private one's).
+		for (const asked of ['https://registry.npmjs.org/\n', 'https://registry.yarnpkg.com/\n']) {
+			_setConfigGetForTests(async () => shellOk(asked));
+			const publicRun = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+			assert.deepEqual([...publicRun.queriedCoordinates].sort(), ['npm:public@2.0.0'], asked);
+			assert.ok(publicRun.unresolvedDependencies.some(n => n.includes('npm:mine@1.0.0')), asked);
+		}
+		// With no registry resolved nothing is vouched for.
+		_setConfigGetForTests(async () => ({ stdout: '', stderr: 'no', code: 1, spawnError: false, timedOut: false, stdoutTruncated: false }));
+		const unknown = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...unknown.queriedCoordinates], []);
 	} finally {
 		cleanup(repo);
 	}

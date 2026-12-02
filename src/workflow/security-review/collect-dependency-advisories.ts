@@ -248,21 +248,25 @@ function addGap(inventory: LockfileInventory, coordinatePrefix: string, name: st
 /** A released version, as npm and cargo write one. */
 const EXACT_VERSION = /^v?[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-/** The public registries a lockfile's addresses commonly name; the audit's own registry is added to them. */
+/** The public registries a lockfile's addresses commonly name. They share one advisory database. */
 const PUBLIC_REGISTRY_PREFIXES = ['https://registry.npmjs.org/', 'https://registry.yarnpkg.com/'];
 
-/** The address prefixes whose tarballs the audit can vouch for: the registry it asks (its whole address,
- *  path included), and the public ones. */
+/** The address prefixes whose tarballs the audit can vouch for. The audit asks ONE registry for
+ *  advisories, and only a release from that registry (its whole address, path included) is known to be
+ *  covered by the answer. The public registries count only when the audit's registry IS one of them: a
+ *  private registry can answer "nothing found" without serving the public advisory database, which says
+ *  nothing about a release taken from the public registry. With no registry resolved, nothing is vouched for. */
 function trustedRegistryPrefixes(configuredDestination: string): readonly string[] {
-	const prefixes = [...PUBLIC_REGISTRY_PREFIXES];
 	const address = /^(https?:\/\/\S+) \(/.exec(configuredDestination)?.[1];
-	if (address !== undefined) {
-		try {
-			const href = new URL(address).href;
-			prefixes.push(href.endsWith('/') ? href : `${href}/`);
-		} catch { /* not an address: only the public ones */ }
+	if (address === undefined) { return []; }
+	let prefix: string;
+	try {
+		const href = new URL(address).href;
+		prefix = href.endsWith('/') ? href : `${href}/`;
+	} catch {
+		return [];
 	}
-	return prefixes;
+	return PUBLIC_REGISTRY_PREFIXES.some(publicPrefix => prefix.startsWith(publicPrefix)) ? [...PUBLIC_REGISTRY_PREFIXES, prefix] : [prefix];
 }
 
 /** Whether `resolved` is a tarball of exactly this release from a registry the audit speaks for:
@@ -307,7 +311,7 @@ function readNpmLockfileInventory(auditedDir: string, prefixes: readonly string[
 		const resolved = typeof entry.resolved === 'string' ? entry.resolved : undefined;
 		// No source at all means the configured registry.
 		const why = local ? 'it is a local package of the project'
-			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes)) ? 'it does not come from a package registry'
+			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes)) ? 'it does not come from the registry the audit asked'
 			: undefined;
 		if (why !== undefined) {
 			inventory.unverified.add(`${name}@${version}`);

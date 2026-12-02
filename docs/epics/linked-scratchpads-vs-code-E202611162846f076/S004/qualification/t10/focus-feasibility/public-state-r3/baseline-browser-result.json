@@ -1,0 +1,375 @@
+{
+  "passed": true,
+  "mode": "baseline",
+  "baselineReproduced": true,
+  "observations": [
+    {
+      "name": "actual-exported-class",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-state-keeps-sibling",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-state-keeps-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "explicit-return-focus",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "explicit-return-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "explicit-inner-current-candidate",
+      "ok": true,
+      "details": {
+        "phase": "inner-current",
+        "model": {
+          "type": "text",
+          "anchor": 28,
+          "head": 28
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 0,
+              "head": 0
+            }
+          ],
+          "main": 0
+        },
+        "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+        "selected": false,
+        "audit": {
+          "enabled": false,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 0,
+          "originalSelects": 0,
+          "currentHandoffs": 0,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1
+          },
+          "forwarded": 0,
+          "blocked": 0,
+          "scoped": 0,
+          "denied": 0,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "node-style-while-current",
+      "ok": true,
+      "details": {
+        "phase": "node-microtask",
+        "model": {
+          "type": "node",
+          "anchor": 26
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 0,
+              "head": 0
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": true,
+        "audit": {
+          "enabled": false,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 0,
+          "originalSelects": 1,
+          "currentHandoffs": 0,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "selectNode": 1
+          },
+          "forwarded": 0,
+          "blocked": 0,
+          "scoped": 0,
+          "denied": 0,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "style-matches-actual-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "foreground-node-model-candidate",
+      "ok": true,
+      "details": {
+        "phase": "foreground-node",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 0,
+              "head": 0
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": false,
+        "audit": {
+          "enabled": false,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 0,
+          "originalSelects": 1,
+          "currentHandoffs": 0,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "selectNode": 1,
+            "deselectNode": 1
+          },
+          "forwarded": 0,
+          "blocked": 0,
+          "scoped": 0,
+          "denied": 0,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "deselected-style",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "original-deselection-ran",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-node-causal-control",
+      "ok": true,
+      "details": {
+        "phase": "background-node-control",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 0,
+              "head": 0
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": false,
+        "audit": {
+          "enabled": false,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 0,
+          "originalSelects": 2,
+          "currentHandoffs": 0,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "selectNode": 2,
+            "deselectNode": 2
+          },
+          "forwarded": 0,
+          "blocked": 0,
+          "scoped": 0,
+          "denied": 0,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "exact-source-and-document-identity",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "nodeviews-destroyed-once",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "public-cm-lifecycle-balanced",
+      "ok": true,
+      "details": {
+        "cmCreated": 1,
+        "cmDestroyed": 1
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "phase": "explicit-text-return",
+      "model": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 0,
+            "head": 0
+          }
+        ],
+        "main": 0
+      },
+      "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+      "selected": false,
+      "audit": {
+        "enabled": false,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 0,
+        "originalSelects": 0,
+        "currentHandoffs": 0,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1
+        },
+        "forwarded": 0,
+        "blocked": 0,
+        "scoped": 0,
+        "denied": 0,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "foreground-node-after-frames",
+      "model": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 0,
+            "head": 0
+          }
+        ],
+        "main": 0
+      },
+      "active": "cm-content",
+      "selected": false,
+      "audit": {
+        "enabled": false,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 0,
+        "originalSelects": 1,
+        "currentHandoffs": 0,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "selectNode": 1,
+          "deselectNode": 1
+        },
+        "forwarded": 0,
+        "blocked": 0,
+        "scoped": 0,
+        "denied": 0,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "background-node",
+      "model": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 0,
+            "head": 0
+          }
+        ],
+        "main": 0
+      },
+      "active": "cm-content",
+      "selected": false,
+      "audit": {
+        "enabled": false,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 0,
+        "originalSelects": 2,
+        "currentHandoffs": 0,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "selectNode": 2,
+          "deselectNode": 2
+        },
+        "forwarded": 0,
+        "blocked": 0,
+        "scoped": 0,
+        "denied": 0,
+        "disposed": 0
+      }
+    }
+  ],
+  "sourceUnchanged": true,
+  "sourceBytes": 94,
+  "audit": {
+    "enabled": false,
+    "installed": 1,
+    "classVerified": 1,
+    "stateSelections": 0,
+    "originalSelects": 2,
+    "currentHandoffs": 0,
+    "created": 1,
+    "destroyed": 1,
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 2
+    },
+    "forwarded": 0,
+    "blocked": 0,
+    "scoped": 0,
+    "denied": 0,
+    "disposed": 1
+  },
+  "cmCreated": 1,
+  "cmDestroyed": 1,
+  "scope": "Bounded configured-browser public API probe; native Find/Escape, source updates, controls and both-host final qualification remain separate required evidence."
+}

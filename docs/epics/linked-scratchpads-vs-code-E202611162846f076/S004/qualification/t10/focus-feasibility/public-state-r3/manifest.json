@@ -1,0 +1,16 @@
+{
+  "status": "failed-outer-selection-preservation",
+  "runId": "240eaca3-de0a-464f-8e9f-ed54b9ceea03",
+  "passed": false,
+  "observations": 35,
+  "passedObservations": 32,
+  "failures": [
+    "explicit-return-model",
+    "foreground-node-model-candidate",
+    "reverse-selection-current"
+  ],
+  "baselineNegativeControlReproduced": true,
+  "productionIntegrated": false,
+  "nativeCohortRun": false,
+  "task11Admitted": false
+}

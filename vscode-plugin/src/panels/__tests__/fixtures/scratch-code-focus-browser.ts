@@ -1,78 +1,203 @@
-/** Fixed small configured-runtime compatibility probe, not release integration. */
+/** Bounded configured-runtime probe. Never imported by a release entrypoint. */
+import { CrepeFeature } from '@milkdown/crepe';
 import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
+import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { scratchMilkdownCodec } from '../../scratch-markdown-milkdown.js';
-import { EditorView as CodeView } from '@codemirror/view';
+import { EditorView as CodeView, ViewPlugin } from '@codemirror/view';
 import { installFocusCandidate, explicitFocusCandidate, focusAudit } from './scratch-code-focus-candidate.js';
-const ensure = (ok: unknown, message: string) => { if (!ok) throw Error(message); };
-async function run() {
-  const root = document.createElement('main'), field = document.createElement('input'); root.className='scratch-pane'; document.body.append(field,root);
-  const source='# Focus\n\nBefore paragraph.\n\n```javascript\nfunction demo() { return 1; }\n```\n\nAfter paragraph.\n';
-  const crepe=createScratchCrepe({root,defaultValue:source});crepe.setReadonly(true);await crepe.create();
-  const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx)),codec=crepe.editor.action(scratchMilkdownCodec);
-  view.dom.tabIndex=0;
-  const original=codec.serialize(view.state.doc),initialDoc=view.state.doc;
-  const fixtureGlobal=globalThis as typeof globalThis & { __scratchCodeFocusMode?: boolean };
-  const enabled=fixtureGlobal.__scratchCodeFocusMode===true;
-  const control=installFocusCandidate(view,enabled);
-  let codePosition=-1,paragraphPosition=-1;view.state.doc.forEach((node,pos)=>{if(node.type.name==='code_block')codePosition=pos;if(node.type.name==='paragraph'&&paragraphPosition<0)paragraphPosition=pos;});
-  ensure(codePosition>=0&&paragraphPosition>=0,'Configured source nodes exist');
-  // Public selection operations are intentional fixture setup, not diagnostic
-  // focus repair. No source-changing transaction or artificial input is sent.
-  document.body.dataset['focusProbeReady']='true';
-  const readyDeadline=Date.now()+5000;while(!root.querySelector('.cm-editor')&&Date.now()<readyDeadline)await new Promise(resolve=>setTimeout(resolve,20));
-  ensure(!!root.querySelector('.cm-editor'),'Trusted pointer initialized the actual lazy CodeMirror');
-  control.explicit(true,()=>{view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,codePosition+2)));view.focus();});
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  ensure(!!root.querySelector('.cm-editor'),'Actual lazy CodeMirror mounted; '+JSON.stringify({audit:focusAudit,active:document.activeElement?.outerHTML.slice(0,200),selection:view.state.selection.toJSON(),html:root.innerHTML.slice(0,1500)}));
-  const selection=view.state.selection.toJSON();field.focus();const blockedBefore=focusAudit.blocked;
-  view.updateState(view.state);ensure(document.activeElement===field,'Public current-state synchronization keeps sibling field focus');
-  ensure(view.state.doc===initialDoc&&codec.serialize(view.state.doc)===original,'No source or document mutation');
-  ensure(JSON.stringify(view.state.selection.toJSON())===JSON.stringify(selection),'Model selection preserved');
-  if(enabled){control.explicit(false,()=>view.focus());ensure(document.activeElement===field,'Refused intentional scope cannot acquire focus');}
-  explicitFocusCandidate(view,true,()=>view.focus());ensure(root.contains(document.activeElement),'Explicit public return reaches editor');
-  ensure(JSON.stringify(view.state.selection.toJSON())===JSON.stringify(selection),'Explicit return retains current model selection');
-  const cmElement=root.querySelector<HTMLElement>('.cm-editor');
-  const cm=cmElement?CodeView.findFromDOM(cmElement):undefined;
-  ensure(!!cm,'Actual public CM view found');
-  const innerReturn={model:view.state.selection.toJSON(),inner:cm!.state.selection.toJSON(),active:document.activeElement?.className,audit:{...focusAudit}};
-  ensure(!enabled || (cm!.state.selection.main.anchor===view.state.selection.anchor-codePosition-1 && cm!.state.selection.main.head===view.state.selection.head-codePosition-1),'Current inner selection on explicit text return: '+JSON.stringify(innerReturn));
-  const nodeSnapshots: unknown[]=[];
-  const snapshot=(phase: string)=>({phase,selection:view.state.selection.toJSON(),selected:!!root.querySelector('.milkdown-code-block.selected'),active:document.activeElement?.className,calls:{...focusAudit.calls}});
-  nodeSnapshots.push(snapshot('before'));
-  control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc,codePosition))));
-  nodeSnapshots.push(snapshot('immediate'));
-  await Promise.resolve();
-  const selectedMicrotask=snapshot('microtask');nodeSnapshots.push(selectedMicrotask);
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  nodeSnapshots.push(snapshot('two-frames'));
-  const stylingMatchesSelection=()=>!!root.querySelector('.milkdown-code-block.selected')===(view.state.selection instanceof NodeSelection && view.state.selection.from===codePosition);
-  ensure(stylingMatchesSelection(),'Styling matches the actual current selection after native CodeMirror transition');
-  ensure((focusAudit.calls['selectNode']??0)>0,'Public selectNode adapter called');
-  ensure(selectedMicrotask.selection.type!=='node'||selectedMicrotask.selected,'Selected styling present while node selection is current');
-  control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,paragraphPosition+2))));
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  ensure(!root.querySelector('.milkdown-code-block.selected'),'Public deselection styling retained');
-  ensure((focusAudit.calls['deselectNode']??0)>0,'Original deselectNode callback forwarded');
-  ensure(!enabled || focusAudit.originalSelects===0,'Adapted selection display never calls original selectNode');
-  ensure(codec.serialize(view.state.doc)===original,'Source remains exact after selected-node cycle');
-  // A background model synchronization must also preserve external focus when
-  // its current selection changes to a whole code node. Do not repair focus
-  // afterwards: retain the original callback behavior for the feasibility gate.
-  field.focus();
-  const backgroundBefore=snapshot('background-before');
-  const requested=NodeSelection.create(view.state.doc,codePosition);
-  view.dispatch(view.state.tr.setSelection(requested));
-  const backgroundImmediate=snapshot('background-immediate');
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const backgroundAfter=snapshot('background-two-frames');
-  const backgroundFocusPreserved=document.activeElement===field;
-  const backgroundModelPreserved=view.state.selection===requested;
-  const backgroundSelected=!!root.querySelector('.milkdown-code-block.selected');
-  const causalPass=enabled?backgroundFocusPreserved&&backgroundModelPreserved&&backgroundSelected:!backgroundFocusPreserved&&!backgroundModelPreserved;
-  const sourceUnchanged=codec.serialize(view.state.doc)===original;
-  await crepe.destroy();control.dispose();ensure(focusAudit.created===focusAudit.destroyed,'Every wrapped NodeView destroyed exactly once');
-  return {passed:causalPass,mode:enabled?'candidate':'baseline',baselineReproduced:!enabled&&causalPass,failure:causalPass?undefined:'Background selection focus/model compatibility failed',innerReturn,backgroundModelPreserved,backgroundSelected,nodeSnapshots,backgroundBefore,backgroundImmediate,backgroundAfter,backgroundFocusPreserved,sourceUnchanged,sourceBytes:new TextEncoder().encode(source).length,explicitTextReturnSelectionPreserved:true,nodeStyling:true,blockedDuringSiblingSync:focusAudit.blocked-blockedBefore,audit:focusAudit,scope:'Public configured-browser feasibility only; native causal baseline/candidate still mandatory.'};
+
+const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+async function until(predicate: () => boolean, ms = 8000): Promise<boolean> {
+  const deadline = performance.now() + ms;
+  while (!predicate() && performance.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
+  return predicate();
 }
-void run().then(result=>{const p=document.createElement('pre');p.id='scratch-result';p.textContent=JSON.stringify(result);document.body.append(p);}).catch(error=>{const p=document.createElement('pre');p.id='scratch-error';p.textContent=String(error)+'\n'+error.stack;document.body.append(p);});
+async function run() {
+  const observations: { name: string; ok: boolean; details: unknown }[] = [];
+  const check = (name: string, ok: unknown, details: unknown = null) => observations.push({ name, ok: Boolean(ok), details });
+  const enabled = (globalThis as typeof globalThis & { __scratchCodeFocusMode?: boolean }).__scratchCodeFocusMode === true;
+  const root = document.createElement('main'), field = document.createElement('input'), spacer = document.createElement('div');
+  root.className = 'scratch-pane'; field.className = 'focus-sibling';
+  field.style.cssText = 'position:fixed;top:0;right:0;z-index:1000;width:120px';
+  spacer.style.height = '6000px';
+  document.body.append(field, root, spacer);
+  const fence = String.fromCharCode(96).repeat(3);
+  const source = '# Focus\n\nBefore paragraph.\n\n' + fence + 'javascript\nfunction demo() { return 1; }\n' + fence + '\n\nAfter paragraph.\n';
+  let cmCreated = 0, cmDestroyed = 0;
+  const lifecycle = ViewPlugin.define(() => { cmCreated++; return { destroy: () => { cmDestroyed++; } }; });
+  const crepe = createScratchCrepe({ root, defaultValue: source, featureConfigs: { [CrepeFeature.CodeMirror]: { extensions: [lifecycle] } } });
+  let control: ReturnType<typeof installFocusCandidate> | undefined;
+  let sourceUnchanged = false, baselineReproduced = false;
+  const snapshots: unknown[] = [];
+  try {
+    crepe.setReadonly(true); await crepe.create();
+    const view = crepe.editor.action(ctx => ctx.get(editorViewCtx)), codec = crepe.editor.action(scratchMilkdownCodec);
+    view.dom.tabIndex = 0;
+    const original = codec.serialize(view.state.doc), originalDoc = view.state.doc;
+    control = installFocusCandidate(view, enabled);
+    let codePosition = -1, paragraphPosition = -1;
+    view.state.doc.forEach((node, pos) => {
+      if (node.type.name === 'code_block') codePosition = pos;
+      if (node.type.name === 'paragraph' && paragraphPosition < 0) paragraphPosition = pos;
+    });
+    if (codePosition < 0 || paragraphPosition < 0) throw Error('Configured source nodes unavailable');
+    const cm = () => {
+      const element = root.querySelector<HTMLElement>('.cm-editor');
+      return element ? CodeView.findFromDOM(element) : undefined;
+    };
+    const selected = () => !!root.querySelector('.milkdown-code-block.selected');
+    const snapshot = (phase: string) => ({
+      phase, model: view.state.selection.toJSON(), inner: cm()?.state.selection.toJSON(),
+      active: document.activeElement?.className, selected: selected(), audit: structuredClone(focusAudit),
+    });
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    const setText = (anchor: number, head = anchor) => {
+      const selection = TextSelection.create(view.state.doc, anchor, head);
+      view.dispatch(view.state.tr.setSelection(selection)); return selection;
+    };
+    const focusCommand = () => explicitFocusCandidate(view, true, () => view.focus());
+
+    document.body.dataset['focusProbeReady'] = 'true';
+    if (!await until(() => !!cm(), 5000)) throw Error('Trusted pointer did not initialize lazy CodeMirror');
+    check('actual-exported-class', focusAudit.classVerified > 0);
+    const text = setText(codePosition + 2);
+    field.focus(); view.updateState(view.state);
+    check('background-state-keeps-sibling', document.activeElement === field);
+    check('background-state-keeps-model', view.state.selection === text);
+    if (enabled) {
+      control.explicit(false, () => view.focus());
+      check('denied-scope-keeps-sibling', document.activeElement === field);
+      const sentinel = Error('scope-cleanup-probe');
+      let caught = false, afterThrow = false;
+      try { control.explicit(true, () => { throw sentinel; }); } catch (error) { caught = error === sentinel; }
+      control.explicit(true, () => { afterThrow = true; });
+      check('scope-cleared-after-throw', caught && afterThrow);
+    }
+    try { focusCommand(); } catch (error) { check('explicit-text-command-error', false, String(error)); }
+    await frames();
+    snapshots.push(snapshot('explicit-text-return'));
+    check('explicit-return-focus', root.contains(document.activeElement));
+    check('explicit-return-model', view.state.selection === text);
+    const innerCurrent = cm()?.state.selection.main;
+    check('explicit-inner-current-candidate', !enabled || innerCurrent?.anchor === 1 && innerCurrent.head === 1, snapshot('inner-current'));
+
+    const foregroundNode = NodeSelection.create(view.state.doc, codePosition);
+    control.explicit(true, () => view.dispatch(view.state.tr.setSelection(foregroundNode)));
+    await Promise.resolve();
+    check('node-style-while-current', !(view.state.selection instanceof NodeSelection) || selected(), snapshot('node-microtask'));
+    await frames();
+    snapshots.push(snapshot('foreground-node-after-frames'));
+    check('style-matches-actual-model', selected() === (view.state.selection instanceof NodeSelection));
+    check('foreground-node-model-candidate', !enabled || view.state.selection === foregroundNode, snapshot('foreground-node'));
+    setText(paragraphPosition + 2); await frames();
+    check('deselected-style', !selected());
+    check('original-deselection-ran', (focusAudit.calls['deselectNode'] ?? 0) > 0);
+
+    field.focus();
+    const backgroundNode = NodeSelection.create(view.state.doc, codePosition);
+    view.dispatch(view.state.tr.setSelection(backgroundNode)); await frames();
+    snapshots.push(snapshot('background-node'));
+    baselineReproduced = !enabled && document.activeElement !== field && view.state.selection !== backgroundNode;
+    check('background-node-causal-control', enabled
+      ? document.activeElement === field && view.state.selection === backgroundNode && selected()
+      : baselineReproduced, snapshot('background-node-control'));
+
+    if (enabled) {
+      // Independent positive cases continue even after a recorded assertion
+      // failure. Structural exceptions still fail the complete run.
+      const beforeCommand = view.state.selection;
+      try { focusCommand(); } catch (error) { check('node-command-error', false, String(error)); }
+      await frames();
+      check('node-command-keeps-whole-node', view.state.selection === beforeCommand && selected(), snapshot('node-command'));
+      check('node-command-uses-outer-target', document.activeElement === view.dom);
+
+      field.focus();
+      const reverse = setText(codePosition + 5, codePosition + 2);
+      try { focusCommand(); } catch (error) { check('reverse-command-error', false, String(error)); }
+      await frames();
+      const reverseInner = cm()?.state.selection.main;
+      check('reverse-selection-current', view.state.selection === reverse && reverseInner?.anchor === 4 && reverseInner.head === 1, snapshot('reverse-return'));
+
+      field.focus(); setText(paragraphPosition + 2);
+      const beforeDoc = view.state.doc, beforeSelection = view.state.selection;
+      const code = view.state.doc.nodeAt(codePosition)!;
+      const beforeUpdates = focusAudit.calls['update'] ?? 0;
+      view.setProps({ decorations: state => DecorationSet.create(state.doc,
+        [Decoration.node(codePosition, codePosition + code.nodeSize, { class: 'focus-contract-probe' })]) });
+      await frames();
+      check('real-update-receiver-and-return', (focusAudit.calls['update'] ?? 0) > beforeUpdates);
+      check('presentation-update-keeps-source-model-focus', view.state.doc === beforeDoc && view.state.selection === beforeSelection && document.activeElement === field);
+      view.setProps({ decorations: () => DecorationSet.empty }); await frames();
+
+      // Genuine pointer and Tab input are delivered by the owned CDP driver.
+      // No model-to-inner synchronization is attached to a generic focus event.
+      field.focus(); document.body.dataset['handoffStage'] = 'pointer';
+      check('trusted-pointer-completed', await until(() => document.body.dataset['pointerDone'] === 'true'));
+      await frames();
+      const pointerInner = cm()?.state.selection.toJSON(), pointerModel = view.state.selection.toJSON();
+      const handoffsAfterPointer = focusAudit.currentHandoffs;
+      check('pointer-focus-inside-code', !!cm()?.dom.contains(document.activeElement));
+      snapshots.push(snapshot('trusted-pointer'));
+      field.focus(); document.body.dataset['handoffStage'] = 'tab';
+      check('trusted-tab-completed', await until(() => document.body.dataset['tabDone'] === 'true'));
+      await frames();
+      check('tab-preserves-user-selection', same(pointerInner, cm()?.state.selection.toJSON()) && same(pointerModel, view.state.selection.toJSON()), snapshot('trusted-tab'));
+      check('pointer-tab-no-model-handoff', focusAudit.currentHandoffs === handoffsAfterPointer);
+
+      // Selected-state lifetime: keep the existing CM alive while selected,
+      // then perform a new visibility exit after deselection to permit the
+      // vendor's ordinary offscreen teardown timer.
+      field.focus();
+      const lazyNode = NodeSelection.create(view.state.doc, codePosition);
+      view.dispatch(view.state.tr.setSelection(lazyNode)); await frames();
+      window.scrollTo(0, 5000); await new Promise(resolve => setTimeout(resolve, 5300));
+      check('selected-offscreen-cm-retained', !!cm() && selected() && view.state.selection === lazyNode && document.activeElement === field);
+      setText(paragraphPosition + 2);
+      window.scrollTo(0, 0); await frames();
+      window.scrollTo(0, 5000);
+      check('deselected-offscreen-cm-teardown', await until(() => !cm()));
+      field.focus();
+      const unmountedNode = NodeSelection.create(view.state.doc, codePosition);
+      view.dispatch(view.state.tr.setSelection(unmountedNode)); await frames();
+      check('unmounted-node-display-is-focus-neutral', !cm() && selected() && document.activeElement === field && view.state.selection === unmountedNode);
+      // Visibility return is a real layout transition, without private
+      // initialization calls or forcing selection/CM focus.
+      window.scrollTo(0, 0);
+      check('selected-placeholder-remount', await until(() => !!cm()));
+      check('remount-keeps-field-model', document.activeElement === field && view.state.selection === unmountedNode && selected());
+      try { focusCommand(); } catch (error) { check('remounted-node-command-error', false, String(error)); }
+      await frames();
+      check('remounted-node-command-current', document.activeElement === view.dom && view.state.selection === unmountedNode && selected());
+      snapshots.push(snapshot('remounted-node-command'));
+      check('original-focus-taking-select-never-called', focusAudit.originalSelects === 0 && focusAudit.stateSelections > 0);
+    }
+    sourceUnchanged = view.state.doc === originalDoc && codec.serialize(view.state.doc) === original;
+    check('exact-source-and-document-identity', sourceUnchanged);
+  } catch (error) { check('structural-exception', false, String(error)); }
+  finally {
+    try { await crepe.destroy(); } catch (error) { check('crepe-destroy', false, String(error)); }
+    if (control) {
+      try { control.dispose(); } catch (error) { check('controller-dispose', false, String(error)); }
+      if (enabled) {
+        let entered = false; control.explicit(true, () => { entered = true; });
+        check('disposed-controller-refuses-scope', !entered);
+      }
+    }
+    check('nodeviews-destroyed-once', focusAudit.created === focusAudit.destroyed);
+    check('public-cm-lifecycle-balanced', cmCreated === cmDestroyed, { cmCreated, cmDestroyed });
+  }
+  return {
+    passed: observations.every(x => x.ok), mode: enabled ? 'candidate' : 'baseline', baselineReproduced,
+    observations, snapshots, sourceUnchanged, sourceBytes: new TextEncoder().encode(source).length,
+    audit: structuredClone(focusAudit), cmCreated, cmDestroyed,
+    scope: 'Bounded configured-browser public API probe; native Find/Escape, source updates, controls and both-host final qualification remain separate required evidence.',
+  };
+}
+void run().then(result => {
+  const output = document.createElement('pre'); output.id = 'scratch-result';
+  output.textContent = JSON.stringify(result); document.body.append(output);
+}).catch(error => {
+  const output = document.createElement('pre'); output.id = 'scratch-error'; output.textContent = String(error); document.body.append(output);
+});

@@ -20,8 +20,14 @@ for(const mode of ['baseline','candidate']) test(mode+': fixed public code focus
  await writeFile(join(root,'fixture.js'),Buffer.concat([Buffer.from(`globalThis.__scratchCodeFocusMode=${mode==='candidate'};\n`),body]));
  await writeFile(join(root,'compiled-body-sha256.txt'),hash+'\n');
  await writeFile(join(root,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script defer src="fixture.js"></script>');
- const html=await runScratchBrowser(chrome,root,'scratch-result','',async port=>{await nativeBrowserAction(port,'body[data-focus-probe-ready="true"] .milkdown-code-block-placeholder',{timeoutMs:15000,click:true});});await writeFile(join(root,'result.html'),html);
+ const html=await runScratchBrowser(chrome,root,'scratch-result','',async port=>{
+  await nativeBrowserAction(port,'body[data-focus-probe-ready="true"] .milkdown-code-block-placeholder',{timeoutMs:15000,click:true});
+  if(mode==='candidate'){
+   await nativeBrowserAction(port,'body[data-handoff-stage="pointer"] .cm-content',{timeoutMs:15000,click:true,afterInputExpression:"document.body.dataset.pointerDone='true';return true;"});
+   await nativeBrowserAction(port,'body[data-handoff-stage="tab"] .focus-sibling',{timeoutMs:15000,click:true,keys:[{key:'Tab'}],afterInputExpression:"document.body.dataset.tabDone='true';return true;"});
+  }
+ });await writeFile(join(root,'result.html'),html);
  const match=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(html);assert.ok(match,html.slice(-4000));
  const result=JSON.parse(match[1]!.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
- await writeFile(join(root,'browser-result.json'),JSON.stringify(result,null,2));assert.equal(result.passed,true,JSON.stringify(result));assert.equal(result.mode,mode);assert.equal(result.audit.created,result.audit.destroyed);if(mode==='candidate'){assert.ok(result.audit.denied>0);assert.equal(result.audit.originalSelects,0);assert.ok(result.audit.stateSelections>0);assert.equal(result.backgroundModelPreserved,true);}else assert.equal(result.baselineReproduced,true);assert.ok(result.sourceBytes<4096);
+ await writeFile(join(root,'browser-result.json'),JSON.stringify(result,null,2));assert.equal(result.passed,true,JSON.stringify(result));assert.equal(result.mode,mode);assert.equal(result.audit.created,result.audit.destroyed);if(mode==='candidate'){assert.ok(result.audit.denied>0);assert.equal(result.audit.originalSelects,0);assert.ok(result.audit.stateSelections>0);assert.ok(result.audit.currentHandoffs>0);}else assert.equal(result.baselineReproduced,true);assert.ok(result.sourceBytes<4096);
 });

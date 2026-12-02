@@ -1,0 +1,7 @@
+# Passive public selection attribution
+
+Diagnostic only, not a new feasibility candidate or Task10 pass. Original r3candidate behavior and its three failed model assertions remain. The observer-only run adds public ProseMirror Plugin.state.apply and CodeMirror updateListener observations; neither mutates/filters transactions, wraps dispatch, focuses, edits or schedules callbacks. Both modes have the same compiled body; candidate-only compatibility stages remain separately disclosed.
+
+Coordinator9e98e66a-d2e1-4c40-9d5d-5ded8626129b exits1. Baseline reproduces original background node focus/model theft. Candidate again fails explicit-return-model, foreground-node-model-candidate and reverse-selection-current. Public observer call stacks show each offending transition to text56/56 was dispatched by readDOMChange via DOMObserver.flush. This is runtime attribution for this bounded configured fixture, not proof of every native interaction. Other transitions originate from the existing CodeMirror forwardUpdate bridge; no private method was accessed or changed. No trace overflow; source/Doc unchanged and CM/NodeView lifecycle balanced. All owned children confirmed closed.
+
+The approved narrow public ownership policies may now be implemented as one bounded candidate. Production integration/native acceptance/Task11 remain blocked pending complete feasibility. All original r3failure evidence stays retained. Original40typing/133Find workloads, clocks, bounds and historical S003failures are unchanged.

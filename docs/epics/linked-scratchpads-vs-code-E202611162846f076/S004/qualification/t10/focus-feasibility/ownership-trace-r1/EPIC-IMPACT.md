@@ -1,0 +1,5 @@
+# Epic impact
+
+Epic impact: S001 retains its24completed tasks and native TextDocument/source/proof/history/lock/Save/autosave/recovery/click-only Send authority. S002 retains its16completed tasks, saved-only raw-source list/index, generation fences, title/caps/three-line previews and bounded store behavior. S003 remains completed by explicit override with t10/t11 failures: ordinary1991.5ms/resumed1829.6ms exceed1500ms and current cohort is withheld. Live rendered Find, original40typing/133Find workloads and source/bridge limits are unchanged.
+
+Read current BUILD/TESTS/LLD records for s1/s2/s3, approved HLD11/LLD5/PLAN6 and actual Task10 admission. Reuse the existing configured Crepe fixture and public ProseMirror Plugin.state.apply pattern found by the analyzer; add only passive CM updateListener and public transaction selection/call-origin records. No private dispatcher wrapping, source/focus changes, new dependencies/public IPC or production integration. This diagnostic is not an unchanged acceptance retry and cannot qualify Task10 or admit Task11. All r3failures and historical ordering disclosures remain.

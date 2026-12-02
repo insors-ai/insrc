@@ -2,7 +2,8 @@
 import { CrepeFeature } from '@milkdown/crepe';
 import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { editorViewCtx } from '@milkdown/kit/core';
-import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
+import { NodeSelection, TextSelection, Plugin } from '@milkdown/kit/prose/state';
+import { $prose } from '@milkdown/kit/utils';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { scratchMilkdownCodec } from '../../scratch-markdown-milkdown.js';
 import { EditorView as CodeView, ViewPlugin } from '@codemirror/view';
@@ -26,8 +27,39 @@ async function run() {
   const fence = String.fromCharCode(96).repeat(3);
   const source = '# Focus\n\nBefore paragraph.\n\n' + fence + 'javascript\nfunction demo() { return 1; }\n' + fence + '\n\nAfter paragraph.\n';
   let cmCreated = 0, cmDestroyed = 0;
+  // Diagnostic only: observe public transaction/update contracts. Never wrap
+  // dispatch, filter transactions, focus, edit or schedule another callback.
+  const selectionTrace: unknown[] = [];
+  let tracePhase = 'setup', traceOverflow = 0;
+  const record = (entry: Record<string, unknown>) => {
+    if (selectionTrace.length >= 10000) { traceOverflow++; return; }
+    const selection = document.getSelection();
+    selectionTrace.push({ phase: tracePhase, at: performance.now(), ...entry,
+      active: document.activeElement?.className,
+      dom: selection ? { anchorOffset: selection.anchorOffset, focusOffset: selection.focusOffset,
+        anchorParent: selection.anchorNode?.parentElement?.className,
+        focusParent: selection.focusNode?.parentElement?.className } : null,
+      stack: new Error('public-selection-observation').stack });
+  };
+  const innerTrace = CodeView.updateListener.of(update => {
+    if (update.selectionSet || update.focusChanged || update.docChanged) record({
+      layer: 'codemirror', selection: update.state.selection.toJSON(),
+      selectionSet: update.selectionSet, focusChanged: update.focusChanged,
+      docChanged: update.docChanged, hasFocus: update.view.hasFocus,
+    });
+  });
   const lifecycle = ViewPlugin.define(() => { cmCreated++; return { destroy: () => { cmDestroyed++; } }; });
-  const crepe = createScratchCrepe({ root, defaultValue: source, featureConfigs: { [CrepeFeature.CodeMirror]: { extensions: [lifecycle] } } });
+  const crepe = createScratchCrepe({ root, defaultValue: source, featureConfigs: { [CrepeFeature.CodeMirror]: { extensions: [lifecycle, innerTrace] } } });
+  crepe.editor.use($prose(() => new Plugin({ state: { init: () => 0,
+    apply(transaction, previous, oldState, newState) {
+      if (transaction.selectionSet || transaction.docChanged) record({
+        layer: 'prosemirror', before: oldState.selection.toJSON(), after: newState.selection.toJSON(),
+        selectionSet: transaction.selectionSet, docChanged: transaction.docChanged,
+        pointer: transaction.getMeta('pointer'), uiEvent: transaction.getMeta('uiEvent'),
+      });
+      return previous;
+    },
+  } })));
   let control: ReturnType<typeof installFocusCandidate> | undefined;
   let sourceUnchanged = false, baselineReproduced = false;
   const snapshots: unknown[] = [];
@@ -75,6 +107,7 @@ async function run() {
       control.explicit(true, () => { afterThrow = true; });
       check('scope-cleared-after-throw', caught && afterThrow);
     }
+    tracePhase = 'explicit-text-return';
     try { focusCommand(); } catch (error) { check('explicit-text-command-error', false, String(error)); }
     await frames();
     snapshots.push(snapshot('explicit-text-return'));
@@ -83,6 +116,7 @@ async function run() {
     const innerCurrent = cm()?.state.selection.main;
     check('explicit-inner-current-candidate', !enabled || innerCurrent?.anchor === 1 && innerCurrent.head === 1, snapshot('inner-current'));
 
+    tracePhase = 'foreground-node';
     const foregroundNode = NodeSelection.create(view.state.doc, codePosition);
     control.explicit(true, () => view.dispatch(view.state.tr.setSelection(foregroundNode)));
     await Promise.resolve();
@@ -113,6 +147,7 @@ async function run() {
       check('node-command-keeps-whole-node', view.state.selection === beforeCommand && selected(), snapshot('node-command'));
       check('node-command-uses-outer-target', document.activeElement === view.dom);
 
+      tracePhase = 'reverse-return';
       field.focus();
       const reverse = setText(codePosition + 5, codePosition + 2);
       try { focusCommand(); } catch (error) { check('reverse-command-error', false, String(error)); }
@@ -175,6 +210,7 @@ async function run() {
     }
     sourceUnchanged = view.state.doc === originalDoc && codec.serialize(view.state.doc) === original;
     check('exact-source-and-document-identity', sourceUnchanged);
+    check('public-selection-trace-complete', traceOverflow === 0, { traceOverflow });
   } catch (error) { check('structural-exception', false, String(error)); }
   finally {
     try { await crepe.destroy(); } catch (error) { check('crepe-destroy', false, String(error)); }
@@ -190,7 +226,7 @@ async function run() {
   }
   return {
     passed: observations.every(x => x.ok), mode: enabled ? 'candidate' : 'baseline', baselineReproduced,
-    observations, snapshots, sourceUnchanged, sourceBytes: new TextEncoder().encode(source).length,
+    observations, snapshots, selectionTrace, traceOverflow, sourceUnchanged, sourceBytes: new TextEncoder().encode(source).length,
     audit: structuredClone(focusAudit), cmCreated, cmDestroyed,
     scope: 'Bounded configured-browser public API probe; native Find/Escape, source updates, controls and both-host final qualification remain separate required evidence.',
   };

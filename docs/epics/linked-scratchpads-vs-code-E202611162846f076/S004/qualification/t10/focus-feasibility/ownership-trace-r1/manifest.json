@@ -1,0 +1,9 @@
+{
+  "runId": "9e98e66a-d2e1-4c40-9d5d-5ded8626129b",
+  "diagnosticOnly": true,
+  "passed": false,
+  "productionIntegrated": false,
+  "nativeRun": false,
+  "attribution": "all three candidate outer-to-end transitions dispatched by readDOMChange/DOMObserver.flush",
+  "cleanupConfirmed": true
+}

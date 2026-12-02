@@ -1,0 +1,1235 @@
+{
+  "passed": false,
+  "mode": "candidate",
+  "baselineReproduced": false,
+  "observations": [
+    {
+      "name": "actual-exported-class",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-state-keeps-sibling",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-state-keeps-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "denied-scope-keeps-sibling",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "scope-cleared-after-throw",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "explicit-return-focus",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "explicit-return-model",
+      "ok": false,
+      "details": null
+    },
+    {
+      "name": "explicit-inner-current-candidate",
+      "ok": true,
+      "details": {
+        "phase": "inner-current",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": false,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 0,
+          "originalSelects": 0,
+          "currentHandoffs": 1,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 1
+          },
+          "forwarded": 1,
+          "blocked": 0,
+          "scoped": 3,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "node-style-while-current",
+      "ok": true,
+      "details": {
+        "phase": "node-microtask",
+        "model": {
+          "type": "node",
+          "anchor": 26
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": true,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 1,
+          "originalSelects": 0,
+          "currentHandoffs": 1,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 1,
+            "selectNode": 1
+          },
+          "forwarded": 1,
+          "blocked": 0,
+          "scoped": 4,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "style-matches-actual-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "foreground-node-model-candidate",
+      "ok": false,
+      "details": {
+        "phase": "foreground-node",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": false,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 1,
+          "originalSelects": 0,
+          "currentHandoffs": 1,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 1,
+            "selectNode": 1,
+            "deselectNode": 1
+          },
+          "forwarded": 1,
+          "blocked": 0,
+          "scoped": 4,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "deselected-style",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "original-deselection-ran",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-node-causal-control",
+      "ok": true,
+      "details": {
+        "phase": "background-node-control",
+        "model": {
+          "type": "node",
+          "anchor": 26
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "focus-sibling",
+        "selected": true,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 2,
+          "originalSelects": 0,
+          "currentHandoffs": 1,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 1,
+            "selectNode": 2,
+            "deselectNode": 1
+          },
+          "forwarded": 1,
+          "blocked": 0,
+          "scoped": 4,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "node-command-keeps-whole-node",
+      "ok": true,
+      "details": {
+        "phase": "node-command",
+        "model": {
+          "type": "node",
+          "anchor": 26
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-hideselection ProseMirror-focused",
+        "selected": true,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 2,
+          "originalSelects": 0,
+          "currentHandoffs": 1,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 1,
+            "selectNode": 2,
+            "deselectNode": 1
+          },
+          "forwarded": 1,
+          "blocked": 0,
+          "scoped": 5,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "node-command-uses-outer-target",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "reverse-selection-current",
+      "ok": false,
+      "details": {
+        "phase": "reverse-return",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 4,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "cm-content",
+        "selected": false,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 2,
+          "originalSelects": 0,
+          "currentHandoffs": 2,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 2,
+            "selectNode": 2,
+            "deselectNode": 2
+          },
+          "forwarded": 2,
+          "blocked": 0,
+          "scoped": 6,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "real-update-receiver-and-return",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "presentation-update-keeps-source-model-focus",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "trusted-pointer-completed",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "pointer-focus-inside-code",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "trusted-tab-completed",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "tab-preserves-user-selection",
+      "ok": true,
+      "details": {
+        "phase": "trusted-tab",
+        "model": {
+          "type": "text",
+          "anchor": 56,
+          "head": 56
+        },
+        "inner": {
+          "ranges": [
+            {
+              "anchor": 1,
+              "head": 1
+            }
+          ],
+          "main": 0
+        },
+        "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+        "selected": false,
+        "audit": {
+          "enabled": true,
+          "installed": 1,
+          "classVerified": 1,
+          "stateSelections": 2,
+          "originalSelects": 0,
+          "currentHandoffs": 2,
+          "created": 1,
+          "destroyed": 0,
+          "calls": {
+            "stopEvent": 1,
+            "setSelection": 2,
+            "selectNode": 2,
+            "deselectNode": 2,
+            "update": 2
+          },
+          "forwarded": 2,
+          "blocked": 0,
+          "scoped": 6,
+          "denied": 1,
+          "disposed": 0
+        }
+      }
+    },
+    {
+      "name": "pointer-tab-no-model-handoff",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "selected-offscreen-cm-retained",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "deselected-offscreen-cm-teardown",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "unmounted-node-display-is-focus-neutral",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "selected-placeholder-remount",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "remount-keeps-field-model",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "remounted-node-command-current",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "original-focus-taking-select-never-called",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "exact-source-and-document-identity",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "public-selection-trace-complete",
+      "ok": true,
+      "details": {
+        "traceOverflow": 0
+      }
+    },
+    {
+      "name": "disposed-controller-refuses-scope",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "nodeviews-destroyed-once",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "public-cm-lifecycle-balanced",
+      "ok": true,
+      "details": {
+        "cmCreated": 2,
+        "cmDestroyed": 2
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "phase": "explicit-text-return",
+      "model": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "active": "cm-content",
+      "selected": false,
+      "audit": {
+        "enabled": true,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 0,
+        "originalSelects": 0,
+        "currentHandoffs": 1,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "setSelection": 1
+        },
+        "forwarded": 1,
+        "blocked": 0,
+        "scoped": 3,
+        "denied": 1,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "foreground-node-after-frames",
+      "model": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "active": "cm-content",
+      "selected": false,
+      "audit": {
+        "enabled": true,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 1,
+        "originalSelects": 0,
+        "currentHandoffs": 1,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "setSelection": 1,
+          "selectNode": 1,
+          "deselectNode": 1
+        },
+        "forwarded": 1,
+        "blocked": 0,
+        "scoped": 4,
+        "denied": 1,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "background-node",
+      "model": {
+        "type": "node",
+        "anchor": 26
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "active": "focus-sibling",
+      "selected": true,
+      "audit": {
+        "enabled": true,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 2,
+        "originalSelects": 0,
+        "currentHandoffs": 1,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "setSelection": 1,
+          "selectNode": 2,
+          "deselectNode": 1
+        },
+        "forwarded": 1,
+        "blocked": 0,
+        "scoped": 4,
+        "denied": 1,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "trusted-pointer",
+      "model": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "active": "cm-content",
+      "selected": false,
+      "audit": {
+        "enabled": true,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 2,
+        "originalSelects": 0,
+        "currentHandoffs": 2,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "setSelection": 2,
+          "selectNode": 2,
+          "deselectNode": 2,
+          "update": 2
+        },
+        "forwarded": 2,
+        "blocked": 0,
+        "scoped": 6,
+        "denied": 1,
+        "disposed": 0
+      }
+    },
+    {
+      "phase": "remounted-node-command",
+      "model": {
+        "type": "node",
+        "anchor": 26
+      },
+      "inner": {
+        "ranges": [
+          {
+            "anchor": 0,
+            "head": 0
+          }
+        ],
+        "main": 0
+      },
+      "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-hideselection ProseMirror-focused",
+      "selected": true,
+      "audit": {
+        "enabled": true,
+        "installed": 1,
+        "classVerified": 1,
+        "stateSelections": 4,
+        "originalSelects": 0,
+        "currentHandoffs": 2,
+        "created": 1,
+        "destroyed": 0,
+        "calls": {
+          "stopEvent": 1,
+          "setSelection": 2,
+          "selectNode": 4,
+          "deselectNode": 3,
+          "update": 2
+        },
+        "forwarded": 2,
+        "blocked": 0,
+        "scoped": 7,
+        "denied": 1,
+        "disposed": 0
+      }
+    }
+  ],
+  "selectionTrace": [
+    {
+      "phase": "setup",
+      "at": 320.89999997615814,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 1,
+        "head": 1
+      },
+      "after": {
+        "type": "text",
+        "anchor": 1,
+        "head": 1
+      },
+      "selectionSet": false,
+      "docChanged": true,
+      "active": "",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at updateId (http://127.0.0.1:41083/fixture.js:102258:24)\n    at Object.view (http://127.0.0.1:41083/fixture.js:102263:9)\n    at EditorView2.updatePluginViews (http://127.0.0.1:41083/fixture.js:84446:47)\n    at new EditorView2 (http://127.0.0.1:41083/fixture.js:84299:12)"
+    },
+    {
+      "phase": "setup",
+      "at": 374.80000001192093,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 1,
+        "head": 1
+      },
+      "after": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "language-button",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at setText (http://127.0.0.1:41083/fixture.js:140224:14)\n    at run2 (http://127.0.0.1:41083/fixture.js:140231:22)"
+    },
+    {
+      "phase": "explicit-text-return",
+      "at": 379.5,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": true,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": true,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at _EditorView.dispatchTransactions (http://127.0.0.1:41083/fixture.js:14154:152)\n    at _EditorView.dispatch (http://127.0.0.1:41083/fixture.js:14179:16)\n    at _CodeMirrorBlock2.setSelection (http://127.0.0.1:41083/fixture.js:110816:17)\n    at facade.setSelection [as select] (http://127.0.0.1:41083/fixture.js:140046:28)\n    at http://127.0.0.1:41083/fixture.js:140094:17\n    at Object.explicit (http://127.0.0.1:41083/fixture.js:140072:11)\n    at Object.focus (http://127.0.0.1:41083/fixture.js:140078:17)"
+    },
+    {
+      "phase": "explicit-text-return",
+      "at": 381,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "after": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at readDOMChange (http://127.0.0.1:41083/fixture.js:83774:14)\n    at DOMObserver2.flush (http://127.0.0.1:41083/fixture.js:84139:9)\n    at MutationObserver.<anonymous> (http://127.0.0.1:41083/fixture.js:84006:16)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 406.5999999642372,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "after": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at http://127.0.0.1:41083/fixture.js:140267:41\n    at Object.explicit (http://127.0.0.1:41083/fixture.js:140072:11)\n    at run2 (http://127.0.0.1:41083/fixture.js:140267:15)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 407.30000001192093,
+      "layer": "prosemirror",
+      "before": {
+        "type": "node",
+        "anchor": 26
+      },
+      "after": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at readDOMChange (http://127.0.0.1:41083/fixture.js:83774:14)\n    at DOMObserver2.flush (http://127.0.0.1:41083/fixture.js:84139:9)\n    at MutationObserver.<anonymous> (http://127.0.0.1:41083/fixture.js:84006:16)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 439.80000001192093,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "after": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at setText (http://127.0.0.1:41083/fixture.js:140224:14)\n    at run2 (http://127.0.0.1:41083/fixture.js:140274:7)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 440.5,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "after": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at readDOMChange (http://127.0.0.1:41083/fixture.js:83774:14)\n    at DOMObserver2.flush (http://127.0.0.1:41083/fixture.js:84139:9)\n    at MutationObserver.<anonymous> (http://127.0.0.1:41083/fixture.js:84006:16)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 473.30000001192093,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "after": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at run2 (http://127.0.0.1:41083/fixture.js:140280:12)"
+    },
+    {
+      "phase": "foreground-node",
+      "at": 483.39999997615814,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": false,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at http://127.0.0.1:41083/fixture.js:7663:16"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 540.3999999761581,
+      "layer": "prosemirror",
+      "before": {
+        "type": "node",
+        "anchor": 26
+      },
+      "after": {
+        "type": "text",
+        "anchor": 31,
+        "head": 28
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at setText (http://127.0.0.1:41083/fixture.js:140224:14)\n    at run2 (http://127.0.0.1:41083/fixture.js:140297:25)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 542.8999999761581,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 4,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": true,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": true,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 4,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at _EditorView.dispatchTransactions (http://127.0.0.1:41083/fixture.js:14154:152)\n    at _EditorView.dispatch (http://127.0.0.1:41083/fixture.js:14179:16)\n    at _CodeMirrorBlock2.setSelection (http://127.0.0.1:41083/fixture.js:110816:17)\n    at facade.setSelection [as select] (http://127.0.0.1:41083/fixture.js:140046:28)\n    at http://127.0.0.1:41083/fixture.js:140094:17\n    at Object.explicit (http://127.0.0.1:41083/fixture.js:140072:11)\n    at Object.focus (http://127.0.0.1:41083/fixture.js:140078:17)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 543.1999999880791,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 31,
+        "head": 28
+      },
+      "after": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 4,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at readDOMChange (http://127.0.0.1:41083/fixture.js:83774:14)\n    at DOMObserver2.flush (http://127.0.0.1:41083/fixture.js:84139:9)\n    at MutationObserver.<anonymous> (http://127.0.0.1:41083/fixture.js:84006:16)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 573.3999999761581,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "after": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at setText (http://127.0.0.1:41083/fixture.js:140224:14)\n    at run2 (http://127.0.0.1:41083/fixture.js:140307:9)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 583.3999999761581,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 4,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": false,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at http://127.0.0.1:41083/fixture.js:7663:16"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 670.1999999880791,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": true,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": true,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at _EditorView.dispatchTransactions (http://127.0.0.1:41083/fixture.js:14154:152)\n    at _EditorView.dispatch (http://127.0.0.1:41083/fixture.js:14179:16)\n    at MouseSelection.select (http://127.0.0.1:41083/fixture.js:11622:23)\n    at MouseSelection.start (http://127.0.0.1:41083/fixture.js:11555:18)\n    at handlers.mousedown (http://127.0.0.1:41083/fixture.js:11696:22)\n    at InputState.runHandlers (http://127.0.0.1:41083/fixture.js:11413:19)\n    at InputState.handleEvent (http://127.0.0.1:41083/fixture.js:11403:18)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 670.3000000119209,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "after": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at forwardUpdate (http://127.0.0.1:41083/fixture.js:110616:21)\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at _EditorView.dispatchTransactions (http://127.0.0.1:41083/fixture.js:14154:152)\n    at _EditorView.dispatch (http://127.0.0.1:41083/fixture.js:14179:16)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 670.5999999642372,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "after": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "cm-content",
+      "dom": {
+        "anchorOffset": 1,
+        "focusOffset": 1,
+        "anchorParent": "ͼp",
+        "focusParent": "ͼp"
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at readDOMChange (http://127.0.0.1:41083/fixture.js:83774:14)\n    at DOMObserver2.flush (http://127.0.0.1:41083/fixture.js:84139:9)\n    at MutationObserver.<anonymous> (http://127.0.0.1:41083/fixture.js:84006:16)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 716.5999999642372,
+      "layer": "codemirror",
+      "selection": {
+        "ranges": [
+          {
+            "anchor": 1,
+            "head": 1
+          }
+        ],
+        "main": 0
+      },
+      "selectionSet": false,
+      "focusChanged": true,
+      "docChanged": false,
+      "hasFocus": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at http://127.0.0.1:41083/fixture.js:140161:76\n    at _EditorView.update (http://127.0.0.1:41083/fixture.js:14268:17)\n    at http://127.0.0.1:41083/fixture.js:7663:16"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 790.3000000119209,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "after": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at run2 (http://127.0.0.1:41083/fixture.js:140336:14)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 6123.199999988079,
+      "layer": "prosemirror",
+      "before": {
+        "type": "node",
+        "anchor": 26
+      },
+      "after": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at setText (http://127.0.0.1:41083/fixture.js:140224:14)\n    at run2 (http://127.0.0.1:41083/fixture.js:140341:9)"
+    },
+    {
+      "phase": "reverse-return",
+      "at": 11162.300000011921,
+      "layer": "prosemirror",
+      "before": {
+        "type": "text",
+        "anchor": 9,
+        "head": 9
+      },
+      "after": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selectionSet": true,
+      "docChanged": false,
+      "active": "focus-sibling",
+      "dom": {
+        "anchorOffset": 0,
+        "focusOffset": 0,
+        "anchorParent": "",
+        "focusParent": ""
+      },
+      "stack": "Error: public-selection-observation\n    at record3 (http://127.0.0.1:41083/fixture.js:140157:16)\n    at Plugin.apply (http://127.0.0.1:41083/fixture.js:140180:65)\n    at _EditorState.applyInner (http://127.0.0.1:41083/fixture.js:77616:41)\n    at _EditorState.applyTransaction (http://127.0.0.1:41083/fixture.js:77580:43)\n    at _EditorState.apply (http://127.0.0.1:41083/fixture.js:77556:19)\n    at EditorView2.dispatch (http://127.0.0.1:41083/fixture.js:84675:35)\n    at run2 (http://127.0.0.1:41083/fixture.js:140348:14)"
+    }
+  ],
+  "traceOverflow": 0,
+  "sourceUnchanged": true,
+  "sourceBytes": 94,
+  "audit": {
+    "enabled": true,
+    "installed": 1,
+    "classVerified": 1,
+    "stateSelections": 4,
+    "originalSelects": 0,
+    "currentHandoffs": 2,
+    "created": 1,
+    "destroyed": 1,
+    "calls": {
+      "stopEvent": 1,
+      "setSelection": 2,
+      "selectNode": 4,
+      "deselectNode": 3,
+      "update": 2
+    },
+    "forwarded": 2,
+    "blocked": 0,
+    "scoped": 7,
+    "denied": 2,
+    "disposed": 1
+  },
+  "cmCreated": 2,
+  "cmDestroyed": 2,
+  "scope": "Bounded configured-browser public API probe; native Find/Escape, source updates, controls and both-host final qualification remain separate required evidence."
+}

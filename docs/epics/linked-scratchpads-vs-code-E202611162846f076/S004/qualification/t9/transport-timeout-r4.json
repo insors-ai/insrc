@@ -1,0 +1,15 @@
+{
+  "call": "s4/t9 validate",
+  "transportTimeoutSeconds": 300,
+  "retryStarted": true,
+  "producerPid": 2179005,
+  "policy": "Wait for the original producer to end, then inspect persisted BUILD/TESTS once; do not repeat validation blindly.",
+  "persistedInspection": {
+    "producerEnded": true,
+    "buildUpdatedAt": "2026-12-01T20:41:38.480Z",
+    "testsUpdatedAt": "2026-12-02T05:48:50.214Z",
+    "newTestsPassed": true,
+    "freshBuildVerdictRecorded": false
+  },
+  "retryBasis": "One controlled retry after original producer ended and a single persisted BUILD/TESTS inspection proved that no fresh verdict was recorded."
+}

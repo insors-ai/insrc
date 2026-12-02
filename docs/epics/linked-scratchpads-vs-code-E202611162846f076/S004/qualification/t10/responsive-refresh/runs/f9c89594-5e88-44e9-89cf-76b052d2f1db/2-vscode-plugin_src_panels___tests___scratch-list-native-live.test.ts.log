@@ -1,0 +1,24 @@
+TAP version 13
+# Subtest: real saved-daemon native qualification on supported floor or current VSCode
+ok 1 - real saved-daemon native qualification on supported floor or current VSCode
+  ---
+  duration_ms: 11088.867841
+  type: 'test'
+  ...
+# Retained current native evidence: /home/subho/.insrc/q28094975/insrc-scratch-host-s2i6Qa
+# Subtest: real saved-daemon lifecycle qualification on supported floor or current VSCode
+ok 2 - real saved-daemon lifecycle qualification on supported floor or current VSCode
+  ---
+  duration_ms: 61941.606068
+  type: 'test'
+  ...
+# Retained current lifecycle evidence: /home/subho/.insrc/q28094975/insrc-scratch-host-p52HZJ
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73179.899672

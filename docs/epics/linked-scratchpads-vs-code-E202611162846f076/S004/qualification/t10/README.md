@@ -1,6 +1,8 @@
-# S004 Task10 native qualification — incomplete
+# S004 Task10 native qualification — current refresh pending
 
-Both planned live groups were exercised on the frozen current product on VS Code 1.141.0 and 1.148.0. The authoring/lifecycle group is **failed**: current-host authoring reproduces a real narrow-pane layout defect. The grouped Find/accessibility group passed on both hosts. Task11 has not started. No performance or whole-story acceptance is claimed.
+Historical initial qualification: Both planned live groups were exercised on the frozen current product on VS Code 1.141.0 and 1.148.0. The authoring/lifecycle group is **failed**: current-host authoring reproduces a real narrow-pane layout defect. The grouped Find/accessibility group passed on both hosts. Task11 has not started. No performance or whole-story acceptance is claimed.
+
+Current positive observations and exact provenance are in responsive-refresh/manifest.json and T10-FREEZE-r10.json; registered resubmission is pending. All earlier failures below remain historical.
 
 ## Product and test identity
 
@@ -32,3 +34,8 @@ Gate1 failed the real native authoring requirement and identified a qualificatio
 The subsequent actual current-authoring run `d6ea22f4-902b-4ce2-a94b-6db5cc07b2b1` passed all ordinary authoring cases. This is retained as a real positive run, and means the earlier failure depends on actual split geometry; it does not repair or invalidate the measured222px zero-width defect. A normal VS Code equal-editor-width command was added before the dirty-edit case to make the narrow variant explicit. The following run `224ef174-0a92-46dd-aa54-6b7e33c30eed` failed earlier at editor initialization and **never reached that new command**. Its context-fenced failure observation completed (`observation-only-failure/authoring.json`), reporting a313px viewport. No equal-width execution or additional initialization root cause is claimed from that attempt, and no further unchanged retry was started.
 
 Both new attempts, their immutable reports and cleanup receipts are retained. The current positive ordinary case does not turn the unresolved narrow variant or the latest interrupted qualification into a whole Task10 pass. The proposed responsive correction is pending approval as ISSUE-280949758aca24f5. Task11 and final BUILD remain unqualified.
+
+
+## Approved responsive correction and complete native refresh
+
+BUILD-280949758aca24f5-s1 is approved/completed with an override limited to standalone native-test accounting. This parent planned Task retains ordinary reported-live mapping and receives no performance or behavior waiver. Current evidence is responsive-refresh/manifest.json: approved-fix frozen-basis native creation/grouped Find/authoring and newly refreshed final-runtime source guards, native actions, all15 lifecycle roles per host and Find edges. Every actual runtime asset matches Task9 revision4. Precise filenames distinguish native-actions from the separate narrow-pane responsive regression. Prior failed Task10 verdicts and attempts remain historical; the current two native groups are passing observations awaiting registered resubmission. Task11 is unstarted.

@@ -1,0 +1,51 @@
+{
+  "productFreeze": "../../t9/T9-FREEZE-r4.json",
+  "cohortBasis": "native-cohort-basis.json",
+  "cohortBasisSha256": "0f6d29fb1e56df7919df0b8c0374d41fade388adc090060193dea8207b4f82f5",
+  "allNativeRuntimeBytesMatch": true,
+  "freshNativeReports": [
+    {
+      "target": "floor",
+      "scenario": "lifecycle",
+      "roles": 15,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/floor-lifecycle.json",
+      "runId": "963f4045-39c7-47ae-8abe-86d56ce9504a"
+    },
+    {
+      "target": "current",
+      "scenario": "lifecycle",
+      "roles": 15,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/current-lifecycle.json",
+      "runId": "f9c89594-5e88-44e9-89cf-76b052d2f1db"
+    },
+    {
+      "target": "current",
+      "scenario": "native",
+      "roles": 1,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/current-native-actions.json",
+      "runId": "f9c89594-5e88-44e9-89cf-76b052d2f1db"
+    },
+    {
+      "target": "floor",
+      "scenario": "native",
+      "roles": 1,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/floor-native-actions.json",
+      "runId": "963f4045-39c7-47ae-8abe-86d56ce9504a"
+    },
+    {
+      "target": "floor",
+      "scenario": "authoring",
+      "roles": 1,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/floor-authoring.json",
+      "runId": "27304488-44a9-4fbf-a22f-b41512b49110"
+    },
+    {
+      "target": "current",
+      "scenario": "authoring",
+      "roles": 1,
+      "path": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/responsive-refresh/current-authoring.json",
+      "runId": "b8ad48ad-3833-46ac-9f2e-d1bba0f47a3f"
+    }
+  ],
+  "preserveHistory": "All original Task10 attempts/verdicts remain; no accounting or performance override applies to this planned Task."
+}

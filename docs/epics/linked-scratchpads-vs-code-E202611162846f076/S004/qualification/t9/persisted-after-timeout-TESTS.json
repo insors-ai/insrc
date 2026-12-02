@@ -1,0 +1,1120 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 22,
+        "contentHash": "a2d00cb77e14ac14093d2173f51d2d56c7bf75f4f1cd75b83415d907818c46a2",
+        "at": "2026-12-02T05:48:50.277Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2846f076fd5f785f",
+    "storyId": "s4",
+    "createdAt": "2026-12-01T14:57:43.873Z",
+    "updatedAt": "2026-12-02T05:48:50.214Z",
+    "epicCreatedAt": "2026-11-16T07:56:36.838Z",
+    "epicSlug": "linked-scratchpads-vs-code",
+    "revision": 22
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "f839c52c3",
+        "ranAt": "2026-12-01T15:11:58.635Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "PublicViewCompatibilityGate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "PublicNativeSourceCompatibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t1/native-final.json; final coordinator806d557c-ac86-4640-abc8-7f2e90ea5cfe (non-skipped native TAP retained), VSCode1.141.0. SAME rich Markdown module and SHA256 as browser, loaded local PNG, trusted typing and trusted renderer Backspace deletion with independent start/result/accept/confirm proof, exact native inverses, confirmed cleanup. T1-COMPATIBILITY.json binds current source/runtime hashes and retained failed gate1."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1334,
+            "titles": [
+              {
+                "title": "dated public view compatibility preserves configured source selection history and real code mounts",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "4901ec111",
+        "ranAt": "2026-12-01T15:29:17.946Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "DatedGrammarAndCalendar",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "dated grammar validates exact Gregorian dates times offsets and four digit years without normalization",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "dated grammar recognizes real configured top level plain headings and preserves exact source ranges",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "OriginalCreationDay",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "original creation day and offset remain immutable through body edits timezone changes and DST folds",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+                "title": "explicit creation captures one coherent instant and offset including backward clocks without restamping old entries",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 712,
+            "titles": [
+              {
+                "title": "dated grammar validates exact Gregorian dates times offsets and four digit years without normalization",
+                "result": "pass"
+              },
+              {
+                "title": "dated grammar recognizes real configured top level plain headings and preserves exact source ranges",
+                "result": "pass"
+              },
+              {
+                "title": "dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal",
+                "result": "pass"
+              },
+              {
+                "title": "dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections",
+                "result": "pass"
+              },
+              {
+                "title": "original creation day and offset remain immutable through body edits timezone changes and DST folds",
+                "result": "pass"
+              },
+              {
+                "title": "explicit creation captures one coherent instant and offset including backward clocks without restamping old entries",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "655cb8b50",
+        "ranAt": "2026-12-01T15:48:19.348Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "DayEntryRanges",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection maps paragraph body edits and ignores selection transactions while structural changes rebuild",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ProjectionOwnershipAndBounds",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection cancels stale generations replacement and disposal independently for separate panes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+                "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5010,
+            "titles": [
+              {
+                "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title",
+                "result": "pass"
+              },
+              {
+                "title": "projection maps paragraph body edits and ignores selection transactions while structural changes rebuild",
+                "result": "pass"
+              },
+              {
+                "title": "projection cancels stale generations replacement and disposal independently for separate panes",
+                "result": "pass"
+              },
+              {
+                "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap",
+                "result": "pass"
+              },
+              {
+                "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "229a5a805",
+        "ranAt": "2026-12-01T16:33:59.786Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "MarkerAndHiddenRangeEditing",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "GuardedHistoryAndForgedMetadata",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+                "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 520,
+            "titles": [
+              {
+                "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2633,
+            "titles": [
+              {
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "59523470b",
+        "ranAt": "2026-12-01T18:18:31.260Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "BottomIconCreation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CreationSourceFidelity",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "LegacyCreationUndoRedo",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2034,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 712,
+            "titles": [
+              {
+                "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph",
+                "result": "pass"
+              },
+              {
+                "title": "canonical root empty bodies preserve exact intent and closed independent admission",
+                "result": "pass"
+              },
+              {
+                "title": "empty body exception never admits HTML aliases or nested and inline markers",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 536,
+            "titles": [
+              {
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 15027,
+            "titles": [
+              {
+                "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent",
+                "result": "pass"
+              },
+              {
+                "title": "creation inserts into correct original day with stable ties and backward clock ordering",
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal",
+                "result": "pass"
+              },
+              {
+                "title": "unsupported BOM source retains exact bytes and is never exempted from admission",
+                "result": "pass"
+              },
+              {
+                "title": "creation refuses encoded message overflow independently while final note still fits one MiB",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "0075bb277",
+        "ranAt": "2026-12-01T18:43:31.588Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "DayCollapseA11y",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2210,
+            "titles": [
+              {
+                "title": "bottom entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2798,
+            "titles": [
+              {
+                "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2749,
+            "titles": [
+              {
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "d20a1e163",
+        "ranAt": "2026-12-01T19:43:37.280Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "FindDayReveal",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+                "title": "day expansion code mounting and viewport replies share one bounded navigation deadline",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "CanceledDayRevealAndViewportWindows",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+                "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3758,
+            "titles": [
+              {
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              },
+              {
+                "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5627,
+            "titles": [
+              {
+                "title": "actual nested CodeMirror folds reveal exact current Find highlights while locked and editable",
+                "result": "pass"
+              },
+              {
+                "title": "lazy CodeMirror Find rejects stale foreign and mismatched owners without changing source or selection",
+                "result": "pass"
+              },
+              {
+                "title": "day expansion code mounting and viewport replies share one bounded navigation deadline",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "efbb522bd",
+        "ranAt": "2026-12-01T19:47:54.068Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S001S002S003CrossStory",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+                "title": "dated empty paragraphs retain source authority and rendered Find excludes their raw marker",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts",
+                "title": "Independent background host admission verified-base cache and stale apply recheck",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "SavedListDateContent",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+                "title": "saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text",
+                "result": "pass"
+              },
+              {
+                "file": "src/scratchpads/__tests__/query.test.ts",
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/scratchpads/__tests__/query.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 503,
+            "titles": [
+              {
+                "title": "whole cached corpus matches before cap and ranks all-title matches then recency and ASCII stable ids",
+                "result": "pass"
+              },
+              {
+                "title": "query uses NFKC Unicode lowercase and literal all-term matching across title body without regex or substring loss",
+                "result": "pass"
+              },
+              {
+                "title": "full one MiB tails and omitted title preview suffixes match with explicit indexing degraded and ready counts",
+                "result": "pass"
+              },
+              {
+                "title": "scan pins rows metadata and counts to one generation while a writer publishes replacements",
+                "result": "pass"
+              },
+              {
+                "title": "cancellation and iterator failures close readers and never silently return an incomplete successful scan",
+                "result": "pass"
+              },
+              {
+                "title": "asynchronous cancellation is observed between bounded scan batches with the pinned iterator released",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 722,
+            "titles": [
+              {
+                "title": "dated empty paragraphs retain source authority and rendered Find excludes their raw marker",
+                "result": "pass"
+              },
+              {
+                "title": "saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6279,
+            "titles": [
+              {
+                "title": "scratch native adapter drains captured save and routes undo redo to the exact active custom document",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native save hook drains pending source and idle external changes broadcast without edits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML accepts the production nonce and only a bounded opaque pane session",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter refuses commands when source changes during asynchronous validation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter requires a matching renderer focus acknowledgement before Undo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter drains pending edits before both Undo and Redo",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native adapter rejects a waiting resolve when shutdown starts",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection Send drains its captured draft and inserts once despite duplicate messages",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses external source changes before Send and during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection refuses newer typing or pane disposal during chat readiness",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native selection bounds concurrent requests and reports dropped confirmation without resending",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure",
+                "result": "pass"
+              },
+              {
+                "title": "scratch save refresh admission is exact URI scoped and activation owns one disposable save listener",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file",
+                "result": "pass"
+              },
+              {
+                "title": "scratch rich-editor off path explicitly opens the same native file in the text editor",
+                "result": "pass"
+              },
+              {
+                "title": "scratch initialization failure offers explicit same-file text fallback and never auto-opens it",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native duplicate deletion requests share one close unlink and refresh operation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native locked panes refuse Undo Redo including a lock acquired during command drain",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush is bounded and explicit Save never re-enters its own queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native Save flush can promote the captured pending draft without entering the command queue",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock requests are idempotent while pending and stale replay never changes the preference",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock cancellation restores provisional preference before a later request commits",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference rollback also covers source changes and close during persistence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree",
+                "result": "pass"
+              },
+              {
+                "title": "scratch reopening waits for active exact-document identity and preserves pinned-session disposal",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence",
+                "result": "pass"
+              },
+              {
+                "title": "scratch same-panel renderer restart drains accepted native work before its new canonical snapshot",
+                "result": "pass"
+              },
+              {
+                "title": "scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch native fallback also refuses a durable but unapplied draft",
+                "result": "pass"
+              },
+              {
+                "title": "scratch open readiness ignores stale hidden text-editor state without granting Undo authority",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2288,
+            "titles": [
+              {
+                "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: pointer navigation is ignored during query composition",
+                "result": "pass"
+              },
+              {
+                "title": "Find control: Find reproductions do not change source or submit host actions",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: Ctrl Shift F is left to workbench search",
+                "result": "pass"
+              },
+              {
+                "title": "Find observation rejects wrong occurrences stale identity and bounded evidence overflow",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6036,
+            "titles": [
+              {
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              },
+              {
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 708,
+            "titles": [
+              {
+                "title": "Independent background host admission verified-base cache and stale apply recheck",
+                "result": "pass"
+              },
+              {
+                "title": "Host executor fidelity corpus parity and failure recovery",
+                "result": "pass"
+              },
+              {
+                "title": "scratch host cancellation cannot reopen a current or mismatched authorization",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "680aae2f1",
+        "ranAt": "2026-12-02T05:48:50.214Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "PackagedDatedRuntime",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "RollbackDatedMarkdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "rollback qualification runs from a Git-free source snapshot",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 197,
+            "titles": [
+              {
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1668,
+            "titles": [
+              {
+                "title": "Milkdown lockfile pins one compatible dependency graph",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor emits local browser JS/CSS alongside CJS and includes them in a real VSIX",
+                "result": "pass"
+              },
+              {
+                "title": "scratch editor HTML permits local assets while blocking connections and untrusted policy input",
+                "result": "pass"
+              },
+              {
+                "title": "scratch production manifest keeps scratch-only opt-in association and native uninstall entry",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7683,
+            "titles": [
+              {
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              },
+              {
+                "title": "rollback qualification runs from a Git-free source snapshot",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t10",
+        "commit": "fa03d139b",
+        "ranAt": "2026-12-01T20:41:38.480Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "NativeDatedAuthoringLifecycle",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/README.md; T10-EVIDENCE.json; native-reports/5207a10f-b451-46ce-beed-14672518b6db/current-authoring.json; narrow-pane/insrc-scratch-host-svRLDe/authoring.json records222pxviewport/H1width0. Both-host other passed native roles retained, no waiver or product fix."
+            }
+          },
+          {
+            "name": "NativeGroupedFindAndAccessibility",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/floor-dated-grouped.json and current-dated-grouped.json; coordinator7163e597-3538-49ca-901e-fcab97fb21ba and72a8b348-ff5f-493f-b73a-801639f850f6; frozen T10-FREEZE-r7.json unchanged product/runtime; exact prose/caption/lazyfoldedcode, locked/editable, caret/focus, trustedkeyboard/Tab, cancelledreveal, no source/actions, both screenshots inspected."
+            }
+          }
+        ],
+        "files": [],
+        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle"
+      }
+    ]
+  },
+  "citations": []
+}

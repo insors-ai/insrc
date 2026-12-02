@@ -152,14 +152,30 @@ function onSearchPath(name: string, env: NodeJS.ProcessEnv): string | undefined 
 	return undefined;
 }
 
-/** The words of a script's '#!' line, or undefined for a file that has none. */
+/** Thrown when a '#!' line cannot be read the way the system reads it. */
+class AmbiguousInterpreterLine extends Error {}
+
+/** The most of a script's first line the system reads for its interpreter (a longer line is cut). */
+const INTERPRETER_LINE_LIMIT = 255;
+
+/**
+ * The words of a script's '#!' line, or undefined for a file that has none. Words are cut only at
+ * spaces and tabs, as the system cuts them: no other character is trimmed or taken for a space, and a
+ * line holding any control character, or one the system would cut short, is refused rather than guessed at.
+ */
 function interpreterLine(file: string): string[] | undefined {
-	const head = Buffer.alloc(512);
+	const head = Buffer.alloc(INTERPRETER_LINE_LIMIT + 2);
 	const handle = openSync(file, 'r');
 	let length: number;
 	try { length = readSync(handle, head, 0, head.length, 0); } finally { closeSync(handle); }
-	const first = head.toString('utf8', 0, length).split('\n')[0] ?? '';
-	return first.startsWith('#!') ? first.slice(2).trim().split(/\s+/) : undefined;
+	const text = head.toString('utf8', 0, length);
+	if (!text.startsWith('#!')) { return undefined; }
+	const end = text.indexOf('\n');
+	if (end < 0 && length === head.length) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
+	const line = end < 0 ? text : text.slice(0, end);
+	if (line.length > INTERPRETER_LINE_LIMIT) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
+	if (/[\u0000-\u0008\u000a-\u001f\u007f]/.test(line)) { throw new AmbiguousInterpreterLine('the interpreter line holds a control character'); }
+	return line.slice(2).replace(/^[ \t]+|[ \t]+$/g, '').split(/[ \t]+/);
 }
 
 /**
@@ -192,7 +208,9 @@ export function findReviewedProgram(name: string, reviewedRepo: string, env: Nod
 	if (found === undefined) { return missing(name); }
 	if (isInsideRepo(found, reviewedRepo)) { return refused(`${name} leads into the reviewed repository; it was not started`); }
 	let words: string[] | undefined;
-	try { words = interpreterLine(found); } catch { return refused(`${name} cannot be read; it was not started`); }
+	try { words = interpreterLine(found); } catch (e) {
+		return refused(e instanceof AmbiguousInterpreterLine ? `${name}: ${e.message}, so its interpreter cannot be checked; it was not started` : `${name} cannot be read; it was not started`);
+	}
 	if (words?.[0] !== undefined) {
 		const viaEnv = basename(words[0]) === 'env';
 		// 'env' with options or assignments can change the search path it uses, which cannot be checked from here.

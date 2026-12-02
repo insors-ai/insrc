@@ -549,3 +549,28 @@ test('a listed value that names the repository through an alias is not passed on
 		for (const name of Object.keys(reaching)) { assert.equal(env[name], undefined, name); }
 	} finally { s.cleanup(); }
 });
+
+test("an interpreter line is read exactly as the system reads it: control characters and over-long lines are refused, only spaces and tabs separate words", { skip: process.platform === 'win32' }, () => {
+	const s = reviewedScene();
+	try {
+		const interp = s.program(join(s.root, 'interp'));
+		const env = { PATH: s.tools };
+		const check = (line: string): ReturnType<typeof findReviewedProgram> => {
+			s.program(join(s.tools, 'tool'), `${line}\n`);
+			return findReviewedProgram('tool', s.repo, env);
+		};
+		// 'node\r' is what env would look for, not 'node'.
+		for (const line of [`#!${interp}\r`, '#!/usr/bin/env node\r', `#!${interp}\u000b`, `#!${interp}\u0001`]) {
+			assert.match((check(line) as { reason: string }).reason, /control character/, JSON.stringify(line));
+		}
+		assert.match((check(`#!${interp} ${'x'.repeat(300)}`) as { reason: string }).reason, /longer than the system reads/);
+		assert.match((check(`#!${join(s.root, 'x'.repeat(300))}`) as { reason: string }).reason, /longer than the system reads/);
+		// Other whitespace is part of a word, as for the system: this names an interpreter that does not exist.
+		assert.match((check(`#!${interp}\u00a0`) as { reason: string }).reason, /missing or cannot be started/);
+		// Spaces and tabs around the words are fine.
+		assert.equal((check(`#! \t${interp}  \t`) as { ok: boolean }).ok, true);
+		// A name holding a space does not become two words when it is looked up through env.
+		s.program(join(s.tools, 'no such'));
+		assert.match((check('#!/usr/bin/env no such') as { reason: string }).reason, /env options or assignments/);
+	} finally { s.cleanup(); }
+});

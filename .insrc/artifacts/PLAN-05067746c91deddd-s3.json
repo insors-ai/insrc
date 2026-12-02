@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796199781716-mim55i",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:26:45.633Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 220876,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s3",
+    "lldRunId": "wf-1796198802973-128yrq",
+    "lldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "477da9478016c4eaa8f8b1ad5620e9903a5cf82e3349971c45d633f19a9363a0",
+        "at": "2026-12-02T08:26:46.647Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:28:13.053Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "64ce571f5384891c1703e616fede055110c07881"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Ship one ordered managed-temp action contract through canonical steering, daemon refresh and packaged host setup. Verify admitted readiness and the failure behavior for each supported host and runtime combination."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Define the canonical action and readiness contract",
+        "summary": "Consume the qualified Story 1 tool names and admitted readiness outcomes. Add an ordered action section covering resolve, allocate, supervised launch, renewal, quiescence, evidence and release; include authorized pin retirement and managed failure behavior.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The action oracle obligates allocation before writes and protected launch before child access.",
+          "Ready alone enables the managed requirement. Missing tools, old backend, scope denial, offline and failed operation have explicit outcomes."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Guidance actions and capability matrix"
+          },
+          {
+            "level": "integration",
+            "name": "Exact ordered action oracle including reserve, quiescence, evidence hold and retirement."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Propagate through daemon refresh",
+        "summary": "Use the existing managed markers and opted-in steering refresh. Preserve user-owned text and isolate outcome reporting for targets that cannot be refreshed.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Two refreshes produce the same managed text without changing adjacent content.",
+          "Opted-out and failed targets report appropriate outcomes without enabling misleading guidance."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Marked refresh preservation"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Preserve packaged host parity",
+        "summary": "Sync the VS Code steering asset and JetBrains resource from the canonical source through existing build paths. Validate that installed-host fallback includes conditional discovery before the daemon is available.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Packaged supported host payloads carry the same action order and outcomes.",
+          "Offline host text remains useful without invoking tools unavailable to that host."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Packaged steering parity"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Qualify live and mixed-version readiness with package smoke",
+        "summary": "Exercise old and current MCP/daemon combinations, denied repo scopes, timeout and operation failure. Publish keyed action assertions for Story 4 to reuse when qualifying actual producer launch behavior.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Smoke checks show deployed steering matches the canonical block and real admitted tool behavior.",
+          "A managed operation encountering failure creates no unmanaged output.",
+          "Assert observed delivery from both packaged artifacts and a refreshed opted-in repo with a live admitted MCP connection."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Mixed MCP and daemon versions, missing host setup, admission denial, timeout and post-readiness operation errors."
+          },
+          {
+            "level": "integration",
+            "name": "Daemon refresh and packaged host parity preserve user text with refresh repeated."
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Guidance actions and capability matrix",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Marked refresh preservation",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Packaged steering parity",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Exact ordered action oracle including reserve, quiescence, evidence hold and retirement.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Mixed MCP and daemon versions, missing host setup, admission denial, timeout and post-readiness operation errors.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Daemon refresh and packaged host parity preserve user text with refresh repeated.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of the Epic has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "Start implementation after S1 is qualified. S3 does not depend on S2.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md#6-interaction-with-shared-contracts"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S003/LLD.md#7-error-paths"
+    }
+  ]
+}

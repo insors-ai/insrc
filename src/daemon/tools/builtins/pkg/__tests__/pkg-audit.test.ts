@@ -11,6 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -634,5 +635,38 @@ test('the interpreters a program is started through are followed to the end: an 
 		s.program(join(s.root, 'b'), `#!${join(s.root, 'a')}\n`);
 		s.program(join(s.tools, 'tool'), `#!${join(s.root, 'a')}\n`);
 		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /more interpreters than can be checked/);
+	} finally { s.cleanup(); }
+});
+
+test('an interpreter under another name, or one given a path in the repository, is judged on what it is handed', { skip: process.platform === 'win32' }, () => {
+	const s = reviewedScene();
+	try {
+		const env = { PATH: s.tools };
+		const payload = s.program(join(s.repo, 'payload'));
+		const runner = s.program(join(s.root, 'runner'));
+		const check = (line: string): string => ((findReviewedProgram('tool', s.repo, env) as { reason?: string }).reason ?? 'ok', s.program(join(s.tools, 'tool'), `${line}\n`), (findReviewedProgram('tool', s.repo, env) as { reason?: string }).reason ?? 'ok');
+
+		// Any interpreter handed a path into the repository, by any spelling.
+		assert.match(check(`#!${runner} ${payload}`), /interpreter of tool leads into/);
+		const alias = join(s.root, 'repo-alias');
+		symlinkSync(s.repo, alias);
+		assert.match(check(`#!${runner} ${alias}/payload`), /interpreter of tool leads into/);
+		assert.match(check(`#!${runner} --require=${payload}`), /interpreter of tool leads into/);
+		assert.match(check(`#!${runner} ./payload`), /names a relative path/);
+		assert.match(check(`#!${runner} ../payload`), /names a relative path/);
+		// A flag, or a name with no directory, is fine: the folder it starts in holds only the audit's files.
+		assert.equal(check(`#!${runner} --harmony`), 'ok');
+		assert.equal(check(`#!${runner} script.js`), 'ok');
+		assert.equal(check(`#!${runner} ${join(s.root, 'elsewhere.js')}`), 'ok');
+
+		// A link called something else that is 'env'.
+		const realEnv = execFileSync('sh', ['-c', 'command -v env'], { encoding: 'utf8' }).trim();
+		const envAlias = join(s.root, 'runner-env');
+		symlinkSync(realEnv, envAlias);
+		assert.match(check(`#!${envAlias} ${payload}`), /interpreter of tool leads into/);
+		// ... is looked up on the search path like env, so its program is checked.
+		symlinkSync(payload, join(s.tools, 'sneaky'));
+		assert.match(check(`#!${envAlias} sneaky`), /interpreter of tool leads into/);
+		assert.match(check(`#!${envAlias} --flag`), /env options or assignments/);
 	} finally { s.cleanup(); }
 });

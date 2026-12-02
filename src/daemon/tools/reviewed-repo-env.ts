@@ -211,7 +211,17 @@ function interpreterRefusal(file: string, label: string, reviewedRepo: string, e
 		return e instanceof AmbiguousInterpreterLine ? `${label}: ${e.message}, so its interpreter cannot be checked; it was not started` : `${label} cannot be read; it was not started`;
 	}
 	if (words?.[0] === undefined) { return undefined; }
-	const viaEnv = basename(words[0]) === 'env';
+	// 'env' under whatever name a link gives it.
+	const viaEnv = basename(words[0]) === 'env' || basename(realPathOf(words[0])) === 'env';
+	// Whatever the interpreter is, it is handed the rest of the line: a path in it is a file it may load or run.
+	const rest = words.slice(1);
+	if (!viaEnv && rest.length > 0 && mentionsRepository(rest.join(' '), reviewedRepo)) {
+		return `the interpreter of ${label} leads into the reviewed repository; it was not started`;
+	}
+	// A path that starts neither at the root nor after an '=' or ':' is taken from the directory it starts in.
+	if (!viaEnv && rest.some(word => word.includes('/') && !/(^|[=:])\//.test(word))) {
+		return `the interpreter line of ${label} names a relative path, which depends on the directory it starts in; it was not started`;
+	}
 	// 'env' with options or assignments can change the search path it uses, which cannot be checked from here.
 	if (viaEnv && (words.length !== 2 || words[1]!.startsWith('-') || words[1]!.includes('='))) {
 		return `the interpreter line of ${label} gives env options or assignments, so its interpreter cannot be checked; it was not started`;

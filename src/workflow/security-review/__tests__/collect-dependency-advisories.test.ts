@@ -979,7 +979,8 @@ test('every launch for npm, python and cargo uses a folder outside the repositor
 		for (const launch of launches) {
 			const what = launch.argv.join(' ');
 			assert.equal(launch.outside, true, `${what}: the folder is outside the repository`);
-			assert.equal(launch.env?.['PATH'], searchPath, `${what}: the repository is off the search path`);
+			// What is passed on is the real folder each entry was checked as.
+			assert.equal(launch.env?.['PATH'], searchPath.split(delimiter).map(entry => { try { return realpathSync(entry); } catch { return entry; } }).join(delimiter), `${what}: the repository is off the search path`);
 			assert.equal(launch.env?.['PYTHONSAFEPATH'], '1', what);
 			assert.equal(launch.env !== undefined && 'PYTHONPATH' in launch.env, false, what);
 			assert.equal(existsSync(launch.cwd), false, `${what}: the folder was removed`);

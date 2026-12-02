@@ -60,6 +60,13 @@ export function isInsideRepo(path: string, repoPath: string): boolean {
  *
  * Python is told not to import from the working directory.
  */
+/** The absolute paths a value spells, wherever they stand in it (a proxy address, a list, an option). */
+function pathsIn(value: string): string[] {
+	const drives = [...value.matchAll(/[A-Za-z]:[\\/][^\s;,'")]*/g)].map(match => match[0]);
+	// Cut at every separator an address, list or option puts between values, so no token swallows the next path.
+	return [...value.split(/[\s=:;,'"()?&]+/).filter(token => token.startsWith('/')), ...drives];
+}
+
 export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
 	const paths = new Set([
 		'HOME', 'USERPROFILE', 'TMPDIR', 'TMP', 'TEMP', 'XDG_CACHE_HOME', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME',
@@ -83,7 +90,8 @@ export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.Pro
 		} else if (paths.has(key)) {
 			if (value.split(delimiter).every(entry => isAbsolute(entry) && !isInsideRepo(entry, reviewedRepo))) { env[name] = value; }
 		} else if (values.has(key)) {
-			if (!repositoryNames.some(repository => value.includes(repository))) { env[name] = value; }
+			// A path in the value is judged on its real location, whatever spelling or link reaches the repository.
+			if (!repositoryNames.some(repository => value.includes(repository)) && !pathsIn(value).some(path => isInsideRepo(path, reviewedRepo))) { env[name] = value; }
 		}
 	}
 	env['PYTHONSAFEPATH'] = '1';
@@ -138,15 +146,27 @@ export function findReviewedProgram(name: string, reviewedRepo: string, env: Nod
 	try { words = interpreterLine(found); } catch { return refused(`${name} cannot be read; it was not started`); }
 	if (words?.[0] !== undefined) {
 		const viaEnv = basename(words[0]) === 'env';
-		const wanted = viaEnv ? words.slice(1).find(word => !word.startsWith('-') && !word.includes('=')) : undefined;
+		// 'env' with options or assignments can change the search path it uses, which cannot be checked from here.
+		if (viaEnv && (words.length !== 2 || words[1]!.startsWith('-') || words[1]!.includes('='))) {
+			return refused(`the interpreter line of ${name} gives env options or assignments, so its interpreter cannot be checked; it was not started`);
+		}
 		const interpreters = [words[0]];
-		if (wanted !== undefined) {
-			const resolved = isAbsolute(wanted) ? wanted : onSearchPath(wanted, env);
-			if (resolved === undefined) { return missing(wanted); }
+		if (viaEnv) {
+			const resolved = isAbsolute(words[1]!) ? words[1]! : onSearchPath(words[1]!, env);
+			if (resolved === undefined) { return missing(words[1]!); }
 			interpreters.push(resolved);
 		}
 		if (interpreters.some(interpreter => !isAbsolute(interpreter) || isInsideRepo(interpreter, reviewedRepo))) {
 			return refused(`the interpreter of ${name} leads into the reviewed repository; it was not started`);
+		}
+		// What the interpreter line names must be a program that can start.
+		for (const interpreter of interpreters) {
+			try {
+				if (!statSync(interpreter).isFile()) { throw new Error('not a file'); }
+				if (process.platform !== 'win32') { accessSync(interpreter, constants.X_OK); }
+			} catch {
+				return refused(`the interpreter of ${name} (${basename(interpreter)}) is missing or cannot be started; it was not started`);
+			}
 		}
 	}
 	return { ok: true, path: found };

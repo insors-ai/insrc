@@ -518,6 +518,8 @@ async function reviewedAuditRefusal(input: ToolInput, cwd: string): Promise<stri
   }
   const python = mgr !== 'npm' && mgr !== 'cargo';
   const allowed = mgr === 'npm' ? ['.npmrc', 'package-lock.json', 'package.json'] : mgr === 'cargo' ? ['Cargo.lock'] : ['requirements.txt'];
+  /** The files the audit cannot do without: an empty folder is not audit data. */
+  const required = mgr === 'npm' ? ['package-lock.json', 'package.json'] : allowed;
   const requirementsPath = str(input, 'requirementsPath');
   if (python && (requirementsPath === undefined || resolve(requirementsPath) !== resolve(cwd, 'requirements.txt') || input['noDeps'] !== true)) {
     return `with reviewedRepo, ${mgr} needs noDeps and requirementsPath naming requirements.txt in cwd`;
@@ -529,13 +531,17 @@ async function reviewedAuditRefusal(input: ToolInput, cwd: string): Promise<stri
     ? { file: 'requirements.txt', line: /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?==v?[0-9][0-9A-Za-z.+!_-]*$/, what: 'an exact pin' }
     : { file: '.npmrc', line: /^(?:@[A-Za-z0-9._~-]+:)?registry=[Hh][Tt][Tt][Pp][Ss]?:[^\s;#$"'{}\\]+$/, what: 'a registry line' };
   try {
+    const names: string[] = [];
     for (const entry of await fs.readdir(cwd, { withFileTypes: true })) {
       if (!entry.isFile() || !allowed.includes(entry.name)) { return `cwd holds '${entry.name}', which is not audit data for ${mgr}`; }
+      names.push(entry.name);
       if (entry.name !== lineForm.file) { continue; }
       const lines = (await fs.readFile(join(cwd, entry.name), 'utf8')).split('\n');
       const bad = lines.findIndex(line => line !== '' && !lineForm.line.test(line));
       if (bad >= 0) { return `${entry.name} line ${bad + 1} is not ${lineForm.what}`; }
     }
+    const absent = required.find(file => !names.includes(file));
+    if (absent !== undefined) { return `cwd holds no ${absent}, which ${mgr} needs`; }
   } catch (err) {
     return `cwd cannot be read (${err instanceof Error ? err.message : String(err)})`;
   }

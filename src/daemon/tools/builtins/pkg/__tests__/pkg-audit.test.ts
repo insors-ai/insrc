@@ -117,6 +117,9 @@ test('pkg_audit with reviewedRepo removes search-path entries inside the reposit
 	const linkInsideRepo = join(repo, 'link-out');
 	const linkedRepo = join(root, 'repo-alias');
 	for (const dir of [repoBin, outsideBin, outsideCwd]) { mkdirSync(dir, { recursive: true }); }
+	// A folder of audit data.
+	writeFileSync(join(outsideCwd, 'package.json'), '{}\n');
+	writeFileSync(join(outsideCwd, 'package-lock.json'), '{}\n');
 	// The program that is found outside the repository.
 	writeFileSync(join(outsideBin, 'npm'), '#!/bin/sh\n');
 	chmodSync(join(outsideBin, 'npm'), 0o755);
@@ -216,7 +219,10 @@ test('reviewedRepoEnvironment passes on only listed variables, and none that rea
 	const s = reviewedScene();
 	try {
 		const outside = join(s.root, 'home');
+		// The repository by another name: a link to it, and its own path spelled with a dot part.
+		symlinkSync(s.repo, join(s.root, 'alias'));
 		const parent: NodeJS.ProcessEnv = {
+			NO_PROXY: `localhost,${s.root}/./repo/proxy`, http_proxy: `http://proxy.example/?via=${join(s.root, 'alias')}/x`,
 			PATH: [s.tools, join(s.repo, 'bin')].join(delimiter),
 			HOME: outside, CARGO_HOME: join(s.repo, '.cargo'), RUSTUP_HOME: 'relative', XDG_CACHE_HOME: outside, PYTHONUSERBASE: s.repo,
 			SSL_CERT_DIR: [outside, join(s.repo, 'certs')].join(delimiter), NODE_EXTRA_CA_CERTS: join(outside, 'ca.pem'),
@@ -244,10 +250,18 @@ test('a program outside the repository that leads into it, or whose interpreter 
 		s.program(join(s.tools, 'pip-audit'), `#!${inRepo}\n`);
 		assert.match((findReviewedProgram('pip-audit', s.repo, env) as { reason: string }).reason, /interpreter of pip-audit leads into/);
 		symlinkSync(inRepo, join(s.tools, 'interp'));
-		s.program(join(s.tools, 'cargo'), '#!/usr/bin/env -S interp\n');
+		s.program(join(s.tools, 'cargo'), '#!/usr/bin/env interp\n');
 		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /interpreter of cargo leads into/);
 		s.program(join(s.tools, 'cargo'), '#!/usr/bin/env no-such-interpreter\n');
 		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /^no-such-interpreter not found/);
+		// env that changes its own search path, or sets variables, cannot be checked from here.
+		for (const line of [`#!/usr/bin/env -S PATH=${join(s.repo, 'bin')} node`, '#!/usr/bin/env FOO=1 node', '#!/usr/bin/env -i node', '#!/usr/bin/env node --flag']) {
+			s.program(join(s.tools, 'cargo'), `${line}\n`);
+			assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /env options or assignments/, line);
+		}
+		// An interpreter that is not there, or not a program, is refused rather than left to fail at launch.
+		s.program(join(s.tools, 'cargo'), `#!${join(s.root, 'no-such-dir', 'interp')}\n`);
+		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /missing or cannot be started/);
 
 		// An ordinary program, and a file that is not executable is passed over as the system would.
 		const later = join(s.root, 'later');
@@ -262,6 +276,8 @@ test('a program outside the repository that leads into it, or whose interpreter 
 		_setPkgAuditShellForTests(() => { launched++; return fakeShellOk(); });
 		try {
 			await withEnv({ PATH: s.tools }, async () => {
+				writeFileSync(join(s.audit, 'package.json'), '{}\n');
+				writeFileSync(join(s.audit, 'package-lock.json'), '{}\n');
 				const result = await pkgAuditTool.execute({ manager: 'npm', cwd: s.audit, reviewedRepo: s.repo });
 				assert.equal(result.success, false);
 				assert.match(result.error ?? '', /npm leads into the reviewed repository/);
@@ -301,6 +317,14 @@ test('with reviewedRepo, pkg_audit takes only the managers it can run safely, wi
 				for (const input of [{ manager: 'npm', requirementsPath }, { manager: 'cargo', noDeps: true }]) { await refused(input, /takes no requirementsPath or noDeps/); }
 				await refused({ manager: 'npm', cwd: join(s.root, 'missing') }, /cwd cannot be read/);
 
+				// An empty or incomplete folder is not audit data.
+				folder({});
+				await refused({ manager: 'npm' }, /cwd holds no package-lock\.json, which npm needs/);
+				folder({ 'package.json': '{}' });
+				await refused({ manager: 'npm' }, /cwd holds no package-lock\.json/);
+				await refused({ manager: 'cargo' }, /cwd holds no Cargo\.lock|cwd holds 'package\.json'/);
+				folder({});
+				await refused(python, /cwd holds no requirements\.txt, which pip needs/);
 				folder({ 'package.json': '{}', '.yarnrc': '' });
 				await refused({ manager: 'npm' }, /cwd holds '\.yarnrc', which is not audit data for npm/);
 				for (const npmrc of ['script-shell=./x\n', 'registry=file:///x\n', 'registry=https://h.example/ \n', 'registry=https://h.example/${X}\n']) {

@@ -180,7 +180,16 @@ export function requirementsWords(line: string): string[] {
 	for (let i = 0; i < line.length; i += 1) {
 		const ch = line[i]!;
 		if (quote !== undefined) {
-			if (ch === quote) { quote = undefined; } else { word += ch; }
+			// Inside double quotes a backslash takes only a quote or a backslash (as Python's shlex does);
+			// inside single quotes it takes nothing.
+			if (ch === '\\' && quote === '"' && (line[i + 1] === '"' || line[i + 1] === '\\')) {
+				word += line[i + 1]!;
+				i += 1;
+			} else if (ch === quote) {
+				quote = undefined;
+			} else {
+				word += ch;
+			}
 		} else if (ch === '"' || ch === '\'') {
 			quote = ch;
 			word ??= '';

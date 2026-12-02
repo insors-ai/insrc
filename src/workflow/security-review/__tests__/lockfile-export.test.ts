@@ -395,6 +395,7 @@ test('a package source other than PyPI, in any form or included file, stops ever
 		'include after another option on the line': { 'requirements.txt': 'requests==2.25.1\n--prefer-binary -r more.txt\n', 'more.txt': `-i ${secret}\n` },
 		'two includes on one line': { 'requirements.txt': 'requests==2.25.1\n-r clean.txt -c more.txt\n', 'clean.txt': 'six==1.16.0\n', 'more.txt': `-i ${secret}\n` },
 		'quoted name with a space': { 'requirements.txt': 'requests==2.25.1\n-r "my file.txt"\n', 'my file.txt': `-i ${secret}\n` },
+		'escaped quote in a quoted include': { 'requirements.txt': 'requests==2.25.1\n-r "a\\"b.txt"\n', 'a"b.txt': `-i ${secret}\n`, 'a\\"b.txt': 'six==1.16.0\n' },
 		'include that does not exist': { 'requirements.txt': 'requests==2.25.1\n-r missing.txt\n' },
 		'remote include': { 'requirements.txt': `requests==2.25.1\n-r ${secret}/more.txt\n` },
 		'not plain text': { 'requirements.txt': 'requests==2.25.1\n-r wide.txt\n', 'wide.txt': '-\0i\0' },

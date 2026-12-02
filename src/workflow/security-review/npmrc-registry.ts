@@ -14,16 +14,18 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** Whether a line can change which registry an audit asks, or stops the audit from
- *  carrying the file over: a registry setting, a section header, or a quoted name
- *  (which may spell any setting). A host credential ('//host/:_authToken') is none. */
-function bearsOnRegistry(line: string): boolean {
-	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return false; }
-	if (/^[["']/.test(line)) { return true; }
+/** What a line contributes: its own text when it is a registry setting, the word below for
+ *  a section header or a quoted name (the audit folder builder refuses the file for either,
+ *  whatever they say), and nothing for any other line. A host credential ('//host/:_authToken')
+ *  is none. */
+const REFUSED_FORM = '(a section header or a quoted name: the file is not carried over)';
+function contribution(line: string): string | undefined {
+	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return undefined; }
+	if (/^[["']/.test(line)) { return REFUSED_FORM; }
 	// Exactly the names the audit folder builder carries over ('registry' and '@scope:registry'); a setting
 	// that merely has 'registry' in its name, such as omit-lockfile-registry-resolved, is not one.
 	const key = ((line.split('=')[0] ?? '').trim().split(/[;#]/)[0] ?? '').trim();
-	return /^(?:.*:)?registry(?:\[\])?$/i.test(key) && !key.startsWith('//');
+	return /^(?:.*:)?registry(?:\[\])?$/i.test(key) && !key.startsWith('//') ? line : undefined;
 }
 
 /**
@@ -37,8 +39,11 @@ export function npmrcRegistryBinding(dir: string): string | undefined {
 	try {
 		const stat = lstatSync(file);
 		if (!stat.isFile()) { return 'not a regular file'; }
-		const lines = readFileSync(file, 'utf8').replace(/^﻿/, '').split(/\r\n|\r|\n/).map(line => line.trim()).filter(bearsOnRegistry);
-		return lines.length === 0 ? undefined : lines.join('\n');
+		const lines = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).map(line => contribution(line.trim()))
+			.filter((text): text is string => text !== undefined);
+		// The refusal is one outcome however many lines cause it.
+		const kept = lines.filter((text, index) => text !== REFUSED_FORM || lines.indexOf(REFUSED_FORM) === index);
+		return kept.length === 0 ? undefined : kept.join('\n');
 	} catch (err) {
 		return (err as NodeJS.ErrnoException).code === 'ENOENT' ? undefined : 'unreadable';
 	}

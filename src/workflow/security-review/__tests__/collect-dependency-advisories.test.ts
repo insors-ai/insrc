@@ -1167,6 +1167,11 @@ test('collectDependencyAdvisories: npm -- the project .npmrc need not be a revie
 		assert.notEqual(await identityWith('registry=https://one.example/\n@a:registry=https://one.example/\n'), one);
 		// A setting that only has 'registry' in its name is not one the audit carries over.
 		assert.equal(await identityWith('registry=https://one.example/\nomit-lockfile-registry-resolved=true\n'), one);
+		// A quoted name or a section header makes the audit refuse the file whatever it says: one outcome, whatever the line holds.
+		const refused = await identityWith('registry=https://one.example/\n"save-exact"=true\n');
+		assert.notEqual(refused, one);
+		assert.equal(await identityWith('registry=https://one.example/\n"save-exact"=false\n'), refused);
+		assert.equal(await identityWith('registry=https://one.example/\n"save-exact"=false\n[section]\n'), refused);
 		// A change that cannot alter the registry leaves the identity as it was.
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=literal\nsave-exact=true\n; note\n'), one);
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=another\nsave-exact=false\n'), one);

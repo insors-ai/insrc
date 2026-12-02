@@ -1,0 +1,387 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796198216266-9hulc0",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc-installer-t9-recovery",
+    "createdAt": "2026-12-02T07:59:42.819Z",
+    "epicCreatedAt": "2026-12-02T06:28:59.829Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 166195,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2829554c5b2cfbc5",
+    "epicSlug": "expose-shared-installer-discovery-exact-upgrade",
+    "storyId": "s1",
+    "lldRunId": "wf-1796192594709-6zfl9z",
+    "lldEffectiveHash": "2829554c5b2cfbc51c509d029aa7e3d62e05e5a647554d39617193ac94ce5679",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "14bbcab0083892dc5d074be79025a657677580726843f38ba6ee947513db8ede",
+        "at": "2026-12-02T07:59:42.912Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:06:14.939Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "175263810d7d9bf6f0c835afac34fbf19cda75c7"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Extend the shared installer with bounded read-only discovery and expose only verified, typed state from the installed manager. Use that same terminal entry to preserve fresh install identity after explicit cleanup and to validate an exact upgrade offer through owner admission. Prove the composed behavior and existing asset contract with scoped host tests so VS Code and JetBrains can consume the same installer surface."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Expose typed managed installer observation",
+        "summary": "Extend the verified installed manager with one versioned, read-only response for the selected installation, using existing controller, receipt and lifecycle evidence.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Verify selected bundle or dev release, installed private Node and manager, installation ID, controller revision and endpoint without creating a lock or changing controller state.",
+          "Distinguish verified stopped, exact ready instance, busy/blocked, unsupported and uncertain. Reject mismatched release, instance, endpoint or a controller revision change across the read.",
+          "Return bounded selection, active/last operation, permitted hook ID/version/stage and exact eligible retry ID from owner evidence. Keep raw records, capabilities and proof private; retry still runs the existing owner gates.",
+          "Preserve existing manager requests and event frames. Clients can identify unsupported typed observation explicitly."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+          },
+          {
+            "level": "unit",
+            "name": "versioned-inspection-and-legacy-manager-wire-compatibility"
+          },
+          {
+            "level": "integration",
+            "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Deliver bounded read-only discovery in the canonical installer",
+        "summary": "Add the read-only POSIX script mode and owner verification helper to the existing target-pinned asset. Run the managed observation path through the verified installed private runtime and selected manager.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Validate canonical home, installation identity and target. A genuinely fresh home produces a bounded missing result with no daemon, private Node, download, mkdir, spool or lock; partial, linked, inaccessible and recognizable legacy state fails closed.",
+          "Managed discovery uses the script's pinned installed Node identity, verified runtime and control path, and the selected manager's typed observation through one bounded call. Unsupported older managers, unproved ownership, or exhausted deadlines yield typed failure.",
+          "Pass only literal arguments and eligible child environment, use the helper bytes as bounded stdin instead of a single argv payload, and close the owned inspector on cancellation. Discovery cannot enter the interactive/POSIX publication path or mutate a daemon.",
+          "Keep the existing qualified script and related metadata file set compatible with S6 VSIX verification.",
+          "Successful inspection writes exactly one bounded typed frame to stdout. Malformed or unavailable inspector I/O fails closed without entering the interactive terminal flow."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c10"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "fresh-home-read-only-discovery-without-node-or-daemon"
+          },
+          {
+            "level": "integration",
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+          },
+          {
+            "level": "integration",
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Preserve the exact terminal launch ID after install cleanup",
+        "summary": "Keep S3's explicit cleanup on the old operation, then use the validated unused terminal launch identity to bind the fresh installation outcome without changing the controller schema.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Verify the optional launch ID is distinct and unused on fresh admission. Persist the matching install intent before fresh install side effects, under the existing operation owner. Keep cleanup on the old operation.",
+          "Project association only from matching verified active/last operation evidence in the selected installation. Reject duplicate or old IDs before admitting a fresh install. An uncertain or superseded record cannot report a correlated success.",
+          "Retain manual fresh-ID generation without an explicit launch ID, and preserve same-operation upgrade retry."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c6",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Carry the expected upgrade offer into the shared terminal",
+        "summary": "Extend the canonical POSIX script and terminal entry with the optional expected offer ID and validate it through the existing terminal and manager APIs.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Reject invalid, repeated or incompatible flags before mutable work. Expected-offer mode requires an eligible managed upgrade for the selected installation and never enters first-install cleanup.",
+          "Freshly resolve the currently selected delivery offer and reject stale, absent or wrong-installation expectations before dependency prompts, service changes or daemon shutdown. Keep direct terminal confirmation for a matching offer.",
+          "Revalidate the same offer at owner admission and cover changes after terminal confirmation. A mismatch refuses before dependency actions, shutdown or candidate selection. Preserve the manual prompts, cancellation and same-terminal TUI."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c7",
+          "c8",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          },
+          {
+            "level": "integration",
+            "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown"
+          },
+          {
+            "level": "integration",
+            "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission"
+          },
+          {
+            "level": "integration",
+            "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Verify the composed shared installer on the host",
+        "summary": "Run one combined scoped host check using the existing owner fixtures and the S6 VSIX asset validator. Record the boundary between exercised host behavior and release qualification.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Exercise fresh and managed discovery, legacy wire behavior, exact readiness and retry, install-ID recovery, and stale/matching/manual terminal flows with disposable homes and side-effect assertions.",
+          "Verify official-format rendered installer bytes remain compatible with the existing target-matched S6 asset gate and preserve first-install/upgrade terminal handoff on success.",
+          "Run scoped host installer and VSIX tests and record results and cleanup. Platform VM/release qualification and IDE wiring remain in their existing stories; Windows remains deferred.",
+          "Record fixture evidence explicitly as host-only and leave native platform qualification to the installer epic's validation."
+        ],
+        "derivedFrom": [
+          "c5",
+          "c6",
+          "c8",
+          "c9",
+          "c10",
+          "c11"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "fresh-home-read-only-discovery-without-node-or-daemon"
+          },
+          {
+            "level": "integration",
+            "name": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix"
+          },
+          {
+            "level": "integration",
+            "name": "blocked-upgrade-exact-retry-and-redacted-diagnostics"
+          },
+          {
+            "level": "integration",
+            "name": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates"
+          },
+          {
+            "level": "integration",
+            "name": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries"
+          },
+          {
+            "level": "integration",
+            "name": "expected-offer-mismatch-no-dependency-prompt-or-shutdown"
+          },
+          {
+            "level": "integration",
+            "name": "offer-changes-after-terminal-confirmation-fail-at-owner-admission"
+          },
+          {
+            "level": "integration",
+            "name": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui"
+          },
+          {
+            "level": "smoke",
+            "name": "host-installer-regressions-and-s6-vsix-asset-verification"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "fresh-home-read-only-discovery-without-node-or-daemon",
+        "coveredByTaskIds": [
+          "t2",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "managed-bundle-dev-exact-ready-stopped-and-uncertain-matrix",
+        "coveredByTaskIds": [
+          "t1",
+          "t2",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "versioned-inspection-and-legacy-manager-wire-compatibility",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "blocked-upgrade-exact-retry-and-redacted-diagnostics",
+        "coveredByTaskIds": [
+          "t1",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "explicit-install-cleanup-preserves-unused-launch-id-and-rejects-duplicates",
+        "coveredByTaskIds": [
+          "t3",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "verified-canonical-asset-shared-inspect-and-interactive-argument-boundaries",
+        "coveredByTaskIds": [
+          "t2",
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "expected-offer-mismatch-no-dependency-prompt-or-shutdown",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "offer-changes-after-terminal-confirmation-fail-at-owner-admission",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "manual-terminal-and-exact-offer-success-retain-same-terminal-tui",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:34"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:57"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:157"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:100"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:144"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:171"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:121"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:186"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:269"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "scripts/render-installer-bootstrap.mjs:8"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-shared-installer-discovery-exact-upgrade-E202612022829554c/S001/LLD.md:247"
+    }
+  ]
+}

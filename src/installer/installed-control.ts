@@ -1,7 +1,7 @@
 /** Bounded installed control checks; full application proof belongs to preparation. */
 import { lstat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { InstallerError } from './contracts.js';
+import { INSTALLED_MCP_ENTRY, InstallerError } from './contracts.js';
 import type { ReleaseManifest } from './contracts.js';
 import { BUNDLE_LIMITS, digest, parseApplicationInventory } from './release-descriptor.js';
 import type { PayloadInventory } from './release-descriptor.js';
@@ -23,7 +23,7 @@ export async function verifyInstalledControl(directory: string, manifest: Releas
     ...manifest.migrations.map(hook => hook.module)]);
   // These additional publisher-owned control inputs are checked when present.
   for (const name of ['package.json', 'out/installer/native/control.node', 'out/installer/manager-entry.js',
-    'out/installer/terminal-entry.js', 'out/bin/insrc-mcp.js', 'out/daemon/application.js',
+    'out/installer/terminal-entry.js', INSTALLED_MCP_ENTRY, 'out/daemon/application.js',
     'out/daemon/managed-boot.js', 'out/installer/managed-launch.js', 'out/installer/lifetime-entry.js',
     'out/installer/lifetime-wrapper.js', 'out/installer/lifetime-launch.js', 'out/installer/lifetime-receipts.js',
     'out/installer/daemon-identity-record.js', migrationHookEntry, migrationControlEntry]) {

@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { isAbsolute, join, relative } from 'node:path';
-import { InstallerError, MAX_CONTROL_BYTES } from '../../src/installer/contracts.js';
+import { INSTALLED_MCP_ENTRY, InstallerError, MAX_CONTROL_BYTES } from '../../src/installer/contracts.js';
 import type { InstallationLocation, LocalEndpoint, ManagerEvent, ManagerRequest } from '../../src/installer/contracts.js';
 import { assertToken, resolveInstallationLocation } from '../../src/installer/location.js';
 import type { InstallationInspection } from '../../src/installer/manager-observation.js';
@@ -105,9 +105,13 @@ function containedPath(root: string, path: string): boolean {
 function validInspection(result: InstallationInspection, location: InstallationLocation, host: string, operationId?: string): boolean {
   const { selected, daemon, active, last, launch, retry, status } = result;
   if (result.installationId !== location.installationId || `${result.target.os}-${result.target.arch}` !== host || launch?.operationId !== operationId) return false;
-  if (selected && (!sameEndpoint(selected.endpoint, location.daemonEndpoint)
-    || !containedPath(join(location.home, 'runtimes'), selected.node)
-    || !containedPath(join(location.home, 'releases', selected.releaseId), selected.managerEntry))) return false;
+  if (selected) {
+    const releaseDirectory = join(location.home, 'releases', selected.releaseId);
+    if (!sameEndpoint(selected.endpoint, location.daemonEndpoint)
+      || !containedPath(join(location.home, 'runtimes'), selected.node)
+      || !containedPath(releaseDirectory, selected.managerEntry)
+      || (selected.mcpEntry !== undefined && selected.mcpEntry !== join(releaseDirectory, INSTALLED_MCP_ENTRY))) return false;
+  }
   if (daemon && (!sameEndpoint(daemon.endpoint, location.daemonEndpoint) || daemon.releaseId !== selected?.releaseId)) return false;
   if (status === 'ready' && (!daemon || active) || status === 'stopped' && (!selected || daemon || active)) return false;
   if (['missing', 'unmanaged', 'unsupported'].includes(status) && (selected || daemon || active || last || retry)) return false;

@@ -1,7 +1,7 @@
 /** Release-built POSIX stdin entry for canonical read-only installation discovery. */
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
+import { INSTALLED_MCP_ENTRY, InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, OperationRecord, Target } from './contracts.js';
 import { inspectController } from './controller-store.js';
 import { parseDevDelivery } from './dev.js';
@@ -115,6 +115,10 @@ async function discover(location: InstallationLocation, target: Target, operatio
   matchObservation(result, location, target, snapshot, selected, operationId);
   const final = inspectController(location);
   if (final.kind !== 'present' || canonicalJson(final.snapshot) !== canonicalJson(snapshot)) throw invalid();
+  // resolveInstalledControl checked this file's bytes if it was in the receipt-bound inventory.
+  if (inventory.files.some(file => file.path === INSTALLED_MCP_ENTRY)) {
+    result.selected = { ...selected, mcpEntry: join(candidate.directory, INSTALLED_MCP_ENTRY) };
+  }
   return { ...uncorrelatedLaunch(operationId), ...result };
 }
 

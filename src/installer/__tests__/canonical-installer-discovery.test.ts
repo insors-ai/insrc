@@ -12,6 +12,7 @@ import { verifyInstallerAssets } from '../../../vscode-plugin/src/installer-asse
 import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
 import { spawnFixture, waitFor } from '../../daemon/tools/__tests__/_proc.js';
 import type { PreparedCandidate } from '../bundle.js';
+import { INSTALLED_MCP_ENTRY } from '../contracts.js';
 import type { ControllerSnapshot, Target } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
 import { createDevSourceOffer } from '../dev.js';
@@ -141,6 +142,13 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
     const manager = controlSource('manager-entry');
     writeFileSync(join(f.old.directory, f.old.manifest.managerEntry), manager);
+    const writeMcpEntry = (directory: string) => {
+      const entry = join(directory, INSTALLED_MCP_ENTRY);
+      mkdirSync(dirname(entry), { recursive: true });
+      writeFileSync(entry, 'export {};');
+      return entry;
+    };
+    const bundleMcp = writeMcpEntry(f.old.directory);
     const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
     const { installationId, daemonEndpoint } = f.location;
     const ctl = join(f.home, 'install/controller.json');
@@ -181,6 +189,12 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       assert.equal(ready.selected?.mode, 'bundle');
       assert.deepEqual(ready.launch, { operationId: 'previous', match: 'last' });
       assert.equal(ready.selected?.node, runtime.node);
+      assert.equal(ready.selected?.mcpEntry, bundleMcp);
+      writeFileSync(bundleMcp, '//changed!');
+      const changedMcp = await h.read(f.home);
+      assert.equal(changedMcp.status, 'uncertain');
+      assert.equal(changedMcp.selected, undefined);
+      writeFileSync(bundleMcp, 'export {};');
       live = { ...exact, instanceId: 'foreign-instance' };
       const foreign = await h.read(f.home, ['--operation-id', 'previous']);
       assert.equal(foreign.status, 'uncertain');
@@ -252,6 +266,7 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     dev.manifest = { ...dev.manifest, releaseId: dev.releaseId, runtime: runtime.identity };
     mkdirSync(dev.directory);
     writeFileSync(join(dev.directory, dev.manifest.managerEntry), manager);
+    const devMcp = writeMcpEntry(dev.directory);
     await installedControlFixture(f.location, f.target, dev, f.capture);
     unlinkSync(join(dev.directory, '.release.json'));
     writeFileSync(join(dev.directory, '.dev-release.json'), canonicalJson({
@@ -263,6 +278,7 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     const selected = await h.read(f.home);
     assert.equal(selected.selected?.releaseId, dev.releaseId);
     assert.equal(selected.selected?.mode, 'dev');
+    assert.equal(selected.selected?.mcpEntry, devMcp);
     assert.equal(selected.status, 'uncertain', 'the prior bundle exit does not prove dev stopped');
 
     const marker = join(f.home, 'legacy-manager-ran');
@@ -301,8 +317,14 @@ test('the canonical asset preserves verification and refuses malformed or cancel
     writeFileSync(h.script, source);
 
     const entry = join(f.old.directory, f.old.manifest.managerEntry);
-    writeFileSync(entry, '// fixture manager');
+    writeFileSync(entry, controlSource('manager-entry'));
     await installedControlFixture(f.location, f.target, f.old, f.capture);
+    const unlistedMcp = join(f.old.directory, INSTALLED_MCP_ENTRY);
+    mkdirSync(dirname(unlistedMcp), { recursive: true });
+    writeFileSync(unlistedMcp, 'export {};');
+    const withoutMembership = await h.read(f.home);
+    assert.equal(withoutMembership.selected?.releaseId, f.old.releaseId);
+    assert.equal(withoutMembership.selected?.mcpEntry, undefined);
     replaceFixtureManager(f.old, '.release.json', 'if (process.argv[2] === "--inspect-v1") process.stdout.write("{}\\n".repeat(40000));');
     assert.equal((await h.read(f.home)).status, 'uncertain');
     assert.equal(existsSync(h.sentinel), false);

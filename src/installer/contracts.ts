@@ -4,6 +4,7 @@ export const BRIDGE_PROTOCOL_VERSION = 2;
 export const BRIDGE_HANDSHAKE_MS = 3_000;
 export const MAX_CONTROL_BYTES = 64 * 1024;
 export const MAX_BRIDGE_BYTES = 16 * 1024 * 1024;
+export const INSTALLED_MCP_ENTRY = 'out/bin/insrc-mcp.js';
 
 export type Delivery = { mode: 'bundle'; repository: string; channel: string }
   | { mode: 'dev'; repository: string; branch: string };

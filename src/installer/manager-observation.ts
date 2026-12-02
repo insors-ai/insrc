@@ -28,7 +28,9 @@ export interface InstallationInspection {
   status: 'missing' | 'unmanaged' | 'unsupported' | 'uncertain' | 'ready' | 'stopped' | 'busy' | 'blocked';
   code?: 'inspection-unsupported' | 'inspection-uncertain' | 'controller-corrupt' | 'candidate-conflict';
   revision?: number;
-  selected?: { mode: 'bundle' | 'dev'; releaseId: string; node: string; managerEntry: string; endpoint: LocalEndpoint };
+  selected?: { mode: 'bundle' | 'dev'; releaseId: string; node: string; managerEntry: string; endpoint: LocalEndpoint;
+    /** Canonical discovery supplies this after checking the selected release inventory and bytes. */
+    mcpEntry?: string };
   daemon?: { releaseId: string; instanceId: string; endpoint: LocalEndpoint };
   active?: ObservedOperation;
   last?: ObservedOperation;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { test } from 'node:test';
-import { MAX_CONTROL_BYTES } from '../../../src/installer/contracts.js';
+import { INSTALLED_MCP_ENTRY, MAX_CONTROL_BYTES } from '../../../src/installer/contracts.js';
 import type { Target } from '../../../src/installer/contracts.js';
 import type { InstallationInspection } from '../../../src/installer/manager-observation.js';
 import { InstallerControl } from '../installer-control.js';
@@ -64,6 +64,12 @@ test('selected-control-discovery-matrix-and-read-only-missing-home', async () =>
       await mockObservation(state);
       assert.deepEqual(await control.inspect(), state);
     }
+    const mcpEntry = join(home, 'releases', selected.releaseId, INSTALLED_MCP_ENTRY);
+    await mockObservation({ ...frame, status: 'ready', daemon, selected: { ...selected, mcpEntry } });
+    assert.equal((await control.inspect()).selected?.mcpEntry, mcpEntry);
+    await mockObservation({ ...frame, status: 'ready', daemon,
+      selected: { ...selected, mcpEntry: join(home, 'releases', 'other', INSTALLED_MCP_ENTRY) } });
+    await assert.rejects(control.inspect(), { code: 'control-frame-invalid' });
     const correlated = { ...frame, status: 'ready', selected, daemon, last,
       launch: { operationId: last.operationId, match: 'last' } } as const;
     await mockObservation(correlated, last.operationId);

@@ -181,3 +181,42 @@ test('a prepared launch runs once and refuses a reservation from a different sco
   assert.equal(await readFile(f.marker, 'utf8'), 'exec\n');
   await ownership.release(lease.leaseId, owner);
 });
+
+test('arming rejects a bound monitor from another scope and refuses a second grant', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const ownership = new ManagedTempOwnership(f.authority, { leaseMs: 2000, launchSupervisor: f.binary });
+  const scopes = [f.scope, await f.authority.daemonScope()];
+  const monitors = [];
+  for (const scope of scopes) {
+    const lease = await ownership.allocate(scope, 'scratch', owner);
+    const reservation = await ownership.reserveLaunch(lease.leaseId, owner);
+    const native = spawn(f.binary, [
+      MANAGED_TEMP_LAUNCH_MODE, reservation.receiptDirectory, reservation.token, String(owner.pid),
+      process.execPath, '-e', 'require("node:fs").appendFileSync(process.argv[1], "exec\\n")', f.marker,
+    ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
+    const exited = once(native, 'exit');
+    const gate = native.stdio[3] as Duplex;
+    gate.on('error', () => gate.destroy());
+    t.after(async () => { gate.destroy(); await exited; });
+    await once(gate, 'data');
+    assert.ok(native.pid);
+    const identity = readProcessIdentity(native.pid);
+    assert.ok(identity);
+    const proof = { owner, monitor: { pid: identity.pid, identity: identity.startedAt } };
+    await ownership.bindBorrower(reservation.reservationId, proof);
+    monitors.push({ reservation, proof, gate, exited });
+  }
+  const [first, second] = monitors;
+  assert.ok(first && second);
+  await assert.rejects(ownership.armBorrower(second.reservation.reservationId, first.proof), /no eligible bound monitor/);
+  const arm = await ownership.armBorrower(first.reservation.reservationId, first.proof);
+  await assert.rejects(ownership.armBorrower(first.reservation.reservationId, first.proof), /no eligible bound monitor/);
+  second.gate.write(`GO ${arm}\nENV 0\n`);
+  assert.equal((await second.exited)[0], 125);
+  await assert.rejects(stat(f.marker), { code: 'ENOENT' });
+  first.gate.write(`GO ${arm}\nENV 0\n`);
+  assert.equal((await first.exited)[0], 0);
+  await ownership.confirmQuiescence(first.reservation.reservationId);
+  assert.equal(await readFile(f.marker, 'utf8'), 'exec\n');
+});

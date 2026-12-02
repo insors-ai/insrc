@@ -150,6 +150,10 @@ export function findReviewedProgram(name: string, reviewedRepo: string, env: Nod
 		if (viaEnv && (words.length !== 2 || words[1]!.startsWith('-') || words[1]!.includes('='))) {
 			return refused(`the interpreter line of ${name} gives env options or assignments, so its interpreter cannot be checked; it was not started`);
 		}
+		// A relative path with a slash is taken from the child's working directory, not found on the search path.
+		if (viaEnv && !isAbsolute(words[1]!) && words[1]!.includes('/')) {
+			return refused(`the interpreter line of ${name} names a relative path, which depends on the directory it starts in; it was not started`);
+		}
 		const interpreters = [words[0]];
 		if (viaEnv) {
 			const resolved = isAbsolute(words[1]!) ? words[1]! : onSearchPath(words[1]!, env);

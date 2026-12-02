@@ -259,6 +259,11 @@ test('a program outside the repository that leads into it, or whose interpreter 
 			s.program(join(s.tools, 'cargo'), `${line}\n`);
 			assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /env options or assignments/, line);
 		}
+		// A relative interpreter path is not looked up on the search path: it depends on where the program starts.
+		for (const line of ['#!/usr/bin/env ./interp', '#!/usr/bin/env sub/interp']) {
+			s.program(join(s.tools, 'cargo'), `${line}\n`);
+			assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /names a relative path/, line);
+		}
 		// An interpreter that is not there, or not a program, is refused rather than left to fail at launch.
 		s.program(join(s.tools, 'cargo'), `#!${join(s.root, 'no-such-dir', 'interp')}\n`);
 		assert.match((findReviewedProgram('cargo', s.repo, env) as { reason: string }).reason, /missing or cannot be started/);

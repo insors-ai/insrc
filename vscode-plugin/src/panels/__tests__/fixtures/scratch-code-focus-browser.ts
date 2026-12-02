@@ -36,6 +36,8 @@ async function run() {
   nodeSnapshots.push(snapshot('before'));
   control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc,codePosition))));
   nodeSnapshots.push(snapshot('immediate'));
+  await Promise.resolve();
+  const selectedMicrotask=snapshot('microtask');nodeSnapshots.push(selectedMicrotask);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   nodeSnapshots.push(snapshot('two-frames'));
   if(diagnosticGlobal.__scratchFocusDiagnosticMode){
@@ -43,12 +45,27 @@ async function run() {
     await crepe.destroy();control.dispose();
     return {diagnosticOnly:true,mode:diagnosticGlobal.__scratchFocusDiagnosticMode,nodeSnapshots,sourceUnchanged,audit:focusAudit};
   }
-  ensure(!!root.querySelector('.milkdown-code-block.selected'),'Public node selection styling retained');
+  const stylingMatchesSelection=()=>!!root.querySelector('.milkdown-code-block.selected')===(view.state.selection instanceof NodeSelection && view.state.selection.from===codePosition);
+  ensure(stylingMatchesSelection(),'Styling matches the actual current selection after native CodeMirror transition');
+  ensure((focusAudit.calls['selectNode']??0)>0,'Original selectNode callback forwarded');
+  ensure((focusAudit.calls['deselectNode']??0)>0,'Original deselectNode callback forwarded');
+  ensure(selectedMicrotask.selection.type!=='node'||selectedMicrotask.selected,'Selected styling present while node selection is current');
   control.explicit(true,()=>view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc,paragraphPosition+2))));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   ensure(!root.querySelector('.milkdown-code-block.selected'),'Public deselection styling retained');
   ensure(codec.serialize(view.state.doc)===original,'Source remains exact after selected-node cycle');
+  // A background model synchronization must also preserve external focus when
+  // its current selection changes to a whole code node. Do not repair focus
+  // afterwards: retain the original callback behavior for the feasibility gate.
+  field.focus();
+  const backgroundBefore=snapshot('background-before');
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc,codePosition)));
+  const backgroundImmediate=snapshot('background-immediate');
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const backgroundAfter=snapshot('background-two-frames');
+  const backgroundFocusPreserved=document.activeElement===field;
+  const sourceUnchanged=codec.serialize(view.state.doc)===original;
   await crepe.destroy();control.dispose();ensure(focusAudit.created===focusAudit.destroyed,'Every wrapped NodeView destroyed exactly once');
-  return {passed:true,sourceBytes:new TextEncoder().encode(source).length,sourceUnchanged:true,selectionPreserved:true,nodeStyling:true,blockedDuringSiblingSync:focusAudit.blocked-blockedBefore,audit:focusAudit,scope:'Public configured-browser feasibility only; native causal baseline/candidate still mandatory.'};
+  return {passed:backgroundFocusPreserved,failure:backgroundFocusPreserved?undefined:'Background node selection invokes a focus-taking selectNode callback',nodeSnapshots,backgroundBefore,backgroundImmediate,backgroundAfter,backgroundFocusPreserved,sourceUnchanged,sourceBytes:new TextEncoder().encode(source).length,selectionPreserved:true,nodeStyling:true,blockedDuringSiblingSync:focusAudit.blocked-blockedBefore,audit:focusAudit,scope:'Public configured-browser feasibility only; native causal baseline/candidate still mandatory.'};
 }
 void run().then(result=>{const p=document.createElement('pre');p.id='scratch-result';p.textContent=JSON.stringify(result);document.body.append(p);}).catch(error=>{const p=document.createElement('pre');p.id='scratch-error';p.textContent=String(error)+'\n'+error.stack;document.body.append(p);});

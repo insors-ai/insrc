@@ -1,0 +1,127 @@
+{
+  "passed": false,
+  "failure": "Background node selection invokes a focus-taking selectNode callback",
+  "nodeSnapshots": [
+    {
+      "phase": "before",
+      "selection": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "selected": false,
+      "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+      "calls": {
+        "stopEvent": 1
+      }
+    },
+    {
+      "phase": "immediate",
+      "selection": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1
+      }
+    },
+    {
+      "phase": "microtask",
+      "selection": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selected": true,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1
+      }
+    },
+    {
+      "phase": "two-frames",
+      "selection": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1,
+        "deselectNode": 1
+      }
+    }
+  ],
+  "backgroundBefore": {
+    "phase": "background-before",
+    "selection": {
+      "type": "text",
+      "anchor": 56,
+      "head": 56
+    },
+    "selected": false,
+    "active": "",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 1,
+      "deselectNode": 1
+    }
+  },
+  "backgroundImmediate": {
+    "phase": "background-immediate",
+    "selection": {
+      "type": "node",
+      "anchor": 26
+    },
+    "selected": false,
+    "active": "cm-content",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 1
+    }
+  },
+  "backgroundAfter": {
+    "phase": "background-two-frames",
+    "selection": {
+      "type": "text",
+      "anchor": 56,
+      "head": 56
+    },
+    "selected": false,
+    "active": "cm-content",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 2
+    }
+  },
+  "backgroundFocusPreserved": false,
+  "sourceUnchanged": true,
+  "sourceBytes": 94,
+  "selectionPreserved": true,
+  "nodeStyling": true,
+  "blockedDuringSiblingSync": 0,
+  "audit": {
+    "enabled": true,
+    "installed": 1,
+    "created": 1,
+    "destroyed": 1,
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 2
+    },
+    "forwarded": 0,
+    "blocked": 0,
+    "scoped": 4,
+    "denied": 1,
+    "disposed": 1
+  },
+  "scope": "Public configured-browser feasibility only; native causal baseline/candidate still mandatory."
+}

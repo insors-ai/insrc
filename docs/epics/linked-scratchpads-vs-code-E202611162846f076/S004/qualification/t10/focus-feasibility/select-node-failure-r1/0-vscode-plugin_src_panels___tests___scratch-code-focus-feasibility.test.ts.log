@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: acceptance: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+not ok 1 - acceptance: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+  ---
+  duration_ms: 936.150632
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:1:511'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:19:293)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained focus compatibility: /home/subho/.insrc/q28094975/insrc-code-focus-browser-7jyBI6
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1072.141414

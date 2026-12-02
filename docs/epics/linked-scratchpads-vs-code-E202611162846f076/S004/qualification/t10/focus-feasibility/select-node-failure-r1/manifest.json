@@ -1,0 +1,18 @@
+{
+  "status": "failed-public-selectNode-focus-compatibility",
+  "runId": "94e412f9-41b8-4c15-a9a7-89eb234586fe",
+  "inputs": {
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-browser.ts": "6265735b9e9cd2ba94cb25bd7a0f0ecd9efe7454906ec6a87c0b6ffc9640f355",
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts": "f272a38b46417b02b429adeedc045ba49836c5ce87c8f71c34c623c54ec71f82",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-candidate.ts": "03cc3ed0b950a54d059171f0192062ca6fba65a41c9e586bd3edb636fa49e502"
+  },
+  "stylingCorrectionPassed": true,
+  "backgroundNodeSelectionFocusPreserved": false,
+  "backgroundModelSelectionPreserved": false,
+  "sourceUnchanged": true,
+  "destroyOnce": true,
+  "productionIntegrated": false,
+  "task10Passed": false,
+  "task11Admitted": false,
+  "requiredDecision": "Revise the focus design to handle selectNode without losing selection styling or source/model authority. The current setSelection-only candidate is insufficient."
+}

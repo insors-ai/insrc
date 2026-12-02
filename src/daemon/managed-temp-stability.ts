@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { currentManagedTempClock, managedTempInactiveElapsed } from '../shared/managed-temp-ownership.js';
-import type { ProvenAbsentObservation, TempInactivityAnchor } from '../shared/managed-temp-ownership.js';
+import type { ProvenAbsentObservation, RegisteredObservation, TempInactivityAnchor } from '../shared/managed-temp-ownership.js';
 import { managedTempMountId } from './managed-temp-policy.js';
 import type { ManagedTempVolumeSample } from './managed-temp-policy.js';
 
@@ -88,7 +88,7 @@ function entry(path: string, stat: BigIntStats): TempTreeEntry {
   };
 }
 
-function scopeOf(observation: ProvenAbsentObservation): string {
+function scopeOf(observation: ProvenAbsentObservation | RegisteredObservation): string {
   return observation.scope.kind === 'project' ? observation.scope.projectKey : observation.scope.scopeKey;
 }
 
@@ -105,7 +105,7 @@ const directoryFlags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_D
 
 /** Capture a bounded, read-only endpoint. Frontier hints require independent authority observations. */
 export async function scanManagedTempSubtree(
-  observation: ProvenAbsentObservation,
+  observation: ProvenAbsentObservation | RegisteredObservation,
   volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>,
   maxNodes = 256,
   clock = currentManagedTempClock,

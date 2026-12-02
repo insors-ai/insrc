@@ -1,0 +1,28 @@
+{
+  "status": "halted-current-inner-selection-feasibility-failure",
+  "runId": "97166b21-b02a-4ffa-b17b-968cd2861e77",
+  "readonlyDomFocusCorrectionWorks": true,
+  "compiledBodySha256": {
+    "baseline": "5e898ce12eebc9730bd5dc7386af40abd7a2b12a258f43dfe99cb779aa401193",
+    "candidate": "5e898ce12eebc9730bd5dc7386af40abd7a2b12a258f43dfe99cb779aa401193"
+  },
+  "baselineReproducedNodeFocusTheft": true,
+  "baselineAlsoHasInnerSelectionMismatch": true,
+  "candidateFailure": "Current inner selection on explicit text return",
+  "modelAnchor": 28,
+  "codeNodePosition": 26,
+  "expectedRelativeAnchor": 1,
+  "actualInnerAnchor": 0,
+  "actualInnerHead": 0,
+  "activeElement": "ProseMirror outer editor",
+  "candidateOriginalSetSelectionCalls": 0,
+  "candidateStateSelections": 0,
+  "nodeSelectionAdaptationExercised": false,
+  "scope": "Configured-browser deliberate model-selection/return reproduction; no ordinary native user-path or adapter-induced regression claim.",
+  "processCleanupConfirmed": true,
+  "candidateNodeDestroyOnceProved": false,
+  "productionIntegrated": false,
+  "task10Passed": false,
+  "task11Admitted": false,
+  "requiredDecision": "The natural public focus flow does not establish current inner selection in this fixture. Decide a bounded public current-selection handoff within the validated explicit scope, with pointer/Tab/Escape/command and locked-selection authority checks, before retry/integration."
+}

@@ -2,7 +2,6 @@
 import type { Crepe } from '@milkdown/crepe';
 import { CodeMirrorBlock } from '@milkdown/kit/component/code-block';
 import { EditorViewReady, editorViewCtx } from '@milkdown/kit/core';
-import { NodeSelection } from '@milkdown/kit/prose/state';
 import type { MilkdownPlugin } from '@milkdown/kit/ctx';
 import type { EditorView, NodeView, NodeViewConstructor } from '@milkdown/kit/prose/view';
 
@@ -68,7 +67,9 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
     },
     focus(allowed: boolean, effect: () => void) {
       control.explicit(allowed, () => {
-        if (enabled && view.state.selection instanceof NodeSelection) view.dom.focus();
+        // Explicit readonly return needs a real DOM focus target before the
+        // public selection synchronization. This stays inside the checked scope.
+        view.dom.focus();
         effect();
       });
     },

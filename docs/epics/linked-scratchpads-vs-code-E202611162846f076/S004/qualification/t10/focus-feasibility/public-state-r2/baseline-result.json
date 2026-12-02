@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "mode": "baseline",
+  "baselineReproduced": true,
+  "innerReturn": {
+    "model": {
+      "type": "text",
+      "anchor": 28,
+      "head": 28
+    },
+    "inner": {
+      "ranges": [
+        {
+          "anchor": 0,
+          "head": 0
+        }
+      ],
+      "main": 0
+    },
+    "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+    "audit": {
+      "enabled": false,
+      "installed": 1,
+      "classVerified": 1,
+      "stateSelections": 0,
+      "originalSelects": 0,
+      "created": 1,
+      "destroyed": 0,
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 2,
+        "deselectNode": 2
+      },
+      "forwarded": 0,
+      "blocked": 0,
+      "scoped": 0,
+      "denied": 0,
+      "disposed": 0
+    }
+  },
+  "backgroundModelPreserved": false,
+  "backgroundSelected": false,
+  "nodeSnapshots": [
+    {
+      "phase": "before",
+      "selection": {
+        "type": "text",
+        "anchor": 28,
+        "head": 28
+      },
+      "selected": false,
+      "active": "ProseMirror virtual-cursor-enabled editor ProseMirror-focused",
+      "calls": {
+        "stopEvent": 1
+      }
+    },
+    {
+      "phase": "immediate",
+      "selection": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1
+      }
+    },
+    {
+      "phase": "microtask",
+      "selection": {
+        "type": "node",
+        "anchor": 26
+      },
+      "selected": true,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1
+      }
+    },
+    {
+      "phase": "two-frames",
+      "selection": {
+        "type": "text",
+        "anchor": 56,
+        "head": 56
+      },
+      "selected": false,
+      "active": "cm-content",
+      "calls": {
+        "stopEvent": 1,
+        "selectNode": 1,
+        "deselectNode": 1
+      }
+    }
+  ],
+  "backgroundBefore": {
+    "phase": "background-before",
+    "selection": {
+      "type": "text",
+      "anchor": 56,
+      "head": 56
+    },
+    "selected": false,
+    "active": "",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 1,
+      "deselectNode": 1
+    }
+  },
+  "backgroundImmediate": {
+    "phase": "background-immediate",
+    "selection": {
+      "type": "node",
+      "anchor": 26
+    },
+    "selected": false,
+    "active": "cm-content",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 1
+    }
+  },
+  "backgroundAfter": {
+    "phase": "background-two-frames",
+    "selection": {
+      "type": "text",
+      "anchor": 56,
+      "head": 56
+    },
+    "selected": false,
+    "active": "cm-content",
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 2
+    }
+  },
+  "backgroundFocusPreserved": false,
+  "sourceUnchanged": true,
+  "sourceBytes": 94,
+  "explicitTextReturnSelectionPreserved": true,
+  "nodeStyling": true,
+  "blockedDuringSiblingSync": 0,
+  "audit": {
+    "enabled": false,
+    "installed": 1,
+    "classVerified": 1,
+    "stateSelections": 0,
+    "originalSelects": 2,
+    "created": 1,
+    "destroyed": 1,
+    "calls": {
+      "stopEvent": 1,
+      "selectNode": 2,
+      "deselectNode": 2
+    },
+    "forwarded": 0,
+    "blocked": 0,
+    "scoped": 0,
+    "denied": 0,
+    "disposed": 1
+  },
+  "scope": "Public configured-browser feasibility only; native causal baseline/candidate still mandatory."
+}

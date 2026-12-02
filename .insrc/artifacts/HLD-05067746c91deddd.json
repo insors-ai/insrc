@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.epic",
-    "runId": "wf-1796190967782-wyh3vo",
+    "runId": "wf-1796198484268-9se1w3",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-02T05:59:13.601Z",
+    "createdAt": "2026-12-02T08:01:52.837Z",
     "epicCreatedAt": "2026-12-02T05:40:05.785Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 183523,
+    "elapsedMs": 25934,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "05067746c91deddd",
@@ -24,9 +24,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "376de0acee701546db9f56bf901b21d7d152602306bd8fa6d46b0e74267c858d",
-        "at": "2026-12-02T05:59:14.221Z",
+        "number": 2,
+        "contentHash": "3d3bb713d85e22880c57635c0566c28235116fb11396f51bb30598a3cb8c5366",
+        "at": "2026-12-02T08:01:53.830Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -35,77 +35,77 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-02T06:02:56.774Z"
+        "at": "2026-12-02T08:05:12.089Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
-    }
+    },
+    "revision": 2
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Agents, the daemon and test launchers share one project temp and ownership contract. A supervised daemon worker reclaims eligible entries independently of database maintenance. Steering explains how agents acquire and release protected workspace temp, and the rollout moves controlled producers onto that contract."
+      "prose": "One authority binds agents, daemon operations and test launchers to the same managed temp storage. It protects work across launcher crashes and lets a supervised daemon worker reclaim eligible data within verified filesystem boundaries. Agent instructions and producer qualification use the same contracts, including a verified handoff for retained evidence."
     },
-    "frameworkSummary": "Use the same local ownership protocol for MCP-backed agents and local producers, with durable registrations, renewable leases and evidence pins. The daemon's supervised temp sweep is the only scheduled cleanup authority. It applies configured retention and filesystem pressure policy independently of producer work. [[c1]] [[c2]]",
-    "architectureShape": "Resolve the OS temp base before configuring any child temp environment. Derive the project key from the full canonical checkout path and expose the same resolver through MCP. Project-specific runtime and test work uses the resolved identity. Daemon-wide work with no checkout uses an explicitly identified daemon base rather than attributing it to the last project. Controlled children inherit an allocated run path as their scoped OS temp setting. Producers create or register work before writing and keep its protection until inherited work has stopped or transferred ownership.\n\nEach project owns zero or more managed entries. An entry has a class, an explicit lifecycle, at most one current writer lease and an optional evidence pin. A run may use separately classified entries, so eligible caches can be reclaimed while evidence remains pinned or retained. The same ownership authority serializes allocation, registration, renewal, pinning and deletion claims. Missing or corrupted metadata and unavailable process inspection must remain distinguishable from positively unregistered or inactive entries. The daemon takes a single-writer cleanup claim and rechecks root, ownership, retention and subtree protections at deletion time. Registered ancestor or descendant protections fence any overlapping removal.\n\nThe cleanup thread checks backing-volume usage and applies the two eligibility modes. Pressure adds unregistered entries that can be shown unchanged for one day, including relevant descendant changes. An unregistered cleanup candidate cannot overlap protected work or metadata. Claims are recoverable across restart. After cleaning, the daemon reports persistent pressure while the configured schedule and admission policy remain in effect. Shared steering sits in the always-injected skeleton and changes are distributed through repo refresh and packaged host setup. [[c1]] [[c2]] [[c3]] [[c4]]",
+    "frameworkSummary": "Use a local durable authority for scope, leases, launch reservations, pins and cleanup claims. Locate coordination state independently of disposable payloads so the daemon can still authorize cleanup when the payload volume is full and the authority store can write. The daemon worker is the only scheduled cleanup authority. [[c1]] [[c2]]",
+    "architectureShape": "The installation's user-private authority records the effective host temp base and validated filesystem identity. Daemon and MCP use that binding. A standalone producer uses the same authority configuration or a deliberately isolated test or bootstrap authority. A child receives explicit base and scope provenance alongside its scoped temp environment. Capture the OS default before overrides during authority initialization. A local ambient base mismatch never creates a second implicit namespace. Canonical checkout paths still hash to one key per authority. Define a stable daemon-owned namespace derived from installation identity with a disjoint key space and authority-issued admission. Both project and daemon-wide roots are discoverable after restart and apply the same cleanup rules.\n\nReserve ownership durably before a child can write. Bind launch and borrower evidence to the writer lease, with an explicit unresolved reservation state that survives launcher death. One entry has at most one current writer lease and may have multiple borrowers covered by that lease. Release requires verified completion of all associated work, or an atomic supported handoff. When a process dies between spawn and binding, recover through a platform-qualified supervisor or retain the reservation as uncertain until quiescence is proven. A lease deadline alone is insufficient. Completion time is durable after explicit release; abandoned work starts retention at the first durable observation of confirmed quiescence, including all borrowers. Committed evidence pins outlive leases. Ordinary evidence gets its class retention, while ongoing holds are explicit and can be retired by an authorized operation after the evidence obligation ends. Record verifiable state, using wall-clock times with conservative handling of discontinuity and elapsed retention when time is uncertain.\n\nThe worker reads a trusted scope snapshot with typed outcomes for registration, proven absence and uncertainty. Each deletion claim binds claimed identity and overlapping protection to the observed scope and target. Only a valid claim enables the platform-qualified removal primitive, which keeps root and target identities valid through removal and refuses uncertain mounts or path substitution. Platforms that cannot establish containment report unsupported destructive cleanup locally. Retain an interrupted claim through verification and classify the result as removed, unchanged or unresolved before retiring it. Maintain authority and claim state on private durable storage with a configurable or separately provisionable filesystem independent of the payload when possible. If authority writes cannot proceed, stop destructive work and surface the blocked sweep without relying on a fresh write on the exhausted filesystem.\n\nReports identify the sweep, backing filesystem, timing, scope coverage and latest attempt. Keep volume metrics separate from fixture-level proof of what was reclaimed. A measured post-sweep result above 85% produces a local status-backed alert visible in supported operator status surfaces, including on reconnect. Persistent pressure never changes timing, retention or admission. Pressure eligibility requires a full 24 hours of complete equivalent observations, including relevant descendants. Bounded work must make progress across passes or diagnose an unqualifiable scope.\n\nThe canonical managed steering identifies scope, class, launch protection, release and evidence rules. Gate the requirement on end-to-end MCP operation and admitted scope, checking capability independently from version claims in static host text. Before producer cutover, mixed deployments preserve existing compatibility and identify unavailable managed capability. After a producer opts into this contract, it reports failure before falling back to an unmanaged path. Story 4 publishes a producer inventory with scope, class, actual child writes and disposal. For native VS Code runs, drain the process group, verify separately protected evidence and atomically publish stable evidence references before releasing scratch or cache that contains source evidence. Retry or preserve protected source state on interruption. Existing published references must remain valid. [[c1]] [[c2]] [[c3]] [[c4]]",
     "sharedContracts": [
       {
-        "assumptions": [],
         "id": "sc1",
-        "name": "Project temp path resolution",
-        "purpose": "Give local producers, the MCP surface and the sweeper one project key and root mapping.",
-        "interfaceSketch": "interface ProjectTempLocation { canonicalPath: string; projectKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }",
+        "name": "Managed temp scope and base",
+        "purpose": "Unify project identity, stable daemon scope and effective temp base across callers.",
+        "interfaceSketch": "type ManagedTempScope = ProjectTempLocation | DaemonTempLocation\ninterface ProjectTempLocation { kind: 'project'; canonicalPath: string; projectKey: string; root: string }\ninterface DaemonTempLocation { kind: 'daemon'; installationId: string; scopeKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }\ninterface ManagedTempAuthority { daemonScope(): Promise<DaemonTempLocation>; listScopes(): Promise<readonly ManagedTempScope[]> }\n// Authority binding defines base, filesystem identity and local/daemon provenance. Only project resolution is exposed through the repository-scoped MCP path.",
         "ownedByStory": "s1",
         "consumedByStories": [
           "s2",
           "s3",
           "s4"
-        ]
+        ],
+        "assumptions": []
       },
       {
-        "assumptions": [],
         "id": "sc2",
-        "name": "Temp entry ownership and protection",
-        "purpose": "Share classified allocation, process identity, lease and pin lifecycle with cleanup and producers.",
-        "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence';\ninterface TempEntry { id: string; projectKey: string; path: string; retentionClass: TempClass; pinned: boolean }\ninterface TempOwner { pid: number; identity: string }\ninterface TempLease { entry: TempEntry; leaseId: string; expiresAt: number }\ninterface TempOwnership { allocate(project: ProjectTempLocation, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>; renew(leaseId: string, owner: TempOwner): Promise<TempLease>; release(leaseId: string, owner: TempOwner): Promise<void>; pin(entryId: string): Promise<void> }",
+        "name": "Temp ownership and deletion authority",
+        "purpose": "Share class, writer and borrower protection, evidence holds, typed observations and durable cleanup.",
+        "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence'\ntype EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | UncertainObservation\ntype RemovalOutcome = 'removed' | 'unchanged' | 'unresolved'\ninterface TempOwnership {\n  allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>\n  renew(leaseId: string, owner: TempOwner): Promise<TempLease>\n  reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>\n  bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>\n  confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>\n  release(leaseId: string, owner: TempOwner): Promise<void>\n  pin(entryId: string): Promise<void>\n  retirePin(entryId: string): Promise<void>\n  observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>\n  compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>\n  settleClaim(claimId: string, result: RemovalOutcome): Promise<void>\n}\n// Observations bind scope, target and authority version. Registered observations supply class, retention anchor and overlapping protection. Uncertainty never authorizes deletion. An unresolved launch or claim stays protected.",
         "ownedByStory": "s1",
         "consumedByStories": [
           "s2",
           "s3",
           "s4"
-        ]
+        ],
+        "assumptions": []
       },
       {
-        "assumptions": [],
         "id": "sc3",
         "name": "Temp cleanup observation",
-        "purpose": "Give producer qualification a reliable view of cleanup mode, reclamation and persistent pressure.",
-        "interfaceSketch": "type TempCleanupMode = 'normal' | 'pressure';\ninterface TempSweepReport { mode: TempCleanupMode; beforePct: number; afterPct: number; reclaimedBytes: number; skippedEntries: number; pressurePersists: boolean }",
+        "purpose": "Provide correlated volume reports and attempt coverage for operators and producer qualification.",
+        "interfaceSketch": "interface TempSweepReport { mode: 'normal' | 'pressure'; beforePct: number; afterPct: number; reclaimedBytes: number; skippedEntries: number; pressurePersists: boolean }\ninterface TempSweepAttempt { sweepId: string; filesystemId: string; observedAt: number; coverage: 'complete' | 'partial' | 'inconclusive'; coveredScopeKeys: readonly string[]; report?: TempSweepReport; blockedReason?: string }\n// S4 uses a fresh attempt plus filesystem assertions for entry attribution. Last successful metrics and latest attempt must be distinguishable.",
         "ownedByStory": "s2",
         "consumedByStories": [
           "s4"
-        ]
+        ],
+        "assumptions": []
       },
       {
-        "assumptions": [],
         "id": "sc4",
         "name": "Published managed-temp guidance",
-        "purpose": "Expose the shared operator contract for controlled producer adoption.",
-        "interfaceSketch": "interface ManagedTempGuidance { canonicalSource: string; managedRegion: string; requiredActions: readonly string[] }",
+        "purpose": "Provide normative actions and compatibility checks for hosts and producer qualification.",
+        "interfaceSketch": "interface ManagedTempGuidance { canonicalSource: string; managedRegion: string; requiredActions: readonly string[] }\ntype ManagedTempReadiness = 'ready' | 'unsupported' | 'scope-denied' | 'unreachable' | 'failed'\n// The canonical section defines an ordered action list and probes live MCP admission before applying the requirement.",
         "ownedByStory": "s3",
         "consumedByStories": [
           "s4"
-        ]
+        ],
+        "assumptions": []
       }
     ],
     "storyBoundaries": [
@@ -116,7 +116,7 @@
           "sc2"
         ],
         "depends": [],
-        "internal": "Own the shared identity, managed root, authority, durable records, overlap serialization, lease and pin semantics, and MCP access. Local tests can use the same library without a broker."
+        "internal": "Own authoritative base provenance, project and daemon scope, per-user metadata placement, launch reservation and borrower state, process observation, pin lifecycle, claim fencing and recovery, and the MCP/local contracts. Define the supported proof boundary and fail closed when it cannot be established."
       },
       {
         "storyId": "s2",
@@ -127,7 +127,7 @@
           "sc1",
           "sc2"
         ],
-        "internal": "Own supervised cleanup, hour-default scheduling, class retention, the strict 85% mode threshold, unregistered stability, eligibility checks, bounded reclamation and persistent-pressure alerts."
+        "internal": "Own supervised cadence, configured class retention, strict 85% mode selection, aged-unregistered progress, contained platform removal, volume telemetry and local pressure delivery. Reclaim only from a recognized scope using a valid claim and tested platform primitives."
       },
       {
         "storyId": "s3",
@@ -138,7 +138,7 @@
           "sc1",
           "sc2"
         ],
-        "internal": "Own the canonical agent guidance and verify propagation across refresh and packaged host paths. Consume the allocation and ownership contracts as published."
+        "internal": "Own the canonical agent instructions and prove propagation across daemon refresh and packaged hosts. Gate managed requirements against live admitted operations and document compatibility outcomes."
       },
       {
         "storyId": "s4",
@@ -149,24 +149,127 @@
           "sc3",
           "sc4"
         ],
-        "internal": "Own the producer inventory, runtime and child-process routing, temp classifications for native test profiles and evidence, and end-to-end verification. Preserve dedicated producer cleanup, process-group ownership and evidence exports where they apply."
+        "internal": "Own the producer matrix, scoped child routing, caller-owned shutdown and evidence classification and publication. Qualify actual paths, native cache detachment and durable references, including readiness and sweep outcomes."
       }
     ],
     "nonFunctional": {
-      "performance": "One supervised sweep per backing managed root at a time. Scan and deletion work are bounded, interruptible and isolated from daemon request handling. Persistent pressure does not accelerate scheduling or defer jobs.",
-      "security": "Fence root and entries to the owning user and project scope. Never traverse symlinks or mounts for deletion. Reject path traversal, cross-project entry IDs and ambiguous observations. Prevent stale cleanup candidates from winning over lease, registration or pin changes.",
-      "observability": "Report before and after filesystem occupancy, mode, reclamation and protected or failed entries. Notify the user if post-sweep occupancy still exceeds 85%.",
-      "durability": "Preserve lease, pin and claim state across interruption and restart. Confirm process identity against PID reuse, and preserve work on uncertain owner state or incomplete scan. Treat a sweep with incomplete filesystem observations as inconclusive."
+      "performance": "One sweep per backing managed filesystem. Bound worker resources and provide resumable or fair pressure scanning, with visible reasons for unqualifiable scopes. Default to one hour; pressure never accelerates scheduling or changes admission.",
+      "security": "Enforce user, scope, target identity, overlap fencing and mount and symlink containment throughout deletion. Never authorize destructive behavior from ambiguous observations. If a platform cannot verify confinement, preserve the candidate and record why.",
+      "observability": "Emit fresh correlated sweep attempts and volume metrics, distinguish incomplete and blocked work, and surface persistent pressure through local daemon status, including connected operator views and later reattachment. Separate measured reclamation from candidate estimates.",
+      "durability": "Durably commit reservations, borrowers, pins, claims and retention anchors across process failure and restart. Keep control state outside the disposable payload tree. Fail closed with a local diagnostic when control state cannot write. Publish retained evidence references before relinquishing protection over their source."
+    },
+    "sequenceDefinition": {
+      "id": "managed-temp-lifecycle",
+      "narrative": "The launch reservation is established before any child can write. The second half shows a subsequent eligible cleanup, where only a granted claim permits contained removal.",
+      "participants": [
+        {
+          "id": "producer",
+          "label": "Controlled producer",
+          "description": "Allocates classified temp and owns the evidence handoff."
+        },
+        {
+          "id": "authority",
+          "label": "Durable temp authority",
+          "description": "Binds scopes and arbitrates writers, reservations, evidence holds and claims."
+        },
+        {
+          "id": "child",
+          "label": "Supervised child",
+          "description": "Writes within the allocated scope while its durable reservation protects the entry."
+        },
+        {
+          "id": "sweeper",
+          "label": "Daemon cleanup worker",
+          "description": "Applies pressure and retention policy and uses contained deletion."
+        },
+        {
+          "id": "operator",
+          "label": "Local operator status",
+          "description": "Surfaces sweep results and pressure during connection and reattachment."
+        }
+      ],
+      "messages": [
+        {
+          "from": "producer",
+          "to": "authority",
+          "label": "Resolve scope and allocate",
+          "description": "Publish the entry and writer protection durably.",
+          "kind": "call"
+        },
+        {
+          "from": "producer",
+          "to": "authority",
+          "label": "Reserve protected launch",
+          "description": "An unbound reservation protects work through launcher failure.",
+          "kind": "call"
+        },
+        {
+          "from": "producer",
+          "to": "child",
+          "label": "Launch with scoped temp",
+          "description": "The child inherits scope provenance and entry-local temp settings.",
+          "kind": "call"
+        },
+        {
+          "from": "producer",
+          "to": "authority",
+          "label": "Bind borrower and later prove quiescence",
+          "description": "Surviving borrowers or an unresolved reservation keep the entry protected.",
+          "kind": "call"
+        },
+        {
+          "from": "producer",
+          "to": "authority",
+          "label": "Publish evidence, then release source",
+          "description": "Retained output references and holds are established before releasing scratch or cache.",
+          "kind": "call"
+        },
+        {
+          "from": "sweeper",
+          "to": "authority",
+          "label": "Observe eligible target and compare and claim",
+          "description": "An uncertain observation or claim conflict ends the current candidate attempt.",
+          "kind": "call"
+        },
+        {
+          "from": "authority",
+          "to": "sweeper",
+          "label": "Return authorization only if claim is granted",
+          "description": "A durable claim binds scope, target identity and overlap fencing.",
+          "kind": "return"
+        },
+        {
+          "from": "sweeper",
+          "to": "sweeper",
+          "label": "With a granted claim, remove within validated root",
+          "description": "Preserve on containment uncertainty; keep an unresolved claim when the outcome is unknown.",
+          "kind": "recurse"
+        },
+        {
+          "from": "sweeper",
+          "to": "authority",
+          "label": "Settle claim by verified outcome",
+          "description": "Retire only after the result and remaining protections can be established.",
+          "kind": "call"
+        },
+        {
+          "from": "sweeper",
+          "to": "operator",
+          "label": "Publish the attempt and any persistent pressure",
+          "description": "Correlate telemetry by sweep and backing filesystem and retain status for reattachment.",
+          "kind": "call"
+        }
+      ]
     },
     "rolloutOverview": {
       "phases": [
         {
-          "name": "Phase A — project identity and ownership",
+          "name": "Phase A — shared authority",
           "includesStories": [
             "s1"
           ],
-          "rationale": "Publish and verify the allocation and lifetime contract before any consumer relies on it.",
-          "backwardCompat": "Existing callers continue with their current behavior until adopting managed allocation. Existing unmanaged paths stay outside scheduled cleanup.",
+          "rationale": "Qualify scope binding, owner and launch fences, pin lifecycle and full-volume claim durability before consumer adoption.",
+          "backwardCompat": "Keep existing callers on their current paths during contract rollout. External MCP access remains repository scoped.",
           "featureFlag": null
         },
         {
@@ -175,8 +278,8 @@
             "s2",
             "s3"
           ],
-          "rationale": "Verify worker and instructions against the owned contract before broad producer cutover.",
-          "backwardCompat": "Enable the steering requirement only when the corresponding capability is available. Scope every sweep to the managed root.",
+          "rationale": "Verify worker safety and local status independently of live-capability steering. Ship destructive cleanup only for qualified platform and authority combinations.",
+          "backwardCompat": "Legacy outputs remain outside managed roots. Guidance probes compatibility before applying requirements.",
           "featureFlag": null
         },
         {
@@ -184,42 +287,43 @@
           "includesStories": [
             "s4"
           ],
-          "rationale": "Migrate all controlled producers and verify the expected space reclaim and evidence retention end to end.",
-          "backwardCompat": "Keep published artifact links and existing producer-specific finalization. Do not import historical unmanaged temp paths into automatic cleanup.",
+          "rationale": "Adopt per producer after qualification of actual locations, child-group lifecycle, cache cleanup and evidence availability.",
+          "backwardCompat": "Preserve existing published references, producer-specific disposal, and fixed paths required for atomic or durable operations. Historical unmanaged output stays outside sweeps.",
           "featureFlag": null
         }
       ],
-      "orderingRationale": "The identity and lease owner ships first. Cleanup and steering can then be independently verified. Producer cutover consumes both and completes the Epic.",
+      "orderingRationale": "S1 publishes and verifies the authoritative contracts. S2 and S3 qualify independently against them. S4 uses both to prove the rollout.",
       "riskyBits": [
         {
-          "area": "Path substitution or ownership race",
-          "why": "A registry change or filesystem mutation can invalidate an earlier cleanup candidate.",
-          "mitigation": "Serialize claims with lease and pin updates, recheck the target and overlapping protected entries, and prevent traversal outside the managed tree."
+          "area": "Crash before borrower bind or evidence publication",
+          "why": "A launcher can die while descendants still write, and a profile can otherwise become eligible before reports are usable.",
+          "mitigation": "Keep unresolved reservations and source protection durable. Require verified process drain and evidence publication before release."
         },
         {
-          "area": "Producer cutover and daemon absence",
-          "why": "Test harnesses and startup work may allocate before daemon IPC is available.",
-          "mitigation": "Use the shared local contract and test the daemonless path, subprocess inheritance, crash recovery and packaged propagation before broad migration."
+          "area": "Containment and exhausted storage",
+          "why": "A valid claim does not stop independent namespace changes. Payload exhaustion can prevent new durable control writes if they share a volume.",
+          "mitigation": "Qualify contained removal per platform, separate durable authority state from disposable payload, and fail closed with local blocked status when authority state cannot write."
         },
         {
-          "area": "Pressure deletion of unregistered data",
-          "why": "Age and unchanged observations can be incomplete and unregistered evidence has no class label.",
-          "mitigation": "Require one day of observed stability inside the managed root, skip ambiguous entries or protected descendants, and verify pinned evidence and unaffected outside-root paths in pressure tests."
+          "area": "Mixed capabilities and scoped coverage",
+          "why": "Static text and aggregate volume numbers do not establish that specific operations and producer outcomes work.",
+          "mitigation": "Probe admitted live operations and correlate each qualifying sweep with filesystem assertions. Test reconnect and unsupported client combinations."
         }
       ]
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Shared filesystem ownership with daemon cleanup",
-        "oneLineSummary": "Share project identity and ownership between MCP, local producers and a daemon-owned cleaner.",
-        "approach": "A shared project-temp contract resolves and allocates managed work for in-process and standalone producers. MCP exposes the same contract to agents. Ownership and evidence protection survive daemon restarts alongside managed data.\n\nA supervised daemon worker evaluates volume pressure and applies the two eligibility rules. The cleaner and every allocator share a serialization boundary so a cleanup claim excludes new ownership or renewal of the same entry.",
+        "name": "Local durable authority with supervised daemon cleanup",
+        "oneLineSummary": "Share fenced ownership across daemon, MCP and daemonless producers.",
+        "approach": "Use one selectable, verified managed temp base and an explicit stable daemon-wide namespace. Persist ownership and claim metadata on a separately provisionable state filesystem. Treat unbound launch reservations as live until recovery proves quiescence.\n\nA supervised worker uses typed authority observations and a platform-qualified contained removal primitive. Agent guidance depends on end-to-end capability, and producer qualification proves target-level outcomes and crash-safe evidence publication.",
         "pros": [
-          "Tests and daemon bootstrap can allocate managed temp while daemon IPC is unavailable.",
-          "Claim and lifetime state remain available across daemon restarts."
+          "Daemonless tests retain the same coordination and scope semantics as daemon operations.",
+          "Cleanup can still acquire claims when payload space is exhausted and the authority volume is healthy."
         ],
         "cons": [
-          "Filesystem ownership rules require explicit crash and race handling."
+          "Requires cross-process authority tests and per-platform deletion qualification.",
+          "Requires an explicit operator diagnostic when the authority volume is also exhausted."
         ],
         "costEstimate": "L",
         "assumptionsRelied": [
@@ -228,89 +332,42 @@
       },
       {
         "id": "a2",
-        "name": "Daemon-brokered project temp allocation",
-        "oneLineSummary": "Require a running daemon for all managed allocations and lifetime changes.",
-        "approach": "A single daemon broker allocates paths and controls every lease and pin through one management interface. Agents, test launchers and process wrappers send all lifecycle operations to the broker.\n\nA supervised cleanup worker receives claimed entries from the broker. The broker persists ownership across restart and reports scheduling and volume pressure.",
+        "name": "Mandatory daemon broker",
+        "oneLineSummary": "Perform all ownership operations through a running daemon.",
+        "approach": "Centralize location selection and all state in a persistent daemon service. Producers request allocation via IPC and the service supervises launch and cleanup.\n\nEvery client and test launcher must start or attach to a compatible daemon before using managed temp. The daemon publishes steering readiness and cleanup progress.",
         "pros": [
-          "Serializes lifecycle changes at one service boundary."
+          "One running authority can centralize health and namespace discovery."
         ],
         "cons": [
-          "A mandatory daemon dependency complicates daemon startup and tests that run without a service.",
-          "Disconnected producers need reliable handling of leases during daemon restarts."
+          "Standalone test and bootstrap producers need a daemon even when normal product IPC is unavailable.",
+          "Service interruption becomes an immediate availability dependency for every producer."
         ],
         "costEstimate": "L",
         "assumptionsRelied": [
           "c1"
         ],
-        "reasonRejected": "Unified ownership on paper, but broker availability is coupled to all producers."
+        "reasonRejected": "Requires a broker for standalone tests and bootstrap producers, leaving k1 only partially covered."
+      },
+      {
+        "id": "a3",
+        "name": "Filesystem-only age inference",
+        "oneLineSummary": "Infer eligibility from paths and file times.",
+        "approach": "Compute a deterministic project key and direct controlled subprocesses to a project temp path. The daemon scans the paths and applies age rules to file metadata.\n\nPublish temp-path instructions without durable writer leases or evidence records. Diagnostic status reports the volume and removals.",
+        "pros": [
+          "Uses a small shared implementation surface."
+        ],
+        "cons": [
+          "Cannot establish liveness, preserve durable evidence pins or arbitrate a conflicting write."
+        ],
+        "costEstimate": "M",
+        "assumptionsRelied": [
+          "c1"
+        ],
+        "reasonRejected": "Cannot prove k2 protection or k4 absence and cannot deliver k6 lifecycle instructions."
       }
     ],
     "chosenAlternative": "a1",
     "openQuestions": [],
-    "sequenceDefinition": {
-      "id": "managed-temp-lifecycle",
-      "narrative": "Producer ownership and a cleanup claim are coordinated through the same boundary. The sequence shows when a path becomes eligible to be reclaimed.",
-      "participants": [
-        {
-          "id": "producer",
-          "label": "Agent or local producer",
-          "description": "Resolves a managed work directory and renews protection until the work finishes."
-        },
-        {
-          "id": "authority",
-          "label": "Shared ownership contract",
-          "description": "Arbitrates ownership, retention classes, pins and cleanup claims."
-        },
-        {
-          "id": "worker",
-          "label": "Daemon cleanup worker",
-          "description": "Runs scheduled normal or pressure sweeps and reports persistent pressure."
-        },
-        {
-          "id": "files",
-          "label": "Managed temp tree",
-          "description": "Holds project-scoped work, caches and evidence."
-        }
-      ],
-      "messages": [
-        {
-          "from": "producer",
-          "to": "authority",
-          "label": "Resolve and acquire managed work",
-          "description": "Resolve a project root and obtain renewable protection before writing."
-        },
-        {
-          "from": "producer",
-          "to": "files",
-          "label": "Write within registered work",
-          "description": "Use the managed path for local work and controlled child processes."
-        },
-        {
-          "from": "producer",
-          "to": "authority",
-          "label": "Pin evidence and release completed work",
-          "description": "Retain required evidence and release after child work stops."
-        },
-        {
-          "from": "worker",
-          "to": "authority",
-          "label": "Evaluate and claim eligible work",
-          "description": "Apply mode and retention rules, fence protected overlaps, and serialize the claim."
-        },
-        {
-          "from": "worker",
-          "to": "files",
-          "label": "Recheck and reclaim the claimed path",
-          "description": "Remove only the verified in-tree target authorized by the claim."
-        },
-        {
-          "from": "worker",
-          "to": "authority",
-          "label": "Record the sweep outcome",
-          "description": "Record reclamation and alert if volume pressure persists."
-        }
-      ]
-    },
     "companions": [
       {
         "kind": "diagram-mermaid",
@@ -323,22 +380,37 @@
     {
       "id": "c1",
       "kind": "prior-artifact",
-      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/DEF.md"
+      "ref": "docs/standalone/manage-project-temp-storage-E20261202bae722a7/SPEC.md"
     },
     {
       "id": "c2",
       "kind": "analyze-bundle",
-      "ref": "s1: process identity, daemon maintenance, steering and producers"
+      "ref": "s1"
     },
     {
       "id": "c3",
       "kind": "code",
-      "ref": "src/daemon/steering-inject.ts"
+      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
     },
     {
       "id": "c4",
+      "kind": "doc",
+      "ref": "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+    },
+    {
+      "id": "c5",
       "kind": "code",
-      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts"
+      "ref": "src/shared/process-group.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/daemon/steering-inject.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/threads/maintenance.ts"
     }
   ]
 }

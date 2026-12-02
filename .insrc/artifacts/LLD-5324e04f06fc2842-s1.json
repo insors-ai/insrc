@@ -55,6 +55,13 @@
         "choice": "Keep reference-only call sites",
         "rationale": "User chose reference-only in chat. collect-dependency-advisories.ts and test-locate.ts are traceability references to the existing facts the new s1 types replace, not s1 implementation targets; switching those tools over is s7's scope, so s1 changes neither file.",
         "resolvedAt": "2026-12-02T17:25:52.536Z"
+      },
+      "qb81d6f46": {
+        "question": "Item alt2: the alternatives are scored against ac1 to ac29 and sc1 to sc3 but not against each Epic constraint k1 to k11 one by one.",
+        "status": "resolved",
+        "choice": "Add constraint compliance checklists",
+        "rationale": "User chose the checklist option in chat; the LLD text is unchanged. Checklist of a1/a2/a3 against k1-k11. k1: a1 meets, a2 partial (ajv message mapping), a3 partial (refusal at build time, not registration). k2, k4, k5, k6, k7, k8, k11: all three meet (identical vocabulary, refusing default provider, sorted units, no existing path edited, graph outcome type, draft Gradle and Go unit tests, descriptor fields). k3, k9, k10: not s1's scope (s5 and s6); s1 supplies only the shared vocabulary types, identical in all three. The alternatives differ only on k1 (via ac3) and sc1, already scored; winner a1 unchanged.",
+        "resolvedAt": "2026-12-02T17:29:54.950Z"
       }
     }
   },

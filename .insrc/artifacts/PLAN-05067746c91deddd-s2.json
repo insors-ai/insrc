@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796199794783-r3fhpt",
+    "runId": "wf-1796235193161-yu0voq",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-02T08:26:40.085Z",
+    "createdAt": "2026-12-02T18:14:49.176Z",
     "epicCreatedAt": "2026-12-02T05:40:05.785Z",
     "attribution": {
       "outputs": [
@@ -15,21 +15,21 @@
         }
       ]
     },
-    "elapsedMs": 202174,
+    "elapsedMs": 91127,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "05067746c91deddd",
     "epicSlug": "manage-project-temporary-storage",
     "storyId": "s2",
-    "lldRunId": "wf-1796198791597-spv9c3",
+    "lldRunId": "wf-1796234772279-xi6zz0",
     "lldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "ddd25bdffb419e8c6d07cdc745c1ab7a04c997d80000c4e260d233a6c2d2798b",
-        "at": "2026-12-02T08:26:41.022Z",
+        "number": 2,
+        "contentHash": "6c53ccea0611dafdb0ae65567b79c3a7418a06916d1718097377ec3b35eb6a48",
+        "at": "2026-12-02T18:14:50.721Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,43 +38,41 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-02T09:23:09.237Z"
+        "at": "2026-12-02T18:30:40.825Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "eaf14e9613d420d27c377ae318a087b8294c7a9f"
+    "revision": 2,
+    "rangeBase": "30301695dbed696e8040a44545b65bff5a80a9e2"
   },
   "body": {
-    "summary": {
-      "audience": "technical",
-      "prose": "Build the separately supervised temp sweeper after Story 1's contract is qualified. Keep destructive removal platform-gated, and publish correlated sweep status and persistent pressure alerts without changing cadence, configured retention or admission."
-    },
     "tasks": [
       {
         "id": "t1",
         "title": "Implement retention and pressure policy",
-        "summary": "Consume S1's approved scope, inactivity and claim contracts after its build qualification. Add positive typed cadence and class retention configuration, monotonic/conservative time evaluation and same-filesystem usage samples.",
+        "summary": "Consume S1's approved scope, inactivity and claim contracts after its build qualification. Add positive typed cadence and class retention configuration, monotonic/conservative time evaluation and same-filesystem usage samples. Refresh S1 inactivity before eligibility snapshots and evaluate retentionAnchor on the same boot and clock basis. Preserve inactiveAt as original completion evidence.",
         "size": "M",
         "order": 1,
         "dependsOn": [],
         "acceptanceChecks": [
           "Hourly default, scratch 1h/cache 1d/evidence 7d, exactly 85% normal and greater than 85% pressure.",
-          "Normal mode only considers registered confirmed-inactive entries. An invalid starting sample blocks a cleanup pass."
+          "Normal mode only considers registered confirmed-inactive entries. An invalid starting sample blocks a cleanup pass.",
+          "After reboot require a complete provable interval on the current durable anchor. Uncertain elapsed time leaves the entry protected."
         ],
         "derivedFrom": [
           "c1",
-          "c2"
+          "c2",
+          "c3"
         ],
         "tests": [
           {
@@ -84,13 +82,17 @@
           {
             "level": "integration",
             "name": "Confirmed orphan anchor, interval boundary, and registered normal-only policy."
+          },
+          {
+            "name": "Registered retention survives reboot and requires a full proven current-boot interval.",
+            "level": "integration"
           }
         ]
       },
       {
         "id": "t2",
         "title": "Implement bounded unregistered stability tracking",
-        "summary": "Use restart-safe per-filesystem checkpoints, stable subtree identity and fair per-scope traversal. Separate partial traversal progress from complete comparable observations. Reset on uncertain time, identity, coverage or descendant change.",
+        "summary": "Use restart-safe per-filesystem checkpoints, stable subtree identity and fair per-scope traversal. Separate partial traversal progress from complete comparable observations. Reset on uncertain time, identity, coverage or descendant change. Produce the completed whole-subtree evidence consumed by t3. Carry root, target, descendants, mount evidence and comparable observation timestamps into the native handoff.",
         "size": "M",
         "order": 2,
         "dependsOn": [
@@ -98,7 +100,8 @@
         ],
         "acceptanceChecks": [
           "A pressure candidate needs complete equivalent observations separated by at least 24h.",
-          "Fair rotation preserves progress under backlog and reports persistently unqualifiable candidates."
+          "Fair rotation preserves progress under backlog and reports persistently unqualifiable candidates.",
+          "Partial coverage, a changed descendant or lost comparability invalidates the current stability proof."
         ],
         "derivedFrom": [
           "c2",
@@ -118,20 +121,23 @@
       {
         "id": "t3",
         "title": "Qualify contained removal and restart settlement",
-        "summary": "Implement the platform-qualified native containment boundary around a granted S1 claim. Revalidate scope, relative handle identities and mount traversal, account for removal or quarantine on the same filesystem, and retain unresolved claims after interruption. Gate destructive startup by qualification.",
-        "size": "M",
+        "summary": "Implement the platform-qualified native containment boundary around a granted S1 claim. Revalidate scope, relative handle identities and mount traversal, account for removal or quarantine on the same filesystem, and retain unresolved claims after interruption. Gate destructive startup by qualification. Use the authority-selected quarantine path and a durable, claim-bound native receipt verified through the S1 callback. Revalidate t2’s completed subtree proof at the native boundary. Qualify recovery against original, quarantine and interrupted removal states.",
+        "size": "L",
         "order": 3,
         "dependsOn": [
-          "t1"
+          "t2"
         ],
         "acceptanceChecks": [
           "A conflict, mount substitution, symlink, or unproven platform never reaches destructive traversal.",
           "Restart verifies original, moved or incomplete state before retiring a claim; unsupported combinations report disabled destructive cleanup.",
-          "Keep each OS destructive path disabled until a real filesystem with mount boundaries and interrupted deletion passes qualification."
+          "Keep each OS destructive path disabled until a real filesystem with mount boundaries and interrupted deletion passes qualification.",
+          "A changed descendant blocks even when the top-level target identity is unchanged.",
+          "Mount-qualified removal returns a durable receipt tied to the claim generation and both paths. Wrong, absent or ambiguous proof retains the fence."
         ],
         "derivedFrom": [
           "c2",
-          "c4"
+          "c4",
+          "c3"
         ],
         "tests": [
           {
@@ -145,13 +151,21 @@
           {
             "level": "integration",
             "name": "No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion."
+          },
+          {
+            "name": "A stable root with a changed descendant is rejected at native handoff.",
+            "level": "integration"
+          },
+          {
+            "name": "Restart recovers a lost claim result and verifies the exact quarantine and removal receipt.",
+            "level": "integration"
           }
         ]
       },
       {
         "id": "t4",
         "title": "Supervise the daemon sweep and integrate policy with claims",
-        "summary": "Start a dedicated worker when the authority is ready. Keep one sweep per filesystem with bounded resource use and an orderly shutdown. Re-enumerate admitted project and daemon scopes and record partial causes; keep blocked attempts visible when control storage is full.",
+        "summary": "Start a dedicated worker when the authority is ready. Keep one sweep per filesystem with bounded resource use and an orderly shutdown. Re-enumerate admitted project and daemon scopes and record partial causes; keep blocked attempts visible when control storage is full. Consume listScopes() with scope faults, apply current daemon project admission, and refresh inactivity. After a valid initial sample, enumerate durable claims before fresh claims and establish prior worker and native actor quiescence even when worker generations share a PID.",
         "size": "M",
         "order": 4,
         "dependsOn": [
@@ -160,7 +174,9 @@
         ],
         "acceptanceChecks": [
           "No overlapping sweep occurs for one filesystem. Interruptions keep durable claims protected.",
-          "Unregistered eligibility never enters normal mode and no candidate bypasses the authority fence."
+          "Unregistered eligibility never enters normal mode and no candidate bypasses the authority fence.",
+          "One scoped failure preserves healthy scope progress. Global binding failure blocks the pass.",
+          "A replacement worker can recover a lost claim result without a second native actor starting for the same fence."
         ],
         "derivedFrom": [
           "c1",
@@ -172,13 +188,17 @@
           {
             "level": "integration",
             "name": "Interruption and restart"
+          },
+          {
+            "name": "Worker replacement within one PID waits for prior native actor quiescence.",
+            "level": "integration"
           }
         ]
       },
       {
         "id": "t5",
         "title": "Expose correlated diagnostics and local pressure alerts",
-        "summary": "Extend daemon status to serve the latest attempt separately from past completed metrics and surface pressure in a real local operator view. Deduplicate by sweep ID, including reconnect, and keep blocked status in memory when persistence is unavailable.",
+        "summary": "Extend daemon status to serve the latest attempt separately from past completed metrics and surface pressure in a real local operator view. Deduplicate by sweep ID, including reconnect, and keep blocked status in memory when persistence is unavailable. Publish scoped discovery and refresh faults as partial coverage and global binding failures as blocked attempts. Retain the previous valid volume report when the latest sample cannot be verified.",
         "size": "M",
         "order": 5,
         "dependsOn": [
@@ -186,11 +206,14 @@
         ],
         "acceptanceChecks": [
           "Post-sweep pressure alerts without changing cadence, class windows or admission, including measurable pressure on a partial scan.",
-          "Status differentiates incomplete or stale results from a new completed sweep."
+          "Status differentiates incomplete or stale results from a new completed sweep.",
+          "A valid post-sample above 85% drives the existing local alert even when scoped faults limit coverage."
         ],
         "derivedFrom": [
           "c1",
-          "c5"
+          "c5",
+          "c3",
+          "c4"
         ],
         "tests": [
           {
@@ -204,6 +227,10 @@
           {
             "level": "integration",
             "name": "Full control volume keeps blocked and stale numeric status distinct."
+          },
+          {
+            "name": "A scoped discovery or refresh fault reports partial coverage while healthy scopes progress.",
+            "level": "integration"
           }
         ]
       }
@@ -274,16 +301,56 @@
         "coveredByTaskIds": [
           "t5"
         ]
+      },
+      {
+        "lldStrategyItem": "Registered retention survives reboot and requires a full proven current-boot interval.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "A stable root with a changed descendant is rejected at native handoff.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Restart recovers a lost claim result and verifies the exact quarantine and removal receipt.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Worker replacement within one PID waits for prior native actor quiescence.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "A scoped discovery or refresh fault reports partial coverage while healthy scopes progress.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
       }
     ],
+    "summary": {
+      "audience": "technical",
+      "prose": "Build the S2 sweeper against the completed S1 authority. Establish conservative retention and whole-subtree proof, then qualify contained removal with durable claim receipts before enabling the supervised worker. Publish scoped faults and measured local pressure through the approved reporting policy."
+    },
     "epicImpact": {
-      "applies": false,
-      "reason": "No Story of the Epic has an approved BUILD.",
-      "storiesCovered": [],
-      "findings": "Start implementation after S1 is qualified. S2 does not depend on S3.",
+      "applies": true,
+      "storiesCovered": [
+        "s1"
+      ],
+      "findings": "S1 completed all seven original tasks. Its separately completed corrective build qualified typed scope discovery, durable retention and recovery, and native launch drain. S2 consumes the authority as implemented: reconcile launch and inactivity state before classifying, use retentionAnchor for elapsed time, distinguish scope faults from global binding failure, recover claims by authority enumeration, and supply a native claim-bound verifier for removal. S2 owns whole-subtree stability, contained native removal, scheduling and coverage. The HLD interface sketches predate the corrective build. This LLD records the current consumer signatures under the same capabilities and ownership boundaries.",
       "sources": [
-        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
-        "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md"
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/BUILD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/TESTS.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md",
+        "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/BUILD.md",
+        "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/QUALIFICATION.md",
+        "src/shared/managed-temp-authority.ts",
+        "src/shared/managed-temp-ownership.ts"
       ]
     }
   },

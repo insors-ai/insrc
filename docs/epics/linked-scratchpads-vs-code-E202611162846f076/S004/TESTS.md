@@ -245,14 +245,14 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-02T16:08:54.075Z on commit `9e459b871`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-02T17:27:31.091Z on commit `8869a9ff9`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r1/FINDING.md; 41/42browser observations, directional setup unverified, no full native acceptance
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; confirmed directional bridge failure, native group not qualified
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r1/FINDING.md; directional input inconclusive, no fresh native cohort, full compatibility unqualified
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; real Shift+Arrow input loses outer range direction, full native matrix unrun

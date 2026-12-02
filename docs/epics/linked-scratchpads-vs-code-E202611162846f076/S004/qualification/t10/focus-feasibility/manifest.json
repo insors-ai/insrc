@@ -12,7 +12,7 @@
     "cleanup": "Both owned native processes confirmed closed."
   },
   "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
-  "requiredDecision": "Correct the directional fixture to establish live CM text focus; also reject duplicate CM DOM matches before treating an owner as unique, as required by LLD5. Freeze the exact revised fixture/candidate before one new run. No unchanged retry, native integration or Task11 admission.",
+  "requiredDecision": "Separate approved design choice for an owned public NodeView/selection bridge or a qualified upstream dependency fix. Exact directional invariant failed through vendor forwardUpdate. No private/compensating selection patch, further retry, production integration or Task11 admission.",
   "historicalConfiguredBrowserCompatibility": {
     "passed": false,
     "coordinator": "e42b6345-8599-4e2b-9240-f16e7d3dbd87",
@@ -78,6 +78,25 @@
     "attribution": "three outer-to-end changes dispatched by readDOMChange/DOMObserver.flush"
   },
   "latestPublicOwnershipFeasibility": {
+    "file": "public-ownership-r2/manifest.json",
+    "registeredGate": "public-ownership-r2/registered-gate.json",
+    "runId": "9d625626-cffc-4794-87e1-19e3aba06a8d",
+    "passed": false,
+    "status": "halted-confirmed-directional-bridge-failure",
+    "observationsPassed": 41,
+    "observationsTotal": 42,
+    "expectedOuter": {
+      "anchor": 32,
+      "head": 29
+    },
+    "actualOuter": {
+      "anchor": 29,
+      "head": 32
+    },
+    "productionIntegrated": false,
+    "nativeRun": false
+  },
+  "previousPublicOwnershipFeasibilityR1": {
     "file": "public-ownership-r1/manifest.json",
     "registeredGate": "public-ownership-r1/registered-gate.json",
     "runId": "ed06ade9-a753-425b-8ed7-0447fb25d109",

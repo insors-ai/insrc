@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 31,
-        "contentHash": "98556ec5992a1f7b4c3b945bafa6ab394243938c012affbee15b0a69798e4ce7",
-        "at": "2026-12-02T16:08:54.311Z",
+        "number": 32,
+        "contentHash": "cd407a0c5b2a3cfb9e2bd81bb37ea7aee7a93fb50763dd3116854e04dbb69f6e",
+        "at": "2026-12-02T17:27:31.217Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T16:08:54.075Z",
+    "updatedAt": "2026-12-02T17:27:31.091Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 31
+    "revision": 32
   },
   "body": {
     "tasks": [
@@ -1084,8 +1084,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "9e459b871",
-        "ranAt": "2026-12-02T16:08:54.075Z",
+        "commit": "8869a9ff9",
+        "ranAt": "2026-12-02T17:27:31.091Z",
         "testsPassed": false,
         "tests": [
           {
@@ -1096,7 +1096,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r1/FINDING.md; 41/42browser observations, directional setup unverified, no full native acceptance"
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; confirmed directional bridge failure, native group not qualified"
             }
           },
           {
@@ -1107,7 +1107,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r1/FINDING.md; directional input inconclusive, no fresh native cohort, full compatibility unqualified"
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; real Shift+Arrow input loses outer range direction, full native matrix unrun"
             }
           }
         ],

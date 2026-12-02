@@ -26,5 +26,7 @@
   "productionIntegrated": false,
   "nativeRun": false,
   "task11Admitted": false,
-  "cleanupConfirmed": true
+  "cleanupConfirmed": true,
+  "registeredPassed": false,
+  "backendTypecheckPassed": true
 }

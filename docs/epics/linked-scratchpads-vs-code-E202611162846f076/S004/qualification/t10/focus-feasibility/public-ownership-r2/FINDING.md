@@ -15,3 +15,9 @@ Public Plugin.state.apply call-origin stacks attribute each outer selection disp
 HLD11/LLD5/PLAN6requires exact anchor/head direction and prohibits private forwardUpdate interception, vendor patches, filtered/compensating selection-repair loops and an implicit owned-NodeView fallback. This candidate cannot pass that invariant as implemented. Stop further retries/integration for a separate human/design choice: own the relevant NodeView/inner-to-outer selection bridge through public APIs with complete renderer/control/lifecycle compatibility responsibility, or qualify an upstream dependency fix through an explicitly approved dependency change. Neither alternative is implemented or claimed available today. A direct vendor patch is not authorized.
 
 No native cohort, production integration, Task8/9current-runtime refresh, both-host Task10acceptance or Task11admission occurred. Full policy-branch, source/IME/control/native compatibility remains unverified. All original11task IDs/22groups/23subjects, original40typing/133Find/full1MiB workloads/clocks/bounds and inherited S003failed timing remain unchanged.
+
+## Registered verdict and upstream source check
+
+Registered Task10 validation confirms passed:false and backend typecheckClean:true. Both named full live groups remain failed/unexecuted; this verdict does not rerun or qualify native functionality.
+
+Read-only upstream inspection on2026-12-02 also finds sorted range endpoints in the inspected Milkdown main-branch source (forwardUpdate, lines177-198): https://raw.githubusercontent.com/Milkdown/milkdown/main/packages/components/src/code-block/view/node-view.ts . This corroborates the mechanism, but is not a release-history audit, a verified available upstream fix or permission to change the dependency. No external issue/comment/PR was sent.

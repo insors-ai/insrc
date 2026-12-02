@@ -13,7 +13,7 @@ import type { ManagedTempVolumeSample } from './managed-temp-policy.js';
 
 const windowMs = 86_400_000;
 const maxRecords = 256;
-const maxCheckpointBytes = 2 * 1024 * 1024;
+const maxCheckpointBytes = 4 * 1024 * 1024;
 const maxDirectoryWindow = 4096;
 const maxRestarts = 3;
 const scopeKey = z.string().regex(/^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})$/);
@@ -23,6 +23,10 @@ const anchor = z.object({
 }).strict();
 const endpoint = z.object({
   scopeKey, target: z.string().min(1).max(4096), fingerprint: z.string().regex(/^[a-f0-9]{64}$/), completedAt: anchor,
+  changes: z.number().int().nonnegative().max(maxRestarts).optional(),
+}).strict();
+const endpointFault = z.object({
+  scopeKey, target: z.string().min(1).max(4096), completedAt: anchor, reason: z.string().min(1),
 }).strict();
 const traversal = z.object({
   scopeKey, target: z.string().min(1).max(4096), generation: z.string().min(1).max(512),
@@ -35,7 +39,7 @@ const traversal = z.object({
 const checkpoint = z.object({
   version: z.literal(2), device: inode, mount: inode, cursor: scopeKey.nullable(),
   endpoints: z.array(endpoint).max(maxRecords), traversal: z.array(traversal).max(maxRecords),
-  endpointOverflowReported: z.boolean(),
+  endpointFaults: z.array(endpointFault).max(maxRecords).default([]),
 }).strict();
 export type TempStabilityCheckpoint = z.infer<typeof checkpoint>;
 
@@ -70,7 +74,7 @@ export type TempSubtreeScan =
 
 export type TempStabilityDecision =
   | { readonly kind: 'protected'; readonly reason: string }
-  | { readonly kind: 'waiting'; readonly evicted?: { readonly scopeKey: string; readonly target: string; readonly reason: string } | undefined }
+  | { readonly kind: 'waiting' }
   | { readonly kind: 'ready'; readonly firstAt: TempInactivityAnchor; readonly proof: TempSubtreeProof };
 
 class ScanBound extends Error {}
@@ -363,30 +367,35 @@ export function trackManagedTempStability(
     return { kind: 'protected', reason: scan.kind === 'complete' ? 'Stability proof does not match the verified candidate' : scan.reason };
   }
   const { proof } = scan;
+  const faultIndex = state.endpointFaults.findIndex(item => item.scopeKey === key && item.target === target);
+  const fault = state.endpointFaults[faultIndex];
+  if (fault !== undefined) {
+    const elapsed = managedTempInactiveElapsed(fault.completedAt, proof.startedAt);
+    if (elapsed === undefined) fault.completedAt = proof.completedAt;
+    if (elapsed === undefined || elapsed < windowMs) return { kind: 'protected', reason: fault.reason };
+    state.endpointFaults.splice(faultIndex, 1);
+  }
   if (prior?.fingerprint === proof.fingerprint) {
     const elapsed = managedTempInactiveElapsed(prior.completedAt, proof.startedAt);
     if (elapsed !== undefined) return elapsed >= windowMs
       ? { kind: 'ready', firstAt: prior.completedAt, proof } : { kind: 'waiting' };
   }
   forgetManagedTempStability(state, key, target);
-  let evicted: Extract<TempStabilityDecision, { kind: 'waiting' }>['evicted'];
   if (state.endpoints.length >= maxRecords) {
-    if (!state.endpointOverflowReported) {
-      state.endpointOverflowReported = true;
-      return { kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted' };
-    }
-    // Allow one retry window for ready endpoints to be revisited. If the
-    // volume is still full, prefer evicting an endpoint too young to qualify.
-    const immature = state.endpoints.findIndex(candidate =>
-      (managedTempInactiveElapsed(candidate.completedAt, proof.startedAt) ?? -1) < windowMs);
-    const [old] = state.endpoints.splice(immature >= 0 ? immature : 0, 1);
-    if (old !== undefined) evicted = { scopeKey: old.scopeKey, target: old.target, reason: 'Managed temp stability checkpoint recycled under backlog' };
-    state.endpointOverflowReported = false;
-  } else if (prior === undefined) {
-    state.endpointOverflowReported = false;
+    // Ready endpoints are revisited before admitting fresh work. Keep the
+    // first complete observation through the entire 24-hour waiting period.
+    return { kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted' };
   }
-  state.endpoints.push({ scopeKey: key, target, fingerprint: proof.fingerprint, completedAt: proof.completedAt });
-  return { kind: 'waiting', ...(evicted === undefined ? {} : { evicted }) };
+  const comparable = prior !== undefined && managedTempInactiveElapsed(prior.completedAt, proof.startedAt) !== undefined;
+  const changes = comparable && prior.fingerprint !== proof.fingerprint ? (prior.changes ?? 0) + 1 : 0;
+  if (changes >= maxRestarts) {
+    const reason = 'Managed subtree repeatedly changed before its stability window completed';
+    if (state.endpointFaults.length >= maxRecords) state.endpointFaults.shift();
+    state.endpointFaults.push({ scopeKey: key, target, completedAt: proof.completedAt, reason });
+    return { kind: 'protected', reason };
+  }
+  state.endpoints.push({ scopeKey: key, target, fingerprint: proof.fingerprint, completedAt: proof.completedAt, changes });
+  return { kind: 'waiting' };
 }
 
 function checkpointPath(directory: string, device: string): string {
@@ -396,7 +405,7 @@ function checkpointPath(directory: string, device: string): string {
 export async function readManagedTempStability(
   directory: string, volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>,
 ): Promise<TempStabilityCheckpoint> {
-  const empty: TempStabilityCheckpoint = { version: 2, device: volume.device, mount: volume.mount, cursor: null, endpoints: [], traversal: [], endpointOverflowReported: false };
+  const empty: TempStabilityCheckpoint = { version: 2, device: volume.device, mount: volume.mount, cursor: null, endpoints: [], traversal: [], endpointFaults: [] };
   const file = await open(checkpointPath(directory, volume.device), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     .catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
   if (file === undefined) return empty;

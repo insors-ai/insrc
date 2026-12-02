@@ -8,7 +8,7 @@ import { initializeManagedTempAuthority } from '../../shared/managed-temp-author
 import { ManagedTempOwnership, currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
 import { sampleManagedTempVolume } from '../managed-temp-policy.js';
 import {
-  completeManagedTempTraversalPage, readManagedTempStability,
+  completeManagedTempTraversalPage, forgetManagedTempStability, readManagedTempStability,
   readyManagedTempStabilityTargets, resumeManagedTempTraversal, rotateManagedTempScopes,
   scanManagedTempSubtree, trackManagedTempStability, writeManagedTempStability,
 } from '../managed-temp-stability.js';
@@ -131,20 +131,46 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   assert.equal(durable.traversal.find(row => row.target === target)?.offset, 1);
 });
 
-test('a full checkpoint reports saturation and preserves already matured endpoints', async t => {
+test('a full checkpoint preserves waiting endpoints until they mature under repeated overflow', async t => {
   const f = await fixture(t);
   const key = f.scope.projectKey;
   await writeFile(join(f.scope.root, 'new'), 'new');
   const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
-  const scan = await scanManagedTempSubtree(await f.observe('new'), f.volume, 2, () => clock(day + 100));
+  const observation = await f.observe('new');
+  const scan = await scanManagedTempSubtree(observation, f.volume, 2, () => clock(100));
   assert.equal(scan.kind, 'complete');
   for (let i = 0; i < 256; i++) {
     state.endpoints.push({ scopeKey: key, target: `pending-${i}`, fingerprint: scan.proof.fingerprint, completedAt: clock(100) });
   }
-  assert.deepEqual(trackManagedTempStability(state, key, 'new', scan), {
-    kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted',
-  });
+  for (let hour = 0; hour < 24; hour++) {
+    const overflow = await scanManagedTempSubtree(observation, f.volume, 2, () => clock(100 + hour * 3_600_000));
+    assert.deepEqual(trackManagedTempStability(state, key, 'new', overflow), {
+      kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted',
+    });
+    assert.deepEqual(readyManagedTempStabilityTargets(state, key, clock(100 + hour * 3_600_000)), []);
+  }
   assert.equal(readyManagedTempStabilityTargets(state, key, clock(day + 100)).length, 256);
+});
+
+test('a repeatedly changing endpoint yields its slot and stays protected across reopen', async t => {
+  const f = await fixture(t);
+  const key = f.scope.projectKey;
+  const target = 'changing';
+  const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  const scan = async (at: number) => scanManagedTempSubtree(await f.observe(target), f.volume, 2, () => clock(at));
+  for (let change = 0; change < 3; change++) {
+    await writeFile(join(f.scope.root, target), 'a'.repeat(change + 1));
+    assert.equal(trackManagedTempStability(state, key, target, await scan(100 + change)).kind, 'waiting');
+  }
+  await writeFile(join(f.scope.root, target), 'changed again');
+  const decision = trackManagedTempStability(state, key, target, await scan(103));
+  assert.equal(decision.kind, 'protected');
+  assert.match(decision.reason, /repeatedly changed/);
+  assert.equal(state.endpoints.length, 0);
+  await writeManagedTempStability(f.authority.stateDirectory, state);
+  const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  assert.deepEqual(trackManagedTempStability(reopened, key, target, await scan(day + 102)), decision);
+  assert.equal(trackManagedTempStability(reopened, key, target, await scan(day + 103)).kind, 'waiting');
 });
 
 test('a saturated resumed page is replayed after restart and advances once a child checkpoint fits', async t => {
@@ -177,9 +203,11 @@ test('a saturated resumed page is replayed after restart and advances once a chi
   assert.equal(reopened.traversal[0]?.offset, 1);
   const replayed = await resumeManagedTempTraversal(reopened, start, 1);
   assert.deepEqual(replayed.targets, retry.targets);
+  const matured = await scanManagedTempSubtree(await f.observe(first), f.volume, 2, () => clock(day + 100));
+  assert.equal(trackManagedTempStability(reopened, key, first, matured).kind, 'ready');
+  forgetManagedTempStability(reopened, key, first);
   const admitted = trackManagedTempStability(reopened, key, pending, scan);
   assert.equal(admitted.kind, 'waiting');
-  assert.match(admitted.evicted?.reason ?? '', /recycled/);
   assert.equal(reopened.endpoints.length, 256);
   completeManagedTempTraversalPage(reopened, replayed);
   assert.equal(reopened.traversal[0]?.offset, 2);

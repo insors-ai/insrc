@@ -1,0 +1,24 @@
+{
+  "status": "inconclusive-halted-at-approved-reentry-gate",
+  "runId": "087276af-dd5f-40d8-940a-41073a6be601",
+  "compiledBodySha256": {
+    "baseline": "2da5d6fedd7a2e283acb5a7017852a44b0328dc9188e2d8cddf4c346fa2fcbd2",
+    "candidate": "2da5d6fedd7a2e283acb5a7017852a44b0328dc9188e2d8cddf4c346fa2fcbd2"
+  },
+  "onlyModeDifference": "globalThis.__scratchCodeFocusMode=false versus true bootstrap; same compiled body",
+  "baselineReproduced": false,
+  "nodeSelectionAdaptationExercised": false,
+  "failureBothModes": "Explicit public return reaches editor",
+  "causeScope": "Fixture explicit return was changed from view.dom.focus(); view.focus() to helper-wrapped view.focus() alone for text selections. Both modes fail before the new inner-selection and background-node selection checks. This is not evidence of a new selected-state product regression.",
+  "sourceInspection": "Installed public EditorView.focus implementation focuses DOM only if editable; no specific native user-path reproduction claimed.",
+  "requiredDecision": "Restore/prove explicit readonly DOM-target focus within validated exact-view synchronous focus-only handoff, or restore prior fixture setup as a fixture-only action and separately prove native return. Do not hide this run or claim its negative control reproduced.",
+  "cleanupConfirmed": true,
+  "nodeDestroyOnceProved": false,
+  "productionIntegrated": false,
+  "task10Passed": false,
+  "task11Admitted": false,
+  "retainedRoots": {
+    "baseline": "/home/subho/.insrc/q28094975/insrc-code-focus-browser-R86MLe",
+    "candidate": "/home/subho/.insrc/q28094975/insrc-code-focus-browser-A2TEbd"
+  }
+}

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: baseline: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+not ok 1 - baseline: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+  ---
+  duration_ms: 835.686452
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:1:509'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Explicit public return reaches editor
+    Error: Explicit public return reaches editor
+        at ensure (http://127.0.0.1:45973/fixture.js:140100:21)
+        at run2 (http://127.0.0.1:45973/fixture.js:140144:5)</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:45973/fixture.js:140100:21)
+    run2 (http://127.0.0.1:45973/fixture.js:140144:5)</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:23:13)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained focus compatibility: /home/subho/.insrc/q28094975/insrc-code-focus-browser-R86MLe
+# Subtest: candidate: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+not ok 2 - candidate: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+  ---
+  duration_ms: 787.614511
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:1:509'
+  failureType: 'testCodeFailure'
+  error: |-
+    <pre id="scratch-error">Error: Explicit public return reaches editor
+    Error: Explicit public return reaches editor
+        at ensure (http://127.0.0.1:33241/fixture.js:140100:21)
+        at run2 (http://127.0.0.1:33241/fixture.js:140144:5)</pre>
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    ensure (http://127.0.0.1:33241/fixture.js:140100:21)
+    run2 (http://127.0.0.1:33241/fixture.js:140144:5)</pre>
+    runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:48:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts:23:13)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Retained focus compatibility: /home/subho/.insrc/q28094975/insrc-code-focus-browser-A2TEbd
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1769.651627

@@ -5,9 +5,12 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #include <linux/openat2.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/syscall.h>
@@ -181,6 +184,34 @@ static int parse_id(const char *text, uint64_t *id) {
  char extra;
  return *text >= '0' && *text <= '9' && sscanf(text, "%" SCNu64 "%c", id, &extra) == 1;
 }
+static int lock_actor(const char *state) {
+ if (*state != '/') return -1;
+ int root = open(state, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
+ struct stat info;
+ if (root < 0) return -1;
+ int lock = -1;
+ if (fstat(root, &info) == 0 && info.st_uid == getuid() && !(info.st_mode & 077)) {
+  lock = openat(root, "sweep-native.lock", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
+ }
+ close(root);
+ if (lock < 0) return -1;
+ if (fstat(lock, &info) == 0 && S_ISREG(info.st_mode) && info.st_uid == getuid()
+  && !(info.st_mode & 077) && info.st_nlink == 1 && flock(lock, LOCK_EX | LOCK_NB) == 0) return lock;
+ close(lock);
+ return -1;
+}
+static int bind_actor(const char *manifest) {
+ const char *parent = getenv("INSRC_MANAGED_TEMP_PARENT");
+ uint64_t expected;
+ if (!parent || !parse_id(parent, &expected) || expected <= 1 || (uint64_t)getppid() != expected
+  || prctl(PR_SET_PDEATHSIG, SIGKILL) < 0 || (uint64_t)getppid() != expected || strlen(manifest) >= MAX_REL) return -1;
+ char directory[MAX_REL];
+ strcpy(directory, manifest);
+ char *name = strrchr(directory, '/');
+ if (!name || name == directory) return -1;
+ *name = 0;
+ return lock_actor(directory);
+}
 static int publish_receipt(const char *path, const char *digest) {
  if (*path != '/' || strlen(path) >= MAX_REL || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 0;
  char directory[MAX_REL];
@@ -203,6 +234,12 @@ static int publish_receipt(const char *path, const char *digest) {
  return ok;
 }
 int main(int argc, char **argv) {
+ if (argc == 3 && !strcmp(argv[1], "drain")) {
+  int lock = lock_actor(argv[2]);
+  if (lock < 0) return 6;
+  close(lock);
+  return 0;
+ }
  int checking = argc > 1 && !strcmp(argv[1], "check");
  int staging = argc > 1 && !strcmp(argv[1], "stage");
  int probing = argc > 1 && !strcmp(argv[1], "probe");
@@ -228,6 +265,10 @@ int main(int argc, char **argv) {
  const char *target = argv[6], *quarantine = argv[7];
  if (!relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')
   || strncmp(quarantine, ".insrc-quarantine-", 18) || strlen(quarantine) != 54 || !strcmp(target, quarantine)) return 2;
+ // The daemon's actor remains locked until exact native exit, including if
+ // the daemon itself dies. The parent identity is checked on both sides of
+ // installing the Linux parent-death signal.
+ if (!checking && !staging && getenv("INSRC_MANAGED_TEMP_PARENT") != NULL && bind_actor(argv[8]) < 0) return 6;
  if (!load_manifest(argv[8])) return 3;
  char parent_path[MAX_REL];
  strcpy(parent_path, target);

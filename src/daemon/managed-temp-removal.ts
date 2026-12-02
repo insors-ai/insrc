@@ -33,12 +33,14 @@ const manifestSchema = z.object({
 type Candidate = RegisteredObservation | ProvenAbsentObservation;
 
 export type TempRemovalResult =
-  | { readonly kind: 'removed' | 'unchanged'; readonly claimId: string }
+  | { readonly kind: 'removed'; readonly claimId: string }
+  | { readonly kind: 'unchanged'; readonly claimId: string }
   | { readonly kind: 'unresolved'; readonly claimId: string; readonly reason: string }
   | Exclude<ClaimResult, { kind: 'granted' }>;
 
 export interface TempRemovalOptions {
   readonly binary?: string;
+  readonly bindNativeToDaemon?: boolean;
 }
 
 function claimPaths(directory: string, id: string) {
@@ -92,10 +94,12 @@ export class ManagedTempRemoval {
   readonly storage: ManagedTempOwnership;
   readonly #binary: string;
   readonly #directory: string;
+  readonly #bindNativeToDaemon: boolean;
 
   constructor(authority: ManagedTempAuthority, options: TempRemovalOptions = {}) {
     this.#directory = authority.stateDirectory;
     this.#binary = options.binary ?? fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal', import.meta.url));
+    this.#bindNativeToDaemon = options.bindNativeToDaemon ?? false;
     this.storage = new ManagedTempOwnership(authority, {
       leaseMs: 60_000,
       verifyRemovalReceipt: async (claim, hash) => {
@@ -118,6 +122,16 @@ export class ManagedTempRemoval {
     }
   }
 
+  async priorActorDrained(): Promise<boolean> {
+    if (process.platform !== 'linux') return false;
+    try {
+      await execute(this.#binary, ['drain', this.#directory], { env: {}, timeout: 1000, maxBuffer: 1024 });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async #apply(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>): Promise<TempRemovalResult> {
     let kind: 'unchanged' | 'removed' = 'unchanged';
     await this.storage.applyCleanupClaim(claim, async () => {
@@ -132,7 +146,10 @@ export class ManagedTempRemoval {
         await execute(this.#binary, [
           'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
           claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
-        ], { env: {}, timeout: 30_000, maxBuffer: 4096 });
+        ], {
+          env: this.#bindNativeToDaemon ? { INSRC_MANAGED_TEMP_PARENT: String(process.pid) } : {},
+          timeout: 30_000, maxBuffer: 4096,
+        });
       }
       kind = 'removed';
       return { kind, receipt: record.hash };

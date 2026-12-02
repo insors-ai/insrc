@@ -50,6 +50,7 @@ interface TempTreeEntry {
   readonly changeNs: string;
   readonly modifiedNs: string;
   readonly size: string;
+  readonly blocks: string;
   readonly links: string;
   readonly mode: string;
   readonly type: 'directory' | 'file';
@@ -84,6 +85,7 @@ function entry(path: string, stat: BigIntStats): TempTreeEntry {
   return {
     path, device: String(stat.dev), inode: String(stat.ino), changeNs: String(stat.ctimeNs),
     modifiedNs: String(stat.mtimeNs), size: String(stat.size), links: String(stat.nlink),
+    blocks: String(stat.blocks),
     mode: String(stat.mode), type: stat.isDirectory() ? 'directory' : 'file',
   };
 }

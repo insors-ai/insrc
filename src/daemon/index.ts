@@ -89,6 +89,7 @@ import { Supervisor } from './threads/supervisor.js';
 import { startSavedScratchpadIndex } from './threads/scratchpad-index.js';
 import { startSavedScratchpadQueries } from './threads/scratchpad-query-workers.js';
 import { startIndexingWorkers } from './threads/indexing-workers.js';
+import { ManagedTempSweepService } from './threads/managed-temp-sweep-service.js';
 import { setIndexRunSource } from '../indexer/run-record.js';
 import type { MethodClass } from './threads/channel.js';
 import { getActiveEmbedderBackend } from '../indexer/embedder.js';
@@ -627,6 +628,15 @@ async function main(): Promise<void> {
 
 	if (probation === undefined) await server.listen();
 	else probation.activate(forward);
+	let managedTempSweep: ManagedTempSweepService | undefined;
+	if (probation === undefined) {
+		try {
+			managedTempSweep = new ManagedTempSweepService(workerServices, () => listRepos(db));
+			managedTempSweep.start();
+		} catch (error) {
+			log.warn({ err: error instanceof Error ? error.message : String(error) }, 'Managed temp sweep configuration is invalid');
+		}
+	}
 	void getProgressRuntime().catch(() => { log.warn('could not initialize task progress storage'); });
 	if (probation === undefined && startupGrant !== undefined) await startupGrant.returnGrant();
 	else startupRunFiles?.release();
@@ -702,6 +712,7 @@ async function main(): Promise<void> {
 		}),
 		stopBackgroundWork: () => {
 			supervisor?.stop();
+			void managedTempSweep?.stop();
 			connectionSessionRuntime.stopAdmission();
 			void connectionTestSupervisor.shutdown();
 			understandingService?.stop();
@@ -722,6 +733,7 @@ async function main(): Promise<void> {
 		},
 		queueDone,
 		closeStores: async () => {
+			await managedTempSweep?.stop();
 			await connectionTestSupervisor.shutdown();
 			await server.flushPendingWrites(1000);
 			server.disconnectClients();

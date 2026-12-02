@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796189890829-jdna19",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T05:40:05.785Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 114955,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "seededFromSpec": "bae722a7aad2cdcb",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3fca1094fb4d2939fbf61bc4d61f60dfd5e21dd993fde2da3c3fe11460c90494",
+        "at": "2026-12-02T05:40:05.799Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T05:56:00.940Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Manage project temporary storage",
+    "flavor": "new-capability",
+    "summary": {
+      "audience": "product",
+      "prose": "Project work gets a predictable place to put temporary files, and eligible data is reclaimed automatically. Agents and the daemon share the same project identity and storage rules. Active work and retained evidence are protected while the system alerts when the temp volume stays under pressure."
+    },
+    "problem": "Insrc daemons, agents and test subprocesses create temporary output through separate producer-specific paths and lifecycles. The temp filesystem can fill even when most of the pressure comes from regenerable data, while some directories also contain evidence or active work that is unsafe to remove. Operators currently have to inspect occupancy and distinguish the two manually. [[c1]] [[c2]] [[c3]]",
+    "nonGoals": [
+      {
+        "text": "Clean up historical unmanaged temp files or paths outside the managed root.",
+        "rationale": "Those paths are outside the ownership boundary of this Epic."
+      },
+      {
+        "text": "Manage temp data produced outside insrc control.",
+        "rationale": "Insrc can make ownership and retention guarantees for its own producers."
+      },
+      {
+        "text": "Accelerate scheduling, shorten registered retention, or defer work because high usage persists.",
+        "rationale": "The selected persistent-pressure response is an alert."
+      },
+      {
+        "text": "Share temp identity across checkouts or use persistent project IDs.",
+        "rationale": "The approved boundary is the full canonical checkout path."
+      }
+    ],
+    "assumptions": [
+      {
+        "text": "The deployment can measure usage for the filesystem backing the managed temp root.",
+        "confidence": "med",
+        "source": "c1"
+      },
+      {
+        "text": "Insrc-controlled callers can receive the managed path and identify or register their work.",
+        "confidence": "med",
+        "source": "c1"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "k1",
+        "type": "contract",
+        "source": "c1",
+        "text": "Every insrc-controlled producer uses <OS temp>/.insrc/temp/<project>. MCP and the daemon share one full canonical checkout path hashing function."
+      },
+      {
+        "id": "k2",
+        "type": "invariant",
+        "source": "c1",
+        "text": "Registered work has process identity with a renewable lease. Live or uncertain registered ownership and pinned evidence are protected in both cleanup modes. Cleanup stays inside the managed root."
+      },
+      {
+        "id": "k3",
+        "type": "contract",
+        "source": "c1",
+        "text": "Checks run hourly by default on a configurable interval. Inactive registered retention defaults are configurable at 1 hour for scratch, 1 day for cache and 7 days for evidence."
+      },
+      {
+        "id": "k4",
+        "type": "contract",
+        "source": "c1",
+        "text": "Normal mode at or below 85% filesystem usage cleans only eligible registered entries. Pressure mode above 85% also permits unregistered entries in the managed tree to be reclaimed after 1 day unchanged."
+      },
+      {
+        "id": "k5",
+        "type": "stakeholder",
+        "source": "c1",
+        "text": "If usage stays above 85% after cleanup, alert the user and keep the configured cadence, registered-data retention and job admission rules."
+      },
+      {
+        "id": "k6",
+        "type": "contract",
+        "source": "c1",
+        "text": "Agent guidance appears in the canonical injected steering and reaches packaged host setup. It explains MCP resolution, registration, renewal, classification, subprocess temp routing, release and evidence pinning."
+      }
+    ],
+    "stories": [
+      {
+        "id": "s1",
+        "title": "Resolve project temp paths and protect work",
+        "userValue": "Agents and daemon processes can locate the same workspace temp area and protect work in progress.",
+        "dependsOn": [],
+        "sizeEstimate": "M",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A project is reachable by aliases of the same full checkout path and a separate worktree also exists",
+            "when": "The daemon and an MCP caller resolve the projects",
+            "then": "Aliases resolve to one project key and temp root, while the separate worktree gets its own root below the OS temp directory",
+            "operationalizes": [
+              "k1"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A producer owns registered temporary work with a renewable lease",
+            "when": "The producer renews or releases the lease, or an old PID is reused",
+            "then": "The recorded ownership distinguishes current work from abandoned work and preserves ambiguous ownership",
+            "operationalizes": [
+              "k2"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "An entry contains evidence that must survive routine cleanup",
+            "when": "A producer pins it or completes the owning work",
+            "then": "The protection and retention class remain visible independently of the owner's lifetime",
+            "operationalizes": [
+              "k2",
+              "k3"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Resolve a shared, canonical project temp identity through MCP."
+          },
+          {
+            "statement": "Record, renew and release temp ownership and protect pinned evidence."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Clean project temp storage in the daemon",
+        "userValue": "Eligible temp files are reclaimed regularly while active work and required evidence stay available.",
+        "dependsOn": [
+          "s1"
+        ],
+        "sizeEstimate": "L",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "The managed volume is at or below 85% and entries span all retention classes",
+            "when": "A configured maintenance sweep runs",
+            "then": "Only registered, confirmed-inactive entries past their class retention are eligible for cleanup",
+            "operationalizes": [
+              "k2",
+              "k3",
+              "k4"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "The managed volume is above 85% and has unregistered entries of different ages",
+            "when": "A pressure sweep runs",
+            "then": "Unregistered entries unchanged for at least one day become eligible within managed project roots, while younger entries and protected work survive",
+            "operationalizes": [
+              "k2",
+              "k4"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "There are live or uncertain owners, pinned evidence and paths outside the managed tree",
+            "when": "A sweep runs in either mode",
+            "then": "The sweep preserves protected work and never deletes outside its managed boundary",
+            "operationalizes": [
+              "k2"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "Cleanup leaves the backing filesystem above 85%",
+            "when": "The daemon completes the sweep",
+            "then": "The daemon alerts the user and applies the configured cadence, registered retention and job admission rules",
+            "operationalizes": [
+              "k3",
+              "k5"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Run the two cleanup modes at a configurable interval with hourly default."
+          },
+          {
+            "statement": "Apply configurable scratch, cache and evidence retention, protect active and pinned work, and report persistent pressure."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "title": "Publish explicit temp guidance to agents",
+        "userValue": "Agents learn where to put temp files and how to keep the work and evidence they need.",
+        "dependsOn": [
+          "s1"
+        ],
+        "sizeEstimate": "M",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "An opted-in repository receives current steering or a supported packaged host initializes its steering",
+            "when": "An agent reads the injected shared instructions",
+            "then": "It can follow the MCP path resolution, classification, subprocess routing, lease lifecycle and evidence-pinning rules",
+            "operationalizes": [
+              "k1",
+              "k2",
+              "k6"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A repository or host already has its own guidance",
+            "when": "The managed steering block is refreshed",
+            "then": "The updated temp instructions appear through the existing managed steering mechanism while surrounding user guidance is preserved",
+            "operationalizes": [
+              "k6"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Deliver actionable managed-temp instructions through daemon refresh and supported packaged host setup."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "title": "Adopt managed temp across controlled producers",
+        "userValue": "Daemon operations, agent subprocesses and tests use managed space, including the test-profile caches that prompted the cleanup.",
+        "dependsOn": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "sizeEstimate": "L",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "An insrc-controlled daemon operation, agent subprocess or test launcher needs temporary storage",
+            "when": "It starts work for a project",
+            "then": "It uses that project's managed temp area with ownership protection, including child temp paths and native VS Code test profiles",
+            "operationalizes": [
+              "k1",
+              "k2",
+              "k6"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A native VS Code test produces regenerable caches and qualification evidence",
+            "when": "The run completes and scheduled cleanup later evaluates it",
+            "then": "Eligible caches can be reclaimed independently of retained evidence and live work",
+            "operationalizes": [
+              "k2",
+              "k3",
+              "k4"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Existing temporary outputs lie outside managed storage",
+            "when": "The managed rollout and a later sweep are exercised",
+            "then": "Existing unmanaged data remains outside the cleaner's scope",
+            "operationalizes": [
+              "k2"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Move all insrc-controlled temp producers onto the shared contract and verify end-to-end cleanup with existing workflows."
+          }
+        ]
+      }
+    ],
+    "openQuestions": [],
+    "functionalDefinition": {
+      "requirements": [
+        {
+          "id": "E2026120205067746:FR001",
+          "statement": "Insrc-controlled temporary work follows one project-scoped identity and uses one managed storage boundary.",
+          "scope": "doc"
+        },
+        {
+          "id": "E2026120205067746:FR002",
+          "statement": "Maintenance reclaims eligible temporary data while retaining active work and protected evidence.",
+          "scope": "doc"
+        },
+        {
+          "id": "E2026120205067746:FR003",
+          "statement": "The rollout routes daemon, agent, subprocess and test output into managed storage and alerts when cleanup leaves the temp volume under pressure.",
+          "scope": "doc"
+        },
+        {
+          "id": "E2026120205067746:S001:FR001",
+          "statement": "Resolve a shared, canonical project temp identity through MCP.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E2026120205067746:S001:FR002",
+          "statement": "Record, renew and release temp ownership and protect pinned evidence.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E2026120205067746:S002:FR001",
+          "statement": "Run the two cleanup modes at a configurable interval with hourly default.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E2026120205067746:S002:FR002",
+          "statement": "Apply configurable scratch, cache and evidence retention, protect active and pinned work, and report persistent pressure.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E2026120205067746:S003:FR001",
+          "statement": "Deliver actionable managed-temp instructions through daemon refresh and supported packaged host setup.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E2026120205067746:S004:FR001",
+          "statement": "Move all insrc-controlled temp producers onto the shared contract and verify end-to-end cleanup with existing workflows.",
+          "scope": "item",
+          "itemRef": "s4"
+        }
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/manage-project-temp-storage-E20261202bae722a7/SPEC.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/threads/maintenance.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts:14"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/steering-inject.ts:243"
+    }
+  ]
+}

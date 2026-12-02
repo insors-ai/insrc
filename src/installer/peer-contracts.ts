@@ -42,6 +42,7 @@ export interface DependencyPort {
 }
 export interface LifecyclePort {
   observe(location: InstallationLocation): Promise<DaemonObservation>;
+  inspectImmediate?(location: InstallationLocation, releaseId: string, request: ShutdownRequest, signal: AbortSignal): Promise<boolean>;
   shutdown(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownAccepted>;
   waitShutdownCompletion(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownCompletion>;
   reconcileShutdown(location: InstallationLocation, request: ShutdownRequest): Promise<ShutdownCompletion | undefined>;

@@ -71,6 +71,7 @@ export interface TerminalInstallLaunch {
   terminalName: 'Insrc Installation'; onInstallSuccess: 'launch-tui';
 }
 export interface TerminalInstallHandle { operationId: string; terminalSessionId: string; state: 'opened' | 'reused' | 'launch-failed' }
+export interface ImmediateStopEligibility { operationId: string; releaseId: string; instanceId: string }
 export interface InstallationObservation { operationId: string; phase: Phase; daemonReady: boolean; errorCode?: string | undefined }
 export interface ControllerSnapshot {
   schemaVersion: 1; revision: number; installation: Installation;

@@ -42,10 +42,13 @@ function receiveFrame(socket: Socket, receive: (input: unknown) => void, reject:
   });
 }
 
-function control(location: InstallationLocation, record: DaemonIdentityRecord, method: string, request?: ShutdownRequest): Promise<unknown> {
+function control(location: InstallationLocation, record: DaemonIdentityRecord, method: string, request?: ShutdownRequest,
+  inspection?: { operationId: string; signal: AbortSignal }): Promise<unknown> {
+  inspection?.signal.throwIfAborted();
   assertPrivateLifecycleRoot(location);
   const params = { installationId: location.installationId, capability: record.admission.completionNonce,
-    ...(request ? { request } : {}) };
+    ...(request ? { request } : {}),
+    ...(inspection ? { immediateStopOperationId: inspection.operationId } : {}) };
   const frame = JSON.stringify({ method, id: 1, params }) + '\n';
   return new Promise((resolve, reject) => {
     const socket = createConnection(location.daemonEndpoint.address);
@@ -55,10 +58,12 @@ function control(location: InstallationLocation, record: DaemonIdentityRecord, m
       if (settled) return;
       settled = true;
       clearTimeout(deadline);
+      inspection?.signal.removeEventListener('abort', failed);
       socket.destroy();
       if (error) reject(error); else resolve(value);
     }
     function failed(): void { finish(undefined, uncertain()); }
+    inspection?.signal.addEventListener('abort', failed, { once: true });
     socket.on('error', failed);
     socket.once('close', failed);
     receiveFrame(socket, input => {
@@ -204,7 +209,8 @@ export async function observeInstalledDaemon(location: InstallationLocation, sna
   } catch { return conflict; }
 }
 
-type ShutdownPeer = Pick<LifecyclePort, 'observe' | 'shutdown' | 'waitShutdownCompletion' | 'reconcileShutdown'>;
+type ShutdownPeer = Pick<LifecyclePort, 'observe' | 'shutdown' | 'waitShutdownCompletion' | 'reconcileShutdown'>
+  & Required<Pick<LifecyclePort, 'inspectImmediate'>>;
 
 export function lifecycleShutdownPeer(waitMs = operationTimeBudgets().lifecycle.shutdownMs): ShutdownPeer {
   const lanes = new Map<string, CompletionLane>();
@@ -215,6 +221,21 @@ export function lifecycleShutdownPeer(waitMs = operationTimeBudgets().lifecycle.
     return completion;
   };
   return {
+    async inspectImmediate(location, releaseId, input, signal) {
+      try {
+        signal.throwIfAborted();
+        if (input.mode !== 'graceful') return false;
+        const record = readDaemonIdentity(location);
+        if (!record || record.ready.identity.releaseId !== releaseId || daemonSocketMatch(location, record) !== 'exact') return false;
+        const request = parseShutdownRequest(input, location, record.ready.identity);
+        const reply = await control(location, record, 'daemon.lifecycleStatus', undefined,
+          { operationId: request.operationId, signal }) as { operationId?: unknown; eligible?: unknown; identity?: unknown } | null;
+        return !signal.aborted && !!reply && Object.keys(reply).sort().join(',') === 'eligible,identity,operationId'
+          && reply.operationId === request.operationId && reply.eligible === true
+          && bindLifecycleStatus(location, record, reply.identity).state === 'draining'
+          && daemonSocketMatch(location, record) === 'exact';
+      } catch { return false; }
+    },
     async observe(location): Promise<DaemonObservation> {
       try {
         const selected = inspectController(location);

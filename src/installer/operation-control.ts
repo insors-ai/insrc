@@ -3,7 +3,7 @@ import { createConnection, createServer } from 'node:net';
 import type { Socket } from 'node:net';
 import { join } from 'node:path';
 import { InstallerError, MAX_CONTROL_BYTES } from './contracts.js';
-import type { InstallationLocation, ManagerEvent, ManagerRequest } from './contracts.js';
+import type { ImmediateStopEligibility, InstallationLocation, ManagerEvent, ManagerRequest } from './contracts.js';
 import { inspectController, readPrivateControlRecord } from './controller-store.js';
 import type { ControllerStore } from './controller-store.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
@@ -12,6 +12,7 @@ import { parseInstaller, parseManagerRequest } from './schemas.js';
 import { controlBinding } from './native.js';
 
 const IO_MS = 3_000;
+const IMMEDIATE_PROOF_MS = 1_000;
 interface Discovery {
   protocolVersion: 1; installationId: string; operationId: string;
   ownerNonce: string; endpoint: string;
@@ -57,21 +58,46 @@ function readFrame(socket: Socket, receive: (value: unknown) => void): void {
  * same-user capability: POSIX private modes / the inherited Windows user DACL
  * protect a fresh 256-bit owner nonce. No caller-supplied endpoint or PID is used. */
 export async function openOperationControl(location: InstallationLocation, store: ControllerStore, operationId: string,
-  ownerNonce: string, handle: (request: ManagerRequest) => Promise<ManagerEvent>, trackOwner = false): Promise<{ close(): Promise<void> }> {
+  ownerNonce: string, handle: (request: ManagerRequest) => Promise<ManagerEvent>, trackOwner = false,
+  inspectImmediate?: (signal: AbortSignal) => Promise<ImmediateStopEligibility | undefined>): Promise<{ close(): Promise<void> }> {
   store.assertHeld();
   if (!/^[a-f0-9]{64}$/.test(ownerNonce)) throw unavailable();
   const record: Discovery = { protocolVersion: 1, installationId: location.installationId, operationId, ownerNonce, endpoint: endpoint(location, ownerNonce) };
   const sockets = new Set<Socket>(); let closing = false;
+  const assertOwner = () => {
+    store.assertHeld();
+    if (closing || canonicalJson(store.readOperationData(operationId, 'control')) !== canonicalJson(record)) throw unavailable();
+  };
   const server = createServer(socket => {
     if (closing || sockets.size >= 32) { socket.destroy(); return; }
     const deadline = setTimeout(() => socket.destroy(), IO_MS);
     sockets.add(socket); socket.once('close', () => { clearTimeout(deadline); sockets.delete(socket); });
     readFrame(socket, input => {
       void (async () => {
-        const message = input as { owner?: unknown; request?: unknown };
-        store.assertHeld();
-        if (closing || !message || canonicalJson(message.owner) !== canonicalJson(record)
-          || canonicalJson(store.readOperationData(operationId, 'control')) !== canonicalJson(record)) throw unavailable();
+        const message = input as { owner?: unknown; request?: unknown; inspectImmediate?: unknown };
+        assertOwner();
+        if (!message || canonicalJson(message.owner) !== canonicalJson(record)) throw unavailable();
+        if (Object.hasOwn(message, 'inspectImmediate')) {
+          if (!inspectImmediate || Object.keys(message).length !== 2 || message.inspectImmediate !== operationId) throw unavailable();
+          const abort = new AbortController();
+          const onClose = () => abort.abort();
+          const signal = AbortSignal.any([abort.signal, AbortSignal.timeout(IMMEDIATE_PROOF_MS)]);
+          const disconnect = () => socket.destroy();
+          socket.once('close', onClose);
+          signal.addEventListener('abort', disconnect, { once: true });
+          try {
+            const proof = await inspectImmediate(signal);
+            signal.throwIfAborted();
+            assertOwner();
+            const immediateStop = proof === undefined ? null : parseInstaller('immediateStopEligibility', proof);
+            if (immediateStop && immediateStop.operationId !== operationId) throw unavailable();
+            socket.end(JSON.stringify({ ownerNonce, operationId, immediateStop }) + '\n');
+          } finally {
+            socket.off('close', onClose);
+            signal.removeEventListener('abort', disconnect);
+          }
+          return;
+        }
         const request = immediate(message.request, location);
         if (request.operationId !== operationId) throw unavailable();
         const outcome = await handle(request).then(event => ({ event }), (error: unknown) => {
@@ -98,6 +124,39 @@ export async function openOperationControl(location: InstallationLocation, store
     if (trackOwner) store.writeOperationData(operationId, 'owner-control', record, true);
     return { close };
   } catch (error) { for (const socket of sockets) socket.destroy(); await close(); throw error; }
+}
+
+/** Query the authenticated owner once. Absence, old peers and uncertain proof
+ * leave the caller's already verified base observation usable. */
+export async function observeImmediateStop(location: InstallationLocation, operationId: string, signal: AbortSignal): Promise<ImmediateStopEligibility | undefined> {
+  const budget = AbortSignal.any([signal, AbortSignal.timeout(IMMEDIATE_PROOF_MS)]);
+  try {
+    budget.throwIfAborted();
+    const owner = discovery(location, operationId);
+    return await new Promise<ImmediateStopEligibility | undefined>(resolve => {
+      const socket = createConnection(owner.endpoint);
+      function finish(proof?: ImmediateStopEligibility): void {
+        budget.removeEventListener('abort', cancelled);
+        socket.destroy();
+        resolve(proof);
+      }
+      function cancelled(): void { finish(); }
+      budget.addEventListener('abort', cancelled, { once: true });
+      socket.once('error', cancelled);
+      socket.once('close', cancelled);
+      readFrame(socket, input => {
+        try {
+          const reply = input as { ownerNonce?: unknown; operationId?: unknown; immediateStop?: unknown } | null;
+          if (budget.aborted || !reply || Object.keys(reply).sort().join(',') !== 'immediateStop,operationId,ownerNonce'
+            || reply.ownerNonce !== owner.ownerNonce || reply.operationId !== operationId || reply.immediateStop === null
+            || canonicalJson(discovery(location, operationId)) !== canonicalJson(owner)) throw unavailable();
+          const proof = parseInstaller('immediateStopEligibility', reply.immediateStop);
+          finish(proof.operationId === operationId ? proof : undefined);
+        } catch { finish(); }
+      });
+      socket.once('connect', () => socket.write(JSON.stringify({ owner, inspectImmediate: operationId }) + '\n'));
+    });
+  } catch { return undefined; }
 }
 
 /** Owner observation is advisory. Only a subsequent manager lock admission

@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { InstallerError, LaunchNotStartedError } from './contracts.js';
-import type { ControllerSnapshot, DependencyDecision, Delivery, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
+import type { ControllerSnapshot, DependencyDecision, Delivery, ImmediateStopEligibility, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
 import { ControllerStore, inspectController, readPrivateOperationData } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from './schemas.js';
@@ -29,6 +29,7 @@ interface Active {
   checkCancellation(): void;
   candidate?: PreparedCandidate | undefined; admission?: LaunchAdmission | undefined; shutdown?: ShutdownRequest | undefined;
   shutdownAccepted?: Promise<void> | undefined;
+  gracefulAcknowledged?: boolean;
   previousResult?: OperationRecord | undefined; started: boolean; disrupted: boolean; interruptedPhase?: OperationRecord['phase'] | undefined; immediate?: Promise<void> | undefined;
   dependencyServiceAdmitted?: boolean | undefined;
   integrity?: IntegrityOperation | undefined;
@@ -139,7 +140,7 @@ export class InstallerManager {
   async #trackOwner(active: Active): Promise<void> {
     if (this.target.os !== 'win32') {
       active.control = await openOperationControl(this.location, active.store, active.request.operationId, active.ownerNonce,
-        input => this.requestImmediate(input), true);
+        input => this.requestImmediate(input), true, signal => this.#inspectImmediate(active, signal));
     }
   }
   async #closeOwner(store: ControllerStore, active?: Active): Promise<void> {
@@ -543,11 +544,13 @@ export class InstallerManager {
     this.#update(active, 'quiescing', { errorCode: undefined, message: undefined }); active.disrupted = true;
     active.checkCancellation();
     const lifecycle = this.peers.lifecycle!;
-    const control = active.control ?? await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
+    const control = active.control ?? await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce,
+      input => this.requestImmediate(input), false, signal => this.#inspectImmediate(active, signal));
     try {
       active.checkCancellation();
       active.shutdownAccepted = lifecycle.shutdown(this.location, request).then(ack => {
         if (ack?.accepted !== true || ack.operationId !== request.operationId || ack.instanceId !== request.expectedInstanceId || ack.mode !== request.mode) fail('shutdown-uncertain', 'Shutdown acknowledgement differs');
+        active.gracefulAcknowledged = request.mode === 'graceful';
       });
       try { await active.shutdownAccepted; }
       catch (error) {
@@ -560,7 +563,25 @@ export class InstallerManager {
       catch { completion = await lifecycle.reconcileShutdown(this.location, request); }
       this.#completion(request, completion);
       active.store.assertHeld();
-    } finally { if (!active.control) await control.close(); }
+    } finally {
+      active.gracefulAcknowledged = false;
+      if (!active.control) await control.close();
+    }
+  }
+  async #inspectImmediate(active: Active, signal: AbortSignal): Promise<ImmediateStopEligibility | undefined> {
+    const request = active.shutdown, snapshot = active.snapshot;
+    const releaseId = snapshot.installation.activeReleaseId;
+    const lifecycle = this.peers.lifecycle;
+    if (!request || request.mode !== 'graceful' || request.operationId !== snapshot.operation?.operationId
+      || snapshot.operation.phase !== 'quiescing' || !releaseId || !lifecycle?.inspectImmediate) return;
+    const stillDraining = () => this.#active === active && active.snapshot === snapshot && active.shutdown === request
+      && active.gracefulAcknowledged === true && !active.immediate && !signal.aborted
+      && canonicalJson(active.store.readOperationData(request.operationId, 'shutdown')) === canonicalJson(request);
+    if (!stillDraining()) return;
+    this.#assertCurrent(active);
+    if (!await lifecycle.inspectImmediate(this.location, releaseId, request, signal) || !stillDraining()) return;
+    this.#assertCurrent(active);
+    return { operationId: request.operationId, releaseId, instanceId: request.expectedInstanceId };
   }
   /** t7 forwards to this live owner; no second snapshot writer is exposed. */
   async requestImmediate(input: unknown): Promise<ManagerEvent> {

@@ -25,13 +25,14 @@ const operation = object({ operationId: token, phase, predecessorId: token, cand
 const revision = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
 const observedOperation = object({ operationId: token, phase, errorCode: token,
   hook: object({ id: token, version: token, stage: enumeration('check', 'run', 'test') }) }, ['operationId', 'phase']);
+const immediateStopEligibility = object({ operationId: token, releaseId: token, instanceId: token });
 const installation = object({ schemaVersion: version, installationId: token, dataHome: text(), delivery, activeReleaseId: token, operationId: token }, ['schemaVersion', 'installationId', 'dataHome', 'delivery']);
 const frame = { type: 'string', minLength: 1, maxLength: MAX_BRIDGE_BYTES };
 const request = object({ protocolVersion: version, endpoint, rpcFrame: frame });
 const nonce = { type: 'string', minLength: 32, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' };
 
 export const installerSchemas = {
-  target, runtime, delivery, hook, endpoint, operation, installation,
+  target, runtime, delivery, hook, endpoint, operation, installation, immediateStopEligibility,
   manifest: object({ schemaVersion: version, releaseId: token, sourceCommit: { type: 'string', pattern: '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' }, target, runtime, payloadSha256: hash, daemonEntry: file, managerEntry: file, tuiEntry: file, protocolVersion: version, compatiblePredecessors: { ...list(token), uniqueItems: true }, migrations: list(hook) }),
   managerRequest: object({ protocolVersion: version, operationId: token, action: enumeration('inspect', 'check-upgrade', 'install', 'upgrade', 'start', 'stop', 'restart', 'retry-migration'), installationId: token, shutdownMode: enumeration('graceful', 'immediate'), acceptedOfferId: token, installOllama: boolean }, ['protocolVersion', 'operationId', 'action', 'installationId']),
   managerEvent: object({ protocolVersion: version, operationId: token, kind: enumeration('progress', 'result'), state: operation, retryable: boolean }),
@@ -68,6 +69,7 @@ interface WireTypes {
   migrationContext: C.MigrationContext; hookDecision: C.HookDecision; hookValidation: C.HookValidation; location: C.InstallationLocation;
   bridgeRequest: C.IpcBridgeRequest; bridgeEvent: C.BridgeEvent; bridgeCommand: C.BridgeCommand; bridgeHello: C.BridgeHello; bridgeReady: C.BridgeReady;
   installationInspection: InstallationInspection;
+  immediateStopEligibility: C.ImmediateStopEligibility;
   terminalLaunch: C.TerminalInstallLaunch; terminalHandle: C.TerminalInstallHandle; observation: C.InstallationObservation; snapshot: C.ControllerSnapshot;
 }
 const ajv = new Ajv({ strict: true, allErrors: false, coerceTypes: false, useDefaults: false, removeAdditional: false });

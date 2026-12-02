@@ -539,6 +539,11 @@ This is the smallest path to many ecosystems, but it moves the hard constraints 
 
 - Item f2: architectureShape carries no inline bundle references; s1 holds direct-read bundles only because the analyzer returned keyword candidates with nothing about languages, and the registry, dispatcher, ledger, stop evaluator, advisory client and tooling gate are new components with no existing module to cite. Re-check against the code at the s1 LLD.
 
+## Resolved questions
+
+- `qa5bf93a5` — Item f2: architectureShape carries no inline bundle references; s1 holds direct-read bundles only because the analyzer returned keyword candidates with nothing about languages, and the registry, dispatcher, ledger, stop evaluator, advisory client and tooling gate are new components with no existing module to cite. Re-check against the code at the s1 LLD.
+  - **resolved**: Re-check at s1 LLD — The approved HLD already says to re-check at the s1 LLD. The s1 LLD will use module-scoped insrc_analyze_step runs (a named scopeRef anchors the run; the earlier noise came from a repo-scoped request) and cite them, and will mark which components are proposed with no existing module. _(2026-12-02T16:09:48.840Z)_
+
 ## Citations
 
 - **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["

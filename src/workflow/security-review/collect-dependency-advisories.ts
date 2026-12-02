@@ -440,7 +440,10 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 		const instanceVersions = resolvedFromNodes.length > 0
 			? [...new Set(resolvedFromNodes)]
 			: [...(lockfile.versionsByName.get(pkgName) ?? new Set<string>())];
-		const versionsToReport = instanceVersions.length > 0 ? instanceVersions : [range];
+		// No installed version is known for this package (not in the lockfile, or listed without a version):
+		// the audit's own range can still name a match, but is never taken for the version of a clean instance.
+		const versionsKnown = instanceVersions.length > 0;
+		const versionsToReport = versionsKnown ? instanceVersions : [range];
 		const via = Array.isArray(rawInfo.via) ? rawInfo.via : [];
 		const advisories = via.filter(isRecord);
 		// A bare STRING entry in `via` names another vulnerable package this
@@ -496,7 +499,8 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 				// range/version couldn't be evaluated OR a string via entry
 				// could mean this instance is vulnerable via a chain this
 				// mapper cannot itself verify.
-				if (uncertainAny || hasUnexplainedTransitiveVia) { unresolvedCoordinates.push(coordinate); }
+				// An audit range stands in for an installed version only to report a match: it is never evidence of a clean one.
+				if (uncertainAny || hasUnexplainedTransitiveVia || !versionsKnown) { unresolvedCoordinates.push(coordinate); }
 				else if (!lockfile.unverified.has(`${pkgName}@${version}`)) { cleanCoordinatesFromAudit.push(coordinate); }
 			}
 		}

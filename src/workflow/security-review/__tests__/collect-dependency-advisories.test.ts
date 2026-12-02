@@ -1082,6 +1082,33 @@ test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry p
 	}
 });
 
+test('collectDependencyAdvisories: npm -- a package the audit reports but the lockfile gives no version is never inferred clean from the audit range', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: { '': { name: 'root', version: '1.0.0' }, 'node_modules/demo': {}, 'node_modules/absent-from-lock': undefined },
+		}));
+		// The audit's own range for the package is outside the advisory's range: were it taken for an installed version it would read as clean.
+		_setPkgAuditExecuteForTests(async () => okResult({
+			manager: 'npm', exitCode: 1,
+			parsed: { vulnerabilities: {
+				demo: { range: '2.0.0', severity: 'high', via: [{ url: 'GHSA-1', range: '<2.0.0' }], nodes: ['node_modules/demo'] },
+				ghost: { range: '3.0.0', severity: 'high', via: [{ url: 'GHSA-2', range: '<3.0.0' }], nodes: ['node_modules/ghost'] },
+			} },
+		}));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.queriedCoordinates], []);
+		assert.deepEqual([...result.matches], []);
+		assert.ok(result.unresolvedDependencies.some(note => note.includes('npm:demo')), JSON.stringify(result.unresolvedDependencies));
+		assert.ok(result.unresolvedDependencies.some(note => note.includes('npm:ghost')), JSON.stringify(result.unresolvedDependencies));
+	} finally {
+		cleanup(repo);
+	}
+});
+
 test('collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);

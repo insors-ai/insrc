@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 21,
-        "contentHash": "070150d1ed88327cec277ffd479c0fe94c6750388d8dbcd9960974394e7f41db",
-        "at": "2026-12-01T20:41:38.639Z",
+        "number": 23,
+        "contentHash": "42b3f8ebe5ea4903963fa34d0e65c855367116196f35e13b2b12893ce578467a",
+        "at": "2026-12-02T05:56:08.618Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-01T20:41:38.480Z",
+    "updatedAt": "2026-12-02T05:56:08.516Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 21
+    "revision": 23
   },
   "body": {
     "tasks": [
@@ -973,8 +973,8 @@
       },
       {
         "taskId": "t9",
-        "commit": "c3caad361",
-        "ranAt": "2026-12-01T19:55:36.422Z",
+        "commit": "fe418fd0f",
+        "ranAt": "2026-12-02T05:56:08.516Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1029,7 +1029,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 306,
+            "durationMs": 204,
             "titles": [
               {
                 "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
@@ -1042,7 +1042,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1733,
+            "durationMs": 1634,
             "titles": [
               {
                 "title": "Milkdown lockfile pins one compatible dependency graph",
@@ -1067,7 +1067,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 7510,
+            "durationMs": 8184,
             "titles": [
               {
                 "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",

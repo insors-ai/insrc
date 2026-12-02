@@ -42,3 +42,8 @@ Date: 2026-12-02, Linux, on the code at commit a7d4c42c5. Node v24.21.0 (the she
 Result: 5 tests, 4 passed, 0 failed, **1 skipped**. The skipped test is the one for real pnpm and Yarn: neither is installed on this machine this time, so unlike the earlier runs it did not run. cargo, cargo-audit and govulncheck are not installed either, so no live test covers them (the integration test uses stand-ins, now named `cargo-audit`).
 
 The npm test's lockfile now takes its packages from the registry stand-in the audit asks, not from `registry.npmjs.org`: since the second review's fix the public registries count as covered by an audit only when the audit asks one of them, and the stand-in is not.
+
+## Re-run after the third code review's fixes
+
+Date: 2026-12-02, Linux, on the code at commit 65d5ec675. Node v24.21.0 (the shell's own; the gate runs under v22.22.1), npm 11.19.0, pip-audit 2.10.1, Claude Code 2.1.333. Command as above.
+Result: 5 tests, 4 passed, 0 failed, **1 skipped** (real pnpm and Yarn are not installed on this machine, so that test did not run). cargo, cargo-audit and govulncheck are not installed either; no live test covers them.

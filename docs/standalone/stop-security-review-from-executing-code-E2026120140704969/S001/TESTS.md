@@ -76,7 +76,7 @@ Run at 2026-12-02T07:13:47.558Z on commit `09a637509`. Tests check: **passed**. 
 
 ## t3
 
-Run at 2026-12-02T06:26:50.215Z on commit `fb7242117`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-02T08:15:20.258Z on commit `702a196ab`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note**
 
@@ -116,7 +116,7 @@ Run at 2026-12-02T06:26:50.215Z on commit `fb7242117`. Tests check: **passed**. 
 
 ## t4
 
-Run at 2026-12-02T05:06:34.059Z on commit `8d232781c`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-02T08:42:11.666Z on commit `ce1476ee8`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure**
 
@@ -150,7 +150,7 @@ Run at 2026-12-02T05:06:34.059Z on commit `8d232781c`. Tests check: **passed**. 
 
 ## t5
 
-Run at 2026-12-02T07:25:47.286Z on commit `a7d4c42c5`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-02T08:38:53.828Z on commit `ce1476ee8`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited**
 
@@ -210,11 +210,11 @@ Run at 2026-12-02T07:25:47.286Z on commit `a7d4c42c5`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts` | 0 | 53 | 2.3 s |  |
+| `src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts` | 0 | 56 | 2.4 s |  |
 
 ## t6
 
-Run at 2026-12-02T05:56:12.593Z on commit `fe418fd0f`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+Run at 2026-12-02T07:31:07.735Z on commit `5c53a9bfb`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 **integration: a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it**
 
@@ -236,19 +236,19 @@ Run at 2026-12-02T05:56:12.593Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 **live: real npm audit from an audit folder against a local registry stand-in returns mapped results for a workspace lockfile and runs nothing from a hostile repository**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the gate rounds of the revised plan: npm 10.9.4 and npm 11.21.3, INSRC_LIVE_TESTS=1)
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, npm 11.19.0, INSRC_LIVE_TESTS=1; npm 10.9.4 and 11.21.3 passed in the earlier re-run)
 
 **live: real pip-audit with a repository pip package and a local-path requirement runs nothing**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the gate rounds of the revised plan: pip-audit 2.10.1)
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, pip-audit 2.10.1)
 
 **live: real pnpm and real current Yarn, when installed, are not started by the collector**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the gate rounds of the revised plan: pnpm 12.25.1, Yarn 4.19.0)
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (passed in 'Re-run after the gate rounds of the revised plan': pnpm 12.25.1, Yarn 4.19.0. NOT re-run after the second review's fixes: neither is installed on this machine now, so the test skipped; the collector returns before any launch for these managers and the fixes did not touch that path)
 
 **live: real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the gate rounds of the revised plan: Claude Code 2.1.333)
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/evidence/live-tests.md (Re-run after the second code review's fixes: commit a7d4c42c5, Claude Code 2.1.333)
 
 **Files run**
 

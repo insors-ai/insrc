@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796233733787-7p2xdo",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:51:31.273Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 157128,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "epicSlug": "expose-immediate-shutdown-eligibility-exact-live",
+    "storyId": "s1",
+    "lldRunId": "wf-1796232578566-58uyzu",
+    "lldEffectiveHash": "694342628b2e5aef9489ffd0e604ec09d6e4ce4f4414ffaf3632398d2667be6a",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fa836b72ebaae2ad3cc25a5018e3de29816610d3f6927deab8c598b7d07e0558",
+        "at": "2026-12-02T17:51:31.368Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:53:54.181Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "b0d23e793bc629c3635ee183d1863ad9e01a94a9"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build the read-only proof across the existing daemon status and live manager endpoints, then bind it to the selected installation in canonical discovery. Verify each layer with focused Node 22 tests and finish with a composed host test of positive, unsupported and stale drain observations."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Verify immediate shutdown eligibility in the selected daemon",
+        "summary": "Add the opt-in read-only lifecycle status reply and bind it to the exact armed graceful request in the running daemon.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The opt-in request authenticates with the existing lifecycle credentials and binds its operation to the selected quiescing controller state and the exact durable graceful request.",
+          "Positive eligibility requires the running selected daemon to be draining under the same armed request and to own its native immediate-exit callback. Unsupported targets and ineligible states never produce a positive result.",
+          "Ordinary status still returns the strict identity-only response. Eligibility checks do not arm a shutdown, call a shutdown action, change leases, or alter the normal shutdown response."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ordinary-lifecycle-status-keeps-identity-reply"
+          },
+          {
+            "level": "unit",
+            "name": "opt-in-status-proves-only-exact-supported-graceful-drain"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Expose the exact acknowledged drain through live manager control",
+        "summary": "Read the selected daemon's eligibility through the lifecycle peer and expose it through the live manager's existing private operation-control endpoint.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Both the full-lifetime owner and the shutdown-only fallback register the read-only callback. The private bounded query has its own strict frame, validates the current owner record and lease, and never calls the existing immediate mutation handler.",
+          "A positive reply requires the original matching graceful acknowledgement, the same selected operation and instance, a positive authenticated daemon reply, and a final owner and controller recheck. Pending, duplicate or accepted escalation, stale owners, unsupported peers, and changed state withhold fresh eligibility.",
+          "Preserve existing graceful progress and immediate forwarding. Apply the owner-side proof deadline and cancel the authenticated daemon query when it expires or the requesting inspection socket closes. Release only the probe’s connection."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4",
+          "c5",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "eligibility-probe-never-dispatches-a-shutdown"
+          },
+          {
+            "level": "integration",
+            "name": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof"
+          },
+          {
+            "level": "integration",
+            "name": "inspection-cancellation-closes-only-the-proof-query"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Project verified eligibility in canonical installer discovery",
+        "summary": "Return optional immediateStop in the canonical snapshot after validating the bounded live-owner proof, then check the composed owner-to-discovery path with focused host tests.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Project only operation ID, selected release ID and daemon instance ID. Emit the field only for a busy quiescing operation with a matching live owner proof and unchanged selected snapshot. The shared schema admits the optional bounded record and rejects invalid fields.",
+          "Make at most one proof attempt of at most one second within inspection cancellation. Legacy, unsupported, malformed, late and uncertain proof cases leave eligibility absent while retaining valid selected endpoint, verified MCP entry and operation state. A changed selection uses the existing uncertain result.",
+          "Preserve raw installed-manager inspection and legacy shutdown behavior. Exercise the composed path on disposable host fixtures, including supported and unsupported peers, stale proof, absent capability and ordinary selected readiness."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5",
+          "c9",
+          "c10"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "canonical-discovery-publishes-exact-live-drain-only"
+          },
+          {
+            "level": "integration",
+            "name": "older-and-unsupported-peers-preserve-graceful-progress"
+          },
+          {
+            "level": "integration",
+            "name": "stale-owner-or-instance-withholds-eligibility"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "ordinary-lifecycle-status-keeps-identity-reply",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "opt-in-status-proves-only-exact-supported-graceful-drain",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "eligibility-probe-never-dispatches-a-shutdown",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "canonical-discovery-publishes-exact-live-drain-only",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "older-and-unsupported-peers-preserve-graceful-progress",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "stale-owner-or-instance-withholds-eligibility",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "The plan belongs to the standalone bugfix.",
+      "storiesCovered": [],
+      "findings": "The parent installer epic is the consumer of this shared proof.",
+      "sources": [
+        "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:39"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:61"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:88"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:152"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:186"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "src/daemon/installation-lifecycle.ts:46-59"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/operation-control.ts:59-159"
+    },
+    {
+      "id": "c8",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/manager.ts:542-582"
+    },
+    {
+      "id": "c9",
+      "kind": "analyze-bundle",
+      "ref": "src/installer/discovery-entry.ts:83-123"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/LLD.md:208"
+    }
+  ]
+}

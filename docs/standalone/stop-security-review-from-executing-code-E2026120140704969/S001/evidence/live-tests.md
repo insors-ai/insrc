@@ -33,5 +33,5 @@ After the project `.npmrc` stopped being a required review target (its registry 
 
 ## Re-run after the gate rounds of the revised plan
 
-Date: 2026-12-02, Linux, on the code at the commit that follows c1902f001 (the last t3 fix). Same versions as above: Node v22.22.1, npm 10.9.4, pip-audit 2.10.1, pnpm 12.25.1, Yarn 4.19.0, Claude Code 2.1.333. 5 tests, 5 passed, 0 skipped. The npm test was also run on its own with npm 11 (installed in a temporary folder with install scripts disabled): 1 passed. cargo and govulncheck are not installed, so no live test covers them.
+Date: 2026-12-02, Linux, on the code at commit c1902f001 (the last t3 fix). Same versions as above: Node v22.22.1, npm 10.9.4, pip-audit 2.10.1, pnpm 12.25.1, Yarn 4.19.0, Claude Code 2.1.333. 5 tests, 5 passed, 0 skipped. The npm test was also run on its own with npm 11 (installed in a temporary folder with install scripts disabled): 1 passed. cargo and govulncheck are not installed, so no live test covers them.
 

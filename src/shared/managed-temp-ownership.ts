@@ -4,6 +4,7 @@ import { lstat, mkdir, open, readdir, realpath, rename, unlink } from 'node:fs/p
 import { uptime } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { readProcessIdentity } from './daemon-process.js';
 import type { ProcessIdentity } from './daemon-process.js';
@@ -15,6 +16,7 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectKey = /^[a-f0-9]{64}$/;
 const daemonKey = /^daemon-[a-f0-9-]{36}$/;
 const leaseToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})$/;
+const launchToken = /^([a-f0-9]{64}|daemon-[a-f0-9-]{36})\.([a-f0-9-]{36})\.([a-f0-9-]{36})$/;
 const limit = 8 * 1024 * 1024;
 const scopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('project'), canonicalPath: z.string(), projectKey: z.string().regex(projectKey), root: z.string() }).strict(),
@@ -23,6 +25,11 @@ const scopeSchema = z.discriminatedUnion('kind', [
 const ownerSchema = z.object({ pid: z.number().int().positive().safe(), identity: z.string().min(1).max(256) }).strict();
 const anchorSchema = z.object({ wallMs: z.number().int().nonnegative().safe(), uptimeMs: z.number().int().nonnegative().safe(), boot: z.string().regex(uuid) }).strict();
 const retentionClass = z.enum(['scratch', 'cache', 'evidence']);
+const reservationSchema = z.object({
+  id: z.string().regex(uuid),
+  monitor: ownerSchema.nullable(),
+  settled: z.boolean(),
+}).strict();
 const entrySchema = z.object({
   id: z.string().regex(uuid),
   owner: ownerSchema,
@@ -31,6 +38,7 @@ const entrySchema = z.object({
   state: z.enum(['allocating', 'active', 'released', 'orphaned']),
   inactiveAt: anchorSchema.nullable(),
   pinned: z.boolean(),
+  launches: z.array(reservationSchema).default([]),
 }).strict();
 const registrySchema = z.object({
   version: z.literal(1),
@@ -63,6 +71,17 @@ export interface TempLease {
 
 export type TempOwnerState = 'live' | 'absent' | 'replaced' | 'unknown';
 
+export interface LaunchReservation {
+  readonly reservationId: string;
+  readonly token: string;
+  readonly receiptDirectory: string;
+}
+
+export interface BorrowerProof {
+  readonly owner: TempOwner;
+  readonly monitor: TempOwner;
+}
+
 export class TempOwnershipError extends Error {
   override readonly name = 'TempOwnershipError';
 }
@@ -79,10 +98,26 @@ interface OwnershipOptions {
   readonly readOwner?: OwnerReader;
   readonly clock?: () => TempInactivityAnchor;
   readonly atAllocationBoundary?: (stage: AllocationBoundary) => void;
+  readonly launchSupervisor?: string;
 }
 
 function keyOf(scope: ManagedTempScope): string {
   return scope.kind === 'project' ? scope.projectKey : scope.scopeKey;
+}
+
+function parseLaunchToken(value: string): [string, string, string] {
+  const match = launchToken.exec(value);
+  const key = match?.[1], entry = match?.[2], nonce = match?.[3];
+  if (key === undefined || entry === undefined || nonce === undefined || !uuid.test(entry) || !uuid.test(nonce)) {
+    throw new TempOwnershipError('Invalid managed temp launch reservation');
+  }
+  return [key, entry, nonce];
+}
+
+function linuxParent(pid: number): number {
+  const data = readFileSync(`/proc/${pid}/stat`, 'utf8');
+  const end = data.lastIndexOf(')');
+  return end < 0 ? NaN : Number(data.slice(end + 1).trim().split(/\s+/)[1]);
 }
 
 function readSameUserBirth(pid: number): string | undefined {
@@ -169,7 +204,10 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     if (bytesRead !== info.size) throw new TempOwnershipError('Managed temp registry changed while reading');
     const result = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
-      || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null))) {
+      || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
+        || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
+        || entry.launches.some(launch => launch.settled && launch.monitor === null)
+        || (entry.state !== 'active' && entry.launches.some(launch => !launch.settled)))) {
       throw new TempOwnershipError('Managed temp registry contains inconsistent entry state');
     }
     return result;
@@ -204,6 +242,7 @@ function guardedOwner(pid: number): ProcessIdentity | undefined {
 export class ManagedTempOwnership {
   readonly #readOwner: OwnerReader;
   readonly #clock: () => TempInactivityAnchor;
+  readonly launchSupervisor: string;
 
   constructor(private readonly authority: ManagedTempAuthority, private readonly options: OwnershipOptions) {
     if (!Number.isSafeInteger(options.leaseMs) || options.leaseMs <= 0) {
@@ -211,6 +250,7 @@ export class ManagedTempOwnership {
     }
     this.#readOwner = options.readOwner ?? readSameUserBirth;
     this.#clock = options.clock ?? currentClock;
+    this.launchSupervisor = options.launchSupervisor ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
   }
 
   async #verifyScope(scope: ManagedTempScope): Promise<void> {
@@ -320,7 +360,7 @@ export class ManagedTempOwnership {
       }
       const entry: EntryRecord = {
         id: randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
-        state: 'allocating', inactiveAt: null, pinned: false,
+        state: 'allocating', inactiveAt: null, pinned: false, launches: [],
       };
       registry.entries.push(entry);
       await commitRegistry(directory, registry, guard);
@@ -336,7 +376,9 @@ export class ManagedTempOwnership {
     });
   }
 
-  async #updateLease<T>(leaseId: string, owner: TempOwner, update: (entry: EntryRecord, registry: Registry) => T): Promise<T> {
+  async #updateLease<T>(
+    leaseId: string, owner: TempOwner, update: (entry: EntryRecord, registry: Registry, directory: string) => T | Promise<T>,
+  ): Promise<T> {
     const token = leaseToken.exec(leaseId);
     if (token?.[1] === undefined || token[2] === undefined || !uuid.test(token[2])) throw new TempOwnershipError('Invalid managed temp lease');
     const key = token[1], id = token[2];
@@ -346,8 +388,8 @@ export class ManagedTempOwnership {
       const registry = await this.#loadScope(directory, key);
       const entry = registry.entries.find(item => item.id === id);
       if (entry === undefined || !isDeepStrictEqual(entry.owner, owner)) throw new TempOwnershipError('Managed temp lease owner does not match');
-      const previous = { ...entry };
-      const result = update(entry, registry);
+      const previous = structuredClone(entry);
+      const result = await update(entry, registry, directory);
       if (!isDeepStrictEqual(previous, entry)) await commitRegistry(directory, registry, guard);
       return result;
     });
@@ -365,8 +407,73 @@ export class ManagedTempOwnership {
     await this.#updateLease(leaseId, owner, entry => {
       if (entry.state === 'released') return;
       if (entry.state !== 'active') throw new TempOwnershipError('Only the current active managed temp lease may release');
+      if (entry.launches.some(launch => !launch.settled)) throw new TempOwnershipError('Managed temp launch remains protected');
       entry.inactiveAt = anchorSchema.parse(this.#clock());
       entry.state = 'released';
+    });
+  }
+
+  async reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation> {
+    return this.#updateLease(leaseId, owner, async (entry, _registry, directory) => {
+      if (entry.state !== 'active') throw new TempOwnershipError('Managed temp launch requires an active lease');
+      const token = randomUUID();
+      const receiptDirectory = join(directory, `launch-${token}`);
+      await mkdir(receiptDirectory, { mode: 0o700 });
+      entry.launches.push({ id: token, monitor: null, settled: false });
+      return { token, reservationId: `${leaseId}.${token}`, receiptDirectory };
+    });
+  }
+
+  async bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void> {
+    const [key, id, nonce] = parseLaunchToken(reservationId);
+    await this.#updateLease(`${key}.${id}`, proof.owner, async (entry, _registry, directory) => {
+      const launch = entry.launches.find(candidate => candidate.id === nonce);
+      if (entry.state !== 'active' || launch === undefined || launch.settled) {
+        throw new TempOwnershipError('Managed temp launch cannot be bound');
+      }
+      const monitor = proof.monitor;
+      if (!ownerSchema.safeParse(monitor).success || readSameUserBirth(monitor.pid) !== monitor.identity) {
+        throw new TempOwnershipError('Cannot verify the supervised managed temp launch');
+      }
+      const command = readFileSync(`/proc/${monitor.pid}/cmdline`, 'utf8').split('\0');
+      if (command[1] !== 'managed-temp' || command[2] !== join(directory, `launch-${nonce}`)
+        || command[3] !== nonce || command[4] !== String(proof.owner.pid)
+        || await realpath(`/proc/${monitor.pid}/exe`) !== await realpath(this.launchSupervisor)
+        || linuxParent(monitor.pid) !== proof.owner.pid
+        || readSameUserBirth(monitor.pid) !== monitor.identity) {
+        throw new TempOwnershipError('Cannot verify the supervised managed temp launch');
+      }
+      if (launch.monitor !== null && !isDeepStrictEqual(launch.monitor, monitor)) {
+        throw new TempOwnershipError('Managed temp launch is already bound to another borrower');
+      }
+      launch.monitor = { ...monitor };
+    });
+  }
+
+  /** Reconcile a native drain receipt, including after the launching owner has exited. */
+  async confirmQuiescence(reservationId: string): Promise<void> {
+    const [key, id, nonce] = parseLaunchToken(reservationId);
+    const directory = await this.#scopeStorage(key, false);
+    await this.#withGuard(directory, async guard => {
+      const registry = await this.#loadScope(directory, key);
+      const launch = registry.entries.find(entry => entry.id === id)?.launches.find(candidate => candidate.id === nonce);
+      if (launch === undefined || launch.monitor === null) throw new TempOwnershipError('Managed temp launch has no verified borrower');
+      if (launch.settled) return;
+      const receiptDirectory = join(directory, `launch-${nonce}`);
+      await privateDirectory(receiptDirectory, false);
+      const path = join(receiptDirectory, 'closed');
+      const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+        .catch((cause: unknown) => { throw new TempOwnershipError('Managed temp launch has no drain proof', { cause }); });
+      try {
+        const info = await file.stat();
+        const expected = `CLOSED ${nonce} ${launch.monitor.pid} ${launch.monitor.identity}\n`;
+        if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o077) !== 0 || info.nlink !== 1
+          || info.size !== Buffer.byteLength(expected) || await file.readFile('utf8') !== expected) {
+          throw new TempOwnershipError('Managed temp launch drain proof differs from the bound borrower');
+        }
+      } finally { await file.close(); }
+      launch.settled = true;
+      await commitRegistry(directory, registry, guard);
     });
   }
 
@@ -379,7 +486,7 @@ export class ManagedTempOwnership {
       const registry = await this.#loadScope(directory, key);
       let changed = false;
       for (const entry of registry.entries) {
-        if (entry.state !== 'active') continue;
+        if (entry.state !== 'active' || entry.launches.some(launch => !launch.settled)) continue;
         const liveness = observeManagedTempOwner(entry.owner, this.#readOwner);
         if (liveness !== 'absent' && liveness !== 'replaced') continue;
         entry.inactiveAt = anchorSchema.parse(this.#clock());

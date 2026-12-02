@@ -22,6 +22,16 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 
+import type { ManagedTempLaunchOptions } from './managed-temp-launch.js';
+import type { ManagedTempOwnership } from './managed-temp-ownership.js';
+
+export async function runManagedTempProcess(
+	ownership: ManagedTempOwnership, leaseId: string, command: string, args: readonly string[], options: ManagedTempLaunchOptions,
+): Promise<ProcessGroupResult> {
+	const launch = await import('./managed-temp-launch.js');
+	return launch.runManagedTempProcess(ownership, leaseId, command, args, options);
+}
+
 export type ProcessDisposal =
  | { readonly state: 'confirmed'; readonly reason: 'not_started' | 'closed' | 'operator_clearance' }
  | { readonly state: 'unknown'; readonly reason: 'child_not_closed' | 'group_not_empty' | 'group_state_unknown' };

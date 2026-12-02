@@ -175,6 +175,57 @@ static int closed_receipt(int directory, const char *token, pid_t root, const ch
  if (!ok || renameat(directory, "closed.tmp", directory, "closed") < 0 || fsync(directory) < 0) return -1;
  return 0;
 }
+/* The monitor is the bound borrower. Only the private controller channel can
+ * authorize fork, and only the subreaper can publish a drained receipt. */
+static int managed_temp(int argc, char **argv) {
+ if (argc < 6) return 2;
+ const char *directory_path = argv[2], *token = argv[3];
+ if (strlen(token) != 36 || strspn(token, "0123456789abcdef-") != 36) return 2;
+ char *end; long parent = strtol(argv[4], &end, 10);
+ if (*end || parent <= 0 || parent != getppid()) return 3;
+ int parentfd = pidfd((pid_t)parent);
+ int directory = open(directory_path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+ struct stat st; char birth[256];
+ if (parentfd < 0 || directory < 0 || fstat(directory, &st) < 0
+  || st.st_uid != getuid() || (st.st_mode & 077) || prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) < 0
+  || marker(getpid(), birth, sizeof(birth)) < 0 || dead(parentfd) != 0) return 3;
+ if (dprintf(3, "WAITING %s %ld %s\n", token, (long)getpid(), birth) < 0) return 3;
+ char input[80], grant[80];
+ snprintf(grant, sizeof(grant), "GO %s", token);
+ if (line(3, input, sizeof(input), 10000) < 0 || strcmp(input, grant) || dead(parentfd) != 0) {
+  return closed_receipt(directory, token, getpid(), birth) == 0 ? 125 : 4;
+ }
+ struct launch_environment environment = receive_environment(3);
+ if (!environment.values || dead(parentfd) != 0) {
+  return closed_receipt(directory, token, getpid(), birth) == 0 ? 125 : 4;
+ }
+ pid_t root = fork();
+ if (root < 0) return 4;
+ if (root == 0) {
+  close(3);
+  signal(SIGPIPE, SIG_DFL);
+  environ = environment.values;
+  execvp(argv[5], &argv[5]);
+  _exit(127);
+ }
+ free(environment.values);
+ free(environment.bytes);
+ int rootfd = pidfd(root), status = 0;
+ if (rootfd < 0) return 4;
+ struct pollfd p[] = {
+  { .fd = rootfd, .events = POLLIN },
+  { .fd = parentfd, .events = POLLIN },
+  { .fd = 3, .events = POLLIN },
+ };
+ int ready;
+ do { ready = poll(p, 3, -1); } while (ready < 0 && errno == EINTR);
+ int result = 125;
+ if (ready > 0 && (p[0].revents & POLLIN) && waitpid(root, &status, WNOHANG) == root) {
+  result = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+ }
+ if (ready < 0 || close_tree(rootfd) < 0 || closed_receipt(directory, token, getpid(), birth) < 0) return 4;
+ return result;
+}
 static int client(int argc, char **argv) {
  if (argc != 5) return 2;
  const char *token = argv[1], *expected = argv[3], *command = argv[4];
@@ -286,6 +337,7 @@ int main(int argc, char **argv) {
  }
  if (argc > 1 && !strcmp(argv[1], "control")) return client(argc - 1, argv + 1);
  if (argc > 1 && !strcmp(argv[1], "rpc")) return public_rpc(argc - 1, argv + 1);
+ if (argc > 1 && !strcmp(argv[1], "managed-temp")) return managed_temp(argc, argv);
  int detached = argc > 1 && !strcmp(argv[1], "detached");
  if (detached) { argc--; argv++; }
  if (argc != (detached ? 8 : 7)) return 2;

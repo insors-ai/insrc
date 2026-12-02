@@ -1,100 +1,20 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync, symlinkSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRun } from '../../../scripts/test-harness/context.mjs';
 import { withRun } from '../../../scripts/test-harness/process.mjs';
-import { bundleControlEntrypoint } from '../../../scripts/package-installer.mjs';
-import { collectTree, inventoryFor } from '../../../scripts/installer-payload.mjs';
-import type { Delivery, ManagerEvent, ReleaseManifest } from '../contracts.js';
+import type { Delivery, ManagerEvent } from '../contracts.js';
 import { probeDataLease } from '../daemon-data-lease.js';
-import { createDevSourceOffer } from '../dev.js';
-import { assembleDevReleaseMetadata } from '../dev-payload.js';
-import { resolveInstalledControl } from '../installed-receipt.js';
 import { readMigrationExit } from '../lifetime-receipts.js';
 import { InstallerManager } from '../manager.js';
 import { readMigrationCompletion } from '../migration-completion.js';
-import type { PreparedReleaseOffer } from '../peer-contracts.js';
 import { productionPeers } from '../production-peers.js';
-import { canonicalJson, digest } from '../release-descriptor.js';
 import { runTerminalInstall } from '../terminal-install.js';
 import { ollamaFixture } from './_ollama-fixture.js';
 import { privateRuntimeTest } from './_private-runtime-test.js';
 
-const out = fileURLToPath(new URL('../../../out/', import.meta.url));
-const hook = { id: 'graph-format', version: '1', module: 'out/daemon/fixture-hook.js' };
-const testFile = (name: string) => new URL('./migration-' + name + '-fixture.mjs', import.meta.url);
-type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
-
-function controlRun(root: string) {
-  const original = createRun(root, { mode: 'build' });
-  return { ...original, environment: () => ({ ...original.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
-}
-
-async function bundleControls({ root, target }: Fixture) {
-  const relative = `node_modules/@esbuild/${process.platform}-${process.arch}/${process.platform === 'win32' ? 'esbuild.exe' : 'bin/esbuild'}`;
-  const binary = join(root, relative);
-  mkdirSync(dirname(binary), { recursive: true });
-  copyFileSync(fileURLToPath(new URL('../../../' + relative, import.meta.url)), binary);
-  const run = controlRun(root);
-  await withRun(run, async scope => {
-    await bundleControlEntrypoint(run, scope, join(out, 'installer/manager-entry.js'), join(root, 'manager.mjs'), target);
-    await bundleControlEntrypoint(run, scope, join(out, 'installer/terminal-entry.js'), join(root, 'bootstrap.mjs'), target);
-  });
-}
-
-async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b', predecessor?: string) {
-  const { home, root, target, location, options } = f;
-  const sourceCommit = generation.repeat(40), runtime = options.runtime.identity;
-  const source = delivery.mode === 'dev'
-    ? createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit, target, runtime, recipeVersion: 'dev-v2-app-only' })
-    : undefined;
-  const releaseId = source?.releaseId ?? `fixture-${generation}`, directory = join(home, 'releases', releaseId);
-  mkdirSync(join(directory, 'native'), { recursive: true });
-  cpSync(out, join(directory, 'out'), { recursive: true });
-  for (const file of ['manager.mjs', 'bootstrap.mjs']) copyFileSync(join(root, file), join(directory, file));
-  copyFileSync(join(out, 'installer/native/control.node'), join(directory, 'native/control.node'));
-  writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
-  const application = readFileSync(testFile('application'), 'utf8').replace('IS_PREDECESSOR', JSON.stringify(!predecessor));
-  writeFileSync(join(directory, 'out/daemon/application.js'), application);
-  copyFileSync(testFile('hook'), join(directory, hook.module));
-  copyFileSync(testFile('tui'), join(directory, 'out/cli/index.js'));
-  const files = collectTree(directory, directory, '');
-  const inventory = { schemaVersion: 1 as const, files: inventoryFor(files) };
-  const compatiblePredecessors = predecessor ? [predecessor] : [];
-  const migrations = [hook];
-  let offer: PreparedReleaseOffer;
-  if (source) {
-    const assembled = assembleDevReleaseMetadata(files, inventory, source, `dev/checkouts/fixture-${generation}`,
-      { compatiblePredecessors, migrations });
-    writeFileSync(join(directory, 'inventory.json'), assembled.inventoryBytes);
-    writeFileSync(join(directory, '.dev-release.json'), assembled.receiptBytes);
-    offer = source;
-  } else {
-    // Local materialized receipt to exercise the bundle consumer. No test
-    // publication leaves this private fixture.
-    const bytes = canonicalJson(inventory);
-    const inventorySha256 = digest(bytes);
-    const manifest: ReleaseManifest = { schemaVersion: 1, releaseId, sourceCommit, target, runtime,
-      payloadSha256: digest('fixture-transport-' + generation), daemonEntry: 'out/daemon/index.js',
-      managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations };
-    const asset = (path: string) => {
-      const data = readFileSync(join(directory, path));
-      return { url: 'https://fixture.invalid/' + path, bytes: data.length, sha256: digest(data) };
-    };
-    const descriptor = { schemaVersion: 2 as const, publication: 'qualified' as const, manifest, inventorySha256,
-      payload: { url: 'https://fixture.invalid/payload.zip', bytes: 1, sha256: manifest.payloadSha256 },
-      bootstrap: asset('bootstrap.mjs'), native: asset('native/control.node') };
-    const receipt = canonicalJson(descriptor);
-    writeFileSync(join(directory, 'inventory.json'), bytes);
-    writeFileSync(join(directory, '.release.json'), receipt);
-    offer = { kind: 'bundle', manifest, descriptor, descriptorSha256: digest(receipt) };
-  }
-  const installed = await resolveInstalledControl(location, releaseId, target);
-  assert.equal(installed.runtime.node, options.runtime.node);
-  return { ...installed, offer };
-}
+import { bundleControls, controlRun, hook, prepareFixtureRelease } from './_installed-migration-fixture.js';
 
 async function installedUpgrade(mode: Delivery['mode'], onlyHandoff = false): Promise<void> {
   const f = await ollamaFixture('fixture', { prefix: 'ism-' });

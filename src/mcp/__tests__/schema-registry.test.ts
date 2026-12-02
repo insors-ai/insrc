@@ -41,6 +41,7 @@ const EXPECTED_TOOLS = [
 	'insrc_temp_renew',
 	'insrc_temp_resolve',
 	'insrc_temp_retire_pin',
+	'insrc_temp_run_launch',
 	'insrc_triage',
 	'insrc_workflow_approve',
 	'insrc_workflow_correct',

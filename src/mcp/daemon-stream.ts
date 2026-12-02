@@ -311,8 +311,8 @@ export function resolveProjectTemp(fullProjectPath: string, deps: UnaryRpcDeps =
 	return unaryRpc<ProjectTempLocation>('temp.resolve', { fullProjectPath }, deps);
 }
 
-export function managedTempCall(operation: Exclude<ManagedTempOperation, 'bindBorrower'>, args: unknown): Promise<unknown> {
-	return unaryRpc(`temp.${operation}`, args, { timeoutMs: 10_000 });
+export function managedTempCall<T = unknown>(operation: ManagedTempOperation, args: unknown): Promise<T> {
+	return unaryRpc<T>(`temp.${operation}`, args, { timeoutMs: 10_000 });
 }
 
 /** Forward a workflow-approval request to the daemon `workflow.approve` IPC

@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Duplex } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 import { MANAGED_TEMP_LAUNCH_MODE, TempOwnershipError, currentManagedTempOwner } from './managed-temp-ownership.js';
 import type { LaunchReservation, ManagedTempOwnership, TempOwner } from './managed-temp-ownership.js';
 import type { ProcessGroupResult } from './process-group.js';
@@ -10,10 +11,16 @@ export interface ManagedTempLaunchOptions {
   readonly stdin?: string;
   readonly timeoutMs: number;
   readonly signal?: AbortSignal;
+  readonly maxOutputBytes?: number;
 }
 
 export type ManagedTempLaunchAuthority = Pick<ManagedTempOwnership,
   'launchSupervisor' | 'reserveLaunch' | 'bindBorrower' | 'armBorrower' | 'confirmQuiescence'>;
+
+export function managedTempSupervisorPath(): string {
+  const testOverride = process.env['INSRC_TEST_HOOKS'] === '1' ? process.env['INSRC_TEST_MANAGED_TEMP_SUPERVISOR'] : undefined;
+  return testOverride ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
+}
 
 function waitForGate(channel: Duplex, pid: number, reservation: LaunchReservation): Promise<TempOwner> {
   return new Promise((resolve, reject) => {
@@ -69,6 +76,9 @@ export async function runManagedTempProcess(
   command: string, args: readonly string[], options: ManagedTempLaunchOptions,
 ): Promise<ProcessGroupResult> {
   if (!Number.isSafeInteger(options.timeoutMs) || options.timeoutMs <= 0) throw new TempOwnershipError('Managed temp launch requires a bounded timeout');
+  if (options.maxOutputBytes !== undefined && (!Number.isSafeInteger(options.maxOutputBytes) || options.maxOutputBytes <= 0)) {
+    throw new TempOwnershipError('Managed temp launch output limit must be positive');
+  }
   const start = Date.now();
   const owner = currentManagedTempOwner();
   if (options.signal?.aborted === true) {
@@ -80,8 +90,16 @@ export async function runManagedTempProcess(
     MANAGED_TEMP_LAUNCH_MODE, reservation.receiptDirectory, reservation.token, String(owner.pid), command, ...args,
   ], { cwd: options.cwd, env: {}, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
   let stdout = '', stderr = '', timedOut = false, aborted = false, spawnError: Error | undefined;
-  child.stdout?.on('data', (chunk: Buffer) => { stdout += chunk.toString('utf8'); });
-  child.stderr?.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8'); });
+  let remainingOutput = options.maxOutputBytes ?? Infinity;
+  let truncated = false;
+  const capture = (chunk: Buffer): string => {
+    const accepted = Math.min(remainingOutput, chunk.length);
+    remainingOutput -= accepted;
+    truncated ||= accepted < chunk.length;
+    return chunk.subarray(0, accepted).toString('utf8');
+  };
+  child.stdout?.on('data', (chunk: Buffer) => { stdout += capture(chunk); });
+  child.stderr?.on('data', (chunk: Buffer) => { stderr += capture(chunk); });
   child.on('error', error => { spawnError = error; });
   child.stdin?.on('error', () => {});
   const exited = new Promise<number>(resolve => child.once('close', code => resolve(code ?? -1)));
@@ -108,6 +126,7 @@ export async function runManagedTempProcess(
     child.stdin?.end(options.stdin ?? '');
     const exitCode = await exited;
     await ownership.confirmQuiescence(reservation.reservationId);
+    if (truncated) stderr += '\n[managed launch output truncated]';
     return { stdout, stderr, exitCode, timedOut, durationMs: Date.now() - start, ...(aborted ? { aborted: true } : {}) };
   } catch (error) {
     channel.destroy();

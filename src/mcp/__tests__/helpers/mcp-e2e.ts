@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { ElicitRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import type { ElicitRequest, ElicitResult } from '@modelcontextprotocol/sdk/types.js';
 
 export const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const ISOLATE_STORES = join(REPO_ROOT, 'src', 'mcp', '__tests__', 'fixtures', 'close-inherited-stores.mjs');
@@ -114,6 +116,7 @@ export async function startMcp(
 	cwd: string,
 	clientName = 'claude-code',
 	env: Record<string, string> = {},
+	authorize?: (request: ElicitRequest) => ElicitResult,
 ): Promise<RunningMcp> {
 	const transport = new StdioClientTransport({
 		command: process.execPath,
@@ -122,7 +125,10 @@ export async function startMcp(
 		cwd,
 		stderr:  'ignore',
 	});
-	const client = new Client({ name: clientName, version: '0' });
+	const client = new Client({ name: clientName, version: '0' }, {
+		capabilities: authorize === undefined ? {} : { elicitation: { form: {} } },
+	});
+	if (authorize !== undefined) client.setRequestHandler(ElicitRequestSchema, request => authorize(request));
 	await client.connect(transport);
 	const pid = transport.pid;
 	if (pid === null) throw new Error('the MCP server process has no pid');

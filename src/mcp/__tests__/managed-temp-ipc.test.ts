@@ -42,13 +42,20 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 	daemons.push(daemon);
 	await rpc(daemon.sock, 'repo.add', { path: checkout });
 	await rpc(daemon.sock, 'repo.add', { path: other });
-	const mcp = await startMcp(home, checkout);
+	const supervisorEnv = { INSRC_TEST_HOOKS: '1', INSRC_TEST_MANAGED_TEMP_SUPERVISOR: binary };
+	let approved = false;
+	const approvalMessages: string[] = [];
+	const mcp = await startMcp(home, checkout, 'claude-code', supervisorEnv, request => {
+		assert.equal(request.params.mode, 'form');
+		approvalMessages.push(request.params.message);
+		return approved ? { action: 'accept', content: { approve: true } } : { action: 'decline' };
+	});
 	clients.push(mcp);
 	const call = (name: string, args: Record<string, unknown> = {}) => mcp.client.callTool({
 		name: `insrc_temp_${name}`, arguments: { fullProjectPath: checkout, ...args },
 	});
 	const names = (await mcp.client.listTools()).tools.map(tool => tool.name);
-	for (const name of ['allocate', 'renew', 'release', 'prepare_launch', 'pin', 'retire_pin', 'resolve', 'readiness']) {
+	for (const name of ['allocate', 'renew', 'release', 'prepare_launch', 'run_launch', 'pin', 'retire_pin', 'resolve', 'readiness']) {
 		assert.ok(names.includes(`insrc_temp_${name}`));
 	}
 	assert.equal(names.includes('insrc_temp_bind_borrower'), false);
@@ -76,9 +83,41 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 		entryId: lease.entry.id, ...hold, disposition: 'published',
 	})), { ok: true });
 	const mcpLaunch = body(await call('allocate', { retentionClass: 'scratch' })) as unknown as TempLease;
-	const mcpPrep = body(await call('prepare_launch', { leaseId: mcpLaunch.leaseId })) as unknown as LaunchReservation;
-	assert.ok(mcpPrep.reservationId.startsWith(`${mcpLaunch.leaseId}.`));
+	const mcpPrep = body(await call('prepare_launch', { leaseId: mcpLaunch.leaseId }));
+	const reservationId = mcpPrep['reservationId'];
+	assert.ok(typeof reservationId === 'string' && reservationId.startsWith(`${mcpLaunch.leaseId}.`));
+	assert.deepEqual(Object.keys(mcpPrep), ['reservationId']);
 	assert.equal((await call('release', { leaseId: mcpLaunch.leaseId })).isError, true);
+	const argv = [process.execPath, '-e', 'process.stdout.write(process.env.TMPDIR + "\\n" + process.cwd())'];
+	const open = { fullProjectPath: checkout, reservationId };
+	await assert.rejects(rpc(daemon.sock, 'temp.openLaunch', open, { label: 'mcp', pid: mcp.pid }), /owner does not match/);
+	await assert.rejects(rpc(daemon.sock, 'temp.confirmLaunch', open, { label: 'mcp', pid: mcp.pid }), /owner does not match/);
+	assert.equal((await call('run_launch', { fullProjectPath: other, reservationId, argv })).isError, true);
+	assert.equal(approvalMessages.length, 0);
+	const otherHost = await startMcp(home, checkout, 'other-host', supervisorEnv, () => {
+		assert.fail('a different launch owner must be rejected before command approval');
+	});
+	clients.push(otherHost);
+	const wrongOwner = await otherHost.client.callTool({ name: 'insrc_temp_run_launch', arguments: { ...open, argv } });
+	assert.equal(wrongOwner.isError, true);
+	assert.match(JSON.stringify(wrongOwner.content), /owner does not match/);
+	const noApproval = await startMcp(home, checkout, 'unsupported-host', supervisorEnv);
+	clients.push(noApproval);
+	const unavailable = await noApproval.client.callTool({ name: 'insrc_temp_run_launch', arguments: { ...open, argv } });
+	assert.equal(unavailable.isError, true);
+	assert.match(JSON.stringify(unavailable.content), /requires host command approval/);
+	const declined = await call('run_launch', { reservationId, argv });
+	assert.equal(declined.isError, true);
+	assert.match(JSON.stringify(declined.content), /declined by the host/);
+	assert.equal((await call('release', { leaseId: mcpLaunch.leaseId })).isError, true);
+	approved = true;
+	const result = body(await call('run_launch', { reservationId, argv }));
+	assert.equal(result['exitCode'], 0);
+	assert.equal(result['stdout'], `${mcpLaunch.entry.path}\n${checkout}`);
+	assert.equal(approvalMessages.length, 2);
+	assert.ok(approvalMessages.every(message => message.includes(JSON.stringify(argv))));
+	assert.equal((await call('run_launch', { reservationId, argv })).isError, true);
+	assert.deepEqual(body(await call('release', { leaseId: mcpLaunch.leaseId })), { ok: true });
 
 	const draft = await rpc(daemon.sock, 'temp.allocate', { fullProjectPath: checkout, retentionClass: 'scratch' }) as TempLease;
 	const prepared = await rpc(daemon.sock, 'temp.prepareLaunch', { fullProjectPath: checkout, leaseId: draft.leaseId }) as LaunchReservation;

@@ -111,6 +111,12 @@ export interface BorrowerProof {
   readonly monitor: TempOwner;
 }
 
+export interface OpenManagedTempLaunch {
+  readonly reservation: LaunchReservation;
+  readonly scope: ManagedTempScope;
+  readonly entryPath: string;
+}
+
 export type ManagedTempLaunchRecovery =
   | { readonly reservationId: string; readonly kind: 'never-started' | 'drained' }
   | { readonly reservationId: string; readonly kind: 'protected'; readonly reason: string };
@@ -814,6 +820,22 @@ export class ManagedTempOwnership {
     });
   }
 
+  async openLaunch(reservationId: string, owner: TempOwner): Promise<OpenManagedTempLaunch> {
+    const [key, id, nonce] = parseLaunchToken(reservationId);
+    return this.#updateLease(`${key}.${id}`, owner, async (entry, registry, directory) => {
+      const launch = entry.launches.find(candidate => candidate.id === nonce);
+      if (entry.state !== 'active' || launch?.protocol !== 2 || launch.settled || launch.monitor !== null) {
+        throw new TempOwnershipError('Managed temp reservation is unavailable for launch');
+      }
+      const receiptDirectory = join(directory, `launch-${nonce}`);
+      await privateDirectory(receiptDirectory, false);
+      const entryPath = join(registry.scope.root, id);
+      const payload = await privateDirectory(entryPath, false);
+      if (String(payload.dev) !== registry.rootDevice) throw new TempOwnershipError('Managed temp launch payload crossed a filesystem boundary');
+      return { reservation: { reservationId, token: nonce, receiptDirectory }, scope: registry.scope, entryPath };
+    });
+  }
+
   async bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void> {
     const [key, id, nonce] = parseLaunchToken(reservationId);
     await this.#updateLease(`${key}.${id}`, proof.owner, async (entry, _registry, directory) => {
@@ -927,7 +949,7 @@ export class ManagedTempOwnership {
   }
 
   /** Reconcile one reservation when its ID is already available. */
-  async confirmQuiescence(reservationId: string): Promise<void> {
+  async confirmQuiescence(reservationId: string, owner?: TempOwner): Promise<void> {
     const [key, id, nonce] = parseLaunchToken(reservationId);
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
@@ -935,6 +957,10 @@ export class ManagedTempOwnership {
       const entry = registry.entries.find(entry => entry.id === id);
       const launch = entry?.launches.find(candidate => candidate.id === nonce);
       if (entry === undefined || launch === undefined) throw new TempOwnershipError('Managed temp launch is unknown');
+      if (owner !== undefined) {
+        this.#verifyOwner(owner);
+        if (!isDeepStrictEqual(entry.owner, owner)) throw new TempOwnershipError('Managed temp lease owner does not match');
+      }
       if (launch.settled) return;
       await this.#launchQuiescence(directory, entry, launch);
       launch.settled = true;

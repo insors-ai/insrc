@@ -1,12 +1,7 @@
 import { spawn } from 'node:child_process';
 import type { Socket } from 'node:net';
-import { fileURLToPath } from 'node:url';
+import { managedTempSupervisorPath } from '../shared/managed-temp-launch.js';
 import type { TempOwner } from '../shared/managed-temp-ownership.js';
-
-export function managedTempSupervisorPath(): string {
-  const testOverride = process.env['INSRC_TEST_HOOKS'] === '1' ? process.env['INSRC_TEST_MANAGED_TEMP_SUPERVISOR'] : undefined;
-  return testOverride ?? fileURLToPath(new URL('../../out/bin/insrc-source-actor', import.meta.url));
-}
 
 /** The Unix peer is observed on a duplicate of the live descriptor, never from wire metadata. */
 export async function managedTempSocketPeer(socket: Socket): Promise<TempOwner | null> {

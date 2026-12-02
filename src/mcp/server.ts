@@ -44,6 +44,8 @@ import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT } from '../shared/managed-temp-ipc.js';
+import { MANAGED_TEMP_RUN_INPUT, runMcpManagedTemp } from './managed-temp-launch.js';
+import type { LaunchReservation } from '../shared/managed-temp-ownership.js';
 import type { WorkflowProgress } from '../daemon/workflow-rpc.js';
 import { WORKFLOW_NAMES } from '../workflow/types.js';
 import type { ZodRawShape } from 'zod';
@@ -298,7 +300,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 		const inputSchema: ZodRawShape = MANAGED_TEMP_INPUT[operation].shape;
 		registerAndRecord(name, { title, description, inputSchema }, async args => {
 			try {
-				const result = await managedTempCall(operation, args);
+				const result = operation === 'prepareLaunch'
+					? { reservationId: (await managedTempCall<LaunchReservation>(operation, args)).reservationId }
+					: await managedTempCall(operation, args);
 				return { content: [{ type: 'text', text: JSON.stringify(result) }] };
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
@@ -311,6 +315,20 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 			}
 		});
 	}
+
+	registerAndRecord('insrc_temp_run_launch', {
+		title: 'Run a prepared managed temp launch',
+		description: 'Ask the host to approve the exact command, then consume a prepared reservation through the supervised launcher.',
+		inputSchema: MANAGED_TEMP_RUN_INPUT.shape,
+		annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
+	}, async (args, { signal, requestId }) => {
+		try {
+			const result = await runMcpManagedTemp(server, MANAGED_TEMP_RUN_INPUT.parse(args), signal, requestId);
+			return { content: [{ type: 'text', text: JSON.stringify(result) }] };
+		} catch (error) {
+			return errorEnvelope('managed-temp-launch', 'TempOwnershipError', error instanceof Error ? error.message : String(error), false);
+		}
+	});
 
 	registerAndRecord(
 		'insrc_analyze',

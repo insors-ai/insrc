@@ -121,6 +121,7 @@ a multi-turn tool). Call `insrc_guide({ workflow })` for a workflow's procedure.
 | `insrc_temp_allocate` | Allocate a classified managed temp entry and renewable lease for the checkout. |
 | `insrc_temp_renew` | Renew the current verified owner's temp lease. |
 | `insrc_temp_prepare_launch` | Reserve an owned supervised launch before the child starts. |
+| `insrc_temp_run_launch` | Ask the host to approve the exact command and run it under the prepared reservation. |
 | `insrc_temp_release` | Release a temp lease after its supervised work has stopped. |
 | `insrc_temp_pin` | Hold evidence independently of its lease and return retirement authorization. |
 | `insrc_temp_retire_pin` | Retire an authorized evidence hold with an explicit disposition. |

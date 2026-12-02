@@ -1,7 +1,7 @@
 import { MANAGED_TEMP_INPUT } from '../shared/managed-temp-ipc.js';
 import { ManagedTempOwnership, TempOwnershipError } from '../shared/managed-temp-ownership.js';
 import { admitManagedTempProject, checkManagedTempStorage, daemonTempAuthority, ManagedTempScopeDenied } from './managed-temp-resolve.js';
-import { managedTempSupervisorPath } from './managed-temp-peer.js';
+import { managedTempSupervisorPath } from '../shared/managed-temp-launch.js';
 import type { RpcHandlers } from './server.js';
 import type { TrustedRpcContext } from './request-context.js';
 
@@ -50,7 +50,13 @@ export function managedTempHandlers(repos: () => Promise<readonly { path: string
           if ('retentionClass' in request) return ownership.allocate(scope, request.retentionClass, actor);
           if ('reservationId' in request) {
             requireScopedToken(request.reservationId, scope.projectKey);
-            await ownership.bindBorrower(request.reservationId, { owner: actor, monitor: request.monitor });
+            if (operation === 'openLaunch') return ownership.openLaunch(request.reservationId, actor);
+            if (operation === 'confirmLaunch') await ownership.confirmQuiescence(request.reservationId, actor);
+            else if (operation === 'bindBorrower' || operation === 'armBorrower') {
+              const proof = { owner: actor, monitor: MANAGED_TEMP_INPUT[operation].parse(params).monitor };
+              if (operation === 'armBorrower') return { arm: await ownership.armBorrower(request.reservationId, proof) };
+              await ownership.bindBorrower(request.reservationId, proof);
+            }
             return { ok: true };
           }
           if (operation === 'retirePin') {

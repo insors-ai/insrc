@@ -4,6 +4,7 @@ const fullProjectPath = z.string().min(1).describe('Full absolute path of the re
 const leaseId = z.string().min(1).describe('Opaque lease identifier returned by this project allocation.');
 const entryId = z.string().uuid().describe('The scoped evidence entry identifier.');
 const monitor = z.object({ pid: z.number().int().positive().safe(), identity: z.string().min(1).max(256) }).strict();
+const reservationId = z.string().min(1).describe('Opaque prepared managed launch identifier.');
 
 export const MANAGED_TEMP_INPUT = {
   allocate: z.object({ fullProjectPath, retentionClass: z.enum(['scratch', 'cache', 'evidence']) }).strict(),
@@ -16,7 +17,10 @@ export const MANAGED_TEMP_INPUT = {
     disposition: z.enum(['published', 'no-longer-required']),
   }).strict(),
   readiness: z.object({ fullProjectPath }).strict(),
-  bindBorrower: z.object({ fullProjectPath, reservationId: z.string().min(1), monitor }).strict(),
+  openLaunch: z.object({ fullProjectPath, reservationId }).strict(),
+  bindBorrower: z.object({ fullProjectPath, reservationId, monitor }).strict(),
+  armBorrower: z.object({ fullProjectPath, reservationId, monitor }).strict(),
+  confirmLaunch: z.object({ fullProjectPath, reservationId }).strict(),
 } as const;
 export type ManagedTempOperation = keyof typeof MANAGED_TEMP_INPUT;
 const PEER_METHODS: ReadonlySet<string> = new Set(Object.keys(MANAGED_TEMP_INPUT).map(operation => `temp.${operation}`));

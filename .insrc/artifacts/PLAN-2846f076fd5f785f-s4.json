@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796148669580-8y1bxv",
+    "runId": "wf-1796200028988-xmdilp",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-01T18:13:57.901Z",
+    "createdAt": "2026-12-02T08:30:28.198Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "attribution": {
       "outputs": [
@@ -15,50 +15,38 @@
         }
       ]
     },
-    "elapsedMs": 164288,
+    "elapsedMs": 196033,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s4",
-    "lldRunId": "wf-1796145152357-xxh4td",
-    "lldEffectiveHash": "5633fd94ad12c7fe43b57bbd72ecc98bd227f07c11b14aef76fc601b4eb0fe04",
+    "lldRunId": "wf-1796198584223-zt4trq",
+    "lldEffectiveHash": "576717440586904de1a5d36ba8269bc2a97d19e4ae2e136f933723f4d3999cd2",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 3,
-        "contentHash": "4e853ebb8ad7a18a5305c8271edfe72d2b3721f59b9910200ae16e93822e7676",
-        "at": "2026-12-01T18:13:59.180Z",
+        "number": 4,
+        "contentHash": "7fa4f48795e80a2856d8abbd5d09dd2e779311e66f6a66fa0eacac8baff6c2ba",
+        "at": "2026-12-02T08:30:29.303Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": [],
-      "approval": {
-        "revision": 3,
-        "by": {
-          "id": "insrc:approval",
-          "kind": "system",
-          "properties": {}
-        },
-        "at": "2026-12-01T18:14:42.601Z"
-      }
+      "signoffs": []
     },
     "envelope": {
-      "description": "",
-      "references": [],
       "attachments": []
     },
-    "revision": 3,
-    "rangeBase": "76693397d072dbd1b4b53c7fd945f7c650e75058"
+    "revision": 4
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Resume the same eleven-task S004 build with a proposed, explicit Task5 execution-sequence exception. UI tests preceded the new native-history qualification; the failed gate and actual sequence remain recorded, and this exception requires human approval before resubmission. All source/intent/native safety, both independent size limits,22 named groups and future task qualification remain mandatory; task5 is currently failed, not complete."
+      "prose": "Extend the still-open S004 focus repair under approved HLD9 and LLD3 while retaining the original eleven tasks,22 named test groups and every historical outcome. A fixed actual-configured/native negative-control feasibility proof precedes bounded public callback integration; affected safety/package/rollback and both-host native qualification must then match the new frozen runtime. Task11 follows only a passing current Task10 and retains original workloads, limits, failure retention and human BUILD approval."
     },
     "tasks": [
       {
@@ -285,7 +273,7 @@
       {
         "id": "t8",
         "title": "Run production feature and cross-story safety regressions",
-        "summary": "Exercise the complete emitted editor through hostile calendars/source, history/recovery/IME/actions, invalid structures, size boundaries and unchanged saved-note list/Find behavior.",
+        "summary": "Exercise the complete emitted editor through hostile calendars/source, history/recovery/IME/actions, invalid structures, size boundaries and unchanged saved-note list/Find behavior. Refresh only the evidence affected by the HLD9/LLD3 focus integration; retain previous outcomes and all failures.",
         "size": "M",
         "order": 8,
         "dependsOn": [
@@ -296,13 +284,15 @@
           "Retain S001 native ownership/proof/lock/Save/Undo/autosave/recovery/conflict/selection-Send behaviors and S002 saved-only H1/title/3linepreview/relevance/caps/delete semantics.",
           "Retain all original S003 projection/anchor/worker/caption/code/viewport/IME/modifier/revoked-reveal regressions; exact canonical text and protected source bytes remain unchanged where unedited.",
           "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass.",
-          "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence."
+          "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence.",
+          "After the open Task10 public-focus candidate passes its fixed feasibility gate and is integrated, rerun affected current configured-browser/callback-contract/source/history/IME/pane/native-command/Find/saved-list cross-story safety checks before a new Task9 package certificate and final Task10 cohorts. Extend existing named groups; retain all historical t1–9 passes and failures without resetting them."
         ],
         "derivedFrom": [
           "c1",
           "c2",
           "c3",
-          "c4"
+          "c4",
+          "c7"
         ],
         "tests": [
           {
@@ -329,12 +319,14 @@
           "Portable SHA/provenance source fixtures demonstrate old-version read without open-time rewrite and new-version return without data loss; no dependency on worktree-only Git commits.",
           "Document rollback leaves date headings as standard Markdown; no automated timestamp removal or data rewrite and refused syntax keeps complete source/draft.",
           "Freeze final product/runtime/corpus/tool hashes before native/performance cohorts; any later source change invalidates affected downstream evidence and triggers only necessary requalification.",
-          "Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration."
+          "Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration.",
+          "A product focus change invalidates affected old runtime/package/native evidence. Following affected Task8 safety refresh, audit a new actual VSIX, portable rollback/fallback/return and exact raw host-worker/runtime/source provenance, then freeze new product/tool/corpus bytes before FINAL Task10 integrated correctness cohorts. Fixed compatibility prototypes have their own pre-cohort candidate/tool freeze and are not package or product acceptance. Revisit Task9 while Task10 remains open; preserve the acyclic original dependency graph and all historical records."
         ],
         "derivedFrom": [
           "c1",
           "c2",
-          "c4"
+          "c4",
+          "c7"
         ],
         "tests": [
           {
@@ -350,7 +342,7 @@
       {
         "id": "t10",
         "title": "Qualify trusted native authoring and grouped Find on both hosts",
-        "summary": "Run owned native floor/current correctness and accessibility fixtures against final packaged/source-matched runtime, covering real input and lifecycle boundaries.",
+        "summary": "Extend this still-open Task with the HLD9/LLD3 bounded public focus repair: fixed actual-configured/native feasibility first, then integration, affected Task8/9 refresh and final source-matched both-host correctness. Existing Task10 failures remain; no broad implementation follows an insufficient public seam.",
         "size": "M",
         "order": 10,
         "dependsOn": [
@@ -361,13 +353,20 @@
           "Real Undo/Redo/Save/autosave/reload/multi-pane/conflict/recovery/IME and cross-story source/Send/list behavior pass; native source authority and all draft preservation remain.",
           "Real keyboard toggles/Tab/aria and collapsed prose/caption/lazy-folded-code Find reveal pass; no hidden deletion, stale expansion or source/caret/history mutation.",
           "Record actual host versions/hardware/exact frozen source/runtime/fixture hashes and owned cleanup; diagnostics use context-fenced non-focus-changing reads and no unrelated user's processes.",
-          "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance."
+          "Use current runtime/source hashes for empty-note/title-only/legacy/existing-day creation, immediate typing isolation and exact native source Undo/Redo; preflight parsing and historical t4 native passes are not current task5/10 acceptance.",
+          "Before production wiring, freeze and run one fixed small actual-configured-Crepe public NodeView compatibility fixture plus owned genuine native CustomTextEditorProvider/Search qualification on the current host that reproduced the defect. It must prove no external focus theft, correct current selection on pointer/Tab/Escape/native-command return, callback availability/original receivers/dom identity/update/multiType/selected styling, startup reconstruction/lazy mount/unmount/destroy-once and no leaked listeners/scopes. Mock-only, copied-asset timing-sensitive pass or static API inspection is insufficient. Preserve rapid/settled failures and every attempt; stop for design/human decision if any public seam, selectNode/delegated callback, reentry or lifecycle requirement fails.",
+          "Only after that fixed gate passes, integrate the proposed public per-view factory/setSelection adapter before positive editor initialization readiness. Synchronously check live exact pane/view/native-document/root active focus; background sync lacking ownership cannot enter the focus-taking callback. Deliberate native focus may use only the exact current validated synchronous focus-only scope with existing identity/version/sequence/conflict/deletion/readiness checks BEFORE transfer and finally cleanup. No scope across awaits, public IPC/source/proof change, vendor-private fields/prototype patch, stale selection replay, selection clearing, synthetic source edits or after-theft Search refocus.",
+          "Following integration, refresh affected Task8 safety, Task9 actual package/portable rollback/new pre-cohort freeze, then rerun BOTH required hosts against exact final runtime: full authoring/actions/15-role lifecycle, source/history/proof/lock/Save/autosave/recovery/IME/Send, dated creation/guards/grouped/caption/lazy/folded Find and native Search focus. Include rapid and settled real shortcuts from prose/code/query, other-field/peer-pane/native-window focus, canonical edits while away and exact current selection/styling on return. Old runtime passes and prototype passes are historical, never final-current qualification.",
+          "Task10 remains incomplete until all existing and added checks pass registered validation, without accounting/performance override. This explicit forward revisit of t8/t9 after bounded t10 integration preserves original IDs/dependencies and historical Task5 ordering exception; it is not a retroactive order claim. Task11 remains unadmitted until current Task10 passes.",
+          "Fixed feasibility requires a causal negative control: on the pinned current host and same real configured candidate fixture, retain the unadapted Search-focus-then-code-focus-theft result with passive context-fenced diagnostics. Then rerun the same fixed source/configuration/input sequence with ONLY the proposed public adapter added. Baseline non-reproduction, stack-wrapper-only or timing/workload variation is inconclusive/failed feasibility and stops integration; never select a passing retry. Preserve all failures and configuration differences. This correctness proof does not alter original performance input, clocks or foreground focus."
         ],
         "derivedFrom": [
           "c1",
           "c3",
           "c4",
-          "c5"
+          "c5",
+          "c7",
+          "c8"
         ],
         "tests": [
           {
@@ -395,13 +394,16 @@
           "S003 floor1991.5ms/resumed1829.6ms and withheld corrected current qualification remain disclosed inherited evidence, never presumed fixed by override. An unchanged miss is a failed gate, not license for budget/sample/clock/focus changes, unchanged retries or unrelated scheduling work.",
           "If mandatory floor gate fails, preserve result and mark withheld current cohort as unqualified per existing policy; do not claim both-host pass or complete later task automatically. Terminal result is reviewable evidence for explicit human decision.",
           "Reconcile all11task outcomes/named tests/source and package hashes, companions, no-scope-creep/rollback and cleanup; no direct automated review call, no automatic human BUILD approval.",
-          "If MCP transport times out inspect persisted BUILD/TESTS once and report actual outcome; do not repeat approval/validation blindly or implement separately deferred outcome-retrieval ISSUE."
+          "If MCP transport times out inspect persisted BUILD/TESTS once and report actual outcome; do not repeat approval/validation blindly or implement separately deferred outcome-retrieval ISSUE.",
+          "Focus repair requalification uses the actual final Task9-frozen runtime after current Task10 acceptance. Preserve byte-identical original40typing/133Find workloads, clocks, foreground/input focus,300ms idle and size/latency limits; the focus correctness fixture's readiness observations cannot become a performance delay or focus-repair workaround. Include full1MiB minimum-length dense entry AND day corpora without caps, retain all cold/warm/slow/failed attempts and owned cleanup. Mandatory floor failure is terminal failed evidence with current performance withheld; no unchanged retries or automatic completion."
         ],
         "derivedFrom": [
           "c1",
           "c2",
           "c3",
-          "c4"
+          "c4",
+          "c7",
+          "c8"
         ],
         "tests": [
           {
@@ -483,7 +485,7 @@
         ]
       },
       {
-        "lldStrategyItem": "S001S002S003CrossStory: native lock/Save/Undo/autosave/recovery/conflicts/click-only Send, saved-only list title/preview/relevance/delete and all original Find regressions",
+        "lldStrategyItem": "S001S002S003CrossStory: native lock/Save/Undo/autosave/recovery/conflicts/click-only Send, saved-only list title/preview/relevance/delete and all original Find regressions Extend with public callback-contract/ownership/explicit-focus-scope negatives and configured runtime focus regressions; retain native/history/source proof and saved-only list semantics.",
         "coveredByTaskIds": [
           "t8"
         ]
@@ -513,25 +515,25 @@
         ]
       },
       {
-        "lldStrategyItem": "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes.",
+        "lldStrategyItem": "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes. Focus amendment: fixed representative public-seam feasibility FIRST, then final integrated runtime on floor/current. Verify all NodeView optional methods and original receivers/delegation, dom/contentDOM identity, update/multiType, selectNode/deselectNode styling, destroy once, startup reconstruction, lazy mount/unmount, root/document/pane lifetime and zero leaks. Verify exact native source and current model/visible selection after external change, Undo/Redo, lock, explicit native focus commands, pointer/Tab return, IME and source-admission/recovery. A focus-only synchronous scope must be unforgeable, exact-target/current-version, prechecked and cleared on throw; no await or source authority.",
         "coveredByTaskIds": [
           "t10"
         ]
       },
       {
-        "lldStrategyItem": "NativeGroupedFindAndAccessibility: real keyboard header toggles/Tab order, hidden content inaccessible, prose/caption/lazy-folded-code reveal, stale source interaction preserves caret and no implicit Send",
+        "lldStrategyItem": "NativeGroupedFindAndAccessibility: real keyboard header toggles/Tab order, hidden content inaccessible, prose/caption/lazy-folded-code reveal, stale source interaction preserves caret and no implicit Send Focus amendment: reproduce baseline failure with passive context-fenced diagnostics; then trusted Ctrl+Shift+F from locked/editable prose/code/query must leave native Search focused across delayed readonly synchronization. Include rapid and settled transitions, repeated/multiple-pane/window routes, current source/version/digest unchanged, then explicit return without stale caret/range/selection direction/node styling. Query input/Undo/IME/Escape and caption/lazy/folded-code/day reveal retain exact behavior. Other callbacks stealing focus or natural reentry leaving stale selection FAIL feasibility; no callback suppression that drops styling or post-command refocus.",
         "coveredByTaskIds": [
           "t10"
         ]
       },
       {
-        "lldStrategyItem": "NativeFullBoundPerformance: original40typing samples and original133Find rows plus S004 dense entry/day corpus on both floor/current; exact unchanged clocks/no focus-mutating diagnostic reads, failure retention and owned process cleanup",
+        "lldStrategyItem": "NativeFullBoundPerformance: original40typing samples and original133Find rows plus S004 dense entry/day corpus on both floor/current; exact unchanged clocks/no focus-mutating diagnostic reads, failure retention and owned process cleanup A corrected focus fixture cannot change original40typing/133Find input, clocks, foreground focus,300ms gap or budgets; dense entry/day corpus remains full1MiB. Requalification runs only after current package/native correctness passes.",
         "coveredByTaskIds": [
           "t11"
         ]
       },
       {
-        "lldStrategyItem": "PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC Bind raw current host-worker bytes and packaged renderer/configured-worker bytes to this codec repair.",
+        "lldStrategyItem": "PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC Bind raw current host-worker bytes and packaged renderer/configured-worker bytes to this codec repair. After focus product changes freeze NEW product/runtime/tool/corpus/package bytes; regenerate actual VSIX and affected rollback/cross-story/native evidence. Confirm no qualification adapter/probe or focus repair hook ships.",
         "coveredByTaskIds": [
           "t9"
         ]
@@ -549,7 +551,7 @@
         ]
       },
       {
-        "lldStrategyItem": "FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets.",
+        "lldStrategyItem": "FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets. Retain Task10 gate1–3, all passive/stack-probe/rapid/settled failures and diagnostic passes distinctly. Preserve original11IDs/22groups and historical t1–9 outcomes; refresh affected evidence instead of reset/selected-pass. Original timed workloads remain byte-identical.",
         "coveredByTaskIds": [
           "t11"
         ]
@@ -562,13 +564,15 @@
         "s2",
         "s3"
       ],
-      "findings": "S001 owns the shared codec, admission, source/native history and independent verification; HLD8 authorizes only the narrow empty-root-paragraph repair during open S004 task5. S002 retains saved raw-source matching and first three physical body lines, including canonical marker text where present. S003 retains live rendered-text Find and its day-reveal adapter; empty paragraphs add no literal marker text. S003 completed by human override with recorded task10/11 failures, including ordinary p95 1991.5ms and resumed 1829.6ms against unchanged 1500ms. S004 tasks1–4 passes and all attempts remain historical; changed codec/runtime requires current affected requalification, not reset or acceptance by prototype. Current S004 task5 gate1 failed missing independent2MiB overflow coverage and irreversible qualification ordering; mapped tests and native1.148.0 proof otherwise passed. PLAN3 proposes human-reviewed order exception only; no source/proof/model or future boundary change. Source2MiB regression fix remains required and task5 not passed.",
+      "findings": "S001 completed24tasks and retains the single native-document editor, configured codec, independent proof/history, lock/Save/autosave/recovery and click-only Send. HLD9/LLD3 authorize only a narrow S001-owned public focus integration during open S004 Task10; no ownership, source/proof/schema/IPC change. S002 completed16tasks: preserve saved-only raw-source indexing, title/menu/list/physical3linepreview/ranking, generation/deletion fences and final-size store guards. S003 completed by explicit override with t10/t11 failed: preserve live Find/reveal/IME/viewport behavior and corrected floor ordinaryp95ack1991.5ms/resumed1829.6ms versus1500ms; current performance was withheld. S004 t1–9 historical passes and Task5's approved order exception remain; Task10 is incomplete with passive current-native focus theft proved and all attempts retained, Task11 unadmitted. Changed focus product runtime requires affected t8/t9 safety/package/rollback and current both-host t10 evidence, followed by unchanged t11 full-bound qualification; never relabel old evidence as current.",
       "sources": [
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s4.json",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/SUMMARY.md"
       ]
     }
   },
@@ -577,7 +581,7 @@
       "id": "c1",
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md",
-      "quotedText": "Approved S004 LLD2: dated-entry grammar/models, errors/edges, full validation/test strategy and migration; one source-authorized native document."
+      "quotedText": "Keep the single Markdown pane, original dated blocks, explicit bottom new-entry action and exact native source authority. This amendment adds a narrowly scoped public focus integration candidate so readonly code-block synchronization cannot take focus from workbench Search or another control. A fixed configured-runtime and trusted-native feasibility gate must prove focus, current selection on return and lifecycle safety before product integration; earlier failures and all performance limits remain."
     },
     {
       "id": "c2",
@@ -608,6 +612,17 @@
       "kind": "prior-artifact",
       "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t5/registered-gate-1.json",
       "quotedText": "Task5 gate1 failed required native-before-broad-UI ordering and missing2MiB overflow coverage. Actual execution history is retained; a proposed explicit human sequence exception does not waive safety evidence or create a passing verdict."
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#4-data-model-changes",
+      "quotedText": "Proposed focus integration is private to the S001-owned editor under approved HLD9 permission for open S004 Task10."
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md#8-migration"
     }
   ]
 }

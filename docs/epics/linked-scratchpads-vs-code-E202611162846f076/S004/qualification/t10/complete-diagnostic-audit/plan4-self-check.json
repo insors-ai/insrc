@@ -1,0 +1,41 @@
+{
+  "artifact": "PLAN-2846f076fd5f785f-s4",
+  "revision": 4,
+  "upstream": {
+    "artifact": "LLD-2846f076fd5f785f-s4",
+    "revision": 3,
+    "approval": {
+      "revision": 3,
+      "by": {
+        "id": "insrc:approval",
+        "kind": "system",
+        "properties": {}
+      },
+      "at": "2026-12-02T08:22:15.875Z"
+    },
+    "contentHash": "5159a109af57a89c0c45576e60a25d5b56d01d9f2232f0cf0d85b50e8cb2940d"
+  },
+  "checks": {
+    "taskCount": 11,
+    "namedTestGroups": 22,
+    "originalIdsTitlesSizesOrderDependenciesTestsPreserved": true,
+    "tasks1to7Verbatim": true,
+    "lldSubjectRowsCoveredVerbatim": 23,
+    "allCitationsUsedAndResolved": true,
+    "historicalBuildOutcomesPreserved": true,
+    "task10Passed": false,
+    "task11Admitted": false
+  },
+  "selfReviewCorrection": "Require retained unadapted negative-control reproduction and adapted proof with the same fixed actual-configured/native fixture/input sequence. Timing-sensitive non-reproduction is inconclusive, not permission to select a pass.",
+  "effectiveOrder": [
+    "fixed public feasibility proof",
+    "bounded public integration",
+    "affected Task8 safety refresh",
+    "Task9 package/portable rollback/new pre-cohort freeze",
+    "final both-host Task10 integrated validation",
+    "unchanged Task11 full-bound performance and accounting"
+  ],
+  "limits": "All original40typing/133Find inputs/clocks/foreground focus,300ms idle,1MiB source/2MiB message,150ms median/1500ms acknowledgement/500ms Find/150ms mounted navigation/2s lazy reveal/4ms projection slices retained.",
+  "claimLimit": "Design and plan structural self-check only; no product implementation, runtime feasibility or test-run pass claimed.",
+  "pendingApproval": true
+}

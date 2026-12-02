@@ -227,6 +227,23 @@ test("generateLockfileExport(pipenv): an entry whose 'index' resolves to a DIFFE
 	}
 });
 
+test('generateLockfileExport(pipenv): an index name that a private source shares with PyPI, in either order, is not PyPI', () => {
+	for (const sources of [
+		[{ name: 'shared', url: 'https://private.example/simple' }, { name: 'shared', url: 'https://pypi.org/simple' }],
+		[{ name: 'shared', url: 'https://pypi.org/simple' }, { name: 'shared', url: 'https://private.example/simple' }],
+	]) {
+		const dir = tmpDir();
+		try {
+			writeFileSync(join(dir, 'Pipfile.lock'), JSON.stringify({ _meta: { sources }, default: { pkg: { version: '==1.0', index: 'shared' } } }));
+			const { requirementsPath, unresolvedDependencies } = generateLockfileExport('pipenv', dir, dir);
+			assert.ok(!readFileSync(requirementsPath, 'utf8').includes('pkg'), JSON.stringify(sources));
+			assert.ok(unresolvedDependencies.some(d => d.startsWith('pkg: ')), JSON.stringify(unresolvedDependencies));
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+});
+
 test("generateLockfileExport(pipenv): a Pipfile.lock entry with both a 'url' and a 'version' is still excluded as a non-standard source", () => {
 	const dir = tmpDir();
 	try {

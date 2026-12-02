@@ -125,14 +125,17 @@ interface PipenvPackage {
  *  normal shape -- not evidence of a private index on its own); only a name
  *  resolving to a DIFFERENT url is actually non-default. */
 function resolvePypiSourceNames(data: Record<string, unknown>): ReadonlySet<string> {
-	const names = new Set<string>();
+	const pypi = new Set<string>();
+	const notPypi = new Set<string>();
 	const meta = isRecord(data._meta) ? data._meta : undefined;
 	const sources = Array.isArray(meta?.sources) ? meta.sources : [];
 	for (const source of sources) {
-		if (!isRecord(source) || typeof source.name !== 'string' || typeof source.url !== 'string') { continue; }
-		if (/^https?:\/\/pypi\.org\/simple\/?$/i.test(source.url.trim())) { names.add(source.name); }
+		if (!isRecord(source) || typeof source.name !== 'string') { continue; }
+		// A name that more than one source carries means PyPI only if every one of them is PyPI.
+		if (typeof source.url === 'string' && /^https?:\/\/pypi\.org\/simple\/?$/i.test(source.url.trim())) { pypi.add(source.name); }
+		else { notPypi.add(source.name); }
 	}
-	return names;
+	return new Set([...pypi].filter(name => !notPypi.has(name)));
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

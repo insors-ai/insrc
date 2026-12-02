@@ -25,9 +25,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "8ef4b0812f82cb6e86039041fbcd2e20683b375f9a32527db02242e2c3499be6",
-        "at": "2026-12-02T15:00:33.195Z",
+        "number": 2,
+        "contentHash": "9813f1cda0a1d99bdc5642b5f07d98e9aec49daee0ef866219aa40ee2c1d6744",
+        "at": "2026-12-02T18:05:27.616Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -36,16 +36,19 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-02T15:05:59.292Z"
+        "at": "2026-12-02T18:35:10.245Z",
+        "override": {
+          "reason": "Automated reviews are unavailable (being rewritten); the user approved the Define in chat after presenting it."
+        }
       }
     },
-    "revision": 1,
+    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
@@ -54,8 +57,10 @@
     "tracker": {
       "adapter": "github",
       "epicStatus": "open",
-      "storyStatus": {},
-      "lastSyncedAt": "2026-12-02T16:08:13.835Z"
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-02T18:34:19.231Z"
     },
     "questionResolutions": {
       "q9fc26052": {
@@ -703,6 +708,48 @@
           {
             "statement": "Any language can prove its support against one shared set of cases, and cases that need an absent real tool are skipped visibly.",
             "rationale": "Makes completeness verifiable and consistent across languages."
+          }
+        ]
+      },
+      {
+        "id": "s9",
+        "title": "Run a complete audit in one step",
+        "userValue": "A reviewer who runs the security review gets one audit that finds every language's projects, looks up advisories for the public packages, records every outcome as a coverage entry and stops with a named reason when coverage is missing, without each language epic building that assembly again.",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "a repository whose projects are all audited by registered language units",
+            "when": "the security review runs",
+            "then": "the review completes, and every dependency of every project has its advisory outcome (matched, clean, not checked or unavailable) present as a coverage entry",
+            "operationalizes": []
+          },
+          {
+            "id": "ac2",
+            "given": "dependencies the review cannot look up (a private package, a git or tarball source, an undeclared proxy, an unknown source)",
+            "when": "the security review runs",
+            "then": "each appears as not checked with its reason and never as clean, and those dependencies alone do not stop the review",
+            "operationalizes": []
+          },
+          {
+            "id": "ac3",
+            "given": "an advisory service that is unreachable or answers unreadably",
+            "when": "the security review runs",
+            "then": "the affected packages appear as unavailable and the review stops, naming them and what would resolve it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac4",
+            "given": "a unit that failed or could not run, a graph that could not be established, a refused tooling session or an ecosystem no unit recognises",
+            "when": "the security review runs",
+            "then": "the review stops, returns no findings and no clean verdict, and names what is missing and what would resolve it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac5",
+            "given": "a repository whose only audited projects are npm, pip-family or cargo, which the existing audit handles",
+            "when": "the security review runs",
+            "then": "those audits behave as they do today",
+            "operationalizes": []
           }
         ]
       }

@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.epic",
-    "runId": "wf-1796226365523-gyhua2",
+    "runId": "wf-1796236516471-2b9xgu",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-02T15:50:28.690Z",
+    "createdAt": "2026-12-02T18:42:04.012Z",
     "epicCreatedAt": "2026-12-02T15:00:33.186Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 259589,
+    "elapsedMs": 402306,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "5324e04f06fc2842",
@@ -24,9 +24,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "9b741dc21ff20099c51d6097cb969c25deed64fd19b58f463ed06f027849a123",
-        "at": "2026-12-02T15:50:30.169Z",
+        "number": 3,
+        "contentHash": "3a33fcff3eb0387ef99526e1cfa20ed331951c3a0f2cca1414f25147bee977f3",
+        "at": "2026-12-02T18:42:05.943Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -35,44 +35,37 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-02T16:04:44.179Z"
+        "at": "2026-12-02T19:13:07.528Z",
+        "override": {
+          "reason": "Automated reviews are unavailable (being rewritten); the user approved the HLD in chat after it was presented."
+        }
       }
     },
-    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "questionResolutions": {
-      "qa5bf93a5": {
-        "question": "Item f2: architectureShape carries no inline bundle references; s1 holds direct-read bundles only because the analyzer returned keyword candidates with nothing about languages, and the registry, dispatcher, ledger, stop evaluator, advisory client and tooling gate are new components with no existing module to cite. Re-check against the code at the s1 LLD.",
-        "status": "resolved",
-        "choice": "Re-check at s1 LLD",
-        "rationale": "The approved HLD already says to re-check at the s1 LLD. The s1 LLD will use module-scoped insrc_analyze_step runs (a named scopeRef anchors the run; the earlier noise came from a repo-scoped request) and cite them, and will mark which components are proposed with no existing module.",
-        "resolvedAt": "2026-12-02T16:09:48.840Z"
-      }
-    }
+    "revision": 3
   },
   "body": {
     "summary": {
-      "prose": "Each language is registered as one unit with two parts: a data descriptor for what is declarative (the manifests it claims, how its tests are named and run, how its versions compare, whether its graph is read from files or needs tooling) and hooks for what is not. A shared core runs every unit that claims part of a repository, records what every one of them did in one coverage ledger, and stops the review when required coverage is missing, from the first release and without a flag. The same core owns the advisory lookup that sends only public-registry coordinates and the per-repo permission that gates running a project's own tooling, so a new language adds a unit and fixtures and edits none of them.",
-      "audience": "technical"
+      "audience": "technical",
+      "prose": "Each language is registered as one unit with two parts: a data descriptor for what is declarative (the manifests it claims, how its tests are named and run, how its versions compare, whether its graph is read from files or needs tooling) and hooks for what is not. A shared core runs every unit that claims part of a repository, records what every one of them did in one coverage ledger, and evaluates a stop rule that halts the review when required coverage is missing. One assembly step, owned by its own Story, joins dispatch, advisory lookup, coverage entries and the stop rule for the security review, so a new language adds a unit and fixtures and edits none of them."
     },
-    "frameworkSummary": "A language is registered as a LanguageUnit: a validated data descriptor plus typed behaviour hooks. A shared core, not any language, owns dispatch (every unit that claims a path runs, with no precedence), the coverage ledger and its vocabulary, the stop rule, the public-only advisory client and the per-repo permission gate for running project tooling. The build gate, the package tool, the analyzer and the security review read the descriptor part directly, so data that is data stays out of language code, while resolution through an ecosystem's own tooling, version rules and failure reasons live in each unit's hooks. Required coverage for files in a language with no package ecosystem is by explicit declaration in a per-repo setting that defaults to empty; undeclared files are listed as not recognised and never block. The stop rule is enforced from its first release with no flag: it applies to the security review, the only review that is live today, which runs only when a user or agent calls it, so no gate depends on it.",
-    "architectureShape": "Five layers. (1) A language registry holds LanguageUnits and refuses a unit whose descriptor fails its schema or whose descriptor and hooks disagree (a descriptor that says a graph needs tooling must carry a tooling hook). (2) A dispatcher walks the repository once, asks every registered unit which paths it claims, runs every unit that claimed something (the order of registration never matters), and collects one UnitRun per unit, including units that failed. (3) A coverage ledger turns every outcome into CoverageEntry records in one vocabulary (audited, recognised-but-not-audited, not-recognised, not-checked with a reason, unavailable, resolution-refused, failed) and a coverage section is rendered from the ledger. (4) A stop evaluator reads the ledger plus the per-repo required-coverage setting and returns either 'complete' or a stop that names exactly what is missing; private packages and other declared limits never produce a stop. (5) Two shared services sit beside the dispatcher: the advisory client, which classifies each resolved dependency by provenance and sends only public-registry coordinates, and the tooling gate, which supplies a ToolingSession to a unit's tooling hook only when the per-repo permission is on and otherwise refuses, with the lockfile-only path unaffected. The four existing tools (security review, package tool, build gate, analyzer) read the registry's descriptor part through one repository-contents query. Existing npm, pip-family and cargo paths keep running unchanged until their own language epic registers a unit for them, and a default ToolingSessionProvider that refuses everything keeps the foundation hermetic before any language epic exists. Every type a contract sketch uses is defined in a contract owned by that Story or by an ancestor of it in the Epic graph: the project, file-access, tooling-session and unreadable-setting types are owned by s1, the common ancestor.",
+    "frameworkSummary": "A language is registered as a LanguageUnit: a validated data descriptor plus typed behaviour hooks. A shared core, not any language, owns dispatch (every unit that claims a path runs, with no precedence), the coverage ledger and its vocabulary, the stop evaluator, the public-only advisory client and the per-repo permission gate for running project tooling. The build gate, the package tool, the analyzer and the security review read the descriptor part directly, so data that is data stays out of language code, while resolution through an ecosystem's own tooling, version rules and failure reasons live in each unit's hooks. Required coverage for files in a language with no package ecosystem is by explicit declaration in a per-repo setting that defaults to empty; undeclared files are listed as not recognised and never block. The stop evaluator (s4) only decides; a separate audit runner (s9) is the single place that runs dispatch, looks up advisories for the resolved dependencies, records every outcome as a coverage entry, applies the evaluator and is called by the security review, so no language epic rebuilds that assembly. The stop rule is enforced from its first release with no flag: it applies to the security review, the only review that is live today, which runs only when a user or agent calls it, so no gate depends on it.",
+    "architectureShape": "Six layers. (1) A language registry holds LanguageUnits and refuses a unit whose descriptor fails its schema or whose descriptor and hooks disagree (a descriptor that says a graph needs tooling must carry a tooling hook). (2) A dispatcher walks the repository once, asks every registered unit which paths it claims, runs every unit that claimed something (registration order never matters), and collects one UnitRun per unit, including units that failed. (3) A coverage ledger turns every outcome into CoverageEntry records in one vocabulary (audited, recognised-but-not-audited, not-recognised, not-checked with a reason, unavailable, resolution-refused, failed) and a coverage section is rendered from the ledger. (4) A stop evaluator reads the ledger plus the per-repo required-coverage setting and returns either 'complete' or a stop that names exactly what is missing; private packages and other declared limits never produce a stop. It decides only; it is not wired into any review by s4. (5) Two shared services sit beside the dispatcher: the advisory client, which classifies each resolved dependency by provenance and sends only public-registry coordinates, and the tooling gate, which supplies a ToolingSession to a unit's tooling hook only when the per-repo permission is on and otherwise refuses, with the lockfile-only path unaffected. (6) An audit runner, owned by s9, is the one assembly: it calls the dispatcher, hands the resolved dependencies to the advisory client, folds every advisory outcome into the ledger, renders the coverage section, applies the stop evaluator, and returns either a complete audit or a stop with no findings and no clean verdict. The existing npm, pip-family and cargo collector keeps running unchanged beside it; the audit runner wraps that collector's result into coverage entries instead of replacing it, so those ecosystems are neither lost nor reported as unrecognised. The security review (insrc_security_review_step through its dependency evidence provider) calls the audit runner. The four existing tools read the registry's descriptor part through one repository-contents query (s7). A default ToolingSessionProvider that refuses everything keeps the foundation hermetic before any language epic exists. Every type a contract sketch uses is defined in a contract owned by that Story or by an ancestor of it in the Epic graph: the project, file-access, tooling-session and unreadable-setting types are owned by s1, the common ancestor.",
     "sharedContracts": [
       {
         "id": "sc1",
         "name": "LanguageUnit contract",
-        "purpose": "The one registered description of a language, plus the base types every later Story shares: the claimed-project record, the repository file view, the tooling-session types and the unreadable-setting marker. Registration refuses an incomplete or inconsistent unit and names the missing part.",
-        "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];            // manifests, lockfiles, directories this language claims\n  readonly skipDirectories: readonly string[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];       // regular-expression sources, one per naming convention\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;          // defined in sc3, same owner\n}\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor {\n  readonly projectKind: string;\n  readonly graphSource: 'files' | 'tooling';       // read from repository files, or needs the ecosystem's own tooling\n  readonly auditable: boolean;                     // false = recognised but not audited\n}\ninterface ClaimedProject {\n  readonly languageId: string;\n  readonly projectKind: string;\n  readonly directory: string;                      // repository-relative\n  readonly manifests: readonly string[];\n  readonly lockfiles: readonly string[];\n}\ninterface RepositoryFiles {\n  list(directory: string): readonly string[];      // repository-relative entries of one directory\n  read(path: string): Promise<string>;             // repository-relative, read-only\n}\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;\n  compareVersions?(a: string, b: string): VersionOrder;   // only when versionScheme is 'custom'\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome =\n  | { readonly registered: true; readonly languageId: string }\n  | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry {\n  register(unit: LanguageUnit): RegistrationOutcome;   // a refusal names the missing or inconsistent part\n  units(): readonly LanguageUnit[];\n}\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject): ToolingSession | ToolingRefusal }\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }   // a per-repo setting that could not be read; never treated as empty or as a default",
+        "purpose": "The one registered description of a language, plus the base types every later Story shares: the claimed-project record, the repository file view, the tooling-session types and the unreadable-setting marker. Registration refuses an incomplete or inconsistent unit and names the missing part. s9 also consumes it (see the s9 boundary); that consumer is not in the list below because the Define records no dependsOn for s9.",
         "ownedByStory": "s1",
         "consumedByStories": [
           "s2",
@@ -85,13 +78,13 @@
         "assumptions": [
           "c3",
           "c5"
-        ]
+        ],
+        "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];            // manifests, lockfiles, directories this language claims\n  readonly skipDirectories: readonly string[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];       // regular-expression sources, one per naming convention\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;          // defined in sc3, same owner\n}\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor {\n  readonly projectKind: string;\n  readonly graphSource: 'files' | 'tooling';       // read from repository files, or needs the ecosystem's own tooling\n  readonly auditable: boolean;                     // false = recognised but not audited\n}\ninterface ClaimedProject {\n  readonly languageId: string;\n  readonly projectKind: string;\n  readonly directory: string;                      // repository-relative\n  readonly manifests: readonly string[];\n  readonly lockfiles: readonly string[];\n}\ninterface RepositoryFiles {\n  list(directory: string): readonly string[];      // repository-relative entries of one directory\n  read(path: string): Promise<string>;             // repository-relative, read-only\n}\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;\n  compareVersions?(a: string, b: string): VersionOrder;   // only when versionScheme is 'custom'\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome =\n  | { readonly registered: true; readonly languageId: string }\n  | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry {\n  register(unit: LanguageUnit): RegistrationOutcome;   // a refusal names the missing or inconsistent part\n  units(): readonly LanguageUnit[];\n}\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject): ToolingSession | ToolingRefusal }\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }   // a per-repo setting that could not be read; never treated as empty or as a default"
       },
       {
         "id": "sc2",
         "name": "Coverage vocabulary",
-        "purpose": "The one set of states and reasons every review reports in, so audited, not-checked, unavailable, recognised-but-not-audited, not-recognised and refused-to-resolve mean the same thing for every language and every tool.",
-        "interfaceSketch": "type CoverageState = 'audited' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'resolution-refused' | 'failed';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ninterface CoverageEntry {\n  readonly languageId: string | null;          // null when no unit claims the path\n  readonly path: string;                       // repository-relative directory or manifest\n  readonly subject: string;                    // project, ecosystem or coordinate the entry is about\n  readonly state: CoverageState;\n  readonly notCheckedReason?: NotCheckedReason;\n  readonly detail: string;                     // what is missing or why; never empty for a non-audited state\n}\ntype StopKind = 'unsupported-ecosystem' | 'graph-not-established' | 'resolution-refused' | 'unit-failed' | 'advisory-unavailable' | 'required-coverage-missing';\ninterface StopReason { readonly kind: StopKind; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string }",
+        "purpose": "The one set of states and reasons every review reports in, so audited, not-checked, unavailable, recognised-but-not-audited, not-recognised and refused-to-resolve mean the same thing for every language and every tool. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s1",
         "consumedByStories": [
           "s2",
@@ -104,13 +97,13 @@
         "assumptions": [
           "c5",
           "c7"
-        ]
+        ],
+        "interfaceSketch": "type CoverageState = 'audited' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'resolution-refused' | 'failed';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ninterface CoverageEntry {\n  readonly languageId: string | null;          // null when no unit claims the path\n  readonly path: string;                       // repository-relative directory or manifest\n  readonly subject: string;                    // project, ecosystem or coordinate the entry is about\n  readonly state: CoverageState;\n  readonly notCheckedReason?: NotCheckedReason;\n  readonly detail: string;                     // what is missing or why; never empty for a non-audited state\n}\ntype StopKind = 'unsupported-ecosystem' | 'graph-not-established' | 'resolution-refused' | 'unit-failed' | 'advisory-unavailable' | 'required-coverage-missing';\ninterface StopReason { readonly kind: StopKind; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string }"
       },
       {
         "id": "sc3",
         "name": "Coordinate and provenance model",
-        "purpose": "How a resolved dependency is identified and where it came from, plus the version-scheme identifiers and the graph outcome a hook returns; the vocabulary the advisory client and the dispatcher both rely on to apply the private-package rules.",
-        "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }\ninterface ResolvedDependency {\n  readonly coordinate: Coordinate;\n  readonly direct: boolean;\n  readonly source: SourceKind;\n  readonly registryHost?: string;\n}\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface GraphOutcome {\n  readonly established: boolean;                 // false = the graph could not be fully established\n  readonly dependencies: readonly ResolvedDependency[];\n  readonly reason?: string;                      // required when established is false\n}",
+        "purpose": "How a resolved dependency is identified and where it came from, plus the version-scheme identifiers and the graph outcome a hook returns; the vocabulary the advisory client and the dispatcher both rely on to apply the private-package rules. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s1",
         "consumedByStories": [
           "s2",
@@ -119,13 +112,13 @@
         ],
         "assumptions": [
           "c7"
-        ]
+        ],
+        "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }\ninterface ResolvedDependency {\n  readonly coordinate: Coordinate;\n  readonly direct: boolean;\n  readonly source: SourceKind;\n  readonly registryHost?: string;\n}\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface GraphOutcome {\n  readonly established: boolean;                 // false = the graph could not be fully established\n  readonly dependencies: readonly ResolvedDependency[];\n  readonly reason?: string;                      // required when established is false\n}"
       },
       {
         "id": "sc4",
         "name": "Dispatch contract",
-        "purpose": "How a repository is claimed and run: every unit that claims a path runs, no order or precedence decides anything, and a failed unit is reported against its language and never swallowed.",
-        "interfaceSketch": "interface UnitRun {\n  readonly languageId: string;\n  readonly projects: readonly ClaimedProject[];      // ClaimedProject is defined in sc1\n  readonly outcome: 'completed' | 'failed' | 'could-not-run';\n  readonly entries: readonly CoverageEntry[];\n  readonly dependencies: readonly ResolvedDependency[];\n  readonly failure?: string;\n}\ninterface DispatchResult {\n  readonly units: readonly UnitRun[];            // sorted by languageId, never by registration order\n  readonly unclaimed: readonly string[];        // paths no unit claimed\n  readonly entries: readonly CoverageEntry[];    // merged\n}\ninterface Dispatcher { dispatch(repoPath: string, targets: ReviewTargets): Promise<DispatchResult> }   // ReviewTargets is the existing review-targets type",
+        "purpose": "How a repository is claimed and run: every unit that claims a path runs, no order or precedence decides anything, and a failed unit is reported against its language and never swallowed. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s2",
         "consumedByStories": [
           "s3",
@@ -135,13 +128,13 @@
         ],
         "assumptions": [
           "c5"
-        ]
+        ],
+        "interfaceSketch": "interface UnitRun {\n  readonly languageId: string;\n  readonly projects: readonly ClaimedProject[];      // ClaimedProject is defined in sc1\n  readonly outcome: 'completed' | 'failed' | 'could-not-run';\n  readonly entries: readonly CoverageEntry[];\n  readonly dependencies: readonly ResolvedDependency[];\n  readonly failure?: string;\n}\ninterface DispatchResult {\n  readonly units: readonly UnitRun[];            // sorted by languageId, never by registration order\n  readonly unclaimed: readonly string[];        // paths no unit claimed\n  readonly entries: readonly CoverageEntry[];    // merged\n}\ninterface Dispatcher { dispatch(repoPath: string, targets: ReviewTargets): Promise<DispatchResult> }   // ReviewTargets is the existing review-targets type"
       },
       {
         "id": "sc5",
         "name": "Coverage section shape",
-        "purpose": "The single report section that lists every ecosystem and directory under exactly one heading, and says explicitly when everything was audited.",
-        "interfaceSketch": "type CoverageHeading = 'audited' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable';\ninterface CoverageSection {\n  readonly allAudited: boolean;               // true renders an explicit 'all audited' line\n  readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[];\n}\ninterface CoverageReporter { build(result: DispatchResult): CoverageSection; render(section: CoverageSection): string }",
+        "purpose": "The single report section that lists every ecosystem and directory under exactly one heading, and says explicitly when everything was audited. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s3",
         "consumedByStories": [
           "s4",
@@ -149,52 +142,52 @@
         ],
         "assumptions": [
           "c5"
-        ]
+        ],
+        "interfaceSketch": "type CoverageHeading = 'audited' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable';\ninterface CoverageSection {\n  readonly allAudited: boolean;               // true renders an explicit 'all audited' line\n  readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[];\n}\ninterface CoverageReporter { build(result: DispatchResult): CoverageSection; render(section: CoverageSection): string }"
       },
       {
         "id": "sc6",
         "name": "Required-coverage rule and stop decision",
-        "purpose": "What counts as required coverage, the per-repo setting that declares it for languages with no package ecosystem (default empty), and the evaluator that turns a ledger into either 'complete' or a named stop. Enforced from its first release.",
-        "interfaceSketch": "interface RequiredCoverageSetting {\n  readonly languages: readonly string[];        // language ids declared required; default []\n  readonly paths: readonly string[];            // repository-relative path globs declared required; default []\n}\ntype ReviewVerdictGate =\n  | { readonly kind: 'complete'; readonly limits: readonly CoverageEntry[] }   // declared limits only, e.g. private packages\n  | { readonly kind: 'stopped'; readonly stops: readonly StopReason[] };\ninterface StopEvaluator { evaluate(result: DispatchResult, setting: RequiredCoverageSetting): ReviewVerdictGate }\ninterface RequiredCoverageSettingReader { read(repoPath: string): RequiredCoverageSetting | SettingUnreadable }   // SettingUnreadable is defined in sc1",
+        "purpose": "What counts as required coverage, the per-repo setting that declares it for languages with no package ecosystem (default empty), and the evaluator that turns a ledger into either 'complete' or a named stop. It decides only: it is applied to a review by the audit runner (sc11, s9), not wired in by its owner. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s4",
         "consumedByStories": [
           "s8"
         ],
         "assumptions": [
           "c6"
-        ]
+        ],
+        "interfaceSketch": "interface RequiredCoverageSetting {\n  readonly languages: readonly string[];        // language ids declared required; default []\n  readonly paths: readonly string[];            // repository-relative path globs declared required; default []\n}\ntype ReviewVerdictGate =\n  | { readonly kind: 'complete'; readonly limits: readonly CoverageEntry[] }   // declared limits only, e.g. private packages\n  | { readonly kind: 'stopped'; readonly stops: readonly StopReason[] };\ninterface StopEvaluator { evaluate(entries: readonly CoverageEntry[], setting: RequiredCoverageSetting): ReviewVerdictGate }   // entries are the merged ledger, so advisory outcomes added by the audit runner are evaluated too\ninterface RequiredCoverageSettingReader { read(repoPath: string): RequiredCoverageSetting | SettingUnreadable }   // SettingUnreadable is defined in sc1"
       },
       {
         "id": "sc7",
         "name": "Advisory client contract",
-        "purpose": "The one path advisories are looked up through: it classifies every dependency by provenance, sends only public-registry coordinates, and reports every other outcome (matched, clean, not-checked, unavailable, unresolved version) in the shared vocabulary.",
-        "interfaceSketch": "type AdvisoryOutcome =\n  | { readonly kind: 'matched'; readonly advisoryId: string; readonly affectedRange: string; readonly severity: string }\n  | { readonly kind: 'clean' }\n  | { readonly kind: 'not-checked'; readonly reason: NotCheckedReason }\n  | { readonly kind: 'unavailable'; readonly detail: string }\n  | { readonly kind: 'unresolved-version'; readonly detail: string };\ninterface AdvisoryQuery { readonly coordinates: readonly Coordinate[] }       // public-registry coordinates only\ninterface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }   // from repo settings\ninterface AdvisoryClient {\n  lookup(dependencies: readonly ResolvedDependency[], mirrors: readonly MirrorDeclaration[], versionOf: LanguageUnit): Promise<readonly { readonly dependency: ResolvedDependency; readonly outcome: AdvisoryOutcome }[]>;\n}",
+        "purpose": "The one path advisories are looked up through: it classifies every dependency by provenance, sends only public-registry coordinates, and reports every other outcome (matched, clean, not-checked, unavailable, unresolved version) in the shared vocabulary. s9 also consumes it (see the s9 boundary).",
         "ownedByStory": "s5",
         "consumedByStories": [
           "s8"
         ],
         "assumptions": [
           "c7"
-        ]
+        ],
+        "interfaceSketch": "type AdvisoryOutcome =\n  | { readonly kind: 'matched'; readonly advisoryId: string; readonly affectedRange: string; readonly severity: string }\n  | { readonly kind: 'clean' }\n  | { readonly kind: 'not-checked'; readonly reason: NotCheckedReason }\n  | { readonly kind: 'unavailable'; readonly detail: string }\n  | { readonly kind: 'unresolved-version'; readonly detail: string };\ninterface AdvisoryQuery { readonly coordinates: readonly Coordinate[] }       // public-registry coordinates only\ninterface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }   // from repo settings\ninterface AdvisoryClient {\n  lookup(dependencies: readonly ResolvedDependency[], mirrors: readonly MirrorDeclaration[], versionOf: LanguageUnit): Promise<readonly { readonly dependency: ResolvedDependency; readonly outcome: AdvisoryOutcome }[]>;\n}"
       },
       {
         "id": "sc8",
         "name": "Resolution permission and isolated runner",
         "purpose": "The per-repo permission (default off) and the isolated runner behind it: the only way a unit's tooling hook can run project code, with the checkout left unchanged.",
-        "interfaceSketch": "interface ResolutionPermissionSetting { readonly allowProjectTooling: boolean }   // default false; per registered repository\ninterface PermissionGate extends ToolingSessionProvider {     // ToolingSessionProvider and SettingUnreadable are defined in sc1\n  readonly setting: ResolutionPermissionSetting | SettingUnreadable;\n}\ninterface IsolatedRunner {\n  open(project: ClaimedProject): Promise<ToolingSession>;   // a private workspace; the checkout is read-only\n  close(session: ToolingSession): Promise<{ readonly checkoutUnchanged: boolean }>;\n}",
         "ownedByStory": "s6",
         "consumedByStories": [
           "s8"
         ],
         "assumptions": [
           "c9"
-        ]
+        ],
+        "interfaceSketch": "interface ResolutionPermissionSetting { readonly allowProjectTooling: boolean }   // default false; per registered repository\ninterface PermissionGate extends ToolingSessionProvider {     // ToolingSessionProvider and SettingUnreadable are defined in sc1\n  readonly setting: ResolutionPermissionSetting | SettingUnreadable;\n}\ninterface IsolatedRunner {\n  open(project: ClaimedProject): Promise<ToolingSession>;   // a private workspace; the checkout is read-only\n  close(session: ToolingSession): Promise<{ readonly checkoutUnchanged: boolean }>;\n}"
       },
       {
         "id": "sc9",
         "name": "Repository contents query",
         "purpose": "The one question the security review, the package tool, the build gate and the analyzer ask instead of keeping their own lists: which languages and projects does this repository contain, and what are their test conventions and commands.",
-        "interfaceSketch": "interface RepositoryContents {\n  readonly projects: readonly ClaimedProject[];\n  readonly testFilePatterns: readonly { readonly languageId: string; readonly pattern: string }[];\n  readonly commands: readonly { readonly languageId: string; readonly directory: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }[];\n}\ninterface RepositoryContentsQuery {\n  contentsOf(repoPath: string, scope: 'root-only' | 'whole-repository'): RepositoryContents;\n}\ninterface LegacyPathMarker { readonly manager: 'npm' | 'pip' | 'cargo' | 'pipenv' | 'poetry'; readonly migrated: boolean }   // existing audits stay on their old path until migrated",
         "ownedByStory": "s7",
         "consumedByStories": [
           "s8"
@@ -202,18 +195,33 @@
         "assumptions": [
           "c3",
           "c5"
-        ]
+        ],
+        "interfaceSketch": "interface RepositoryContents {\n  readonly projects: readonly ClaimedProject[];\n  readonly testFilePatterns: readonly { readonly languageId: string; readonly pattern: string }[];\n  readonly commands: readonly { readonly languageId: string; readonly directory: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }[];\n}\ninterface RepositoryContentsQuery {\n  contentsOf(repoPath: string, scope: 'root-only' | 'whole-repository'): RepositoryContents;\n}\ninterface LegacyPathMarker { readonly manager: 'npm' | 'pip' | 'cargo' | 'pipenv' | 'poetry'; readonly migrated: boolean }   // existing audits stay on their old path until migrated"
       },
       {
         "id": "sc10",
         "name": "Shared acceptance suite harness",
-        "purpose": "The one set of cases every language epic runs against its own fixtures to prove detection, review integration, direct and transitive auditing and stopping on a gap, with skipped cases reported as skipped.",
-        "interfaceSketch": "interface AcceptanceFixture { readonly ecosystem: string; readonly repositoryRoot: string; readonly needsTool?: string }\ninterface AcceptanceCaseResult { readonly caseId: string; readonly status: 'passed' | 'failed' | 'skipped'; readonly detail: string }\ninterface AcceptanceReport {\n  readonly languageId: string;\n  readonly results: readonly AcceptanceCaseResult[];\n  readonly declaredComplete: boolean;           // false when any case failed, or every case for an ecosystem was skipped\n}\ninterface AcceptanceSuite { run(unit: LanguageUnit, fixtures: readonly AcceptanceFixture[]): Promise<AcceptanceReport> }",
+        "purpose": "The one set of cases every language epic runs against its own fixtures to prove detection, review integration, direct and transitive auditing and stopping on a gap, with skipped cases reported as skipped. Its review-integration cases run through the audit runner (sc11).",
         "ownedByStory": "s8",
         "consumedByStories": [],
         "assumptions": [
           "c5"
-        ]
+        ],
+        "interfaceSketch": "interface AcceptanceFixture { readonly ecosystem: string; readonly repositoryRoot: string; readonly needsTool?: string }\ninterface AcceptanceCaseResult { readonly caseId: string; readonly status: 'passed' | 'failed' | 'skipped'; readonly detail: string }\ninterface AcceptanceReport {\n  readonly languageId: string;\n  readonly results: readonly AcceptanceCaseResult[];\n  readonly declaredComplete: boolean;           // false when any case failed, or every case for an ecosystem was skipped\n}\ninterface AcceptanceSuite { run(unit: LanguageUnit, fixtures: readonly AcceptanceFixture[]): Promise<AcceptanceReport> }"
+      },
+      {
+        "id": "sc11",
+        "name": "Audit runner contract",
+        "purpose": "The one assembly of a complete audit for the security review: it runs dispatch, looks up advisories for the resolved dependencies, records every outcome as a coverage entry, renders the coverage section, applies the stop evaluator and returns either a complete audit or a stop that carries no findings and no clean verdict. The existing npm, pip-family and cargo collector result is wrapped into coverage entries and otherwise unchanged. Owned by s9, the Story added by extending the Epic. The Define records no dependsOn for s9 and none from s8 to s9, and the framework checks consumers against that graph, so the consumer lists of sc1 to sc7 omit s9 and this contract's list omits s8; the true consumers are s9 (of sc1 to sc7) and s8 (of sc11), stated in the Story boundaries and the rollout.",
+        "ownedByStory": "s9",
+        "consumedByStories": [],
+        "assumptions": [
+          "c5",
+          "c6",
+          "c7",
+          "c9"
+        ],
+        "interfaceSketch": "interface AuditRequest {\n  readonly repoPath: string;\n  readonly targets: ReviewTargets;                       // the existing review-targets type\n  readonly toolingProvider: ToolingSessionProvider;      // sc1; the default refuses everything, so an audit never runs project code unless a permission gate (sc8) is supplied\n}\ninterface AdvisoryResult { readonly dependency: ResolvedDependency; readonly outcome: AdvisoryOutcome }   // AdvisoryOutcome is defined in sc7\ninterface LegacyAuditSummary {\n  readonly entries: readonly CoverageEntry[];             // the existing collector's per-manager result as coverage entries; its findings are passed through unchanged\n}\ntype AuditOutcome =\n  | { readonly kind: 'complete'; readonly coverage: CoverageSection; readonly advisories: readonly AdvisoryResult[]; readonly legacy: LegacyAuditSummary; readonly limits: readonly CoverageEntry[] }\n  | { readonly kind: 'stopped'; readonly coverage: CoverageSection; readonly stops: readonly StopReason[] };   // no findings and no clean verdict\ninterface AuditRunner { run(request: AuditRequest): Promise<AuditOutcome> }"
       }
     ],
     "storyBoundaries": [
@@ -261,7 +269,7 @@
           "sc4",
           "sc5"
         ],
-        "internal": "The evaluation order for stops, the wording that names what is missing and what would resolve it, how declared limits are kept out of the stop path, how the required-coverage setting is stored, validated and read from the repository's own entry, the refusal to treat an unreadable setting as empty, and wiring the stop into the security review so it applies from the first release."
+        "internal": "The evaluation order for stops, the wording that names what is missing and what would resolve it, how declared limits are kept out of the stop path, how the required-coverage setting is stored, validated and read from the repository's own entry, and the refusal to treat an unreadable setting as empty. It is a pure evaluator over the merged entries: it does not call the dispatcher or the advisory client and is not wired into any review by this Story; the audit runner (s9) applies it."
       },
       {
         "storyId": "s5",
@@ -313,12 +321,20 @@
           "sc8",
           "sc9"
         ],
-        "internal": "The case list and its fixture layout, how a missing real tool turns a case into a skipped result, the rule that a language is not declared complete from skipped cases alone, and the report format language epics attach to their approvals."
+        "internal": "The case list and its fixture layout, how a missing real tool turns a case into a skipped result, the rule that a language is not declared complete from skipped cases alone, and the report format language epics attach to their approvals. Its review-integration cases run through the audit runner (sc11), so s8 also depends on s9; the Define records no such edge, which this boundary states instead."
+      },
+      {
+        "storyId": "s9",
+        "owns": [
+          "sc11"
+        ],
+        "depends": [],
+        "internal": "How one audit is assembled for the security review: the order of dispatch, advisory lookup, ledger update, coverage section and stop evaluation; how every advisory outcome (matched, clean, not checked, unavailable) becomes a coverage entry; how the existing npm, pip-family and cargo collector's result is wrapped into entries so those ecosystems are neither dropped nor reported as unrecognised; how a stop carries no findings and no clean verdict; and the wiring into the security review (the dependency evidence provider and the step handler), enforced from the first release with no flag. Depends on s2, s3, s4 and s5 (and through them on s1); the Define records no dependsOn for this Story, so the dependency is stated here and in the rollout. It consumes a ToolingSessionProvider (sc1) by injection, so it does not depend on s6; whether the production wiring should supply the permission gate (sc8) is a question for its LLD."
       }
     ],
     "nonFunctional": {
       "performance": "Target (to be confirmed by measurement in the s2 and s5 LLDs and adjusted there if it does not hold): the repository is walked once per review, so cost grows with file count and not with registered languages times files; a walk of a 50,000-file repository completes within 10 seconds on a developer machine. Advisory lookups are batched at most 100 coordinates per request, run one at a time (the project forbids concurrent provider calls), and a lookup that has not answered within 60 seconds is reported as unavailable. Accuracy is preferred to speed throughout: a stop is never traded for a faster pass.",
-      "security": "Only public-registry coordinates leave the machine, and a coordinate that is not provably public is not sent. Project code runs only through the isolated runner and only when the per-repo permission is on; the default is off and the lockfile-only path stays the default. The review never fetches git-URL or tarball sources. An unreadable settings file stops the review instead of falling back to a default.",
+      "security": "Only public-registry coordinates leave the machine, and a coordinate that is not provably public is not sent. Project code runs only through the isolated runner and only when the per-repo permission is on; the default is off and the lockfile-only path stays the default. The review never fetches git-URL or tarball sources. An unreadable settings file stops the review instead of falling back to a default. A stopped audit returns no findings and no clean verdict.",
       "observability": "Every outcome is a CoverageEntry with a state and a non-empty reason, every stop names what is missing and what would resolve it, and every unit run records whether it completed, failed or could not run, so a reader can tell what a review did without running it again.",
       "durability": "The descriptor carries a schema version from its first release, and a unit whose version the registry does not know is refused with the version named. Per-repo settings live in the repository's own entry in the daemon's repo-config file, written only by the daemon, so no client writes them directly."
     },
@@ -355,30 +371,44 @@
           "featureFlag": null
         },
         {
-          "name": "Phase D — the stop rule and required coverage, enforced from the first release",
+          "name": "Phase D — the stop evaluator and required coverage",
           "includesStories": [
             "s4"
           ],
-          "rationale": "s4 evaluates the ledger and the coverage section (s3) and owns the required-coverage setting. It lands after reporting exists so that every stop can name exactly what is missing. It is enforced from its first release with no flag, so k1 holds from that point.",
-          "backwardCompat": "This is the first phase that changes what a user sees, and only for the security review, the one review that is live (design and code review are disabled and are being rewritten). The security review runs only when a user or agent calls it, so no gate depends on it. Once s4 ships, an on-demand security review of a repository with an ecosystem no unit recognises, or with a graph that cannot be established, returns a stop that names what is missing instead of findings. See the first risky bit for the order of the language epics.",
+          "rationale": "s4 evaluates the merged ledger against the required-coverage setting and owns that setting. It lands after reporting exists (s3) so every stop can name exactly what is missing. It only decides: nothing in a review calls it until s9 lands.",
+          "backwardCompat": "No review changes in this phase. The evaluator and the setting are added and tested on their own, so no user-visible behaviour changes until Phase E.",
           "featureFlag": null
         },
         {
-          "name": "Phase E — the shared acceptance suite",
+          "name": "Phase E — one complete audit for the security review, enforced from the first release",
+          "includesStories": [
+            "s9"
+          ],
+          "rationale": "s9 depends on s2 (dispatch), s3 (coverage section), s4 (stop evaluator) and s5 (advisory client), and through them on s1; the Define records no dependsOn for it, so this phase states the dependency. It owns sc11, the one assembly that runs dispatch, looks up advisories, records every outcome as a coverage entry, applies the evaluator and is called by the security review. It lands after s3, s4 and s5 and before s8.",
+          "backwardCompat": "This is the first phase that changes what a user sees, and only for the security review, the one review that is live (design and code review are disabled and are being rewritten). The security review runs only when a user or agent calls it, so no gate depends on it. Enforced from this release with no flag: an on-demand security review of a repository with an ecosystem no unit recognises, or with a graph that cannot be established, returns a stop that names what is missing instead of findings. The existing npm, pip-family and cargo collector keeps running and its result is wrapped into coverage entries, so those repositories behave as they do today (k6). See the first risky bit for the order of the language epics.",
+          "featureFlag": null
+        },
+        {
+          "name": "Phase F — the shared acceptance suite",
           "includesStories": [
             "s8"
           ],
-          "rationale": "s8 consumes every other contract, so it lands last and is what each language epic then runs against its own fixtures.",
-          "backwardCompat": "",
+          "rationale": "s8 consumes every other contract including sc11, so it lands last (it also depends on s9, an edge the Define does not record) and is what each language epic then runs against its own fixtures.",
+          "backwardCompat": "No existing behaviour changes; the suite only adds cases and fixtures.",
           "featureFlag": null
         }
       ],
-      "orderingRationale": "The order follows the Epic's dependsOn edges and contract ownership. s1 owns sc1 to sc3 and goes first. s2, s5 and s6 depend only on s1, so they share Phase B. s3 (owner of sc5, needs sc4 from s2) and s7 (needs sc1 and sc4) share Phase C. s4 (owner of sc6, needs sc5 from s3) is Phase D. s8 needs every other contract and is Phase E. Every owner lands in an earlier phase than each of its consumers.",
+      "orderingRationale": "The order follows the Epic's dependsOn edges and contract ownership, plus one edge the Define does not record. s1 owns sc1 to sc3 and goes first. s2, s5 and s6 depend only on s1, so they share Phase B. s3 (owner of sc5, needs sc4 from s2) and s7 (needs sc1 and sc4) share Phase C. s4 (owner of sc6, needs sc5 from s3) is Phase D. s9 (owner of sc11) consumes sc4 from s2, sc5 from s3, sc6 from s4 and sc7 from s5, so it follows s4 and is Phase E. s8 needs every other contract including sc11 and is Phase F. Every owner lands in an earlier phase than each of its consumers. The Define's own edges leave s9 without dependencies and s8 without an edge to s9; the HLD states both in section 6 and here instead.",
       "riskyBits": [
         {
-          "area": "A stop on insrc's own repositories once the stop rule ships (s4, decided: enforce from the first release)",
-          "why": "pnpm, yarn and Go projects are recognised but not audited today and the review still completes, and a repository with Maven, Gradle, sbt, NuGet, Bundler or Composer passes with no note. Once s4 ships, an on-demand security review of such a repository returns a stop. For insrc itself the unrecognised project is the jetbrains-plugin Gradle build, which only the JVM language epic recognises; the TS/JS and Go epics do not unblock it. Until that epic lands the security review of insrc returns a stop and human approval is the only check on it.",
-          "mitigation": "Order the language epics so the JVM epic (Java, Kotlin, Scala, which includes Gradle) lands first or alongside the TS/JS (pnpm, yarn) and Go epics, and say in the s4 release note which ecosystems stop the review. The foundation does not decide that order; it is recorded here so the program plan and each language epic's triage take it into account."
+          "area": "A stop on insrc's own repositories once the audit runner ships (s9, decided: enforce from the first release)",
+          "why": "pnpm, yarn and Go projects are recognised but not audited today and the review still completes, and a repository with Maven, Gradle, sbt, NuGet, Bundler or Composer passes with no note. Once s9 ships, an on-demand security review of such a repository returns a stop. For insrc itself the unrecognised project is the jetbrains-plugin Gradle build, which only the JVM language epic recognises; the TS/JS and Go epics do not unblock it. Until that epic lands the security review of insrc returns a stop and human approval is the only check on it.",
+          "mitigation": "Order the language epics so the JVM epic (Java, Kotlin, Scala, which includes Gradle) lands first or alongside the TS/JS (pnpm, yarn) and Go epics, and say in the s9 release note which ecosystems stop the review. The foundation does not decide that order; it is recorded here so the program plan and each language epic's triage take it into account."
+        },
+        {
+          "area": "Existing npm, pip-family and cargo projects reported as unrecognised by the audit runner (s9)",
+          "why": "Those ecosystems are not registered as units until their own language epics, so the dispatcher claims nothing for them; an audit runner that read only the dispatcher result would report them as not recognised and stop every repository that has a package.json, breaking k6 and acceptance criterion ac5.",
+          "mitigation": "The audit runner wraps the existing collector's per-manager result into coverage entries (audited for the managers it audits, recognised-not-audited for the ones it skips) and merges them into the ledger before the stop evaluator runs. s9's LLD must include a characterization test that pins the present output for npm, pip-family and cargo before the wiring is switched."
         },
         {
           "area": "Descriptor schema too narrow for a later language (s1)",
@@ -389,6 +419,11 @@
           "area": "Behaviour drift when the four tools switch to the contents query (s7)",
           "why": "The package tool picks the first lockfile that exists, the security review records two managers of one family as an ambiguity, and the build gate treats a root with markers of two types as unknown; a shared description must not change any of these results for npm, pip-family and cargo (k6).",
           "mitigation": "Before switching a tool, add characterization tests that pin its present output for those three ecosystems, keep the legacy markers until a language epic migrates them, and run the same tests after the switch."
+        },
+        {
+          "area": "Dependency edges for s9 and s8 are stated in the HLD, not in the Define",
+          "why": "The extend path that added s9 cannot record dependsOn or the operationalizes links, and the user chose not to edit the approved Define by hand. A tool that reads only the Define will not see that s9 follows s2, s3, s4 and s5, or that s8 follows s9, and s9 also does not depend on s6 although the production audit may need the permission gate. The framework also validates contract consumers against the Define's graph, so the machine-readable consumer lists of sc1 to sc7 omit s9 and the list of sc11 omits s8.",
+          "mitigation": "Read the HLD's section 6 and section 8 for the order. The s9 LLD decides whether the production wiring supplies the permission gate (sc8) by injection or whether s9 should also depend on s6, and says so; any plan or build for s9 and s8 follows this HLD's order."
         }
       ]
     },
@@ -397,69 +432,68 @@
         "id": "a1",
         "name": "Declarative language descriptors with one generic engine",
         "oneLineSummary": "Each language is a data record; a single engine does detection, dispatch, resolution and reporting for every record.",
-        "approach": "Every language is described by a plain data record naming the manifests and lockfiles it claims, the directories it skips, its version-comparison scheme by name, its test-file patterns and its typecheck and test commands. One generic engine reads all records, claims paths for every record that matches (no precedence), establishes dependency graphs by one of a small closed set of named strategies (read a lockfile, run the ecosystem's tool in isolation), and writes the coverage ledger. The four existing places (security-review manifest tables, the package tool's Manager union, the build gate's project markers, the analyzer's test patterns) become readers of the same records.\n\nAdding a language is a data edit: write a record, add fixtures, run the shared suite. Registration validation (ac3) is a schema check over the record, so a missing part is named exactly. The cost is expressiveness: ecosystems whose graph can only be established by running their own build tool (Gradle, Maven, sbt, MSBuild) need behaviour that a closed set of named strategies cannot express, so each such language would force a new strategy into the engine, which makes the engine the place every language epic edits.",
+        "approach": "Every language is described by a plain data record naming the manifests and lockfiles it claims, the directories it skips, its version-comparison scheme by name, its test-file patterns and its typecheck and test commands. One generic engine reads all records, claims paths for every record that matches (no precedence), establishes dependency graphs by one of a small closed set of named strategies (read a lockfile, run the ecosystem's tool in isolation), and writes the coverage ledger. The four existing places (security-review manifest tables, the package tool's Manager union, the build gate's project markers, the analyzer's test patterns) become readers of the same records.\n\nAdding a language is a data edit: write a record, add fixtures, run the shared suite. Registration validation is a schema check over the record, so a missing part is named exactly. The cost is expressiveness: ecosystems whose graph can only be established by running their own build tool (Gradle, Maven, sbt, MSBuild) need behaviour that a closed set of named strategies cannot express, so each such language would force a new strategy into the engine, which makes the engine the place every language epic edits.",
         "pros": [
-          "One place to read and one schema to validate, so ac3 (refuse an incomplete description) is a single check with a named missing field.",
+          "One place to read and one schema to validate, so a missing part is refused with a named field.",
           "The four hard-coded lists collapse into one set of records, with no per-language code to review for the simple lockfile ecosystems (pnpm, yarn, Go).",
-          "Detection and claiming are pure functions of the record and the file list, so ac4 and ac6 (two languages claim one directory, no order) are testable without any tool installed."
+          "Detection and claiming are pure functions of the record and the file list, so two languages claiming one directory is testable without any tool installed."
         ],
         "cons": [
           "Resolution through the ecosystem's own tooling (Gradle, Maven, sbt, NuGet, Bundler) cannot be expressed as data, so the closed strategy set must grow with each language epic and the engine becomes a shared edit point.",
           "Version comparison for ecosystems with their own ordering rules (Maven qualifiers, NuGet, Ruby gems) needs code, so a name-referenced scheme table still sits inside the engine.",
-          "A record cannot carry the per-ecosystem failure reasons that ac12 requires without the engine learning each ecosystem's failure shapes."
+          "A record cannot carry the per-ecosystem failure reasons that a stop must name without the engine learning each ecosystem's failure shapes."
         ],
         "costEstimate": "M",
         "assumptionsRelied": [
           "c3",
           "c5"
         ],
-        "reasonRejected": "Fits the 'describe once' goal and the four hard-coded lists best on paper, but data alone cannot establish a graph through an ecosystem's own build tool or carry per-ecosystem version rules and failure reasons, so k2 and k7 are only partly met and the engine becomes the shared edit point every language epic touches."
+        "reasonRejected": "Fits the 'describe once' goal best on paper, but data alone cannot establish a graph through an ecosystem's own build tool or carry per-ecosystem version rules and failure reasons, so k4 and k7 are only partly met and the engine becomes the shared edit point every language epic touches."
       },
       {
         "id": "a2",
         "name": "Language handlers behind a delegate contract",
         "oneLineSummary": "Each language is a code handler implementing one contract; a dispatcher runs every handler that claims part of a repository and merges the results.",
-        "approach": "The framework defines a handler contract: claim paths in a repository, resolve a project's direct and transitive dependencies (from files or through the ecosystem's tooling), compare versions, report test-file naming and typecheck and test commands, and name its coverage state. A registry holds handlers; a dispatcher asks every handler to claim paths, runs every handler that claims something, and merges their outputs into one coverage ledger. This is the delegate model the user described: the review framework delegates to the language handler as required, and insrc itself, which mixes TypeScript and Kotlin, is the first mixed-language fixture.\n\nEvery language is code, so any ecosystem can be handled, including ones that need their own build tool, and per-ecosystem failure reasons come from the handler that knows them. The cost is that the one description the Define asks for is spread across methods, so the build gate and the analyzer must call into handlers for facts that are really data (a test-file pattern, a default command), and registration validation (ac3) can check only that the methods exist, not that they are complete or consistent.",
+        "approach": "The framework defines a handler contract: claim paths in a repository, resolve a project's direct and transitive dependencies (from files or through the ecosystem's tooling), compare versions, report test-file naming and typecheck and test commands, and name its coverage state. A registry holds handlers; a dispatcher asks every handler to claim paths, runs every handler that claims something, and merges their outputs into one coverage ledger. This is the delegate model, and insrc itself, which mixes TypeScript and Kotlin, is the first mixed-language fixture.\n\nEvery language is code, so any ecosystem can be handled and per-ecosystem failure reasons come from the handler that knows them. The cost is that the one description the Define asks for is spread across methods, so the build gate and the analyzer must call into handlers for facts that are really data (a test-file pattern, a default command), and registration validation can check only that the methods exist, not that they are complete or consistent.",
         "pros": [
           "Any ecosystem can be supported, including ones that need their own build tool to establish a graph, because behaviour is code and not a closed list of strategies.",
-          "Each handler produces the exact failure reason for its own ecosystem (ac12), with no shared engine learning every failure shape.",
+          "Each handler produces the exact failure reason for its own ecosystem, with no shared engine learning every failure shape.",
           "Matches the stated delegate model and keeps a language's behaviour in one module that its own epic owns."
         ],
         "cons": [
           "Facts that are really data (manifest names, test patterns, default commands) are buried in methods, so the build gate and the analyzer need a handler call for a lookup that is a table today.",
-          "Registration can verify that methods exist but not that a handler is complete, so ac3's named-missing-part message is weaker than a schema check.",
+          "Registration can verify that methods exist but not that a handler is complete, so the named-missing-part message is weaker than a schema check.",
           "Handlers can drift in how they report coverage unless a shared reporting layer forces one shape, so that layer is extra work inside the foundation."
         ],
         "costEstimate": "L",
         "assumptionsRelied": [
           "c3",
-          "c5",
-          "c8"
+          "c5"
         ],
-        "reasonRejected": "Handles every ecosystem and keeps failure reasons with the code that knows them, and matches the delegate model, but facts that are plainly data live behind method calls, so k11 is only partly met and registration cannot check completeness as strictly as ac3 asks."
+        "reasonRejected": "Handles every ecosystem and keeps failure reasons with the code that knows them, but facts that are plainly data live behind method calls, so k11 is only partly met and registration cannot check completeness as strictly."
       },
       {
         "id": "a3",
         "name": "Descriptor plus behaviour hooks behind one registered contract",
-        "oneLineSummary": "A language is a data descriptor for what is declarative plus typed hooks for what is not, registered and validated as one unit; core owns dispatch, the coverage ledger and the stop rule.",
-        "approach": "A language registers one unit with two parts. The descriptor part is data: the manifests and lockfiles it claims, directories it skips, how test files are named, default typecheck and test commands, the version scheme it uses and whether its graph is read from files or needs tooling, per project type. The hook part is code: how to read a graph from files, how to run the ecosystem's tooling in isolation when permitted, and how to compare versions when the named scheme is not enough. Core owns everything shared: a dispatcher that runs every unit that claims part of a repository with no precedence, a coverage ledger with the four states (audited, not checked, recognised but not audited, not recognised), the stop rule, the advisory client with its public-only filter, the per-repo permission and required-coverage settings, and the shared acceptance suite harness.\n\nThe four existing places read the descriptor part, so the data the build gate and the analyzer need stays data, and ac22 to ac24 are satisfied by construction. The hook part carries what data cannot, and per-ecosystem failure reasons come from hooks. Registration validation checks the descriptor against a schema, names the exact missing part, and refuses a unit whose descriptor says 'needs tooling' but supplies no tooling hook. The cost is two surfaces to learn and a contract with more parts than either alternative alone.",
+        "oneLineSummary": "A language is a data descriptor for what is declarative plus typed hooks for what is not, registered and validated as one unit; core owns dispatch, the coverage ledger and the stop rule, and a final assembly Story joins them for the security review.",
+        "approach": "A language registers one unit with two parts. The descriptor part is data: the manifests and lockfiles it claims, directories it skips, how test files are named, default typecheck and test commands, the version scheme it uses and whether its graph is read from files or needs tooling, per project type. The hook part is code: how to read a graph from files, how to run the ecosystem's tooling in isolation when permitted, and how to compare versions when the named scheme is not enough. Core owns everything shared: a dispatcher that runs every unit that claims part of a repository with no precedence, a coverage ledger, the stop rule evaluator, the advisory client with its public-only filter, the per-repo permission and required-coverage settings, and the shared acceptance suite harness.\n\nThe four existing places read the descriptor part, so the data the build gate and the analyzer need stays data. The hook part carries what data cannot, and per-ecosystem failure reasons come from hooks. Registration validation checks the descriptor against a schema, names the exact missing part, and refuses a unit whose descriptor says 'needs tooling' but supplies no tooling hook. One Story assembles the pieces for the security review: it runs dispatch, looks up advisories for the resolved dependencies, records every outcome as a coverage entry and applies the stop evaluator, so no language epic builds that assembly. The cost is two surfaces to learn and a contract with more parts than either alternative alone.",
         "pros": [
-          "Data stays data: the build gate, the package tool and the analyzer read descriptor fields directly, so ac29 and ac22 to ac24 hold without those tools calling into language code.",
-          "Registration is checked in two ways, a schema check on the descriptor and a consistency check between descriptor and hooks (a descriptor that says 'needs tooling' with no tooling hook is refused), so ac3 names the exact missing part.",
+          "Data stays data: the build gate, the package tool and the analyzer read descriptor fields directly, without calling into language code.",
+          "Registration is checked twice, by a schema check on the descriptor and a consistency check between descriptor and hooks, so the named missing part is exact.",
           "Behaviour that must be code (Gradle, Maven, sbt, NuGet, Bundler resolution, per-ecosystem version rules, failure reasons) lives in the language's own hooks, so no language epic edits the shared core.",
-          "Core owns the coverage ledger, the stop rule, the permission and required-coverage settings and the advisory client once, so every language reports in one shape."
+          "Core owns the coverage ledger, the stop rule, the settings, the advisory client and the one assembly into the security review once, so every language reports in one shape."
         ],
         "cons": [
           "Two surfaces, descriptor and hooks, so a maintainer must learn both, and the contract between them (which hook a descriptor field requires) is itself something to specify and test.",
-          "A larger foundation than a1: it builds the schema, the hook contract, the validator and the core together before the first language epic can start.",
+          "A larger foundation than a1: it builds the schema, the hook contract, the validator, the core and the assembly together before the first language epic can start.",
           "Descriptor fields chosen now may be too narrow for a later language, so the schema needs a version and a migration rule from the first release."
         ],
         "costEstimate": "L",
         "assumptionsRelied": [
           "c3",
           "c5",
-          "c7",
-          "c8"
+          "c6",
+          "c7"
         ]
       },
       {
@@ -479,18 +513,20 @@
         ],
         "costEstimate": "M",
         "assumptionsRelied": [
-          "c7"
+          "c5",
+          "c6"
         ],
         "reasonRejected": "Cheapest on paper but depends on an unverified tool for the constraints that matter most (k3, k4, k9, k10), and it does not deliver the shared description at all (k11, s1, s7)."
       }
     ],
     "chosenAlternative": "a3",
     "openQuestions": [
-      "Item f2: architectureShape carries no inline bundle references; s1 holds direct-read bundles only because the analyzer returned keyword candidates with nothing about languages, and the registry, dispatcher, ledger, stop evaluator, advisory client and tooling gate are new components with no existing module to cite. Re-check against the code at the s1 LLD."
+      "Item f2: architectureShape carries no inline bundle references; s1 holds direct-read bundles only because the analyzer was not run for this redo, and the registry, dispatcher, ledger, stop evaluator, advisory client, tooling gate and audit runner are new components with no existing module to cite. Re-check against the code at the s9 LLD with module-scoped analyzer runs over src/workflow/security-review.",
+      "Item sc2: s9's consumption of sc1 to sc7 and s8's consumption of sc11 do not follow from the Define's dependsOn edges, because the Define records no dependsOn for s9 and none from s8 to s9; the framework refuses such consumers, so the machine-readable consumer lists omit s9 and s8 and the HLD states the true edges in the s8 and s9 boundaries and in the rollout. Decide at the s9 LLD whether s9 should also depend on s6 (it receives a ToolingSessionProvider by injection) and whether the Define should later be revised to record the edges."
     ],
     "erDefinition": {
       "id": "language-coverage-foundation",
-      "narrative": "Shows how a registered language unit claims projects in a repository, how each project's resolved dependencies carry a source kind, and how every outcome ends up as one coverage entry the stop rule reads.",
+      "narrative": "Shows how a registered language unit claims projects in a repository, how each project's resolved dependencies carry a source kind, how every outcome ends up as one coverage entry, and how the audit runner turns the ledger into a complete audit or a stop.",
       "classes": {
         "LanguageUnit": {
           "description": "One registered language: a validated descriptor plus behaviour hooks.",
@@ -597,6 +633,55 @@
             }
           }
         },
+        "StopReason": {
+          "description": "One reason the stop evaluator halts a review, naming what is missing and what would resolve it.",
+          "attributes": {
+            "kind": {
+              "description": "The kind of stop: unsupported ecosystem, graph not established, resolution refused, unit failed, advisory unavailable or required coverage missing.",
+              "range": "string",
+              "required": true
+            },
+            "subject": {
+              "description": "The project, ecosystem or coordinate the stop is about.",
+              "range": "string",
+              "required": true
+            },
+            "missing": {
+              "description": "What is missing.",
+              "range": "string",
+              "required": true
+            },
+            "toResolve": {
+              "description": "What would resolve it.",
+              "range": "string",
+              "required": true
+            },
+            "entry": {
+              "description": "The coverage entry that caused the stop.",
+              "range": "CoverageEntry"
+            }
+          }
+        },
+        "AuditOutcome": {
+          "description": "What the audit runner returns for one security review: either a complete audit with its coverage section and declared limits, or a stop carrying no findings and no clean verdict.",
+          "attributes": {
+            "kind": {
+              "description": "complete or stopped.",
+              "range": "string",
+              "required": true
+            },
+            "entries": {
+              "description": "Every coverage entry of the audit, including one per advisory outcome and the wrapped result of the existing npm, pip-family and cargo audit.",
+              "range": "CoverageEntry",
+              "multivalued": true
+            },
+            "stops": {
+              "description": "The stop reasons; empty when the audit is complete.",
+              "range": "StopReason",
+              "multivalued": true
+            }
+          }
+        },
         "RepoReviewSettings": {
           "description": "The per-repository settings the foundation adds to the repository's own entry in the daemon's repo-config file.",
           "attributes": {
@@ -623,12 +708,6 @@
           }
         }
       }
-    },
-    "adherence": {
-      "dimensions": [
-        "diagram-er",
-        "functional-coverage"
-      ]
     },
     "companions": [
       {
@@ -692,6 +771,22 @@
       "kind": "code",
       "ref": "src/workflow/security-review/dependency-sbom-evidence-provider.ts",
       "quotedText": "export function createDependencySbomEvidenceProvider(repoPath: string): EvidenceProvider {"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:205",
+      "quotedText": "export function runSecurityReview("
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/workflow/security-review/handle-security-review-step.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "doc",
+      "ref": "docs/epics/shared-language-coverage-foundation-reviews-E202612025324e04f/S009/EXT.md"
     }
   ]
 }

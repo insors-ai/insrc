@@ -247,6 +247,20 @@ A language epic can show, with evidence that is the same for every language, tha
 - **ac26:** Given a case that needs a real ecosystem tool that is not installed, when the suite runs, then the case is reported as skipped, never as passed, and the language is not declared complete from skipped cases alone. _(operationalizes `k8`)_
 - **ac27:** Given a new language being added, when it is run through the suite, then it needs only its own fixtures and the shared cases are reused unchanged. _(operationalizes `k8`)_
 
+### 6.9 STORY-5324e04f06fc2842-s9 — Run a complete audit in one step
+
+**User value:**
+
+A reviewer who runs the security review gets one audit that finds every language's projects, looks up advisories for the public packages, records every outcome as a coverage entry and stops with a named reason when coverage is missing, without each language epic building that assembly again.
+
+**Acceptance criteria:**
+
+- **ac1:** Given a repository whose projects are all audited by registered language units, when the security review runs, then the review completes, and every dependency of every project has its advisory outcome (matched, clean, not checked or unavailable) present as a coverage entry.
+- **ac2:** Given dependencies the review cannot look up (a private package, a git or tarball source, an undeclared proxy, an unknown source), when the security review runs, then each appears as not checked with its reason and never as clean, and those dependencies alone do not stop the review.
+- **ac3:** Given an advisory service that is unreachable or answers unreadably, when the security review runs, then the affected packages appear as unavailable and the review stops, naming them and what would resolve it.
+- **ac4:** Given a unit that failed or could not run, a graph that could not be established, a refused tooling session or an ecosystem no unit recognises, when the security review runs, then the review stops, returns no findings and no clean verdict, and names what is missing and what would resolve it.
+- **ac5:** Given a repository whose only audited projects are npm, pip-family or cargo, which the existing audit handles, when the security review runs, then those audits behave as they do today.
+
 ## 7. References
 
 - **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["

@@ -401,12 +401,16 @@ export function buildAuditWorkspace(repoPath: string, manager: AuditableManager,
 	const refused = (reason: string, unresolvedDependencies: readonly string[] = []): AuditWorkspaceResult => ({ ok: false, reason, unresolvedDependencies });
 	const inside = 'the audit folder would lie inside the reviewed repository';
 	let dir: string;
+	let created: string | undefined;
 	try {
 		if (isInsideRepo(parentDir, repoPath)) { return refused(inside); }
 		mkdirSync(parentDir, { recursive: true });
-		dir = mkdtempSync(join(parentDir, 'security-audit-'));
+		created = mkdtempSync(join(parentDir, 'security-audit-'));
+		dir = created;
 		chmodSync(dir, 0o700);
 	} catch (err) {
+		// A folder that was made but could not be secured is not left behind.
+		if (created !== undefined) { remove(created); }
 		return refused(`the audit folder could not be created (${err instanceof Error ? err.message : String(err)})`);
 	}
 	try {

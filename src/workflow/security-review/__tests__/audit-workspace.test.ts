@@ -11,6 +11,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -355,4 +357,24 @@ test('a folder that cannot be removed is left with a warning, not an error', { s
 			assert.equal(existsSync(workspace.dir), true);
 		} finally { chmodSync(s.folders, 0o700); }
 	} finally { s.cleanup(); }
+});
+
+test('a folder that was made but could not be secured is not left behind', () => {
+	const s = scene();
+	const real = fs.chmodSync;
+	try {
+		s.put('package.json', '{}\n');
+		s.put('package-lock.json', '{}\n');
+		// The folder is created, then securing it fails.
+		fs.chmodSync = (): never => { throw new Error('not permitted'); };
+		syncBuiltinESMExports();
+		const result = s.build('npm');
+		assert.equal(result.ok, false);
+		assert.match(result.ok ? '' : result.reason, /could not be created/);
+		assert.deepEqual(existsSync(s.folders) ? readdirSync(s.folders) : [], [], 'no folder remains');
+	} finally {
+		fs.chmodSync = real;
+		syncBuiltinESMExports();
+		s.cleanup();
+	}
 });

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "e455989fbdeb9233b65e592e4119e0821bebbc7d14263439af2a9460a1fe0870",
-        "at": "2026-12-02T15:06:50.641Z",
+        "number": 4,
+        "contentHash": "3750f54c4089fd4b1e700d380f9d9b1ff7550a6992c7e3664eb92d776d112ba6",
+        "at": "2026-12-02T15:27:06.664Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "c3d71313f34bce71",
     "storyId": "s6",
     "createdAt": "2026-12-02T06:13:30.886Z",
-    "updatedAt": "2026-12-02T15:06:50.604Z",
+    "updatedAt": "2026-12-02T15:27:06.624Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
-    "revision": 2
+    "revision": 4
   },
   "body": {
     "tasks": [
@@ -129,6 +129,134 @@
               },
               {
                 "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "c272e257e",
+        "ranAt": "2026-12-02T15:27:06.624Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "native-shell-canonical-asset-and-literal-arguments",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "native-shell-canonical-asset-and-literal-arguments",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "same-window-focus-and-cross-window-manager-admission",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "same-window-focus-and-cross-window-manager-admission",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "two terminal launches keep the original manager admission and one mutation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "palette upgrade hands off only the accepted offer and reports command failure",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 60761,
+            "titles": [
+              {
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "title": "two terminal launches keep the original manager admission and one mutation",
+                "result": "pass"
+              },
+              {
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              },
+              {
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 824,
+            "titles": [
+              {
+                "title": "native-shell-canonical-asset-and-literal-arguments",
+                "result": "pass"
+              },
+              {
+                "title": "same-window-focus-and-cross-window-manager-admission",
+                "result": "pass"
+              },
+              {
+                "title": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "palette upgrade hands off only the accepted offer and reports command failure",
                 "result": "pass"
               }
             ],

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "1720138cb930b233e86b4629090668c2670be499d1b89f74213b7477ee703dea",
-        "at": "2026-12-02T15:07:54.538Z",
+        "number": 4,
+        "contentHash": "dd5b60dbe5ed50cba96c182cb9f74fdaf9873d965bd144af92881f305330c70b",
+        "at": "2026-12-02T15:28:16.899Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "c3d71313f34bce71",
     "storyId": "s6",
-    "revision": 2,
-    "updatedAt": "2026-12-02T15:06:50.604Z",
+    "revision": 4,
+    "updatedAt": "2026-12-02T15:27:06.624Z",
     "authoredBy": "controller",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
   },
@@ -43,9 +43,13 @@
       {
         "id": "t1",
         "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
       }
     ],
-    "summary": "Epic impact: S6 consumes S1’s private runtime and qualified script, S2’s selected bundle/dev receipts, S3’s terminal consent and install recovery, S4’s verified readiness and operation-bound lifecycle, and S5’s durable upgrade retry and hook diagnostics. The VS Code adapter uses the shared owner inspection and selected manager descriptor to bind bounded, identity-checked control requests.",
+    "summary": "Epic impact: S6 consumes S1’s private runtime and qualified script, S2’s selected bundle/dev receipts, S3’s terminal consent and install recovery, S4’s verified readiness and operation-bound lifecycle, and S5’s durable upgrade retry and hook diagnostics. T1 binds VS Code to read-only discovery and the verified installed manager. T4 registers Install and Upgrade commands with the VS Code window, verifies the target-qualified VSIX asset, opens a bound native terminal with the accepted offer ID, and reports launch failures visibly. Shared owner tests confirm that competing terminals yield only one admitted mutation and stale offers do not reach dependency handling or shutdown.",
     "testRecord": {
       "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/TESTS.md"
     },
@@ -55,52 +59,115 @@
           "file": ".insrc/artifacts/DEF-c3d71313f34bce71.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/STORY-c3d71313f34bce71-s5.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/LLD.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/_installer-assets-fixture.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/installer-assets.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/__tests__/installer-control.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/installer-control.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-02T15:06:50.604Z"
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/installer-assets.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/installer-terminal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/expected-upgrade-offer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/package.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/packaging.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/extension.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/surfaces/command-registry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/vscode.d.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:27:06.624Z"
       }
     ],
-    "commit": "019629d0d"
+    "commit": "c272e257e"
   },
   "citations": []
 }

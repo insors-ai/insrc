@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 12 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t3
 
@@ -49,3 +49,37 @@ Run at 2026-12-02T15:06:50.604Z on commit `019629d0d`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/__tests__/installer-control.test.ts` | 0 | 2 | 1.7 s |  |
+
+## t4
+
+Run at 2026-12-02T15:27:06.624Z on commit `c272e257e`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: native-shell-canonical-asset-and-literal-arguments**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | native-shell-canonical-asset-and-literal-arguments | `vscode-plugin/src/__tests__/installer-terminal.test.ts` |
+
+**integration: same-window-focus-and-cross-window-manager-admission**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | same-window-focus-and-cross-window-manager-admission | `vscode-plugin/src/__tests__/installer-terminal.test.ts` |
+| pass | two terminal launches keep the original manager admission and one mutation | `src/installer/__tests__/expected-upgrade-offer.test.ts` |
+
+**integration: terminal-revalidates-accepted-offer-before-dependencies-or-shutdown**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | terminal-revalidates-accepted-offer-before-dependencies-or-shutdown | `vscode-plugin/src/__tests__/installer-terminal.test.ts` |
+| pass | palette upgrade hands off only the accepted offer and reports command failure | `vscode-plugin/src/__tests__/installer-terminal.test.ts` |
+| pass | expected offer mismatch and ineligible installations stop before dependency prompts or shutdown | `src/installer/__tests__/expected-upgrade-offer.test.ts` |
+| pass | offer changed or disappeared after terminal consent is rejected under the owner lock | `src/installer/__tests__/expected-upgrade-offer.test.ts` |
+| pass | canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal | `src/installer/__tests__/expected-upgrade-offer.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/installer/__tests__/expected-upgrade-offer.test.ts` | 0 | 5 | 60.8 s |  |
+| `vscode-plugin/src/__tests__/installer-terminal.test.ts` | 0 | 4 | 0.8 s |  |

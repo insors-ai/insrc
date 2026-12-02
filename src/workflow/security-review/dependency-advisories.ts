@@ -152,7 +152,7 @@ export function enumerateManagers(repoPath: string, _targets: ReviewTargets): Ma
 // ---------------------------------------------------------------------------
 
 export type ClosureCoverage =
-	| { readonly covered: true }
+	| { readonly covered: true; readonly requirements?: RequirementsSnapshot }
 	| { readonly covered: false; readonly missing: readonly string[] };
 
 /** The lines of a requirements file as pip reads them: a line ending in a trailing
@@ -268,45 +268,58 @@ export function requirementsReference(line: string): { readonly kind: 'requireme
 	return requirementsReferences(line)[0];
 }
 
-/** What the review may read while discovering a requirements closure: the files
- *  it was given as targets (by resolved path). */
-interface ClosureScope {
-	/** Resolved paths of the review targets. */
-	readonly scoped: ReadonlySet<string>;
-	/** Files in the closure the walk would not open, reported as missing coverage. */
-	readonly unreadable: string[];
+/** Where pip ends a physical line: more than '\n' (the form its own reader splits on). */
+const PHYSICAL_LINE_END = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
+
+/** The physical lines of a requirements file (no joining of continuations, comments included). */
+export function requirementsPhysicalLines(content: string): string[] {
+	return content.replace(/^\uFEFF/, '').split(PHYSICAL_LINE_END);
 }
 
-/** A requirements.txt-shaped file's own nested `-r <file>` / `-c <file>`
- *  references, resolved recursively and relative to the referencing file's
- *  own directory (pip's own convention). Re-reads from disk on every call --
- *  no caching, so a file added between two calls is always picked up fresh.
- *
- *  A file is opened only when it is a review target and a plain file: a
- *  reference to anything else stays in the result (so coverage reports it) but
- *  is never read and never followed -- reading it first would let the walk
- *  open files the review was not given. */
-function resolveRequirementsClosure(file: string, seen: Set<string>, scope: ClosureScope): string[] {
-	if (seen.has(file)) { return []; }
-	seen.add(file);
-	const result = [file];
-	if (!scope.scoped.has(resolve(file))) { return result; }
-	let content: string;
-	try {
-		if (!lstatSync(file).isFile()) {
-			scope.unreadable.push(file);
-			return result;
+/**
+ * The requirements files a manifest names, read ONCE: the root file and every file reachable from
+ * it with '-r' or '-c', by any line reading that could name one (joined lines and physical lines
+ * both, so no reader finds a file this one did not). A file is read only when it is admitted
+ * (a review target, when `admitted` is given) and a plain file; any other stays in `reached` so
+ * coverage reports it, is never read and never followed. Everything that later needs a file's text
+ * (the source scan, the pin export) takes it from `files`, never from the path again.
+ */
+export interface RequirementsSnapshot {
+	/** The text of each file that was read, by resolved path. */
+	readonly files: ReadonlyMap<string, string>;
+	/** Every file the walk reached, root first, whether or not it was read. */
+	readonly reached: readonly string[];
+	/** Reached files that exist but are not plain files (a link, a pipe, a folder): never read. */
+	readonly notPlain: ReadonlySet<string>;
+}
+
+export function readRequirementsSnapshot(root: string, admitted?: ReadonlySet<string>): RequirementsSnapshot {
+	const files = new Map<string, string>();
+	const reached: string[] = [];
+	const notPlain = new Set<string>();
+	const walk = (file: string): void => {
+		if (reached.includes(file)) { return; }
+		reached.push(file);
+		if (admitted !== undefined && !admitted.has(file)) { return; }
+		let content: string;
+		try {
+			if (!lstatSync(file).isFile()) {
+				notPlain.add(file);
+				return;
+			}
+			content = readFileSync(file, 'utf8');
+		} catch {
+			return;
 		}
-		content = readFileSync(file, 'utf8');
-	} catch {
-		return result;
-	}
-	for (const line of requirementsLogicalLines(content)) {
-		for (const reference of requirementsReferences(line)) {
-			result.push(...resolveRequirementsClosure(resolve(dirname(file), reference.path), seen, scope));
+		files.set(file, content);
+		for (const lines of [requirementsLogicalLines(content), requirementsPhysicalLines(content)]) {
+			for (const line of lines) {
+				for (const reference of requirementsReferences(line)) { walk(resolve(dirname(file), reference.path)); }
+			}
 		}
-	}
-	return result;
+	};
+	walk(resolve(root));
+	return { files, reached, notPlain };
 }
 
 /** The only directory never part of a go module's required-input closure:
@@ -368,12 +381,16 @@ const DEFAULT_CLOSURE_FILES: Partial<Record<Manager, readonly string[]>> = {
  *  filtering those by existence would silently drop a genuinely-referenced
  *  but missing file from the closure instead of correctly reporting it as
  *  missing from targets.entries. */
-function resolveClosure(manager: Manager, manifestDir: string, scope: ClosureScope): string[] {
-	if (manager === 'go') { return resolveGoClosure(manifestDir); }
-	if (manager === 'pip') { return resolveRequirementsClosure(join(manifestDir, 'requirements.txt'), new Set(), scope); }
-	if (manager === 'pipenv') { return [join(manifestDir, 'Pipfile.lock')]; }
-	if (manager === 'poetry') { return [join(manifestDir, 'poetry.lock')]; }
-	return (DEFAULT_CLOSURE_FILES[manager] ?? []).map(name => join(manifestDir, name)).filter(existsSync);
+function resolveClosure(manager: Manager, manifestDir: string, scoped: ReadonlySet<string>): { files: string[]; notPlain: ReadonlySet<string>; requirements?: RequirementsSnapshot } {
+	const plain = (files: string[]): { files: string[]; notPlain: ReadonlySet<string> } => ({ files, notPlain: new Set() });
+	if (manager === 'go') { return plain(resolveGoClosure(manifestDir)); }
+	if (manager === 'pip') {
+		const requirements = readRequirementsSnapshot(join(manifestDir, 'requirements.txt'), scoped);
+		return { files: [...requirements.reached], notPlain: requirements.notPlain, requirements };
+	}
+	if (manager === 'pipenv') { return plain([join(manifestDir, 'Pipfile.lock')]); }
+	if (manager === 'poetry') { return plain([join(manifestDir, 'poetry.lock')]); }
+	return plain((DEFAULT_CLOSURE_FILES[manager] ?? []).map(name => join(manifestDir, name)).filter(existsSync));
 }
 
 /**
@@ -383,9 +400,10 @@ function resolveClosure(manager: Manager, manifestDir: string, scope: ClosureSco
  * input -- purely a read-only coverage check.
  */
 export async function verifyManagerClosureCoverage(repoPath: string, targets: ReviewTargets, manager: Manager, manifestDir: string): Promise<ClosureCoverage> {
-	const scope: ClosureScope = { scoped: new Set(targets.entries.map(e => resolve(repoPath, e.path))), unreadable: [] };
-	const closure = resolveClosure(manager, manifestDir, scope);
-	const unreadable = new Set(scope.unreadable);
-	const missing = closure.filter(f => unreadable.has(f) || !scope.scoped.has(resolve(f))).map(f => relative(repoPath, f));
-	return missing.length === 0 ? { covered: true } : { covered: false, missing };
+	const scoped = new Set(targets.entries.map(e => resolve(repoPath, e.path)));
+	const closure = resolveClosure(manager, manifestDir, scoped);
+	const missing = closure.files.filter(f => closure.notPlain.has(f) || !scoped.has(resolve(f))).map(f => relative(repoPath, f));
+	return missing.length === 0
+		? { covered: true, ...(closure.requirements !== undefined ? { requirements: closure.requirements } : {}) }
+		: { covered: false, missing };
 }

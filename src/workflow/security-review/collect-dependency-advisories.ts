@@ -697,7 +697,7 @@ export async function collectDependencyAdvisories(repoPath: string, targets: Rev
 
 		// No program ever runs in the repository: it takes instructions from the
 		// files of the folder it runs in.
-		const built = buildAuditWorkspace(repoPath, manager, manifestDir);
+		const built = buildAuditWorkspace(repoPath, manager, manifestDir, undefined, preCoverage.requirements);
 		if (!built.ok) {
 			unresolvedDependencies.push(...built.unresolvedDependencies.map(note => `${where}: ${note}`));
 			notAudited(`${where}: not audited -- ${built.reason}`);

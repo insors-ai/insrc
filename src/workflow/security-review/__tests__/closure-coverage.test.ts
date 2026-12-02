@@ -26,7 +26,7 @@ test("verifyManagerClosureCoverage: a closure fully contained in targets.entries
 	try {
 		writeFileSync(join(repo, 'requirements.txt'), 'flask==2.0.0\n');
 		const result = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }] }, 'pip', repo);
-		assert.deepEqual(result, { covered: true });
+		assert.equal(result.covered, true, JSON.stringify(result));
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
 	}
@@ -53,7 +53,7 @@ test("verifyManagerClosureCoverage: re-resolves the closure fresh on each call -
 		writeFileSync(join(repo, 'requirements.txt'), 'flask==2.0.0\n');
 		const targets = { entries: [{ path: 'requirements.txt' }] };
 		const before = await verifyManagerClosureCoverage(repo, targets, 'pip', repo);
-		assert.deepEqual(before, { covered: true });
+		assert.equal(before.covered, true, JSON.stringify(before));
 
 		// Add a nested reference AFTER the first call, pointing outside the pinned scope.
 		writeFileSync(join(repo, 'requirements.txt'), '-r more.txt\nflask==2.0.0\n');
@@ -90,7 +90,7 @@ test("verifyManagerClosureCoverage: a '-r' line with a trailing inline comment s
 		assert.ok(!missingBoth.covered && !missingBoth.missing.some(m => m.includes('#')), 'must never report the comment text as a path');
 
 		const fullyScoped = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }, { path: 'more.txt' }] }, 'pip', repo);
-		assert.deepEqual(fullyScoped, { covered: true });
+		assert.equal(fullyScoped.covered, true, JSON.stringify(fullyScoped));
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
 	}
@@ -191,7 +191,7 @@ test("verifyManagerClosureCoverage: a go module's closure also covers assembly (
 			'go',
 			repo,
 		);
-		assert.deepEqual(fullyScoped, { covered: true });
+		assert.equal(fullyScoped.covered, true, JSON.stringify(fullyScoped));
 
 		const missingCgo = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'go.mod' }, { path: 'go.sum' }, { path: 'main.go' }, { path: 'asm.s' }] }, 'go', repo);
 		assert.equal(missingCgo.covered, false);
@@ -215,7 +215,7 @@ test("verifyManagerClosureCoverage: a go module's closure also covers //go:embed
 			'go',
 			repo,
 		);
-		assert.deepEqual(fullyScoped, { covered: true });
+		assert.equal(fullyScoped.covered, true, JSON.stringify(fullyScoped));
 
 		const missingEmbed = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'go.mod' }, { path: 'go.sum' }, { path: 'main.go' }] }, 'go', repo);
 		assert.equal(missingEmbed.covered, false);
@@ -246,7 +246,7 @@ test("verifyManagerClosureCoverage: a '//go:embed <directory>' directive (no wil
 			'go',
 			repo,
 		);
-		assert.deepEqual(fullyScoped, { covered: true });
+		assert.equal(fullyScoped.covered, true, JSON.stringify(fullyScoped));
 
 		const missingNested = await verifyManagerClosureCoverage(
 			repo,
@@ -297,7 +297,7 @@ test('verifyManagerClosureCoverage: a go module closure covers every .go source 
 		writeFileSync(join(repo, 'go.sum'), '');
 		writeFileSync(join(repo, 'main.go'), 'package main\n');
 		const fullyScoped = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'go.mod' }, { path: 'go.sum' }, { path: 'main.go' }] }, 'go', repo);
-		assert.deepEqual(fullyScoped, { covered: true });
+		assert.equal(fullyScoped.covered, true, JSON.stringify(fullyScoped));
 
 		const underScoped = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'go.mod' }, { path: 'go.sum' }] }, 'go', repo);
 		assert.equal(underScoped.covered, false);
@@ -341,5 +341,40 @@ test('verifyManagerClosureCoverage: a target include that is a link or not a pla
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
 		rmSync(outside, { recursive: true, force: true });
+	}
+});
+
+test('verifyManagerClosureCoverage: the pip snapshot holds exactly the files that were admitted and read, and the export takes its text from it', async () => {
+	const repo = tmpRepo();
+	try {
+		writeFileSync(join(repo, 'requirements.txt'), '-r in.txt\n-r out.txt\nflask==2.0.0\n');
+		writeFileSync(join(repo, 'in.txt'), 'six==1.16.0\n');
+		writeFileSync(join(repo, 'out.txt'), '--index-url https://private.example/simple\nsecret==1.0\n');
+		const result = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }, { path: 'in.txt' }] }, 'pip', repo);
+		assert.equal(result.covered, false);
+		// The out-of-scope include is never read, so nothing about it reaches a snapshot.
+		const { readRequirementsSnapshot } = await import('../dependency-advisories.js');
+		const snapshot = readRequirementsSnapshot(join(repo, 'requirements.txt'), new Set([join(repo, 'requirements.txt'), join(repo, 'in.txt')]));
+		assert.deepEqual([...snapshot.files.keys()].map(f => f.slice(repo.length + 1)).sort(), ['in.txt', 'requirements.txt']);
+		assert.deepEqual(snapshot.reached.map(f => f.slice(repo.length + 1)), ['requirements.txt', 'in.txt', 'out.txt']);
+		// The export, given that snapshot, treats the unread include as unreadable and opens nothing itself.
+		const { generatePipRequirementsExport } = await import('../lockfile-export.js');
+		const out = mkdtempSync(join(tmpdir(), 'insrc-closure-out-'));
+		try {
+			const exported = generatePipRequirementsExport(repo, out, snapshot);
+			assert.ok(exported.unresolvedDependencies.some(n => /the included file could not be read/.test(n)), JSON.stringify(exported.unresolvedDependencies));
+			assert.ok(exported.refusal !== undefined, 'an include whose sources are unknown refuses the export');
+			assert.equal(exported.includedNames.size, 0);
+		} finally { rmSync(out, { recursive: true, force: true }); }
+
+		// An include that only a physical-line reading finds (after a comment ending in a backslash) is part of the same walk.
+		writeFileSync(join(repo, 'requirements.txt'), '# note \\\n-r hidden.txt\nflask==2.0.0\n');
+		writeFileSync(join(repo, 'hidden.txt'), 'six==1.16.0\n');
+		const both = readRequirementsSnapshot(join(repo, 'requirements.txt'));
+		assert.ok(both.reached.some(f => f.endsWith('hidden.txt')), JSON.stringify(both.reached));
+		const covered = await verifyManagerClosureCoverage(repo, { entries: [{ path: 'requirements.txt' }] }, 'pip', repo);
+		assert.ok(!covered.covered && covered.missing.includes('hidden.txt'), JSON.stringify(covered));
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
 	}
 });

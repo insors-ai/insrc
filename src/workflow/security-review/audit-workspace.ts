@@ -27,6 +27,7 @@ import { join } from 'node:path';
 import { isInsideRepo } from '../../daemon/tools/reviewed-repo-env.js';
 import { getLogger } from '../../shared/logger.js';
 import { PATHS } from '../../shared/paths.js';
+import type { RequirementsSnapshot } from './dependency-advisories.js';
 import { generateLockfileExport, generatePipRequirementsExport, shownRepositoryText } from './lockfile-export.js';
 
 const log = getLogger('workflow:audit-workspace');
@@ -360,13 +361,13 @@ function fillNpm(dir: string, manifestDir: string): Filled {
 
 // --- python and cargo ------------------------------------------------------------
 
-function fillPython(dir: string, manager: 'pip' | 'pipenv' | 'poetry', manifestDir: string): Filled {
+function fillPython(dir: string, manager: 'pip' | 'pipenv' | 'poetry', manifestDir: string, requirements?: RequirementsSnapshot): Filled {
 	if (manager === 'pip' && !existsSync(join(manifestDir, 'requirements.txt'))) {
 		throw new Refusal('no requirements.txt in this directory');
 	}
 	let exported;
 	try {
-		exported = manager === 'pip' ? generatePipRequirementsExport(manifestDir, dir) : generateLockfileExport(manager, manifestDir, dir);
+		exported = manager === 'pip' ? generatePipRequirementsExport(manifestDir, dir, requirements) : generateLockfileExport(manager, manifestDir, dir);
 	} catch (err) {
 		const source = manager === 'pip' ? 'its requirements files' : 'its lockfile';
 		throw new Refusal(`could not generate requirementsPath from ${source} (${shownRepositoryText(err instanceof Error ? err.message : String(err))})`);
@@ -397,7 +398,7 @@ function remove(dir: string): void {
  * at `repoPath`, under `parentDir` (the insrc home's temporary folder). Nothing
  * is created when that parent lies inside the repository.
  */
-export function buildAuditWorkspace(repoPath: string, manager: AuditableManager, manifestDir: string, parentDir: string = PATHS.tmp): AuditWorkspaceResult {
+export function buildAuditWorkspace(repoPath: string, manager: AuditableManager, manifestDir: string, parentDir: string = PATHS.tmp, requirements?: RequirementsSnapshot): AuditWorkspaceResult {
 	const refused = (reason: string, unresolvedDependencies: readonly string[] = []): AuditWorkspaceResult => ({ ok: false, reason, unresolvedDependencies });
 	const inside = 'the audit folder would lie inside the reviewed repository';
 	let dir: string;
@@ -417,7 +418,7 @@ export function buildAuditWorkspace(repoPath: string, manager: AuditableManager,
 		if (isInsideRepo(dir, repoPath)) { throw new Refusal(inside); }
 		const filled = manager === 'npm' ? fillNpm(dir, manifestDir)
 			: manager === 'cargo' ? fillCargo(dir, manifestDir)
-			: fillPython(dir, manager, manifestDir);
+			: fillPython(dir, manager, manifestDir, requirements);
 		return { ok: true, workspace: { dir, ...filled, remove: () => remove(dir) } };
 	} catch (err) {
 		remove(dir);

@@ -24,7 +24,8 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import { parse as parseToml } from 'smol-toml';
 
-import { otherOptionNames, requirementsLogicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
+import type { RequirementsSnapshot } from './dependency-advisories.js';
+import { otherOptionNames, readRequirementsSnapshot, requirementsLogicalLines, requirementsPhysicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
 
 export interface LockfileExportResult {
 	readonly requirementsPath: string;
@@ -259,7 +260,7 @@ function namesOtherSource(line: string): boolean {
 /** The entries of `root` and of every file it includes ('-r') or constrains with
  *  ('-c') that take packages from somewhere other than PyPI, or that name a file
  *  whose content cannot be read here but pip could fetch. */
-function foreignSourceNotes(root: string, manifestDir: string): string[] {
+function foreignSourceNotes(root: string, manifestDir: string, files: ReadonlyMap<string, string>): string[] {
 	const notes: string[] = [];
 	const seen = new Set<string>();
 	const scan = (file: string, content: string): void => {
@@ -269,7 +270,7 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 		if (content.includes('\0')) { notes.push(`${shownFile}: is not plain text, so the sources it names cannot be read`); return; }
 		// pip does not continue a comment line, and ends a line at more than '\n':
 		// both readings are searched.
-		const readings = [requirementsLogicalLines(content), content.replace(/^\uFEFF/, '').split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/)];
+		const readings = [requirementsLogicalLines(content), requirementsPhysicalLines(content)];
 		for (const lines of readings) {
 			lines.forEach((raw, index) => {
 				const line = raw.replace(/(^|\s)#.*$/, '').trim();
@@ -280,11 +281,9 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 				for (const reference of requirementsReferences(line)) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }
-					let text: string;
-					try {
-						text = readFileSync(included, 'utf8');
-					} catch {
-						// A file that cannot be read here may name any source: it is never taken as saying nothing.
+					const text = files.get(included);
+					if (text === undefined) {
+						// A file that was not read may name any source: it is never taken as saying nothing.
 						note(index, 'includes a file that cannot be read here, so its package sources are unknown');
 						continue;
 					}
@@ -293,7 +292,7 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 			});
 		}
 	};
-	scan(root, readFileSync(root, 'utf8'));
+	scan(root, files.get(root) ?? '');
 	return [...new Set(notes)];
 }
 
@@ -309,7 +308,10 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
  * recorded, and `refusal` says why. Throws when requirements.txt itself cannot be
  * read.
  */
-export function generatePipRequirementsExport(manifestDir: string, outDir: string): LockfileExportResult {
+export function generatePipRequirementsExport(manifestDir: string, outDir: string, requirements?: RequirementsSnapshot): LockfileExportResult {
+	// The files are taken from one snapshot, read under the review's scope when the caller has one;
+	// no path is opened again here.
+	const snapshot = requirements ?? readRequirementsSnapshot(join(manifestDir, 'requirements.txt'));
 	const pins: { name: string; version: string }[] = [];
 	const unresolvedDependencies: string[] = [];
 	const seen = new Set<string>();
@@ -330,10 +332,8 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 				for (const reference of includes) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }
-					let text: string;
-					try {
-						text = readFileSync(included, 'utf8');
-					} catch {
+					const text = snapshot.files.get(included);
+					if (text === undefined) {
 						unresolvedDependencies.push(`${where}: the included file could not be read -- not audited`);
 						continue;
 					}
@@ -365,11 +365,13 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 		});
 	};
 
-	const root = join(manifestDir, 'requirements.txt');
-	read(root, readFileSync(root, 'utf8'));
+	const root = resolve(join(manifestDir, 'requirements.txt'));
+	const rootText = snapshot.files.get(root);
+	if (rootText === undefined) { throw new Error('requirements.txt cannot be read'); }
+	read(root, rootText);
 	// Said however the export ends.
 	unresolvedDependencies.push('only the exact pins listed in requirements.txt and its included files were audited; transitive dependencies were not resolved');
-	const otherSources = foreignSourceNotes(root, manifestDir);
+	const otherSources = foreignSourceNotes(root, manifestDir, snapshot.files);
 	if (otherSources.length > 0) {
 		unresolvedDependencies.push(...otherSources, ...pins.map(pin => `${shownRepositoryText(pin.name)}: its source is not established as PyPI -- not audited`));
 		return {

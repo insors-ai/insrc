@@ -15,7 +15,7 @@ test('dated rollback evidence binds actual native fallback and fresh restore to 
  assert.equal(native.legacyAssetSha256,rollback.legacyAssetSha256);assert.equal(native.legacyAssetSha256,freeze.legacyNativeAsset.sha256);
  assert.equal(native.currentAssetSha256,freeze.runtime['scratch-editor/editor.js']);
  assert.deepEqual(native.results.map((r:any)=>r.role),['old-fallback','restored']);
- for(const r of native.results){assert.equal(r.passed,true);assert.equal(r.vscode,'1.148.0');assert.equal(r.exitCode,0);assert.equal(r.timedOut,false);assert.equal(r.disposal?.state,'confirmed');assert.equal(r.evidenceError,undefined);for(const key of ['sameSource','completeDraft','exactRecoveryBytes'])assert.equal(r[key],true,key);assert.equal(r.runtimeAssets['scratch-validation-host-worker.js'],freeze.rawNativeHostWorker.sha256);}
+ for(const r of native.results){assert.equal(r.passed,true);assert.equal(r.vscode,'1.148.0');assert.equal(r.exitCode,0);assert.equal(r.timedOut,false);assert.equal(r.disposal?.state,'confirmed');assert.equal(r.evidenceError,undefined);for(const key of ['sameSource','completeDraft','exactRecoveryBytes'])assert.equal(r[key],true,key);assert.equal(r.runtimeAssets['scratch-validation-host-worker.js'],freeze.rawNativeHostWorker.sha256);for(const [asset,expected]of Object.entries(freeze.runtime)){if(r.role==='old-fallback'&&asset==='scratch-editor/editor.js')continue;assert.equal(r.runtimeAssets[asset],expected,asset);}}
  assert.equal(native.results[0].actualTextFallback,true);assert.equal(native.results[1].currentRichRestore,true);
  assert.equal(native.results[0].runtimeAssets['scratch-editor/editor.js'],native.legacyAssetSha256);
  assert.equal(native.results[1].runtimeAssets['scratch-editor/editor.js'],native.currentAssetSha256);

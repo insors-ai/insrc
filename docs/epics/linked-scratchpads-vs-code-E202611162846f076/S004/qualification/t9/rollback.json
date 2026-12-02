@@ -3,15 +3,15 @@
   "oldCodec": "ba787735a2fbdabf16caa182b2238749b377f521",
   "priorSources": {
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-editor-webview.ts": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-bar.ts": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-client.ts": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-view.ts": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
-    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-bar.ts": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find.ts": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-code.ts": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
-    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
-    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7"
   },
-  "legacyAssetSha256": "13537dddefa9962279267183d2d84914dd175c67007aa4771cad8c523f80069c",
+  "legacyAssetSha256": "5bd5bcbe0f169bc72112fa3ef6a0ba9b00dce73f50922f123169960fb958655e",
   "result": {
     "rows": [
       {
@@ -121,7 +121,7 @@
   "recovery": [
     {
       "schemaVersion": 1,
-      "documentUri": "file:///tmp/insrc-package-rollback-jgigUO/note.md",
+      "documentUri": "file:///home/subho/.insrc/q28094975/insrc-package-rollback-ecOkCf/note.md",
       "windowSessionId": "rollback_window",
       "draft": {
         "type": "draft",

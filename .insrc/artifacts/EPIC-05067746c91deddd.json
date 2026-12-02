@@ -12,7 +12,19 @@
     "envelope": {
       "description": "",
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "HLD-05067746c91deddd",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+          },
+          "revision": 1,
+          "at": "2026-12-02T06:04:54.817Z",
+          "externalId": "7336614207"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#453",

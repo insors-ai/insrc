@@ -373,6 +373,9 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 			lines.forEach((raw, index) => {
 				const line = raw.replace(/(^|\s)#.*$/, '').trim();
 				if (namesOtherSource(line)) { note(index, 'names a package source other than PyPI'); }
+				// pip expands ${NAME} (capitals, digits and underscore) before it reads the line, from the environment
+				// of whoever installs: an option or a path built that way is unknown here.
+				if (/\$\{[A-Z0-9_]+\}/.test(line)) { note(index, 'uses an environment variable, so what the line names is unknown'); }
 				for (const reference of requirementsReferences(line)) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }

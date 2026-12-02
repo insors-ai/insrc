@@ -398,6 +398,7 @@ test('a package source other than PyPI, in any form or included file, stops ever
 		'quoted name with a space': { 'requirements.txt': 'requests==2.25.1\n-r "my file.txt"\n', 'my file.txt': `-i ${secret}\n` },
 		'escaped quote in a quoted include': { 'requirements.txt': 'requests==2.25.1\n-r "a\\"b.txt"\n', 'a"b.txt': `-i ${secret}\n`, 'a\\"b.txt': 'six==1.16.0\n' },
 		'no-break space inside an include name': { 'requirements.txt': 'requests==2.25.1\n-r safe\u00a0private.txt\n', 'safe': 'six==1.16.0\n', 'safe\u00a0private.txt': `-i ${secret}\n` },
+		'option name built from an environment variable': { 'requirements.txt': 'requests==2.25.1\n--${INDEX_KIND} https://private.example/simple\n' },
 		'include that does not exist': { 'requirements.txt': 'requests==2.25.1\n-r missing.txt\n' },
 		'remote include': { 'requirements.txt': `requests==2.25.1\n-r ${secret}/more.txt\n` },
 		'not plain text': { 'requirements.txt': 'requests==2.25.1\n-r wide.txt\n', 'wide.txt': '-\0i\0' },

@@ -29,6 +29,17 @@
           "revision": 3,
           "at": "2026-12-02T08:24:46.346Z",
           "externalId": "7339410729"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-05067746c91deddd-s1",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-02T09:20:22.820Z",
+          "externalId": "7340736254"
         }
       ],
       "binding": {

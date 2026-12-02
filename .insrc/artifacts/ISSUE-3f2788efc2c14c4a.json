@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796235568538-w25mb9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T18:20:31.383Z",
+    "epicCreatedAt": "2026-12-02T18:20:31.383Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 62843,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "3f2788efc2c14c4a",
+    "epicSlug": "support-insrc-intel-macos",
+    "standalone": true,
+    "kind": "change",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "bc65bb84ddb1ff3eb3a60bf99426683a7a95f06ec99c34a6172762e7bbf35327",
+        "at": "2026-12-02T18:20:31.389Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T18:25:08.315Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "c3d71313f34bce71",
+      "slug": "EPIC-c3d71313f34bce71"
+    }
+  },
+  "body": {
+    "title": "Support insrc on Intel macOS",
+    "reproduction": "Provide native insrc installation and daemon operation on Intel macOS. In the Intel Sequoia VM, the v2 backend at 144ab1a48 built successfully, but daemon-ctl.sh start returned “Node runtime target is not qualified: darwin-x64” [c1].",
+    "rootCause": "The tested v2 launcher excluded Intel macOS from runtime qualification [c1]. LanceDB 0.40.0 also failed to load its missing Intel macOS Node binding [c1, c3]. The installer branch pins the same LanceDB version [c2].",
+    "fixIntent": "Support a fresh Intel macOS installation with qualified Node and native dependencies. Verify daemon start, IPC status, shutdown, and the project-memory suite on Intel Sequoia. Provide Intel installer artifacts with the same verification as existing releases [c1]."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "package.json:33"
+    },
+    {
+      "id": "c3",
+      "kind": "doc",
+      "ref": "https://registry.npmjs.org/@lancedb%2flancedb/0.40.0"
+    }
+  ]
+}

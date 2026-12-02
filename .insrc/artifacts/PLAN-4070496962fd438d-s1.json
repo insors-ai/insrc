@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796137610497-n1dupz",
+    "runId": "wf-1796153508187-0306lk",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-01T15:09:03.158Z",
+    "createdAt": "2026-12-01T19:34:07.710Z",
     "epicCreatedAt": "2026-12-01T11:55:38.913Z",
     "standalone": true,
     "attribution": {
@@ -16,21 +16,21 @@
         }
       ]
     },
-    "elapsedMs": 129891,
+    "elapsedMs": 134568,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "4070496962fd438d",
     "epicSlug": "stop-security-review-from-executing-code",
     "storyId": "s1",
-    "lldRunId": "wf-1796134569014-eaevr1",
-    "lldEffectiveHash": "7408f0383b47770514d5ebd2f7c3f8a45c08f142e2f622c83e920c358ecf47e9",
+    "lldRunId": "wf-1796152239472-inbs5f",
+    "lldEffectiveHash": "7461db362cfa597be470f7d5797cdac0df8afe300f9ca808b8f56eb14dfd0907",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "bdc0a1c24ebbb87c0a234fa545a1f3cf183fab25a81a76b430134607818cb64b",
-        "at": "2026-12-01T15:09:04.128Z",
+        "number": 2,
+        "contentHash": "9ab5e7442219c24b8490b4fa9d31d46420ffca2aec8dd77f5c021399c671f488",
+        "at": "2026-12-01T19:34:09.215Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,26 +39,26 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-01T15:11:21.815Z"
+        "at": "2026-12-02T04:37:42.918Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "2b2f7ceb2f1e441ea0eaa58e5e200389e02fa29a"
+    "revision": 2,
+    "rangeBase": "a45e69386598f044133d04a4786d7548b820a798"
   },
   "body": {
     "summary": {
-      "prose": "The build closes the route through the reviewer session first, as a small separate change. It then adds the safety pieces one at a time (a tighter audit tool, a checked Python export and a private audit folder) and switches the dependency collector onto them in one step. It ends with tests that fail if any program or setting supplied by a reviewed repository runs.",
+      "prose": "The work is already built and tested; this plan records what each of the six tasks now covers after code review. The launch boundary and the shared audit tool are tightened (t2), the Python export refuses pins whose source is not PyPI (t3), the collector reads the audited copy and reports unchecked packages as not verified while the project .npmrc registry lines join the content identity (t5), and the hostile and live tests prove it, including with user settings that make npm ask about less (t6).",
       "audience": "technical"
     },
     "tasks": [
@@ -94,14 +94,15 @@
       {
         "id": "t2",
         "title": "Tighten the shared audit tool for a reviewed repository",
-        "summary": "Add one shared function that builds the child environment excluding a reviewed repository (search path filtering, removed variables, safe-path variable). Give pkg_audit the optional reviewed-repository input that uses it, refuses a working directory inside the repository and adds the npm lockfile-only and ignore-scripts flags. Make noDeps also disable pip.",
+        "summary": "The shared tool and its launch boundary, in src/daemon/tools/reviewed-repo-env.ts and src/daemon/tools/builtins/pkg/index.ts: build the child environment for a reviewed repository from a list of names instead of copying it, locate the program and its interpreter outside the repository and start exactly that file, give pkg_audit the optional reviewed-repository input that accepts only supported managers and folders of audit data and refuses a working directory inside the repository, add the npm flags that make npm ask about every dependency, and make noDeps also disable pip. The collector's registry lookup uses the same program check, so its launch function in the collector is part of this task.",
         "size": "M",
         "order": 2,
         "dependsOn": [],
         "acceptanceChecks": [
-          "Relative search-path entries and entries whose real path is inside the reviewed repository, including through a symbolic link, are removed; PYTHONPATH, PYTHONHOME, NODE_PATH, NODE_OPTIONS and VIRTUAL_ENV are removed; PYTHONSAFEPATH is set to 1",
-          "A working directory inside the reviewed repository starts nothing and returns a tool failure",
-          "npm gains --package-lock-only and --ignore-scripts only when the reviewed repository is given",
+          "The child environment holds only listed variables whose values lie outside the reviewed repository; search-path entries that are relative or whose real path is inside the repository, including through a symbolic link, are removed; PYTHONSAFEPATH is set to 1; a variable whose value names the repository is dropped",
+          "The program, and the interpreter of its '#!' line including one found through env, is refused when missing or when its real path is inside the repository, and exactly the file checked is started, for the audit and for the npm registry lookup",
+          "A working directory inside the reviewed repository starts nothing and returns a tool failure; with a reviewed repository, only npm, pip, pipenv, poetry and cargo are accepted, a Python manager needs noDeps and a requirements.txt of exact pins in the working directory, npm and cargo take neither, and the working directory may hold only that audit's files",
+          "npm gains --package-lock-only, --ignore-scripts, --include=prod, --include=dev, --include=optional, --include=peer, --offline=false, --audit=true and --workspaces=null only when the reviewed repository is given",
           "noDeps adds both --no-deps and --disable-pip",
           "Without the new input the command, directory and environment are unchanged, and the shell helper's defaults are unchanged"
         ],
@@ -122,13 +123,25 @@
           {
             "level": "unit",
             "name": "pkg_audit without reviewedRepo passes the same command, directory and environment as before"
+          },
+          {
+            "level": "unit",
+            "name": "reviewedRepoEnvironment passes on only listed variables, and none that reaches into the repository"
+          },
+          {
+            "level": "unit",
+            "name": "a program outside the repository that leads into it, or whose interpreter does, is not started"
+          },
+          {
+            "level": "unit",
+            "name": "with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data"
           }
         ]
       },
       {
         "id": "t3",
         "title": "Export only checked exact pins for Python",
-        "summary": "Check every name and version written by the poetry and Pipfile export against the allowed forms, write into a caller-given output folder, and add the plain pip export that reads requirements.txt and its -r includes and keeps exact pins only. Update the one caller to pass an output folder.",
+        "summary": "Check every name and version written by the poetry and Pipfile export against the allowed forms, write into a caller-given output folder, and add the plain pip export that reads requirements.txt and its -r includes and keeps exact pins only. When requirements.txt, any file it includes or constrains with, or a Pipfile.lock names a package source other than PyPI, no pin is exported and the export carries a refusal reason that the audit folder builder returns. The one caller passes an output folder.",
         "size": "M",
         "order": 3,
         "dependsOn": [],
@@ -137,7 +150,8 @@
           "A name or version holding a line break, space, path or address writes no line and is recorded as unresolved",
           "Plain pip ranges, markers, addresses, local paths, options and editable entries are recorded as unresolved; extras, hashes and trailing comments on an exact pin are dropped",
           "The generated file is written only inside the given output folder",
-          "A plain pip export always carries the note that transitive dependencies were not resolved"
+          "A plain pip export always carries the note that transitive dependencies were not resolved, including when it refuses",
+          "When any requirements, included or constraint file names a package source other than PyPI, in any spelling, no pin is exported, every pin is recorded as not audited and the refusal reason is returned; a PyPI index alone leaves the pins; a Pipfile.lock naming a non-PyPI source exports only entries that name a PyPI index"
         ],
         "derivedFrom": [
           "c1",
@@ -152,6 +166,18 @@
           {
             "level": "unit",
             "name": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line"
+          },
+          {
+            "level": "unit",
+            "name": "a package source other than PyPI, in any form or included file, stops every pin being exported"
+          },
+          {
+            "level": "unit",
+            "name": "PyPI named as the index, and options that name no source, leave the pins"
+          },
+          {
+            "level": "unit",
+            "name": "a Pipfile.lock naming an index other than PyPI exports only the entries that say they came from PyPI"
           }
         ]
       },
@@ -197,7 +223,7 @@
       {
         "id": "t5",
         "title": "Run only supported managers from audit folders",
-        "summary": "Change the collector so pnpm, yarn and go start nothing and are reported as not audited; npm, Python and cargo check coverage first, then build the audit folder, resolve the npm destination there with the filtered environment, run pkg_audit there with the reviewed repository, map results as today and remove the folder. Update the Python mode value and the existing collector tests.",
+        "summary": "The collector and the content identity. pnpm, yarn and go start nothing and are reported as not audited; npm, Python and cargo check coverage first, then build the audit folder, resolve the npm destination there, run pkg_audit there with the reviewed repository and remove the folder. Result mapping changes: the clean inventory is read from the audited copy of the lockfile, and local, linked, git, off-registry and no-version npm packages and crates not from crates.io are reported as not verified, never clean. The registry lines of a project .npmrc are bound into the content identity (src/workflow/security-review/npmrc-registry.ts and content-identity.ts) without making the file a review target.",
         "size": "L",
         "order": 5,
         "dependsOn": [
@@ -210,7 +236,8 @@
           "Every launch uses an audit folder outside the repository as working directory with the filtered environment, and pkg_audit still goes through the shared dispatcher with the bound connection execution",
           "Every manager that cannot be audited, including a missing program or a refused folder, has an unavailableSources entry, and no coordinate is reported clean for it",
           "The audit folder is removed after success and after failure",
-          "Result mapping, match precedence and contentStable behave as before"
+          "Matches, match precedence and contentStable keep their meaning; the clean inventory is read from the audited copy, a package or crate that was not checked is listed as not verified and never clean, and an npm alias is accounted under the installed package",
+          "A change to a registry-bearing line of the project .npmrc changes the content identity and makes contentStable false when it happens during an audit; a change to any other line does not; the file is not required among the review targets"
         ],
         "derivedFrom": [
           "c1",
@@ -234,13 +261,33 @@
           {
             "level": "unit",
             "name": "no pin and missing lockfile cases are reported as not audited"
+          },
+          {
+            "level": "unit",
+            "name": "collectDependencyAdvisories: npm -- a local, linked, git or off-registry package is never clean; an alias is accounted for under the package it installs"
+          },
+          {
+            "level": "unit",
+            "name": "collectDependencyAdvisories: npm -- the older lockfile shape: an alias keeps the installed name, a git or file version is not clean"
+          },
+          {
+            "level": "unit",
+            "name": "collectDependencyAdvisories: cargo -- a local, git or other-registry crate is never clean, and a later table does not rename a package"
+          },
+          {
+            "level": "unit",
+            "name": "collectDependencyAdvisories: the inventory is read from the audited copy, not from the project lockfile"
+          },
+          {
+            "level": "unit",
+            "name": "collectDependencyAdvisories: npm -- the project .npmrc need not be a review target; its registry lines are part of the content identity and nothing else of it is"
           }
         ]
       },
       {
         "id": "t6",
         "title": "Prove that nothing from the repository runs",
-        "summary": "Add integration tests that run the real collector and tool against a hostile repository with marker-writing settings and stand-in programs, and gated live tests for npm, pip-audit, pnpm, Yarn and claude. Update the existing live collector test for the new Python behaviour.",
+        "summary": "Add integration tests that run the real collector and tool against a hostile repository with marker-writing settings and stand-in programs, and gated live tests for npm (10 and 11), pip-audit, pnpm, Yarn and claude, including user settings that would make npm ask about less or nothing. Update the existing live collector test for the new Python behaviour, and record the live runs in the evidence file.",
         "size": "M",
         "order": 6,
         "dependsOn": [
@@ -251,7 +298,8 @@
           "The integration test fails if any marker is written or any stand-in program runs inside the repository",
           "The integration test is run once against the pre-Story code and the failures it reports there are recorded",
           "Live tests are gated by INSRC_LIVE_TESTS=1, skip when a program is missing, and contact only a local stand-in server",
-          "The claude live test uses a dummy key and an unreachable address and covers settings.json and settings.local.json"
+          "The claude live test uses a dummy key and an unreachable address and covers settings.json and settings.local.json",
+          "The npm live test sets offline, omit and workspaces settings in the user's configuration and requires the development dependency and the workspace member's dependency at the registry stand-in, and its runs are recorded in the evidence file"
         ],
         "derivedFrom": [
           "c4",
@@ -291,121 +339,43 @@
     ],
     "testStrategyCoverage": [
       {
-        "lldStrategyItem": "pnpm, yarn and go projects start no registry lookup and no audit, and each is named as not audited",
-        "coveredByTaskIds": [
-          "t5"
-        ]
-      },
-      {
-        "lldStrategyItem": "an uncovered npm manager starts no program and records no destination",
-        "coveredByTaskIds": [
-          "t5"
-        ]
-      },
-      {
-        "lldStrategyItem": "every launch for npm, python and cargo uses a folder outside the repository as working directory and the filtered environment",
-        "coveredByTaskIds": [
-          "t5"
-        ]
-      },
-      {
-        "lldStrategyItem": "the npm audit folder holds only the reduced manifest, the lockfile and allowed registry lines, and is removed after success and after failure",
-        "coveredByTaskIds": [
-          "t4"
-        ]
-      },
-      {
-        "lldStrategyItem": "a project .npmrc with a variable, credentials, a section header or a symbolic link stops npm with a note that omits the value",
-        "coveredByTaskIds": [
-          "t4"
-        ]
-      },
-      {
-        "lldStrategyItem": "a lockfile with a path or address used as a package name is not audited",
-        "coveredByTaskIds": [
-          "t4"
-        ]
-      },
-      {
-        "lldStrategyItem": "a requirements file with a local path, address, index option, editable entry, range or marker exports only the exact pins and records the rest and the transitive-dependency note",
-        "coveredByTaskIds": [
-          "t3"
-        ]
-      },
-      {
-        "lldStrategyItem": "a poetry or Pipfile lock entry with a line break or path in its name or version adds no line",
-        "coveredByTaskIds": [
-          "t3"
-        ]
-      },
-      {
-        "lldStrategyItem": "no pin and missing lockfile cases are reported as not audited",
-        "coveredByTaskIds": [
-          "t5"
-        ]
-      },
-      {
-        "lldStrategyItem": "an audit folder that would lie inside the repository starts nothing",
-        "coveredByTaskIds": [
-          "t4"
-        ]
-      },
-      {
-        "lldStrategyItem": "auditArgv adds --disable-pip with --no-deps and the npm flags only when asked",
+        "lldStrategyItem": "src/daemon/tools/builtins/pkg/__tests__/pkg-audit.test.ts: reviewedRepoEnvironment lists, findReviewedProgram provenance, protected-mode input contract, npm flags",
         "coveredByTaskIds": [
           "t2"
         ]
       },
       {
-        "lldStrategyItem": "pkg_audit with reviewedRepo removes search-path entries inside the repository, including through a symbolic link, removes the listed variables and refuses a cwd inside the repository",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/collect-dependency-advisories.test.ts: inventory from the audited copy, not-verified npm and cargo entries, .npmrc registry binding in the identity",
         "coveredByTaskIds": [
-          "t2"
+          "t5"
         ]
       },
       {
-        "lldStrategyItem": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/lockfile-export.test.ts: non-PyPI sources in every form, PyPI index kept, Pipfile.lock sources",
         "coveredByTaskIds": [
-          "t1"
+          "t3"
         ]
       },
       {
-        "lldStrategyItem": "a hostile repository with yarn, pnpm, python shadow-package, local-path requirement and cargo settings leaves no marker file after the collection and no stand-in program is started inside it",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/content-identity.test.ts: existing identity behaviour unchanged",
         "coveredByTaskIds": [
-          "t6"
+          "t5"
         ]
       },
       {
-        "lldStrategyItem": "stand-in npm, pip-audit and cargo programs placed inside the repository and on the search path are never run",
-        "coveredByTaskIds": [
-          "t6"
-        ]
-      },
-      {
-        "lldStrategyItem": "the real-yarn reproduction from the issue: with a stand-in yarn on the search path, the collector does not start it",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/hostile-repository.test.ts",
         "coveredByTaskIds": [
           "t6"
         ]
       },
       {
-        "lldStrategyItem": "real npm audit from an audit folder against a local registry stand-in returns mapped results for a workspace lockfile and runs nothing from a hostile repository",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/hostile-repository.live.test.ts",
         "coveredByTaskIds": [
           "t6"
         ]
       },
       {
-        "lldStrategyItem": "real pip-audit with a repository pip package and a local-path requirement runs nothing",
-        "coveredByTaskIds": [
-          "t6"
-        ]
-      },
-      {
-        "lldStrategyItem": "real pnpm and real current Yarn, when installed, are not started by the collector",
-        "coveredByTaskIds": [
-          "t6"
-        ]
-      },
-      {
-        "lldStrategyItem": "real claude with the review's session arguments, a dummy key and an unreachable address runs no repository hook or apiKeyHelper, from settings.json and settings.local.json",
+        "lldStrategyItem": "src/workflow/security-review/__tests__/collect-dependency-advisories.live.test.ts",
         "coveredByTaskIds": [
           "t6"
         ]
@@ -416,27 +386,27 @@
     {
       "id": "c1",
       "kind": "prior-artifact",
-      "ref": "LLD s1 contract details"
+      "ref": "LLD-4070496962fd438d-s1 contract details"
     },
     {
       "id": "c2",
       "kind": "prior-artifact",
-      "ref": "LLD s1 data model changes (AuditWorkspace, PerManagerModeEntry, SecurityAdvisoryEvidence)"
+      "ref": "LLD-4070496962fd438d-s1 data model changes"
     },
     {
       "id": "c3",
       "kind": "prior-artifact",
-      "ref": "LLD s1 error paths, edge cases and invariants"
+      "ref": "LLD-4070496962fd438d-s1 error paths"
     },
     {
       "id": "c4",
       "kind": "prior-artifact",
-      "ref": "LLD s1 test strategy"
+      "ref": "LLD-4070496962fd438d-s1 test strategy"
     },
     {
       "id": "c5",
       "kind": "prior-artifact",
-      "ref": "LLD s1 migration steps and backward compatibility"
+      "ref": "LLD-4070496962fd438d-s1 migration"
     }
   ]
 }

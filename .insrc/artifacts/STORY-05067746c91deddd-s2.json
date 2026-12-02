@@ -40,6 +40,17 @@
           "revision": 1,
           "at": "2026-12-02T09:26:43.746Z",
           "externalId": "7340906254"
+        },
+        {
+          "target": {
+            "entityId": "LLD-05067746c91deddd-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md"
+          },
+          "revision": 3,
+          "at": "2026-12-02T18:15:07.232Z",
+          "externalId": "7354218610"
         }
       ],
       "binding": {

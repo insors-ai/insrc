@@ -29,7 +29,8 @@ function physicalSteps(path: string): string[] {
 	let current = root;
 	try { current = realpathSync.native(root); } catch { /* the root as it is */ }
 	const steps = [current];
-	for (const name of absolute.slice(root.length).split(/[\\/]+/)) {
+	// A backslash separates names on Windows only; elsewhere it is part of a name.
+	for (const name of absolute.slice(root.length).split(process.platform === 'win32' ? /[\\/]+/ : /\/+/)) {
 		if (name === '' || name === '.') { continue; }
 		if (name === '..') {
 			current = dirname(current);

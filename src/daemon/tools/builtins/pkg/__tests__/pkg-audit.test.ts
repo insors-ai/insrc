@@ -574,3 +574,29 @@ test("an interpreter line is read exactly as the system reads it: control charac
 		assert.match((check('#!/usr/bin/env no such') as { reason: string }).reason, /env options or assignments/);
 	} finally { s.cleanup(); }
 });
+
+test('a backslash in a name is part of the name outside Windows: a link, program or repository so named is judged on what it is', { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		// A link called 'home\\alias' to the repository.
+		const alias = join(s.root, 'home\\alias');
+		symlinkSync(s.repo, alias);
+		assert.equal(isInsideRepo(alias, s.repo), true);
+		assert.equal(reviewedRepoEnvironment(s.repo, { HOME: alias, TMPDIR: s.tools })['HOME'], undefined);
+
+		// An interpreter named through such a link.
+		const payload = s.program(join(s.repo, 'payload'));
+		s.program(join(s.tools, 'tool'), `#!${alias}/payload\n`);
+		assert.match((findReviewedProgram('tool', s.repo, { PATH: s.tools }) as { reason: string }).reason, /interpreter of tool leads into/);
+		assert.ok(payload.length > 0);
+
+		// A repository whose own name holds a backslash, reached through a link.
+		const odd = join(s.root, 'repo\\name');
+		mkdirSync(odd);
+		const oddLink = join(s.root, 'odd-link');
+		symlinkSync(odd, oddLink);
+		assert.equal(isInsideRepo(oddLink, odd), true);
+		assert.equal(isInsideRepo(join(odd, 'sub'), odd), true);
+		assert.equal(isInsideRepo(join(s.root, 'repo'), odd), false);
+	} finally { s.cleanup(); }
+});

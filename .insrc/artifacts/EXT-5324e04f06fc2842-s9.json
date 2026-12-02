@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796234685934-8576q2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T18:05:27.629Z",
+    "epicCreatedAt": "2026-12-02T15:00:33.186Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "client"
+        }
+      ]
+    },
+    "elapsedMs": 40445,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "5324e04f06fc2842",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s9",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e01c85c69fadcbf014c1db590e1b102b2d8c4b69adabe3adf42bf2b045310edf",
+        "at": "2026-12-02T18:05:27.630Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T19:17:33.958Z",
+        "override": {
+          "reason": "Automated reviews are unavailable (being rewritten); the user approved the s9 extension record in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "scope": "M",
+    "notify": "Extends Epic `shared-language-coverage-foundation-reviews` (DEF-5324e04f06fc2842), building on its approved HLD-5324e04f06fc2842 and the drafted LLDs of s1 and s2: adds one Story, s9, that owns the assembly of dispatch, advisory lookup, coverage entries and the stop rule, and its wiring into the security review. It does not change any existing Story's acceptance criteria.",
+    "addedStory": {
+      "id": "s9",
+      "title": "Run a complete audit in one step",
+      "userValue": "A reviewer who runs the security review gets one audit that finds every language's projects, looks up advisories for the public packages, records every outcome as a coverage entry and stops with a named reason when coverage is missing, without each language epic building that assembly again.",
+      "acceptanceCriteria": [
+        {
+          "id": "ac1",
+          "given": "a repository whose projects are all audited by registered language units",
+          "when": "the security review runs",
+          "then": "the review completes, and every dependency of every project has its advisory outcome (matched, clean, not checked or unavailable) present as a coverage entry",
+          "operationalizes": []
+        },
+        {
+          "id": "ac2",
+          "given": "dependencies the review cannot look up (a private package, a git or tarball source, an undeclared proxy, an unknown source)",
+          "when": "the security review runs",
+          "then": "each appears as not checked with its reason and never as clean, and those dependencies alone do not stop the review",
+          "operationalizes": []
+        },
+        {
+          "id": "ac3",
+          "given": "an advisory service that is unreachable or answers unreadably",
+          "when": "the security review runs",
+          "then": "the affected packages appear as unavailable and the review stops, naming them and what would resolve it",
+          "operationalizes": []
+        },
+        {
+          "id": "ac4",
+          "given": "a unit that failed or could not run, a graph that could not be established, a refused tooling session or an ecosystem no unit recognises",
+          "when": "the security review runs",
+          "then": "the review stops, returns no findings and no clean verdict, and names what is missing and what would resolve it",
+          "operationalizes": []
+        },
+        {
+          "id": "ac5",
+          "given": "a repository whose only audited projects are npm, pip-family or cargo, which the existing audit handles",
+          "when": "the security review runs",
+          "then": "those audits behave as they do today",
+          "operationalizes": []
+        }
+      ]
+    },
+    "amendmentId": "AMD-5324e04f06fc2842-1",
+    "evidence": [
+      {
+        "kind": "existing-epic",
+        "ref": "5324e04f06fc2842"
+      },
+      {
+        "kind": "code",
+        "ref": "src/workflow/security-review/collect-dependency-advisories.ts:64",
+        "quote": "readonly unavailableSources: readonly string[];"
+      },
+      {
+        "kind": "code",
+        "ref": "src/workflow/security-review/dependency-sbom-evidence-provider.ts",
+        "quote": "export function createDependencySbomEvidenceProvider(repoPath: string): EvidenceProvider {"
+      },
+      {
+        "kind": "doc",
+        "ref": "docs/epics/shared-language-coverage-foundation-reviews-E202612025324e04f/HLD.md"
+      }
+    ],
+    "nextAction": {
+      "command": "insrc_workflow_step phase=start workflow=design.story params={\"epicHash\":\"5324e04f06fc2842\",\"storyId\":\"s9\"}",
+      "description": "Approve the HLD amendment (`AMD-5324e04f06fc2842-1`) and the updated Epic, then run `design.story` for the new Story `s9` to produce its LLD."
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "5324e04f06fc2842"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:64",
+      "quotedText": "readonly unavailableSources: readonly string[];"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-sbom-evidence-provider.ts",
+      "quotedText": "export function createDependencySbomEvidenceProvider(repoPath: string): EvidenceProvider {"
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/epics/shared-language-coverage-foundation-reviews-E202612025324e04f/HLD.md"
+    }
+  ]
+}

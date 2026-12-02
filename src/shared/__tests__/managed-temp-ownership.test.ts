@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdir, mkdtemp, readFile, realpath, readdir, rename, rm, stat, symlink, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -257,6 +258,50 @@ test('cleanup distinguishes registered and unregistered paths and rejects stale 
   await unlink(f.registryPath);
   assert.equal((await storage.observe(f.scope, unknown)).kind, 'uncertain');
   await assert.rejects(f.authority.listScopes(), /incomplete/);
+});
+
+test('registration and renewal compete with claims on the same managed target', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  let time = anchor(100);
+  const writer = new ManagedTempOwnership(f.authority, { leaseMs: 50, clock: () => time });
+  const sweeper = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 50 });
+  const active = await writer.allocate(f.scope, 'scratch', owner);
+  const renewable = await sweeper.observe(f.scope, active.entry.id);
+  assert.equal(renewable.kind, 'registered');
+  time = anchor(120);
+  const [renewed, liveClaim] = await Promise.allSettled([
+    writer.renew(active.leaseId, owner), sweeper.compareAndClaim(renewable),
+  ]);
+  assert.ok(liveClaim.status === 'fulfilled' && liveClaim.value.kind !== 'granted');
+  if (renewed.status === 'rejected') {
+    assert.ok(renewed.reason instanceof TempBusyError);
+    assert.equal((await writer.renew(active.leaseId, owner)).expiresAt, 170);
+  } else {
+    assert.equal(renewed.value.expiresAt, 170);
+  }
+  assert.equal((await sweeper.compareAndClaim(renewable)).kind, 'stale');
+
+  const stagedId = randomUUID();
+  await mkdir(join(f.scope.root, stagedId), { mode: 0o700 });
+  const absent = await sweeper.observe(f.scope, stagedId);
+  assert.equal(absent.kind, 'proven-absent');
+  const [registered, claim] = await Promise.allSettled([
+    writer.registerExisting(f.scope, stagedId, 'cache', owner), sweeper.compareAndClaim(absent),
+  ]);
+  assert.equal(claim.status, 'fulfilled');
+  if (registered.status === 'fulfilled') {
+    assert.equal(registered.value.entry.id, stagedId);
+    assert.notEqual(claim.value.kind, 'granted');
+    const observed = await sweeper.observe(f.scope, stagedId);
+    assert.equal(observed.kind, 'registered');
+    assert.equal((await sweeper.compareAndClaim(observed)).kind, 'protected');
+  } else {
+    assert.ok(registered.reason instanceof TempBusyError);
+    assert.equal(claim.value.kind, 'granted');
+    await assert.rejects(writer.registerExisting(f.scope, stagedId, 'cache', owner), TempBusyError);
+    assert.equal((await sweeper.observe(f.scope, stagedId)).kind, 'proven-absent');
+  }
 });
 
 test('symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims', async t => {

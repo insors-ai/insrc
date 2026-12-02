@@ -471,14 +471,25 @@ export class ManagedTempOwnership {
   }
 
   async allocate(scope: ManagedTempScope, category: TempClass, owner: TempOwner): Promise<TempLease> {
+    return this.#allocateEntry(scope, category, owner);
+  }
+
+  /** Register an already staged private directory before producer writes begin. */
+  async registerExisting(scope: ManagedTempScope, entryId: string, category: TempClass, owner: TempOwner): Promise<TempLease> {
+    if (!uuid.test(entryId)) throw new TempOwnershipError('Invalid staged managed temp entry');
+    return this.#allocateEntry(scope, category, owner, entryId);
+  }
+
+  async #allocateEntry(scope: ManagedTempScope, category: TempClass, owner: TempOwner, stagedId?: string): Promise<TempLease> {
     await this.#verifyScope(scope);
     this.#verifyOwner(owner);
     if (!retentionClass.safeParse(category).success) throw new TempOwnershipError('Unknown managed temp retention class');
     const key = keyOf(scope);
-    const directory = await this.#scopeStorage(key, true);
+    const directory = await this.#scopeStorage(key, stagedId === undefined);
     return this.#withGuard(directory, async guard => {
       this.#verifyOwner(owner);
       const existing = await readRegistry(directory);
+      if (existing === undefined && stagedId !== undefined) throw new TempOwnershipError('A staged entry requires an admitted scope registry');
       const registry: Registry = existing === undefined
         ? { version: 1 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
         : await this.#loadScope(directory, key);
@@ -487,15 +498,29 @@ export class ManagedTempOwnership {
         throw new TempOwnershipError('Managed temp scope has payload with no verified registry');
       }
       const entry: EntryRecord = {
-        id: randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
+        id: stagedId ?? randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
         state: 'allocating', inactiveAt: null, pinned: false, pinGeneration: 0, evidenceHold: null, launches: [],
       };
       if (registry.claims.some(claim => overlaps(claim.target, entry.id))) throw new TempBusyError('A cleanup claim overlaps this allocation');
+      const entryPath = join(scope.root, entry.id);
+      let stagedIdentity: Awaited<ReturnType<typeof candidateIdentity>>;
+      if (stagedId !== undefined) {
+        if (registry.entries.some(item => item.id === stagedId)) throw new TempOwnershipError('Staged entry already has a registry record');
+        stagedIdentity = await this.#targetIdentity(registry, stagedId);
+        await privateDirectory(entryPath, false);
+        if (stagedIdentity?.type !== 'directory' || (await readdir(entryPath)).length !== 0) {
+          throw new TempOwnershipError('Staged managed temp entry must be an empty private directory');
+        }
+      }
       registry.entries.push(entry);
       await commitRegistry(directory, registry, guard);
       this.options.atAllocationBoundary?.('reservation-durable');
       guard.assertOwned();
-      await mkdir(join(scope.root, entry.id), { mode: 0o700 });
+      if (stagedId === undefined) {
+        await mkdir(entryPath, { mode: 0o700 });
+      } else if (!isDeepStrictEqual(stagedIdentity, await this.#targetIdentity(registry, stagedId))) {
+        throw new TempOwnershipError('Staged managed temp entry changed during registration');
+      }
       await syncDirectory(scope.root);
       this.options.atAllocationBoundary?.('payload-created');
       this.#verifyOwner(owner);

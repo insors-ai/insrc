@@ -135,9 +135,9 @@ test('real npm audit from an audit folder against a local registry stand-in retu
 			packages: {
 				'': { name: 'app', version: '1.0.0', workspaces: ['packages/*'] },
 				'node_modules/a': { resolved: 'packages/a', link: true },
-				'node_modules/left-pad': { version: '1.3.0', resolved: 'https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz' },
-				'node_modules/other': { version: '2.0.0', resolved: 'https://registry.npmjs.org/other/-/other-2.0.0.tgz' },
-				'node_modules/tool': { version: '3.0.0', resolved: 'https://registry.npmjs.org/tool/-/tool-3.0.0.tgz', dev: true },
+				'node_modules/left-pad': { version: '1.3.0', resolved: `${registry}left-pad/-/left-pad-1.3.0.tgz` },
+				'node_modules/other': { version: '2.0.0', resolved: `${registry}other/-/other-2.0.0.tgz` },
+				'node_modules/tool': { version: '3.0.0', resolved: `${registry}tool/-/tool-3.0.0.tgz`, dev: true },
 				'packages/a': { name: 'a', version: '1.0.0', dependencies: { 'left-pad': '1.3.0' } },
 			},
 		}));

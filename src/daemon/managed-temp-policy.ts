@@ -72,14 +72,19 @@ export async function sampleManagedTempVolume(
       throw new Error('Managed temp volume root changed before sampling');
     }
     // Query the held directory so a pathname replacement cannot redirect statfs.
-    const fdMount = await readFile(`/proc/self/fdinfo/${root.fd}`, 'utf8');
-    const mount = /^mnt_id:\s+([1-9][0-9]*)$/m.exec(fdMount)?.[1];
-    if (mount === undefined) throw new Error('Managed temp volume mount identity is unavailable');
+    const mount = await managedTempMountId(root.fd);
     const stats = await statfs(`/proc/self/fd/${root.fd}`, { bigint: true });
     return { device, mount, ...managedTempVolumeUsage(stats) };
   } finally {
     await root.close();
   }
+}
+
+export async function managedTempMountId(fd: number): Promise<string> {
+  const fdInfo = await readFile(`/proc/self/fdinfo/${fd}`, 'utf8');
+  const mount = /^mnt_id:[ \t]+([1-9][0-9]*)$/m.exec(fdInfo)?.[1];
+  if (mount === undefined) throw new Error('Managed temp volume mount identity is unavailable');
+  return mount;
 }
 
 export function sameManagedTempVolume(before: ManagedTempVolumeSample, after: ManagedTempVolumeSample): boolean {

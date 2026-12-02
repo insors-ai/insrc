@@ -1,0 +1,261 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { constants } from 'node:fs';
+import type { BigIntStats } from 'node:fs';
+import { lstat, open, opendir, rename, unlink } from 'node:fs/promises';
+import type { FileHandle } from 'node:fs/promises';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
+import { currentManagedTempClock, managedTempInactiveElapsed } from '../shared/managed-temp-ownership.js';
+import type { ProvenAbsentObservation, TempInactivityAnchor } from '../shared/managed-temp-ownership.js';
+import { managedTempMountId } from './managed-temp-policy.js';
+import type { ManagedTempVolumeSample } from './managed-temp-policy.js';
+
+const windowMs = 86_400_000;
+const maxRecords = 256;
+const maxCheckpointBytes = 2 * 1024 * 1024;
+const scopeKey = z.string().regex(/^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})$/);
+const inode = z.string().regex(/^\d+$/);
+const anchor = z.object({
+  boot: z.string().uuid(), wallMs: z.number().int().nonnegative().safe(), uptimeMs: z.number().int().nonnegative().safe(),
+}).strict();
+const endpoint = z.object({
+  scopeKey, target: z.string().min(1).max(4096), fingerprint: z.string().regex(/^[a-f0-9]{64}$/), completedAt: anchor,
+}).strict();
+const checkpoint = z.object({
+  version: z.literal(1), device: inode, mount: inode, cursor: scopeKey.nullable(), endpoints: z.array(endpoint).max(maxRecords),
+}).strict();
+export type TempStabilityCheckpoint = z.infer<typeof checkpoint>;
+
+interface TempTreeEntry {
+  readonly path: string;
+  readonly device: string;
+  readonly inode: string;
+  readonly changeNs: string;
+  readonly modifiedNs: string;
+  readonly size: string;
+  readonly links: string;
+  readonly mode: string;
+  readonly type: 'directory' | 'file';
+}
+
+export interface TempSubtreeProof {
+  readonly scopeKey: string;
+  readonly target: string;
+  readonly rootIdentity: ProvenAbsentObservation['rootIdentity'];
+  readonly identity: ProvenAbsentObservation['identity'];
+  readonly mount: string;
+  readonly entries: readonly TempTreeEntry[];
+  readonly fingerprint: string;
+  readonly startedAt: TempInactivityAnchor;
+  readonly completedAt: TempInactivityAnchor;
+}
+
+export type TempSubtreeScan =
+  | { readonly kind: 'complete'; readonly proof: TempSubtreeProof }
+  | { readonly kind: 'bounded'; readonly frontier: readonly string[]; readonly reason: string }
+  | { readonly kind: 'uncertain'; readonly reason: string };
+
+export type TempStabilityDecision =
+  | { readonly kind: 'protected' | 'waiting' }
+  | { readonly kind: 'ready'; readonly firstAt: TempInactivityAnchor; readonly proof: TempSubtreeProof };
+
+class ScanBound extends Error {}
+
+function entry(path: string, stat: BigIntStats): TempTreeEntry {
+  if (!stat.isDirectory() && !stat.isFile()) throw new Error('Managed subtree contains an unsupported entry type');
+  return {
+    path, device: String(stat.dev), inode: String(stat.ino), changeNs: String(stat.ctimeNs),
+    modifiedNs: String(stat.mtimeNs), size: String(stat.size), links: String(stat.nlink),
+    mode: String(stat.mode), type: stat.isDirectory() ? 'directory' : 'file',
+  };
+}
+
+/** Capture a bounded, read-only endpoint. Frontier hints require independent authority observations. */
+export async function scanManagedTempSubtree(
+  observation: ProvenAbsentObservation,
+  volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>,
+  maxNodes = 256,
+  clock = currentManagedTempClock,
+): Promise<TempSubtreeScan> {
+  const target = observation.target;
+  const frontier = new Set<string>();
+  const entries: TempTreeEntry[] = [];
+  const startedAt = clock();
+  const heldPath = (fd: number) => `/proc/self/fd/${fd}`;
+  const walk = async (parent: FileHandle, name: string, relative: string, depth: number): Promise<void> => {
+    if (depth !== 0) frontier.add(`${target}/${relative}`);
+    if (entries.length >= maxNodes || depth > 32) throw new ScanBound('Managed subtree exceeds the scan budget');
+    const path = join(heldPath(parent.fd), name);
+    const before = entry(relative, await lstat(path, { bigint: true }));
+    const opened = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+      | (before.type === 'directory' ? constants.O_DIRECTORY : 0));
+    try {
+      if (before.device !== volume.device || await managedTempMountId(opened.fd) !== volume.mount
+        || !isDeepStrictEqual(before, entry(relative, await opened.stat({ bigint: true })))) {
+        throw new Error('Managed subtree identity or mount changed');
+      }
+      entries.push(before);
+      if (before.type === 'directory') {
+        const directory = await opendir(heldPath(opened.fd));
+        const names = new Set<string>();
+        for await (const child of directory) {
+          if (names.has(child.name)) throw new Error('Managed subtree has ambiguous file names');
+          names.add(child.name);
+          await walk(opened, child.name, relative ? `${relative}/${child.name}` : child.name, depth + 1);
+        }
+      }
+      if (!isDeepStrictEqual(before, entry(relative, await lstat(path, { bigint: true })))) {
+        throw new Error('Managed subtree changed during observation');
+      }
+    } finally {
+      await opened.close();
+    }
+  };
+  const parents: FileHandle[] = [];
+  const ancestors: { path: string; device: bigint; inode: bigint }[] = [];
+  try {
+    const targetParts = target.split('/');
+    if (targetParts.length > 33 || targetParts.some(part => !part || part === '.' || part === '..' || part.includes('\\') || part.includes('\0'))) {
+      throw new Error('Invalid managed subtree target');
+    }
+    if (!Number.isSafeInteger(maxNodes) || maxNodes <= 0 || maxNodes > 4096) throw new Error('Invalid managed subtree scan budget');
+    const flags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_DIRECTORY;
+    const root = await open(observation.scope.root, flags);
+    parents.push(root);
+    const verifyRoot = async () => {
+      const current = await lstat(observation.scope.root, { bigint: true });
+      if (!current.isDirectory() || String(current.dev) !== observation.rootIdentity.device
+        || String(current.ino) !== observation.rootIdentity.inode || observation.rootIdentity.device !== volume.device) {
+        throw new Error('Managed scope root changed');
+      }
+    };
+    await verifyRoot();
+    const rootStat = await root.stat({ bigint: true });
+    if (String(rootStat.dev) !== volume.device || String(rootStat.ino) !== observation.rootIdentity.inode
+      || await managedTempMountId(root.fd) !== volume.mount) throw new Error('Managed scope mount changed');
+    let parent = root;
+    for (const part of targetParts.slice(0, -1)) {
+      const path = join(heldPath(parent.fd), part);
+      parent = await open(path, flags);
+      parents.push(parent);
+      if (await managedTempMountId(parent.fd) !== volume.mount) throw new Error('Managed subtree parent crosses a mount');
+      const info = await parent.stat({ bigint: true });
+      ancestors.push({ path, device: info.dev, inode: info.ino });
+    }
+    await walk(parent, targetParts.at(-1) ?? '', '', 0);
+    for (const ancestor of ancestors) {
+      const info = await lstat(ancestor.path, { bigint: true });
+      if (!info.isDirectory() || info.dev !== ancestor.device || info.ino !== ancestor.inode) {
+        throw new Error('Managed subtree parent changed during observation');
+      }
+    }
+    await verifyRoot();
+    const first = entries[0];
+    const expected = observation.identity;
+    if (first === undefined || first.device !== expected.device || first.inode !== expected.inode
+      || first.changeNs !== expected.changeNs || first.type !== expected.type) throw new Error('Managed subtree target no longer matches observation');
+    entries.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    const key = observation.scope.kind === 'project' ? observation.scope.projectKey : observation.scope.scopeKey;
+    const metadata = { scopeKey: key, target, rootIdentity: observation.rootIdentity, identity: expected, mount: volume.mount, entries };
+    const completedAt = clock();
+    if (managedTempInactiveElapsed(startedAt, completedAt) === undefined) throw new Error('Managed subtree clock changed during observation');
+    return { kind: 'complete', proof: {
+      ...metadata, fingerprint: createHash('sha256').update(JSON.stringify(metadata)).digest('hex'), startedAt, completedAt,
+    } };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return error instanceof ScanBound ? { kind: 'bounded', frontier: [...frontier], reason } : { kind: 'uncertain', reason };
+  } finally {
+    for (const parent of parents.reverse()) await parent.close();
+  }
+}
+
+/** Stable round-robin ordering even when the last scope has been removed. */
+export function rotateManagedTempScopes(keys: readonly string[], cursor: string | null): string[] {
+  const ordered = [...keys].sort();
+  if (cursor === null) return ordered;
+  const next = ordered.findIndex(key => key > cursor);
+  return next < 0 ? ordered : [...ordered.slice(next), ...ordered.slice(0, next)];
+}
+
+/** Reobserve matured checkpoints before spending budget on new first endpoints. */
+export function readyManagedTempStabilityTargets(
+  state: TempStabilityCheckpoint, key: string, now: TempInactivityAnchor,
+): string[] {
+  return state.endpoints
+    .filter(first => first.scopeKey === key && (managedTempInactiveElapsed(first.completedAt, now) ?? -1) >= windowMs)
+    .map(first => first.target);
+}
+
+export function forgetManagedTempStability(state: TempStabilityCheckpoint, key: string, target: string): void {
+  const index = state.endpoints.findIndex(item => item.scopeKey === key && item.target === target);
+  if (index >= 0) state.endpoints.splice(index, 1);
+}
+
+export function trackManagedTempStability(
+  state: TempStabilityCheckpoint, key: string, target: string, scan: TempSubtreeScan,
+): TempStabilityDecision {
+  const index = state.endpoints.findIndex(item => item.scopeKey === key && item.target === target);
+  const prior = state.endpoints[index];
+  if (scan.kind !== 'complete' || scan.proof.mount !== state.mount || scan.proof.rootIdentity.device !== state.device
+    || scan.proof.scopeKey !== key || scan.proof.target !== target) {
+    forgetManagedTempStability(state, key, target);
+    return { kind: 'protected' };
+  }
+  const { proof } = scan;
+  if (prior?.fingerprint === proof.fingerprint) {
+    const elapsed = managedTempInactiveElapsed(prior.completedAt, proof.startedAt);
+    if (elapsed !== undefined) return elapsed >= windowMs
+      ? { kind: 'ready', firstAt: prior.completedAt, proof } : { kind: 'waiting' };
+  }
+  forgetManagedTempStability(state, key, target);
+  if (state.endpoints.length < maxRecords) {
+    state.endpoints.push({ scopeKey: key, target, fingerprint: proof.fingerprint, completedAt: proof.completedAt });
+  }
+  return { kind: 'waiting' };
+}
+
+function checkpointPath(directory: string, device: string): string {
+  return join(directory, `sweep-stability-${inode.parse(device)}.json`);
+}
+
+export async function readManagedTempStability(
+  directory: string, volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>,
+): Promise<TempStabilityCheckpoint> {
+  const empty: TempStabilityCheckpoint = { version: 1, device: volume.device, mount: volume.mount, cursor: null, endpoints: [] };
+  const file = await open(checkpointPath(directory, volume.device), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    .catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
+  if (file === undefined) return empty;
+  try {
+    const info = await file.stat();
+    if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o077) !== 0 || info.size > maxCheckpointBytes) {
+      throw new Error('Managed temp stability checkpoint is not a private, bounded file');
+    }
+    const bytes = Buffer.alloc(info.size + 1);
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
+    if (bytesRead !== info.size) throw new Error('Managed temp stability checkpoint changed during read');
+    const state = checkpoint.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
+    if (state.device !== volume.device) throw new Error('Managed temp stability checkpoint belongs to another filesystem');
+    return state.mount === volume.mount ? state : empty;
+  } finally {
+    await file.close();
+  }
+}
+
+/** The supervisor serializes checkpoint writers by backing filesystem. */
+export async function writeManagedTempStability(directory: string, state: TempStabilityCheckpoint): Promise<void> {
+  const body = JSON.stringify(checkpoint.parse(state));
+  if (Buffer.byteLength(body) > maxCheckpointBytes) throw new Error('Managed temp stability checkpoint exceeds its storage budget');
+  const staging = join(directory, `.sweep-stability-${randomUUID()}`);
+  const target = checkpointPath(directory, state.device);
+  const file = await open(staging, 'wx', 0o600);
+  try {
+    try { await file.writeFile(body); await file.sync(); } finally { await file.close(); }
+    await rename(staging, target);
+    const parent = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+    try { await parent.sync(); } finally { await parent.close(); }
+  } finally {
+    await unlink(staging).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
+  }
+}

@@ -10,7 +10,7 @@
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { runShell } from '../../shell-helper.js';
-import { cargoAuditSearchEnvironment, findReviewedProgram, isInsideRepo, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
+import { cargoAuditSearchEnvironment, findReviewedProgram, isInsideRepo, realPathOf, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
 import { registerTool } from '../../registry.js';
 import type {
   Tool, ToolApprovalGate, ToolInput, ToolResult,
@@ -513,6 +513,8 @@ export function _setPkgAuditShellForTests(fn: typeof runShell = runShell): void 
  * package.json, its lockfile and registry lines; for cargo a Cargo.lock; for a
  * Python manager a requirements file of exact pins, audited without pip. What
  * the npm and cargo files themselves hold is the caller's to check.
+ *
+ * `cwd` is the REAL path of the folder: what is checked here is what is started.
  */
 async function reviewedAuditRefusal(input: ToolInput, cwd: string): Promise<string | undefined> {
   const mgr = parseManager(input);
@@ -524,7 +526,7 @@ async function reviewedAuditRefusal(input: ToolInput, cwd: string): Promise<stri
   /** The files the audit cannot do without: an empty folder is not audit data. */
   const required = mgr === 'npm' ? ['package-lock.json', 'package.json'] : allowed;
   const requirementsPath = str(input, 'requirementsPath');
-  if (python && (requirementsPath === undefined || resolve(requirementsPath) !== resolve(cwd, 'requirements.txt') || input['noDeps'] !== true)) {
+  if (python && (requirementsPath === undefined || realPathOf(requirementsPath) !== join(cwd, 'requirements.txt') || input['noDeps'] !== true)) {
     return `with reviewedRepo, ${mgr} needs noDeps and requirementsPath naming requirements.txt in cwd`;
   }
   if (!python && (input['requirementsPath'] !== undefined || input['noDeps'] !== undefined)) {
@@ -567,23 +569,32 @@ export const pkgAuditTool: Tool = {
   },
 
   async execute(input: ToolInput): Promise<ToolResult> {
-    const cwd = str(input, 'cwd') ?? process.cwd();
+    const askedCwd = str(input, 'cwd') ?? process.cwd();
     const reviewedRepo = str(input, 'reviewedRepo');
     // A caller that asked for this protection never silently runs without it.
     if (input['reviewedRepo'] !== undefined && (reviewedRepo === undefined || !isAbsolute(reviewedRepo))) {
       return fail('pkg_audit', 'reviewedRepo must be an absolute path; nothing was started');
     }
+    // With a reviewed repository the folder and the requirements file are used as the real paths
+    // that were checked: a path with '..' after a link names a different place than its text does.
+    let cwd = askedCwd;
+    let requirementsPath = str(input, 'requirementsPath');
     if (reviewedRepo !== undefined) {
-      const refusal = isInsideRepo(cwd, reviewedRepo)
-        ? `cwd '${cwd}' is inside the reviewed repository`
-        : await reviewedAuditRefusal(input, cwd);
+      let refusal: string | undefined;
+      if (isInsideRepo(askedCwd, reviewedRepo)) {
+        refusal = `cwd '${askedCwd}' is inside the reviewed repository`;
+      } else {
+        cwd = realPathOf(askedCwd);
+        refusal = await reviewedAuditRefusal(input, cwd);
+        if (refusal === undefined && requirementsPath !== undefined) { requirementsPath = realPathOf(requirementsPath); }
+      }
       if (refusal !== undefined) { return fail('pkg_audit', `${refusal}; nothing was started`); }
     }
     const mgr = await resolveManager(input, cwd, 'pkg_audit');
     if (typeof mgr !== 'string') { return mgr; }
 
     const { argv, expectsJson, nonZeroOk } = auditArgv(mgr, {
-      requirementsPath: str(input, 'requirementsPath'), noDeps: bool(input, 'noDeps'), lockfileOnly: reviewedRepo !== undefined,
+      requirementsPath, noDeps: bool(input, 'noDeps'), lockfileOnly: reviewedRepo !== undefined,
     });
     let command = argv;
     let env: NodeJS.ProcessEnv | undefined;

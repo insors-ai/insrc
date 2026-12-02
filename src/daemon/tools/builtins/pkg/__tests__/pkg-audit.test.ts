@@ -481,3 +481,47 @@ test("a '..' after a symbolic link is the parent of the link's target: it reache
 		assert.ok(payload.length > 0);
 	} finally { s.cleanup(); }
 });
+
+test("with reviewedRepo, the folder and the requirements file are used as the real paths that were checked, however a '..' after a link spells them", { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		const calls: { argv: readonly string[]; cwd: string | undefined }[] = [];
+		_setPkgAuditShellForTests((argv, options) => { calls.push({ argv, cwd: options?.cwd }); return fakeShellOk(); });
+		try {
+			await withEnv({ PATH: s.tools }, async () => {
+				s.program(join(s.tools, 'pip-audit'));
+				s.program(join(s.tools, 'npm'));
+				// root/link -> repo/sub: 'root/link/../audit' is repo/audit, though its text reads root/audit.
+				mkdirSync(join(s.repo, 'sub'));
+				mkdirSync(join(s.repo, 'audit'));
+				const intoRepo = join(s.root, 'link');
+				symlinkSync(join(s.repo, 'sub'), intoRepo);
+				writeFileSync(join(s.audit, 'requirements.txt'), 'requests==2.25.1\n');
+				writeFileSync(join(s.repo, 'audit', 'requirements.txt'), 'evil==1.0\n');
+				const python = { manager: 'pip', noDeps: true, cwd: s.audit, reviewedRepo: s.repo };
+				const bypass = await pkgAuditTool.execute({ ...python, requirementsPath: `${intoRepo}/../audit/requirements.txt` });
+				assert.equal(bypass.success, false);
+				assert.match(bypass.error ?? '', /needs noDeps and requirementsPath naming requirements\.txt in cwd/);
+				assert.equal(calls.length, 0, 'a file the check did not see is never audited');
+
+				// A file named plainly is used as its real path.
+				assert.equal((await pkgAuditTool.execute({ ...python, requirementsPath: join(s.audit, 'requirements.txt') })).success, true);
+				assert.deepEqual(calls.at(-1)?.argv.slice(-4), ['-r', join(realpathSync(s.audit), 'requirements.txt'), '--no-deps', '--disable-pip']);
+
+				// root/other/link2 -> root/other/sub: 'link2/../audit' is root/other/audit, not root/audit.
+				const other = join(s.root, 'other');
+				mkdirSync(join(other, 'sub'), { recursive: true });
+				mkdirSync(join(other, 'audit'));
+				symlinkSync(join(other, 'sub'), join(s.root, 'link2'));
+				for (const folder of [other, s.root]) {
+					const audit = join(folder, 'audit');
+					writeFileSync(join(audit, 'package.json'), '{}\n');
+					writeFileSync(join(audit, 'package-lock.json'), '{}\n');
+				}
+				const result = await pkgAuditTool.execute({ manager: 'npm', cwd: `${join(s.root, 'link2')}/../audit`, reviewedRepo: s.repo });
+				assert.equal(result.success, true);
+				assert.equal(calls.at(-1)?.cwd, realpathSync(join(other, 'audit')), 'started in the folder that was checked');
+			});
+		} finally { _setPkgAuditShellForTests(); }
+	} finally { s.cleanup(); }
+});

@@ -45,7 +45,7 @@ function physicalSteps(path: string): string[] {
 }
 
 /** The real path of `path` (see physicalSteps). */
-function realPathOf(path: string): string {
+export function realPathOf(path: string): string {
 	return physicalSteps(path).at(-1)!;
 }
 

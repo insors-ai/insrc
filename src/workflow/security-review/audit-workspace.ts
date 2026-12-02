@@ -28,6 +28,7 @@ import { isInsideRepo } from '../../daemon/tools/reviewed-repo-env.js';
 import { getLogger } from '../../shared/logger.js';
 import { PATHS } from '../../shared/paths.js';
 import type { RequirementsSnapshot } from './dependency-advisories.js';
+import { isRegistrySettingName, quotedSettingName } from './npmrc-registry.js';
 import { generateLockfileExport, generatePipRequirementsExport, shownRepositoryText } from './lockfile-export.js';
 
 const log = getLogger('workflow:audit-workspace');
@@ -317,8 +318,13 @@ function registryLines(manifestDir: string): string[] {
 		const number = index + 1;
 		if (line === '' || line.startsWith(';') || line.startsWith('#')) { return; }
 		if (line.startsWith('[')) { refuse(number, 'is a section header'); }
-		// A quoted key may spell any setting name.
-		if (line.startsWith('"') || line.startsWith('\'')) { refuse(number, 'has a quoted setting name'); }
+		// A quoted key may spell any setting name: it is read as the ini reader reads it, and only a registry
+		// setting (or one that cannot be read) stops the project; any other is not the audit's business.
+		if (line.startsWith('"') || line.startsWith('\'')) {
+			const name = quotedSettingName(line);
+			if (name === null || isRegistrySettingName(name)) { refuse(number, 'has a quoted setting name that is, or may be, a registry setting'); }
+			return;
+		}
 		const equals = line.indexOf('=');
 		const key = (equals < 0 ? line : line.slice(0, equals)).trim();
 		// '//host/:_authToken=...' is a credential for one host, not a registry setting.

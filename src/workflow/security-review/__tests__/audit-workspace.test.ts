@@ -109,6 +109,12 @@ test('the npm audit folder holds only the reduced manifest, the lockfile and all
 		assert.deepEqual(readdirSync(plain.dir).sort(), ['package-lock.json', 'package.json']);
 		plain.remove();
 
+		// A quoted name that decodes to another setting is any other line: not carried, not a reason to refuse.
+		s.put('.npmrc', 'registry=https://registry.example/\n"save-exact"=true\n\'omit\'=dev\n');
+		const quotedOther = built(s.build('npm'));
+		assert.equal(readFileSync(join(quotedOther.dir, '.npmrc'), 'utf8'), 'registry=https://registry.example/\n');
+		quotedOther.remove();
+
 		// After a refusal nothing stays behind.
 		assert.equal(refusal(s.build('npm', 'packages/my member')).reason, 'no package-lock.json in this directory');
 		assert.equal(refusal(s.build('npm', 'node_modules')).reason, 'no package.json in this directory');

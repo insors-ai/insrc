@@ -14,18 +14,56 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** What a line contributes: its own text when it is a registry setting, the word below for
- *  a section header or a quoted name (the audit folder builder refuses the file for either,
- *  whatever they say), and nothing for any other line. A host credential ('//host/:_authToken')
- *  is none. */
-const REFUSED_FORM = '(a section header or a quoted name: the file is not carried over)';
+/** Whether a setting name is one the audit folder builder acts on: exactly 'registry' or '@scope:registry'
+ *  (npm also reads a name only up to a ';' or '#'; a host credential '//host/:_authToken' is none). A setting
+ *  that merely has 'registry' in its name, such as omit-lockfile-registry-resolved, is not one. */
+export function isRegistrySettingName(name: string): boolean {
+	const key = (name.trim().split(/[;#]/)[0] ?? '').trim();
+	return /^(?:.*:)?registry(?:\[\])?$/i.test(key) && !key.startsWith('//');
+}
+
+/**
+ * The name a quoted setting line spells (`"name"=...` or `'name'=...`), decoded the way the ini reader
+ * decodes it: a double-quoted name is a JSON string (so `"\u0072egistry"` is `registry`), a single-quoted
+ * one is taken as written. Null when the line cannot be decoded, which callers treat as unknown, never as
+ * unrelated.
+ */
+export function quotedSettingName(line: string): string | null {
+	const quote = line[0];
+	let end = -1;
+	if (quote === '"') {
+		for (let i = 1; i < line.length; i += line[i] === '\\' ? 2 : 1) {
+			if (line[i] === '"') { end = i; break; }
+		}
+	} else if (quote === '\'') {
+		end = line.indexOf('\'', 1);
+	}
+	if (end < 0) { return null; }
+	const rest = line.slice(end + 1).trim();
+	if (rest !== '' && !rest.startsWith('=')) { return null; }
+	if (quote === '\'') { return line.slice(1, end); }
+	try {
+		const decoded: unknown = JSON.parse(line.slice(0, end + 1));
+		return typeof decoded === 'string' ? decoded : null;
+	} catch {
+		return null;
+	}
+}
+
+/** What a line contributes: its own text when it is a registry setting, the word below for a section
+ *  header or a quoted name that is, or may be, a registry setting (the audit folder builder refuses the file
+ *  for those, whatever they say), and nothing for any other line -- a quoted name that decodes to some other
+ *  setting included. A host credential ('//host/:_authToken') is none. */
+const REFUSED_FORM = '(a section header or a quoted registry name: the file is not carried over)';
 function contribution(line: string): string | undefined {
 	if (line === '' || line.startsWith(';') || line.startsWith('#')) { return undefined; }
-	if (/^[["']/.test(line)) { return REFUSED_FORM; }
-	// Exactly the names the audit folder builder carries over ('registry' and '@scope:registry'); a setting
-	// that merely has 'registry' in its name, such as omit-lockfile-registry-resolved, is not one.
+	if (line.startsWith('[')) { return REFUSED_FORM; }
+	if (line.startsWith('"') || line.startsWith('\'')) {
+		const name = quotedSettingName(line);
+		return name === null || isRegistrySettingName(name) ? REFUSED_FORM : undefined;
+	}
 	const key = ((line.split('=')[0] ?? '').trim().split(/[;#]/)[0] ?? '').trim();
-	return /^(?:.*:)?registry(?:\[\])?$/i.test(key) && !key.startsWith('//') ? line : undefined;
+	return isRegistrySettingName(key) ? line : undefined;
 }
 
 /**

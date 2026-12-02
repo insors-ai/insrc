@@ -1260,11 +1260,16 @@ test('collectDependencyAdvisories: npm -- the project .npmrc need not be a revie
 		assert.notEqual(await identityWith('registry=https://one.example/\n@a:registry=https://one.example/\n'), one);
 		// A setting that only has 'registry' in its name is not one the audit carries over.
 		assert.equal(await identityWith('registry=https://one.example/\nomit-lockfile-registry-resolved=true\n'), one);
-		// A quoted name or a section header makes the audit refuse the file whatever it says: one outcome, whatever the line holds.
-		const refused = await identityWith('registry=https://one.example/\n"save-exact"=true\n');
+		// A quoted name that decodes to another setting is any other line; a quoted registry name, however spelled,
+		// and a section header make the audit refuse the file: one outcome, whatever the line holds.
+		assert.equal(await identityWith('registry=https://one.example/\n"save-exact"=true\n'), one);
+		assert.equal(await identityWith("registry=https://one.example/\n'save-exact'=false\n"), one);
+		const refused = await identityWith('registry=https://one.example/\n"registry"=https://two.example/\n');
 		assert.notEqual(refused, one);
-		assert.equal(await identityWith('registry=https://one.example/\n"save-exact"=false\n'), refused);
-		assert.equal(await identityWith('registry=https://one.example/\n"save-exact"=false\n[section]\n'), refused);
+		assert.equal(await identityWith('registry=https://one.example/\n"\\u0072egistry"=https://three.example/\n'), refused);
+		assert.equal(await identityWith("registry=https://one.example/\n'@a:registry'=https://four.example/\n"), refused);
+		assert.equal(await identityWith('registry=https://one.example/\n[section]\n'), refused);
+		assert.equal(await identityWith('registry=https://one.example/\n"unterminated=true\n'), refused);
 		// A change that cannot alter the registry leaves the identity as it was.
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=literal\nsave-exact=true\n; note\n'), one);
 		assert.equal(await identityWith('registry=https://one.example/\n//registry.example/:_authToken=another\nsave-exact=false\n'), one);

@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1796198584223-zt4trq",
+    "runId": "wf-1796211541601-mjn7hx",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-02T08:11:13.521Z",
+    "createdAt": "2026-12-02T11:45:55.603Z",
     "attribution": {
       "outputs": [
         {
@@ -14,24 +14,24 @@
         }
       ]
     },
-    "elapsedMs": 486568,
+    "elapsedMs": 411690,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicHash": "2846f076fd5f785f",
     "epicSlug": "linked-scratchpads-vs-code",
     "storyId": "s4",
-    "hldBaseRunId": "wf-1796193218309-nqirdr",
-    "hldEffectiveHash": "576717440586904de1a5d36ba8269bc2a97d19e4ae2e136f933723f4d3999cd2",
+    "hldBaseRunId": "wf-1796210265848-q31biq",
+    "hldEffectiveHash": "a04b6c94316f85a3c8c98e4e53b577b01b375c6a396f1eadb40585cfc256ef79",
     "hldAmendmentsApplied": [],
     "storyTitle": "Dated entries in pads",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 3,
-        "contentHash": "5159a109af57a89c0c45576e60a25d5b56d01d9f2232f0cf0d85b50e8cb2940d",
-        "at": "2026-12-02T08:11:14.490Z",
+        "number": 4,
+        "contentHash": "a97a693abf3ac7a9ce4e25764c0b05603f7e94d6317287d8236e7e104b3cd1c4",
+        "at": "2026-12-02T11:45:56.475Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -40,13 +40,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 3,
+        "revision": 4,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-02T08:22:15.875Z"
+        "at": "2026-12-02T11:56:36.920Z"
       }
     },
     "envelope": {
@@ -54,15 +54,15 @@
       "references": [],
       "attachments": []
     },
-    "revision": 3
+    "revision": 4
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Keep the single Markdown pane, original dated blocks, explicit bottom new-entry action and exact native source authority. This amendment adds a narrowly scoped public focus integration candidate so readonly code-block synchronization cannot take focus from workbench Search or another control. A fixed configured-runtime and trusted-native feasibility gate must prove focus, current selection on return and lifecycle safety before product integration; earlier failures and all performance limits remain."
+      "prose": "S004 keeps dated entries, original timestamps, collapsible days and the canonical empty body within the existing native Markdown editor. This amendment separates code-node selection display from focus transfer using the configured view's exported typed selection state. Fixed browser/native compatibility must pass before the adapter is integrated; source authority, prior failures and performance limits remain."
     },
     "hldContextSlice": {
-      "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]\n\nS004 empty-body compatibility amendment: still-open S004 task5 may repair the S001-owned shared configured codec and closed source admission solely to preserve focusable empty root paragraphs in nontrivial documents using canonical standalone `<br />`. This intentionally extends the editable source subset only for that exact representation; it is not general HTML support. Preserve truly empty documents, nested paragraph/list/table behavior, exact intended-document equality, source fingerprints/protected spans and both independent verification paths. Use existing public schema configuration in renderer and configured worker; do not add node types, persisted metadata, public IPC, a second editor, vendor patches, implicit Save/Send or rewrite on open. Reject all other HTML, attributes, inline/nested marker uses and noncanonical variants. Detailed S004 LLD/PLAN must define contextual eligibility, raw marker grammar, failure/recovery, source preservation, Unicode/CRLF and final1MiB/2MiB expansion checks, then obtain explicit approval before implementation. Existing S001 ownership and completed-story records remain intact; new codec/runtime changes require affected cross-story, hostile-source, exact source/native Undo/Redo, packaged and both-host full-bound requalification. Prototype parsing success is not acceptance. [[c52]] [[c53]] [[c55]]\n\nS004 readonly code-block focus ownership amendment: still-open S004 Task10 may repair the S001-owned editor integration for the directly traced focus theft in locked code blocks. Native workbench Search must retain focus after its shortcut; background readonly selection synchronization must not call a focus-taking code-block path while another control or native document owns focus. S001 retains rendering, sc1 and native source/proof/history authority. Use only documented public editor/plugin/node-view contracts; preserve correct selection synchronization when the user explicitly returns, in-pad Find/query/Escape focus, IME, keyboard/mouse selection, pane isolation and teardown. Do not access vendor-private state, monkey-patch library prototypes, replace CodeMirror/Milkdown, clear or rewrite native/DOM selections to suppress the symptom, synthesize source edits, or refocus Search after theft. Detailed S004 LLD/PLAN approval and a fixed actual-configured/public-seam feasibility gate precede product changes; if no adequate public seam works, stop for human decision. Retain original11tasks/22groups and all native/diagnostic failures. New runtime changes require affected cross-story/source/native-history/package/rollback/both-host correctness and unchanged full-bound typing/Find/dense qualification. No timing, sample, focus-observation or size waiver and no new service, IPC or persisted metadata. [[c58]] [[c59]]",
+      "frameworkSummary": "The daemon-owned private repository-keyed index remains authoritative for link resolution, backlinks and the title/preview list read-model. Client-side scratchpad editing now uses Milkdown + Crepe inside a VS Code CustomTextEditorProvider on the existing .md TextDocument, replacing the host's built-in vscode.markdown.editor. Insrc owns its selection toolbar and lock state without a native-editor extension API dependency. [[c40]] [[c41]] [[c42]] Under this revision, still-open S003 task10 may also repair the shared configured serializer for the confirmed ordinary text-edge whitespace loss: represent otherwise discarded spaces with standard Markdown character references so accepted drafts reparse to the exact intended text and marks. S001 retains codec ownership. Use one shared configuration for live editor and configured worker; keep fixed engine/client class/host source verifier, exact intent equality and source-span checks intact. Do not trim intent or silently relocate marks, patch vendor internals, rewrite notes on open or alter source/protocol/storage/schema/identity contracts. No blanket normalization or entity substitution inside code, destinations or raw protected syntax. Unsupported shapes stay refused with original and copyable draft retained. Any encoded expansion is subject to the existing final1MiB note/2MiB message bounds, with no truncation or bound waiver. Detailed LLD must define precise coverage, escaping, mark/Unicode/CRLF/code/caption and hostile-input parity checks; prototype success is not build qualification. [[c49]] [[c50]] [[c51]]\n\nS004 empty-body compatibility amendment: still-open S004 task5 may repair the S001-owned shared configured codec and closed source admission solely to preserve focusable empty root paragraphs in nontrivial documents using canonical standalone `<br />`. This intentionally extends the editable source subset only for that exact representation; it is not general HTML support. Preserve truly empty documents, nested paragraph/list/table behavior, exact intended-document equality, source fingerprints/protected spans and both independent verification paths. Use existing public schema configuration in renderer and configured worker; do not add node types, persisted metadata, public IPC, a second editor, vendor patches, implicit Save/Send or rewrite on open. Reject all other HTML, attributes, inline/nested marker uses and noncanonical variants. Detailed S004 LLD/PLAN must define contextual eligibility, raw marker grammar, failure/recovery, source preservation, Unicode/CRLF and final1MiB/2MiB expansion checks, then obtain explicit approval before implementation. Existing S001 ownership and completed-story records remain intact; new codec/runtime changes require affected cross-story, hostile-source, exact source/native Undo/Redo, packaged and both-host full-bound requalification. Prototype parsing success is not acceptance. [[c52]] [[c53]] [[c55]]\n\nS004 readonly code-block focus ownership amendment: still-open S004 Task10 may repair the S001-owned editor integration for the directly traced focus theft in locked code blocks. Native workbench Search must retain focus after its shortcut; background readonly selection synchronization must not call a focus-taking code-block path while another control or native document owns focus. S001 retains rendering, sc1 and native source/proof/history authority. Use only documented public editor/plugin/node-view contracts; preserve correct selection synchronization when the user explicitly returns, in-pad Find/query/Escape focus, IME, keyboard/mouse selection, pane isolation and teardown. Do not access vendor-private state, monkey-patch library prototypes, replace CodeMirror/Milkdown, clear or rewrite native/DOM selections to suppress the symptom, synthesize source edits, or refocus Search after theft. Detailed S004 LLD/PLAN approval and a fixed actual-configured/public-seam feasibility gate precede product changes; if no adequate public seam works, stop for human decision. Retain original11tasks/22groups and all native/diagnostic failures. New runtime changes require affected cross-story/source/native-history/package/rollback/both-host correctness and unchanged full-bound typing/Find/dense qualification. No timing, sample, focus-observation or size waiver and no new service, IPC or persisted metadata. [[c58]] [[c59]]\n\nS004 focus-neutral node-selection amendment (supersedes HLD9's insufficient setSelection-only feasibility approach): still-open S004 Task10 may adapt the S001-owned configured code-block view through its exported typed public contract. Milkdown components7.23.0 exports CodeMirrorBlock and declares selected as a public reactive boolean; installed source uses that value for selected styling and lazy teardown. The proposed adapter may update that authoritative public selected value instead of calling the focus-taking original selectNode. This is an explicit exception to literal original selectNode delegation, preserving selection-display/lifecycle behavior rather than its unwanted focus side effect. It is NOT permission to skip selection rendering, mutate undocumented/private fields, patch methods/prototypes, or replace the renderer or either library. Exact package/type/runtime support must be established before integration; a missing or incompatible exported seam fails closed. [[c61]] [[c62]] [[c63]] [[c64]]\n\nSelection display and synchronization must be focus-neutral in every NodeView callback, including background NodeSelection and lazy callbacks. Preserve the actual current model selection and its direction/range, visible selected/deselected state, native source/proof/history authority, locked/editable behavior and complete draft recovery. Only an existing validated explicit native focus request or genuine pointer/keyboard return may transfer focus; use current selection, never replay cached callback arguments, and clear any exact-pane synchronous focus-only scope in finally. Do not turn a whole-node selection into an inner text selection as a background focus side effect. SetSelection's skipped inactive work must be synchronized correctly on explicit return; node selection display alone must not focus CodeMirror. Preserve standard intentional user selection/editing, IME and cross-editor keyboard movement. [[c64]] [[c65]]\n\nKeep the configured renderer, language/copy/preview controls and settings, normal keybindings/read-only updates, public Find extensions and lazy/folded/preview/caption reveal, one Milkdown/Crepe pane and one native .md TextDocument. S001 retains rendering/sc1/native authority; S002 saved-only list/index and S003 live Find/current request/deadlines remain unchanged. No new shared/public IPC, service, persisted data, format or library upgrade. An owned NodeView or upstream upgrade remains a separate design choice, not a fallback authorized by this revision. [[c66]]\n\nAfter this HLD and revised S004 LLD/PLAN are separately approved, first freeze a bounded public-state configured-browser and genuine current-native causal fixture. Preserve the original baseline theft, corrected selected-style expectation and reproduced selectNode failure. Prove both selection callbacks, actual model/visible selection on pointer/Tab/Escape/native-command return, rapid and settled native Search transitions, other-field/peer/native-window focus, current-source changes while away, original receivers for delegated callbacks, dom/contentDOM identity, update/type compatibility, startup rebuild, mounted/lazy teardown/rebuild, theme/config/preview behavior and destruction/listener/scope cleanup. If public state/lifecycle/reentry is inadequate, STOP for human/design decision; no CSS-only cosmetic substitute, private fallback, source edit or after-theft refocus. Partial Search success is not full feasibility. [[c61]] [[c67]]\n\nOnly after that gate passes may the bounded adapter enter production. Refresh affected Task8 safety, Task9 actual package/portable rollback and pre-cohort freeze, then complete exact-final-runtime floor/current Task10 source/native/history/authoring/actions/lifecycle/Find qualification. Preserve all11task IDs/22groups, historical Task5 ordering exception and every failure; Task10 stays incomplete and Task11 unadmitted until registered validation passes. Task11 retains original40typing samples/133Find rows/full1MiB dense entry/day workloads, original clocks/focus/300ms gap/2MiB messages and unchanged1500ms/500ms/150ms/2s/4ms limits. S003 failed floor1991.5ms/resumed1829.6ms and withheld current evidence remain historical failures, never waived by a design permission.",
       "ownedContracts": [],
       "consumedContracts": [],
       "boundary": {
@@ -225,9 +225,9 @@
         ]
       },
       {
-        "entity": "Per-pane readonly code-block focus ownership (proposed ephemeral integration)",
+        "entity": "Per-pane focus-neutral code selection (proposed typed public-state integration)",
         "change": "invariant-change",
-        "details": "Proposed focus integration is private to the S001-owned editor under approved HLD9 permission for open S004 Task10. No persistent entity, source marker, schema, proof/IPC field or new user control. One native document/control owns focus at a time; one EditorView owns its node-view factory map; each factory-created NodeView remains owned/destroyed by that EditorView. Existing one-document/many-pane and source/native-history relationships are unchanged. New helpers/modules, if needed, are proposed internal code, not claimed existing APIs. [[c61]] [[c62]]\n\nCandidate installation: after the real configured Crepe/EditorView has finished registering its vendor node views, but before positive editor-initialized/Find/dated action readiness, obtain the original public EditorView.props.nodeViews mapping and install a shallow replacement mapping with public EditorView.setProps. Wrap only the actual configured code-block NodeViewConstructor; preserve all other factories, constructor arguments including getPos/decorations/innerDecorations, and callback availability/return values. Do not guess factory registration timing, node-type spelling or a private factory field; confirm actual installed public types and configured node type in the fixed feasibility fixture. Do not install per keystroke or on selection. Public setProps can rebuild affected node views: qualify initial reconstruction, active/lazy code, workers, final disposal and no leaked callbacks before integration. [[c63]]\n\nReturned node views expose only the documented public NodeView surface. Preserve dom/contentDOM identity, multiType semantics and all existing optional callback presence. Bind every delegated callback to the original instance so vendor class receivers remain correct; no spread-copy that drops prototype methods, unbound callback or generic access to vendor-private cm/view/reactive fields. Candidate guards only the traced public setSelection callback. Existing update/selectNode/deselectNode/stopEvent/ignoreMutation/destroy are delegated unchanged, exactly once as applicable. If selectNode or another delegated callback also steals focus in any required path, feasibility FAILS: do not quietly drop selected styling, replace callbacks or extend to vendor-private state.\n\nOwnership check is synchronous at each setSelection invocation: exact live view/pane and current source session, connected original public DOM, owning Document.hasFocus(), and the public activeElement of the EditorView.root (Document or ShadowRoot) lies within the live editor DOM. Resolve nested public shadow-root active elements if present; a sibling Find/query/composer/control or another native document does not own this editor. Read this state, never make it true by focusing/clearing selection. Preserve the original callback/arguments unchanged while ownership holds. Otherwise do not call the focus-taking callback; leave canonical state, source, selection objects, guards and history untouched. Do not manually mark any vendor selection state as synced.\n\nIntentional native focus transfer is distinct from background sync. The existing independently validated native focus-request/command path may open a private, synchronous scope for the exact current EditorView and invoke its existing public focus operation; bind scope to current pane/session and existing document version/draft sequence checks and clear in finally. This is a focus-only scope, never source/proof permission; document text cannot create it, no metadata/header or generic command can request it, no timer/await or lasting flag crosses it, and stale/deleted/failed/inactive target checks remain. Creation continues through its existing confirmed source action and focus path; live Find/Escape uses existing explicit focus handling. Missing or mismatched scope cannot override the background ownership check.\n\nSuppression never caches and replays old anchor/head arguments. Model/source updates continue through existing public state updates. When the user explicitly returns via pointer/Tab/Escape/native command, the normal public editor/node-view selection flow must synchronize the CURRENT model correctly without overwriting a newly chosen pointer/keyboard caret or moving a sibling field's selection. The feasibility gate must prove exact current anchor/head, selection kind, code/prose boundary and node-selection styling after external canonical updates, lock changes and explicit return. If natural public flow leaves stale selection or visual state, stop: do not use private sync methods, synthesize a selection transaction, dispatch fake input, replay stale ranges or refocus the external control as a workaround.\n\nLifecycle/failure: only one adapter per view, no wrapping an already wrapped constructor, and no global prototype patch. Destroy forwards once, revokes ownership of the old view/instance and releases any owned listeners/scopes. A replaced/reloaded pane gets a new adapter and identity. On unavailable factory, initialization reconstruction failure, unsupported public seam or stale selection/lifecycle behavior, withhold success/readiness through the existing error/fallback path, keep original file and complete draft, and report a failed gate. Do not silently disable rich editing for all code blocks or claim a partial fix. Product integration starts only after fixed configured-browser/native feasibility succeeds with exact pinned package/source hashes.",
+        "details": "HLD10 permits this bounded repair during open S004 Task10; S001 retains rendering/native source/proof/history ownership. No new persisted entity, source marker, schema, public IPC or user control. One pane owns one adapter per actual EditorView; each wrapper belongs to the original configured NodeView and is destroyed with it. The original one-document/many-pane relationships remain. This replaces LLD3's failed requirement to delegate original selectNode unchanged; all other existing dated/source contracts remain. [[c61]] [[c67]]\n\nInstall once after public EditorViewReady completes the configured factory map and before positive pane initialization/Find/dated action readiness. Use public EditorView.props.nodeViews and setProps with only the verified configured code-block constructor wrapped; preserve other factories, argument ordering, getPos/decorations/innerDecorations, dom/contentDOM identity, multiType and optional callback presence. A public factory replacement may reconstruct nodes: qualify initial original destruction, wrapper creation, selected/lazy blocks, final cleanup and readiness failure. No per-keystroke or selection-driven reinstall, guessed private timer/factory ordering or global prototype mutation. [[c63]] [[c64]] [[c66]]\n\nPublic state eligibility: import CodeMirrorBlock through the exported public code-block component entrypoint and require the actual original instance to conform to that exported class and typed selected Ref<boolean>. The installed components7.23.0 declaration explicitly exposes selected; source uses it for both selected CSS and the offscreen teardown guard. Record package/lock/build/source/type hashes and verify exact bundled class/state identity in configured feasibility. Use normal typed narrowing, never any-casts/duck-typed private property paths or unchecked assumptions from the NodeView interface alone. Missing export, foreign/duplicate-class instance, absent/malformed selected state or unexpected watcher/lifecycle behavior fails readiness and the gate. Exported type availability is evidence of this pinned seam, not a promise of compatibility across upgrades. Only selected.value is newly authorized vendor state access; cm/app/initialized/updating or other undocumented/private state remains forbidden. [[c68]] [[c69]]\n\nDisplay-only selectNode: while the original view instance is alive, update its authoritative typed selected.value to true and let the original reactive watcher paint its existing selected style. Never call the original focus-taking selectNode, including when an explicit focus scope is open: whole-node display itself must not initialize/focus CodeMirror or convert the model into a text selection. This is the sole explicit callback-delegation exception from HLD10. Do not substitute a manually forced class, wrapper-only boolean, cosmetic overlay or second store. Delegate original deselectNode with its original receiver so it clears the same authoritative state; prove true/false visual and lazy-teardown state parity. Background NodeSelection must keep external field focus and retain the exact model selection object/anchor/type. The original selectNode also initializes lazy CM; replacing it with state-only display therefore needs explicit proof for selected unmounted placeholders and subsequent pointer/keyboard/command return. Do not assume public field assignment alone proves lifecycle parity. [[c67]] [[c68]] [[c69]]\n\nFocus-neutral setSelection: synchronously inspect exact current live pane/view/source identity, connected original public DOM, owning Document.hasFocus and deepest public root/shadow activeElement. Only current editor ownership, or the exact independently validated synchronous explicit native focus scope, may invoke original setSelection with the original arguments/receiver. Otherwise omit that focus-taking call without source/model/DOM selection mutation. Do not save/replay stale anchor/head arguments or pretend private vendor synchronization completed. Preserve optional update/stopEvent/ignoreMutation/destroy callbacks, receiver binding, return values and public dom/contentDOM/multiType semantics. Destroy once; revoke old instance authority and any owned listeners/scopes. No other callback may acquire external focus as a side effect; if it does, fail feasibility and return for a design decision.\n\nExplicit transfer: existing native focus-request handling checks target pane/session/renderer, current native snapshot version and draft sequence, live readiness, no pending/conflicted/deleting/disposed/failure state BEFORE opening a private exact-view synchronous scope. Scope permits focus only, cannot be forged through note text or metadata, contains no await/timer and clears in finally on success/throw. Use current public model state. For a whole-code NodeSelection retain that selection and focus the normal outer editor target; do not turn it into an inner text range just to focus. For current text selection normal public editor/node-view flow must sync CURRENT anchor/head/direction in code or prose. Genuine pointer/Tab return and existing Find/Escape must preserve newly chosen user caret, not overwrite it with the old model or cached range. Prototype must prove natural configured flow; if it cannot, stop rather than invent private synchronization, synthetic input/selection transactions or after-theft refocus. Explicit source creation still follows exact existing confirmation/focus protocol; this scope grants no edit/proof/history authority.\n\nRetain configured renderer and all language/copy/preview/theme/config controls, normal CM keymaps/folding/read-only changes, original lazy mount/offscreen teardown/reconstruction and public Find extensions. Reuse ScratchFindCode's public extension/view ownership, exact-text/fold/preview reveal and the same shared2s reveal deadline; captions and prose Find remain unchanged. Do not create a second CM, serializer, code renderer, editor or library upgrade. No full NodeView replacement is authorized as a fallback. [[c70]]\n\nFirst qualify one frozen bounded actual-configured/browser/native candidate after LLD4/PLAN approval. Keep every prior setup failure, the unadapted real Search-theft baseline, partial same-body native Search pass, corrected styling diagnosis and public selectNode failure. Fixed browser gate must reproduce old failure then show both text-selection and node-selection background paths preserve external focus/current model, styling at the actual node-selection checkpoint and after deselection, live type/state identity, original delegated receiver/return/availability, update/multiType/dom identities, startup rebuild, selected unmounted placeholder and later actual CM mount, offscreen teardown/rebuild, config/theme/language/preview controls and destroy/listener/scope cleanup. Fixed native causal comparison must keep same compiled/configured body and genuine originating input except the adapter enable change, with passive context-fenced diagnostics. Baseline non-reproduction, variant timing/workload or a selected passing retry is inconclusive/failed evidence. Include rapid and settled Search shortcuts from locked/editable code/prose/query, sibling/peer/native-window ownership and exact current selection on pointer/Tab/Escape/command return after canonical source/Undo/lock changes. No mocked-only, stack-wrapper-only or package-text inspection substitutes for runtime proof.\n\nOnly after complete feasibility passes integrate before pane readiness. Refresh affected Task8 safety, Task9 actual package/portable rollback/new pre-cohort freeze, then exact-final-runtime BOTH-host Task10 authoring/actions/15-role lifecycle/source/proof/history/IME/Send/dated/Find/focus qualification. Keep all11tasks/22groups and historical ordering exceptions; do not clear t1–9 outcomes or inherited S003 timing failures. Task10 stays incomplete until registered validation passes; Task11 remains unadmitted. Original40typing/133Find rows and full1MiB entry/day dense workloads/clocks/focus/300ms gap/2MiB bridge/1500ms/500ms/150ms/2s/4ms gates remain unchanged.",
         "callSites": [
           "vscode-plugin/src/panels/scratch-editor-webview.ts",
           "vscode-plugin/src/panels/scratch-editor-native.ts",
@@ -296,7 +296,7 @@
         },
         {
           "scenario": "Public focus seam or initialization adapter cannot be established",
-          "detection": "Pinned actual public nodeViews/factory/type contracts missing, wrapping rebuild throws, receiver/delegation/lazy lifecycle checks fail, or fixed configured/native feasibility fails.",
+          "detection": "Exported CodeMirrorBlock class/type or typed selected Ref is unavailable/incompatible, configured original is foreign, public factory rebuild fails, or fixed public-state/style/lazy lifecycle/reentry/native feasibility fails.",
           "response": "Stop before product integration; withhold initialization success using existing error/fallback handling and retain every failed cohort. Do not vendor-patch, add a private factory hook or silently skip mandatory checks.",
           "userImpact": "Original file and complete pending draft remain available; Story does not claim the focus defect is fixed.",
           "recoverable": true
@@ -304,7 +304,7 @@
         {
           "scenario": "Background synchronization attempts focus without current ownership",
           "detection": "Live connected-view/native-document/root-active-element check fails synchronously on the public setSelection callback and no valid current explicit focus scope exists.",
-          "response": "Do not call the focus-taking callback. Preserve current model, source/native history and external field focus; no stale-argument replay, selection-clearing or after-theft focus repair.",
+          "response": "selectNode only updates the verified original public selected state; it never calls the focus-taking original selectNode. Inactive setSelection does not call the original focus-taking path. Preserve exact current model/source/history and external focus; no cosmetic CSS-only substitute, stale replay or after-theft repair.",
           "userImpact": "Workbench Search, note Find or another pane keeps its focus and caret.",
           "recoverable": true
         },
@@ -317,8 +317,8 @@
         },
         {
           "scenario": "Suppressed callback leaves selection stale or another callback steals focus",
-          "detection": "Fixed actual-configured tests compare current model versus visible/native code/prose selection on pointer/Tab/Escape/command return; selected-node styling and public selectNode behavior also fail.",
-          "response": "Fail feasibility and request a revised design/human decision. Do not force a selection transaction, modify private synchronization state, discard selection styling or declare an isolated Search-only pass sufficient.",
+          "detection": "Compare current model/visible code/prose selection and selected state on pointer/Tab/Escape/native-command return; a background node/text selection or late lazy/config callback changes external focus, model selection or required visual/lifecycle behavior.",
+          "response": "Fail feasibility and request a revised design/human decision. Keep original source and all evidence. Do not force a selection transaction, access private sync state, replace the renderer, fake selected CSS, drop lifecycle behavior or count partial Search success as complete.",
           "userImpact": "Product repair remains unqualified with original source/drafts retained.",
           "recoverable": true
         }
@@ -395,6 +395,18 @@
         {
           "input": "A user presses the native Search shortcut immediately after a trusted code click",
           "expected": "Record both rapid and settled native focus transitions; do not use300ms fixture readiness or a passing retry as a product workaround. Once trusted originating focus is confirmed, subsequent background sync must not take Search focus."
+        },
+        {
+          "input": "Background NodeSelection while a sibling/native control is focused, including a currently unmounted code block",
+          "expected": "Authoritative exported selected state and actual selected styling become true while focus and the exact NodeSelection remain unchanged. Qualify lazy placeholder, later trusted entry, mount/teardown/rebuild and deselection; no original selectNode call or initialization/focus side effect."
+        },
+        {
+          "input": "Native focus request while model is a whole-node selection versus a directional code text selection",
+          "expected": "Current whole-node selection retains its type/range and outer-editor focus target; current text selection synchronizes through the allowed public path. Pointer/Tab/Escape preserve the actual newly chosen/current caret. Any stale or changed model/visible selection is a failed gate."
+        },
+        {
+          "input": "Package export/type exists but runtime original comes from a different/incompatible configured class",
+          "expected": "Reject readiness before success. No unchecked property casts, duck-typed private state access, generic callback skipping or owned-renderer fallback."
         }
       ],
       "invariantsToPreserve": [
@@ -415,12 +427,16 @@
           "source": "c4"
         },
         {
-          "text": "HLD9 narrow public focus permission preserves S001 source/proof/history authority and all dated/codec rules; candidate feasibility is unverified. Real native focus failure, all attempts and original performance workloads/limits remain; no public vendor-private access or after-theft focus repair.",
+          "text": "HLD10 bounded public selection-state permission preserves S001 source/proof/history authority and all dated/codec rules; candidate feasibility is unverified. Real native focus failure, all attempts and original performance workloads/limits remain; no public vendor-private access or after-theft focus repair.",
           "source": "c61"
         },
         {
           "text": "Existing editor configuration/native focus/Find seams are reused; graph coverage and vendor API feasibility remain incomplete, with direct installed source/type evidence and fixed runtime validation required.",
           "source": "c62"
+        },
+        {
+          "text": "The new adapter remains proposed. Original public selectNode focus/selection failure, style-diagnosis baseline and partial same-body native Search pass remain distinct; source/native/proof/history, existing controls/Find and original workloads/limits are unchanged. Only typed public selected state is authorized; remaining lifecycle/reentry proof stays mandatory.",
+          "source": "c67"
         }
       ]
     },
@@ -445,7 +461,7 @@
           "level": "integration",
           "purpose": "Actual source-authorized editor creation, structure, collapse and Find composition.",
           "subjects": [
-            "PublicViewCompatibilityGate: all real node types/tables/lists/code/images/math, empty paragraphs and multi-pane teardown; no private nodeview access or DOM reordering",
+            "PublicViewCompatibilityGate: all real node types/tables/lists/code/images/math, empty paragraphs and multi-pane teardown; no private nodeview access or DOM reordering HLD10 public-state amendment: compile against exported CodeMirrorBlock type, verify actual original class/selected Ref identity and runtime watcher behavior. Original selectNode must not run in the adapted path; selected true/false must drive existing styling AND selected lazy lifecycle, including an unmounted selected placeholder, actual mount/teardown/rebuild and destroy-once. Preserve all delegated optional callbacks/receivers/return values/dom/contentDOM/multiType. Test throws and scope cleanup, foreign/missing state and stale/disposed instance failure. Mock contract checks supplement, never replace actual configured browser/native qualification.",
             "BottomIconCreation: locked/editable paths, unlock/flush barriers, duplicate clicks, correct top insertion/focus and conflict/IME/deletion/stale abort",
             "CreationSourceFidelity: existing canonical marker text stays unchanged after body edits, normal Markdown heading codec parity, protected spans/EOL/Unicode/whitespace exactness and1MiB marker-overhead overflow",
             "LegacyCreationUndoRedo: no source change on open/toggle, first explicit insertion preserves legacy body/H1, one isolated Undo returns exact original source and Redo retains same timestamp",
@@ -468,8 +484,8 @@
           "level": "live",
           "purpose": "Verify real trusted UI behavior and full-bound resource/performance on both supported hosts.",
           "subjects": [
-            "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes. Focus amendment: fixed representative public-seam feasibility FIRST, then final integrated runtime on floor/current. Verify all NodeView optional methods and original receivers/delegation, dom/contentDOM identity, update/multiType, selectNode/deselectNode styling, destroy once, startup reconstruction, lazy mount/unmount, root/document/pane lifetime and zero leaks. Verify exact native source and current model/visible selection after external change, Undo/Redo, lock, explicit native focus commands, pointer/Tab return, IME and source-admission/recovery. A focus-only synchronous scope must be unforgeable, exact-target/current-version, prechecked and cleared on throw; no await or source authority.",
-            "NativeGroupedFindAndAccessibility: real keyboard header toggles/Tab order, hidden content inaccessible, prose/caption/lazy-folded-code reveal, stale source interaction preserves caret and no implicit Send Focus amendment: reproduce baseline failure with passive context-fenced diagnostics; then trusted Ctrl+Shift+F from locked/editable prose/code/query must leave native Search focused across delayed readonly synchronization. Include rapid and settled transitions, repeated/multiple-pane/window routes, current source/version/digest unchanged, then explicit return without stale caret/range/selection direction/node styling. Query input/Undo/IME/Escape and caption/lazy/folded-code/day reveal retain exact behavior. Other callbacks stealing focus or natural reentry leaving stale selection FAIL feasibility; no callback suppression that drops styling or post-command refocus.",
+            "NativeDatedAuthoringLifecycle: trusted bottom icon click, body edit preserves date, locked mode, Undo/Redo/reload/conflict/recovery and native Save/autosave Include empty-note/title-only/legacy/existing-day creation, immediate typing isolation, exact source Undo/Redo, no implicit disk Save/Send, conflict/refusal recovery and raw worker/current runtime hashes. Focus amendment: fixed representative public-seam feasibility FIRST, then final integrated runtime on floor/current. Verify all NodeView optional methods and original receivers for delegated methods; selectNode is the HLD10 public-state exception, dom/contentDOM identity, update/multiType, selectNode/deselectNode styling, destroy once, startup reconstruction, lazy mount/unmount, root/document/pane lifetime and zero leaks. Verify exact native source and current model/visible selection after external change, Undo/Redo, lock, explicit native focus commands, pointer/Tab return, IME and source-admission/recovery. A focus-only synchronous scope must be unforgeable, exact-target/current-version, prechecked and cleared on throw; no await or source authority. Require actual background NodeSelection to preserve external field focus, exact current model type/range and existing selected style without original selectNode focus or stale text conversion. Verify selected lazy placeholder/late mount, config/theme/read-only behavior, callback availability, destruction and exact current selection on all deliberate returns; pinned typed/state support is a gate, not inferred from declaration alone.",
+            "NativeGroupedFindAndAccessibility: real keyboard header toggles/Tab order, hidden content inaccessible, prose/caption/lazy-folded-code reveal, stale source interaction preserves caret and no implicit Send Focus amendment: reproduce baseline failure with passive context-fenced diagnostics; then trusted Ctrl+Shift+F from locked/editable prose/code/query must leave native Search focused across delayed readonly synchronization. Include rapid and settled transitions, repeated/multiple-pane/window routes, current source/version/digest unchanged, then explicit return without stale caret/range/selection direction/node styling. Query input/Undo/IME/Escape and caption/lazy/folded-code/day reveal retain exact behavior. Other callbacks stealing focus or natural reentry leaving stale selection FAIL feasibility; no callback suppression that drops styling or post-command refocus. Keep recorded select-node-failure-r1 as a mandatory negative baseline in the bounded configured fixture. Adapted background text/node selection both preserve external focus and current selection; fixed native body/input/control differ only by adapter enable. Full genuine pointer/Tab/Escape/native command and rapid/settled Search proof remains required; ordinary native path coverage is distinct from the direct public-API selection reproduction.",
             "NativeFullBoundPerformance: original40typing samples and original133Find rows plus S004 dense entry/day corpus on both floor/current; exact unchanged clocks/no focus-mutating diagnostic reads, failure retention and owned process cleanup A corrected focus fixture cannot change original40typing/133Find input, clocks, foreground focus,300ms gap or budgets; dense entry/day corpus remains full1MiB. Requalification runs only after current package/native correctness passes."
           ],
           "fixturesNeeded": [
@@ -485,7 +501,7 @@
             "PackagedDatedRuntime: inspect actual VSIX runtime bytes/CSP/activation and required workers; no test instrumentation/vendor internals/new IPC Bind raw current host-worker bytes and packaged renderer/configured-worker bytes to this codec repair. After focus product changes freeze NEW product/runtime/tool/corpus/package bytes; regenerate actual VSIX and affected rollback/cross-story/native evidence. Confirm no qualification adapter/probe or focus repair hook ships.",
             "SavedListDateContent: H1 title remains source, saved-only generation changes after actual save, exact3linepreview/search includes standard dated headings with unchanged caps/ranking Canonical <br /> remains raw saved text and can match a raw-source query; live Find does not gain literal tag text.",
             "RollbackDatedMarkdown: old editor reads portable dated source without open-time rewrite, return to new editor preserves content, refused old syntax keeps original source/draft, portable fixtures not Git-only commits Older rich client may refuse the new narrow subset and fall back to existing text editor; prove original bytes retained, never strip markers.",
-            "FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets. Retain Task10 gate1–3, all passive/stack-probe/rapid/settled failures and diagnostic passes distinctly. Preserve original11IDs/22groups and historical t1–9 outcomes; refresh affected evidence instead of reset/selected-pass. Original timed workloads remain byte-identical."
+            "FinalEvidenceAccounting: retain PLAN task11's named group; audit all22 groups,11tasks, actual current source/runtime/tool/corpus hashes, owned disposal, inherited/new failures and human gates without outcome resets. Retain Task10 gate1–3, all passive/stack-probe/rapid/settled failures and diagnostic passes distinctly. Preserve original11IDs/22groups and historical t1–9 outcomes; refresh affected evidence instead of reset/selected-pass. Original timed workloads remain byte-identical. Retain styling-diagnostics-r1 and select-node-failure-r1, including registered false verdicts; no failure removal, mock-only substitution or selected-state prototype relabeling as final Task10 passage."
           ],
           "fixturesNeeded": [
             "Actual packaged VSIX bytes",
@@ -528,22 +544,22 @@
       ]
     },
     "migration": {
-      "stateBefore": "S001 BUILD69 and S002 BUILD47 completed; S003 BUILD24 completed by human override with task10/11 failures and floor ordinaryp951991.5ms/resumed1829.6ms above1500ms, corrected current-host cohort withheld. S004 tasks1–4 passed; task5 preflight is blocked because current serialization drops the intended empty paragraph and strict admission correctly refuses. See s1 analyzeBundles[0], epicImpact.sources and S004/qualification/t5/T5-EMPTY-BODY-PREFLIGHT.md. HLD8 is approved. This LLD2 and follow-up PLAN2 still require specific approval; no new codec/source-admission product implementation is claimed. Current amendment evidence: S004 Tasks1–9 have historical passing BUILD outcomes. Task10 remains incomplete after three registered verdicts and corrected diagnostic tooling; actual floor/current authoring/native/all15 lifecycle roles pass on product revision4, while passive current native stack proves readonly code-block focus theft. Public editor initialization/native focus/Find seams are identified by s1; a focus adapter is proposed, not implemented or qualified. HLD9 is now approved. [[c61]] [[c62]]",
+      "stateBefore": "S001 BUILD69 and S002 BUILD47 are completed; S003 BUILD24 is completed by explicit human override with failed t10/t11 performance (floor ordinary1991.5ms/resumed1829.6ms versus1500ms; current cohort withheld). S004 t1–9 remain historical passes, dated/empty-body production runtime stays at Task9 revision4 and Task10/11 are incomplete/unadmitted. Analyzer s1 identifies current factory, pane, native focus and Find integrations; complete prior-built impact is in epicImpact. HLD10 is approved. LLD3/PLAN4 public-wrapper prototype partially passes fixed native Search but fails the direct configured-browser background NodeSelection through delegated selectNode, which takes sibling focus and changes model selection. Corrected styling expectation and all failures retained. New typed selected-state adapter is proposed, not implemented/qualified. [[c62]] [[c67]]",
       "stateAfter": "Same .md identity, source/proof/native lifecycle and saved index. Only deliberate eligible root empty paragraphs use canonical standalone <br />; only the explicit bottom action creates date structure. Exact source splice preserves legacy bytes and isolated native history. No on-open write, sidecar/schema/public IPC migration. Current changed-runtime evidence must be qualified; prior passes and inherited failures stay historical. Proposed focus repair additionally preserves external native/control focus during background code synchronization and exact current selection on explicit return, with no source/protocol/history change. No completed-fix or timing pass is claimed by this document.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Present/review/approve this LLD3 and its relevant generated companions, then update/present/approve the S004 PLAN while retaining original11 tasks/22groups, every outcome and qualification failure. HLD9 permission is approved; LLD/PLAN gates remain. Historical LLD2/PLAN3 empty-body implementation and validation are retained rather than reset.",
+          "action": "Present/self-check/approve this LLD4 and relevant companions, then update/present/approve S004 PLAN under approved HLD10. Preserve original11task IDs/22named groups/23LLDsubject rows, t1–9 historical outcomes, Task5 historical ordering exception, all prior failed evidence and completed Story ownership. No prototype/product implementation before these approvals.",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Within open Task10, qualify a fixed small real configured editor candidate through documented public props/NodeView APIs before production integration. Use an owned actual VSCode CustomTextEditorProvider/native document and genuine Search shortcut after configured-browser feasibility. Establish original receiver/lifecycle, no external focus theft, exact current selection on all explicit returns, normal source/native commands and no leaks. A proxy/mock-only pass is insufficient. If public hook, selectNode behavior, reentry selection or startup reconstruction fails, STOP for design/human decision; no vendor-private fallback or symptom refocus.",
+          "action": "Within open Task10 freeze one bounded actual-configured public-state candidate and genuine owned current-native causal comparison. Reproduce original baseline theft, retained selectNode failure and correct actual-selection styling behavior. Prove typed original CodeMirrorBlock.selected binding, display-only selectNode/deselection, delegated methods/identity/lifecycle, selected lazy placeholder/mount/teardown, background external focus/current model preservation and explicit pointer/Tab/Escape/command reentry. Same body/input except adapter enable; include rapid/settled transitions and all attempts. Failure or inconclusive baseline stops for human/design decision; no private fallback, cosmetic selection substitute or post-theft refocus.",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Only after the fixed gate passes, integrate the bounded per-view adapter before positive initialization readiness; retain configured codec, dated source action/guards/Find/proof/native authority and synchronous exact-target focus-only scope checks. Mark all affected old package/runtime/native records historical; do not relabel them current or alter original workload fixtures.",
+          "action": "Only after complete bounded feasibility passes, integrate the typed public-state/focus adapter before positive pane readiness, retaining configured renderer/libraries/controls, source/codec/proof/history/guards/Find and validated exact-target synchronous focus scope. Only selectNode departs from literal original delegation through the approved public selected state. Product/runtime changes make affected old evidence historical, never current by inheritance.",
           "rollbackable": true
         },
         {
@@ -557,32 +573,31 @@
           "rollbackable": true
         }
       ],
-      "backwardCompat": "Forward/backward readable ordinary Markdown headings, no extension file format dependency or hidden metadata. Existing source-admission refusal behavior, fixed note/bridge bounds, native history/recovery and daemon saved-only indexing remain. Previous clients display the headings as text. Do not claim arbitrary concurrent old/new structured mutations preserve S004 grouping; external noncanonical source is surfaced visibly and never repaired on open. Original legacy content is preserved; no dated entry inferred from mtime. New canonical empty-body leaf intentionally extends editable syntax. Older rich clients can safely refuse it and use their existing text-editor fallback while preserving source bytes; qualify this behavior and never auto-strip markers. Saved raw-source and live rendered-text search retain their different existing semantics. Focus amendment adds no public API, storage/source representation or migration. Original dated Markdown/canonical markers/proof/native command semantics remain. Previous qualified code may be restored; retain all files/drafts. New public adapter failure does not silently convert every code note to text; report readiness/fallback safely and keep gate failed.",
+      "backwardCompat": "Forward/backward readable ordinary Markdown headings, no extension file format dependency or hidden metadata. Existing source-admission refusal behavior, fixed note/bridge bounds, native history/recovery and daemon saved-only indexing remain. Previous clients display the headings as text. Do not claim arbitrary concurrent old/new structured mutations preserve S004 grouping; external noncanonical source is surfaced visibly and never repaired on open. Original legacy content is preserved; no dated entry inferred from mtime. New canonical empty-body leaf intentionally extends editable syntax. Older rich clients can safely refuse it and use their existing text-editor fallback while preserving source bytes; qualify this behavior and never auto-strip markers. Saved raw-source and live rendered-text search retain their different existing semantics. Focus amendment adds no public API, storage/source representation or migration. Original dated Markdown/canonical markers/proof/native command semantics remain. Previous qualified code may be restored; retain all files/drafts. New public adapter failure does not silently convert every code note to text; report readiness/fallback safely and keep gate failed. HLD10 retains the configured code renderer and libraries; public selected-state adapter is not a new file format/API. If typed/runtime/lazy/reentry compatibility fails, stop at feasibility and retain original runtime/source/drafts; do not replace code rendering or upgrade a library automatically.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Retain canonical source design with a public per-pane focus callback adapter",
-        "oneLineSummary": "Keep approved dated/codec behavior; guard the focus-taking NodeView callback at the public editor boundary.",
-        "approach": "Use the public shared paragraph schema serializer hook to emit canonical standalone <br /> only in approved root context; closed source admission recognizes exactly that contextual leaf. Explicit creation inserts source at verified AST root-heading offsets and binds the exact candidate to one private transaction, retaining both independent verification paths and native history.\n\nFor HLD9 focus repair, qualify a per-EditorView adapter around the existing public code-block NodeViewConstructor/setSelection callback. Read the completed public nodeViews map and install a wrapped map once before editor-initialized using public setProps; preserve all other factories and callback receivers. Background synchronization that lacks current connected-pane and native-document focus ownership must not enter the vendor focus-taking callback. Explicit native return must synchronize the current model selection correctly; prototype must prove that skipping an inactive callback cannot leave selection stale.",
+        "name": "Retain canonical source design with typed public selection-state facade",
+        "oneLineSummary": "Reuse the configured NodeView and its public selected state; separate selection display from deliberate focus.",
+        "approach": "Retain all approved dated-entry/empty-body/source authority design. After public EditorViewReady, replace only the configured code-block factory through EditorView.setProps, before positive pane readiness. Preserve original instance and its public NodeView surface/receivers; verify exported CodeMirrorBlock identity and typed selected Ref. Adapt selectNode to set the authoritative public selected value without calling original selectNode; delegate focus-neutral deselectNode. Guard original setSelection using live focus ownership or existing validated synchronous explicit scope.\n\nDo not cache/replay ranges or force model selection. Prove lazy selected styling/lifecycle, current model/visible selection on explicit return and all retained public/native behavior in fixed bounded feasibility. This is the HLD10-named exception to original selectNode delegation, not generic vendor state access. Missing/unsafe public state stops integration. Historical wrapper failure remains negative evidence.",
         "pros": [
-          "Preserves legacy source bytes and existing schema/identity/native contracts.",
-          "Smallest shape satisfying a real focusable empty body and strict intended-document equality.",
-          "Targets the traced callback without changing vendor-private members, source format, native history or public IPC."
+          "Retains configured code rendering, controls, Find extensions and original source/native authority.",
+          "Uses the single exported selection state that already drives visual styling and offscreen lifecycle rather than a cosmetic class or second selection store."
         ],
         "cons": [
-          "Requires guarded source-offset mapping and targeted cross-story codec/runtime qualification.",
-          "Public factory replacement may rebuild node views at initialization; actual lifecycle/lazy mounting and exact reentry selection must pass feasibility before production integration."
+          "Pinned package-specific public export requires compile/runtime/state/lifecycle proof.",
+          "Factory replacement rebuild and text-selection explicit reentry remain mandatory feasibility risks."
         ],
         "costEstimate": "M"
       },
       {
         "id": "a2",
-        "name": "Canonical empty-body leaf with certified full serialization",
+        "name": "Historical alternative: canonical empty-body leaf with certified full serialization",
         "oneLineSummary": "Use the same narrow representation but permit creation only when full serialization proves every old source slice unchanged.",
-        "approach": "Retain the same root-only marker grammar and exact document equality, serialize the entire intended document through the shared codec, then compare all old source slices against their anchored positions and reject creation if any pre-existing byte changes. Never normalize existing Markdown merely to create a block.",
+        "approach": "Retain the same root-only marker grammar and exact document equality, serialize the entire intended document through the shared codec, then compare all old source slices against their anchored positions and reject creation if any pre-existing byte changes. Never normalize existing Markdown merely to create a block.\n\nThis earlier source-preservation choice remains rejected for its recorded reasons. It provides no focus-neutral selectNode path; no new serializer change is proposed by this amendment.",
         "pros": [
           "Uses the existing ordinary serialization path without a private captured-source candidate."
         ],
@@ -592,13 +607,13 @@
           "A whole-document serialization strategy does not resolve readonly focus theft; a separate public focus boundary remains mandatory."
         ],
         "costEstimate": "M",
-        "reasonRejected": "Does not solve the traced focus defect and expands old-source transformation risk without an ac1 benefit."
+        "reasonRejected": "Retain prior source rejection; does not meet current HLD10 focus requirement."
       },
       {
         "id": "a3",
         "name": "Public Milkdown node-view registration interception",
         "oneLineSummary": "Wrap the code-block factory through the public registration lifecycle before the first editor view is constructed.",
-        "approach": "Retain the same dated/source representation and existing vendor code block while transforming the public node-view registry during Milkdown startup. A public readiness dependency must establish that all vendor registrations are complete before wrapping and before EditorView construction.\n\nThis can avoid an initialization node-view rebuild, but the exact public timer/registration ordering is not established by current evidence. It must not rely on vendor-private timers, internal factory fields or assumed Promise ordering; if no documented ordering hook exists, the approach cannot proceed.",
+        "approach": "Retain the same dated/source representation and existing vendor code block while transforming the public node-view registry during Milkdown startup. A public readiness dependency must establish that all vendor registrations are complete before wrapping and before EditorView construction.\n\nThis can avoid an initialization node-view rebuild, but the exact public timer/registration ordering is not established by current evidence. It must not rely on vendor-private timers, internal factory fields or assumed Promise ordering; if no documented ordering hook exists, the approach cannot proceed.\n\nFor HLD10 it would still need the exact public CodeMirrorBlock.selected display-only adaptation and current-selection proof. It cannot rely on private factory/timer ordering or invoke the focus-taking selectNode; registration-order evidence remains missing.",
         "pros": [
           "Could preserve first-construction factory identity and avoid an extra initialization rebuild."
         ],
@@ -607,11 +622,167 @@
           "Adds startup synchronization complexity and cannot be accepted from static source inspection alone."
         ],
         "costEstimate": "M",
-        "reasonRejected": "Potentially avoids one startup rebuild but adds unverified ordering; not a fallback that may silently bypass the fixed public-seam gate."
+        "reasonRejected": "May avoid initial rebuild, but adds unverified registration timing without improving source authority or focus semantics."
       }
     ],
     "chosenAlternative": "a1",
     "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "scratch-dated-entry-and-find",
+      "narrative": "Creation is a single source-authorized native editing action; day collapse and Find expansion are separate view-only actions. Exact source/session/reveal identities are rechecked across asynchronous barriers. Neither path sends chat context automatically. Independent focus path: after native workbench Search takes focus, background readonly code-block synchronization consults the pane's proposed public callback ownership gate. Explicit return must use current selection; feasibility is unverified. HLD10 amendment: public node selection display updates only the original typed selected state and never calls focus-taking selectNode; deliberate focus transfer is separate. This public-state candidate is unqualified.",
+      "participants": [
+        {
+          "id": "u",
+          "label": "User",
+          "description": "Owns explicit bottom edit click, body edits and Find navigation."
+        },
+        {
+          "id": "p",
+          "label": "Existing scratchpad pane",
+          "description": "Owns existing lock/flush/lifecycle controls and proposed private S004 presentation."
+        },
+        {
+          "id": "d",
+          "label": "Dated-entry projection",
+          "description": "Owns current immutable document ranges, validated original-day structure and pane-only collapse preferences."
+        },
+        {
+          "id": "m",
+          "label": "Milkdown / ProseMirror",
+          "description": "One actual rich document and native-history transaction; no duplicate editing DOM."
+        },
+        {
+          "id": "v",
+          "label": "Existing source verification",
+          "description": "Configured and independent native verification retain exact intent/source/version authority."
+        },
+        {
+          "id": "n",
+          "label": "VS Code TextDocument",
+          "description": "Owns canonical source, save/conflict/history/backup lifecycle."
+        },
+        {
+          "id": "f",
+          "label": "Existing Find session/view",
+          "description": "Owns exact current result and live revocable reveal authority, code/caption reveal and full counts."
+        }
+      ],
+      "messages": [
+        {
+          "from": "u",
+          "to": "p",
+          "label": "Click bottom New dated entry",
+          "description": "No automatic entry on typing, append or date rollover."
+        },
+        {
+          "from": "p",
+          "to": "p",
+          "label": "Unlock if needed; flush; recheck lifecycle/current source",
+          "description": "Existing native action barriers. Duplicate activation disabled; stale state aborts."
+        },
+        {
+          "from": "p",
+          "to": "d",
+          "label": "Require complete current structure; capture timestamp once",
+          "description": "Original date/time/offset belongs only to new block; existing timestamps stay unchanged. Verify raw root-heading anchors against current source/Doc before one clock capture."
+        },
+        {
+          "from": "d",
+          "to": "m",
+          "label": "One isolated explicit creation transaction",
+          "description": "Insert top of correct day; first creation inserts Undated heading before preserved legacy body. Keep H1 first. Splice only inserted headings/separators/canonical empty-body marker; preserve old bytes. Bind exact raw candidate to the private one-shot transaction witness."
+        },
+        {
+          "from": "m",
+          "to": "v",
+          "label": "Existing exact-generation draft admission",
+          "description": "All source/intent/roundtrip/protected-span/bound checks remain; complete rejected draft retained. Freeze editing and expedite until exact canonical confirmation/refusal; no forged metadata or candidate bypass."
+        },
+        {
+          "from": "v",
+          "to": "n",
+          "label": "Apply only authorized exact candidate",
+          "description": "Canonical source mutation only through current native owner; no automatic disk Save."
+        },
+        {
+          "from": "n",
+          "to": "p",
+          "label": "Canonical confirmation or conflict/refusal",
+          "kind": "return",
+          "description": "No duplicate block on lost/late response. Existing recovery handles unconfirmed draft."
+        },
+        {
+          "from": "p",
+          "to": "u",
+          "label": "Show focused new body, target day expanded",
+          "kind": "return",
+          "description": "Original day/timestamp persists on later edits and Redo. No Send. Enable body typing only after exact confirmation, preserving creation as its own native Undo event."
+        },
+        {
+          "from": "u",
+          "to": "f",
+          "label": "Navigate to match in collapsed day",
+          "description": "Full live count already includes hidden content."
+        },
+        {
+          "from": "f",
+          "to": "d",
+          "label": "Check exact Doc/request and live reveal permission",
+          "description": "Canceled/stale/passive result cannot expand."
+        },
+        {
+          "from": "d",
+          "to": "m",
+          "label": "View-only target-day expansion",
+          "description": "No source/selection/history change; wait bounded layout and recheck currentness."
+        },
+        {
+          "from": "m",
+          "to": "f",
+          "label": "Current visible target range",
+          "kind": "return",
+          "description": "Original lazy CM unfolding/caption/prose reveal follows under the same2s deadline."
+        },
+        {
+          "from": "f",
+          "to": "u",
+          "label": "Highlight and scroll exact current match",
+          "kind": "return",
+          "description": "Lock and caret stay; no automatic chat context."
+        },
+        {
+          "from": "u",
+          "to": "p",
+          "label": "Native Search",
+          "description": "Independent scenario: trusted Ctrl+Shift+F from prose/code/query invokes normal workbench handling; Search outside this pane takes focus without source changes."
+        },
+        {
+          "from": "m",
+          "to": "p",
+          "label": "Background sync",
+          "description": "Current background NodeView text/node selection enters the per-view adapter after external focus transfer. A whole-node selection changes display state only, preserving the exact current model and external focus."
+        },
+        {
+          "from": "p",
+          "to": "p",
+          "kind": "recurse",
+          "label": "Check ownership",
+          "description": "For node display, update only the verified original public selected Ref; never call original selectNode. For text-selection focus path, allow original setSelection only for exact current ownership or validated synchronous native scope. No source/model authority or cached replay."
+        },
+        {
+          "from": "u",
+          "to": "p",
+          "label": "Explicit return",
+          "description": "Pointer/keyboard/Escape/native command intentionally returns to this exact live editor; no focus repair is sent to Search."
+        },
+        {
+          "from": "p",
+          "to": "m",
+          "label": "Current selection",
+          "description": "Use actual current whole-node/text selection and newly chosen pointer/keyboard caret. Verify selected-lazy mount/lifecycle and public return synchronization; no stale replay, forced selection, private state or after-theft refocus. Failure stops feasibility."
+        }
+      ]
+    },
     "uxDefinition": {
       "type": "AdaptiveCard",
       "version": "1.5",
@@ -756,162 +927,6 @@
         }
       ]
     },
-    "sequenceDefinition": {
-      "id": "scratch-dated-entry-and-find",
-      "narrative": "Creation is a single source-authorized native editing action; day collapse and Find expansion are separate view-only actions. Exact source/session/reveal identities are rechecked across asynchronous barriers. Neither path sends chat context automatically. Independent focus path: after native workbench Search takes focus, background readonly code-block synchronization consults the pane's proposed public callback ownership gate. Explicit return must use current selection; feasibility is unverified.",
-      "participants": [
-        {
-          "id": "u",
-          "label": "User",
-          "description": "Owns explicit bottom edit click, body edits and Find navigation."
-        },
-        {
-          "id": "p",
-          "label": "Existing scratchpad pane",
-          "description": "Owns existing lock/flush/lifecycle controls and proposed private S004 presentation."
-        },
-        {
-          "id": "d",
-          "label": "Dated-entry projection",
-          "description": "Owns current immutable document ranges, validated original-day structure and pane-only collapse preferences."
-        },
-        {
-          "id": "m",
-          "label": "Milkdown / ProseMirror",
-          "description": "One actual rich document and native-history transaction; no duplicate editing DOM."
-        },
-        {
-          "id": "v",
-          "label": "Existing source verification",
-          "description": "Configured and independent native verification retain exact intent/source/version authority."
-        },
-        {
-          "id": "n",
-          "label": "VS Code TextDocument",
-          "description": "Owns canonical source, save/conflict/history/backup lifecycle."
-        },
-        {
-          "id": "f",
-          "label": "Existing Find session/view",
-          "description": "Owns exact current result and live revocable reveal authority, code/caption reveal and full counts."
-        }
-      ],
-      "messages": [
-        {
-          "from": "u",
-          "to": "p",
-          "label": "Click bottom New dated entry",
-          "description": "No automatic entry on typing, append or date rollover."
-        },
-        {
-          "from": "p",
-          "to": "p",
-          "label": "Unlock if needed; flush; recheck lifecycle/current source",
-          "description": "Existing native action barriers. Duplicate activation disabled; stale state aborts."
-        },
-        {
-          "from": "p",
-          "to": "d",
-          "label": "Require complete current structure; capture timestamp once",
-          "description": "Original date/time/offset belongs only to new block; existing timestamps stay unchanged. Verify raw root-heading anchors against current source/Doc before one clock capture."
-        },
-        {
-          "from": "d",
-          "to": "m",
-          "label": "One isolated explicit creation transaction",
-          "description": "Insert top of correct day; first creation inserts Undated heading before preserved legacy body. Keep H1 first. Splice only inserted headings/separators/canonical empty-body marker; preserve old bytes. Bind exact raw candidate to the private one-shot transaction witness."
-        },
-        {
-          "from": "m",
-          "to": "v",
-          "label": "Existing exact-generation draft admission",
-          "description": "All source/intent/roundtrip/protected-span/bound checks remain; complete rejected draft retained. Freeze editing and expedite until exact canonical confirmation/refusal; no forged metadata or candidate bypass."
-        },
-        {
-          "from": "v",
-          "to": "n",
-          "label": "Apply only authorized exact candidate",
-          "description": "Canonical source mutation only through current native owner; no automatic disk Save."
-        },
-        {
-          "from": "n",
-          "to": "p",
-          "label": "Canonical confirmation or conflict/refusal",
-          "kind": "return",
-          "description": "No duplicate block on lost/late response. Existing recovery handles unconfirmed draft."
-        },
-        {
-          "from": "p",
-          "to": "u",
-          "label": "Show focused new body, target day expanded",
-          "kind": "return",
-          "description": "Original day/timestamp persists on later edits and Redo. No Send. Enable body typing only after exact confirmation, preserving creation as its own native Undo event."
-        },
-        {
-          "from": "u",
-          "to": "f",
-          "label": "Navigate to match in collapsed day",
-          "description": "Full live count already includes hidden content."
-        },
-        {
-          "from": "f",
-          "to": "d",
-          "label": "Check exact Doc/request and live reveal permission",
-          "description": "Canceled/stale/passive result cannot expand."
-        },
-        {
-          "from": "d",
-          "to": "m",
-          "label": "View-only target-day expansion",
-          "description": "No source/selection/history change; wait bounded layout and recheck currentness."
-        },
-        {
-          "from": "m",
-          "to": "f",
-          "label": "Current visible target range",
-          "kind": "return",
-          "description": "Original lazy CM unfolding/caption/prose reveal follows under the same2s deadline."
-        },
-        {
-          "from": "f",
-          "to": "u",
-          "label": "Highlight and scroll exact current match",
-          "kind": "return",
-          "description": "Lock and caret stay; no automatic chat context."
-        },
-        {
-          "from": "u",
-          "to": "p",
-          "label": "Native Search",
-          "description": "Independent scenario: trusted Ctrl+Shift+F from prose/code/query invokes normal workbench handling; Search outside this pane takes focus without source changes."
-        },
-        {
-          "from": "m",
-          "to": "p",
-          "label": "Background sync",
-          "description": "Readonly public NodeView.setSelection reaches the proposed ownership gate after external focus transfer."
-        },
-        {
-          "from": "p",
-          "to": "p",
-          "kind": "recurse",
-          "label": "Check ownership",
-          "description": "Allow the existing callback only for current connected pane/document/editor focus or a validated synchronous intentional native focus scope. Otherwise retain model/source and do not take focus."
-        },
-        {
-          "from": "u",
-          "to": "p",
-          "label": "Explicit return",
-          "description": "Pointer/keyboard/Escape/native command intentionally returns to this exact live editor; no focus repair is sent to Search."
-        },
-        {
-          "from": "p",
-          "to": "m",
-          "label": "Current selection",
-          "description": "Natural public selection flow must preserve current model and the user's newly chosen caret; stale callback replay, selection clearing and private synchronization are prohibited. Failure stops feasibility."
-        }
-      ]
-    },
     "adherence": {
       "dimensions": [
         "ux",
@@ -926,14 +941,15 @@
         "s2",
         "s3"
       ],
-      "findings": "S001 completed24tasks and owns the single pane, codec, independent proof, native source/history, lock/Save/autosave/recovery and explicit click-only Send. HLD9 authorizes only a bounded public focus integration repair during still-open S004 Task10; no ownership transfer, source/codec/proof/schema or public IPC change is permitted by this focus amendment. S002 completed16tasks: retain saved-only raw-source indexing, title/menu/list caps, physical3linepreview, generation/fence/deletion behavior and bounded store creation. S003 completed by human override with t10/t11 failed: preserve live rendered-text Find/reveal/IME/viewport/keyboard behavior, original40typing/133Find workloads and1991.5ms ordinaryp95/1829.6ms resumed failures against1500ms; current performance remains withheld, never inferred fixed. Current S004 t1–9 historical passes and all failed native/diagnostic attempts remain. Both-host current-product authoring/native/lifecycle passes do not clear the directly traced readonly focus failure; changed product runtime requires affected current qualification. Task10 remains incomplete and Task11 unadmitted.",
+      "findings": "S001 completed24tasks and owns the single pane, codec, independent proof, native source/history, lock/Save/autosave/recovery and explicit click-only Send. HLD10 authorizes only a bounded public focus integration repair during still-open S004 Task10; no ownership transfer, source/codec/proof/schema or public IPC change is permitted by this focus amendment. S002 completed16tasks: retain saved-only raw-source indexing, title/menu/list caps, physical3linepreview, generation/fence/deletion behavior and bounded store creation. S003 completed by human override with t10/t11 failed: preserve live rendered-text Find/reveal/IME/viewport/keyboard behavior, original40typing/133Find workloads and1991.5ms ordinaryp95/1829.6ms resumed failures against1500ms; current performance remains withheld, never inferred fixed. Current S004 t1–9 historical passes and all failed native/diagnostic attempts remain. Both-host current-product authoring/native/lifecycle passes do not clear the directly traced readonly focus failure; changed product runtime requires affected current qualification. Task10 remains incomplete and Task11 unadmitted. Current approved HLD10 explicitly permits the exported typed CodeMirrorBlock.selected seam in place of the focus-taking original selectNode, retaining renderer/controls/native authority. Task10 latest registered validation failed public selectNode external-focus/model-selection safety despite the corrected style assertion and partial native Search pass. This amendment does not convert historical native passes to current integration evidence; production integration remains absent.",
       "sources": [
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s1.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s2.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s3.json",
         ".insrc/artifacts/BUILD-2846f076fd5f785f-s4.json",
         "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
-        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/SUMMARY.md"
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/complete-diagnostic-audit/SUMMARY.md",
+        "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/registered-gate.json"
       ]
     },
     "companions": [
@@ -1121,6 +1137,56 @@
       "id": "c66",
       "kind": "code",
       "ref": "vscode-plugin/node_modules/@milkdown/core/src/internal-plugin/editor-view.ts"
+    },
+    {
+      "id": "c67",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md"
+    },
+    {
+      "id": "c68",
+      "kind": "code",
+      "ref": "vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/node-view.d.ts:17",
+      "quotedText": "selected: import(\"vue\").Ref<boolean, boolean>;"
+    },
+    {
+      "id": "c69",
+      "kind": "code",
+      "ref": "vscode-plugin/node_modules/@milkdown/components/src/code-block/view/node-view.ts:381",
+      "quotedText": "this.selected.value = true"
+    },
+    {
+      "id": "c70",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find-code.ts"
+    },
+    {
+      "id": "c71",
+      "kind": "code",
+      "ref": "vscode-plugin/node_modules/@milkdown/components/lib/code-block/view/index.d.ts:3",
+      "quotedText": "export { CodeMirrorBlock };"
+    },
+    {
+      "id": "c72",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/styling-diagnostics-r1/FINDING.md"
+    },
+    {
+      "id": "c73",
+      "kind": "doc",
+      "ref": "https://prosemirror.net/docs/ref/#view.NodeView"
+    },
+    {
+      "id": "c57",
+      "kind": "doc",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/BUILD.md",
+      "quotedText": "Corrected floor ordinary p95 acknowledgement1991.5ms and resumed1829.6ms exceed1500ms; current cohort withheld. Story completed only by explicit user override; failures remain."
+    },
+    {
+      "id": "c54",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md",
+      "quotedText": "Saved projection retains three physical body lines and folds complete normalized Markdown source for search, not rendered text."
     }
   ]
 }

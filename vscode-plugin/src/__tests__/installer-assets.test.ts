@@ -1,50 +1,21 @@
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { ZipFile } from 'yazl';
-import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
-import { privateRuntimeIdentity } from '../../../src/installer/runtime-policy.js';
 import type { Target } from '../../../src/installer/contracts.js';
 import { stageVsCodeInstallerAssets, verifyVsCodeInstallerVsix } from '../../scripts/installer-package.js';
 import { installerAssetNames, resolveInstallerAsset } from '../installer-assets.js';
 import type { InstallerAssetBytes, InstallerTarget } from '../installer-assets.js';
+import { fixtureAssets, writeAssets } from './_installer-assets-fixture.js';
 
 const darwin: Target = { os: 'darwin', arch: 'arm64', baseline: '13' };
 const linux: Target = { os: 'linux', arch: 'x64', baseline: 'ubuntu-22.04' };
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
-const json = (value: unknown) => Buffer.from(JSON.stringify(value));
-
-/** Synthetic publisher-format metadata for the packaging gate, not native qualification evidence. */
-function fixtureAssets(target: Target, publication = 'qualified'): InstallerAssetBytes {
-  const sourceCommit = '1'.repeat(40);
-  const releaseId = 'release-id';
-  const asset = (name: string, digit: string) => ({ url: `https://example.invalid/${name}`, bytes: 42, sha256: digit.repeat(64) });
-  const payload = asset('payload', '2');
-  const bootstrap = asset('bootstrap', '3');
-  const native = asset('native', '4');
-  const manifest = { schemaVersion: 1, releaseId, sourceCommit, target, runtime: privateRuntimeIdentity(target),
-    payloadSha256: payload.sha256, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs',
-    tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors: [], migrations: [] };
-  const script = Buffer.from(renderInstallerBootstrap('posix', {
-    [`${target.os}-${target.arch}`]: { target, bootstrap, native },
-  }));
-  return {
-    'release.json': json({ schemaVersion: 2, publication, manifest, inventorySha256: '5'.repeat(64), payload, bootstrap, native }),
-    'install.sh': script,
-    'installer-assets.json': json({ schemaVersion: 1, publication, scriptVersion: releaseId, sourceCommit,
-      assets: { 'install.sh': { sha256: sha256(script), bytes: script.length } } }),
-  };
-}
-
-async function writeAssets(directory: string, files: Partial<InstallerAssetBytes>) {
-  await mkdir(directory, { recursive: true });
-  for (const [name, bytes] of Object.entries(files)) await writeFile(join(directory, name), bytes);
-}
 
 async function writeVsix(path: string, target: string, files: Partial<InstallerAssetBytes>, extra?: string) {
   const zip = new ZipFile();

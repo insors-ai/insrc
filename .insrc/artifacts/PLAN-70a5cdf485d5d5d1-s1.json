@@ -1,0 +1,410 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796223501554-o1y70s",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:00:55.530Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 150743,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "epicSlug": "restore-managed-temp-protection-launch-handoff",
+    "storyId": "s1",
+    "lldRunId": "wf-1796223015020-g31ylg",
+    "lldEffectiveHash": "b621665d6e1c6d13476b6464707507ffe6594d6e0ff96cfac5983ed4b73f1959",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "48216971ee9ca696767681159d2c0178998df5140d96c1117ce2c4371d10a63d",
+        "at": "2026-12-02T15:00:56.438Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:06:16.694Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9fbe2861beb5676bff36e6f9a15fe423f873ce1e"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Preserve durable registry protection before changing the cleanup and launch consumers. Validate pre-exec authorization and crash recovery independently, then qualify the real MCP path, retained-data upgrades, and scope isolation."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Require complete durable registry records",
+        "summary": "Require explicit safety fields and verify stored ownership before guarded migration. Preserve incomplete and unresolved legacy records without inventing proof.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Omitting claims or launches yields scoped uncertainty and denies mutations.",
+          "Complete legacy records migrate atomically with protection preserved."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Omitted claim and launch metadata blocks mutation and deletion claims"
+          },
+          {
+            "level": "unit",
+            "name": "Only complete legacy records migrate under the scope guard"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Recover cleanup claims from the authority",
+        "summary": "Persist claimant, target and quarantine identity with the grant. Expose outstanding claims and verify settlement against proof tied to the same generation. Leave native traversal and hourly sweeps to the cleanup story.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A new worker discovers a durable fence after the granting worker exits without returning its ID.",
+          "Original-path absence after quarantine preserves the fence until a qualified outcome is verified."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Restart discovers a durable claim with no returned ID"
+          },
+          {
+            "level": "integration",
+            "name": "Original absence after interrupted quarantine preserves the claim"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Require durable one-shot authorization before native exec",
+        "summary": "Add the exact monitor bind, reserve-and-run and prepared consumption, and a durable arm proof for the native supervisor. Qualify the authority-to-native handshake with the existing process wrapper.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "The native supervisor starts only after the exact monitor bind and durable arm for the reservation.",
+          "Premature, repeated and wrong-scope arm cannot start another command."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Premature, repeated and wrong-scope arm cannot start another command"
+          },
+          {
+            "level": "integration",
+            "name": "Native exec requires the exact durable arm"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Reconcile supervised launches after restart",
+        "summary": "Enumerate unsettled records, validate the version-specific never-started rule or exact monitor drain receipt, and transition the lease only after every launch is settled.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Restart discovers and settles verified never-started or drained launches.",
+          "An armed launch with missing or mismatched proof remains protected after restart."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Restart discovers and settles verified never-started or drained launches"
+          },
+          {
+            "level": "integration",
+            "name": "Missing or mismatched receipt keeps an armed launch protected"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Connect the owning MCP host to supervised launch",
+        "summary": "Route an admitted prepared reservation through the existing owning peer and authorized host execution boundary. Preserve repository scope checks and require verified drain before release.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "MCP allocate, prepare, launch, drain and release uses one authenticated actor.",
+          "An unavailable execution path and mismatched actor or scope fail closed."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "MCP allocate, prepare, launch, drain and release uses one authenticated actor"
+          },
+          {
+            "level": "integration",
+            "name": "Unavailable launch host and mismatched peer or checkout deny execution"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Qualify readiness and existing temp parent provisioning",
+        "summary": "Add an intended-operation readiness probe that exercises the installed launch prerequisites without writing. Document and exercise the explicit owner-verified permission upgrade while preserving existing content.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "An existing 0775 test parent upgrades through explicit provisioning with files intact.",
+          "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Existing 0775 parent upgrades through explicit provisioning with files intact"
+          },
+          {
+            "level": "integration",
+            "name": "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Recover retention and isolate scope discovery faults",
+        "summary": "Preserve original completion and record a conservative current-boot observation for inactive content. Enumerate healthy scopes alongside scoped faults while retaining global binding checks.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Released and orphaned entries wait a provable full interval across boot changes.",
+          "A corrupt scope is reported while healthy scopes remain discoverable."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Released and orphaned entries wait a provable full interval across boot changes"
+          },
+          {
+            "level": "unit",
+            "name": "A corrupt scope is reported while healthy scopes remain discoverable"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Qualify the complete corrective authority path",
+        "summary": "Exercise supported host launch, independent producer and claimant restart, separate authority and payload storage, and documented upgrade boundaries. Record unsupported cases for consumer stories.",
+        "size": "M",
+        "order": 8,
+        "dependsOn": [
+          "t2",
+          "t6",
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "Exercise independent claimant restart with a lost claim result, evidence hold retention, native process-tree drain, and separate payload and authority exhaustion decisions.",
+          "Record supported platform, tested upgrade, and remaining consumer boundaries for cleanup, steering, and adoption."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "MCP allocate, prepare, launch, drain and release uses one authenticated actor"
+          },
+          {
+            "level": "integration",
+            "name": "Restart discovers a durable claim with no returned ID"
+          },
+          {
+            "level": "integration",
+            "name": "Independent worker and producer fixtures preserve evidence across drain and separate storage failures"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Omitted claim and launch metadata blocks mutation and deletion claims",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Only complete legacy records migrate under the scope guard",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Released and orphaned entries wait a provable full interval across boot changes",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "A corrupt scope is reported while healthy scopes remain discoverable",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "MCP allocate, prepare, launch, drain and release uses one authenticated actor",
+        "coveredByTaskIds": [
+          "t5",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Premature, repeated and wrong-scope arm cannot start another command",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Restart discovers and settles verified never-started or drained launches",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Restart discovers a durable claim with no returned ID",
+        "coveredByTaskIds": [
+          "t2",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Original absence after interrupted quarantine preserves the claim",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Existing 0775 parent upgrades through explicit provisioning with files intact",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone corrective work item anchored to an ISSUE.",
+      "storiesCovered": [],
+      "findings": "Correct the original Story 1 contracts consumed by subsequent stories.",
+      "sources": [
+        "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Contract details and approved correction scope"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Supervised launch sequence and one-shot authorization"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Registry, proof, retention and discovery data model"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Readiness, error handling and migration"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Test strategy and acceptance mapping"
+    }
+  ]
+}

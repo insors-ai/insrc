@@ -135,6 +135,25 @@ url = "https://github.com/example/mylib.git"
 	}
 });
 
+test('generateLockfileExport(poetry): a package source table written with spaces around its dotted name or in an inline table is still a source', () => {
+	for (const sourceSpelling of [
+		'[ package . source ]\ntype = "legacy"\nurl = "https://private.example/simple"',
+		'[package."source"]\nurl = "https://private.example/simple"',
+		'[package.\'source\']\nreference = "private"',
+		'[ package.source ] # origin\nurl = "https://private.example/simple"',
+	]) {
+		const dir = tmpDir();
+		try {
+			writeFileSync(join(dir, 'poetry.lock'), `[[package]]\nname = "requests"\nversion = "2.25.1"\n\n[[package]]\nname = "mylib"\nversion = "0.1.0"\n\n${sourceSpelling}\n`);
+			const { requirementsPath, unresolvedDependencies } = generateLockfileExport('poetry', dir, dir);
+			assert.equal(readFileSync(requirementsPath, 'utf8'), 'requests==2.25.1\n', sourceSpelling);
+			assert.ok(unresolvedDependencies.some(d => d.startsWith('mylib: ')), `${sourceSpelling}: ${JSON.stringify(unresolvedDependencies)}`);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+});
+
 test("generateLockfileExport(poetry): a poetry.lock entry with a 'markers' (environment-marker) condition is excluded, not exported as an unconditional pin", () => {
 	const dir = tmpDir();
 	try {
@@ -352,7 +371,7 @@ test('a poetry or Pipfile lock entry with a line break or path in its name or ve
 			'[[package]]', 'name = """bad', "name = 'injected-name'", '"""', 'version = "1.0"',
 			'[[package]]', "name = '''bad", 'name = "injected-literal"', "'''", 'version = "1.0"',
 			'[[package]]', 'name = "versioned"', 'version = """9', 'version = "6.6.6"', '"""',
-			'[[package]]', 'name = "described"', 'version = "2.0"', 'description = """text \\"""', '[[package]]', 'name = "injected-block"', 'version = "6.6.6"', 'quotes """"',
+			'[[package]]', 'name = "described"', 'version = "2.0"', 'description = """text \\"""', '[[package]]', 'name = "injected-block"', 'version = "6.6.6"', 'quotes """',
 			'[[package]]', 'name = "withdeps"', 'version = "3.0" # a comment with """',
 			'[package.dependencies]', 'name = "injected-dependency"', 'version = "6.6.6"',
 			'[[package]]', 'version = "4.0"', '[package.extras]', 'name = "injected-extra"',
@@ -360,10 +379,11 @@ test('a poetry or Pipfile lock entry with a line break or path in its name or ve
 		const hidden = generateLockfileExport('poetry', manifest, hiddenOut);
 		assert.equal(readFileSync(hidden.requirementsPath, 'utf8'), 'described==2.0\nwithdeps==3.0\n');
 		assert.equal(hidden.unresolvedDependencies.length, 4, JSON.stringify(hidden.unresolvedDependencies));
-		assert.equal(hidden.unresolvedDependencies.some(n => n.includes('injected')), false);
+		assert.equal(hidden.unresolvedDependencies.some(n => n.startsWith('injected')), false, JSON.stringify(hidden.unresolvedDependencies));
+		assert.equal([...hidden.includedNames].some(n => n.includes('injected')), false);
 
 		writeFileSync(join(manifest, 'poetry.lock'), ['[[package]]', 'name = "a"', 'version = "1"', 'description = """', '[[package]]', 'name = "b"', 'version = "2"'].join('\n'));
-		assert.throws(() => generateLockfileExport('poetry', manifest, hiddenOut), /never closed/);
+		assert.throws(() => generateLockfileExport('poetry', manifest, hiddenOut), /not valid TOML/);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

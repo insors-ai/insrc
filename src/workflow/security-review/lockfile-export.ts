@@ -22,6 +22,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
+import { parse as parseToml } from 'smol-toml';
+
 import { otherOptionNames, requirementsLogicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
 
 export interface LockfileExportResult {
@@ -83,139 +85,30 @@ interface PoetryPackage {
 	readonly excludedReason: string;
 }
 
-/** Strips a trailing TOML comment (from the first unquoted '#' onward) --
- *  '#' inside a '...' or "..." string is not a comment marker. */
-function stripTomlComment(line: string): string {
-	let quote: '"' | '\'' | undefined;
-	for (let i = 0; i < line.length; i += 1) {
-		const ch = line[i];
-		if (quote !== undefined) {
-			if (ch === quote) { quote = undefined; }
-			continue;
-		}
-		if (ch === '"' || ch === '\'') { quote = ch; continue; }
-		if (ch === '#') { return line.slice(0, i); }
-	}
-	return line;
-}
-
-/** The delimiter of a TOML multi-line string. */
-type TomlStringDelimiter = '"""' | "'''";
-
-/** The delimiter of the multi-line string still open after `line`, which was read
- *  starting inside `open` (undefined: outside any string). Quotes inside a comment
- *  or a one-line string open nothing. */
-function openTomlStringAfter(line: string, open: TomlStringDelimiter | undefined): TomlStringDelimiter | undefined {
-	let i = 0;
-	while (i < line.length) {
-		const ch = line[i];
-		if (open !== undefined) {
-			if (ch === '\\' && open === '"""') { i += 2; continue; }
-			if (line.startsWith(open, i)) {
-				// A closing run may hold one or two quotes of the content before the delimiter.
-				while (line[i] === open[0]) { i += 1; }
-				open = undefined;
-				continue;
-			}
-			i += 1;
-			continue;
-		}
-		if (ch === '#') { return undefined; }
-		if (ch !== '"' && ch !== '\'') { i += 1; continue; }
-		const triple = ch === '"' ? '"""' : "'''";
-		if (line.startsWith(triple, i)) { open = triple; i += 3; continue; }
-		i += 1;
-		while (i < line.length && line[i] !== ch) { i += ch === '"' && line[i] === '\\' ? 2 : 1; }
-		i += 1;
-	}
-	return open;
-}
-
-/** poetry.lock's own regular, bounded shape: repeated `[[package]]` blocks each
- *  with `name`/`version` keys, optionally followed by a `[package.source]`
- *  sub-table (or an inline `source = { ... }` table on the block itself) when
- *  the package did not come from the default PyPI index. Not a general TOML
- *  parser -- scoped to exactly this file's known structure. */
+/** poetry.lock read as TOML, then judged by its structure: each `[[package]]`
+ *  entry must carry a one-line string `name` and `version`, and must name no
+ *  `source` (a table in any spelling TOML allows, or an inline table) and no
+ *  `markers`. A file that is not valid TOML is refused -- reading half of it
+ *  would hide which packages came from elsewhere. */
 function parsePoetryLock(content: string): PoetryPackage[] {
-	const packages: PoetryPackage[] = [];
-	let current: { name?: string; version?: string; excluded: boolean; excludedReason: string } | undefined;
-	let inSourceSection = false;
-	// A package's own name and version stand before its first sub-table; a key of
-	// the same name inside one (a dependency called 'name', say) is not the package's.
-	let inSubTable = false;
-	let openString: TomlStringDelimiter | undefined;
-
-	const flush = (): void => {
-		if (current === undefined) { return; }
-		const complete = current.name !== undefined && current.version !== undefined;
-		packages.push({
-			name: current.name ?? '(unnamed package)', version: current.version ?? '',
-			excluded: current.excluded || !complete,
-			excludedReason: current.excluded ? current.excludedReason : complete ? '' : 'no readable name and version',
-		});
-	};
-	const exclude = (reason: string): void => {
-		if (current !== undefined && !current.excluded) { current.excluded = true; current.excludedReason = reason; }
-	};
-
-	for (const rawLine of content.split('\n')) {
-		const startedInString = openString !== undefined;
-		openString = openTomlStringAfter(rawLine, openString);
-		// A line inside a multi-line string is that string's content, never a key.
-		if (startedInString) { continue; }
-		const line = stripTomlComment(rawLine).trim();
-		if (openString !== undefined) {
-			if (!inSubTable && /^(?:name|version)\s*=/.test(line)) { exclude('name or version is not a one-line string'); }
-			continue;
-		}
-		if (line === '[[package]]') {
-			flush();
-			current = { excluded: false, excludedReason: '' };
-			inSourceSection = false;
-			inSubTable = false;
-			continue;
-		}
-		if (current === undefined) { continue; }
-		if (line === '[package.source]') {
-			inSourceSection = true;
-			inSubTable = true;
-			continue;
-		}
-		if (line.startsWith('[')) {
-			inSourceSection = false;
-			inSubTable = true;
-			continue;
-		}
-		// TOML allows a basic string in either "double" or 'single' quotes --
-		// a [package.source]/inline source table using either must still be
-		// recognized as naming a source type.
-		if (inSourceSection) {
-			if (/^type\s*=\s*['"]/.test(line)) { exclude('non-standard source (not plain PyPI)'); }
-			continue;
-		}
-		if (inSubTable) { continue; }
-		if (/^source\s*=\s*\{/.test(line) && /type\s*=\s*['"]/.test(line)) {
-			exclude('non-standard source (not plain PyPI)');
-			continue;
-		}
-		// A 'markers' key (poetry's environment-marker condition on the
-		// package) means a bare 'name==version' line would drop the
-		// condition the lock recorded it under -- not faithfully
-		// representable in plain requirements.txt syntax.
-		if (/^markers\s*=\s*['"]/.test(line)) {
-			exclude('environment-marker-conditional, not faithfully representable as a plain pin');
-			continue;
-		}
-		const m = /^(\w[\w.-]*)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/.exec(line);
-		const value = m?.[2] ?? m?.[3];
-		if (value === undefined) { continue; }
-		if (m?.[1] === 'name') { current.name = value; }
-		else if (m?.[1] === 'version') { current.version = value; }
-	}
-	// Everything after an unclosed string was skipped, so the list would be partial.
-	if (openString !== undefined) { throw new Error('poetry.lock holds a multi-line string that is never closed'); }
-	flush();
-	return packages;
+	let data: Record<string, unknown>;
+	try { data = parseToml(content); }
+	catch (e) { throw new Error(`poetry.lock is not valid TOML: ${e instanceof Error ? e.message.split('\n')[0] : String(e)}`); }
+	const entries = data['package'];
+	if (entries === undefined) { return []; }
+	if (!Array.isArray(entries)) { throw new Error('poetry.lock names "package" but not as a list of package tables'); }
+	return entries.map((entry): PoetryPackage => {
+		if (!isRecord(entry)) { return { name: '(unnamed package)', version: '', excluded: true, excludedReason: 'no readable name and version' }; }
+		const name = typeof entry['name'] === 'string' ? entry['name'] : undefined;
+		const version = typeof entry['version'] === 'string' ? entry['version'] : undefined;
+		let excludedReason = '';
+		if (entry['source'] !== undefined) { excludedReason = 'non-standard source (not plain PyPI)'; }
+		// A 'markers' key (poetry's environment-marker condition on the package) means a
+		// bare 'name==version' line would drop the condition the lock recorded it under.
+		else if (entry['markers'] !== undefined) { excludedReason = 'environment-marker-conditional, not faithfully representable as a plain pin'; }
+		else if (name === undefined || version === undefined) { excludedReason = 'no readable name and version'; }
+		return { name: name ?? '(unnamed package)', version: version ?? '', excluded: excludedReason !== '', excludedReason };
+	});
 }
 
 interface PipenvPackage {

@@ -226,11 +226,15 @@ interface LockfileInventory {
 	readonly versionsByName: Map<string, Set<string>>;
 	readonly versionByPath: Map<string, string>;
 	readonly unverified: Set<string>;
+	/** The lockfile paths of the instances that are unverified, so copies that share a name and version keep their own source. */
+	readonly unverifiedPaths: Set<string>;
+	/** The 'name@version' instances that have at least one verified copy. */
+	readonly verifiedKeys: Set<string>;
 	readonly gaps: Set<string>;
 }
 
 function emptyInventory(): LockfileInventory {
-	return { versionsByName: new Map(), versionByPath: new Map(), unverified: new Set(), gaps: new Set() };
+	return { versionsByName: new Map(), versionByPath: new Map(), unverified: new Set(), unverifiedPaths: new Set(), verifiedKeys: new Set(), gaps: new Set() };
 }
 
 function addVersion(versionsByName: Map<string, Set<string>>, name: string, version: string): void {
@@ -309,13 +313,18 @@ function readNpmLockfileInventory(auditedDir: string, prefixes: readonly string[
 		addVersion(inventory.versionsByName, name, version);
 		inventory.versionByPath.set(path, version);
 		const resolved = typeof entry.resolved === 'string' ? entry.resolved : undefined;
-		// No source at all means the configured registry.
+		// No source at all means the configured registry -- when that registry is known.
 		const why = local ? 'it is a local package of the project'
-			: !EXACT_VERSION.test(version) || (resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes)) ? 'it does not come from the registry the audit asked'
+			: !EXACT_VERSION.test(version) ? 'it does not come from the registry the audit asked'
+			: prefixes.length === 0 ? 'the registry the audit asked could not be established'
+			: resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes) ? 'it does not come from the registry the audit asked'
 			: undefined;
 		if (why !== undefined) {
 			inventory.unverified.add(`${name}@${version}`);
+			inventory.unverifiedPaths.add(path);
 			addGap(inventory, 'npm:', name, version, why);
+		} else {
+			inventory.verifiedKeys.add(`${name}@${version}`);
 		}
 	};
 	try {
@@ -436,9 +445,14 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 		// does this fall back to every version of that bare name the
 		// lockfile carries.
 		const nodes = Array.isArray(rawInfo.nodes) ? rawInfo.nodes.filter((n): n is string => typeof n === 'string') : [];
-		const resolvedFromNodes = nodes.map(n => lockfile.versionByPath.get(n)).filter((v): v is string => v !== undefined);
-		const instanceVersions = resolvedFromNodes.length > 0
-			? [...new Set(resolvedFromNodes)]
+		// The lockfile paths of each affected version, kept so copies that share a version keep their own source.
+		const pathsByVersion = new Map<string, string[]>();
+		for (const node of nodes) {
+			const known = lockfile.versionByPath.get(node);
+			if (known !== undefined) { pathsByVersion.set(known, [...(pathsByVersion.get(known) ?? []), node]); }
+		}
+		const instanceVersions = pathsByVersion.size > 0
+			? [...pathsByVersion.keys()]
 			: [...(lockfile.versionsByName.get(pkgName) ?? new Set<string>())];
 		// No installed version is known for this package (not in the lockfile, or listed without a version):
 		// the audit's own range can still name a match, but is never taken for the version of a clean instance.
@@ -460,6 +474,14 @@ function mapNpmAuditOutput(parsed: unknown, advisoryDestination: string, provena
 		for (const version of versionsToReport) {
 			accountedInstances.add(`${pkgName}@${version}`);
 			const coordinate = `${coordinatePrefix}${pkgName}@${version}`;
+			// A version found in a lockfile entry whose source is not the registry the audit asked is only a lead:
+			// the advisory is about that registry's release of this name and version. It is neither a finding nor clean.
+			if (versionsKnown) {
+				const key = `${pkgName}@${version}`;
+				const paths = pathsByVersion.get(version);
+				const verified = paths !== undefined ? paths.some(path => !lockfile.unverifiedPaths.has(path)) : lockfile.verifiedKeys.has(key) || !lockfile.unverified.has(key);
+				if (!verified) { unresolvedCoordinates.push(coordinate); continue; }
+			}
 			// npm audit named this package in `vulnerabilities` at all, so it is
 			// never treated as cleanly checked merely because this particular
 			// entry's own `via` is empty -- that is audit reporting SOMETHING

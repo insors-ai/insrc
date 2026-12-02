@@ -1076,7 +1076,69 @@ test('collectDependencyAdvisories: npm -- a local, linked, git or off-registry p
 			`npm:swapped@7.0.0: ${offRegistry}`,
 			`npm:tarball@6.0.0: ${offRegistry}`,
 			'npm:versionless: not verified -- the lockfile gives no version',
-		].map(note => `npm in .: ${note}`));
+		].map(note => `npm in .: ${note}`).concat('npm:flagged@9.0.0: pkg_audit did not report a definite result for this dependency'));
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: npm -- with the audit registry unknown, an entry that names no source is not clean either', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: {
+				'': { name: 'root', version: '1.0.0' },
+				'node_modules/nosource': { version: '1.0.0' },
+				'node_modules/withsource': { version: '2.0.0', resolved: 'https://registry.npmjs.org/withsource/-/withsource-2.0.0.tgz' },
+			},
+		}));
+		_setConfigGetForTests(async () => ({ stdout: '', stderr: 'no', code: 1, spawnError: false, timedOut: false, stdoutTruncated: false }));
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual([...result.queriedCoordinates], []);
+		for (const name of ['nosource@1.0.0', 'withsource@2.0.0']) {
+			assert.ok(result.unresolvedDependencies.some(n => n.includes(`npm:${name}`)), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
+		}
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('collectDependencyAdvisories: npm -- a version match against an instance from another source is a lead, not a finding; a verified copy of the same version still is one', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: {
+				'': { name: 'root', version: '1.0.0' },
+				'node_modules/fromgit': { version: '1.0.0', resolved: 'git+ssh://git@github.com/o/fromgit.git#0123456' },
+				'node_modules/shared': { version: '1.0.0', resolved: 'https://registry.example/shared/-/shared-1.0.0.tgz' },
+				'node_modules/other/node_modules/shared': { version: '1.0.0', resolved: 'https://elsewhere.example/shared/-/shared-1.0.0.tgz' },
+				'node_modules/only-elsewhere': { version: '1.0.0', resolved: 'https://elsewhere.example/only-elsewhere/-/only-elsewhere-1.0.0.tgz' },
+			},
+		}));
+		_setConfigGetForTests(async () => shellOk('https://registry.example/\n'));
+		const advisory = (name: string, nodes: string[]) => ({ range: '<2.0.0', severity: 'high', via: [{ url: `GHSA-${name}`, range: '<2.0.0' }], nodes });
+		_setPkgAuditExecuteForTests(async () => okResult({
+			manager: 'npm', exitCode: 1,
+			parsed: { vulnerabilities: {
+				fromgit: advisory('fromgit', ['node_modules/fromgit']),
+				'only-elsewhere': advisory('only-elsewhere', ['node_modules/only-elsewhere']),
+				// Both copies are named; only one of them comes from the registry the audit asked.
+				shared: advisory('shared', ['node_modules/shared', 'node_modules/other/node_modules/shared']),
+			} },
+		}));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		assert.deepEqual(result.matches.map(m => m.coordinate), ['npm:shared@1.0.0']);
+		assert.deepEqual([...result.queriedCoordinates], []);
+		for (const name of ['fromgit@1.0.0', 'only-elsewhere@1.0.0']) {
+			assert.ok(result.unresolvedDependencies.some(n => n.includes(`npm:${name}`)), `${name}: ${JSON.stringify(result.unresolvedDependencies)}`);
+		}
 	} finally {
 		cleanup(repo);
 	}

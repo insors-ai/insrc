@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796199802564-z7y89c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:26:51.988Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 206570,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s4",
+    "lldRunId": "wf-1796198797371-isbgg0",
+    "lldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0bef984f543d8dbd694b1cb8b1d914734db784554bdb82a32e81e05415701364",
+        "at": "2026-12-02T08:26:52.962Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:29:20.664Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "71040fcb25a69da2391261e95147fee721592cce"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Cut over controlled producers after the shared authority, sweep telemetry and agent guidance are qualified. Use verified child scope, independently classified caches and a crash-safe evidence handoff, then prove the outcome with real native evidence readers and correlated sweeps."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Audit producer coverage and provenance",
+        "summary": "Use the approved Story 1, 2 and 3 contracts. Confirm the producer matrix against direct temp paths, wrapper callers and effective child cache options. Record scope, class, owner, child launch and disposal for each covered entry point and justify fixed locations by owner and filesystem invariant.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Every observed daemon, provider, tool, CLI and controlled test family has a migration row or explicit fixed-location decision.",
+          "Parallel project work and explicitly projectless work have distinct mappings."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Producer inventory coverage"
+          },
+          {
+            "level": "integration",
+            "name": "Source scan plus producer matrix against wrappers, fixed-location exclusions, and tsx cache behavior."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Route daemon, provider, IDE and tool producers",
+        "summary": "Apply managed scope, classification and pre-exec launch protection at actual provider, direct IDE, daemon validation/analyzer, built-in tool, workflow and source qualification seams. Keep operation/child provenance, ownership and existing explicit disposition and trust paths.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Failure before verified binding cannot start real writes and no shared environment is mutated.",
+          "Active or uncertain subprocesses retain protection, and reports still resolve through their normal readers."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Concurrent project and daemon-scope routing"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Route the test coordinator and effective child caches",
+        "summary": "Integrate coordinator-owned runs, nested fixtures and native launches with the shared authority in daemon and deliberately isolated standalone runs. Allocate scratch, test-run evidence and actual regenerable tsx cache separately, using verified tool-level overrides where needed.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Tests observe actual writes inside the correct entry for two checkouts and standalone paths.",
+          "Existing runner lifecycle and child process-group ownership remain effective."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Child scoped environment and ownership"
+          },
+          {
+            "level": "integration",
+            "name": "Two real scope contexts and daemonless harness with nested children and verified effective temp and cache writes."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Implement crash-safe native VS Code evidence handoff",
+        "summary": "Drain and prove the VS Code group, enumerate required evidence, verify and publish a stable compatibility-shaped evidence generation, then release original scratch and separately reclaimable cache. Persist handoff intent so recovery reconciles the published generation before release.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "A real report reader opens equivalent published files before and after cache reclamation.",
+          "Every crash boundary leaves protected source or a complete visible evidence generation."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Native VS Code cache and evidence"
+          },
+          {
+            "level": "smoke",
+            "name": "Evidence export and blocked launch recovery"
+          },
+          {
+            "level": "integration",
+            "name": "Real native report reader before and after eligible cache cleanup, protected live group, and handoff failure at each publication boundary."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Qualify the end-to-end cutover",
+        "summary": "Run real native and scoped producer fixtures and verify Story 3 host guidance, Story 2 fresh sweep correlation and target-level outcomes. Exercise normal and pressure modes, unaffected unmanaged paths and active or uncertain ownership. Compare outputs through existing consumers.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "Matching sweep ID, volume and covered scope plus direct filesystem assertions prove which cache was reclaimed and which evidence survived.",
+          "Packaged and daemonless routes use the approved contract; old published references and unmanaged sentinel remain readable.",
+          "Require evidence via the existing native report consumer and capture cache path outcomes separately for each exercised run."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Legacy unmanaged sentinel"
+          },
+          {
+            "level": "integration",
+            "name": "Both cleanup modes and persistent pressure"
+          },
+          {
+            "level": "smoke",
+            "name": "Packaged host guidance/producer parity"
+          },
+          {
+            "level": "integration",
+            "name": "Fresh sweep ID and scope coverage plus targeted on-disk evidence and cache assertions."
+          },
+          {
+            "level": "integration",
+            "name": "Historical unmanaged sentinel and old published path remain accessible after both modes."
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Producer inventory coverage",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Concurrent project and daemon-scope routing",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Child scoped environment and ownership",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Native VS Code cache and evidence",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Legacy unmanaged sentinel",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Both cleanup modes and persistent pressure",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Packaged host guidance/producer parity",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Evidence export and blocked launch recovery",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Two real scope contexts and daemonless harness with nested children and verified effective temp and cache writes.",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Source scan plus producer matrix against wrappers, fixed-location exclusions, and tsx cache behavior.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Real native report reader before and after eligible cache cleanup, protected live group, and handoff failure at each publication boundary.",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Fresh sweep ID and scope coverage plus targeted on-disk evidence and cache assertions.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Historical unmanaged sentinel and old published path remain accessible after both modes.",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of the Epic has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "Start cutover after S1 scope/ownership, S2 cleanup status, and S3 guidance readiness are qualified.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md#6-interaction-with-shared-contracts"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md#7-error-paths"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/LLD.md#8-test-strategy"
+    }
+  ]
+}

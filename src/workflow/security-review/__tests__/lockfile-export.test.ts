@@ -264,7 +264,6 @@ test('a requirements file with a local path, address, index option, editable ent
 			'evil==1.0 --config-settings=x=y',
 			'requests===2.25.1',
 			'-r more.txt  # included',
-			'-rmissing.txt',
 		].join('\n');
 		writeFileSync(join(manifest, 'requirements.txt'), requirements);
 		writeFileSync(join(manifest, 'constraints.txt'), 'fromconstraint==9.9\n');
@@ -287,7 +286,7 @@ test('a requirements file with a local path, address, index option, editable ent
 			/^numpy: version-uncertain/, /^six: version-uncertain/, /^colorama: has an environment marker/,
 			/^privatelib: names an address/, /^requests: version-uncertain/,
 			/--index-url not applied/, /--extra-index-url not applied/, /-e not applied/, /-c not applied/, /--no-binary not applied/,
-			/evil: version-uncertain/, /included file could not be read/, /transitive dependencies were not resolved/,
+			/evil: version-uncertain/, /transitive dependencies were not resolved/,
 		]) { assert.ok(has(pattern), `${pattern} in ${JSON.stringify(notes, null, 1)}`); }
 		// ./localpkg, /abs/localpkg, localdir/, git+..., https://... and the nested ./nested-local.
 		assert.equal(notes.filter(n => /an address or local path/.test(n)).length, 6, JSON.stringify(notes, null, 1));
@@ -389,6 +388,9 @@ test('a package source other than PyPI, in any form or included file, stops ever
 		'carriage return only': { 'requirements.txt': `requests==2.25.1\r-i ${secret}\r` },
 		'included file': { 'requirements.txt': '-r more.txt\n', 'more.txt': `-i ${secret}\nrequests==2.25.1\n` },
 		'constraint of a constraint': { 'requirements.txt': 'requests==2.25.1\n-c one.txt\n', 'one.txt': '--constraint=two.txt\n', 'two.txt': `-i ${secret}\n` },
+		'quoted include': { 'requirements.txt': 'requests==2.25.1\n-r "more.txt"\n', 'more.txt': `-i ${secret}\n` },
+		'single-quoted constraint': { 'requirements.txt': "requests==2.25.1\n--constraint='more.txt'\n", 'more.txt': `-i ${secret}\n` },
+		'include that does not exist': { 'requirements.txt': 'requests==2.25.1\n-r missing.txt\n' },
 		'remote include': { 'requirements.txt': `requests==2.25.1\n-r ${secret}/more.txt\n` },
 		'not plain text': { 'requirements.txt': 'requests==2.25.1\n-r wide.txt\n', 'wide.txt': '-\0i\0' },
 	};

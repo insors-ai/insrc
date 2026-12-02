@@ -176,7 +176,8 @@ export function requirementsLogicalLines(content: string): string[] {
 export function requirementsReference(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string } | undefined {
 	const m = /^\s*(?:-([rc])\s*|--(requirement|constraint)(?:\s+|=))(\S.*)$/.exec(line);
 	if (m?.[3] === undefined) { return undefined; }
-	const path = m[3].replace(/\s+#.*$/, '').trim();
+	// pip reads the line as a shell would, so a name may be quoted.
+	const path = m[3].replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2');
 	if (path.length === 0) { return undefined; }
 	return { kind: m[1] === 'c' || m[2] === 'constraint' ? 'constraint' : 'requirement', path };
 }

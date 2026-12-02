@@ -381,7 +381,8 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 				try {
 					text = readFileSync(included, 'utf8');
 				} catch {
-					if (/:\/\/|\$/.test(reference.path)) { note(index, 'includes a file that cannot be read here, so its package sources are unknown'); }
+					// A file that cannot be read here may name any source: it is never taken as saying nothing.
+					note(index, 'includes a file that cannot be read here, so its package sources are unknown');
 					return;
 				}
 				scan(included, text);

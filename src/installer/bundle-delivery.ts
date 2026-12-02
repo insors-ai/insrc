@@ -9,8 +9,8 @@ import { bindCandidateIntegritySignal, invalidateCandidateIntegrity, verifyCandi
 export function bundleDelivery(target: Target, options: { transport?: DownloadTransport | undefined } = {}): DeliveryPort {
   const { transport } = options;
   return {
-    async resolve(delivery) {
-      const descriptor = parseReleaseDescriptor(await resolveBundleDelivery(delivery, target, { transport }), { target });
+    async resolve(delivery, signal) {
+      const descriptor = parseReleaseDescriptor(await resolveBundleDelivery(delivery, target, { transport, signal }), { target });
       const descriptorSha256 = digest(canonicalJson(descriptor));
       return { kind: 'bundle', manifest: descriptor.manifest, descriptorSha256, descriptor };
     },

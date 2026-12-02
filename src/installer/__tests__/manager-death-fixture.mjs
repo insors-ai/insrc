@@ -22,6 +22,12 @@ if (role === 'preparing') {
   const { purpose, boundary } = JSON.parse(encoded);
   const fixture = await managerFixture(home), manager = fixture.manager();
   const phase = purpose === 'migration' ? 'migrating' : 'activating';
+  const prepare = fixture.peers.bundle.prepare;
+  fixture.peers.bundle.prepare = async (...args) => {
+    process.stdout.write('owner-ready\n');
+    await once(process.stdin, 'data');
+    return prepare(...args);
+  };
   const { commit, writeOperationData } = ControllerStore.prototype;
   ControllerStore.prototype.commit = function (snapshot, ...args) {
     if (boundary !== 'dispatch' && snapshot.operation?.phase === phase) process.exit(75);

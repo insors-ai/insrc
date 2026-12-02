@@ -96,7 +96,7 @@ export async function runTerminalInstall(options: TerminalInstallOptions): Promi
           const selected = await port?.open(location, releaseId);
           if (!selected || selected.releaseId !== releaseId || parseReleaseManifest(selected.manifest, { target }).releaseId !== releaseId) throw staleOffer();
         }
-        offer = await manager.checkUpgrade();
+        offer = await manager.checkUpgrade(options.signal);
       } catch (cause) {
         checkCancellation();
         if (expectedOfferId !== undefined) throw staleOffer(cause);

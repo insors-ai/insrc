@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,8 @@ import { renderInstallerBootstrap } from '../../../scripts/render-installer-boot
 import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import type { DependencyReport } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
-import { digest } from '../release-descriptor.js';
+import { createDevSourceOffer, devUpgradeOfferId } from '../dev.js';
+import { canonicalJson, digest } from '../release-descriptor.js';
 import { runTerminalInstall } from '../terminal-install.js';
 import type { TerminalUI } from '../terminal-install.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
@@ -167,8 +169,8 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
     writeFileSync(script, renderInstallerBootstrap('posix', { [`${f.target.os}-${f.target.arch}`]: descriptor }, inspection.outputFiles[0]!.text), { mode: 0o700 });
     const accepted = 'a'.repeat(64), fresh = join(f.home, 'fresh-exact');
     const base = ['--home', fresh, '--installation-id', 'fixture'];
-    const run = async (command: string, args: string[]) => {
-      const child = f.capture!.trackChild(spawnFixture(command, args, { stdio: ['ignore', 'pipe', 'pipe'] }));
+    const run = async (command: string, args: string[], env = process.env) => {
+      const child = f.capture!.trackChild(spawnFixture(command, args, { env, stdio: ['ignore', 'pipe', 'pipe'] }));
       let output = '';
       for (const stream of [child.stdout!, child.stderr!]) stream.on('data', chunk => { output += String(chunk); });
       const [code, signal] = await once(child, 'close');
@@ -199,8 +201,8 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
     copyFileSync(join(f.old.directory, 'native/control.node'), join(control, 'native/control.node'));
     const args = [script, '--home', f.home, '--installation-id', 'fixture', '--operation-id', 'terminal-exact', '--expected-offer-id', accepted];
     const quote = (arg: string) => "'" + arg.replaceAll("'", "'\\''") + "'";
-    const inTerminal = (argv: string[]) => run('/usr/bin/script', process.platform === 'darwin'
-      ? ['-q', '/dev/null', ...argv] : ['-q', '-e', '-c', argv.map(quote).join(' '), '/dev/null']);
+    const inTerminal = (argv: string[], env = process.env) => run('/usr/bin/script', process.platform === 'darwin'
+      ? ['-q', '/dev/null', ...argv] : ['-q', '-e', '-c', argv.map(quote).join(' '), '/dev/null'], env);
     const launched = await inTerminal(['/bin/sh', ...args]);
     assert.equal(launched.code, 0, launched.output);
     assert.deepEqual(JSON.parse(readFileSync(result, 'utf8')), { args: args.slice(1), tty: [true, true, true] });
@@ -214,6 +216,84 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
       assert.doesNotMatch(rejected.output, /Delivery mode|Install and start Ollama|Upgrade this installation/);
       assert.deepEqual(readFileSync(join(f.home, 'install/controller.json')), before);
     }
-    assert.equal(readdirSync(join(f.home, 'install')).some(name => name.startsWith('bootstrap-stage.')), false);
+    // The uncached path uses a real, local dev offer. The only curl fixture
+    // downloads are the two new control files, and occur after this lookup.
+    const repository = join(f.home, 'local-source');
+    mkdirSync(repository);
+    const git = (...args: string[]) => {
+      const output = spawnSync('git', args, { cwd: repository, encoding: 'utf8', timeout: 10_000 });
+      assert.ifError(output.error);
+      assert.equal(output.status, 0, output.stderr);
+      return output.stdout.trim();
+    };
+    git('init', '-b', 'installer');
+    git('-c', 'core.hooksPath=/dev/null', '-c', 'commit.gpgsign=false', '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
+      'commit', '--allow-empty', '-m', 'Fixture source');
+    const delivery = { mode: 'dev' as const, repository, branch: 'installer' };
+    const sourceOffer = (sourceCommit: string) => createDevSourceOffer({
+      kind: 'dev-source', delivery, sourceCommit, target: f.target,
+      runtime: runtime.identity, recipeVersion: 'dev-v2-app-only',
+    });
+    const original = sourceOffer('0'.repeat(40));
+    const predecessor = { ...f.old, releaseId: original.releaseId, directory: join(f.home, 'releases', original.releaseId),
+      manifest: { ...f.old.manifest, releaseId: original.releaseId, sourceCommit: original.sourceCommit } };
+    mkdirSync(predecessor.directory);
+    await installedControlFixture(f.location, f.target, predecessor, f.capture);
+    rmSync(join(predecessor.directory, '.release.json'));
+    writeFileSync(join(predecessor.directory, '.dev-release.json'), canonicalJson({
+      schemaVersion: 2, mode: 'dev', sourceOffer: original,
+      manifest: { ...predecessor.manifest, payloadSha256: predecessor.inventorySha256 },
+      inventorySha256: predecessor.inventorySha256, checkoutRelativePath: 'dev/checkouts/fixture',
+    }), { mode: 0o600 });
+    const store = ControllerStore.acquire(f.location);
+    try {
+      const current = store.inspect();
+      assert.equal(current.kind, 'present');
+      store.commit({ ...current.snapshot, revision: current.snapshot.revision + 1, installation: {
+        ...current.snapshot.installation, activeReleaseId: predecessor.releaseId, delivery,
+      } }, current.snapshot.revision);
+    } finally { store.close(); }
+    rmSync(control, { recursive: true });
+    rmSync(result);
+    const tools = join(f.home, 'tools'), temp = join(f.home, 'tmp'), fetched = join(f.home, 'fetched');
+    mkdirSync(tools);
+    mkdirSync(temp);
+    const fixtureBootstrap = join(f.home, 'bootstrap-fixture.mjs'), fixtureNative = join(f.home, 'native-fixture.node');
+    writeFileSync(fixtureBootstrap, bootstrapBytes);
+    writeFileSync(fixtureNative, native);
+    writeFileSync(join(tools, 'curl'), [
+      '#!/bin/sh',
+      'while [ "$#" -gt 3 ]; do shift; done',
+      'printf "%s\n" "$1" >> "$FIXTURE_FETCHED"',
+      'case "$1" in',
+      '  https://fixture.invalid/bootstrap) cp "$FIXTURE_BOOTSTRAP" "$3";;',
+      '  https://fixture.invalid/native) cp "$FIXTURE_NATIVE" "$3";;',
+      '  *) exit 99;;',
+      'esac',
+      '',
+    ].join('\n'), { mode: 0o700 });
+    const env = { ...process.env, PATH: tools + ':' + process.env.PATH, TMPDIR: temp,
+      FIXTURE_FETCHED: fetched, FIXTURE_BOOTSTRAP: fixtureBootstrap, FIXTURE_NATIVE: fixtureNative };
+    const statePath = join(f.home, 'install/controller.json');
+    const afterDevSelection = readFileSync(statePath);
+    const beforeMembers = readdirSync(join(f.home, 'install')).sort();
+    const stale = await inTerminal(['/bin/sh', ...args], env);
+    assert.equal(stale.code, 1, stale.output);
+    assert.match(stale.output, /offer-stale/);
+    assert.equal(existsSync(fetched), false);
+    assert.equal(existsSync(result), false);
+    assert.deepEqual(readdirSync(temp), []);
+    assert.deepEqual(readFileSync(statePath), afterDevSelection);
+
+    const exact = devUpgradeOfferId(f.location, predecessor.releaseId, sourceOffer(git('rev-parse', 'HEAD')));
+    const uncachedArgs = [...args.slice(0, -1), exact];
+    const uncached = await inTerminal(['/bin/sh', ...uncachedArgs], env);
+    assert.equal(uncached.code, 0, uncached.output);
+    assert.deepEqual(JSON.parse(readFileSync(result, 'utf8')), { args: uncachedArgs.slice(1), tty: [true, true, true] });
+    assert.deepEqual(readFileSync(fetched, 'utf8').trim().split('\n'), [descriptor.bootstrap.url, descriptor.native.url]);
+    assert.equal(existsSync(control), false);
+    assert.deepEqual(readdirSync(temp), []);
+    assert.deepEqual(readdirSync(join(f.home, 'install')).sort(), beforeMembers);
+    assert.deepEqual(readFileSync(statePath), afterDevSelection);
   } finally { await f.cleanup(); }
 });

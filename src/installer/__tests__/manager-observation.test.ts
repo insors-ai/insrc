@@ -10,7 +10,6 @@ import { ControllerStore } from '../controller-store.js';
 import { createDevSourceOffer } from '../dev.js';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
 import { observeInstallation } from '../manager-observation.js';
-import { controlBinding } from '../native.js';
 import type { LaunchAdmission } from '../peer-contracts.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
@@ -73,8 +72,6 @@ test('managed bundle and dev selection use verified control and reject changed s
       schemaVersion: 1, installationId: f.location.installationId, target: f.target, status: 'uncertain', code: 'inspection-uncertain',
     });
     const absentLock = join(f.home, 'install', 'daemon-data.lock');
-    assert.equal(existsSync(absentLock), false);
-    assert.throws(() => controlBinding().acquireExisting!(absentLock), { code: 'lock-invalid' });
     assert.equal(existsSync(absentLock), false);
   } finally { await f.cleanup(); }
 });

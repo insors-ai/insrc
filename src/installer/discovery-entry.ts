@@ -16,6 +16,8 @@ import { assertRuntimeBinding, resolveControlRuntime } from './runtime-binding.j
 import { privateRuntimeIdentity } from './runtime-policy.js';
 import { readBoundedFile } from './safe-zip.js';
 import { parseInstaller } from './schemas.js';
+import { bundleDelivery } from './bundle-delivery.js';
+import { devDelivery } from './dev-delivery.js';
 
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 type Selected = NonNullable<InstallationInspection['selected']>;
@@ -69,11 +71,14 @@ function matchObservation(result: InstallationInspection, location: Installation
     || (result.launch.match === 'active' && snapshot.operation?.operationId !== operationId)
     || (result.launch.match === 'last' && (snapshot.operation || result.status !== 'ready' || snapshot.lastResult?.operationId !== operationId)))) throw invalid();
   const phase = snapshot.operation?.phase;
-  if (phase ? result.status !== (phase === 'blocked' ? 'blocked' : 'busy') : !['ready', 'stopped', 'uncertain'].includes(result.status)) throw invalid();
+  if (phase ? !['busy', 'blocked'].includes(result.status) : !['ready', 'stopped', 'uncertain'].includes(result.status)) throw invalid();
+  if (result.status === 'blocked' && phase !== 'blocked' && !result.retry) throw invalid();
   if ((result.status === 'ready' && !result.daemon) || (result.status === 'stopped' && result.daemon)
     || (result.daemon && (result.daemon.releaseId !== selected.releaseId ||
       canonicalJson(result.daemon.endpoint) !== canonicalJson(selected.endpoint)))) throw invalid();
-  if (result.retry && (result.status !== 'blocked' || result.retry.kind !== 'upgrade' || result.retry.operationId !== snapshot.operation?.operationId)) throw invalid();
+  if (result.retry && (!['busy', 'blocked'].includes(result.status) || result.retry.kind !== 'upgrade'
+    || result.retry.operationId !== snapshot.operation?.operationId || snapshot.operation.predecessorId !== selected.releaseId
+    || !['preparing', 'quiescing', 'migrating', 'activating', 'blocked'].includes(snapshot.operation.phase))) throw invalid();
 }
 
 async function discover(location: InstallationLocation, target: Target, operationId: string, signal: AbortSignal): Promise<InstallationInspection> {
@@ -114,10 +119,30 @@ async function discover(location: InstallationLocation, target: Target, operatio
   return { ...uncorrelatedLaunch(operationId), ...result };
 }
 
+/** Uncached terminal control must not be fetched or published for stale offers. */
+async function checkExpectedOffer(location: InstallationLocation, target: Target, expectedOfferId: string, signal: AbortSignal): Promise<void> {
+  const initial = inspectController(location);
+  if (initial.kind !== 'present' || initial.snapshot.operation || !initial.snapshot.installation.activeReleaseId) throw invalid();
+  const { activeReleaseId, delivery } = initial.snapshot.installation;
+  const { candidate, installed, runtime } = await resolveInstalledControl(location, activeReleaseId, target, { signal });
+  assertRuntimeBinding(location, runtime);
+  if (installed.mode !== delivery.mode ||
+    (installed.mode === 'dev' && canonicalJson(installed.receipt.sourceOffer.delivery) !== canonicalJson(parseDevDelivery(delivery)))) throw invalid();
+  const manager = new InstallerManager(location, target, {
+    bundle: bundleDelivery(target),
+    dev: devDelivery(target, { workerEntrypoint: join(candidate.directory, 'bootstrap.mjs') }),
+  });
+  const offer = await manager.checkUpgrade(signal);
+  const current = inspectController(location);
+  if (offer?.offerId !== expectedOfferId || current.kind !== 'present' ||
+    canonicalJson(current.snapshot) !== canonicalJson(initial.snapshot)) throw invalid();
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const [home, installationId, operationId] = args;
-  if (args.length !== 3 || !home || !installationId || operationId === undefined) throw invalid();
+  const [home, installationId, operationId, expectedOfferId] = args;
+  if (args.length < 3 || args.length > 4 || !home || !installationId || operationId === undefined ||
+    (expectedOfferId !== undefined && (operationId || !/^[a-f0-9]{64}$/.test(expectedOfferId)))) throw invalid();
   assertToken(installationId);
   if (operationId) assertToken(operationId);
   const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
@@ -130,10 +155,18 @@ async function main(): Promise<void> {
   try {
     const location = resolveInstallationLocation(installationId, { home });
     if (location.home !== home || !['darwin', 'linux'].includes(target.os) || target.os !== process.platform || target.arch !== process.arch) throw invalid();
+    if (expectedOfferId !== undefined) {
+      await checkExpectedOffer(location, target, expectedOfferId, signal);
+      return;
+    }
     const result = parseInstaller('installationInspection', await discover(location, target, operationId, signal));
     signal.throwIfAborted();
     process.stdout.write(JSON.stringify(result) + '\n');
   } catch {
+    if (expectedOfferId !== undefined) {
+      process.exitCode = controller.signal.aborted ? 130 : 1;
+      return;
+    }
     const result: InstallationInspection = { ...base, status: 'uncertain', code: 'inspection-uncertain' };
     process.stdout.write(JSON.stringify(result) + '\n');
   } finally {

@@ -34,6 +34,7 @@ interface Active {
   previousResult?: OperationRecord | undefined; started: boolean; disrupted: boolean; interruptedPhase?: OperationRecord['phase'] | undefined; immediate?: Promise<void> | undefined;
   dependencyServiceAdmitted?: boolean | undefined;
   integrity?: IntegrityOperation | undefined;
+  control?: Awaited<ReturnType<typeof openOperationControl>> | undefined;
 }
 export class InstallerManager {
   #active: Active | undefined;
@@ -110,6 +111,7 @@ export class InstallerManager {
       active = { store, snapshot, request: state.intent, checkCancellation, ownerNonce: randomBytes(32).toString('hex'),
         previousResult: snapshot.lastResult, started: false, disrupted: true, interruptedPhase: 'preparing' };
       this.#active = active;
+      if (!state.complete) await this.#trackOwner(active);
       const current = () => { this.#assertCurrent(active!); checkCancellation(); };
       const dependency = this.#dependencyAttempt(active);
       if (dependency?.decision.choice === 'install') {
@@ -134,7 +136,17 @@ export class InstallerManager {
         this.#update(active, 'blocked', { errorCode: 'dependency-uncertain', message: cause instanceof Error ? cause.message.slice(0, 3500) : 'Install cleanup is incomplete' });
       }
       throw cause;
-    } finally { this.#active = undefined; store.close(); }
+    } finally { await this.#closeOwner(store, active); }
+  }
+  async #trackOwner(active: Active): Promise<void> {
+    if (this.target.os !== 'win32') {
+      active.control = await openOperationControl(this.location, active.store, active.request.operationId, active.ownerNonce,
+        input => this.requestImmediate(input), true);
+    }
+  }
+  async #closeOwner(store: ControllerStore, active?: Active): Promise<void> {
+    try { await active?.control?.close(); }
+    finally { this.#active = undefined; store.close(); }
   }
   #delivery(delivery: Delivery): DeliveryPort {
     const port = (delivery.mode === 'bundle' ? this.peers.bundle : this.peers.dev) ?? fail('capability-unavailable', `${delivery.mode} preparation capability is unavailable`);
@@ -167,10 +179,11 @@ export class InstallerManager {
     return offer.kind === 'dev-source' ? devUpgradeOfferId(this.location, predecessorId, offer)
       : digest(canonicalJson({ location: this.location, current: predecessorId, delivery, descriptor: offer.descriptorSha256 }));
   }
-  async checkUpgrade(): Promise<UpgradeOffer | undefined> {
+  async checkUpgrade(signal?: AbortSignal): Promise<UpgradeOffer | undefined> {
     const current = this.inspect(); if (current.kind !== 'present') fail(current.kind === 'corrupt' ? 'controller-corrupt' : 'install-required', current.kind === 'corrupt' ? current.reason : 'Installation is missing');
     const configured = current.snapshot.installation.delivery, predecessorId = current.snapshot.installation.activeReleaseId;
-    const offer = this.#offer(await this.#delivery(configured).resolve(configured), configured);
+    const offer = this.#offer(await this.#delivery(configured).resolve(configured, signal), configured);
+    signal?.throwIfAborted();
     const releaseId = offer.kind === 'bundle' ? offer.manifest.releaseId : offer.releaseId;
     if (releaseId === predecessorId) return undefined;
     if (offer.kind === 'bundle') parseReleaseManifest(offer.manifest, { target: this.target, predecessorId });
@@ -508,7 +521,7 @@ export class InstallerManager {
     this.#update(active, 'quiescing', { errorCode: undefined, message: undefined }); active.disrupted = true;
     active.checkCancellation();
     const lifecycle = this.peers.lifecycle!;
-    const control = await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
+    const control = active.control ?? await openOperationControl(this.location, active.store, request.operationId, active.ownerNonce, input => this.requestImmediate(input));
     try {
       active.checkCancellation();
       active.shutdownAccepted = lifecycle.shutdown(this.location, request).then(ack => {
@@ -525,7 +538,7 @@ export class InstallerManager {
       catch { completion = await lifecycle.reconcileShutdown(this.location, request); }
       this.#completion(request, completion);
       active.store.assertHeld();
-    } finally { await control.close(); }
+    } finally { if (!active.control) await control.close(); }
   }
   /** t7 forwards to this live owner; no second snapshot writer is exposed. */
   async requestImmediate(input: unknown): Promise<ManagerEvent> {
@@ -617,10 +630,11 @@ export class InstallerManager {
       let migrate = originalAction === 'upgrade';
       let firstInstallReady = false;
       let offer: PreparedReleaseOffer | undefined;
+      if (recovering && (firstInstall || migrate)) await this.#trackOwner(active);
       if (!recovering) {
         if (firstInstall || migrate) {
           try {
-            offer = this.#offer(await delivery.resolve(initial.installation.delivery), initial.installation.delivery, initial.installation.activeReleaseId);
+            offer = this.#offer(await delivery.resolve(initial.installation.delivery, signal), initial.installation.delivery, initial.installation.activeReleaseId);
           } catch (cause) {
             checkCancellation();
             if (expectedOfferId !== undefined) throw new InstallerError('offer-stale', 'The expected upgrade offer could not be resolved at admission', { cause });
@@ -635,6 +649,7 @@ export class InstallerManager {
         if (inspected.kind === 'missing') store.commit(initial, null);
         store.writeOperationData(request.operationId, 'intent', request);
         if (request.action === 'install') store.writeOperationData(request.operationId, 'install-preparation', this.#installPreparation(request.operationId));
+        if (firstInstall || migrate) await this.#trackOwner(active);
         this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
         if (offer) store.writeOperationData(request.operationId, 'release-offer', offer.kind === 'bundle' && offer.descriptor
           ? { schemaVersion: 2, kind: 'bundle', descriptorSha256: offer.descriptorSha256, descriptor: offer.descriptor }
@@ -797,6 +812,6 @@ export class InstallerManager {
         return this.#finish(active, failed, false, true);
       }
       throw error;
-    } finally { invalidateIntegrityOperation(active?.integrity); this.#active = undefined; store.close(); }
+    } finally { invalidateIntegrityOperation(active?.integrity); await this.#closeOwner(store, active); }
   }
 }

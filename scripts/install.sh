@@ -3,7 +3,7 @@
 set -eu
 umask 077
 fail() { printf '%s\n' "insrc: $*" >&2; exit 1; }
-unset NODE_OPTIONS NODE_PATH
+unset NODE_OPTIONS NODE_PATH NODE_COMPILE_CACHE
 if [ "${ONNXRUNTIME_NODE_INSTALL_CUDA+x}" != x ]; then ONNXRUNTIME_NODE_INSTALL_CUDA=skip; export ONNXRUNTIME_NODE_INSTALL_CUDA; fi
 home=; identity=default; operation=; inspect_mode=0; seen_home=0; seen_identity=0; seen_operation=0; expected_offer=; seen_offer=0
 while [ "$#" -gt 0 ]; do
@@ -110,6 +110,11 @@ inspect_cancel() {
     if [ -n "$inspect_pid" ]; then kill -TERM "$inspect_pid" 2>/dev/null || :; fi
   fi
 }
+load_inspection_program() {
+  inspection_program=
+  # @@INSPECTION_PROGRAM@@
+  [ -n "$inspection_program" ]
+}
 inspect_installation() {
   LC_ALL=C; export LC_ALL
   case "$home" in ''|*[[:cntrl:]]*) inspect_uncertain; return;; esac
@@ -141,9 +146,7 @@ inspect_installation() {
 
   # The first pipeline command is a shell builtin. A pipe avoids both the
   # argv byte limit and large here-documents being spooled by some shells.
-  inspection_program=
-  # @@INSPECTION_PROGRAM@@
-  [ -n "$inspection_program" ] || { inspect_result unsupported inspection-unsupported; return; }
+  load_inspection_program || { inspect_result unsupported inspection-unsupported; return; }
   inspect_pid=; inspect_signals=0; inspect_exit=0
   trap 'inspect_cancel 143' TERM
   trap 'inspect_cancel 130' INT
@@ -190,22 +193,39 @@ verify() {
 verify_size() { count=$(wc -c < "$1"); [ "$count" -eq "$2" ] || fail 'asset size mismatch'; }
 control="$home/install/bootstrap/$bootstrap_sha-$native_sha"
 run_terminal() {
+  terminal_control=$1
+  terminal_mode=$2
   set -- --home "$home" --installation-id "$identity"
   if [ -n "$operation" ]; then set -- "$@" --operation-id "$operation"; fi
   if [ "$seen_offer" -eq 1 ]; then set -- "$@" --expected-offer-id "$expected_offer"; fi
   verify "$canonical_node" "$node_sha"
-  verify "$control/bootstrap.mjs" "$bootstrap_sha"
-  verify "$control/native/control.node" "$native_sha"
-  exec "$canonical_node" "$control/bootstrap.mjs" "$@"
+  verify "$terminal_control/bootstrap.mjs" "$bootstrap_sha"
+  verify "$terminal_control/native/control.node" "$native_sha"
+  if [ "$terminal_mode" = exec ]; then exec "$canonical_node" "$terminal_control/bootstrap.mjs" "$@"; fi
+  "$canonical_node" "$terminal_control/bootstrap.mjs" "$@"
 }
-if [ "$seen_offer" -eq 1 ] && { [ -e "$control" ] || [ -L "$control" ]; }; then
-  inspect_directory "$control/native" || fail 'offer-stale: cached terminal control is not usable'
-  run_terminal
+if [ "$seen_offer" -eq 1 ]; then
+  if [ -e "$control" ] || [ -L "$control" ]; then
+    inspect_directory "$control/native" || fail 'offer-stale: cached terminal control is not usable'
+    run_terminal "$control" exec
+  fi
+  # The existing runtime can check the offer without downloading a different
+  # control build. Keep any later control fetch outside the installation.
+  load_inspection_program || fail 'offer-stale: exact offer check is unavailable'
+  if printf '%s' "$inspection_program" | "$canonical_node" --input-type=module - "$home" "$identity" "" "$expected_offer"; then :
+  else
+    status=$?
+    case "$status" in 129|130|143) exit "$status";; esac
+    fail 'offer-stale: the expected upgrade offer is unavailable'
+  fi
+  temp_root=$(cd -P "${TMPDIR:-/tmp}" && pwd -P) || fail 'temporary directory unavailable'
+  stage=$(mktemp -d "$temp_root/insrc-upgrade.XXXXXXXX")
+else
+  mkdir -p "$home/install"
+  [ ! -L "$home/install" ] || fail 'control root is a symlink'
+  chmod 700 "$home/install"
+  stage=$(mktemp -d "$home/install/bootstrap-stage.XXXXXXXX")
 fi
-mkdir -p "$home/install"
-[ ! -L "$home/install" ] || fail 'control root is a symlink'
-chmod 700 "$home/install"
-stage=$(mktemp -d "$home/install/bootstrap-stage.XXXXXXXX")
 helper_active=0; signal_exit=0
 cleanup() {
   if [ "$helper_active" -eq 1 ]; then printf '%s\n' "insrc: publication child exit unconfirmed; retained $stage" >&2
@@ -223,8 +243,18 @@ trap 'record_signal 143' TERM
 trap 'record_signal 129' HUP
 node=$canonical_node
 if [ "$seen_offer" -eq 1 ]; then
-  :
-elif [ -e "$runtime_entry" ] || [ -L "$runtime_entry" ]; then
+  mkdir "$stage/native"
+  fetch "$bootstrap_url" "$stage/bootstrap.mjs" 16777216
+  fetch "$native_url" "$stage/native/control.node" 16777216
+  # Keep the owned stage until the terminal (including its TUI) has exited.
+  # Revalidation inside this terminal still precedes consent and mutation.
+  helper_active=1
+  if run_terminal "$stage" child; then status=0; else status=$?; fi
+  helper_active=0
+  [ "$signal_exit" -eq 0 ] || exit "$signal_exit"
+  exit "$status"
+fi
+if [ -e "$runtime_entry" ] || [ -L "$runtime_entry" ]; then
   verify "$node" "$node_sha"
 else
   for tool in tar gzip; do command -v "$tool" >/dev/null 2>&1 || fail "prerequisite missing: $tool (install it as your user)"; done
@@ -260,4 +290,4 @@ helper_active=0
 # never substitutes for a fresh ordinary manager admission in the next process.
 cleanup
 trap - EXIT INT TERM HUP
-run_terminal
+run_terminal "$control" exec

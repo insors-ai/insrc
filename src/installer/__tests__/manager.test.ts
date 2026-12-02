@@ -106,8 +106,11 @@ test('owned manager self exit leaves candidate running and recovery needs actual
   const f = await managerFixture(), children: ChildProcess[] = [];
   try {
     const program = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
-    const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'manager', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
+    const owner = f.capture!.trackChild(spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'manager', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }));
+    children.push(owner);
     const admission = JSON.parse(await childLine(owner)) as LaunchAdmission;
+    const { endpoint } = JSON.parse(readFileSync(join(f.home, 'install/operations/operation/owner-control.json'), 'utf8'));
+    f.capture!.allowFixtureSocket(endpoint, owner);
     assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
     const wrapper = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'wrapper', f.home, JSON.stringify(admission)], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(wrapper);
     assert.match(await childLine(wrapper), /ready/);
@@ -236,8 +239,11 @@ test('pre-admission manager self exit recovers install and upgrade without dupli
         } finally { store.close(); }
       }
       const program = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
-      const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'preparing', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }); children.push(owner);
+      const owner = f.capture!.trackChild(spawnFixture(process.execPath, ['--import', 'tsx/esm', program, 'preparing', f.home], { stdio: ['pipe', 'pipe', 'pipe'] }));
+      children.push(owner);
       assert.equal((await childLine(owner)).trim(), 'prepared');
+      const { endpoint } = JSON.parse(readFileSync(join(f.home, 'install/operations/operation/owner-control.json'), 'utf8'));
+      f.capture!.allowFixtureSocket(endpoint, owner);
       assert.throws(() => ControllerStore.acquire(f.location), { code: 'busy' });
       const closed = once(owner, 'close'); owner.stdin!.end('exit\n'); assert.deepEqual(await closed, [0, null]);
       const interrupted = inspectController(f.location); assert.equal(interrupted.kind, 'present');

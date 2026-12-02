@@ -98,14 +98,14 @@ static int anchor(lease *l) {
     && a.st_dev==b.st_dev && a.st_ino==b.st_ino;
 #endif
 }
-static napi_value acquire_lock(napi_env e, napi_callback_info info, bool create) {
+static napi_value acquire(napi_env e, napi_callback_info info) {
   size_t n=1; napi_value args[1]; napi_get_cb_info(e,info,&n,args,NULL,NULL);
   pathchar *p=n==1?patharg(e,args[0]):NULL;
   if (!p) return fail(e,"path-invalid","Expected lock path");
   lease *l=calloc(1,sizeof(lease)); if (!l) { free(p); return fail(e,"native-unavailable","Allocation failed"); }
   l->path=p; l->fd=CLOSED;
 #ifdef _WIN32
-  l->fd=CreateFileW(p,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,create?OPEN_ALWAYS:OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+  l->fd=CreateFileW(p,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
   if (l->fd==INVALID_HANDLE_VALUE) { finalize(e,l,NULL); return fail(e,"lock-invalid","Cannot open persistent lock"); }
   BY_HANDLE_FILE_INFORMATION st;
   if (!GetFileInformationByHandle(l->fd,&st) || (st.dwFileAttributes&(FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DIRECTORY)) || st.nNumberOfLinks!=1 || !private_path(p)) {
@@ -116,7 +116,7 @@ static napi_value acquire_lock(napi_env e, napi_callback_info info, bool create)
     DWORD err=GetLastError(); finalize(e,l,NULL); return fail(e,err==ERROR_LOCK_VIOLATION?"busy":"lock-unavailable","Cannot acquire operation lock");
   }
 #else
-  l->fd=open(p,(create?O_CREAT:0)|O_RDWR|O_CLOEXEC|O_NOFOLLOW,0600);
+  l->fd=open(p,O_CREAT|O_RDWR|O_CLOEXEC|O_NOFOLLOW,0600);
   struct stat st;
   if (l->fd<0 || fstat(l->fd,&st) || !S_ISREG(st.st_mode) || st.st_nlink!=1 || st.st_uid!=geteuid() || (st.st_mode&077)!=0) {
     finalize(e,l,NULL); return fail(e,"lock-invalid","Unsafe or inaccessible lock file");
@@ -126,8 +126,6 @@ static napi_value acquire_lock(napi_env e, napi_callback_info info, bool create)
   if (!anchor(l)) { finalize(e,l,NULL); return fail(e,"lock-invalid","Lock anchor changed"); }
   napi_value v; if (napi_create_external(e,l,finalize,NULL,&v)!=napi_ok) { finalize(e,l,NULL); return fail(e,"native-unavailable","Cannot retain lock"); } return v;
 }
-static napi_value acquire(napi_env e, napi_callback_info info) { return acquire_lock(e,info,true); }
-static napi_value acquire_existing(napi_env e, napi_callback_info info) { return acquire_lock(e,info,false); }
 static lease *handle(napi_env e,napi_value v) { lease *l=NULL; if(napi_get_value_external(e,v,(void**)&l)!=napi_ok) return NULL; return l; }
 static napi_value held(napi_env e,napi_callback_info info) { size_t n=1; napi_value a[1]; napi_get_cb_info(e,info,&n,a,NULL,NULL); return boolean(e,n==1 && anchor(handle(e,a[0]))); }
 static napi_value close_lock(napi_env e,napi_callback_info info) { size_t n=1; napi_value a[1]; napi_get_cb_info(e,info,&n,a,NULL,NULL); if(n==1) release(handle(e,a[0])); return nothing(e); }
@@ -254,8 +252,7 @@ static napi_value exit_current_process(napi_env e, napi_callback_info info) {
 #endif
 static napi_value init(napi_env e,napi_value exports) {
   napi_property_descriptor props[]={
-    {"acquire",NULL,acquire,NULL,NULL,NULL,napi_default,NULL},
-    {"acquireExisting",NULL,acquire_existing,NULL,NULL,NULL,napi_default,NULL}, {"held",NULL,held,NULL,NULL,NULL,napi_default,NULL},
+    {"acquire",NULL,acquire,NULL,NULL,NULL,napi_default,NULL}, {"held",NULL,held,NULL,NULL,NULL,napi_default,NULL},
     {"close",NULL,close_lock,NULL,NULL,NULL,napi_default,NULL}, {"replace",NULL,replace,NULL,NULL,NULL,napi_default,NULL},
     {"publishDirectory",NULL,publish_directory,NULL,NULL,NULL,napi_default,NULL},
     {"protect",NULL,protect,NULL,NULL,NULL,napi_default,NULL}, {"userSid",NULL,sid,NULL,NULL,NULL,napi_default,NULL},

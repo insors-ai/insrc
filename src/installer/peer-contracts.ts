@@ -18,7 +18,7 @@ export interface ReadyEvidence { identity: DaemonIdentity; endpoint: LocalEndpoi
 export type DaemonObservation = { state: 'present'; identity: DaemonIdentity; endpoint: LocalEndpoint }
   | { state: 'absent'; resourceOwnershipReleased: true; evidence: { kind: 'never-started' } | { kind: 'observed-exit'; identity: DaemonIdentity } } | { state: 'uncertain' };
 export interface DeliveryPort {
-  resolve(delivery: Delivery): Promise<PreparedReleaseOffer>;
+  resolve(delivery: Delivery, signal?: AbortSignal): Promise<PreparedReleaseOffer>;
   prepare(store: PreparationLease, offer: PreparedReleaseOffer, context: PreparationContext): Promise<PreparedCandidate>;
   resumePreparation?(store: PreparationLease, context: PreparationContext): Promise<PreparedCandidate>;
   open(location: InstallationLocation, releaseId: string, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<PreparedCandidate>;

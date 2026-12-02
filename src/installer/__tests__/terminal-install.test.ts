@@ -14,6 +14,7 @@ import { runTerminalInstall } from '../terminal-install.js';
 import type { TerminalInstallOptions, TerminalUI } from '../terminal-install.js';
 import { publishInstalledLauncher, retryCommand } from '../installed-launcher.js';
 import { managerFixture } from './_manager-fixture.js';
+import { operationTimeBudgets } from '../operation-time-budgets.mjs';
 import type { DependencyReport, ManagerEvent } from '../contracts.js';
 
 async function setup(fresh = true) {
@@ -64,7 +65,7 @@ test('terminal installer requires all TTY streams and absent dev adapter fails e
   } finally { await f.cleanup(); }
 });
 
-test('ready commit and lock release precede same terminal installed TUI', { timeout: 120_000 }, async () => {
+test('ready commit and lock release precede same terminal installed TUI', { timeout: operationTimeBudgets().manager.fileMs }, async () => {
   const f = await setup(), children: ChildProcess[] = [], terminal = ui(['', '', '', 'yes']);
   let daemon: ChildProcess | undefined;
   try {

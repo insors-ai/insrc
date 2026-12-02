@@ -17,7 +17,7 @@ import { ControllerStore } from '../controller-store.js';
 import { createDevSourceOffer } from '../dev.js';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
 import { publishShutdownExit } from '../lifetime-receipts.js';
-import { controlBinding } from '../native.js';
+import { openOperationControl } from '../operation-control.js';
 import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
 import { canonicalJson, digest } from '../release-descriptor.js';
 import { privateRuntimeIdentity } from '../runtime-policy.js';
@@ -161,8 +161,8 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       assert.deepEqual(frame.params, { installationId, capability: id.completionNonce });
       socket.end(JSON.stringify({ id: frame.id, result: live }) + '\n');
     }));
-    const nativeBinding = controlBinding();
-    const lease = nativeBinding.acquire(join(f.home, 'install/daemon-data.lock'));
+    const dataLock = join(f.home, 'install/daemon-data.lock');
+    assert.equal(existsSync(dataLock), false);
     try {
       server.listen(daemonEndpoint.address);
       await once(server, 'listening');
@@ -188,7 +188,6 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       assert.deepEqual(calls, ['daemon.lifecycleStatus', 'daemon.lifecycleStatus']);
       assert.deepEqual(readFileSync(ctl), initial);
     } finally {
-      nativeBinding.close(lease);
       if (server.listening) { server.close(); await once(server, 'close'); }
     }
 
@@ -203,6 +202,31 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     const stopped = await h.read(f.home, ['--operation-id', 'previous']);
     assert.equal(stopped.status, 'stopped');
     assert.deepEqual(stopped.launch, { operationId: 'previous', match: 'uncorrelated' });
+    assert.equal(existsSync(dataLock), false, 'the observation used the authenticated daemon and exit evidence without opening a data lease');
+
+    const upgrade = 'retained-upgrade';
+    const upgradeOwner = ControllerStore.acquire(f.location);
+    try {
+      const current = upgradeOwner.inspect();
+      assert.equal(current.kind, 'present');
+      upgradeOwner.writeOperationData(upgrade, 'intent', { protocolVersion: 1, operationId: upgrade, installationId, action: 'upgrade', acceptedOfferId: 'e'.repeat(64) });
+      const control = await openOperationControl(f.location, upgradeOwner, upgrade, 'f'.repeat(64), async () => {
+        throw new Error('observation must not ask the owner to mutate');
+      }, true);
+      try {
+        upgradeOwner.commit({ ...current.snapshot, revision: current.snapshot.revision + 1,
+          installation: { ...current.snapshot.installation, operationId: upgrade },
+          operation: { operationId: upgrade, phase: 'preparing', predecessorId: f.old.releaseId } }, current.snapshot.revision);
+        const busy = await h.read(f.home);
+        assert.equal(busy.status, 'busy');
+        assert.equal(busy.retry, undefined);
+      } finally { await control.close(); }
+    } finally { upgradeOwner.close(); }
+    const abandoned = await h.read(f.home);
+    assert.equal(abandoned.status, 'blocked');
+    assert.equal(abandoned.active?.phase, 'preparing');
+    assert.deepEqual(abandoned.retry, { kind: 'upgrade', operationId: upgrade });
+    editController(f, value => ({ ...value, installation: { ...value.installation, operationId: undefined }, operation: undefined }));
 
     const delivery = { mode: 'dev' as const, repository: join(f.home, 'unavailable-source'), branch: 'installer' };
     const sourceOffer = createDevSourceOffer({ kind: 'dev-source', delivery, sourceCommit: f.next.manifest.sourceCommit,

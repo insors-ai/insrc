@@ -234,20 +234,40 @@ privateRuntimeTest(import.meta.url, 'actual-cleanup-process-death-retries-missin
       writeFileSync(join(stage, 'partial-download'), 'only owned partial bytes', { mode: 0o600 });
     } finally { controlBinding().close(handle); }
     const store = ControllerStore.acquire(f.location);
-    try { store.writeOperationData(originalId, 'dependency', { ...(readData(f.home, originalId, 'dependency') as object), decision: { offerId: offer.id, choice: 'install' } }, true); }
-    finally { store.close(); }
+    try {
+      store.writeOperationData(originalId, 'dependency', { ...(readData(f.home, originalId, 'dependency') as object), decision: { offerId: offer.id, choice: 'install' } }, true);
+      const current = store.inspect();
+      assert.equal(current.kind, 'present');
+      assert.ok(current.snapshot.operation);
+      store.commit({ ...current.snapshot, revision: current.snapshot.revision + 1,
+        operation: { ...current.snapshot.operation, phase: 'preparing' } }, current.snapshot.revision);
+    } finally { store.close(); }
+    unlinkSync(join(f.home, 'install/operations', originalId, 'owner-control.json'));
+    const legacy = await observeInstallation(f.manager());
+    assert.equal(legacy.status, 'busy');
+    assert.deepEqual(legacy.retry, { kind: 'install-cleanup', operationId: originalId });
     const temporary = [`${record}.${randomUUID()}.tmp`, `${record}.${randomUUID()}.tmp`];
     for (const path of temporary) writeFileSync(path, 'interrupted record bytes', { mode: 0o600 });
     const input = join(base.root, 'cleanup-child.json'); writeFileSync(input, JSON.stringify({ home: f.home, operationId: originalId, policy }));
-    const child = spawnFixture(process.execPath, ['--import', 'tsx', fileURLToPath(new URL('./install-retry-death-fixture.mjs', import.meta.url)), input], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] }); children.push(child);
+    const child = base.capture.trackChild(spawnFixture(process.execPath, ['--import', 'tsx', fileURLToPath(new URL('./install-retry-death-fixture.mjs', import.meta.url)), input], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] }));
+    children.push(child);
     let diagnostic = ''; child.stderr!.on('data', bytes => { diagnostic = (diagnostic + bytes.toString()).slice(-8192); });
     const boundary = await Promise.race([once(child, 'message'), once(child, 'close').then(result => { throw new Error(`cleanup child exited ${result}: ${diagnostic}`); })]);
     assert.deepEqual(boundary[0], { boundary: 'temporary-unlinked-before-completion' });
     assert.equal(existsSync(stage), false); assert.equal(temporary.filter(path => existsSync(path)).length, 1);
     assert.equal(existsSync(record.replace(/\.json$/, '.retry-done.json')), false);
     assert.equal(existsSync(join(f.home, 'install/operations', originalId, 'install-retry.json')), false);
+    const owner = readData(f.home, originalId, 'owner-control') as { endpoint: string };
+    base.capture.allowFixtureSocket(owner.endpoint, child);
+    const busy = await observeInstallation(f.manager());
+    assert.equal(busy.status, 'busy');
+    assert.equal(busy.retry, undefined);
     // Only this captured fixture process is terminated, never a daemon/service.
     const closed = once(child, 'close'); assert.equal(child.kill('SIGKILL'), true); assert.deepEqual(await closed, [null, 'SIGKILL']);
+    const abandoned = await observeInstallation(f.manager());
+    assert.equal(abandoned.status, 'blocked');
+    assert.equal(abandoned.active?.phase, 'preparing');
+    assert.deepEqual(abandoned.retry, { kind: 'install-cleanup', operationId: originalId });
     assert.deepEqual(readdirSync(join(f.home, 'install/operations')), [originalId]);
     const fresh = await managerFixture(f.home, false), real = dependencyPort(base.target, base.location, base.options), events: string[] = [];
     fresh.state.observation = { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'never-started' } };

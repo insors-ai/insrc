@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
+import { childLine, spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
 import { publishMigrationExit, readMigrationExit } from '../lifetime-receipts.js';
@@ -113,11 +113,16 @@ test('A replacement manager resumes admissions interrupted before launch dispatc
       const f = await managerFixture();
       try {
         const fixture = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
-        const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'dispatch-crash',
-          f.home, JSON.stringify({ purpose, boundary })], { stdio: ['ignore', 'ignore', 'pipe'] });
+        const owner = f.capture!.trackChild(spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'dispatch-crash',
+          f.home, JSON.stringify({ purpose, boundary })], { stdio: ['pipe', 'pipe', 'pipe'] }));
         let diagnostics = '';
         owner.stderr!.on('data', chunk => { diagnostics += String(chunk); });
-        assert.deepEqual(await once(owner, 'close'), [75, null], diagnostics);
+        assert.equal((await childLine(owner)).trim(), 'owner-ready');
+        const { endpoint } = JSON.parse(readFileSync(join(f.home, 'install/operations', operationId, 'owner-control.json'), 'utf8'));
+        f.capture!.allowFixtureSocket(endpoint, owner);
+        const closed = once(owner, 'close');
+        owner.stdin!.end('continue\n');
+        assert.deepEqual(await closed, [75, null], diagnostics);
 
         const store = ControllerStore.acquire(f.location);
         let admission: LaunchAdmission;

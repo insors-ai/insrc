@@ -10,6 +10,7 @@ import { migrationJournalScope, privateRecord, readMigrationJournal, readMigrati
 import { BUNDLE_LIMITS, canonicalJson } from './release-descriptor.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertRuntimeBinding } from './runtime-binding.js';
+import { observeOperationOwner } from './operation-control.js';
 
 export const managerInspectionFlag = '--inspect-v1';
 
@@ -63,10 +64,12 @@ function operationView(operation: OperationRecord): ObservedOperation {
   return { operationId, phase, ...(errorCode ? { errorCode } : {}) };
 }
 
-function hasRetryPhase(manager: InstallerManager, operationId: string): boolean {
+function hasRetryPhase(manager: InstallerManager, operation: OperationRecord): boolean {
   try {
-    const interrupted = privateRecord(readMigrationOperationData(manager.location, operationId, 'interruption'), ['phase']);
-    return ['preparing', 'quiescing', 'migrating', 'activating'].some(phase => interrupted['phase'] === phase);
+    const phase = operation.phase === 'blocked'
+      ? privateRecord(readMigrationOperationData(manager.location, operation.operationId, 'interruption'), ['phase'])['phase']
+      : operation.phase;
+    return ['preparing', 'quiescing', 'migrating', 'activating'].some(value => phase === value);
   } catch { return false; }
 }
 
@@ -130,23 +133,26 @@ export async function observeInstallation(manager: InstallerManager, options: { 
     }
 
     if (operation) {
-      result.status = operation.phase === 'blocked' ? 'blocked' : 'busy';
+      const retry = initial.upgradeRetryOperationId !== undefined && hasRetryPhase(manager, operation)
+        ? { kind: 'upgrade' as const, operationId: initial.upgradeRetryOperationId }
+        : initial.installRetryOperationId !== undefined
+          ? { kind: 'install-cleanup' as const, operationId: initial.installRetryOperationId } : undefined;
+      const owner = retry && await observeOperationOwner(location, operation.operationId);
+      const blocked = owner !== 'present' && (operation.phase === 'blocked' || owner === 'unreachable');
+      result.status = blocked ? 'blocked' : 'busy';
+      // Older operations lack the full-lifetime owner endpoint. Preserve busy
+      // while exposing the exact retry for explicit re-admission by the manager.
+      if (retry && owner !== 'present') result.retry = retry;
       result.active = operationView(operation);
       const hook = operation.predecessorId === installation.activeReleaseId
         ? await observeHook(manager, operation, revision, options.signal) : undefined;
       if (hook) result.active.hook = hook;
     } else if (initial.installRetryOperationId !== undefined && !initial.snapshot.installation.activeReleaseId) {
       result.status = 'blocked';
+      result.retry = { kind: 'install-cleanup', operationId: initial.installRetryOperationId };
     }
     if (lastResult) result.last = operationView(lastResult);
     if (result.status !== 'uncertain') delete result.code;
-    if (result.status === 'blocked') {
-      if (initial.upgradeRetryOperationId !== undefined && hasRetryPhase(manager, initial.upgradeRetryOperationId)) {
-        result.retry = { kind: 'upgrade', operationId: initial.upgradeRetryOperationId };
-      } else if (initial.installRetryOperationId !== undefined) {
-        result.retry = { kind: 'install-cleanup', operationId: initial.installRetryOperationId };
-      }
-    }
     launchMatch(location, snapshot, result);
     options.signal?.throwIfAborted();
     const current = inspectController(location);

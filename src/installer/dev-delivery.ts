@@ -161,7 +161,7 @@ export function devDelivery(target: Target, options: DevDeliveryOptions): Delive
     return finalStage(store, record, target, context);
   }
   return {
-    resolve: delivery => resolveDevSource(delivery, target, runtime, { environment: inherited() }),
+    resolve: (delivery, signal) => resolveDevSource(delivery, target, runtime, { environment: inherited(), ...(signal ? { signal } : {}) }),
     prepare,
     async resumePreparation(store, context) {
       return guarded(store.location, context, async () => {

@@ -147,9 +147,9 @@ function previousShutdown(location: InstallationLocation, snapshot: ControllerSn
   return parseShutdownRequest(raw, location, identity);
 }
 
-function confirmedExit(location: InstallationLocation, record: DaemonIdentityRecord, request: ShutdownRequest, proof: unknown, existingOnly = false): ShutdownCompletion {
+function confirmedExit(location: InstallationLocation, record: DaemonIdentityRecord, request: ShutdownRequest, proof: unknown): ShutdownCompletion {
   const completion = parseShutdownCompletion(proof, request);
-  if (probeDataLease(location, existingOnly) !== 'released' || canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) throw uncertain();
+  if (probeDataLease(location) !== 'released' || canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) throw uncertain();
   return completion;
 }
 
@@ -166,13 +166,18 @@ export async function observeInstalledDaemon(location: InstallationLocation, sna
     if (socket === 'different') return unclear;
     if (socket === 'exact') {
       const identity = await reachableIdentity(location, record).catch(() => undefined);
-      if (identity && probeDataLease(location, true) === 'held' && daemonSocketMatch(location, record) === 'exact') {
+      // Authenticated lifecycleStatus asserts the daemon's own data lease.
+      if (identity && daemonSocketMatch(location, record) === 'exact') {
         return { state: 'present', identity, endpoint: location.daemonEndpoint };
       }
     }
     const shutdown = previousShutdown(location, snapshot, record.ready.identity);
     if (!shutdown) return unclear;
-    confirmedExit(location, record, shutdown, readShutdownExit(location, shutdown, { readOnly: true }), true);
+    // The bound wrapper publishes this only after the exact daemon exits.
+    // The caller rechecks the controller snapshot; a new managed launch must
+    // publish a new admission there before it can obtain the data lease.
+    readShutdownExit(location, shutdown, { readOnly: true });
+    if (canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) return unclear;
     if (daemonSocketMatch(location, record) === 'different') return unclear;
     return { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: record.ready.identity } };
   } catch { return unclear; }

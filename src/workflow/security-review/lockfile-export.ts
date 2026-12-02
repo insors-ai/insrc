@@ -22,7 +22,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 
-import { requirementsLogicalLines, requirementsReference } from './dependency-advisories.js';
+import { requirementsLogicalLines, requirementsReferences, requirementsWords } from './dependency-advisories.js';
 
 export interface LockfileExportResult {
 	readonly requirementsPath: string;
@@ -335,7 +335,7 @@ const SOURCE_OPTIONS = ['--index-url', '--extra-index-url', '--pypi-url', '--fin
  *  Read as pip reads options: quotes dropped, a long name may be shortened, a
  *  value may be glued on. */
 function namesOtherSource(line: string): boolean {
-	const words = line.split(/\s+/).map(word => word.replace(/["'\\]/g, ''));
+	const words = requirementsWords(line);
 	return words.some((word, index) => {
 		let option: string | undefined;
 		let value: string | undefined;
@@ -373,19 +373,19 @@ function foreignSourceNotes(root: string, manifestDir: string): string[] {
 			lines.forEach((raw, index) => {
 				const line = raw.replace(/(^|\s)#.*$/, '').trim();
 				if (namesOtherSource(line)) { note(index, 'names a package source other than PyPI'); }
-				const reference = requirementsReference(line);
-				if (reference === undefined) { return; }
-				const included = resolve(dirname(file), reference.path);
-				if (seen.has(included)) { return; }
-				let text: string;
-				try {
-					text = readFileSync(included, 'utf8');
-				} catch {
-					// A file that cannot be read here may name any source: it is never taken as saying nothing.
-					note(index, 'includes a file that cannot be read here, so its package sources are unknown');
-					return;
+				for (const reference of requirementsReferences(line)) {
+					const included = resolve(dirname(file), reference.path);
+					if (seen.has(included)) { continue; }
+					let text: string;
+					try {
+						text = readFileSync(included, 'utf8');
+					} catch {
+						// A file that cannot be read here may name any source: it is never taken as saying nothing.
+						note(index, 'includes a file that cannot be read here, so its package sources are unknown');
+						continue;
+					}
+					scan(included, text);
 				}
-				scan(included, text);
 			});
 		}
 	};
@@ -417,18 +417,20 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			const line = raw.replace(/(^|\s)#.*$/, '').trim();
 			if (line.length === 0) { return; }
 			const where = `${shownFile} entry ${index + 1}`;
-			const reference = requirementsReference(line);
-			if (reference?.kind === 'requirement') {
-				const included = resolve(dirname(file), reference.path);
-				if (seen.has(included)) { return; }
-				let text: string;
-				try {
-					text = readFileSync(included, 'utf8');
-				} catch {
-					unresolvedDependencies.push(`${where}: the included file could not be read -- not audited`);
-					return;
+			const includes = requirementsReferences(line).filter(reference => reference.kind === 'requirement');
+			if (includes.length > 0) {
+				for (const reference of includes) {
+					const included = resolve(dirname(file), reference.path);
+					if (seen.has(included)) { continue; }
+					let text: string;
+					try {
+						text = readFileSync(included, 'utf8');
+					} catch {
+						unresolvedDependencies.push(`${where}: the included file could not be read -- not audited`);
+						continue;
+					}
+					read(included, text);
 				}
-				read(included, text);
 				return;
 			}
 			if (line.startsWith('-')) {

@@ -170,20 +170,67 @@ export function requirementsLogicalLines(content: string): string[] {
 	}, []);
 }
 
-/** The file a `-r` / `-c` line names. pip accepts `-r file`, the glued `-rfile`
- *  form, and `--requirement file` / `--requirement=file` (same for -c /
- *  --constraint); a trailing ` # note` is not part of the path. */
+/** The words of a requirements line as pip reads them (it splits the line as a shell does):
+ *  quotes group and are dropped, a backslash takes the next character, a comment
+ *  ('#' at the start or after a space) ends the line. */
+export function requirementsWords(line: string): string[] {
+	const words: string[] = [];
+	let word: string | undefined;
+	let quote: string | undefined;
+	for (let i = 0; i < line.length; i += 1) {
+		const ch = line[i]!;
+		if (quote !== undefined) {
+			if (ch === quote) { quote = undefined; } else { word += ch; }
+		} else if (ch === '"' || ch === '\'') {
+			quote = ch;
+			word ??= '';
+		} else if (ch === '\\' && i + 1 < line.length) {
+			word = (word ?? '') + line[i + 1]!;
+			i += 1;
+		} else if (/\s/.test(ch)) {
+			if (word !== undefined) { words.push(word); word = undefined; }
+		} else if (ch === '#' && word === undefined) {
+			break;
+		} else {
+			word = (word ?? '') + ch;
+		}
+	}
+	if (word !== undefined) { words.push(word); }
+	return words;
+}
+
+/** Every file a requirements line includes ('-r') or constrains with ('-c'), wherever on the line the
+ *  option stands: pip's option parser reads each word, takes the value glued on ('-rfile'), after '='
+ *  or as the next word, and accepts any unambiguous start of a long name ('--constr'). A start that is
+ *  also another option's makes pip fail, so reading it as an include costs nothing. */
+export function requirementsReferences(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string }[] {
+	const words = requirementsWords(line);
+	const found: { kind: 'requirement' | 'constraint'; path: string }[] = [];
+	for (let i = 0; i < words.length; i += 1) {
+		const word = words[i]!;
+		let kind: 'requirement' | 'constraint' | undefined;
+		let path: string | undefined;
+		if (/^-[rc]/.test(word)) {
+			kind = word[1] === 'c' ? 'constraint' : 'requirement';
+			path = word.length > 2 ? word.slice(2) : words[i + 1];
+			if (word.length === 2) { i += 1; }
+		} else if (word.startsWith('--') && word.length > 2) {
+			const equals = word.indexOf('=');
+			const name = equals < 0 ? word : word.slice(0, equals);
+			const long = (['--requirement', '--constraint'] as const).find(full => name.length > 2 && full.startsWith(name));
+			if (long === undefined) { continue; }
+			kind = long === '--constraint' ? 'constraint' : 'requirement';
+			path = equals < 0 ? words[i + 1] : word.slice(equals + 1);
+			if (equals < 0) { i += 1; }
+		}
+		if (kind !== undefined && path !== undefined && path.length > 0) { found.push({ kind, path }); }
+	}
+	return found;
+}
+
+/** The first file a requirements line names (see requirementsReferences). */
 export function requirementsReference(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string } | undefined {
-	const m = /^\s*(?:-([rc])\s*|(--[A-Za-z][A-Za-z-]*)(?:\s+|=))(\S.*)$/.exec(line);
-	if (m?.[3] === undefined) { return undefined; }
-	// pip's option parser takes any unambiguous start of a long name ('--constr'); a start that is
-	// also another option's makes pip fail, so reading it as an include costs nothing.
-	const long = m[2] === undefined ? undefined : (['--requirement', '--constraint'] as const).find(full => m[2]!.length > 2 && full.startsWith(m[2]!));
-	if (m[1] === undefined && long === undefined) { return undefined; }
-	// pip reads the line as a shell would, so a name may be quoted.
-	const path = m[3].replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2');
-	if (path.length === 0) { return undefined; }
-	return { kind: m[1] === 'c' || long === '--constraint' ? 'constraint' : 'requirement', path };
+	return requirementsReferences(line)[0];
 }
 
 /** A requirements.txt-shaped file's own nested `-r <file>` / `-c <file>`
@@ -201,8 +248,7 @@ function resolveRequirementsClosure(file: string, seen: Set<string>): string[] {
 		return result;
 	}
 	for (const line of requirementsLogicalLines(content)) {
-		const reference = requirementsReference(line);
-		if (reference !== undefined) {
+		for (const reference of requirementsReferences(line)) {
 			result.push(...resolveRequirementsClosure(resolve(dirname(file), reference.path), seen));
 		}
 	}

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { link, lstat, mkdir, open, realpath, stat, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { PATHS } from './paths.js';
 
@@ -69,23 +69,34 @@ function requireUid(): number {
   return uid;
 }
 
-async function stateDirectory(path: string, create: boolean): Promise<string> {
+async function stateDirectory(path: string): Promise<string> {
   const requested = resolve(path);
   if (!isAbsolute(path) || requested === dirname(requested)) {
     throw new TempPathError('Managed temp state requires a dedicated absolute directory');
   }
   const parent = await realpath(dirname(requested));
-  const directory = join(parent, basename(requested));
-  if (create) {
-    try {
-      await mkdir(directory, { mode: 0o700 });
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-    }
-    // A directory created by a concurrent initializer must also be durable.
-    await syncDirectory(parent);
+  return join(parent, basename(requested));
+}
+
+async function ensureState(directory: string): Promise<void> {
+  try {
+    await mkdir(directory, { mode: 0o700 });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }
-  return directory;
+  // A directory created by a concurrent initializer must also be durable.
+  await syncDirectory(dirname(directory));
+}
+
+function managedRoot(payloadBase: string): string {
+  return join(payloadBase, '.insrc', 'temp');
+}
+
+function requireSeparateState(directory: string, payloadBase: string): void {
+  const fromPayload = relative(managedRoot(payloadBase), directory);
+  if (fromPayload === '' || (!isAbsolute(fromPayload) && fromPayload !== '..' && !fromPayload.startsWith(`..${sep}`))) {
+    throw new TempPathError('Managed temp authority state must remain outside the disposable payload tree');
+  }
 }
 
 async function verifyState(path: string): Promise<FileIdentity> {
@@ -199,6 +210,7 @@ async function publishBinding(binding: AuthorityBinding): Promise<void> {
 }
 
 async function verifyBinding(binding: AuthorityBinding, directory: string): Promise<void> {
+  requireSeparateState(directory, binding.payloadBase);
   if (binding.stateDirectory !== directory || !sameIdentity(await verifyState(directory), binding.stateIdentity)) {
     throw new TempPathError('Managed temp state directory does not match the authority binding');
   }
@@ -208,9 +220,8 @@ async function verifyBinding(binding: AuthorityBinding, directory: string): Prom
   }
 }
 
-async function openAuthority(directory: string, startupBase?: string): Promise<ManagedTempAuthority> {
+async function openAuthority(directory: string, payloadBase?: string): Promise<ManagedTempAuthority> {
   const stateIdentity = await verifyState(directory);
-  const payloadBase = startupBase === undefined ? undefined : await canonicalDirectory(startupBase);
   let binding = await readBinding(directory);
   if (binding === undefined && payloadBase !== undefined) {
     await publishBinding({
@@ -225,7 +236,7 @@ async function openAuthority(directory: string, startupBase?: string): Promise<M
   }
   await verifyBinding(binding, directory);
   const checkedBinding = binding;
-  const managed = join(binding.payloadBase, '.insrc', 'temp');
+  const managed = managedRoot(binding.payloadBase);
   async function verifyCurrentBinding(): Promise<void> {
     await verifyBinding(checkedBinding, directory);
     if (!isDeepStrictEqual(await readBinding(directory), checkedBinding)) {
@@ -256,12 +267,15 @@ export async function initializeManagedTempAuthority(
   statePath: string = PATHS.managedTempAuthority,
 ): Promise<ManagedTempAuthority> {
   requireUid();
-  if (!isAbsolute(startupBase)) throw new TempPathError('Managed temp startup base must be absolute');
-  return openAuthority(await stateDirectory(statePath, true), startupBase);
+  const payloadBase = await canonicalDirectory(startupBase);
+  const directory = await stateDirectory(statePath);
+  requireSeparateState(directory, payloadBase);
+  await ensureState(directory);
+  return openAuthority(directory, payloadBase);
 }
 
 /** Daemon, MCP, and nested local consumers use the binding instead of their ambient temp environment. */
 export async function openManagedTempAuthority(statePath: string = PATHS.managedTempAuthority): Promise<ManagedTempAuthority> {
   requireUid();
-  return openAuthority(await stateDirectory(statePath, false));
+  return openAuthority(await stateDirectory(statePath));
 }

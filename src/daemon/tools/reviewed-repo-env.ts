@@ -196,50 +196,63 @@ export function cargoAuditSearchEnvironment(env: NodeJS.ProcessEnv, reviewedRepo
 	return { ...env, [key]: [realPathOf(bin), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
 }
 
+/** How many interpreters deep a script may be started through (the system itself gives up after a few). */
+const MAX_INTERPRETER_DEPTH = 4;
+
 /**
- * Where `name` is on `env`'s search path, provided neither it nor the
- * interpreter its '#!' line names reaches into `reviewedRepo` -- a program
- * outside the repository may be a link into it. The caller starts exactly the
- * path returned.
+ * Why the interpreters `file` is started through cannot be allowed, or undefined. The chain is followed
+ * to its end: an interpreter may itself be a script with an interpreter line of its own.
+ */
+function interpreterRefusal(file: string, label: string, reviewedRepo: string, env: NodeJS.ProcessEnv, depth: number): string | undefined {
+	const missing = (program: string): string => `${program} not found on the search path outside the reviewed repository`;
+	if (depth > MAX_INTERPRETER_DEPTH) { return `${label} is started through more interpreters than can be checked; it was not started`; }
+	let words: string[] | undefined;
+	try { words = interpreterLine(file); } catch (e) {
+		return e instanceof AmbiguousInterpreterLine ? `${label}: ${e.message}, so its interpreter cannot be checked; it was not started` : `${label} cannot be read; it was not started`;
+	}
+	if (words?.[0] === undefined) { return undefined; }
+	const viaEnv = basename(words[0]) === 'env';
+	// 'env' with options or assignments can change the search path it uses, which cannot be checked from here.
+	if (viaEnv && (words.length !== 2 || words[1]!.startsWith('-') || words[1]!.includes('='))) {
+		return `the interpreter line of ${label} gives env options or assignments, so its interpreter cannot be checked; it was not started`;
+	}
+	// A relative path with a slash is taken from the child's working directory, not found on the search path.
+	if (viaEnv && !isAbsolute(words[1]!) && words[1]!.includes('/')) {
+		return `the interpreter line of ${label} names a relative path, which depends on the directory it starts in; it was not started`;
+	}
+	const interpreters = [words[0]];
+	if (viaEnv) {
+		const resolved = isAbsolute(words[1]!) ? words[1]! : onSearchPath(words[1]!, env);
+		if (resolved === undefined) { return missing(words[1]!); }
+		interpreters.push(resolved);
+	}
+	if (interpreters.some(interpreter => !isAbsolute(interpreter) || isInsideRepo(interpreter, reviewedRepo))) {
+		return `the interpreter of ${label} leads into the reviewed repository; it was not started`;
+	}
+	for (const interpreter of interpreters) {
+		// What the interpreter line names must be a program that can start.
+		try {
+			if (!statSync(interpreter).isFile()) { throw new Error('not a file'); }
+			if (process.platform !== 'win32') { accessSync(interpreter, constants.X_OK); }
+		} catch {
+			return `the interpreter of ${label} (${basename(interpreter)}) is missing or cannot be started; it was not started`;
+		}
+		// ... and what it is started through, in turn.
+		const deeper = interpreterRefusal(interpreter, basename(interpreter), reviewedRepo, env, depth + 1);
+		if (deeper !== undefined) { return deeper; }
+	}
+	return undefined;
+}
+
+/**
+ * Where `name` is on `env`'s search path, provided neither it nor any interpreter it is
+ * started through (the '#!' line of it, of that, and so on) reaches into `reviewedRepo` -- a
+ * program outside the repository may be a link into it. The caller starts exactly the path returned.
  */
 export function findReviewedProgram(name: string, reviewedRepo: string, env: NodeJS.ProcessEnv): ProgramLookup {
-	const refused = (reason: string): ProgramLookup => ({ ok: false, reason });
-	const missing = (program: string): ProgramLookup => refused(`${program} not found on the search path outside the reviewed repository`);
 	const found = onSearchPath(name, env);
-	if (found === undefined) { return missing(name); }
-	if (isInsideRepo(found, reviewedRepo)) { return refused(`${name} leads into the reviewed repository; it was not started`); }
-	let words: string[] | undefined;
-	try { words = interpreterLine(found); } catch (e) {
-		return refused(e instanceof AmbiguousInterpreterLine ? `${name}: ${e.message}, so its interpreter cannot be checked; it was not started` : `${name} cannot be read; it was not started`);
-	}
-	if (words?.[0] !== undefined) {
-		const viaEnv = basename(words[0]) === 'env';
-		// 'env' with options or assignments can change the search path it uses, which cannot be checked from here.
-		if (viaEnv && (words.length !== 2 || words[1]!.startsWith('-') || words[1]!.includes('='))) {
-			return refused(`the interpreter line of ${name} gives env options or assignments, so its interpreter cannot be checked; it was not started`);
-		}
-		// A relative path with a slash is taken from the child's working directory, not found on the search path.
-		if (viaEnv && !isAbsolute(words[1]!) && words[1]!.includes('/')) {
-			return refused(`the interpreter line of ${name} names a relative path, which depends on the directory it starts in; it was not started`);
-		}
-		const interpreters = [words[0]];
-		if (viaEnv) {
-			const resolved = isAbsolute(words[1]!) ? words[1]! : onSearchPath(words[1]!, env);
-			if (resolved === undefined) { return missing(words[1]!); }
-			interpreters.push(resolved);
-		}
-		if (interpreters.some(interpreter => !isAbsolute(interpreter) || isInsideRepo(interpreter, reviewedRepo))) {
-			return refused(`the interpreter of ${name} leads into the reviewed repository; it was not started`);
-		}
-		// What the interpreter line names must be a program that can start.
-		for (const interpreter of interpreters) {
-			try {
-				if (!statSync(interpreter).isFile()) { throw new Error('not a file'); }
-				if (process.platform !== 'win32') { accessSync(interpreter, constants.X_OK); }
-			} catch {
-				return refused(`the interpreter of ${name} (${basename(interpreter)}) is missing or cannot be started; it was not started`);
-			}
-		}
-	}
-	return { ok: true, path: found };
+	if (found === undefined) { return { ok: false, reason: `${name} not found on the search path outside the reviewed repository` }; }
+	if (isInsideRepo(found, reviewedRepo)) { return { ok: false, reason: `${name} leads into the reviewed repository; it was not started` }; }
+	const refusal = interpreterRefusal(found, name, reviewedRepo, env, 0);
+	return refusal === undefined ? { ok: true, path: found } : { ok: false, reason: refusal };
 }

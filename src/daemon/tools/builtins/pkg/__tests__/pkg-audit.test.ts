@@ -600,3 +600,39 @@ test('a backslash in a name is part of the name outside Windows: a link, program
 		assert.equal(isInsideRepo(join(s.root, 'repo'), odd), false);
 	} finally { s.cleanup(); }
 });
+
+test('the interpreters a program is started through are followed to the end: an outside interpreter that is a script into the repository is refused', { skip: process.platform === 'win32' }, () => {
+	const s = reviewedScene();
+	try {
+		const env = { PATH: s.tools };
+		const payload = s.program(join(s.repo, 'payload'));
+		// tool -> outside/interp -> repository payload, directly and through env, and through a link.
+		const inner = s.program(join(s.root, 'interp'), `#!${payload}\n`);
+		s.program(join(s.tools, 'tool'), `#!${inner}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /interpreter of interp leads into/);
+		s.program(join(s.tools, 'tool'), '#!/usr/bin/env interp\n');
+		s.program(join(s.tools, 'interp'), `#!${payload}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /interpreter of interp leads into/);
+
+		// A chain that ends outside the repository is allowed ...
+		const real = s.program(join(s.root, 'real-interp'));
+		s.program(join(s.root, 'middle'), `#!${real}\n`);
+		s.program(join(s.tools, 'tool'), `#!${join(s.root, 'middle')}\n`);
+		assert.equal((findReviewedProgram('tool', s.repo, env) as { ok: boolean }).ok, true);
+		// ... one that cannot be read exactly or ends in nothing is not ...
+		s.program(join(s.root, 'middle'), `#!${real}\r\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /control character/);
+		s.program(join(s.root, 'middle'), `#!${join(s.root, 'gone')}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /missing or cannot be started/);
+		// ... and one longer than the system follows is refused rather than followed.
+		let next = real;
+		for (let level = 0; level < 6; level++) { next = s.program(join(s.root, `level${level}`), `#!${next}\n`); }
+		s.program(join(s.tools, 'tool'), `#!${next}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /more interpreters than can be checked/);
+		// A cycle ends the same way.
+		s.program(join(s.root, 'a'), `#!${join(s.root, 'b')}\n`);
+		s.program(join(s.root, 'b'), `#!${join(s.root, 'a')}\n`);
+		s.program(join(s.tools, 'tool'), `#!${join(s.root, 'a')}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, env) as { reason: string }).reason, /more interpreters than can be checked/);
+	} finally { s.cleanup(); }
+});

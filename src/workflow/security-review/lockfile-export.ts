@@ -421,6 +421,8 @@ export function generatePipRequirementsExport(manifestDir: string, outDir: strin
 			if (includes.length > 0) {
 				// Other options on the same line are recorded like any other option.
 				for (const option of otherOptionNames(line)) { unresolvedDependencies.push(`${where}: ${shownRepositoryText(option)} not applied -- not audited`); }
+				// A constraint on the same line is not applied either; its file is only scanned for sources.
+				if (requirementsReferences(line).some(reference => reference.kind === 'constraint')) { unresolvedDependencies.push(`${where}: -c not applied -- not audited`); }
 				for (const reference of includes) {
 					const included = resolve(dirname(file), reference.path);
 					if (seen.has(included)) { continue; }

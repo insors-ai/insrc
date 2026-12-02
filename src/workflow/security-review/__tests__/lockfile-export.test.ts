@@ -445,6 +445,12 @@ test('every line of a requirements file is read whatever ends it, and every pin 
 		const shared = generatePipRequirementsExport(manifest, join(root, 'out2'));
 		assert.ok(shared.unresolvedDependencies.some(n => /--prefer-binary not applied/.test(n)), JSON.stringify(shared.unresolvedDependencies));
 		assert.ok(shared.includedNames.has('six') && shared.includedNames.has('requests'));
+		// So is a constraint on the line of an include.
+		writeFileSync(join(manifest, 'requirements.txt'), '-r more.txt -c constraints.txt\n');
+		writeFileSync(join(manifest, 'constraints.txt'), 'six<2\n');
+		mkdirSync(join(root, 'out4'));
+		const both = generatePipRequirementsExport(manifest, join(root, 'out4'));
+		assert.ok(both.unresolvedDependencies.some(n => /-c not applied/.test(n)), JSON.stringify(both.unresolvedDependencies));
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

@@ -137,7 +137,7 @@ export async function observeInstallation(manager: InstallerManager, options: { 
         ? { kind: 'upgrade' as const, operationId: initial.upgradeRetryOperationId }
         : initial.installRetryOperationId !== undefined
           ? { kind: 'install-cleanup' as const, operationId: initial.installRetryOperationId } : undefined;
-      const owner = retry && await observeOperationOwner(location, operation.operationId);
+      const owner = await observeOperationOwner(location, operation.operationId);
       const blocked = owner !== 'present' && (operation.phase === 'blocked' || owner === 'unreachable');
       result.status = blocked ? 'blocked' : 'busy';
       // Older operations lack the full-lifetime owner endpoint. Preserve busy

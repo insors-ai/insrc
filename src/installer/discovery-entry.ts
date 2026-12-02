@@ -72,7 +72,6 @@ function matchObservation(result: InstallationInspection, location: Installation
     || (result.launch.match === 'last' && (snapshot.operation || result.status !== 'ready' || snapshot.lastResult?.operationId !== operationId)))) throw invalid();
   const phase = snapshot.operation?.phase;
   if (phase ? !['busy', 'blocked'].includes(result.status) : !['ready', 'stopped', 'uncertain'].includes(result.status)) throw invalid();
-  if (result.status === 'blocked' && phase !== 'blocked' && !result.retry) throw invalid();
   if ((result.status === 'ready' && !result.daemon) || (result.status === 'stopped' && result.daemon)
     || (result.daemon && (result.daemon.releaseId !== selected.releaseId ||
       canonicalJson(result.daemon.endpoint) !== canonicalJson(selected.endpoint)))) throw invalid();

@@ -44,6 +44,13 @@ export { readRecord as readPrivateControlRecord };
 function present(path: string): boolean {
   try { lstatSync(path); return true; } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false; throw error; }
 }
+export function readPrivateOperationData(location: InstallationLocation, operationId: string, name: string): unknown {
+  assertToken(operationId); assertToken(name);
+  const directory = join(location.home, 'install', 'operations', operationId);
+  assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+  const file = join(directory, `${name}.json`);
+  return present(file) ? readRecord(file, name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES) : undefined;
+}
 function safeRoot(location: InstallationLocation): void {
   parseInstaller('location', location);
   assertLocalControlRoot(location.home, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
@@ -136,11 +143,8 @@ export class ControllerStore {
     return present(join(this.#root, 'operations', operationId));
   }
   readOperationData(operationId: string, name: string): unknown | undefined {
-    this.assertHeld(); assertToken(operationId); assertToken(name);
-    const directory = join(this.#root, 'operations', operationId);
-    assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-    const file = join(directory, `${name}.json`);
-    return present(file) ? readRecord(file, name === 'release-offer' ? releaseOfferBytes : MAX_CONTROL_BYTES) : undefined;
+    this.assertHeld();
+    return readPrivateOperationData(this.location, operationId, name);
   }
   writeOperationData(operationId: string, name: string, value: unknown, replace = false): void {
     this.assertHeld(); assertToken(operationId); assertToken(name);

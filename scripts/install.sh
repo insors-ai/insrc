@@ -103,12 +103,39 @@ endpoint_fits() {
   if [ "$os" = darwin ]; then endpoint_limit=103; else endpoint_limit=107; fi
   [ "${#endpoint}" -le "$endpoint_limit" ]
 }
-inspect_cancel() {
-  inspect_signals=$((inspect_signals + 1))
-  if [ "$inspect_signals" -eq 1 ]; then
-    inspect_exit=$1
-    if [ -n "$inspect_pid" ]; then kill -TERM "$inspect_pid" 2>/dev/null || :; fi
+watch_owned_child() {
+  child_pid=; child_signals=0; child_exit=0; child_notified=0
+  trap 'cancel_owned_child 143' TERM
+  trap 'cancel_owned_child 130' INT
+  trap 'cancel_owned_child 129' HUP
+}
+cancel_owned_child() {
+  child_signals=$((child_signals + 1))
+  if [ "$child_signals" -eq 1 ]; then
+    child_exit=$1
+    forward_cancellation
   fi
+}
+forward_cancellation() {
+  if [ "$child_exit" -ne 0 ] && [ -n "$child_pid" ] && [ "$child_notified" -eq 0 ]; then
+    child_notified=1
+    kill -TERM "$child_pid" 2>/dev/null || :
+  fi
+}
+check_cancellation() {
+  if [ "$child_exit" -ne 0 ]; then exit "$child_exit"; fi
+}
+wait_owned_child() {
+  child_pid=$!
+  forward_cancellation
+  while :; do
+    before_wait=$child_signals
+    if wait "$child_pid"; then child_status=0; else child_status=$?; fi
+    [ "$before_wait" -ne "$child_signals" ] || break
+  done
+  child_pid=
+  check_cancellation
+  return "$child_status"
 }
 load_inspection_program() {
   inspection_program=
@@ -147,21 +174,9 @@ inspect_installation() {
   # The first pipeline command is a shell builtin. A pipe avoids both the
   # argv byte limit and large here-documents being spooled by some shells.
   load_inspection_program || { inspect_result unsupported inspection-unsupported; return; }
-  inspect_pid=; inspect_signals=0; inspect_exit=0
-  trap 'inspect_cancel 143' TERM
-  trap 'inspect_cancel 130' INT
-  trap 'inspect_cancel 129' HUP
+  watch_owned_child
   printf '%s' "$inspection_program" | /usr/bin/env -i "$canonical_node" --input-type=module - "$home" "$identity" "$operation" &
-  inspect_pid=$!
-  if [ "$inspect_signals" -ne 0 ]; then kill -TERM "$inspect_pid" 2>/dev/null || :; fi
-  while :; do
-    before_wait=$inspect_signals
-    if wait "$inspect_pid"; then status=0; else status=$?; fi
-    [ "$before_wait" -ne "$inspect_signals" ] || break
-  done
-  trap - TERM INT HUP
-  if [ "$inspect_exit" -ne 0 ]; then return "$inspect_exit"; fi
-  return "$status"
+  wait_owned_child
 }
 LC_ALL=C inspect_token "$identity" || fail 'schema-invalid: invalid installation identity'
 if [ "$seen_operation" -eq 1 ]; then LC_ALL=C inspect_token "$operation" || fail 'schema-invalid: invalid operation identity'; fi
@@ -183,7 +198,14 @@ while :; do [ ! -L "$current" ] || fail 'home ancestor is a symlink'; [ "$curren
 fetch() {
   command -v curl >/dev/null 2>&1 || fail 'prerequisite missing: curl (install it as your user)'
   case "$1" in https://*) ;; *) fail 'HTTPS asset required';; esac
-  curl --fail --silent --show-error --location --max-redirs 8 --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 600 --max-filesize "$3" "$1" -o "$2"
+  set -- --fail --silent --show-error --location --max-redirs 8 --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 600 --max-filesize "$3" "$1" -o "$2"
+  if [ "$seen_offer" -eq 0 ]; then
+    curl "$@"
+  else
+    check_cancellation
+    curl "$@" &
+    wait_owned_child
+  fi
 }
 verify() {
   [ -f "$1" ] && [ ! -L "$1" ] || fail 'unsafe asset file'
@@ -202,7 +224,13 @@ run_terminal() {
   verify "$terminal_control/bootstrap.mjs" "$bootstrap_sha"
   verify "$terminal_control/native/control.node" "$native_sha"
   if [ "$terminal_mode" = exec ]; then exec "$canonical_node" "$terminal_control/bootstrap.mjs" "$@"; fi
-  "$canonical_node" "$terminal_control/bootstrap.mjs" "$@"
+  check_cancellation
+  # An asynchronous POSIX command ordinarily gets /dev/null for stdin.
+  # Borrow the original TTY explicitly and keep the child in its terminal group.
+  exec 3<&0
+  "$canonical_node" "$terminal_control/bootstrap.mjs" "$@" <&3 3<&- &
+  exec 3<&-
+  wait_owned_child
 }
 if [ "$seen_offer" -eq 1 ]; then
   if [ -e "$control" ] || [ -L "$control" ]; then
@@ -212,7 +240,9 @@ if [ "$seen_offer" -eq 1 ]; then
   # The existing runtime can check the offer without downloading a different
   # control build. Keep any later control fetch outside the installation.
   load_inspection_program || fail 'offer-stale: exact offer check is unavailable'
-  if printf '%s' "$inspection_program" | "$canonical_node" --input-type=module - "$home" "$identity" "" "$expected_offer"; then :
+  watch_owned_child
+  printf '%s' "$inspection_program" | "$canonical_node" --input-type=module - "$home" "$identity" "" "$expected_offer" &
+  if wait_owned_child; then :
   else
     status=$?
     case "$status" in 129|130|143) exit "$status";; esac
@@ -220,12 +250,19 @@ if [ "$seen_offer" -eq 1 ]; then
   fi
   temp_root=$(cd -P "${TMPDIR:-/tmp}" && pwd -P) || fail 'temporary directory unavailable'
   stage=$(mktemp -d "$temp_root/insrc-upgrade.XXXXXXXX")
-else
-  mkdir -p "$home/install"
-  [ ! -L "$home/install" ] || fail 'control root is a symlink'
-  chmod 700 "$home/install"
-  stage=$(mktemp -d "$home/install/bootstrap-stage.XXXXXXXX")
+  trap 'rm -rf "$stage"' EXIT
+  check_cancellation
+  mkdir "$stage/native"
+  fetch "$bootstrap_url" "$stage/bootstrap.mjs" 16777216
+  fetch "$native_url" "$stage/native/control.node" 16777216
+  run_terminal "$stage" child
+  exit "$?"
 fi
+
+mkdir -p "$home/install"
+[ ! -L "$home/install" ] || fail 'control root is a symlink'
+chmod 700 "$home/install"
+stage=$(mktemp -d "$home/install/bootstrap-stage.XXXXXXXX")
 helper_active=0; signal_exit=0
 cleanup() {
   if [ "$helper_active" -eq 1 ]; then printf '%s\n' "insrc: publication child exit unconfirmed; retained $stage" >&2
@@ -242,18 +279,6 @@ trap 'record_signal 130' INT
 trap 'record_signal 143' TERM
 trap 'record_signal 129' HUP
 node=$canonical_node
-if [ "$seen_offer" -eq 1 ]; then
-  mkdir "$stage/native"
-  fetch "$bootstrap_url" "$stage/bootstrap.mjs" 16777216
-  fetch "$native_url" "$stage/native/control.node" 16777216
-  # Keep the owned stage until the terminal (including its TUI) has exited.
-  # Revalidation inside this terminal still precedes consent and mutation.
-  helper_active=1
-  if run_terminal "$stage" child; then status=0; else status=$?; fi
-  helper_active=0
-  [ "$signal_exit" -eq 0 ] || exit "$signal_exit"
-  exit "$status"
-fi
 if [ -e "$runtime_entry" ] || [ -L "$runtime_entry" ]; then
   verify "$node" "$node_sha"
 else

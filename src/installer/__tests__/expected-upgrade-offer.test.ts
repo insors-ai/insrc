@@ -150,7 +150,29 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
   const f = await managerFixture();
   try {
     const result = join(f.home, 'bootstrap-result.json');
-    const source = `import {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(result)}, JSON.stringify({
+    const drained = join(f.home, 'terminal-child-drained');
+    const source = `import {existsSync, writeFileSync} from 'node:fs';
+    if (process.env.FIXTURE_CANCEL_TERMINAL === '1') {
+      await new Promise((resolve, reject) => {
+        const deadline = setTimeout(() => reject(new Error('launcher did not forward cancellation')), 8000);
+        process.once('SIGTERM', () => {
+          clearTimeout(deadline);
+          setTimeout(() => {
+            if (!process.stdin.isTTY || !existsSync(new URL('./native/control.node', import.meta.url))) {
+              reject(new Error('terminal streams or staged control were lost during the drain'));
+              return;
+            }
+            writeFileSync(${JSON.stringify(drained)}, 'SIGTERM');
+            resolve();
+          }, 50);
+        });
+        // Signal only the fixture's immediate launcher. The terminal session
+        // continues, so a broadcast to the PTY group cannot make this pass.
+        process.kill(process.ppid, 'SIGTERM');
+      });
+      process.exit(0);
+    }
+    writeFileSync(${JSON.stringify(result)}, JSON.stringify({
       args: process.argv.slice(2), tty: [process.stdin, process.stdout, process.stderr].map(value => Boolean(value.isTTY)),
     }));`;
     const bootstrapBytes = Buffer.from(source);
@@ -294,6 +316,12 @@ test('canonical POSIX asset rejects invalid flag mixes and hands one exact offer
     assert.equal(existsSync(control), false);
     assert.deepEqual(readdirSync(temp), []);
     assert.deepEqual(readdirSync(join(f.home, 'install')).sort(), beforeMembers);
+    assert.deepEqual(readFileSync(statePath), afterDevSelection);
+
+    const cancelled = await inTerminal(['/bin/sh', ...uncachedArgs], { ...env, FIXTURE_CANCEL_TERMINAL: '1' });
+    assert.equal(cancelled.code, 143, cancelled.output);
+    assert.equal(readFileSync(drained, 'utf8'), 'SIGTERM');
+    assert.deepEqual(readdirSync(temp), [], 'remove temporary control only after the terminal child drains');
     assert.deepEqual(readFileSync(statePath), afterDevSelection);
   } finally { await f.cleanup(); }
 });

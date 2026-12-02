@@ -19,7 +19,8 @@ import { migrationReceiptPath } from '../lifecycle-evidence.js';
 import { publishShutdownExit } from '../lifetime-receipts.js';
 import { openOperationControl } from '../operation-control.js';
 import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
-import { canonicalJson, digest } from '../release-descriptor.js';
+import { canonicalJson, digest, parseReleaseDescriptor } from '../release-descriptor.js';
+import type { ReleaseDescriptor } from '../release-descriptor.js';
 import { privateRuntimeIdentity } from '../runtime-policy.js';
 import { parseInstaller } from '../schemas.js';
 import { installedControlFixture } from './_installed-control-fixture.js';
@@ -209,7 +210,13 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
     try {
       const current = upgradeOwner.inspect();
       assert.equal(current.kind, 'present');
-      upgradeOwner.writeOperationData(upgrade, 'intent', { protocolVersion: 1, operationId: upgrade, installationId, action: 'upgrade', acceptedOfferId: 'e'.repeat(64) });
+      const incumbent = JSON.parse(readFileSync(join(f.old.directory, '.release.json'), 'utf8')) as ReleaseDescriptor;
+      const descriptor = parseReleaseDescriptor({ ...incumbent, manifest: { ...incumbent.manifest, releaseId: f.next.releaseId } }, { target, predecessorId: f.old.releaseId });
+      const descriptorSha256 = digest(canonicalJson(descriptor));
+      const acceptedOfferId = digest(canonicalJson({ location: f.location, current: f.old.releaseId,
+        delivery: current.snapshot.installation.delivery, descriptor: descriptorSha256 }));
+      upgradeOwner.writeOperationData(upgrade, 'release-offer', { schemaVersion: 2, kind: 'bundle', descriptor, descriptorSha256 });
+      upgradeOwner.writeOperationData(upgrade, 'intent', { protocolVersion: 1, operationId: upgrade, installationId, action: 'upgrade', acceptedOfferId });
       const control = await openOperationControl(f.location, upgradeOwner, upgrade, 'f'.repeat(64), async () => {
         throw new Error('observation must not ask the owner to mutate');
       }, true);

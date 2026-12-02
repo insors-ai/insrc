@@ -1,9 +1,8 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { InstallerError, LaunchNotStartedError } from './contracts.js';
 import type { ControllerSnapshot, DependencyDecision, Delivery, InstallationLocation, ManagerEvent, ManagerRequest, MigrationContext, OperationRecord, Target, UpgradeOffer } from './contracts.js';
-import { ControllerStore, inspectController, readPrivateControlRecord } from './controller-store.js';
+import { ControllerStore, inspectController, readPrivateOperationData } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from './schemas.js';
 import { canonicalJson, digest, parseReleaseDescriptor } from './release-descriptor.js';
@@ -17,8 +16,7 @@ import { readBoundedFile } from './safe-zip.js';
 import { assertTerminalAdmission } from './terminal-admission.js';
 import type { TerminalAdmission } from './terminal-admission.js';
 import { forwardImmediate, openOperationControl } from './operation-control.js';
-import { assertLocalControlRoot, assertToken } from './location.js';
-import { controlBinding } from './native.js';
+import { assertToken } from './location.js';
 import { MigrationPeerError } from './migration-port.js';
 import { retainMigrationCompletion } from './migration-completion.js';
 import { createIntegrityOperation, invalidateIntegrityOperation } from './operation-integrity.js';
@@ -48,18 +46,18 @@ export class InstallerManager {
     if (inspection.kind !== 'present') return inspection;
     const id = inspection.snapshot.operation?.operationId ?? inspection.snapshot.lastResult?.operationId;
     if (!id) return inspection;
-    const read = (name: string) => {
-      const directory = join(this.location.home, 'install/operations', id);
-      assertLocalControlRoot(directory, this.target.os === 'win32' ? path => controlBinding().localVolume(path) : undefined);
-      const file = join(directory, `${name}.json`);
-      return existsSync(file) ? readPrivateControlRecord(file) : undefined;
-    };
+    const read = (name: string) => readPrivateOperationData(this.location, id, name);
     const { installation, operation } = inspection.snapshot;
     try {
       if (operation && installation.activeReleaseId && operation.predecessorId === installation.activeReleaseId) {
         const intent = parseInstaller('managerRequest', read('intent'));
         if (intent.action === 'upgrade' && intent.installationId === this.location.installationId && intent.operationId === id
-          && hash(intent.acceptedOfferId) && intent.installOllama === undefined) return { ...inspection, upgradeRetryOperationId: id };
+          && hash(intent.acceptedOfferId) && intent.installOllama === undefined) {
+          if (installation.delivery.mode === 'bundle' && operation.candidateId === undefined) {
+            this.#bundlePreparationOffer(inspection.snapshot, intent, this.#interruptedPhase(operation, read), read);
+          }
+          return { ...inspection, upgradeRetryOperationId: id };
+        }
       }
       this.#installRetryState(inspection.snapshot, id, read);
       return { ...inspection, installRetryOperationId: id };
@@ -304,15 +302,39 @@ export class InstallerManager {
         assertCurrent(); this.progress(this.#event(active, { ...active.snapshot.operation!, message: `${stage}: ${detail}` }, 'progress'));
       } });
   }
-  #acceptedOffer(active: Active): PreparedReleaseOffer {
-    const value = active.store.readOperationData(active.request.operationId, 'release-offer') as { schemaVersion?: unknown; offer?: unknown; kind?: unknown; descriptor?: unknown; descriptorSha256?: unknown } | undefined;
+  #acceptedOffer(installation: ControllerSnapshot['installation'], read: (name: string) => unknown): PreparedReleaseOffer {
+    const { delivery, activeReleaseId } = installation;
+    const value = read('release-offer') as { schemaVersion?: unknown; offer?: unknown; kind?: unknown; descriptor?: unknown; descriptorSha256?: unknown } | undefined;
     if (value?.schemaVersion === 2) {
       if (value.kind !== 'bundle' || Object.keys(value).sort().join(',') !== 'descriptor,descriptorSha256,kind,schemaVersion') fail('dependency-uncertain', 'Durable complete bundle descriptor is unavailable');
-      const descriptor = parseReleaseDescriptor(value.descriptor, { target: this.target, predecessorId: active.snapshot.installation.activeReleaseId });
-      return this.#offer({ kind: 'bundle', manifest: descriptor.manifest, descriptor, descriptorSha256: value.descriptorSha256 as string }, active.snapshot.installation.delivery, active.snapshot.installation.activeReleaseId);
+      const descriptor = parseReleaseDescriptor(value.descriptor, { target: this.target, predecessorId: activeReleaseId });
+      return this.#offer({ kind: 'bundle', manifest: descriptor.manifest, descriptor, descriptorSha256: value.descriptorSha256 as string }, delivery, activeReleaseId);
     }
-    if (!value || value.schemaVersion !== 1 || Object.keys(value).sort().join(',') !== 'offer,schemaVersion') fail('dependency-uncertain', 'Original release offer is unavailable after dependency interruption');
-    return this.#offer(value.offer as PreparedReleaseOffer, active.snapshot.installation.delivery, active.snapshot.installation.activeReleaseId);
+    if (!value || value.schemaVersion !== 1 || Object.keys(value).sort().join(',') !== 'offer,schemaVersion') fail('dependency-uncertain', 'Original release offer is unavailable');
+    return this.#offer(value.offer as PreparedReleaseOffer, delivery, activeReleaseId);
+  }
+  #interruptedPhase(operation: OperationRecord | undefined, read: (name: string) => unknown): OperationRecord['phase'] | undefined {
+    if (operation?.phase !== 'blocked') return operation?.phase;
+    const interruption = read('interruption') as { phase?: OperationRecord['phase'] } | undefined;
+    return interruption && Object.keys(interruption).join(',') === 'phase' && ['preparing', 'quiescing', 'migrating', 'activating'].includes(interruption.phase ?? '') ? interruption.phase : undefined;
+  }
+  #bundlePreparationOffer(snapshot: ControllerSnapshot, intent: ManagerRequest, phase: OperationRecord['phase'] | undefined,
+    read: (name: string) => unknown): PreparedReleaseOffer {
+    const { installation, operation } = snapshot;
+    if (phase !== 'preparing' || !operation || !installation.activeReleaseId ||
+      operation.predecessorId !== installation.activeReleaseId || operation.candidateId !== undefined ||
+      read('admission') !== undefined || read('shutdown') !== undefined) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
+    const offer = this.#acceptedOffer(installation, read);
+    if (offer.kind !== 'bundle' || !offer.descriptor || offer.manifest.releaseId === installation.activeReleaseId ||
+      intent.acceptedOfferId !== this.#offerId(offer, installation.delivery, installation.activeReleaseId)) {
+      fail('preparation-uncertain', 'The binding to the original accepted bundle is unavailable');
+    }
+    const candidate = read('candidate');
+    if (candidate !== undefined && canonicalJson(candidate) !== canonicalJson({
+      releaseId: offer.manifest.releaseId, descriptorSha256: offer.descriptorSha256,
+      payloadSha256: offer.descriptor.payload.sha256, inventorySha256: offer.descriptor.inventorySha256,
+    })) fail('candidate-conflict', 'Retained candidate differs from the accepted bundle');
+    return offer;
   }
   #admitInstallDelivery(active: Active): void {
     this.#assertCurrent(active); active.checkCancellation();
@@ -594,11 +616,8 @@ export class InstallerManager {
       const stopping = originalAction === 'stop';
       const firstInstall = originalAction === 'install';
       this.#ports();
-      let interruptedPhase = initial.operation?.phase;
-      if (recovering && interruptedPhase === 'blocked') {
-        const interruption = store.readOperationData(request.operationId, 'interruption') as { phase?: OperationRecord['phase'] } | undefined;
-        interruptedPhase = interruption && Object.keys(interruption).join(',') === 'phase' && ['preparing', 'quiescing', 'migrating', 'activating'].includes(interruption.phase ?? '') ? interruption.phase : undefined;
-      }
+      const readOperation = (name: string) => store.readOperationData(request.operationId, name);
+      const interruptedPhase = recovering ? this.#interruptedPhase(initial.operation, readOperation) : initial.operation?.phase;
       if (recovering && intent!.action === 'install' && interruptedPhase === 'preparing'
         && canonicalJson(store.readOperationData(request.operationId, 'install-preparation')) === canonicalJson(this.#installPreparation(request.operationId))
         && store.readOperationData(request.operationId, 'delivery-preparation') === undefined
@@ -650,11 +669,11 @@ export class InstallerManager {
         store.writeOperationData(request.operationId, 'intent', request);
         if (request.action === 'install') store.writeOperationData(request.operationId, 'install-preparation', this.#installPreparation(request.operationId));
         if (firstInstall || migrate) await this.#trackOwner(active);
-        this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
         if (offer) store.writeOperationData(request.operationId, 'release-offer', offer.kind === 'bundle' && offer.descriptor
           ? { schemaVersion: 2, kind: 'bundle', descriptorSha256: offer.descriptorSha256, descriptor: offer.descriptor }
           : { schemaVersion: 1, offer });
         if (offer?.kind === 'dev-source') store.writeOperationData(request.operationId, 'dev-source', { schemaVersion: 1, sourceOffer: offer });
+        this.#update(active, 'preparing', { predecessorId: initial.installation.activeReleaseId });
       }
       const dependencyAttempt = this.#dependencyAttempt(active);
       this.#assertCurrent(active); checkCancellation();
@@ -672,13 +691,16 @@ export class InstallerManager {
       if (!report.runtimeReady || report.blockers.length) fail(recovering && dependencyAttempt ? 'dependency-uncertain' : 'dependency-blocked', report.blockers.join('; ') || 'Private runtime is unavailable');
       if (request.action === 'retry-migration') {
         const stored = store.readOperationData(request.operationId, 'candidate') as { releaseId?: unknown; descriptorSha256?: unknown; payloadSha256?: unknown; inventorySha256?: unknown } | undefined;
-        if (stored === undefined && (initial.installation.delivery.mode === 'dev' || dependencyAttempt)) {
-          if (active.interruptedPhase !== 'preparing' || !['install', 'upgrade'].includes(intent!.action)
-            || active.snapshot.operation?.candidateId !== undefined || store.readOperationData(request.operationId, 'admission') !== undefined
-            || store.readOperationData(request.operationId, 'shutdown') !== undefined
-            || active.snapshot.operation?.predecessorId !== initial.installation.activeReleaseId) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
-          const accepted = initial.installation.delivery.mode === 'dev' ? this.#acceptedSource(active) : this.#acceptedOffer(active);
-          if (intent!.action === 'upgrade' && intent!.acceptedOfferId !== this.#offerId(accepted, initial.installation.delivery, initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Original release consent differs from the interrupted operation');
+        const bundlePreparation = originalAction === 'upgrade' && initial.installation.delivery.mode === 'bundle' &&
+          initial.operation?.candidateId === undefined;
+        if (bundlePreparation || (stored === undefined && (initial.installation.delivery.mode === 'dev' || dependencyAttempt))) {
+          if (!bundlePreparation && (active.interruptedPhase !== 'preparing' || !['install', 'upgrade'].includes(intent!.action)
+            || active.snapshot.operation?.candidateId !== undefined || readOperation('admission') !== undefined
+            || readOperation('shutdown') !== undefined
+            || active.snapshot.operation?.predecessorId !== initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Recovery is not a pre-publication preparation');
+          const accepted = bundlePreparation ? this.#bundlePreparationOffer(initial, intent!, interruptedPhase, readOperation)
+            : initial.installation.delivery.mode === 'dev' ? this.#acceptedSource(active) : this.#acceptedOffer(initial.installation, readOperation);
+          if (!bundlePreparation && intent!.action === 'upgrade' && intent!.acceptedOfferId !== this.#offerId(accepted, initial.installation.delivery, initial.installation.activeReleaseId)) fail('preparation-uncertain', 'Original release consent differs from the interrupted operation');
           // No candidate, shutdown or launch admission existed: data/lifecycle
           // disruption has not begun. Unknown preparation still blocks below.
           this.#update(active, 'preparing', { errorCode: undefined, message: undefined });
@@ -688,11 +710,16 @@ export class InstallerManager {
           if (source && (store.readOperationData(request.operationId, 'dev-preparation') !== undefined || !dependencyAttempt)) {
             if (!delivery.resumePreparation) fail('preparation-uncertain', 'Dev preparation recovery is unavailable');
             active.candidate = await delivery.resumePreparation(this.#lease(active, signal), preparation);
+          } else if (stored !== undefined && accepted.kind === 'bundle') {
+            active.candidate = await this.#open(active, accepted.manifest.releaseId);
           } else active.candidate = await delivery.prepare(this.#lease(active, signal), accepted, preparation);
           await this.#verify(active, active.candidate); checkCancellation();
           await this.#acceptedCandidate(active, accepted);
+          const { releaseId, descriptorSha256, payloadSha256, inventorySha256 } = active.candidate;
+          const candidate = { releaseId, descriptorSha256, payloadSha256, inventorySha256 };
+          if (stored !== undefined && canonicalJson(stored) !== canonicalJson(candidate)) fail('candidate-conflict', 'Retained candidate differs from the accepted bundle');
           await this.#preflightUpgrade(active);
-          store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
+          if (stored === undefined) store.writeOperationData(request.operationId, 'candidate', candidate);
           this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
           active.disrupted = false;
           await this.#quiesce(active, intent!.shutdownMode);

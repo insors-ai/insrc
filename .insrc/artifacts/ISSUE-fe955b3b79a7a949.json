@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796227106580-czohbb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:59:06.578Z",
+    "epicCreatedAt": "2026-12-02T15:59:06.578Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 39998,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "fe955b3b79a7a949",
+    "epicSlug": "let-analyzer-text-search-leave-out",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0f014727e2e42413953d2e443ee257a1c4b56922b6d459476f41a9939aa47dba",
+        "at": "2026-12-02T15:59:06.583Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T16:02:47.432Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "fe955b3b79a7a949",
+      "slug": "EPIC-fe955b3b79a7a949"
+    }
+  },
+  "body": {
+    "title": "Let an analyzer text search leave out test files without dropping hits",
+    "reproduction": "1. Start insrc_analyze_step on the insrc repository with a request whose scopeRef is the module src/workflow/security-review and the question 'which package ecosystems and languages does the dependency audit recognise, and where is that defined?'. 2. In the plan, include a search.text exploration with pattern 'pnpm-lock\\.yaml|yarn\\.lock|package-lock\\.json|Cargo\\.lock|go\\.sum|poetry\\.lock|Pipfile\\.lock' and glob '*.ts'. 3. Read the answer parts. Observed on 2026-12-02: the answer was divided into 3 parts of about 49,000 characters each, and part 2 alone held 111 hits (from e3.hits[78] on), every one in a __tests__ file. Where the first 78 hits went was not checked. Expected: a way to ask for a text search over source files only, or to have test-file hits reported apart from source hits, so a pattern that is mostly named in tests does not take up the answer. The search is complete by design, so the expected fix is not to cut hits silently.",
+    "rootCause": "search.text takes only pattern, glob, caseInsensitive and path (SearchTextParams) and returns every hit with its whole line by design (runCompleteSearch: a search that does not finish is a failed lookup, never a partial result). Nothing in it knows about test files: there is no option to leave them out or to group them apart, whereas concept.resolve halves test paths (TEST_PATH_PENALTY). The glob option is a file-name filter: the Node fallback in the grep tool tests the glob against the file name only, so a planner has no dependable way to exclude a __tests__ folder. A pattern that is written in many tests therefore fills the answer with test lines, and because the answer step keeps every hit, it is divided into more parts of about 49,000 characters each.",
+    "fixIntent": "Give an analyzer text search a dependable way to restrict itself to source files, or to report test-file hits separately from source hits, while keeping the existing rule that a search is complete and that nothing is dropped without being said. Existing callers (the executor and config.trace) must keep their present results unless they ask for the new behaviour."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/analyze/explore/search-text.ts",
+      "quotedText": "interface SearchTextParams {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/analyze/explore/search-text.ts",
+      "quotedText": "The analyzer's text search: every hit with its whole line."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/search/grep.ts",
+      "quotedText": "if (globRe && !globRe.test(name)) { continue; }"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/analyze/explore/concept-resolve.ts",
+      "quotedText": "const TEST_PATH_PENALTY = 0.50;"
+    }
+  ]
+}

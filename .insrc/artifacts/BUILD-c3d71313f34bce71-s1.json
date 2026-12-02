@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 19,
         "contentHash": "a95d866facb61648ba0b04336f9cf458581a7fecd76b55a7db393604f861a3e7",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 19,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-24T08:34:41.519Z",
+        "override": {
+          "reason": "User explicitly instructed 'approve with override' for S1 BUILD revision 19 after being informed that all eight tasks passed validation but insrc_present returned notPending for the exact BUILD ID and path. Approve this specific BUILD despite the presentation/workflow handoff blocker and unavailable automated review endpoints; preserve validation evidence and record this human-authorized override."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-1bade65a-9cd9-46f5-89a1-707ac5c7c3ec",

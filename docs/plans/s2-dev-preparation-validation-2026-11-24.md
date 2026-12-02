@@ -93,3 +93,7 @@ The final direct audit passed after the combined run. The first registered t9 re
 | `src/installer/__tests__/publisher.test.ts` | 6 |
 | `src/installer/__tests__/terminal-install.test.ts` | 9 |
 | `src/shared/__tests__/installation-home.test.ts` | 1 |
+
+## Human approval override
+
+On `2026-11-24T17:56:11.603Z`, the registered `insrc_workflow_approve` approved `BUILD-c3d71313f34bce71-s2` with the user's explicit override: "no, those fixes are being done in v2. approve with override". Its response had one approved artifact, no skipped artifacts, and successful story completion for `STORY-c3d71313f34bce71-s2`. The epic remains waiting for its other stories. This resolves the completion gate by a recorded human override; the earlier t9 verdict and passing test evidence remain historical facts. No workflow implementation fix was made on installer.

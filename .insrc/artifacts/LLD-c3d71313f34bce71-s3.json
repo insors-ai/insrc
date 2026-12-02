@@ -32,7 +32,7 @@
     "storyTitle": "Guide dependency setup without privilege escalation",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 6,
         "contentHash": "48cd6073615b9e033060991d82c83f2ea79439e23bef555d3137fe0e43ef57e5",

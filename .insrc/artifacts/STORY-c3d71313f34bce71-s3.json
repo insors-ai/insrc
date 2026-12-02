@@ -18,6 +18,24 @@
         "relation": "derived-from"
       },
       "references": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#245",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-11-24T18:43:57.180Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-11-24T18:43:59.393Z"
+          }
+        ]
+      },
       "attachments": [
         {
           "target": {
@@ -84,29 +102,33 @@
           "revision": 3,
           "at": "2026-11-25T16:39:05.703Z",
           "externalId": "7168319897"
-        }
-      ],
-      "binding": {
-        "reference": {
-          "entityId": "insors-ai/insrc#245",
-          "type": "github:issue",
-          "relation": "tracked-by"
         },
-        "createdAtRevision": 1,
-        "posted": [
-          {
-            "kind": "task-list",
-            "at": "2026-11-24T18:43:57.180Z"
+        {
+          "target": {
+            "entityId": "BUILD-c3d71313f34bce71-s3",
+            "type": "BUILD",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md"
           },
-          {
-            "kind": "design",
-            "at": "2026-11-24T18:43:59.393Z"
-          }
-        ]
-      }
+          "revision": 45,
+          "at": "2026-11-26T04:38:18.344Z",
+          "externalId": "7182769459"
+        },
+        {
+          "target": {
+            "entityId": "TESTS-c3d71313f34bce71-s3",
+            "type": "TESTS",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/TESTS.md"
+          },
+          "revision": 45,
+          "at": "2026-11-26T04:38:19.388Z",
+          "externalId": "7182769815"
+        }
+      ]
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",

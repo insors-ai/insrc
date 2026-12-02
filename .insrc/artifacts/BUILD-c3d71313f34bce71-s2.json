@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 19,
         "contentHash": "366f6243848be90b792c4fc575479bdd9257e6d277b0d82b818783281014a52c",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 19,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-24T17:56:11.603Z",
+        "override": {
+          "reason": "Explicit user direction in chat: \"no, those fixes are being done in v2. approve with override\". Approve S2 BUILD with override of the known workflow presentation/state blocker; do not repair that workflow on installer. All five critical-review fixes are implemented; Node 22 combined installer regression passed 114 cases across 24 files with confirmed cleanup. Registered t3/t5/t6 revalidation passed. Registered t9 typecheck and both mapped tests passed on a3fcced89; its final verdict withheld completion solely because final BUILD presentation remains blocked while the record is draft. User explicitly accepts that known blocker and requests approval with override. Local macOS ARM64/fixture qualification limits remain unchanged."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-7cc47b1f-d51a-4e52-88b7-32bdafe3b52a",

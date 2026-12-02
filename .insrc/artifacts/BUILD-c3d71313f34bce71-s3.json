@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 45,
         "contentHash": "31250aa79e10a38808dfb2f8ac5258b5cc69fe720ea1dcf8ca1dbe0b7fbae92e",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 45,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T04:38:12.253Z",
+        "override": {
+          "reason": "Explicit user instruction in this turn: 'try approve with override' for S3 BUILD-c3d71313f34bce71-s3, following the reported presentation blocker. User authorizes this approval attempt despite insrc_present returning notPending. Automated reviews are disabled; manual post-fix review packet is /tmp/.insrc/c3d71313f34bce71-s3-manual-review-post-fixes-20261125T210118Z. Canonical Node22 regression passed 209/209 across 44 files with current fingerprints, 53 matching admission/close/disposal records and confirmed cleanup; current Linux ARM64 native dependency qualification passed. T18's sole remaining verdict failure is supported BUILD presentation, not implementation, tests or typecheck. Record the user's override without inventing a CR or changing validation evidence."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-4970158e-c115-468e-a033-700f3c85875b",

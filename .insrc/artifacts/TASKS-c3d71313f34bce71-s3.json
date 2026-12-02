@@ -22,17 +22,17 @@
           "entityId": "PLAN-c3d71313f34bce71-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 3"
         }
       ],
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 2,
-        "contentHash": "4da459e1b7173d1cbbab2b8075795c8de69d72b40e94e7337f4ac99618e2fd2b",
-        "at": "2026-11-25T13:45:12.165Z",
+        "number": 3,
+        "contentHash": "b2822e779610ccc374f5ee05e5ec0c09ebf1e6109884dddd3b062a9106f30499",
+        "at": "2026-11-25T16:36:51.336Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -41,10 +41,10 @@
       },
       "signoffs": []
     },
-    "revision": 2
+    "revision": 3
   },
   "body": {
-    "planRevision": 2,
+    "planRevision": 3,
     "taskIds": [
       "t1",
       "t2",
@@ -56,9 +56,16 @@
       "t8",
       "t9",
       "t10",
-      "t11"
+      "t11",
+      "t12",
+      "t13",
+      "t14",
+      "t15",
+      "t16",
+      "t17",
+      "t18"
     ],
-    "nextNumber": 12
+    "nextNumber": 19
   },
   "citations": []
 }

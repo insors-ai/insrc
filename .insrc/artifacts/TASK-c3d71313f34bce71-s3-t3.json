@@ -22,7 +22,7 @@
           "entityId": "PLAN-c3d71313f34bce71-s3",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 3"
         },
         {
           "entityId": "TASK-c3d71313f34bce71-s3-t1",
@@ -42,7 +42,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "ee6d7eb14b8fc59b90a93daab97f4e6053bb52810bf31647a02f61fb755c2d6a",

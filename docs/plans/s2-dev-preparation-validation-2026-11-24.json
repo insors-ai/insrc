@@ -492,7 +492,14 @@
       "transport": "Original MCP request timed out at 300 seconds; the same daemon-side attempt continued and persisted TESTS/BUILD revision 19. No duplicate request."
     }
   },
-  "humanBuildApproval": "not obtained; BUILD lifecycle draft was already preventing presentation",
+  "humanBuildApproval": {
+    "status": "approved-with-override",
+    "artifactId": "BUILD-c3d71313f34bce71-s2",
+    "approvedAt": "2026-11-24T17:56:11.603Z",
+    "userDirection": "no, those fixes are being done in v2. approve with override",
+    "reason": "User explicitly accepts the known workflow presentation/state blocker; the workflow fix is being handled in v2. The prior t9 test and verdict evidence is preserved.",
+    "storyCompletion": "STORY-c3d71313f34bce71-s2 completed by registered approval follow-on"
+  },
   "hostDaemonStart": {
     "authorizedBy": "user in chat: start it",
     "pid": 5026,

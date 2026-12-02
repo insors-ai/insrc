@@ -1,0 +1,627 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796198791597-spv9c3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:11:50.536Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 316392,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1796198484268-9se1w3",
+    "hldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Clean project temp storage in the daemon",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "80633f7f24703565a329625aaa45f4834c5d7e64e935b62e443ecdf5981a0080",
+        "at": "2026-12-02T08:11:51.493Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:22:28.431Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Use a local durable authority for scope, leases, launch reservations, pins and cleanup claims. Locate coordination state independently of disposable payloads so the daemon can still authorize cleanup when the payload volume is full and the authority store can write. The daemon worker is the only scheduled cleanup authority. [[c1]] [[c2]]",
+      "ownedContracts": [
+        {
+          "id": "sc3",
+          "name": "Temp cleanup observation",
+          "purpose": "Provide correlated volume reports and attempt coverage for operators and producer qualification.",
+          "interfaceSketch": "interface TempSweepReport { mode: 'normal' | 'pressure'; beforePct: number; afterPct: number; reclaimedBytes: number; skippedEntries: number; pressurePersists: boolean }\ninterface TempSweepAttempt { sweepId: string; filesystemId: string; observedAt: number; coverage: 'complete' | 'partial' | 'inconclusive'; coveredScopeKeys: readonly string[]; report?: TempSweepReport; blockedReason?: string }\n// S4 uses a fresh attempt plus filesystem assertions for entry attribution. Last successful metrics and latest attempt must be distinguishable.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Managed temp scope and base",
+          "purpose": "Unify project identity, stable daemon scope and effective temp base across callers.",
+          "interfaceSketch": "type ManagedTempScope = ProjectTempLocation | DaemonTempLocation\ninterface ProjectTempLocation { kind: 'project'; canonicalPath: string; projectKey: string; root: string }\ninterface DaemonTempLocation { kind: 'daemon'; installationId: string; scopeKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }\ninterface ManagedTempAuthority { daemonScope(): Promise<DaemonTempLocation>; listScopes(): Promise<readonly ManagedTempScope[]> }\n// Authority binding defines base, filesystem identity and local/daemon provenance. Only project resolution is exposed through the repository-scoped MCP path.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Temp ownership and deletion authority",
+          "purpose": "Share class, writer and borrower protection, evidence holds, typed observations and durable cleanup.",
+          "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence'\ntype EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | UncertainObservation\ntype RemovalOutcome = 'removed' | 'unchanged' | 'unresolved'\ninterface TempOwnership {\n  allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>\n  renew(leaseId: string, owner: TempOwner): Promise<TempLease>\n  reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>\n  bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>\n  confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>\n  release(leaseId: string, owner: TempOwner): Promise<void>\n  pin(entryId: string): Promise<void>\n  retirePin(entryId: string): Promise<void>\n  observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>\n  compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>\n  settleClaim(claimId: string, result: RemovalOutcome): Promise<void>\n}\n// Observations bind scope, target and authority version. Registered observations supply class, retention anchor and overlapping protection. Uncertainty never authorizes deletion. An unresolved launch or claim stays protected.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc3"
+        ],
+        "depends": [
+          "sc1",
+          "sc2"
+        ],
+        "internal": "Own supervised cadence, configured class retention, strict 85% mode selection, aged-unregistered progress, contained platform removal, volume telemetry and local pressure delivery. Reclaim only from a recognized scope using a valid claim and tested platform primitives."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "Own authoritative base provenance, project and daemon scope, per-user metadata placement, launch reservation and borrower state, process observation, pin lifecycle, claim fencing and recovery, and the MCP/local contracts. Define the supported proof boundary and fail closed when it cannot be established."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own the canonical agent instructions and prove propagation across daemon refresh and packaged hosts. Gate managed requirements against live admitted operations and document compatibility outcomes."
+        },
+        {
+          "storyId": "s4",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Own the producer matrix, scoped child routing, caller-owned shutdown and evidence classification and publication. Qualify actual paths, native cache detachment and durable references, including readiness and sweep outcomes."
+        }
+      ],
+      "rolloutPhase": "Phase B — cleanup and steering",
+      "nonFunctional": {
+        "performance": "One sweep per backing managed filesystem. Bound worker resources and provide resumable or fair pressure scanning, with visible reasons for unqualifiable scopes. Default to one hour; pressure never accelerates scheduling or changes admission.",
+        "security": "Enforce user, scope, target identity, overlap fencing and mount and symlink containment throughout deletion. Never authorize destructive behavior from ambiguous observations. If a platform cannot verify confinement, preserve the candidate and record why.",
+        "observability": "Emit fresh correlated sweep attempts and volume metrics, distinguish incomplete and blocked work, and surface persistent pressure through local daemon status, including connected operator views and later reattachment. Separate measured reclamation from candidate estimates.",
+        "durability": "Durably commit reservations, borrowers, pins, claims and retention anchors across process failure and restart. Keep control state outside the disposable payload tree. Fail closed with a local diagnostic when control state cannot write. Publish retained evidence references before relinquishing protection over their source."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "TempSweepReport",
+          "signature": "interface TempSweepReport { mode: 'normal' | 'pressure'; beforePct: number; afterPct: number; reclaimedBytes: number; skippedEntries: number; pressurePersists: boolean }",
+          "parameters": [],
+          "returns": {
+            "type": "TempSweepReport",
+            "meaning": "Numeric metrics for a same-filesystem sample pair. reclaimedBytes is an estimate of verified allocation attributable to completed removals when link/allocation accounting supports it, excludes uncertain contributions, and is separate from net volume occupancy change."
+          },
+          "errors": [
+            {
+              "type": "Inconclusive observation",
+              "condition": "An unsafe or missing volume sample prevents publishing a new numeric report. Record the attempt independently in worker diagnostics."
+            }
+          ],
+          "preconditions": [
+            "Managed root identity validated by Story 1.",
+            "Before and after observations refer to the same backing filesystem."
+          ],
+          "postconditions": [
+            "The selected starting mode remains fixed for the sweep.",
+            "Skipped entries count encountered items that could not be safely classified or reclaimed after selection, including protected entries. Worker diagnostics distinguish bounded and unsafe coverage."
+          ]
+        },
+        {
+          "name": "TempSweepAttempt",
+          "signature": "interface TempSweepAttempt { sweepId: string; filesystemId: string; observedAt: number; coverage: 'complete' | 'partial' | 'inconclusive'; coveredScopeKeys: readonly string[]; report?: TempSweepReport; blockedReason?: string }",
+          "parameters": [],
+          "returns": {
+            "type": "TempSweepAttempt",
+            "meaning": "Latest correlated attempt, separate from the last completed report."
+          },
+          "errors": [
+            {
+              "type": "Inconclusive attempt",
+              "condition": "Volume identity/sample is unavailable or a durable claim cannot proceed."
+            }
+          ],
+          "preconditions": [
+            "Use an attempt identifier unique across worker restarts."
+          ],
+          "postconditions": [
+            "Attach numeric metrics only for a valid before/after pair. Include protected or unvisited scope reasons in diagnostics. A post-sample above 85% triggers the local event even when scan coverage is partial."
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "prose": "Start a single supervised worker per backing filesystem after the authority initializes, hourly by default with configurable interval and class windows of one hour, one day and seven days for scratch, cache and evidence. Mode is fixed for a pass from the unrounded before-sample of the actual backing filesystem. At or below 85% consider only registered confirmed-inactive entries past retention. Above 85% also consider positive absence observed stable for 24 hours, including descendants. Live or uncertain owners, pending launch reservations, pins and overlapping protections are always preserved. Rotation and persisted bounded progress give repeatedly visited scopes a fair share. Stop or drain on shutdown without clearing unresolved claims.\n\nDestructive removal requires a granted authority claim and a platform-qualified contained native operation. Keep traversal anchored to verified handles, use no-follow and no-cross-mount traversal with mount identity including same-device bind mounts, and compare root, target and descendant identities at the transaction boundary. Use a private same-filesystem quarantine only if the platform can prove the atomic handoff and subsequent removal remain within the managed root. Persist or pre-record the claim's quarantine provenance so restart can distinguish original, moved and partially removed states. If any required containment or identity change cannot be safely accounted for, decline that candidate or disable destructive cleanup on that platform. Pathname-based recursive remove after a separate precheck is outside the supported protocol.\n\nSample again on the same filesystem and publish an attempt and measured result separately from the last successful report. Surface a status-backed local pressure event whenever the measured post-sweep value is above 85%, regardless of protected skips or partial coverage. Persist event when writable and keep an in-memory latest event and local diagnostic when control storage is blocked. The existing daemon.status path exposes this event to the CLI Daemon pane and supported IDE daemon status clients. Clients surface it once per sweep ID per session, including on reconnect when pressure is still current. No delivery to external destinations and no changes to scheduling, retention or admission.",
+      "audience": "technical"
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Unregistered stability observation",
+        "change": "new",
+        "details": "One bounded checkpoint per verified filesystem records candidate root/target identity, relative path, observation origin, comparable elapsed-time anchor and complete subtree metadata fingerprint. Scan fairly by per-scope cursor. Maintain partial walks as progress only; a partial walk never counts as a complete 24-hour endpoint. Persist a completed observation if it fits the bounded checkpoint, favor ready second observations over collecting more first observations, and restart the waiting period when identity, relevant descendants, mount/coverage evidence or time are uncertain. Process large trees using bounded revalidation checkpoints or independent positively absent subtrees only where overlap checks permit. Report candidates for which safe complete observation remains impossible.",
+        "callSites": [
+          "src/daemon/threads/main-services.ts",
+          "src/daemon/threads/maintenance.ts",
+          "src/daemon/threads/admin-status.ts"
+        ]
+      },
+      {
+        "entity": "Sweep status and local alert",
+        "change": "new",
+        "details": "One backing filesystem has one latest attempt, optionally one last complete numeric observation and one current pressure event. Persist event when possible, keep in-memory blocked diagnostics and distinguish stale results after restart. Deduplicate presentation by sweep ID without changing the next scheduled pass.",
+        "callSites": [
+          "src/daemon/threads/admin-status.ts",
+          "src/daemon/status.ts",
+          "src/cli/panes/ReposPane.tsx",
+          "vscode-plugin/src/panels/daemon-gateway.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Read admitted project and stable daemon-wide scopes and the verified backing filesystem from Story 1. Apply the same retention and safety rules to each scope."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Consume typed observations, expected generation and authority-issued claim before any destructive action. Settle only after verified unchanged or removed result. Preserve an unresolved claim for recovery or blocked control state."
+      },
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "Publish correlated per-filesystem attempts, last valid volume metrics and current pressure. S4 verifies the specified attempt and its covered scope, then checks entry-level outcomes on disk."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Registry or root is ambiguous",
+          "detection": "Snapshot failure, inconsistent record or unexpected root identity",
+          "response": "Skip affected scope and retain diagnostic reason. Never turn the read failure into positive absence.",
+          "userImpact": "Space may remain occupied until authority recovery.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Race after scan",
+          "detection": "Claim precondition or target identity no longer matches",
+          "response": "Skip candidate and re-evaluate on the next scheduled sweep.",
+          "userImpact": "Renewed, pinned or newly allocated work survives.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Interrupted or partial removal",
+          "detection": "Cancellation, I/O failure, or worker crash with a durable claim",
+          "response": "Retain remaining protection and recover against filesystem identity before finalizing or releasing the claim.",
+          "userImpact": "Some capacity returns on later attempts.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Invalid filesystem capacity or changed mount",
+          "detection": "Read error, zero/non-finite capacity or differing identities",
+          "response": "Abort destructive work on invalid pre-sample. If post-sampling fails, mark inconclusive and keep previous completed report.",
+          "userImpact": "Diagnostics distinguish missing telemetry from successful reclamation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Alert delivery fails",
+          "detection": "Notification sink reports failure",
+          "response": "Keep report and log failure, with pressure still visible in daemon status.",
+          "userImpact": "Pressure remains visible for diagnosis.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Namespace mutation during deletion",
+          "detection": "Contained primitive reports root, target, ancestor or mount identity change",
+          "response": "Stop the candidate before further unlink; retain the claim unresolved if deletion progress is uncertain.",
+          "userImpact": "Prevents outside-root deletion.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Full authority storage",
+          "detection": "Claim transaction or checkpoint fails before durable commit",
+          "response": "Stop new removals, keep existing claims and emit blocked status from memory.",
+          "userImpact": "Operator sees a blocked sweep even when the state location cannot write.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Bounded traversal cannot verify a tree",
+          "detection": "Checkpoint or time limits prevent a complete repeat observation",
+          "response": "Record partial coverage and reason, rotate scope fairly and preserve the candidate.",
+          "userImpact": "Large trees do not hide progress for other scopes.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Latest attempt has no valid full coverage",
+          "detection": "Cancelled, skipped or invalid observation leaves a stale last-complete report",
+          "response": "Expose attempt and coverage independently and emit pressure from a measured post-sample where available.",
+          "userImpact": "Consumers can detect stale results.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Exactly 85% before and after",
+          "expected": "Normal mode and no pressure alert."
+        },
+        {
+          "input": "Unregistered apparent age 26h, descendant changed 1h ago",
+          "expected": "No deletion until a full 24h stable interval is established."
+        },
+        {
+          "input": "Candidate is a boundary or contains a different-device mount, including a same-device mounted subtree",
+          "expected": "A recognized mount or boundary uncertainty makes candidate ineligible. Do not rely on device check alone."
+        },
+        {
+          "input": "Claim conflict or protected descendant",
+          "expected": "Skip without destructive traversal."
+        },
+        {
+          "input": "A post-sample above 85% after a partial pass",
+          "expected": "Show pressure on the local operator surface with partial coverage and keep configured cadence."
+        },
+        {
+          "input": "Same-device bind mount inserted during scan",
+          "expected": "Reject the candidate if the containment primitive cannot prove safe traversal."
+        }
+      ],
+      "invariantsToPreserve": []
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Mode and retention boundaries",
+          "subjects": [
+            "Threshold and class policy",
+            "Unregistered stability"
+          ],
+          "fixturesNeeded": [
+            "Fake clock and volume probes"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Authority fencing and alerts",
+          "subjects": [
+            "Lease/pin races",
+            "Interruption and restart",
+            "Alert and status",
+            "Mount and traversal exclusion"
+          ],
+          "fixturesNeeded": [
+            "Owned fixture project roots, protected descendants, injected worker supervisor and notification sink"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise reviewed cross-story failure boundaries",
+          "subjects": [
+            "Confirmed orphan anchor, interval boundary, and registered normal-only policy.",
+            "Checkpoint rotation, large subtree progress and descendant change during resumed scans.",
+            "No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion.",
+            "Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged.",
+            "Full control volume keeps blocked and stale numeric status distinct."
+          ],
+          "fixturesNeeded": [
+            "Isolated authority and payload filesystem probes, with interrupted-process and mixed-version test doubles where applicable."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Threshold and class policy",
+            "Confirmed orphan anchor, interval boundary, and registered normal-only policy."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Unregistered stability",
+            "Checkpoint rotation, large subtree progress and descendant change during resumed scans."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Lease/pin races",
+            "Interruption and restart",
+            "Mount and traversal exclusion",
+            "No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion."
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Alert and status",
+            "Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged.",
+            "Full control volume keeps blocked and stale numeric status distinct."
+          ]
+        }
+      ],
+      "testFramework": "Repository test coordinator and Node test runner, with deterministic fixtures and injected clock or filesystem probes where necessary."
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Supervised sweeper",
+        "oneLineSummary": "Run independent daemon cleanup with ownership fencing.",
+        "approach": "Use an independent scheduled worker with typed observation and claim outcomes, a qualified containment primitive and correlated pressure status.",
+        "pros": [
+          "Protects request latency and serializes conflicting writers."
+        ],
+        "cons": [
+          "Requires its own lifecycle and observation state."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Shared compaction cycle",
+        "oneLineSummary": "Attach temp scans to database compaction.",
+        "approach": "Reuse the graph and vector maintenance task timing and perform cleanup inline with storage maintenance.",
+        "pros": [
+          "Reuses an existing scheduler."
+        ],
+        "cons": [
+          "Conflates timing and resource budgets for independent tasks."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Compaction pressure and cadence cannot satisfy an independent temp schedule and bounded isolation."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "sweep-fence",
+      "narrative": "For each candidate, the sweeper separates a conflict skip from the authorized removal path. Volume metrics and current attempt coverage are published separately.",
+      "participants": [
+        {
+          "id": "host",
+          "label": "Daemon supervisor",
+          "description": "Owns worker schedule and shutdown."
+        },
+        {
+          "id": "sweep",
+          "label": "Cleanup worker",
+          "description": "Owns bounded scans and cleanup policy."
+        },
+        {
+          "id": "fs",
+          "label": "Managed filesystem",
+          "description": "Supplies occupancy and validated target identities."
+        },
+        {
+          "id": "owners",
+          "label": "Ownership authority",
+          "description": "Serializes producer protection and cleanup claims."
+        },
+        {
+          "id": "status",
+          "label": "Status and notifications",
+          "description": "Receives completed reports and persistent pressure alerts."
+        }
+      ],
+      "messages": [
+        {
+          "from": "host",
+          "to": "sweep",
+          "label": "Start scheduled pass",
+          "description": "At most one active pass per backing filesystem.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "fs",
+          "label": "Sample and enumerate",
+          "description": "Establish backing volume identity and initial mode before selecting candidates.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "owners",
+          "label": "Read scope snapshot",
+          "description": "Observe classified status, overlap protection and positive absence.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "owners",
+          "label": "Compare and claim target",
+          "description": "Pass the observed root, target and registry identities.",
+          "kind": "call"
+        },
+        {
+          "from": "owners",
+          "to": "sweep",
+          "label": "Return grant, stale, conflict or blocked",
+          "description": "Changed records and protection keep the candidate untouched.",
+          "kind": "return"
+        },
+        {
+          "from": "sweep",
+          "to": "sweep",
+          "label": "Without a grant, record skip and end candidate",
+          "kind": "recurse",
+          "description": "The conflict branch performs no destructive traversal."
+        },
+        {
+          "from": "sweep",
+          "to": "fs",
+          "label": "With granted claim, verify and remove within scope",
+          "description": "With a valid claim, revalidate containment and stability before deletion.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "owners",
+          "label": "Settle verified result or preserve unresolved claim",
+          "description": "Retain recoverable state if cleanup fails or stops midway.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "fs",
+          "label": "Resample backing volume",
+          "description": "Validate that pre/post samples refer to the same filesystem.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "status",
+          "label": "Publish correlated attempt and local pressure event",
+          "description": "Publish completed telemetry; expose inconclusive attempts separately.",
+          "kind": "call"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No earlier Story has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "S2 owns continuous containment and sweep outcomes. Scope and claims come from S1.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "s4"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/daemon/threads/main-services.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/threads/maintenance.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/daemon/threads/admin-status.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/daemon/status.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/cli/panes/ReposPane.tsx"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/daemon-gateway.ts"
+    }
+  ]
+}

@@ -183,6 +183,39 @@
           "revision": 6,
           "at": "2026-12-02T16:01:20.272Z",
           "externalId": "7351318916"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s4",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/LLD.md"
+          },
+          "revision": 6,
+          "at": "2026-12-02T18:15:30.787Z",
+          "externalId": "7354232626"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s4",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/ux-mock.html"
+          },
+          "revision": 6,
+          "at": "2026-12-02T18:15:32.617Z",
+          "externalId": "7354233801"
+        },
+        {
+          "target": {
+            "entityId": "LLD-2846f076fd5f785f-s4",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/sequence-diagram.html"
+          },
+          "revision": 6,
+          "at": "2026-12-02T18:15:34.287Z",
+          "externalId": "7354234768"
         }
       ],
       "binding": {

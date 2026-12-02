@@ -32,6 +32,7 @@ const traversal = z.object({
 const checkpoint = z.object({
   version: z.literal(2), device: inode, mount: inode, cursor: scopeKey.nullable(),
   endpoints: z.array(endpoint).max(maxRecords), traversal: z.array(traversal).max(maxRecords),
+  endpointOverflowReported: z.boolean(),
 }).strict();
 export type TempStabilityCheckpoint = z.infer<typeof checkpoint>;
 
@@ -66,7 +67,7 @@ export type TempSubtreeScan =
 
 export type TempStabilityDecision =
   | { readonly kind: 'protected'; readonly reason: string }
-  | { readonly kind: 'waiting' }
+  | { readonly kind: 'waiting'; readonly evicted?: { readonly scopeKey: string; readonly target: string; readonly reason: string } | undefined }
   | { readonly kind: 'ready'; readonly firstAt: TempInactivityAnchor; readonly proof: TempSubtreeProof };
 
 class ScanBound extends Error {}
@@ -217,13 +218,16 @@ export interface TempTraversalPage {
 export function completeManagedTempTraversalPage(state: TempStabilityCheckpoint, page: TempTraversalPage): void {
   const advance = page.advance;
   if (advance === undefined) return;
-  const row = state.traversal.find(item => item.scopeKey === advance.scopeKey && item.target === advance.target);
+  const index = state.traversal.findIndex(item => item.scopeKey === advance.scopeKey && item.target === advance.target);
+  const row = state.traversal[index];
   if (row === undefined || row.generation !== advance.generation || row.offset !== advance.from) {
     throw new Error('Managed temp traversal page is stale');
   }
   row.offset = advance.to;
   row.status = page.status;
   row.reason = page.reason;
+  state.traversal.splice(index, 1);
+  state.traversal.push(row);
 }
 
 /** Resume independent-child discovery for a tree too large for one complete proof.
@@ -258,10 +262,10 @@ export async function resumeManagedTempTraversal(
   };
   if (previous === undefined && state.traversal.length >= maxRecords) {
     const split = state.traversal.findIndex(row => row.status === 'split');
-    const replace = split >= 0 ? split : state.traversal.findIndex(row => row.status === 'unqualifiable');
-    if (replace < 0) {
-      return { status: 'unqualifiable', reason: 'Managed temp partial traversal checkpoint budget exhausted', targets: [] };
-    }
+    const terminal = state.traversal.findIndex(row => row.status === 'unqualifiable');
+    // Child eligibility is independently recorded. Recycling a stalled routing
+    // cursor can require a rescan but cannot promote a child or the parent.
+    const replace = split >= 0 ? split : terminal >= 0 ? terminal : 0;
     const [old] = state.traversal.splice(replace, 1);
     if (old !== undefined) evicted = { scopeKey: old.scopeKey, target: old.target, reason: old.reason };
   }
@@ -348,9 +352,24 @@ export function trackManagedTempStability(
       ? { kind: 'ready', firstAt: prior.completedAt, proof } : { kind: 'waiting' };
   }
   forgetManagedTempStability(state, key, target);
-  if (state.endpoints.length >= maxRecords) return { kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted' };
+  let evicted: Extract<TempStabilityDecision, { kind: 'waiting' }>['evicted'];
+  if (state.endpoints.length >= maxRecords) {
+    if (!state.endpointOverflowReported) {
+      state.endpointOverflowReported = true;
+      return { kind: 'protected', reason: 'Managed temp complete checkpoint budget exhausted' };
+    }
+    // Allow one retry window for ready endpoints to be revisited. If the
+    // volume is still full, prefer evicting an endpoint too young to qualify.
+    const immature = state.endpoints.findIndex(candidate =>
+      (managedTempInactiveElapsed(candidate.completedAt, proof.startedAt) ?? -1) < windowMs);
+    const [old] = state.endpoints.splice(immature >= 0 ? immature : 0, 1);
+    if (old !== undefined) evicted = { scopeKey: old.scopeKey, target: old.target, reason: 'Managed temp stability checkpoint recycled under backlog' };
+    state.endpointOverflowReported = false;
+  } else if (prior === undefined) {
+    state.endpointOverflowReported = false;
+  }
   state.endpoints.push({ scopeKey: key, target, fingerprint: proof.fingerprint, completedAt: proof.completedAt });
-  return { kind: 'waiting' };
+  return { kind: 'waiting', ...(evicted === undefined ? {} : { evicted }) };
 }
 
 function checkpointPath(directory: string, device: string): string {
@@ -360,7 +379,7 @@ function checkpointPath(directory: string, device: string): string {
 export async function readManagedTempStability(
   directory: string, volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>,
 ): Promise<TempStabilityCheckpoint> {
-  const empty: TempStabilityCheckpoint = { version: 2, device: volume.device, mount: volume.mount, cursor: null, endpoints: [], traversal: [] };
+  const empty: TempStabilityCheckpoint = { version: 2, device: volume.device, mount: volume.mount, cursor: null, endpoints: [], traversal: [], endpointOverflowReported: false };
   const file = await open(checkpointPath(directory, volume.device), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     .catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
   if (file === undefined) return empty;

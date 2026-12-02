@@ -8,7 +8,7 @@ import { initializeManagedTempAuthority } from '../../shared/managed-temp-author
 import { ManagedTempOwnership, currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
 import { sampleManagedTempVolume } from '../managed-temp-policy.js';
 import {
-  completeManagedTempTraversalPage, forgetManagedTempStability, readManagedTempStability,
+  completeManagedTempTraversalPage, readManagedTempStability,
   readyManagedTempStabilityTargets, resumeManagedTempTraversal, rotateManagedTempScopes,
   scanManagedTempSubtree, trackManagedTempStability, writeManagedTempStability,
 } from '../managed-temp-stability.js';
@@ -108,7 +108,7 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   const resumed = await resumeManagedTempTraversal(reopened, rootAfter, 2);
   assert.equal(resumed.status, 'partial');
   completeManagedTempTraversalPage(reopened, resumed);
-  assert.equal(reopened.traversal[0]?.offset, 3);
+  assert.equal(reopened.traversal.find(row => row.target === target)?.offset, 3);
   assert.ok(resumed.targets.every(name => name !== child));
   await writeManagedTempStability(f.authority.stateDirectory, reopened);
   const reloaded = await readManagedTempStability(f.authority.stateDirectory, f.volume);
@@ -116,10 +116,10 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   assert.equal(last.status, 'split');
   completeManagedTempTraversalPage(reloaded, last);
   assert.equal(new Set([...page.targets, ...resumed.targets, ...last.targets]).size, 4);
-  assert.equal(reloaded.traversal[0]?.status, 'split');
+  assert.equal(reloaded.traversal.find(row => row.target === target)?.status, 'split');
   await writeManagedTempStability(f.authority.stateDirectory, reloaded);
   const durable = await readManagedTempStability(f.authority.stateDirectory, f.volume);
-  assert.match(durable.traversal[0]?.reason ?? '', /remains ineligible/);
+  assert.match(durable.traversal.find(row => row.target === target)?.reason ?? '', /remains ineligible/);
   const after = await scanManagedTempSubtree(await f.observe(child), f.volume, 2, () => clock(day + 100));
   assert.equal(trackManagedTempStability(reopened, key, child, after).kind, 'waiting');
   await writeFile(join(dir, 'added'), 'new directory entry');
@@ -128,7 +128,7 @@ test('a restarted checkpoint rotates scopes and a bounded tree exposes independe
   const reset = await resumeManagedTempTraversal(durable, changedRoot, 1);
   assert.equal(reset.status, 'partial');
   completeManagedTempTraversalPage(durable, reset);
-  assert.equal(durable.traversal[0]?.offset, 1);
+  assert.equal(durable.traversal.find(row => row.target === target)?.offset, 1);
 });
 
 test('a full checkpoint reports saturation and preserves already matured endpoints', async t => {
@@ -175,10 +175,12 @@ test('a saturated resumed page is replayed after restart and advances once a chi
   await writeManagedTempStability(f.authority.stateDirectory, state);
   const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
   assert.equal(reopened.traversal[0]?.offset, 1);
-  forgetManagedTempStability(reopened, key, 'backlog-0');
   const replayed = await resumeManagedTempTraversal(reopened, start, 1);
   assert.deepEqual(replayed.targets, retry.targets);
-  assert.equal(trackManagedTempStability(reopened, key, pending, scan).kind, 'waiting');
+  const admitted = trackManagedTempStability(reopened, key, pending, scan);
+  assert.equal(admitted.kind, 'waiting');
+  assert.match(admitted.evicted?.reason ?? '', /recycled/);
+  assert.equal(reopened.endpoints.length, 256);
   completeManagedTempTraversalPage(reopened, replayed);
   assert.equal(reopened.traversal[0]?.offset, 2);
   assert.throws(() => completeManagedTempTraversalPage(reopened, replayed), /stale/);
@@ -205,6 +207,30 @@ test('unqualifiable traversal records report eviction and cannot starve later di
   assert.equal(reopened.traversal.length, 256);
   assert.equal(reopened.traversal[0]?.target, 'earlier-0');
   assert.equal(reopened.traversal.at(-1)?.target, 'later');
+});
+
+test('full active traversal rotates the least recently advanced cursor', async t => {
+  const f = await fixture(t);
+  const key = f.scope.projectKey;
+  const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  for (let i = 0; i < 256; i++) state.traversal.push({
+    scopeKey: key, target: `active-${i}`, generation: 'prior',
+    offset: 1, status: 'partial', reason: 'prior cursor awaiting more work',
+  });
+  await writeManagedTempStability(f.authority.stateDirectory, state);
+  const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  for (const target of ['first-new', 'second-new']) {
+    await mkdir(join(f.scope.root, target));
+    await writeFile(join(f.scope.root, target, 'candidate'), 'data');
+  }
+  const page = await resumeManagedTempTraversal(reopened, await f.observe('first-new'), 1);
+  assert.equal(page.evicted?.target, 'active-0');
+  const scan = await scanManagedTempSubtree(await f.observe('first-new/candidate'), f.volume, 2, () => clock(100));
+  assert.equal(trackManagedTempStability(reopened, key, 'first-new/candidate', scan).kind, 'waiting');
+  completeManagedTempTraversalPage(reopened, page);
+  const next = await resumeManagedTempTraversal(reopened, await f.observe('second-new'), 1);
+  assert.ok(next.targets.includes('second-new/candidate'));
+  assert.equal(reopened.traversal.length, 256);
 });
 
 test('a descendant change invalidates a complete checkpoint even when the subtree root identity is stable', async t => {

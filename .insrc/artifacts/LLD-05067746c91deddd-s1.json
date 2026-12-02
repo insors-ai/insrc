@@ -1,0 +1,1034 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796199143407-vzper9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T08:13:01.248Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 35180,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "epicHash": "05067746c91deddd",
+    "epicSlug": "manage-project-temporary-storage",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796198484268-9se1w3",
+    "hldEffectiveHash": "cc012f3d99a2472807ae55beb2b53827d0844e97a99aeb68724969820018d1af",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Resolve project temp paths and protect work",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 3,
+        "contentHash": "d3e9f7d01c23c7b56a854fba5c8ae5c2214b5fd9d74db71f3df4a26ae33e7061",
+        "at": "2026-12-02T08:13:02.268Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T08:22:27.279Z"
+      }
+    },
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Use a local durable authority for scope, leases, launch reservations, pins and cleanup claims. Locate coordination state independently of disposable payloads so the daemon can still authorize cleanup when the payload volume is full and the authority store can write. The daemon worker is the only scheduled cleanup authority. [[c1]] [[c2]]",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "Managed temp scope and base",
+          "purpose": "Unify project identity, stable daemon scope and effective temp base across callers.",
+          "interfaceSketch": "type ManagedTempScope = ProjectTempLocation | DaemonTempLocation\ninterface ProjectTempLocation { kind: 'project'; canonicalPath: string; projectKey: string; root: string }\ninterface DaemonTempLocation { kind: 'daemon'; installationId: string; scopeKey: string; root: string }\ninterface ProjectTempResolver { resolve(fullProjectPath: string): Promise<ProjectTempLocation> }\ninterface ManagedTempAuthority { daemonScope(): Promise<DaemonTempLocation>; listScopes(): Promise<readonly ManagedTempScope[]> }\n// Authority binding defines base, filesystem identity and local/daemon provenance. Only project resolution is exposed through the repository-scoped MCP path.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Temp ownership and deletion authority",
+          "purpose": "Share class, writer and borrower protection, evidence holds, typed observations and durable cleanup.",
+          "interfaceSketch": "type TempClass = 'scratch' | 'cache' | 'evidence'\ntype EligibilityObservation = RegisteredObservation | ProvenAbsentObservation | UncertainObservation\ntype RemovalOutcome = 'removed' | 'unchanged' | 'unresolved'\ninterface TempOwnership {\n  allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>\n  renew(leaseId: string, owner: TempOwner): Promise<TempLease>\n  reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>\n  bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>\n  confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>\n  release(leaseId: string, owner: TempOwner): Promise<void>\n  pin(entryId: string): Promise<void>\n  retirePin(entryId: string): Promise<void>\n  observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>\n  compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>\n  settleClaim(claimId: string, result: RemovalOutcome): Promise<void>\n}\n// Observations bind scope, target and authority version. Registered observations supply class, retention anchor and overlapping protection. Uncertainty never authorizes deletion. An unresolved launch or claim stays protected.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2"
+        ],
+        "depends": [],
+        "internal": "Own authoritative base provenance, project and daemon scope, per-user metadata placement, launch reservation and borrower state, process observation, pin lifecycle, claim fencing and recovery, and the MCP/local contracts. Define the supported proof boundary and fail closed when it cannot be established."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own supervised cadence, configured class retention, strict 85% mode selection, aged-unregistered progress, contained platform removal, volume telemetry and local pressure delivery. Reclaim only from a recognized scope using a valid claim and tested platform primitives."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Own the canonical agent instructions and prove propagation across daemon refresh and packaged hosts. Gate managed requirements against live admitted operations and document compatibility outcomes."
+        },
+        {
+          "storyId": "s4",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Own the producer matrix, scoped child routing, caller-owned shutdown and evidence classification and publication. Qualify actual paths, native cache detachment and durable references, including readiness and sweep outcomes."
+        }
+      ],
+      "rolloutPhase": "Phase A — shared authority",
+      "nonFunctional": {
+        "performance": "One sweep per backing managed filesystem. Bound worker resources and provide resumable or fair pressure scanning, with visible reasons for unqualifiable scopes. Default to one hour; pressure never accelerates scheduling or changes admission.",
+        "security": "Enforce user, scope, target identity, overlap fencing and mount and symlink containment throughout deletion. Never authorize destructive behavior from ambiguous observations. If a platform cannot verify confinement, preserve the candidate and record why.",
+        "observability": "Emit fresh correlated sweep attempts and volume metrics, distinguish incomplete and blocked work, and surface persistent pressure through local daemon status, including connected operator views and later reattachment. Separate measured reclamation from candidate estimates.",
+        "durability": "Durably commit reservations, borrowers, pins, claims and retention anchors across process failure and restart. Keep control state outside the disposable payload tree. Fail closed with a local diagnostic when control state cannot write. Publish retained evidence references before relinquishing protection over their source."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "public",
+      "api": [
+        {
+          "name": "ProjectTempResolver.resolve",
+          "signature": "resolve(fullProjectPath: string): Promise<ProjectTempLocation>",
+          "parameters": [
+            {
+              "name": "fullProjectPath",
+              "type": "string",
+              "purpose": "Existing absolute checkout directory.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ProjectTempLocation",
+            "meaning": "Canonical path, opaque project key and managed root."
+          },
+          "errors": [
+            {
+              "type": "TempPathError",
+              "condition": "The supplied path is relative, missing, not permitted by the MCP repo boundary, or cannot be canonicalized."
+            }
+          ],
+          "preconditions": [
+            "Use the verified local authority binding and, on MCP, the registered repository boundary."
+          ],
+          "postconditions": [
+            "Resolve one lowercase full SHA-256 key per existing canonical checkout; do not create payload or adopt child ambient temp."
+          ]
+        },
+        {
+          "name": "TempOwnership.allocate",
+          "signature": "allocate(scope: ManagedTempScope, retentionClass: TempClass, owner: TempOwner): Promise<TempLease>",
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "ManagedTempScope",
+              "purpose": "Authority-issued project or internal daemon scope.",
+              "optional": false
+            },
+            {
+              "name": "retentionClass",
+              "type": "TempClass",
+              "purpose": "Scratch, cache or evidence.",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "TempOwner",
+              "purpose": "Verified process birth identity for the producer.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TempLease",
+            "meaning": "Managed entry path, scoped opaque lease ID and expiry."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "Owner identity cannot be verified or root metadata and filesystem checks disagree."
+            },
+            {
+              "type": "TempBusyError",
+              "condition": "A conflicting ownership operation is holding the project coordination boundary."
+            }
+          ],
+          "preconditions": [
+            "Require a verified user-owned root with private writable permissions. Verify the owner against trusted same-user process observations. Never publish a path supplied as an arbitrary deletion target."
+          ],
+          "postconditions": [
+            "Make the entry and initial lease visible as one recoverable allocation. Return a writable path only after protection is durable."
+          ]
+        },
+        {
+          "name": "TempOwnership.renew",
+          "signature": "renew(leaseId: string, owner: TempOwner): Promise<TempLease>",
+          "parameters": [
+            {
+              "name": "leaseId",
+              "type": "string",
+              "purpose": "Opaque lease for one entry and generation.",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "TempOwner",
+              "purpose": "Verified current process birth identity.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TempLease",
+            "meaning": "Current lease with refreshed deadline."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "Lease is stale, owned by a different process, or fenced by a reclamation claim."
+            }
+          ],
+          "preconditions": [
+            "Validate project scope and current owner. Serialize with allocation, pins and cleanup claims."
+          ],
+          "postconditions": [
+            "Renew only the current owner generation. An elapsed lease deadline does not by itself prove abandonment."
+          ]
+        },
+        {
+          "name": "TempOwnership.release",
+          "signature": "release(leaseId: string, owner: TempOwner): Promise<void>",
+          "parameters": [
+            {
+              "name": "leaseId",
+              "type": "string",
+              "purpose": "Opaque current lease.",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "TempOwner",
+              "purpose": "Verified holder releasing its work.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Release completes durably."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "Lease and owner do not match the current entry."
+            }
+          ],
+          "preconditions": [
+            "Require all launch reservations and borrowers to be proved quiescent."
+          ],
+          "postconditions": [
+            "Persist durable completion, class and pin; release of the same completed generation is idempotent."
+          ]
+        },
+        {
+          "name": "TempOwnership.pin",
+          "signature": "pin(entryId: string): Promise<void>",
+          "parameters": [
+            {
+              "name": "entryId",
+              "type": "string",
+              "purpose": "Project-scoped evidence entry identifier.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Durably protect the evidence independently of the lease."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "Entry is outside the caller's scope, is not evidence, or has a committed reclaim claim."
+            }
+          ],
+          "preconditions": [
+            "Use the same coordination boundary as claim acquisition."
+          ],
+          "postconditions": [
+            "A committed pin protects the entire overlapping path. Repeating a successful pin is harmless."
+          ]
+        },
+        {
+          "name": "ManagedTempAuthority.daemonScope",
+          "signature": "daemonScope(): Promise<DaemonTempLocation>",
+          "parameters": [],
+          "returns": {
+            "type": "Promise<DaemonTempLocation>",
+            "meaning": "Internal stable daemon namespace."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Validate installation and authority binding."
+          ],
+          "postconditions": [
+            "Same namespace after daemon restart."
+          ]
+        },
+        {
+          "name": "ManagedTempAuthority.listScopes",
+          "signature": "listScopes(): Promise<readonly ManagedTempScope[]>",
+          "parameters": [],
+          "returns": {
+            "type": "Promise<readonly ManagedTempScope[]>",
+            "meaning": "Admitted scopes for cleanup."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Verify authority metadata and binding."
+          ],
+          "postconditions": [
+            "Damaged metadata and no scopes are distinct outcomes."
+          ]
+        },
+        {
+          "name": "TempOwnership.reserveLaunch",
+          "signature": "reserveLaunch(leaseId: string, owner: TempOwner): Promise<LaunchReservation>",
+          "parameters": [
+            {
+              "name": "leaseId",
+              "type": "string",
+              "purpose": "Current lease",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "TempOwner",
+              "purpose": "Verified holder",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<LaunchReservation>",
+            "meaning": "One durable launch generation."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Commit before child launch or access."
+          ],
+          "postconditions": [
+            "Unbound, bound and uncertain reservations protect the entry."
+          ]
+        },
+        {
+          "name": "TempOwnership.bindBorrower",
+          "signature": "bindBorrower(reservationId: string, proof: BorrowerProof): Promise<void>",
+          "parameters": [
+            {
+              "name": "reservationId",
+              "type": "string",
+              "purpose": "Outstanding launch",
+              "optional": false
+            },
+            {
+              "name": "proof",
+              "type": "BorrowerProof",
+              "purpose": "Trusted supervisor and process birth proof",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Binds this launch to its supervised borrower."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "The child is behind a closed pre-exec gate."
+          ],
+          "postconditions": [
+            "Grant child access only after durable bind."
+          ]
+        },
+        {
+          "name": "TempOwnership.confirmQuiescence",
+          "signature": "confirmQuiescence(reservationId: string, proof: QuiescenceProof): Promise<void>",
+          "parameters": [
+            {
+              "name": "reservationId",
+              "type": "string",
+              "purpose": "Outstanding launch",
+              "optional": false
+            },
+            {
+              "name": "proof",
+              "type": "QuiescenceProof",
+              "purpose": "Never started or fully drained proof",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Closes reservation and borrower protection."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Verify same reservation and process lineage."
+          ],
+          "postconditions": [
+            "Missing proof retains protection."
+          ]
+        },
+        {
+          "name": "TempOwnership.retirePin",
+          "signature": "retirePin(entryId: string): Promise<void>",
+          "parameters": [
+            {
+              "name": "entryId",
+              "type": "string",
+              "purpose": "Scoped evidence entry",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Retires a recorded hold."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Verify caller authorization and evidence disposition."
+          ],
+          "postconditions": [
+            "Maintain ordinary evidence retention from the durable inactivity anchor."
+          ]
+        },
+        {
+          "name": "TempOwnership.observe",
+          "signature": "observe(scope: ManagedTempScope, target: RelativeTarget): Promise<EligibilityObservation>",
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "ManagedTempScope",
+              "purpose": "Authority-admitted scope and root identity",
+              "optional": false
+            },
+            {
+              "name": "target",
+              "type": "RelativeTarget",
+              "purpose": "Normalized root-relative candidate",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<EligibilityObservation>",
+            "meaning": "Registered with class, inactivity and overlap state; positively absent; or uncertain."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Inspect a consistent authority generation and claimed root."
+          ],
+          "postconditions": [
+            "Return origin, scope, root, target, revision and protection proof. Unreadable or incomplete state is uncertain."
+          ]
+        },
+        {
+          "name": "TempOwnership.compareAndClaim",
+          "signature": "compareAndClaim(observation: RegisteredObservation | ProvenAbsentObservation): Promise<ClaimResult>",
+          "parameters": [
+            {
+              "name": "observation",
+              "type": "RegisteredObservation | ProvenAbsentObservation",
+              "purpose": "Determinate origin and identity evidence",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ClaimResult>",
+            "meaning": "Granted token, stale, protected or blocked."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Revalidate observation revision, root and target identities and overlaps under the same transaction."
+          ],
+          "postconditions": [
+            "Durable grant fences all overlapping writer and pin mutations."
+          ]
+        },
+        {
+          "name": "TempOwnership.settleClaim",
+          "signature": "settleClaim(claimId: string, result: RemovalOutcome): Promise<void>",
+          "parameters": [
+            {
+              "name": "claimId",
+              "type": "string",
+              "purpose": "Claim generation",
+              "optional": false
+            },
+            {
+              "name": "result",
+              "type": "RemovalOutcome",
+              "purpose": "Verified removed, unchanged or unresolved",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Finalize removal or keep state recoverable."
+          },
+          "errors": [
+            {
+              "type": "TempOwnershipError",
+              "condition": "The authority cannot verify scope, identity, current generation or durable state."
+            }
+          ],
+          "preconditions": [
+            "Verify claimant or recover after affirmative worker inactivity and result checks."
+          ],
+          "postconditions": [
+            "Verified removed retires the affected records. Verified unchanged clears claim and retains records. Unresolved keeps the fence."
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "Bind every daemon, MCP and standalone producer to a user-private installation authority. Initialize authoritative payload base and filesystem identity before child overrides, store it with the installation identity and version, and require clients to use the same binding or opt into a deliberately isolated test/bootstrap authority. Reject mismatches and foreign metadata. The checkout scope key remains lowercase full SHA-256 of canonical realpath. Derive an internal daemon scope from the persistent installation identity with a reserved namespace distinct from project hashes. Only admitted project paths enter the repository-scoped MCP interface.\n\nKeep serialized and versioned authority state outside disposable payloads on separately provisionable storage. On a full payload volume, claim and settle through the authority volume. When the authority itself cannot commit, fail closed, keep existing protection and return a blocked reason to daemon status in memory. Confirmed quiescence starts retention at durable release or the first durable positive orphan observation. If elapsed time is uncertain after a clock change or restart, preserve until the interval can be proven.\n\nBefore spawn, durably reserve one launch generation on the writer lease. Start the child through a supervised pre-exec gate. It cannot access the allocation before its borrower identity is durably bound. A closed gate exits before exec. If a process dies while the reservation outcome is uncertain, preserve the allocation until a platform-qualified observer proves never-started or fully drained. Bind proof to the reservation, supervisor, boot and process-tree identity, never a bare PID. Escaped or unobservable descendants remain uncertain. One lease can own multiple reservations. Release requires every reservation to be settled. Implement no ownership transfer until an atomic verified protocol is qualified.\n\nPublish the repo-scoped MCP tools insrc_temp_resolve, insrc_temp_allocate, insrc_temp_renew, insrc_temp_release, insrc_temp_pin, insrc_temp_retire_pin, and insrc_temp_prepare_launch, plus a read-only insrc_temp_readiness probe. prepare_launch issues single-use authorization to the qualified supervised-launch integration and never releases a child directly; reserve, bind and quiescence remain authority operations. The probe checks daemon reachability, scope admission, authority binding and executable tool/protocol support without creating payload. Bind lease and launch tokens to the admitted repo and authority-verified authenticated same-user ownership. Return ready, unsupported, scope-denied, unreachable or failed; distinguish unsupported platform launch from legacy server absence."
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ProjectTempLocation",
+        "change": "new",
+        "details": "A canonical checkout resolves to a single key and root under the authority's validated base. Distinct worktrees have separate identities. The stable per-installation daemon namespace is disjoint from checkout keys.",
+        "callSites": [
+          "src/shared/paths.ts",
+          "src/mcp/server.ts"
+        ]
+      },
+      {
+        "entity": "TempEntry, TempLease and evidence pin",
+        "change": "new",
+        "details": "Each managed entry belongs to exactly one authority-admitted scope, which can be a checkout or the daemon-wide scope, and one retention class. It has at most one active writer lease, which binds an opaque generation and deadline to verified host boot and process-start identity where supported. Durable completion and pin protection outlive the producer. A live owner, surviving borrower, unresolved launch reservation, or unknown liveness blocks cleanup. A confirmed absent or superseded owner can enter inactive state only when no remaining protection applies. Persist stable process identity without command-line contents. Version entries and protect partially published or unreadable state from being mistaken for unregistered paths.",
+        "callSites": [
+          "src/shared/daemon-process.ts",
+          "src/daemon/db/management-owner-lease.ts",
+          "src/workflow/team/create-only.ts",
+          "src/mcp/server.ts"
+        ]
+      },
+      {
+        "entity": "Cleanup claim",
+        "change": "new",
+        "details": "One exclusive live claim can cover an entry or candidate path and its overlapping ancestor and descendant paths. The shared registry coordinates claims with producer updates and rechecks admitted scope, stable target identity and registry revision before issuing a claim. Hold a claim until deletion completes or until recovery proves its owner is inactive and can safely revalidate the target. A concurrent committed lease or pin invalidates a stale candidate. Requests carry root-relative targets and observed identity, never absolute deletion paths. Cleanup policy and traversal belong to s2.",
+        "callSites": [
+          "src/daemon/db/management-owner-lease.ts",
+          "src/workflow/team/create-only.ts"
+        ]
+      },
+      {
+        "entity": "Authority binding",
+        "change": "new",
+        "details": "One user-private authority owns a validated payload binding, scope catalog and durable control store. It binds zero or more project roots and one daemon-wide scope. Recovery keeps catalog corruption distinct from an empty catalog.",
+        "callSites": [
+          "src/shared/paths.ts",
+          "src/mcp/server.ts"
+        ]
+      },
+      {
+        "entity": "Launch reservation and borrower",
+        "change": "new",
+        "details": "One lease owns zero or more launch reservations. A reservation starts reserved and may become bound to verified supervisor and borrower evidence. Both may transition to uncertain on interruption; only verified quiescence retires protection.",
+        "callSites": [
+          "src/shared/process-group.ts",
+          "src/shared/daemon-process.ts",
+          "src/mcp/server.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "Publish the bound base, project resolution, internal daemon namespace and scope catalog. Standalone and MCP operations share the verified authority."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Publish one generation-checked protocol for reservation and borrower state, authorized pin lifecycle, typed eligibility, overlap claims and settlement. MCP readiness relies on executable admitted operations. S2 owns age policy and containment, S3 consumes tool readiness, S4 consumes actual launch and hold protocols."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Path is missing, outside scope, or changes identity",
+          "detection": "Canonicalization, repository access checks or root and target identity observations disagree.",
+          "response": "Refuse the operation before mutation. A changed target invalidates the cleanup claim.",
+          "userImpact": "Work is preserved and the operation can be retried with a verified path.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A process cannot be observed reliably",
+          "detection": "Process identity lookup returns a permission, platform or transient observation error.",
+          "response": "Preserve existing work as uncertain. Refuse a new registration that cannot bind a verified identity.",
+          "userImpact": "Uncertain files stay available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Registration is interrupted or temp space is exhausted",
+          "detection": "An atomic publication step fails or the registry shows incomplete metadata.",
+          "response": "Expose no live allocation without durable protection. Preserve incomplete state for recovery, and never downgrade it to unregistered.",
+          "userImpact": "The caller gets an allocation failure and may retry after space or metadata recovery.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Concurrent ownership change",
+          "detection": "A claim, owner token, file identity or expected registry revision no longer matches.",
+          "response": "Reject the stale operation and require a fresh scoped read.",
+          "userImpact": "The current owner or pin keeps its protection.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Launch owner dies around spawn",
+          "detection": "Gate EOF, missing bind, or incomplete supervisor proof",
+          "response": "Preserve the reservation until verified never-started or fully drained; block release.",
+          "userImpact": "Active or uncertain child work remains protected.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Payload filesystem fills",
+          "detection": "Payload write fails but bound authority is still writable",
+          "response": "Continue to record claims and settlement on the authority filesystem; failed allocation creates no writable unprotected path.",
+          "userImpact": "A valid cleanup claim can still be obtained.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Authority storage cannot commit",
+          "detection": "A durable ownership or claim update fails",
+          "response": "Refuse new work and destructive cleanup, retain existing state and surface a local blocked attempt.",
+          "userImpact": "Operator can distinguish full payload from a blocked coordinator.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Scope metadata missing or mismatched",
+          "detection": "Bound installation, private owner, base ID or catalog revision disagrees",
+          "response": "Fail closed and never infer positive absence; reconnect to the bound authority or intentionally use isolated scope.",
+          "userImpact": "Different startup temp settings do not split active work.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Claim settlement interrupted",
+          "detection": "Durable claim remains with ambiguous original or quarantine state",
+          "response": "Revalidate claimant inactivity and scope/target identity; keep unresolved protection until verified.",
+          "userImpact": "Recovery retains the fence.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A symlink alias and its real checkout path",
+          "expected": "Both resolve to the same key. A second worktree resolves to a different key."
+        },
+        {
+          "input": "A lease deadline passes while the same process is alive",
+          "expected": "The entry remains protected."
+        },
+        {
+          "input": "The PID is reused after its original owner exits",
+          "expected": "A new process cannot renew the old owner's lease. Inactivity still requires confirming that remaining borrower and pin protections have cleared."
+        },
+        {
+          "input": "A pinned entry's owner releases the lease",
+          "expected": "The entry remains pinned and classified."
+        },
+        {
+          "input": "The daemon restarts between authorization and removal",
+          "expected": "Recover or preserve the outstanding claim until its owner and target can be revalidated."
+        },
+        {
+          "input": "Clock rollback after orphan observation",
+          "expected": "Retention is measured only from a durable positive anchor with proven elapsed time."
+        },
+        {
+          "input": "Scope denied and old daemon",
+          "expected": "MCP readiness preserves distinct denial and unsupported outcomes without creating payload."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Keep repository admission authoritative for MCP-managed work.",
+          "source": "c2"
+        },
+        {
+          "text": "Keep unknown owner identity distinct from confirmed process absence.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Pin identity and liveness semantics with deterministic fixtures.",
+          "subjects": [
+            "Canonical checkout aliases, nested inputs, worktree separation and full-path hash vectors.",
+            "Confirmed process exit, PID reuse, unknown liveness and expired live leases.",
+            "Release preserves retention class and pins."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise filesystem publication and claims with separate processes.",
+          "subjects": [
+            "Independent local and daemon clients resolve matching roots.",
+            "Interrupted allocation and restart recovery preserve incomplete records.",
+            "Registration, renewal and pin races against cleanup claims on overlapping paths.",
+            "Symlink, mount and root replacement fail closed."
+          ],
+          "fixturesNeeded": [
+            "Disposable roots, independent producer processes, injected fault points and an OS identity probe."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Check MCP authorization and local library parity.",
+          "subjects": [
+            "Registered tool schema, repository admission, canonical key parity and scoped lease ownership."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise reviewed cross-story failure boundaries",
+          "subjects": [
+            "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides.",
+            "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart.",
+            "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work.",
+            "Payload and authority exhaustion, claim conflict and interrupted claim settlement.",
+            "Ordinary evidence vs durable pin, authorized retirement and pin races with claims."
+          ],
+          "fixturesNeeded": [
+            "Isolated authority and payload filesystem probes, with interrupted-process and mixed-version test doubles where applicable."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Full-path hash vectors and canonical alias/worktree checks.",
+            "MCP and local resolver parity with registered-repository cases.",
+            "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides.",
+            "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "PID reuse, live expired and unknown process identity.",
+            "Cross-process renewal versus claim and restart publication recovery.",
+            "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work.",
+            "Payload and authority exhaustion, claim conflict and interrupted claim settlement."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Release preserves classification and evidence pin.",
+            "Concurrent pin fences a stale or overlapping cleanup claim.",
+            "Ordinary evidence vs durable pin, authorized retirement and pin races with claims."
+          ]
+        }
+      ],
+      "testFramework": "Node.js node:test via tsx with the repo test coordinator and real temporary filesystem integration fixtures."
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Per-project file registry with shared claims",
+        "oneLineSummary": "Keep versioned ownership metadata beside each managed project root.",
+        "approach": "Use durable per-installation state on a separately provisionable volume. Fence subprocess launch reservations, borrowers and cleanup claims across every authority client.",
+        "pros": [
+          "Survives daemon restart and supports daemonless tests.",
+          "Reuses create-only publication and process identity precedents."
+        ],
+        "cons": [
+          "File publication, recovery and project-lock ordering need explicit tests."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Per-user SQLite ownership index",
+        "oneLineSummary": "Coordinate the same shared contract through a local SQLite index.",
+        "approach": "Share a durable index for project and entry metadata. Use database transactions to coordinate lease, pin and claim updates, and use the same contained filesystem checks for deletion.",
+        "pros": [
+          "Transactions coordinate registry mutations.",
+          "Queries can locate protected entries using indexed metadata."
+        ],
+        "cons": [
+          "Introduces a database dependency and a second durable resource at the filesystem boundary.",
+          "Multiple offline writers and crash reconciliation still need qualification."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "The index still needs a separately coordinated filesystem lifecycle."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "id": "managed-temp-ownership",
+      "narrative": "An installation authority owns admitted project and daemon-wide scopes. An entry can have a writer lease, reservations protecting borrowers, an evidence hold, and separately coordinated cleanup claims.",
+      "classes": {
+        "TempEntry": {
+          "description": "One classified managed path owned by exactly one admitted scope.",
+          "attributes": {
+            "currentLease": {
+              "description": "The entry's current durable writer lease, if any.",
+              "range": "TempLease",
+              "maximum_cardinality": 1
+            },
+            "evidencePin": {
+              "description": "Independent evidence protection surviving lease release.",
+              "range": "EvidencePin",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "TempLease": {
+          "description": "Renewable producer protection bound to a verified current process generation.",
+          "attributes": {
+            "launchReservations": {
+              "range": "LaunchReservation",
+              "description": "Outstanding and settled launch generations",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "EvidencePin": {
+          "description": "A durable protection held on one evidence entry."
+        },
+        "CleanupClaim": {
+          "description": "Exclusive reclaim authorization for one observed project-relative path.",
+          "attributes": {
+            "registeredEntry": {
+              "description": "The registered entry for this path when one exists.",
+              "range": "TempEntry",
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "InstallationAuthority": {
+          "description": "User-private durable authority binding the payload filesystem and metadata store.",
+          "attributes": {
+            "scopes": {
+              "range": "ManagedScope",
+              "description": "Admitted project roots and the stable daemon root",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "ManagedScope": {
+          "description": "Authority-admitted project or daemon-wide scope and its verified root.",
+          "attributes": {
+            "entries": {
+              "description": "Zero or more classified entries in this project.",
+              "range": "TempEntry",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            },
+            "claims": {
+              "description": "Current non-overlapping claims on verified project-relative paths.",
+              "range": "CleanupClaim",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "LaunchReservation": {
+          "description": "One durable generation protecting a launch before spawn through its proven quiescence.",
+          "attributes": {
+            "borrowers": {
+              "range": "Borrower",
+              "description": "Verified process or supervised tree evidence",
+              "multivalued": true,
+              "minimum_cardinality": 0
+            }
+          }
+        },
+        "Borrower": {
+          "description": "Verified boot and process-tree evidence covered by a launch reservation."
+        }
+      }
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No earlier Story has an approved BUILD.",
+      "storiesCovered": [],
+      "findings": "Scope binding, reservation and borrower state, pin lifecycle, and typed claim transactions belong to S1.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md",
+        "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/HLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/mcp/server.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/shared/daemon-process.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/shared/paths.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/mcp/server.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/shared/daemon-process.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/daemon/db/management-owner-lease.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/workflow/team/create-only.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/shared/process-group.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "doc",
+      "ref": "/tmp/.insrc/cross-story-design-review-05067746c91deddd.md"
+    }
+  ]
+}

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 26,
-        "contentHash": "41418c84fd117ad8af8e56c74f552cd45d0bbbf71caeb26bbeae08a9ca484384",
-        "at": "2026-12-02T09:27:00.479Z",
+        "number": 27,
+        "contentHash": "f9280621f17e0785b77c401b1a2ba4117c6be5ef3caae0732366ee6df872b064",
+        "at": "2026-12-02T11:05:55.685Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T09:27:00.239Z",
+    "updatedAt": "2026-12-02T11:05:55.628Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 26
+    "revision": 27
   },
   "body": {
     "tasks": [
@@ -1084,8 +1084,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "64ce571f5",
-        "ranAt": "2026-12-02T09:27:00.239Z",
+        "commit": "e5a0ad5b1",
+        "ranAt": "2026-12-02T11:05:55.628Z",
         "testsPassed": false,
         "tests": [
           {
@@ -1096,7 +1096,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/manifest.json; configured-browser public selected-node styling compatibility fails in run e42b6345-8599-4e2b-9240-f16e7d3dbd87; complete feasibility and final integrated runtime absent."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/manifest.json; configured-browser background selectNode steals external focus and changes model selection; corrected styling checks pass, complete feasibility and final runtime absent."
             }
           },
           {
@@ -1107,7 +1107,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/native-causal-r1.json records partial current-native causal Search success; manifest.json records overall compatibility failure/no production integration, so full named group remains failed/unqualified."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/select-node-failure-r1/FINDING.md; native-causal-r1.json remains partial Search proof, insufficient to waive newly reproduced selectNode focus theft or qualify full group."
             }
           }
         ],

@@ -11,7 +11,9 @@
     "candidate": "Same compiled editor body and fixed host/inputs; only bootstrap boolean enables public guard. All6shortcut cases pass and background callbacks were blocked.",
     "cleanup": "Both owned native processes confirmed closed."
   },
-  "configuredBrowserCompatibility": {
+  "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
+  "requiredDecision": "PLAN4 stop gate reached again on real delegated selectNode focus failure. A design amendment must preserve focus-neutral selection behavior; no production integration, callback suppression or after-theft refocus attempted.",
+  "historicalConfiguredBrowserCompatibility": {
     "passed": false,
     "coordinator": "e42b6345-8599-4e2b-9240-f16e7d3dbd87",
     "freeze": "pre-browser-cohort-freeze-r2.json",
@@ -25,6 +27,13 @@
       "Task11 admission/performance pass"
     ]
   },
-  "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
-  "requiredDecision": "Approved PLAN4 mandates stop for design/human decision on selected styling/current selection/public-seam failure. Further diagnostic work or design revision requires that decision; no workaround or broad integration attempted."
+  "configuredBrowserCompatibility": {
+    "passed": false,
+    "coordinator": "94e412f9-41b8-4c15-a9a7-89eb234586fe",
+    "file": "select-node-failure-r1/manifest.json",
+    "stylingExpectationResolved": "Baseline/candidate diagnostics establish fixture expectation mismatch; approved correction verifies selected class while NodeSelection is current and deselection after native TextSelection transition.",
+    "failure": "Delegated selectNode steals sibling-field focus and changes model selection during public background selection update.",
+    "productionIntegrated": false,
+    "scope": "Configured-browser public API reproduction; no ordinary native user-path reproduction claimed; remaining compatibility/reentry checks unproved."
+  }
 }

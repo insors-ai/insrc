@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 29,
-        "contentHash": "7729fdb40b0b105e3a4d620e63773b6ab48fc62a3a6284bbfd30c2d9c4907d78",
-        "at": "2026-12-02T14:52:55.319Z",
+        "number": 30,
+        "contentHash": "0e71b043fffdb0fef065943b50e1d654fe6a738c8c6693d117001ca8f87def59",
+        "at": "2026-12-02T15:15:18.079Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T14:52:55.220Z",
+    "updatedAt": "2026-12-02T15:15:17.965Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 29
+    "revision": 30
   },
   "body": {
     "tasks": [
@@ -1084,8 +1084,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "7f45d32a0",
-        "ranAt": "2026-12-02T14:52:55.220Z",
+        "commit": "2730907ba",
+        "ranAt": "2026-12-02T15:15:17.965Z",
         "testsPassed": false,
         "tests": [
           {
@@ -1096,7 +1096,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r2/manifest.json; current inner selection expected1,actual0 on explicit readonly return. No complete feasibility/final integrated both-host evidence."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/FINDING.md; aggregate outer-selection gate failed; final native lifecycle unqualified"
             }
           },
           {
@@ -1107,7 +1107,7 @@
             "files": [],
             "reported": {
               "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r2/FINDING.md; baseline browser node theft reproduced, but candidate aborts before adapted node comparison/full current-selection/native/Find proof. Earlier native partial success remains historical."
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r3/FINDING.md; no fresh native cohort, full compatibility gate failed"
             }
           }
         ],

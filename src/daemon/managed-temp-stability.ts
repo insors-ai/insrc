@@ -202,6 +202,7 @@ export interface TempTraversalPage {
   readonly targets: readonly string[];
   readonly status: 'partial' | 'split' | 'unqualifiable';
   readonly reason: string;
+  readonly evicted?: { readonly scopeKey: string; readonly target: string; readonly reason: string } | undefined;
   readonly advance?: {
     readonly scopeKey: string;
     readonly target: string;
@@ -238,6 +239,7 @@ export async function resumeManagedTempTraversal(
   const priorIndex = state.traversal.findIndex(item => item.scopeKey === key && item.target === target);
   const previous = state.traversal[priorIndex];
   const offset = previous?.generation === generation ? previous.offset : 0;
+  let evicted: TempTraversalPage['evicted'];
   state.cursor = key;
   forgetManagedTempStability(state, key, target);
   const finish = (status: TempTraversalPage['status'], reason: string, next: number, targets: readonly string[] = []): TempTraversalPage => {
@@ -250,16 +252,18 @@ export async function resumeManagedTempTraversal(
     };
     if (priorIndex >= 0) state.traversal[priorIndex] = row;
     else if (state.traversal.length < maxRecords) state.traversal.push(row);
-    return { status, reason: reasonText, targets, ...(buffered ? {
+    return { status, reason: reasonText, targets, ...(evicted === undefined ? {} : { evicted }), ...(buffered ? {
       advance: { scopeKey: key, target, generation, from: offset, to: next },
     } : {}) };
   };
   if (previous === undefined && state.traversal.length >= maxRecords) {
-    const finished = state.traversal.findIndex(row => row.status === 'split');
-    if (finished < 0) {
+    const split = state.traversal.findIndex(row => row.status === 'split');
+    const replace = split >= 0 ? split : state.traversal.findIndex(row => row.status === 'unqualifiable');
+    if (replace < 0) {
       return { status: 'unqualifiable', reason: 'Managed temp partial traversal checkpoint budget exhausted', targets: [] };
     }
-    state.traversal.splice(finished, 1);
+    const [old] = state.traversal.splice(replace, 1);
+    if (old !== undefined) evicted = { scopeKey: old.scopeKey, target: old.target, reason: old.reason };
   }
   if (previous?.generation === generation && (previous.status === 'split' || previous.offset >= maxDirectoryWindow)) {
     return { status: previous.status, reason: previous.reason, targets: [] };

@@ -184,6 +184,29 @@ test('a saturated resumed page is replayed after restart and advances once a chi
   assert.throws(() => completeManagedTempTraversalPage(reopened, replayed), /stale/);
 });
 
+test('unqualifiable traversal records report eviction and cannot starve later directories', async t => {
+  const f = await fixture(t);
+  const key = f.scope.projectKey;
+  const state = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  for (let i = 0; i < 256; i++) state.traversal.push({
+    scopeKey: key, target: `earlier-${i}`, generation: 'prior',
+    offset: i === 0 ? 1 : 4096, status: i === 0 ? 'partial' : 'unqualifiable', reason: 'prior scan budget',
+  });
+  await writeManagedTempStability(f.authority.stateDirectory, state);
+  const reopened = await readManagedTempStability(f.authority.stateDirectory, f.volume);
+  await mkdir(join(f.scope.root, 'later'));
+  await writeFile(join(f.scope.root, 'later', 'candidate'), 'data');
+  const page = await resumeManagedTempTraversal(reopened, await f.observe('later'), 1);
+  assert.deepEqual(page.targets, ['later/candidate']);
+  assert.deepEqual(page.evicted, { scopeKey: key, target: 'earlier-1', reason: 'prior scan budget' });
+  const scan = await scanManagedTempSubtree(await f.observe('later/candidate'), f.volume, 2, () => clock(100));
+  assert.equal(trackManagedTempStability(reopened, key, 'later/candidate', scan).kind, 'waiting');
+  completeManagedTempTraversalPage(reopened, page);
+  assert.equal(reopened.traversal.length, 256);
+  assert.equal(reopened.traversal[0]?.target, 'earlier-0');
+  assert.equal(reopened.traversal.at(-1)?.target, 'later');
+});
+
 test('a descendant change invalidates a complete checkpoint even when the subtree root identity is stable', async t => {
   const f = await fixture(t);
   const key = f.scope.projectKey;

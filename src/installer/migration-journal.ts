@@ -147,7 +147,7 @@ export function readPriorMigrationJournal(scope: MigrationJournalScope): Migrati
   return observed;
 }
 
-export function readMigrationOperationData(location: InstallationLocation, operationId: string, name: 'intent' | 'candidate' | 'admission'): unknown {
+export function readMigrationOperationData(location: InstallationLocation, operationId: string, name: 'intent' | 'candidate' | 'admission' | 'interruption'): unknown {
   return privateRecordIfPresent(join(operationDirectory(location, operationId), `${name}.json`));
 }
 

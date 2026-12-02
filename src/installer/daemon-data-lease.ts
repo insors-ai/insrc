@@ -12,7 +12,7 @@ import { assertRelativeFile, assertToken } from './location.js';
 // the legacy native close(void) cannot attest OS-handle release on every target.
 const retained = new Set<DaemonDataLease>();
 
-export function probeDataLease(location: InstallationLocation): 'absent' | 'held' | 'released' | 'unknown' {
+export function probeDataLease(location: InstallationLocation, existingOnly = false): 'absent' | 'held' | 'released' | 'unknown' {
   try {
     assertPrivateLifecycleRoot(location);
     const path = join(location.home, 'install', 'daemon-data.lock');
@@ -21,8 +21,10 @@ export function probeDataLease(location: InstallationLocation): 'absent' | 'held
     catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'absent'; throw error; }
     const native = controlBinding();
     if (!native.safePath(path, false, true)) return 'unknown';
+    const acquire = existingOnly ? native.acquireExisting : native.acquire;
+    if (!acquire) return 'unknown';
     let handle: object;
-    try { handle = native.acquire(path); }
+    try { handle = acquire(path); }
     catch (error) { if ((error as { code?: string }).code === 'busy') return 'held'; throw error; }
     try {
       const current = lstatSync(path, { bigint: true });

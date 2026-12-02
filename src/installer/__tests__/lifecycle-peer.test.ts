@@ -9,7 +9,7 @@ import type { ChildProcess } from 'node:child_process';
 import { ControllerStore, readPrivateControlRecord } from '../controller-store.js';
 import { readDaemonIdentity } from '../daemon-identity-record.js';
 import { probeDataLease } from '../daemon-data-lease.js';
-import { lifecycleShutdownPeer } from '../lifecycle-peer.js';
+import { lifecycleShutdownPeer, observeInstalledDaemon } from '../lifecycle-peer.js';
 import { forwardImmediate } from '../operation-control.js';
 import type { LiveAdmissionReference } from '../live-admission.js';
 import type { LifetimeEvent } from '../lifetime-wrapper.js';
@@ -90,6 +90,12 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
     assert.equal(observed.state, 'present');
     if (observed.state !== 'present') assert.fail('selected daemon unavailable');
     assert.equal(observed.identity.instanceId, session.admission.childInstanceId);
+    const projection = async () => {
+      const inspected = f.manager().inspect();
+      assert.equal(inspected.kind, 'present');
+      return observeInstalledDaemon(f.location, inspected.snapshot, f.old);
+    };
+    assert.deepEqual(await projection(), observed);
     const recordPath = join(f.home, 'install/daemon-identity.json');
     const original = readFileSync(recordPath);
     const record = readDaemonIdentity(f.location);
@@ -99,6 +105,7 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
       writeFileSync(recordPath, JSON.stringify({ ...record, admission: { ...record.admission, childInstanceId: foreign },
         ready: { ...record.ready, identity: { ...record.ready.identity, instanceId: foreign } } }));
       assert.deepEqual(await peer.observe(f.location), { state: 'uncertain' }, 'a different live IPC identity cannot be reused');
+      assert.deepEqual(await projection(), { state: 'uncertain' });
     } finally { writeFileSync(recordPath, original); }
     let completed = false;
     const stopped = f.manager().execute({ protocolVersion: 1, installationId: f.location.installationId, operationId: 'stop', action: 'stop' })
@@ -133,12 +140,16 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
     const alreadyStopped = await f.manager().execute(repeated);
     assert.equal(alreadyStopped.state.phase, 'stopped');
     assert.deepEqual(await f.manager().execute(repeated), alreadyStopped);
-    assert.equal((await peer.observe(f.location)).state, 'absent');
+    const absence = await peer.observe(f.location);
+    assert.equal(absence.state, 'absent');
+    assert.deepEqual(await projection(), absence);
+    assert.equal(existsSync(f.location.daemonEndpoint.address), false);
     const receipt = join(f.home, 'install/shutdown-receipts/stop', exact.completionNonce + '.json');
     const retained = receipt + '.held';
     renameSync(receipt, retained);
     assert.equal(await peer.reconcileShutdown(f.location, exact), undefined);
     assert.deepEqual(await peer.observe(f.location), { state: 'uncertain' });
+    assert.deepEqual(await projection(), { state: 'uncertain' });
     renameSync(retained, receipt);
     const started = await f.manager().execute({ ...repeated, operationId: 'start-after-no-op', action: 'start' });
     assert.equal(started.state.phase, 'ready', JSON.stringify(started));

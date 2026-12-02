@@ -8,7 +8,7 @@ import type { ControllerSnapshot, InstallationLocation, Target } from './contrac
 import type { PreparedCandidate } from './bundle.js';
 import { inspectController, readPrivateControlRecord } from './controller-store.js';
 import { probeDataLease } from './daemon-data-lease.js';
-import { readDaemonIdentity, removeExitedSocket } from './daemon-identity-record.js';
+import { daemonSocketMatch, readDaemonIdentity, removeExitedSocket } from './daemon-identity-record.js';
 import type { DaemonIdentityRecord } from './daemon-identity-record.js';
 import { parseDaemonIdentity, parseLaunchAdmission, parseReadyEvidence, parseShutdownAccepted, parseShutdownCompletion, parseShutdownRequest } from './lifecycle-evidence.js';
 import { assertPrivateLifecycleRoot } from './lifecycle-root.js';
@@ -147,10 +147,35 @@ function previousShutdown(location: InstallationLocation, snapshot: ControllerSn
   return parseShutdownRequest(raw, location, identity);
 }
 
-function confirmedExit(location: InstallationLocation, record: DaemonIdentityRecord, request: ShutdownRequest, proof: unknown): ShutdownCompletion {
+function confirmedExit(location: InstallationLocation, record: DaemonIdentityRecord, request: ShutdownRequest, proof: unknown, existingOnly = false): ShutdownCompletion {
   const completion = parseShutdownCompletion(proof, request);
-  if (probeDataLease(location) !== 'released' || canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) throw uncertain();
+  if (probeDataLease(location, existingOnly) !== 'released' || canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) throw uncertain();
   return completion;
+}
+
+/** Read the exact selected POSIX daemon without acquiring the controller lock or unlinking an endpoint. */
+export async function observeInstalledDaemon(location: InstallationLocation, snapshot: ControllerSnapshot,
+  candidate: PreparedCandidate): Promise<DaemonObservation> {
+  const unclear = { state: 'uncertain' } as const;
+  try {
+    const record = readDaemonIdentity(location);
+    if (!record || snapshot.installation.activeReleaseId !== candidate.releaseId
+      || record.ready.identity.releaseId !== candidate.releaseId || record.admission.controllerRevision > snapshot.revision
+      || record.ready.candidateInventorySha256 !== candidate.inventorySha256) return unclear;
+    const socket = daemonSocketMatch(location, record);
+    if (socket === 'different') return unclear;
+    if (socket === 'exact') {
+      const identity = await reachableIdentity(location, record).catch(() => undefined);
+      if (identity && probeDataLease(location, true) === 'held' && daemonSocketMatch(location, record) === 'exact') {
+        return { state: 'present', identity, endpoint: location.daemonEndpoint };
+      }
+    }
+    const shutdown = previousShutdown(location, snapshot, record.ready.identity);
+    if (!shutdown) return unclear;
+    confirmedExit(location, record, shutdown, readShutdownExit(location, shutdown), true);
+    if (daemonSocketMatch(location, record) === 'different') return unclear;
+    return { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: record.ready.identity } };
+  } catch { return unclear; }
 }
 
 type ShutdownPeer = Pick<LifecyclePort, 'observe' | 'shutdown' | 'waitShutdownCompletion' | 'reconcileShutdown'>;

@@ -3,6 +3,7 @@ import { InstallerError } from './contracts.js';
 
 interface ControlBinding {
   acquire(path: string): object;
+  acquireExisting?(path: string): object;
   held(handle: object): boolean;
   close(handle: object): void;
   replace(handle: object, from: string, to: string): void;

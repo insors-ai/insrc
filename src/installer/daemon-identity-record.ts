@@ -61,6 +61,16 @@ export function readDaemonIdentity(location: InstallationLocation): DaemonIdenti
   return { schemaVersion: 1, admission, ready: parseReadyEvidence(frame.ready, location, admission), socket: frame.socket };
 }
 
+/** An inspector may compare the retained endpoint anchor without removing it. */
+export function daemonSocketMatch(location: InstallationLocation, record: DaemonIdentityRecord): 'exact' | 'absent' | 'different' {
+  try {
+    const current = socketIdentity(location);
+    return current.device === record.socket.device && current.inode === record.socket.inode ? 'exact' : 'different';
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'absent' : 'different';
+  }
+}
+
 /** Caller holds the manager operation lock and has exact wrapper exit and
  * released lease evidence. Only the departed actor's captured inode is removed. */
 export function removeExitedSocket(location: InstallationLocation, record: DaemonIdentityRecord): void {

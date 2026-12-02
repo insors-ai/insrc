@@ -80,11 +80,22 @@ export function isInsideRepo(path: string, repoPath: string): boolean {
  *
  * Python is told not to import from the working directory.
  */
-/** The absolute paths a value spells, wherever they stand in it (a proxy address, a list, an option). */
-function pathsIn(value: string): string[] {
-	const drives = [...value.matchAll(/[A-Za-z]:[\\/][^\s;,'")]*/g)].map(match => match[0]);
-	// Cut at every separator an address, list or option puts between values, so no token swallows the next path.
-	return [...value.split(/[\s=:;,'"()?&]+/).filter(token => token.startsWith('/')), ...drives];
+/** The longest value this reads for paths; a longer one cannot be judged and is not passed on. */
+const MAX_VALUE_LENGTH = 2048;
+
+/**
+ * Whether anything in `value` that could be a path reaches the repository. A path can stand anywhere in a
+ * value (a proxy address, a list, an option) and its own name may hold spaces and separators, so EVERY
+ * stretch that starts where a path can start and ends where it can end is judged, not just the words.
+ * A value too long to read that way counts as reaching it.
+ */
+function mentionsRepository(value: string, reviewedRepo: string): boolean {
+	if (value.length > MAX_VALUE_LENGTH) { return true; }
+	const starts: number[] = [];
+	for (const match of value.matchAll(/\/|[A-Za-z]:[\\/]|\\\\/g)) { starts.push(match.index); }
+	const ends = [value.length];
+	for (const match of value.matchAll(/[\s=:;,'"()?&]/g)) { ends.push(match.index); }
+	return starts.some(start => ends.some(end => end > start && isInsideRepo(value.slice(start, end), reviewedRepo)));
 }
 
 export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -112,7 +123,7 @@ export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.Pro
 			if (value.split(delimiter).every(entry => isAbsolute(entry) && !isInsideRepo(entry, reviewedRepo))) { env[name] = value; }
 		} else if (values.has(key)) {
 			// A path in the value is judged on its real location, whatever spelling or link reaches the repository.
-			if (!repositoryNames.some(repository => value.includes(repository)) && !pathsIn(value).some(path => isInsideRepo(path, reviewedRepo))) { env[name] = value; }
+			if (!repositoryNames.some(repository => value.includes(repository)) && !mentionsRepository(value, reviewedRepo)) { env[name] = value; }
 		}
 	}
 	env['PYTHONSAFEPATH'] = '1';

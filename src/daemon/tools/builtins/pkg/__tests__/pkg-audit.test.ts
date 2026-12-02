@@ -525,3 +525,27 @@ test("with reviewedRepo, the folder and the requirements file are used as the re
 		} finally { _setPkgAuditShellForTests(); }
 	} finally { s.cleanup(); }
 });
+
+test('a listed value that names the repository through an alias is not passed on, whatever the alias holds or stands beside', { skip: process.platform === 'win32' }, () => {
+	const s = reviewedScene();
+	try {
+		// An alias whose own name holds a space, and one whose name holds the separators a list uses.
+		const spaced = join(s.root, 'audit alias');
+		const listy = join(s.root, 'a=b;c,d');
+		symlinkSync(s.repo, spaced);
+		symlinkSync(s.repo, listy);
+		const kept = { HTTP_PROXY: 'http://proxy.example:3128', NO_PROXY: 'localhost,127.0.0.1', LANG: 'en_US.UTF-8', USER: 'someone', HTTPS_PROXY: `http://proxy.example/${join(s.root, 'elsewhere')}` };
+		const reaching = {
+			NPM_TOKEN: spaced,
+			NODE_AUTH_TOKEN: `token ${spaced} more words`,
+			ALL_PROXY: `--cert "${spaced}"`,
+			all_proxy: `http://user:pass@host/${listy}`,
+			http_proxy: `x ${join(spaced, 'sub', '..')} y`,
+			LC_ALL: `${spaced}/nested/../`,
+			TZ: 'x'.repeat(5000),
+		};
+		const env = reviewedRepoEnvironment(s.repo, { ...kept, ...reaching });
+		for (const name of Object.keys(kept)) { assert.equal(env[name], kept[name as keyof typeof kept], name); }
+		for (const name of Object.keys(reaching)) { assert.equal(env[name], undefined, name); }
+	} finally { s.cleanup(); }
+});

@@ -1144,6 +1144,32 @@ test('collectDependencyAdvisories: npm -- a version match against an instance fr
 	}
 });
 
+test('collectDependencyAdvisories: npm -- a scoped package that names no source is not clean when the project sends its scope to another registry', async () => {
+	const repo = initRepo();
+	treatAsRegistered(repo);
+	try {
+		writeFileSync(join(repo, 'package.json'), '{}\n');
+		writeFileSync(join(repo, '.npmrc'), 'registry=https://registry.npmjs.org/\n@corp:registry=https://private.example/\n');
+		writeFileSync(join(repo, 'package-lock.json'), JSON.stringify({
+			lockfileVersion: 3,
+			packages: {
+				'': { name: 'root', version: '1.0.0' },
+				'node_modules/@corp/pkg': { version: '1.0.0' },
+				'node_modules/@other/pkg': { version: '2.0.0' },
+				'node_modules/plain': { version: '3.0.0' },
+			},
+		}));
+		_setConfigGetForTests(async () => shellOk('https://registry.npmjs.org/\n'));
+		_setPkgAuditExecuteForTests(async () => okResult({ manager: 'npm', exitCode: 0, parsed: { vulnerabilities: {} } }));
+		const result = await collectDependencyAdvisories(repo, { entries: [{ path: 'app.ts' }, { path: 'package.json' }, { path: 'package-lock.json' }] });
+		// Only the scope with a registry of its own is held back; the others still come from the registry the audit asked.
+		assert.deepEqual([...result.queriedCoordinates].sort(), ['npm:@other/pkg@2.0.0', 'npm:plain@3.0.0']);
+		assert.ok(result.unresolvedDependencies.some(n => n.includes('npm:@corp/pkg@1.0.0')), JSON.stringify(result.unresolvedDependencies));
+	} finally {
+		cleanup(repo);
+	}
+});
+
 test('collectDependencyAdvisories: npm -- a package the audit reports but the lockfile gives no version is never inferred clean from the audit range', async () => {
 	const repo = initRepo();
 	treatAsRegistered(repo);

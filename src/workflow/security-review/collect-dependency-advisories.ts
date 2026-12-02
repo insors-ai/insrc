@@ -300,6 +300,15 @@ function isRegistryTarball(resolved: string, name: string, version: string, pref
  *  installs, which is the name npm asks about. */
 function readNpmLockfileInventory(auditedDir: string, prefixes: readonly string[]): LockfileInventory {
 	const inventory = emptyInventory();
+	// Scopes the project sends to a registry of their own (the audited copy carries only registry lines): the
+	// audit asks one registry, so an entry of such a scope that names no source is not known to come from it.
+	const ownRegistryScopes = new Set<string>();
+	try {
+		for (const line of readFileSync(join(auditedDir, '.npmrc'), 'utf8').split('\n')) {
+			const scope = /^(@[^:=\s]+):registry\s*=/.exec(line.trim())?.[1];
+			if (scope !== undefined) { ownRegistryScopes.add(scope.toLowerCase()); }
+		}
+	} catch { /* no .npmrc in the audited copy */ }
 	const record = (path: string, pathName: string, entry: Record<string, unknown>, local: boolean): void => {
 		const raw = typeof entry.version === 'string' ? entry.version : undefined;
 		// The older shape writes an alias as 'npm:<name>@<version>'.
@@ -318,6 +327,7 @@ function readNpmLockfileInventory(auditedDir: string, prefixes: readonly string[
 			: !EXACT_VERSION.test(version) ? 'it does not come from the registry the audit asked'
 			: prefixes.length === 0 ? 'the registry the audit asked could not be established'
 			: resolved !== undefined && !isRegistryTarball(resolved, name, version, prefixes) ? 'it does not come from the registry the audit asked'
+			: resolved === undefined && name.startsWith('@') && ownRegistryScopes.has((name.split('/')[0] ?? '').toLowerCase()) ? 'its scope has a registry of its own, which the audit did not ask'
 			: undefined;
 		if (why !== undefined) {
 			inventory.unverified.add(`${name}@${version}`);

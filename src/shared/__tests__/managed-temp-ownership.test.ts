@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, realpath, readdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,7 +9,7 @@ import type { TestContext } from 'node:test';
 import { promisify } from 'node:util';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../managed-temp-authority.js';
 import {
-  currentManagedTempOwner, managedTempInactiveElapsed, ManagedTempOwnership, observeManagedTempOwner, TempOwnershipError,
+  currentManagedTempOwner, managedTempInactiveElapsed, ManagedTempOwnership, observeManagedTempOwner, TempBusyError, TempOwnershipError,
 } from '../managed-temp-ownership.js';
 import type { TempInactivityAnchor } from '../managed-temp-ownership.js';
 
@@ -27,7 +28,7 @@ async function setup(t: TestContext) {
   const registryPath = join(state, 'scopes', scope.projectKey, 'entries.json');
   const registry = async () => JSON.parse(await readFile(registryPath, 'utf8')) as {
     revision: number;
-    entries: { id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null }[];
+    entries: { id: string; state: string; retentionClass: string; inactiveAt: TempInactivityAnchor | null; pinned: boolean }[];
   };
   return { authority, scope, state, checkout, registry, registryPath };
 }
@@ -145,4 +146,60 @@ test('a missing scope registry does not adopt an existing payload directory', as
   await unlink(f.registryPath);
   await assert.rejects(ownership.allocate(f.scope, 'cache', owner), /no verified registry/);
   assert.deepEqual(await readdir(f.scope.root), [lease.entry.id]);
+});
+
+test('release preserves durable evidence holds and rejects a stale or unverified retirement', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 50, clock: () => anchor(100) });
+  const lease = await storage.allocate(f.scope, 'evidence', owner);
+  const { id } = lease.entry;
+  const first = await storage.pin(f.scope, id, owner);
+  assert.equal(await storage.pin(f.scope, id, owner), first);
+  await storage.release(lease.leaseId, owner);
+  const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 50, clock: () => anchor(180) });
+  const held = (await f.registry()).entries[0];
+  assert.ok(held);
+  assert.equal(held.pinned, true);
+  assert.equal(held.retentionClass, 'evidence');
+  assert.deepEqual(held.inactiveAt, anchor(100));
+  await assert.rejects(reopened.retirePin(f.scope, id, first, { ...owner, identity: 'stale-owner' }), TempOwnershipError);
+  assert.equal((await f.registry()).entries[0]?.pinned, true);
+  await reopened.retirePin(f.scope, id, first, owner);
+  const ordinary = (await f.registry()).entries[0];
+  assert.equal(ordinary?.pinned, false);
+  assert.deepEqual(ordinary?.inactiveAt, held.inactiveAt);
+  assert.ok(ordinary?.inactiveAt);
+  assert.equal(managedTempInactiveElapsed(ordinary.inactiveAt, anchor(180)), 80);
+  const next = await reopened.pin(f.scope, id, owner);
+  assert.ok(next > first);
+  await assert.rejects(reopened.retirePin(f.scope, id, first, owner), /generation changed/);
+  assert.equal((await f.registry()).entries[0]?.pinned, true);
+});
+
+test('evidence holds share the guarded scope revision and reject overlapping cleanup fences', async t => {
+  const f = await setup(t);
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 50, clock: () => anchor(100) });
+  const evidence = await storage.allocate(f.scope, 'evidence', owner);
+  const scratch = await storage.allocate(f.scope, 'scratch', owner);
+  const { id } = evidence.entry;
+  await assert.rejects(storage.pin(f.scope, scratch.entry.id, owner), TempOwnershipError);
+  await storage.release(evidence.leaseId, owner);
+  const before = await f.registry();
+
+  // Seed the durable state after a competing cleanup decision. Acquisition and
+  // settlement of this fence are covered by the subsequent claims task.
+  const claim = { id: randomUUID(), target: `${id}/report.json` };
+  await writeFile(f.registryPath, JSON.stringify({ ...before, revision: before.revision + 1, claims: [claim] }));
+  await assert.rejects(storage.pin(f.scope, id, owner), TempBusyError);
+  assert.equal((await f.registry()).entries[0]?.pinned, false);
+  await writeFile(f.registryPath, JSON.stringify({ ...before, revision: before.revision + 2, claims: [] }));
+  const generation = await storage.pin(f.scope, id, owner);
+  const pinned = await f.registry();
+  assert.equal(pinned.revision, before.revision + 3);
+  await storage.retirePin(f.scope, id, generation, owner);
+  const retired = await f.registry();
+  assert.equal(retired.revision, pinned.revision + 1);
+  assert.deepEqual(retired.entries[0]?.inactiveAt, before.entries[0]?.inactiveAt);
 });

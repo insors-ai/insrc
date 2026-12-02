@@ -30,6 +30,9 @@ const reservationSchema = z.object({
   monitor: ownerSchema.nullable(),
   settled: z.boolean(),
 }).strict();
+const claimTargetSchema = z.string().refine(path =>
+  !path.includes('\\') && !path.includes('\0') && path.split('/').every(part => part !== '' && part !== '.' && part !== '..'));
+const claimFenceSchema = z.object({ id: z.string().regex(uuid), target: claimTargetSchema }).strict();
 const entrySchema = z.object({
   id: z.string().regex(uuid),
   owner: ownerSchema,
@@ -38,6 +41,7 @@ const entrySchema = z.object({
   state: z.enum(['allocating', 'active', 'released', 'orphaned']),
   inactiveAt: anchorSchema.nullable(),
   pinned: z.boolean(),
+  pinGeneration: z.number().int().nonnegative().safe().default(0),
   launches: z.array(reservationSchema).default([]),
 }).strict();
 const registrySchema = z.object({
@@ -47,6 +51,7 @@ const registrySchema = z.object({
   rootDevice: z.string().regex(/^\d+$/),
   rootInode: z.string().regex(/^\d+$/),
   entries: z.array(entrySchema),
+  claims: z.array(claimFenceSchema).default([]),
 }).strict();
 
 export type TempClass = z.infer<typeof retentionClass>;
@@ -103,6 +108,10 @@ interface OwnershipOptions {
 
 function keyOf(scope: ManagedTempScope): string {
   return scope.kind === 'project' ? scope.projectKey : scope.scopeKey;
+}
+
+function overlaps(first: string, second: string): boolean {
+  return first === second || first.startsWith(`${second}/`) || second.startsWith(`${first}/`);
 }
 
 function parseLaunchToken(value: string): [string, string, string] {
@@ -204,7 +213,9 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     if (bytesRead !== info.size) throw new TempOwnershipError('Managed temp registry changed while reading');
     const result = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
+      || new Set(result.claims.map(claim => claim.id)).size !== result.claims.length
       || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
+        || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0))
         || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
         || entry.launches.some(launch => launch.settled && launch.monitor === null)
         || (entry.state !== 'active' && entry.launches.some(launch => !launch.settled)))) {
@@ -352,7 +363,7 @@ export class ManagedTempOwnership {
       this.#verifyOwner(owner);
       const existing = await readRegistry(directory);
       const registry: Registry = existing === undefined
-        ? { version: 1 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [] }
+        ? { version: 1 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
         : await this.#loadScope(directory, key);
       if (!isDeepStrictEqual(scope, registry.scope)) throw new TempOwnershipError('Managed temp registry belongs to a different checkout');
       if (existing === undefined && (await readdir(scope.root)).length !== 0) {
@@ -360,7 +371,7 @@ export class ManagedTempOwnership {
       }
       const entry: EntryRecord = {
         id: randomUUID(), owner: { ...owner }, retentionClass: category, expiresAt: this.#deadline(),
-        state: 'allocating', inactiveAt: null, pinned: false, launches: [],
+        state: 'allocating', inactiveAt: null, pinned: false, pinGeneration: 0, launches: [],
       };
       registry.entries.push(entry);
       await commitRegistry(directory, registry, guard);
@@ -410,6 +421,50 @@ export class ManagedTempOwnership {
       if (entry.launches.some(launch => !launch.settled)) throw new TempOwnershipError('Managed temp launch remains protected');
       entry.inactiveAt = anchorSchema.parse(this.#clock());
       entry.state = 'released';
+    });
+  }
+
+  async #updateEvidence(
+    scope: ManagedTempScope, entryId: string, actor: TempOwner, update: (entry: EntryRecord) => void,
+  ): Promise<number> {
+    await this.#verifyScope(scope);
+    if (!uuid.test(entryId)) throw new TempOwnershipError('Invalid managed evidence entry');
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, false);
+    return this.#withGuard(directory, async guard => {
+      this.#verifyOwner(actor);
+      const registry = await this.#loadScope(directory, key);
+      const entry = registry.entries.find(candidate => candidate.id === entryId);
+      if (entry === undefined || entry.retentionClass !== 'evidence' || entry.state === 'allocating'
+        || (entry.state === 'active' && !isDeepStrictEqual(entry.owner, actor))) {
+        throw new TempOwnershipError('Evidence hold is unavailable to the current scoped actor');
+      }
+      if (registry.claims.some(claim => overlaps(claim.target, entryId))) {
+        throw new TempBusyError('An overlapping cleanup claim holds this evidence');
+      }
+      const previous = entry.pinned;
+      update(entry);
+      if (previous !== entry.pinned) await commitRegistry(directory, registry, guard);
+      return entry.pinGeneration;
+    });
+  }
+
+  /** Callers provide the admitted scope and verified actor. A hold survives release. */
+  async pin(scope: ManagedTempScope, entryId: string, actor: TempOwner): Promise<number> {
+    return this.#updateEvidence(scope, entryId, actor, entry => {
+      if (entry.pinned) return;
+      if (!Number.isSafeInteger(entry.pinGeneration + 1)) throw new TempOwnershipError('Evidence hold generation exhausted');
+      entry.pinGeneration++;
+      entry.pinned = true;
+    });
+  }
+
+  /** Retire exactly the observed hold without moving the inactivity anchor. */
+  async retirePin(scope: ManagedTempScope, entryId: string, generation: number, actor: TempOwner): Promise<void> {
+    if (!Number.isSafeInteger(generation) || generation <= 0) throw new TempOwnershipError('Invalid evidence hold generation');
+    await this.#updateEvidence(scope, entryId, actor, entry => {
+      if (generation !== entry.pinGeneration) throw new TempOwnershipError('Evidence hold generation changed');
+      entry.pinned = false;
     });
   }
 

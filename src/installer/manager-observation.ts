@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { ControllerSnapshot, InstallationLocation, LocalEndpoint, OperationRecord, Target } from './contracts.js';
+import type { ControllerSnapshot, ImmediateStopEligibility, InstallationLocation, LocalEndpoint, OperationRecord, Target } from './contracts.js';
 import { inspectController } from './controller-store.js';
 import { parseDevDelivery } from './dev.js';
 import { resolveInstalledControl } from './installed-receipt.js';
@@ -34,6 +34,8 @@ export interface InstallationInspection {
   daemon?: { releaseId: string; instanceId: string; endpoint: LocalEndpoint };
   active?: ObservedOperation;
   last?: ObservedOperation;
+  /** Canonical discovery projection from the live operation owner. */
+  immediateStop?: ImmediateStopEligibility;
   launch?: { operationId: string; match: 'active' | 'last' | 'uncorrelated' };
   retry?: { kind: 'install-cleanup' | 'upgrade'; operationId: string };
 }

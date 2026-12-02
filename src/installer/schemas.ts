@@ -56,7 +56,7 @@ export const installerSchemas = {
     revision, selected: object({ mode: enumeration('bundle', 'dev'), releaseId: token, node: text(), managerEntry: text(), endpoint, mcpEntry: text() },
       ['mode', 'releaseId', 'node', 'managerEntry', 'endpoint']),
     daemon: object({ releaseId: token, instanceId: token, endpoint }),
-    active: observedOperation, last: observedOperation,
+    active: observedOperation, last: observedOperation, immediateStop: immediateStopEligibility,
     launch: object({ operationId: token, match: enumeration('active', 'last', 'uncorrelated') }), retry: object({ kind: enumeration('install-cleanup', 'upgrade'), operationId: token }),
   }, ['schemaVersion', 'installationId', 'target', 'status']),
   snapshot: object({ schemaVersion: version, revision, installation, operation, lastResult: operation }, ['schemaVersion', 'revision', 'installation']),
@@ -122,6 +122,14 @@ export function parseInstaller<K extends keyof WireTypes>(kind: K, input: unknow
   if (kind === 'snapshot') {
     const snapshot = input as C.ControllerSnapshot;
     if (snapshot.installation.operationId !== snapshot.operation?.operationId) throw new InstallerError('identity-mismatch', 'Controller operation linkage differs');
+  }
+  if (kind === 'installationInspection') {
+    const { immediateStop, status, active, selected, daemon } = input as InstallationInspection;
+    if (immediateStop && (status !== 'busy' || active?.phase !== 'quiescing'
+      || active.operationId !== immediateStop.operationId || selected?.releaseId !== immediateStop.releaseId
+      || (daemon && daemon.instanceId !== immediateStop.instanceId))) {
+      throw new InstallerError('identity-mismatch', 'Immediate shutdown eligibility differs from the observed drain');
+    }
   }
   const checkHome = (home: string): void => { normalizeHome(home, /^[a-z]:/i.test(home) ? 'win32' : 'linux'); };
   if (kind === 'installation') checkHome((input as C.Installation).dataHome);

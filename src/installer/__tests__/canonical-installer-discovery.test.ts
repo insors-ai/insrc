@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
+import type { Socket } from 'node:net';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -10,13 +12,14 @@ import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { verifyInstallerAssets } from '../../../vscode-plugin/src/installer-assets.js';
 import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
-import { spawnFixture, waitFor } from '../../daemon/tools/__tests__/_proc.js';
+import { childLine, spawnFixture, waitFor } from '../../daemon/tools/__tests__/_proc.js';
 import type { PreparedCandidate } from '../bundle.js';
 import { INSTALLED_MCP_ENTRY } from '../contracts.js';
 import type { ControllerSnapshot, Target } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
 import { createDevSourceOffer } from '../dev.js';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
+import { lifecycleShutdownPeer } from '../lifecycle-peer.js';
 import { publishShutdownExit } from '../lifetime-receipts.js';
 import { openOperationControl } from '../operation-control.js';
 import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
@@ -344,4 +347,156 @@ setInterval(() => {}, 1000);`);
     assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' }, 'the owned inspector is drained before the shell exits');
     assert.equal(existsSync(join(f.capture!.root, 'unexpected-cache')), false);
   } finally { await f.cleanup(); }
+});
+
+test('canonical discovery verifies the live drain through the installed control path', async t => {
+  const f = await managerFixture();
+  const sockets = new Set<Socket>();
+  const { installationId, daemonEndpoint } = f.location, releaseId = f.old.releaseId, operationId = 'drain';
+  const instanceId = 'selected-instance';
+  const identity = { protocolVersion: 1, installationId, releaseId, instanceId, state: 'ready' };
+  const eligible = { operationId, identity: { ...identity, state: 'draining' }, eligible: true };
+  let state = 'ready', proofReply: unknown = eligible, proofQueries = 0, timedOutConnections = 0;
+  const server = createServer(socket => {
+    sockets.add(socket);
+    socket.once('close', () => sockets.delete(socket));
+    socket.once('data', data => {
+      const frame = JSON.parse(String(data));
+      assert.equal(frame.method, 'daemon.lifecycleStatus');
+      const { immediateStopOperationId, ...credentials } = frame.params;
+      assert.deepEqual(credentials, { installationId, capability: 'a'.repeat(64) });
+      let result: unknown = { ...identity, state };
+      if (immediateStopOperationId !== undefined) {
+        assert.equal(immediateStopOperationId, operationId);
+        proofQueries++;
+        if (proofReply === undefined) {
+          socket.once('close', () => { timedOutConnections++; });
+          return;
+        }
+        result = proofReply;
+      }
+      socket.end(JSON.stringify({ id: frame.id, result }) + '\n');
+    });
+  });
+  try {
+    const h = harness(f.capture!, renderInstallerBootstrap('posix', assets, controlSource('discovery-entry')));
+    const managerEntry = join(f.old.directory, f.old.manifest.managerEntry);
+    writeFileSync(managerEntry, controlSource('manager-entry'));
+    const mcpEntry = join(f.old.directory, INSTALLED_MCP_ENTRY);
+    mkdirSync(dirname(mcpEntry), { recursive: true });
+    writeFileSync(mcpEntry, 'export {};');
+    const runtime = await installedControlFixture(f.location, f.target, f.old, f.capture);
+    editController(f, value => value);
+    const data = { installationId, operationId: 'boot', candidateReleaseId: releaseId,
+      candidateInventorySha256: f.old.inventorySha256, sessionId: 'boot-session', childInstanceId: instanceId, completionNonce: 'a'.repeat(64) };
+    const admission: LaunchAdmission = { ...data, schemaVersion: 1, purpose: 'activation', ownerNonce: 'b'.repeat(64),
+      controllerRevision: 1, receiptPath: migrationReceiptPath(f.location, data) };
+    server.listen(daemonEndpoint.address);
+    await once(server, 'listening');
+    chmodSync(daemonEndpoint.address, 0o600);
+    const socket = lstatSync(daemonEndpoint.address, { bigint: true });
+    writeFileSync(join(f.home, 'install/daemon-identity.json'), canonicalJson({
+      schemaVersion: 1, admission, socket: { device: socket.dev.toString(), inode: socket.ino.toString() },
+      ready: { identity, endpoint: daemonEndpoint, sessionId: data.sessionId, completionNonce: data.completionNonce,
+        candidateInventorySha256: data.candidateInventorySha256 },
+    }), { mode: 0o600 });
+    const ready = await h.read(f.home);
+    assert.equal(ready.status, 'ready');
+    assert.equal(ready.immediateStop, undefined);
+    assert.deepEqual(ready.daemon, { releaseId, instanceId, endpoint: daemonEndpoint });
+    assert.equal(proofQueries, 0);
+
+    const request: ShutdownRequest = { operationId, mode: 'graceful', expectedInstanceId: instanceId,
+      completionNonce: 'c'.repeat(64), completionEndpoint: join(f.home, 's0123456789') };
+    state = 'draining';
+    const owner = ControllerStore.acquire(f.location);
+    try {
+      const current = owner.inspect();
+      if (current.kind !== 'present') assert.fail('fixture controller missing');
+      const prior = current.snapshot;
+      owner.writeOperationData(operationId, 'shutdown', request);
+      owner.commit({ ...prior, revision: prior.revision + 1, installation: { ...prior.installation, operationId },
+        operation: { operationId, phase: 'quiescing', predecessorId: releaseId } }, prior.revision);
+      const readProgress = async () => {
+        const result = await h.read(f.home);
+        assert.equal(result.status, 'busy');
+        assert.deepEqual(result.active, { operationId, phase: 'quiescing' });
+        assert.deepEqual(result.selected, ready.selected);
+        assert.deepEqual(result.last, ready.last);
+        return result;
+      };
+      const peer = lifecycleShutdownPeer();
+      const proof = { operationId, releaseId, instanceId };
+      const inspect = async (signal: AbortSignal) => await peer.inspectImmediate(f.location, releaseId, request, signal) ? proof : undefined;
+      const withOwner = async (run: () => Promise<void>, query?: typeof inspect) => {
+        const control = await openOperationControl(f.location, owner, operationId, randomBytes(32).toString('hex'),
+          async () => assert.fail('discovery must not ask the owner to mutate'), true, query);
+        try { await run(); } finally { await control.close(); }
+      };
+      await t.test('canonical-discovery-publishes-exact-live-drain-only', async () => {
+        await withOwner(async () => {
+          const result = await readProgress();
+          assert.deepEqual(result.immediateStop, proof);
+          assert.equal(result.selected?.mcpEntry, mcpEntry);
+          assert.equal(proofQueries, 1);
+          assert.throws(() => parseInstaller('installationInspection', { ...result, immediateStop: { ...proof, capability: 'private' } }));
+          assert.throws(() => parseInstaller('installationInspection', { ...result, immediateStop: { ...proof, operationId: 'foreign' } }));
+          const raw = f.capture!.trackChild(spawnFixture(runtime.node, [managerEntry, '--inspect-v1',
+            '--home', f.home, '--installation-id', installationId], { env: {}, stdio: ['ignore', 'pipe', 'pipe'] }));
+          const closed = once(raw, 'close');
+          const frame = parseInstaller('installationInspection', JSON.parse(await childLine(raw, 90_000)));
+          assert.deepEqual(await closed, [0, null]);
+          assert.equal(frame.status, 'busy');
+          assert.equal(frame.immediateStop, undefined);
+          assert.equal(proofQueries, 1);
+        }, inspect);
+      });
+      await t.test('older-and-unsupported-peers-preserve-graceful-progress', async () => {
+        const initialQueries = proofQueries;
+        await withOwner(async () => { assert.equal((await readProgress()).immediateStop, undefined); });
+        assert.equal(proofQueries, initialQueries);
+        await withOwner(async () => {
+          for (const response of [eligible.identity, { ...eligible, eligible: false }, { ...eligible, extra: true }, undefined]) {
+            proofReply = response;
+            const before = proofQueries;
+            assert.equal((await readProgress()).immediateStop, undefined);
+            assert.equal(proofQueries, before + 1);
+          }
+          assert.ok(await waitFor(() => timedOutConnections === 1, 2_000));
+        }, inspect);
+      });
+      await t.test('stale-owner-or-instance-withholds-eligibility', async () => {
+        proofReply = { ...eligible, identity: { ...eligible.identity, instanceId: 'foreign-instance' } };
+        await withOwner(async () => { assert.equal((await readProgress()).immediateStop, undefined); }, inspect);
+        proofReply = eligible;
+        await withOwner(async () => { assert.equal((await readProgress()).immediateStop, undefined); }, async signal => {
+          const verified = await inspect(signal);
+          assert.deepEqual(verified, proof);
+          owner.writeOperationData(operationId, 'control', { ...owner.readOperationData(operationId, 'control') as object,
+            ownerNonce: '0'.repeat(64) }, true);
+          return verified;
+        });
+        await withOwner(async () => { assert.equal((await readProgress()).immediateStop, undefined); },
+          async () => ({ ...proof, releaseId: f.next.releaseId }));
+        await withOwner(async () => {
+          const result = await h.read(f.home);
+          assert.equal(result.status, 'uncertain');
+          assert.equal(result.selected, undefined);
+          assert.equal(result.immediateStop, undefined);
+        }, async signal => {
+          const verified = await inspect(signal), draining = owner.inspect();
+          if (draining.kind !== 'present') assert.fail('fixture controller missing');
+          const { snapshot } = draining;
+          owner.commit({ ...snapshot, revision: snapshot.revision + 1,
+            installation: { ...snapshot.installation, activeReleaseId: f.next.releaseId } }, snapshot.revision);
+          return verified;
+        });
+      });
+    } finally { owner.close(); }
+    assert.equal(existsSync(h.sentinel), false);
+  } finally {
+    for (const socket of sockets) socket.destroy();
+    if (server.listening) await new Promise<void>(resolve => server.close(() => resolve()));
+    await f.cleanup();
+  }
 });

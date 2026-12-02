@@ -10,6 +10,7 @@ import { assertToken, resolveInstallationLocation } from './location.js';
 import { InstallerManager } from './manager.js';
 import { managerInspectionFlag, observeInstallation, uncorrelatedLaunch } from './manager-observation.js';
 import type { InstallationInspection } from './manager-observation.js';
+import { observeImmediateStop } from './operation-control.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 import { canonicalJson, digest } from './release-descriptor.js';
 import { assertRuntimeBinding, resolveControlRuntime } from './runtime-binding.js';
@@ -64,7 +65,7 @@ function sameOperation(observed?: ObservedOperation, retained?: OperationRecord)
 
 function matchObservation(result: InstallationInspection, location: InstallationLocation, target: Target,
   snapshot: ControllerSnapshot, selected: Selected, operationId: string): void {
-  if (result.installationId !== location.installationId || canonicalJson(result.target) !== canonicalJson(target)
+  if (result.immediateStop !== undefined || result.installationId !== location.installationId || canonicalJson(result.target) !== canonicalJson(target)
     || result.revision !== snapshot.revision || canonicalJson(result.selected) !== canonicalJson(selected)
     || !sameOperation(result.active, snapshot.operation) || !sameOperation(result.last, snapshot.lastResult)) throw invalid();
   if (result.launch && (result.launch.operationId !== operationId
@@ -113,11 +114,17 @@ async function discover(location: InstallationLocation, target: Target, operatio
   if (!bytes.includes(managerInspectionFlag)) return { ...base, status: 'unsupported', code: 'inspection-unsupported' };
   const result = await inspectManager(location, selected, operationId, signal);
   matchObservation(result, location, target, snapshot, selected, operationId);
+  const operation = snapshot.operation;
+  const proof = result.status === 'busy' && operation?.phase === 'quiescing'
+    ? await observeImmediateStop(location, operation.operationId, signal) : undefined;
   const final = inspectController(location);
   if (final.kind !== 'present' || canonicalJson(final.snapshot) !== canonicalJson(snapshot)) throw invalid();
   // resolveInstalledControl checked this file's bytes if it was in the receipt-bound inventory.
   if (inventory.files.some(file => file.path === INSTALLED_MCP_ENTRY)) {
     result.selected = { ...selected, mcpEntry: join(candidate.directory, INSTALLED_MCP_ENTRY) };
+  }
+  if (proof?.releaseId === activeReleaseId && (!result.daemon || result.daemon.instanceId === proof.instanceId)) {
+    result.immediateStop = proof;
   }
   return { ...uncorrelatedLaunch(operationId), ...result };
 }

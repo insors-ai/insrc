@@ -1,0 +1,23 @@
+{
+  "preCohortFreeze": "pre-cohort-freeze.json",
+  "freezeSha256": "c4c8103a0d861dfba12b3f444797d9f15b8bbb2e87b4cea7c381a57247775109",
+  "productCertificate": "../../t9/T9-FREEZE-r4.json",
+  "reports": [
+    {
+      "target": "floor",
+      "runId": "240f0b75-dc13-406a-a6ff-cc12306a7f87",
+      "report": "floor-authoring.json",
+      "nativeRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-akCw8u",
+      "passed": true
+    },
+    {
+      "target": "current",
+      "runId": "4f056073-33e2-4222-b787-540eb4397e1a",
+      "report": "current-authoring.json",
+      "nativeRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-oZO2bh",
+      "passed": true
+    }
+  ],
+  "observerRegression": "observer-regression/results.json",
+  "historicalEvidence": "../responsive-refresh retains all previous runs; only authoring helper observations changed; other functional cohorts and all original timing workloads unchanged."
+}

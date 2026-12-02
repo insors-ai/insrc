@@ -51,7 +51,7 @@ test('native performance diagnostics cannot use the input action path outside th
    ts.forEachChild(node,visit);
   };visit(file);return unsafe;
  };
- for(const name of ['scratch-find-performance-host.ts','scratch-editor-performance-host.ts','scratch-native-find-controls.ts']){
+ for(const name of ['scratch-find-performance-host.ts','scratch-editor-performance-host.ts','scratch-native-find-controls.ts','scratch-find-native-checks.ts']){
   const source=readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8');
   assert.deepEqual(diagnostics(source),[],name+': every ordinary diagnostic must use the non-focus-mutating observation path');
  }

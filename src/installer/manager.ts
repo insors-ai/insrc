@@ -363,8 +363,17 @@ export class InstallerManager {
     this.#assertCurrent(active);
     const sessionId = randomUUID(), candidate = active.candidate!;
     const admission: LaunchAdmission = { schemaVersion: 1, purpose, installationId: this.location.installationId, operationId: active.request.operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256, sessionId, childInstanceId: randomUUID(), completionNonce: randomBytes(32).toString('hex'), ownerNonce: active.ownerNonce, controllerRevision: active.snapshot.revision + 1, receiptPath: join(this.location.home, 'install/receipts', active.request.operationId, `${sessionId}.json`) };
-    active.store.writeOperationData(active.request.operationId, 'admission', admission, true); active.admission = admission;
-    this.#update(active, purpose === 'migration' ? 'migrating' : 'activating'); return admission;
+    active.disrupted = true;
+    // Bind the checkpoint to this session before replacing a previous admission.
+    // The launch peer is reached only after the matching dispatch write succeeds.
+    const checkpoint = `dispatch-${sessionId}`, admissionSha256 = digest(canonicalJson(admission));
+    active.store.writeOperationData(admission.operationId, checkpoint, { admissionSha256, started: false });
+    active.store.writeOperationData(admission.operationId, 'admission', admission, true); active.admission = admission;
+    this.#update(active, purpose === 'migration' ? 'migrating' : 'activating', {
+      errorCode: undefined, message: undefined, hookId: undefined, hookStage: undefined,
+    });
+    active.store.writeOperationData(admission.operationId, checkpoint, { admissionSha256, started: true }, true);
+    return admission;
   }
   assertLiveAdmission(admission: LaunchAdmission): void {
     const active = this.#active;
@@ -377,15 +386,14 @@ export class InstallerManager {
     const value = input as LaunchAdmission, candidate = active.candidate!;
     for (const key of ['sessionId', 'childInstanceId', 'operationId', 'candidateReleaseId', 'installationId'] as const) if (typeof value[key] !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value[key])) fail('recovery-uncertain', 'Malformed launch identity');
     const keys = ['schemaVersion','purpose','installationId','operationId','candidateReleaseId','candidateInventorySha256','sessionId','childInstanceId','completionNonce','ownerNonce','controllerRevision','receiptPath'].sort();
-    if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
+    if (Object.keys(value).sort().join(',') !== keys.join(',') || value.schemaVersion !== 1 || !['migration', 'activation'].includes(value.purpose) || !hash(value.ownerNonce) || !hash(value.completionNonce) || !Number.isSafeInteger(value.controllerRevision) || value.controllerRevision < 1 || value.controllerRevision > active.snapshot.revision + 1 || value.installationId !== this.location.installationId || value.operationId !== active.request.operationId || value.candidateReleaseId !== candidate.releaseId || value.candidateInventorySha256 !== candidate.inventorySha256 || value.receiptPath !== join(this.location.home, 'install/receipts', value.operationId, `${value.sessionId}.json`)) fail('recovery-uncertain', 'Launch admission identity differs');
     return value;
   }
-  async #requireInstalledMigration(active: Active, message: string): Promise<void> {
+  async #requireInstalledMigration(active: Active, message: string, blockOnFailure = true): Promise<void> {
     try {
       if (!await this.peers.migrations!.verifyInstalled(active.candidate!, this.#context(active))) fail('migration-unvalidated', message);
     } catch (error) {
-      // A damaged proof is durable blocked state, including on a cold start.
-      active.disrupted = true;
+      if (blockOnFailure) active.disrupted = true;
       throw error;
     }
   }
@@ -396,9 +404,17 @@ export class InstallerManager {
   }
   #launchWasNotStarted(active: Active, admission: LaunchAdmission): boolean {
     const phase = admission.purpose === 'migration' ? 'migrating' : 'activating';
-    const expected = { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)) };
+    const admissionSha256 = digest(canonicalJson(admission));
+    const checkpoint = active.store.readOperationData(admission.operationId, `dispatch-${admission.sessionId}`);
+    const uncommitted = admission.controllerRevision > active.snapshot.revision;
+    if (canonicalJson(checkpoint) === canonicalJson({ admissionSha256, started: false })) return true;
+    // Older managers also committed this exact next revision before dispatch.
+    if (uncommitted) {
+      if (checkpoint !== undefined) fail('recovery-uncertain', 'Uncommitted admission has conflicting dispatch evidence');
+      return true;
+    }
     return active.interruptedPhase === phase
-      && canonicalJson(active.store.readOperationData(admission.operationId, `${admission.purpose}-not-started`)) === canonicalJson(expected);
+      && canonicalJson(active.store.readOperationData(admission.operationId, `${admission.purpose}-not-started`)) === canonicalJson({ schemaVersion: 1, admissionSha256 });
   }
   #retainMigration(active: Active, admission: LaunchAdmission, proof: MigrationEvidence): void {
     const candidate = active.candidate!, expected = candidate.manifest.migrations;
@@ -683,6 +699,7 @@ export class InstallerManager {
               if (intent!.action === 'start') {
                 if (await this.#startObserved(active)) return this.#finish(active, { ...active.snapshot.operation!, phase: 'ready', errorCode: undefined, message: undefined });
               } else {
+                if (originalAction === 'restart') await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated', false);
                 await this.#quiesce(active, intent!.shutdownMode);
                 firstInstallReady = firstInstall;
               }
@@ -703,6 +720,7 @@ export class InstallerManager {
         store.writeOperationData(request.operationId, 'candidate', { releaseId: active.candidate.releaseId, descriptorSha256: active.candidate.descriptorSha256, payloadSha256: active.candidate.payloadSha256, inventorySha256: active.candidate.inventorySha256 });
         this.#update(active, 'preparing', { candidateId: active.candidate.releaseId });
         if (request.action !== 'start') {
+          if (originalAction === 'restart') await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated', false);
           await this.#quiesce(active);
           firstInstallReady = firstInstall;
         }
@@ -714,7 +732,7 @@ export class InstallerManager {
       } else if (migrate) {
         await this.#verify(active, active.candidate!);
         checkCancellation();
-        const admission = this.#admit(active, 'migration'); active.disrupted = true;
+        const admission = this.#admit(active, 'migration');
         try {
           await this.peers.lifecycle!.launchMigration(active.candidate!, admission, () => this.assertLiveAdmission(admission), this.#integrity(active));
         } catch (error) {
@@ -726,7 +744,7 @@ export class InstallerManager {
       } else await this.#requireInstalledMigration(active, 'Installed migration state is unvalidated');
       await this.#verify(active, active.candidate!);
       checkCancellation();
-      const activation = this.#admit(active, 'activation'); active.disrupted = true;
+      const activation = this.#admit(active, 'activation');
       let ready: ReadyEvidence;
       try { ready = await this.peers.lifecycle!.activate(active.candidate!, activation, () => this.assertLiveAdmission(activation), this.#integrity(active)); }
       catch (error) {

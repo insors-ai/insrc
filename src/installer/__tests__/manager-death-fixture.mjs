@@ -1,5 +1,6 @@
 // Owned test processes only. No daemon, application stores or process signalling.
 import { managerFixture } from './_manager-fixture.ts';
+import { ControllerStore } from '../controller-store.ts';
 import { digest } from '../release-descriptor.ts';
 import { requireTerminal } from '../terminal-admission.ts';
 import { spawnFixture, stopOwnedChildren, childLine } from '../../daemon/tools/__tests__/_proc.ts';
@@ -17,6 +18,25 @@ if (role === 'preparing') {
     ? manager.checkUpgrade().then(offer => manager.execute({ protocolVersion: 1, operationId: 'operation', installationId: 'fixture', action: 'upgrade', acceptedOfferId: offer.offerId }))
     : manager.install(requireTerminal({ stdin: { isTTY: true }, stdout: { isTTY: true }, stderr: { isTTY: true } }), 'operation', { mode: 'bundle', repository: 'insors-ai/insrc', channel: 'stable' });
   process.stdin.once('data', () => { manager.inspect(); void pending; process.exit(0); });
+} else if (role === 'dispatch-crash') {
+  const { purpose, boundary } = JSON.parse(encoded);
+  const fixture = await managerFixture(home), manager = fixture.manager();
+  const phase = purpose === 'migration' ? 'migrating' : 'activating';
+  const { commit, writeOperationData } = ControllerStore.prototype;
+  ControllerStore.prototype.commit = function (snapshot, ...args) {
+    if (boundary !== 'dispatch' && snapshot.operation?.phase === phase) process.exit(75);
+    return commit.call(this, snapshot, ...args);
+  };
+  ControllerStore.prototype.writeOperationData = function (id, name, value, ...args) {
+    if (name.startsWith('dispatch-')) {
+      if (boundary === 'legacy') return;
+      if (boundary === 'dispatch' && value.started && this.inspect().snapshot.operation?.phase === phase) process.exit(75);
+    }
+    return writeOperationData.call(this, id, name, value, ...args);
+  };
+  const offer = await manager.checkUpgrade();
+  await manager.execute({ protocolVersion: 1, operationId: 'migration-operation', installationId: 'fixture', action: 'upgrade', acceptedOfferId: offer.offerId });
+  throw new Error('Manager did not reach crash boundary');
 } else if (role === 'manager') {
   const fixture = await managerFixture(home), manager = fixture.manager();
   fixture.peers.lifecycle.launchMigration = async (_candidate, admission, validate) => { validate(); process.stdout.write(JSON.stringify(admission) + '\n'); };

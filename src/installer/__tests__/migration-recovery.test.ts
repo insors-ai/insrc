@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
 import { test } from 'node:test';
+import { spawnFixture } from '../../daemon/tools/__tests__/_proc.js';
 import { InstallerError, LaunchNotStartedError } from '../contracts.js';
 import { ControllerStore } from '../controller-store.js';
 import { publishMigrationExit, readMigrationExit } from '../lifetime-receipts.js';
@@ -104,6 +107,51 @@ test('Manager death and activation admission replacement retain original validat
   }
 });
 
+test('A replacement manager resumes admissions interrupted before launch dispatch', async () => {
+  for (const purpose of ['migration', 'activation'] as const) {
+    for (const boundary of ['legacy', 'controller', 'dispatch'] as const) {
+      const f = await managerFixture();
+      try {
+        const fixture = fileURLToPath(new URL('./manager-death-fixture.mjs', import.meta.url));
+        const owner = spawnFixture(process.execPath, ['--import', 'tsx/esm', fixture, 'dispatch-crash',
+          f.home, JSON.stringify({ purpose, boundary })], { stdio: ['ignore', 'ignore', 'pipe'] });
+        let diagnostics = '';
+        owner.stderr!.on('data', chunk => { diagnostics += String(chunk); });
+        assert.deepEqual(await once(owner, 'close'), [75, null], diagnostics);
+
+        const store = ControllerStore.acquire(f.location);
+        let admission: LaunchAdmission;
+        try {
+          const inspected = store.inspect();
+          assert.equal(inspected.kind, 'present');
+          admission = store.readOperationData(operationId, 'admission') as LaunchAdmission;
+          assert.equal(admission.purpose, purpose);
+          assert.equal(admission.controllerRevision - inspected.snapshot.revision, boundary === 'dispatch' ? 0 : 1);
+        } finally { store.close(); }
+        const proof = readMigrationCompletion(f.location, f.next);
+        assert.equal(proof !== undefined, purpose === 'activation');
+        f.peers.lifecycle!.reconcileActivation = async () => assert.fail('Undispatched activation has no ready process');
+        if (boundary !== 'legacy') {
+          // Advance the controller revision without replacing the admission.
+          const inspect = f.peers.dependencies!.inspect;
+          f.peers.dependencies!.inspect = async () => { throw new InstallerError('fixture-dependency', 'Temporary dependency failure'); };
+          const blocked = await f.manager().execute(request('retry-migration'));
+          assert.equal(blocked.state.errorCode, 'fixture-dependency');
+          f.peers.dependencies!.inspect = inspect;
+        }
+        const recovered = await f.manager().execute(request('retry-migration'));
+        assert.equal(recovered.state.phase, 'ready', recovered.state.message);
+        assert.equal(f.state.shutdowns.length, 0, 'reuses the acknowledged cutoff');
+        assert.equal(f.state.migrations.length, purpose === 'migration' ? 1 : 0, 'never replays a completed migration');
+        assert.equal(f.state.activations.length, 1);
+        const relaunched = purpose === 'migration' ? f.state.migrations[0] : f.state.activations[0];
+        assert.notEqual(relaunched?.sessionId, admission.sessionId);
+        if (proof) assert.deepEqual(readMigrationCompletion(f.location, f.next), proof);
+      } finally { await f.cleanup(); }
+    }
+  }
+});
+
 test('Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix', async () => {
   for (const proven of [true, false]) {
     const f = await managerFixture();
@@ -176,5 +224,22 @@ test('A new cold start verifies the retained upgrade proof without invoking hook
     assert.equal(blocked.state.phase, 'blocked');
     assert.equal(f.state.activations.length, 2);
     assert.equal(f.state.migrations.length, 1);
+  } finally { await f.cleanup(); }
+});
+
+test('Restart with missing migration proof leaves the healthy incumbent running', async () => {
+  const f = await managerFixture();
+  try {
+    f.peers.migrations = migrationPort(f.location, 100);
+    const manager = f.manager();
+    const result = await manager.execute(request('restart'));
+    assert.equal(result.state.errorCode, 'migration-unvalidated');
+    assert.deepEqual(f.state.shutdowns, []);
+    assert.deepEqual(f.state.activations, []);
+    const inspected = manager.inspect();
+    assert.equal(inspected.kind, 'present');
+    assert.equal(inspected.snapshot.operation, undefined);
+    assert.equal(inspected.snapshot.installation.activeReleaseId, f.old.releaseId);
+    assert.equal((await manager.execute(request('stop', 'explicit-stop'))).state.phase, 'stopped');
   } finally { await f.cleanup(); }
 });

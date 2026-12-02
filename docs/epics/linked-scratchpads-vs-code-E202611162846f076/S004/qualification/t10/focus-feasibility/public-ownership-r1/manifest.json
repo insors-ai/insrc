@@ -12,5 +12,8 @@
   "nativeRun": false,
   "task11Admitted": false,
   "cleanupConfirmed": true,
-  "requiredDecision": "Explicit live-CM click and focus precondition for directional stage, unchanged candidate, one newly frozen corrected run."
+  "requiredDecision": "Correct directional input precondition and complete duplicate-CM rejection; newly freeze candidate and fixture before one new run.",
+  "registeredPassed": false,
+  "backendTypecheckPassed": true,
+  "additionalIncompleteGuard": "codeOwner first-match lookup does not explicitly reject duplicate CM DOM matches"
 }

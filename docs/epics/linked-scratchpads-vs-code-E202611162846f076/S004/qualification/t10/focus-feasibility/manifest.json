@@ -12,7 +12,7 @@
     "cleanup": "Both owned native processes confirmed closed."
   },
   "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
-  "requiredDecision": "Public-state r3 failed outer selection preservation. Stop prototype retries/integration for a design decision on public selection ownership. Task10 incomplete; Task11 unadmitted.",
+  "requiredDecision": "Correct the directional fixture to establish live CM text focus; also reject duplicate CM DOM matches before treating an owner as unique, as required by LLD5. Freeze the exact revised fixture/candidate before one new run. No unchanged retry, native integration or Task11 admission.",
   "historicalConfiguredBrowserCompatibility": {
     "passed": false,
     "coordinator": "e42b6345-8599-4e2b-9240-f16e7d3dbd87",
@@ -70,5 +70,22 @@
     "baselineAlsoShowsInnerMismatch": true,
     "nodeSelectionAdaptationExercised": false,
     "productionIntegrated": false
+  },
+  "latestPassiveOwnershipTrace": {
+    "file": "ownership-trace-r1/manifest.json",
+    "runId": "9e98e66a-d2e1-4c40-9d5d-5ded8626129b",
+    "diagnosticOnly": true,
+    "attribution": "three outer-to-end changes dispatched by readDOMChange/DOMObserver.flush"
+  },
+  "latestPublicOwnershipFeasibility": {
+    "file": "public-ownership-r1/manifest.json",
+    "registeredGate": "public-ownership-r1/registered-gate.json",
+    "runId": "ed06ade9-a753-425b-8ed7-0447fb25d109",
+    "passed": false,
+    "status": "halted-directional-fixture-input-inconclusive",
+    "observationsPassed": 41,
+    "observationsTotal": 42,
+    "productionIntegrated": false,
+    "nativeRun": false
   }
 }

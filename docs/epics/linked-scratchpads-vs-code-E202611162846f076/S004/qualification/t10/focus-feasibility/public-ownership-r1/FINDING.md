@@ -11,3 +11,7 @@ The concrete proposed correction is fixture-only: explicitly click the exact liv
 Other complete-policy branch, native/source/IME/control compatibility and final both-host acceptance remain unverified. The public ownership adapter remains fixture-only. Do not start native integration or performance qualification from41partial passes. Preserve all original task/group identities and prior failures.
 
 The helper passes strict no-emit checking with browser bundler module resolution. An initial NodeNext check fails because installed Milkdown declaration reexports are extensionless; its diagnostic limitation and the matching browser-mode command/result are retained in pre-browser-freeze.json. No dependency patch or unchecked cast workaround was introduced.
+
+## Registered validation
+
+Task10 remains failed; backend typecheck passes and both full live groups are reported unqualified/unexecuted. The read-only validator also identifies a concrete incomplete owner guard: codeOwner currently selects the first .cm-editor instead of explicitly rejecting duplicate live matches. This does not establish an observed focus/source corruption, but violates the intended unambiguous owner rule and must be corrected/covered before integration. The next complete fix set therefore includes both the directional input precondition and duplicate-CM rejection, with a newly bound freeze; do not claim an unchanged implementation for that future run. No further run has started.

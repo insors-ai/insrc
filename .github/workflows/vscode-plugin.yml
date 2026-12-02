@@ -12,7 +12,25 @@
 name: vscode-plugin
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      installer_tag:
+        description: GitHub release tag containing the qualified installer assets
+        required: true
+        type: string
+      installer_release_id:
+        description: Release ID used in the owner-published asset filenames
+        required: true
+        type: string
+      target:
+        description: Qualified installer and VSIX target
+        required: true
+        type: choice
+        options:
+          - darwin-arm64
+          - darwin-x64
+          - linux-arm64
+          - linux-x64
 
 permissions:
   contents: read
@@ -20,6 +38,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      INSRC_INSTALLER_TARGET: ${{ inputs.target }}
     steps:
       - uses: actions/checkout@v4
 
@@ -46,21 +66,39 @@ jobs:
         working-directory: vscode-plugin
         run: npm ci
 
-      - name: Bundle the extension (esbuild)
-        working-directory: vscode-plugin
-        run: npm run bundle
+      - name: Download qualified installer assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALLER_TAG: ${{ inputs.installer_tag }}
+          INSTALLER_RELEASE_ID: ${{ inputs.installer_release_id }}
+        run: |
+          [[ "$INSTALLER_RELEASE_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]
+          prefix="insrc-${INSTALLER_RELEASE_ID}-${INSRC_INSTALLER_TARGET}"
+          directory="$RUNNER_TEMP/insrc-installer-assets"
+          mkdir -p "$directory"
+          gh release download --repo "$GITHUB_REPOSITORY" --dir "$directory" \
+            --pattern "$prefix.release.json" --pattern "$prefix.install.sh" \
+            --pattern "$prefix.installer-assets.json" -- "$INSTALLER_TAG"
+          for name in release.json install.sh installer-assets.json; do
+            mv "$directory/$prefix.$name" "$directory/$name"
+          done
+          printf 'INSRC_INSTALLER_ASSETS=%s\n' "$directory" >> "$GITHUB_ENV"
 
       # `vsce package` produces the single installable .vsix; `vsce publish`
       # pushes it to the VS Code Marketplace only, authenticated with the
       # maintainer's VSCE_PAT secret. Both auto-run `vscode:prepublish`
-      # (tsc typecheck + esbuild bundle) first. The version must be bumped in
-      # package.json beforehand (vsce rejects a duplicate version).
+      # (tsc typecheck + asset sync + esbuild bundle) first when building.
+      # Publish the exact verified package without rebuilding it.
       - name: Package the extension
         working-directory: vscode-plugin
-        run: npx --yes @vscode/vsce@3.2.1 package
+        run: npx --yes @vscode/vsce@3.2.1 package --target "$INSRC_INSTALLER_TARGET" --out "$RUNNER_TEMP/insrc.vsix"
+
+      - name: Verify packaged installer assets
+        working-directory: vscode-plugin
+        run: npm run verify-installer-vsix -- "$RUNNER_TEMP/insrc.vsix"
 
       - name: Publish to the VS Code Marketplace
         working-directory: vscode-plugin
-        run: npx --yes @vscode/vsce@3.2.1 publish
+        run: npx --yes @vscode/vsce@3.2.1 publish --packagePath "$RUNNER_TEMP/insrc.vsix"
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}

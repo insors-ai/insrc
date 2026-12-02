@@ -1,0 +1,95 @@
+import { createHash } from 'node:crypto';
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const installerAssetNames = ['install.sh', 'installer-assets.json', 'release.json'] as const;
+export const installerAssetLimit = 2 * 1024 * 1024;
+type InstallerAssetName = typeof installerAssetNames[number];
+export type InstallerAssetBytes = Record<InstallerAssetName, Buffer>;
+export type InstallerTarget = `darwin-${'arm64' | 'x64'}` | `linux-${'arm64' | 'x64'}`;
+
+export function isInstallerTarget(value: string): value is InstallerTarget {
+  return /^(?:darwin|linux)-(?:arm64|x64)$/.test(value);
+}
+
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid installer metadata');
+  return value as Record<string, unknown>;
+}
+
+function digest(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+}
+
+function readAsset(path: string, limit = installerAssetLimit): Buffer {
+  const file = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  try {
+    const stat = fstatSync(file);
+    if (!stat.isFile() || stat.size > limit) throw new Error('Invalid installer asset file');
+    const buffer = Buffer.alloc(stat.size + 1);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const count = readSync(file, buffer, offset, buffer.length - offset, null);
+      if (count === 0) break;
+      offset += count;
+    }
+    if (offset !== stat.size) throw new Error('Installer asset changed while reading');
+    return buffer.subarray(0, offset);
+  } finally { closeSync(file); }
+}
+
+export function readInstallerAssets(directory: string): InstallerAssetBytes {
+  return {
+    'release.json': readAsset(join(directory, 'release.json')),
+    'installer-assets.json': readAsset(join(directory, 'installer-assets.json'), 64 * 1024),
+    'install.sh': readAsset(join(directory, 'install.sh')),
+  };
+}
+
+export function verifyInstallerAssets(files: InstallerAssetBytes, expectedTarget: InstallerTarget) {
+  const descriptor = object(JSON.parse(files['release.json'].toString('utf8')));
+  const metadata = object(JSON.parse(files['installer-assets.json'].toString('utf8')));
+  if (descriptor.schemaVersion !== 2 || metadata.schemaVersion !== 1
+    || descriptor.publication !== 'qualified' || metadata.publication !== 'qualified') throw new Error('Installer assets require a qualified release');
+  const manifest = object(descriptor.manifest);
+  const target = object(manifest.target);
+  if (`${target.os}-${target.arch}` !== expectedTarget) throw new Error('Installer release target differs from the VSIX target');
+  const version = manifest.releaseId;
+  if (typeof version !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(version)
+    || version !== metadata.scriptVersion || typeof manifest.sourceCommit !== 'string'
+    || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(manifest.sourceCommit)
+    || manifest.sourceCommit !== metadata.sourceCommit) throw new Error('Installer script release identity differs');
+  const assets = object(metadata.assets);
+  if (Object.keys(assets).length !== 1) throw new Error('Expected one canonical installer script');
+  const expected = object(assets['install.sh']);
+  const script = files['install.sh'];
+  const sha256 = createHash('sha256').update(script).digest('hex');
+  if (script.length === 0 || script.length !== expected.bytes || sha256 !== expected.sha256) throw new Error('Installer script digest or byte count differs');
+
+  // The publication metadata predates target fields. Bind the canonical POSIX
+  // script's single rendered target and exact control artifacts to its owner descriptor.
+  const targets = /^case "\$target" in\n([\s\S]*?)^esac$/m.exec(script.toString('utf8'))?.[1] ?? '';
+  const cases = [...targets.matchAll(/^([a-z0-9-]+)\)$/gm)].map(match => match[1]);
+  if (cases.length !== 1 || cases[0] !== expectedTarget) throw new Error('Installer script targets differ from the VSIX target');
+  for (const name of ['bootstrap', 'native'] as const) {
+    const control = object(descriptor[name]);
+    const pinned = new RegExp(`^${name}_sha='([a-f0-9]{64})'$`, 'm').exec(targets)?.[1];
+    if (!digest(control.sha256) || pinned !== control.sha256) throw new Error('Installer script control digest differs from the release');
+  }
+  return { target: expectedTarget, scriptVersion: version, scriptSha256: sha256 };
+}
+
+/** The terminal adapter supplies the execution host separately from its selected target. */
+export function resolveInstallerAsset(extensionPath: string, selection: string, executionHost: string) {
+  if (!isInstallerTarget(selection) || executionHost !== selection) {
+    return { kind: 'unavailable', reason: 'Installer target differs from the execution host' } as const;
+  }
+  const directory = join(extensionPath, 'assets', 'installer');
+  try {
+    const asset = verifyInstallerAssets(readInstallerAssets(directory), selection);
+    return { kind: 'available', ...asset, scriptPath: join(directory, 'install.sh') } as const;
+  } catch (error) {
+    const reason = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'Qualified installer assets are missing' : 'Installer assets failed verification';
+    return { kind: 'unavailable', reason } as const;
+  }
+}

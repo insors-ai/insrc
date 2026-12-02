@@ -364,7 +364,8 @@ test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, fo
 	try {
 		writeFileSync(join(s.audit, 'Cargo.lock'), '');
 		const calls: (readonly string[])[] = [];
-		_setPkgAuditShellForTests(argv => { calls.push(argv); return fakeShellOk(); });
+		const shellEnvs: (NodeJS.ProcessEnv | undefined)[] = [];
+		_setPkgAuditShellForTests((argv, options) => { calls.push(argv); shellEnvs.push(options?.env); return fakeShellOk(); });
 		try {
 			const run = (path: string, extra: Record<string, string> = {}): ReturnType<typeof pkgAuditTool.execute> => {
 				let result!: ReturnType<typeof pkgAuditTool.execute>;
@@ -392,7 +393,8 @@ test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, fo
 
 			// An auditor that leads into the repository, or whose interpreter does, is not started.
 			rmSync(homeAuditor);
-			symlinkSync(s.program(join(s.repo, 'payload')), homeAuditor);
+			const inRepoPayload = s.program(join(s.repo, 'payload'));
+			symlinkSync(inRepoPayload, homeAuditor);
 			const before = calls.length;
 			const linked = await run(s.tools, { CARGO_HOME: home });
 			assert.equal(linked.success, false);
@@ -401,6 +403,17 @@ test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, fo
 			s.program(homeAuditor, `#!${join(s.repo, 'payload')}\n`);
 			assert.match((await run(s.tools, { CARGO_HOME: home })).error ?? '', /interpreter of cargo-audit leads into/);
 			assert.equal(calls.length, before, 'a refused auditor starts nothing');
+
+			// An auditor script's interpreter, found through env, is the one the child will find: the same search path.
+			rmSync(homeAuditor);
+			const homeInterp = s.program(join(home, 'bin', 'interp'));
+			s.program(homeAuditor, '#!/usr/bin/env interp\n');
+			assert.equal((await run(s.tools, { CARGO_HOME: home })).success, true);
+			assert.equal(shellEnvs.at(-1)?.['PATH']?.split(delimiter)[0], join(realpathSync(home), 'bin'), 'started on the environment it was checked on');
+			// ... and one that only the search path outside cargo's home could supply is judged there too.
+			rmSync(homeInterp);
+			symlinkSync(inRepoPayload, join(s.tools, 'interp'));
+			assert.match((await run(s.tools, { CARGO_HOME: home })).error ?? '', /interpreter of cargo-audit leads into/);
 		} finally { _setPkgAuditShellForTests(); }
 
 		// The search environment puts only an absolute cargo home first, and leaves the rest alone.

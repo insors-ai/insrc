@@ -174,12 +174,16 @@ export function requirementsLogicalLines(content: string): string[] {
  *  form, and `--requirement file` / `--requirement=file` (same for -c /
  *  --constraint); a trailing ` # note` is not part of the path. */
 export function requirementsReference(line: string): { readonly kind: 'requirement' | 'constraint'; readonly path: string } | undefined {
-	const m = /^\s*(?:-([rc])\s*|--(requirement|constraint)(?:\s+|=))(\S.*)$/.exec(line);
+	const m = /^\s*(?:-([rc])\s*|(--[A-Za-z][A-Za-z-]*)(?:\s+|=))(\S.*)$/.exec(line);
 	if (m?.[3] === undefined) { return undefined; }
+	// pip's option parser takes any unambiguous start of a long name ('--constr'); a start that is
+	// also another option's makes pip fail, so reading it as an include costs nothing.
+	const long = m[2] === undefined ? undefined : (['--requirement', '--constraint'] as const).find(full => m[2]!.length > 2 && full.startsWith(m[2]!));
+	if (m[1] === undefined && long === undefined) { return undefined; }
 	// pip reads the line as a shell would, so a name may be quoted.
 	const path = m[3].replace(/\s+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2');
 	if (path.length === 0) { return undefined; }
-	return { kind: m[1] === 'c' || m[2] === 'constraint' ? 'constraint' : 'requirement', path };
+	return { kind: m[1] === 'c' || long === '--constraint' ? 'constraint' : 'requirement', path };
 }
 
 /** A requirements.txt-shaped file's own nested `-r <file>` / `-c <file>`

@@ -390,6 +390,8 @@ test('a package source other than PyPI, in any form or included file, stops ever
 		'constraint of a constraint': { 'requirements.txt': 'requests==2.25.1\n-c one.txt\n', 'one.txt': '--constraint=two.txt\n', 'two.txt': `-i ${secret}\n` },
 		'quoted include': { 'requirements.txt': 'requests==2.25.1\n-r "more.txt"\n', 'more.txt': `-i ${secret}\n` },
 		'single-quoted constraint': { 'requirements.txt': "requests==2.25.1\n--constraint='more.txt'\n", 'more.txt': `-i ${secret}\n` },
+		'abbreviated include': { 'requirements.txt': 'requests==2.25.1\n--requiremen more.txt\n', 'more.txt': `-i ${secret}\n` },
+		'abbreviated constraint, joined': { 'requirements.txt': 'requests==2.25.1\n--constr=more.txt\n', 'more.txt': `-i ${secret}\n` },
 		'include that does not exist': { 'requirements.txt': 'requests==2.25.1\n-r missing.txt\n' },
 		'remote include': { 'requirements.txt': `requests==2.25.1\n-r ${secret}/more.txt\n` },
 		'not plain text': { 'requirements.txt': 'requests==2.25.1\n-r wide.txt\n', 'wide.txt': '-\0i\0' },

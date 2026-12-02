@@ -670,3 +670,23 @@ test('an interpreter under another name, or one given a path in the repository, 
 		assert.match(check(`#!${envAlias} --flag`), /env options or assignments/);
 	} finally { s.cleanup(); }
 });
+
+test('an interpreter line that is not valid text is refused, as decoding it would name another file than the system starts', { skip: process.platform === 'win32' }, () => {
+	const s = reviewedScene();
+	try {
+		const interp = s.program(join(s.root, 'interp'));
+		const env = { PATH: s.tools };
+		const withBytes = (bytes: Buffer): ReturnType<typeof findReviewedProgram> => {
+			writeFileSync(join(s.tools, 'tool'), bytes);
+			chmodSync(join(s.tools, 'tool'), 0o755);
+			return findReviewedProgram('tool', s.repo, env);
+		};
+		// 'interp' followed by byte 0xFF: decoded as text it would read 'interp' + U+FFFD, another name.
+		assert.match((withBytes(Buffer.concat([Buffer.from(`#!${interp}`), Buffer.from([0xff, 0x0a])])) as { reason: string }).reason, /not valid text/);
+		assert.match((withBytes(Buffer.concat([Buffer.from('#!/usr/bin/env '), Buffer.from([0xc3, 0x28, 0x0a])])) as { reason: string }).reason, /not valid text/);
+		// Valid multi-byte text is fine (and names a file that does not exist here).
+		assert.match((withBytes(Buffer.from('#!/outside/\u00e9\u4e2d\n')) as { reason: string }).reason, /missing or cannot be started/);
+		// Bytes after the first line are not read as text.
+		assert.equal((withBytes(Buffer.concat([Buffer.from(`#!${interp}\n`), Buffer.from([0xff, 0xfe])])) as { ok: boolean }).ok, true);
+	} finally { s.cleanup(); }
+});

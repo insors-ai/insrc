@@ -169,12 +169,15 @@ function interpreterLine(file: string): string[] | undefined {
 	const handle = openSync(file, 'r');
 	let length: number;
 	try { length = readSync(handle, head, 0, head.length, 0); } finally { closeSync(handle); }
-	const text = head.toString('utf8', 0, length);
-	if (!text.startsWith('#!')) { return undefined; }
-	const end = text.indexOf('\n');
-	if (end < 0 && length === head.length) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
-	const line = end < 0 ? text : text.slice(0, end);
-	if (line.length > INTERPRETER_LINE_LIMIT) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
+	const bytes = head.subarray(0, length);
+	if (bytes[0] !== 0x23 || bytes[1] !== 0x21) { return undefined; }
+	const newline = bytes.indexOf(0x0a);
+	if (newline < 0 && length === head.length) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
+	const lineBytes = newline < 0 ? bytes : bytes.subarray(0, newline);
+	if (lineBytes.length > INTERPRETER_LINE_LIMIT) { throw new AmbiguousInterpreterLine('the interpreter line is longer than the system reads'); }
+	const line = lineBytes.toString('utf8');
+	// Decoding replaces a byte that is not valid text, which would make a different name from the one the system uses.
+	if (!Buffer.from(line, 'utf8').equals(lineBytes)) { throw new AmbiguousInterpreterLine('the interpreter line is not valid text'); }
 	if (/[\u0000-\u0008\u000a-\u001f\u007f]/.test(line)) { throw new AmbiguousInterpreterLine('the interpreter line holds a control character'); }
 	return line.slice(2).replace(/^[ \t]+|[ \t]+$/g, '').split(/[ \t]+/);
 }

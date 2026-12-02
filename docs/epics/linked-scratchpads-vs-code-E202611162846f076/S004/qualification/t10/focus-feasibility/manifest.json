@@ -12,7 +12,7 @@
     "cleanup": "Both owned native processes confirmed closed."
   },
   "history": "All setup preflights, first frozen cohort and browser input correction retained; native causal result is separate partial evidence, not an overall feasibility pass.",
-  "requiredDecision": "PLAN5 halt: decide explicit readonly DOM target focus within validated synchronous exact-view handoff, or restore prior fixture setup and separately prove native return. All old failures and partial native proof remain historical; no production integration or Task11 admission.",
+  "requiredDecision": "PLAN5 current-selection gate: investigate selection authority and qualify a bounded public current-selection handoff on explicit return, preserving pointer/keyboard selection. No further retry, native cohort or integration until the decision. Task10 failed; Task11 unadmitted.",
   "historicalConfiguredBrowserCompatibility": {
     "passed": false,
     "coordinator": "e42b6345-8599-4e2b-9240-f16e7d3dbd87",
@@ -37,6 +37,20 @@
     "scope": "Configured-browser public API reproduction; no ordinary native user-path reproduction claimed; remaining compatibility/reentry checks unproved."
   },
   "latestPublicStateFeasibility": {
+    "status": "halted-current-inner-selection-feasibility-failure",
+    "runId": "97166b21-b02a-4ffa-b17b-968cd2861e77",
+    "file": "public-state-r2/manifest.json",
+    "registeredGate": "public-state-r2/registered-gate.json",
+    "passed": false,
+    "readonlyDomFocusCorrectionWorks": true,
+    "baselineNegativeControlReproduced": true,
+    "expectedInnerOffset": 1,
+    "actualInnerOffset": 0,
+    "baselineAlsoShowsInnerMismatch": true,
+    "nodeSelectionAdaptationExercised": false,
+    "productionIntegrated": false
+  },
+  "previousPublicStateFeasibility": {
     "status": "inconclusive-halted-on-readonly-explicit-return",
     "runId": "087276af-dd5f-40d8-940a-41073a6be601",
     "file": "public-state-r1/manifest.json",

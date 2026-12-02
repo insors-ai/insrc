@@ -245,14 +245,14 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-02T13:39:42.544Z on commit `c41556d4c`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-02T14:52:55.220Z on commit `7f45d32a0`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/manifest.json; readonly explicit-return failure in both baseline/candidate occurs before actual inner-selection, selected-state/lazy/final lifecycle proof. No final integrated both-host runtime.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r2/manifest.json; current inner selection expected1,actual0 on explicit readonly return. No complete feasibility/final integrated both-host evidence.
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r1/FINDING.md; this round is inconclusive before mandatory background-node negative control, no new native causal/reentry coverage. Prior native-causal-r1 partial proof retained as historical.
+Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-state-r2/FINDING.md; baseline browser node theft reproduced, but candidate aborts before adapted node comparison/full current-selection/native/Find proof. Earlier native partial success remains historical.

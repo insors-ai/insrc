@@ -1,0 +1,113 @@
+{
+  "runId": "92b57feb-ee26-4c3f-910d-149424355e4b",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+      "childId": "f3cabf14-ea5d-4545-b41d-7d71c20c9f51",
+      "log": ".insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/0-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+      "childId": "a6040d9d-8a9a-4631-90b2-66a2143f7252",
+      "log": ".insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/1-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts",
+      "childId": "e4320e9a-8acf-4cfd-a01e-0fd9f856ea15",
+      "log": ".insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/2-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+      "childId": "85cb3120-2462-4d9d-a21f-a176be5a4503",
+      "log": ".insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/3-vscode-plugin_src_panels___tests___scratch-find-consolidated.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/92b57feb-ee26-4c3f-910d-149424355e4b/cleanup.json",
+  "incomplete": false
+}

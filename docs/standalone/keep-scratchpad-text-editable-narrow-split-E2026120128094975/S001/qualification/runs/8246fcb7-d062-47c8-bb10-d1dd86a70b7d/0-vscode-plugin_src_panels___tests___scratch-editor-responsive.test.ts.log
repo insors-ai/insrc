@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: production scratchpad preserves usable text bounds across narrow and wide editor viewports
+not ok 1 - production scratchpad preserves usable text bounds across narrow and wide editor viewports
+  ---
+  duration_ms: 90234.878887
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts:1:307'
+  failureType: 'testCodeFailure'
+  error: 'Browser ended before evidence: {"stdout":"","stderr":"Created TensorFlow Lite XNNPACK delegate for CPU.\\n","exitCode":-1,"timedOut":true,"durationMs":90014}'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    result (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:45:114)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async runScratchBrowser (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:45:20)
+    async TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts:27:16)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained responsive browser evidence: /tmp/scratch-responsive-uXV1Mr
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90387.155918

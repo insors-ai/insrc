@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: trusted native scratchpad remains editable in equal-width splits with exact native history
+ok 1 - trusted native scratchpad remains editable in equal-width splits with exact native history
+  ---
+  duration_ms: 7041.513762
+  type: 'test'
+  ...
+# Retained current responsive native evidence: /home/subho/.insrc/q28094975/insrc-scratch-host-Gstplw
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7177.377887

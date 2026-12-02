@@ -1,0 +1,161 @@
+{
+  "passed": true,
+  "target": "current",
+  "version": "1.148.0",
+  "retainedRoot": "/tmp/insrc-scratch-host-U1jU5R",
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "observations": [
+      {
+        "viewport": 1142,
+        "heading": {
+          "x": 132,
+          "y": 151,
+          "width": 878,
+          "height": 54,
+          "top": 151,
+          "right": 1010,
+          "bottom": 205,
+          "left": 132
+        },
+        "body": {
+          "x": 132,
+          "y": 231,
+          "width": 878,
+          "height": 32,
+          "top": 231,
+          "right": 1010,
+          "bottom": 263,
+          "left": 132
+        },
+        "padding": "120px",
+        "editable": "true",
+        "headingText": "Dirty"
+      },
+      {
+        "viewport": 287,
+        "heading": {
+          "x": 28,
+          "y": 151,
+          "width": 231,
+          "height": 54,
+          "top": 151,
+          "right": 259,
+          "bottom": 205,
+          "left": 28
+        },
+        "body": {
+          "x": 28,
+          "y": 231,
+          "width": 231,
+          "height": 32,
+          "top": 231,
+          "right": 259,
+          "bottom": 263,
+          "left": 28
+        },
+        "padding": "16px",
+        "editable": "true",
+        "headingText": "Dirty"
+      }
+    ],
+    "trustedTyping": true,
+    "independentProof": true,
+    "exactUndoRedo": true,
+    "noImplicitSave": true,
+    "source": "# Dirty\n\nEditable body.\n",
+    "edited": "# Dirty\n\nEditable body.x\n",
+    "proof": [
+      {
+        "phase": "discard",
+        "at": 1796186749502
+      },
+      {
+        "phase": "start",
+        "at": 1796186749802,
+        "identity": {
+          "paneSessionId": "861595e4-76f1-4045-b519-d092b3281db2",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "21158f8d8d7f13f6426a6d5925b828317f972e7b27be78ca254a3839a5b16560"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796186749810,
+        "identity": {
+          "paneSessionId": "861595e4-76f1-4045-b519-d092b3281db2",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "21158f8d8d7f13f6426a6d5925b828317f972e7b27be78ca254a3839a5b16560"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796186749812,
+        "identity": {
+          "paneSessionId": "861595e4-76f1-4045-b519-d092b3281db2",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "21158f8d8d7f13f6426a6d5925b828317f972e7b27be78ca254a3839a5b16560"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796186749815
+      },
+      {
+        "phase": "confirm",
+        "at": 1796186749818,
+        "identity": {
+          "paneSessionId": "861595e4-76f1-4045-b519-d092b3281db2",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "21158f8d8d7f13f6426a6d5925b828317f972e7b27be78ca254a3839a5b16560"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796186750211
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796186750598
+      }
+    ],
+    "runtimeAssets": {
+      "fixture.cjs": "ce23c3263dd904e5ec60e734f1bceb4d291c1dd310473ed37303d30ce576718e",
+      "scratch-validation-host-worker.js": "8da6c65a0589b93f145b7e71aeb0d91271dac2a6cc8bc8b48e7ed216243deae6",
+      "scratch-editor/editor.js": "a34b35f8da4d9ca3ffc5a08cbefb8397805ac3c57b1477160ed0b13b067a44d3",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "aae9e90582090ce68b06dfddc0e5bfd892088254e00573cbf28918871b51ea05",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-U1jU5R",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-02 10:15:50.210 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-02 10:15:50.212 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-02 10:15:50.598 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-02 10:15:50.600 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "658Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-02T04:45:50.658Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-02T04:45:50.658Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-02T04:45:50.659Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-U1jU5R/responsive/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-U1jU5R/responsive/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-02T04:45:50.659Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-U1jU5R/responsive/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-02T04:45:50.659Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-U1jU5R/responsive/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-02T04:45:52.657Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1997001]: received exit event with code 0\n\u001b[90m[main 2026-12-02T04:45:52.657Z]\u001b[0m Extension host with pid 1997001 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-02T04:45:52.657Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-02T04:45:52.659Z]\u001b[0m IPC Object URL: Removed channel vscode:002c7fdf-2db8-4020-a905-be4f249a1b13.\n\u001b[90m[main 2026-12-02T04:45:52.660Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-02T04:45:52.660Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1996960]: attempting to kill the process...\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1996960]: successfully killed the process\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-02T04:45:52.661Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-02T04:45:52.663Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1996960]: received exit event with code 0\n\u001b[90m[main 2026-12-02T04:45:52.663Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44455/devtools/browser/e9ea281d-06fe-405d-bde0-53294b60dec0\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1997001) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

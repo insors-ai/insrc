@@ -1,0 +1,65 @@
+{
+  "rows": [
+    {
+      "width": 222,
+      "viewport": 222,
+      "headingWidth": 166,
+      "bodyWidth": 166,
+      "left": 28,
+      "right": 194,
+      "padding": "16px",
+      "source": "Dirty|Editable body."
+    },
+    {
+      "width": 320,
+      "viewport": 320,
+      "headingWidth": 264,
+      "bodyWidth": 264,
+      "left": 28,
+      "right": 292,
+      "padding": "16px",
+      "source": "Dirty|Editable body."
+    },
+    {
+      "width": 600,
+      "viewport": 600,
+      "headingWidth": 544,
+      "bodyWidth": 544,
+      "left": 28,
+      "right": 572,
+      "padding": "16px",
+      "source": "Dirty|Editable body."
+    },
+    {
+      "width": 601,
+      "viewport": 601,
+      "headingWidth": 337,
+      "bodyWidth": 337,
+      "left": 132,
+      "right": 469,
+      "padding": "120px",
+      "source": "Dirty|Editable body."
+    },
+    {
+      "width": 1200,
+      "viewport": 1200,
+      "headingWidth": 936,
+      "bodyWidth": 936,
+      "left": 132,
+      "right": 1068,
+      "padding": "120px",
+      "source": "Dirty|Editable body."
+    },
+    {
+      "width": 222,
+      "viewport": 222,
+      "headingWidth": 166,
+      "bodyWidth": 166,
+      "left": 28,
+      "right": 194,
+      "padding": "16px",
+      "source": "Dirty|Editable body."
+    }
+  ],
+  "writes": []
+}

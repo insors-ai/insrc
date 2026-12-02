@@ -1,0 +1,11 @@
+{
+  "host": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p vscode-plugin/tsconfig.json",
+    "exitCode": 0
+  },
+  "webview": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p vscode-plugin/tsconfig.webview.json",
+    "exitCode": 0
+  },
+  "testFixtures": "Excluded by project configurations; bundled/executed in retained coordinator runs."
+}

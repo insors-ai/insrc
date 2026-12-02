@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: production scratchpad preserves usable text bounds across narrow and wide editor viewports
+not ok 1 - production scratchpad preserves usable text bounds across narrow and wide editor viewports
+  ---
+  duration_ms: 1332.492397
+  type: 'test'
+  location: '/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts:1:320'
+  failureType: 'testCodeFailure'
+  error: '{"width":222,"viewport":222,"headingWidth":0,"bodyWidth":0,"left":132,"right":132,"padding":"120px","source":"Dirty|Editable body."}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/subho/.insrc/scratchpad-s004-build/vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts:35:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Retained responsive browser evidence: /tmp/scratch-responsive-Vgri1t
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1502.458859

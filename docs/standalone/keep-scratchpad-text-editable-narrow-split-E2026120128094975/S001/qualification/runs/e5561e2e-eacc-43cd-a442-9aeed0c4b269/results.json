@@ -1,0 +1,91 @@
+{
+  "runId": "e5561e2e-eacc-43cd-a442-9aeed0c4b269",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts",
+      "childId": "e71e7d6e-a23c-4212-9c78-a0b3d11fc9ac",
+      "log": ".insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/0-vscode-plugin_src_panels___tests___scratch-editor-production-browser.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts",
+      "childId": "4a3c6078-f559-4b7f-9352-c0a4ced799b7",
+      "log": ".insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/1-vscode-plugin_src_panels___tests___scratch-editor-responsive-native.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts",
+      "childId": "33bd55d3-6892-4c37-88fa-ec5234138897",
+      "log": ".insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/2-vscode-plugin_src_panels___tests___scratch-editor-responsive.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-build/.insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/e5561e2e-eacc-43cd-a442-9aeed0c4b269/cleanup.json",
+  "incomplete": false
+}

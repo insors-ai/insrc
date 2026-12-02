@@ -29,20 +29,93 @@ interface ServerFixture {
   handleMessage(raw: string, socket: SocketFixture): Promise<void>;
 }
 
-test('lifecycle control binds the current private installation, instance, durable operation and completion endpoint', async () => {
-  const f = await managerFixture();
+function lifecycleBoot(f: Awaited<ReturnType<typeof managerFixture>>): ManagedDaemonBoot {
   const data = { installationId: f.location.installationId, candidateReleaseId: f.old.releaseId,
     operationId: 'started', sessionId: 'session', childInstanceId: 'instance',
     candidateInventorySha256: f.old.inventorySha256, completionNonce: 'a'.repeat(64) };
   const admission: LaunchAdmission = { ...data, schemaVersion: 1, purpose: 'activation', ownerNonce: 'b'.repeat(64),
     controllerRevision: 1, receiptPath: migrationReceiptPath(f.location, data) };
-  const boot = { location: f.location, admission, lease: { assertHeldFor() {} } } as unknown as ManagedDaemonBoot;
+  return { location: f.location, admission, lease: { assertHeldFor() {} } } as unknown as ManagedDaemonBoot;
+}
+
+test('ordinary-lifecycle-status-keeps-identity-reply', async () => {
+  const f = await managerFixture();
+  try {
+    const boot = lifecycleBoot(f);
+    const control = managedLifecycleControl(boot);
+    const credentials = { installationId: f.location.installationId, capability: boot.admission.completionNonce };
+    const signal = new AbortController().signal;
+    assert.deepEqual(await control('daemon.lifecycleStatus', credentials, signal), {
+      result: { installationId: 'fixture', releaseId: 'old',
+        instanceId: 'instance', protocolVersion: 1, state: 'ready' },
+    });
+  } finally { await f.cleanup(); }
+});
+
+test('opt-in-status-proves-only-exact-supported-graceful-drain', async () => {
+  const f = await managerFixture();
+  try {
+    const boot = lifecycleBoot(f);
+    const request = { operationId: 'stop', expectedInstanceId: 'instance', mode: 'graceful',
+      completionEndpoint: join(f.home, 'sabcdefghij'), completionNonce: 'c'.repeat(64) } satisfies ShutdownRequest;
+    const owner = ControllerStore.acquire(f.location);
+    try {
+      const enrolled = owner.inspect();
+      if (enrolled.kind !== 'present') assert.fail('enrollment missing');
+      owner.writeOperationData('stop', 'shutdown', request);
+      owner.commit({ ...enrolled.snapshot, revision: 1, installation: { ...enrolled.snapshot.installation, operationId: 'stop' },
+        operation: { operationId: 'stop', phase: 'quiescing', predecessorId: 'old' } }, 0);
+    } finally { owner.close(); }
+    const credentials = { installationId: f.location.installationId, capability: boot.admission.completionNonce };
+    const params = { ...credentials, immediateStopOperationId: 'stop' };
+    const signal = new AbortController().signal;
+    const armed: ShutdownRequest[] = [];
+    let drains = 0;
+    const app = applicationShutdownControl(boot, async () => { drains++; },
+      async value => { armed.push(value); }, () => assert.fail('inspection must not invoke immediate exit'));
+    const control = managedLifecycleControl(boot, app);
+    const reply = (state: 'ready' | 'draining', eligible: boolean) => ({
+      result: { operationId: 'stop', identity: { installationId: 'fixture', releaseId: 'old',
+        instanceId: 'instance', protocolVersion: 1, state }, eligible },
+    });
+    for (const patch of [{ capability: '0'.repeat(64) }, { immediateStopOperationId: '../stop' },
+      { immediateStopOperationId: 'other' }, { request }]) {
+      await assert.rejects(control('daemon.lifecycleStatus', { ...params, ...patch }, signal),
+        { code: 'shutdown-control-unavailable' });
+    }
+    assert.deepEqual(await control('daemon.lifecycleStatus', params, signal), reply('ready', false));
+    assert.deepEqual(armed, []);
+    const accepted = await control('daemon.shutdown', { ...credentials, request }, signal);
+    assert.deepEqual(await control('daemon.lifecycleStatus', params, signal), reply('ready', false));
+    await accepted.afterWrite?.();
+    assert.deepEqual(await control('daemon.lifecycleStatus', params, signal), reply('draining', true));
+
+    const unsupported = applicationShutdownControl(boot, async () => {}, async () => {});
+    await (await unsupported.prepare(request, signal))();
+    assert.deepEqual(await managedLifecycleControl(boot, unsupported)('daemon.lifecycleStatus', params, signal),
+      reply('draining', false));
+    const writer = ControllerStore.acquire(f.location);
+    try {
+      writer.writeOperationData('stop', 'shutdown', { ...request, completionNonce: 'd'.repeat(64) }, true);
+      assert.deepEqual(await control('daemon.lifecycleStatus', params, signal), reply('draining', false));
+      writer.writeOperationData('stop', 'shutdown', request, true);
+    } finally { writer.close(); }
+    assert.deepEqual(armed, [request]);
+    assert.equal(drains, 1);
+    await control('daemon.shutdown', { ...credentials, request: { ...request, mode: 'immediate' } }, signal);
+    assert.deepEqual(await control('daemon.lifecycleStatus', params, signal), reply('draining', false));
+  } finally { await f.cleanup(); }
+});
+
+test('lifecycle control binds the current private installation, instance, durable operation and completion endpoint', async () => {
+  const f = await managerFixture();
+  const boot = lifecycleBoot(f);
   const request = { operationId: 'stop', expectedInstanceId: 'instance', mode: 'graceful',
     completionEndpoint: join(f.home, 'sabcdefghij'), completionNonce: 'c'.repeat(64) } satisfies ShutdownRequest;
   let prepared: ShutdownRequest | undefined;
   const lane = managedLifecycleControl(boot, { state: () => 'draining',
     async prepare(value) { prepared = value; return () => {}; } });
-  const credentials = { installationId: f.location.installationId, capability: data.completionNonce };
+  const credentials = { installationId: f.location.installationId, capability: boot.admission.completionNonce };
   const abort = new AbortController();
   try {
     const owner = ControllerStore.acquire(f.location);

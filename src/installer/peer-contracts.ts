@@ -5,6 +5,7 @@ import type { DevSourceOffer, PreparationContext } from './dev.js';
 import type { IntegrityOperation } from './operation-integrity.js';
 import type { ReleaseDescriptor } from './release-descriptor.js';
 export interface DaemonIdentity { instanceId: string; installationId: string; releaseId: string; protocolVersion: 1; state: 'ready' | 'draining' | 'migration-blocked' }
+export interface ImmediateStopStatus { operationId: string; identity: DaemonIdentity; eligible: boolean }
 export interface ShutdownRequest { operationId: string; expectedInstanceId: string; mode: 'graceful' | 'immediate'; completionEndpoint: string; completionNonce: string }
 export interface ShutdownAccepted { operationId: string; instanceId: string; accepted: true; mode: 'graceful' | 'immediate' }
 export interface ShutdownCompletion { operationId: string; instanceId: string; completionNonce: string; resourceOwnershipReleased: true }

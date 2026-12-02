@@ -4,19 +4,21 @@ import { join } from 'node:path';
 import { InstallerError } from '../installer/contracts.js';
 import { inspectController, readPrivateControlRecord } from '../installer/controller-store.js';
 import { parseShutdownRequest } from '../installer/lifecycle-evidence.js';
-import type { DaemonIdentity, ShutdownAccepted, ShutdownRequest } from '../installer/peer-contracts.js';
+import { assertRelativeFile, assertToken } from '../installer/location.js';
+import type { DaemonIdentity, ImmediateStopStatus, ShutdownAccepted, ShutdownRequest } from '../installer/peer-contracts.js';
 import { managedReadyEvidence } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
 import type { MainLifecycleMethod } from './threads/method-class.js';
 
 export interface LifecycleReply {
-  result: DaemonIdentity | ShutdownAccepted;
+  result: DaemonIdentity | ImmediateStopStatus | ShutdownAccepted;
   afterWrite?: () => void | Promise<void>;
 }
 export type LifecycleControl = (method: MainLifecycleMethod, params: unknown, signal: AbortSignal) => Promise<LifecycleReply>;
 
 export interface ShutdownControl {
   state(): DaemonIdentity['state'];
+  canEscalate?(request: ShutdownRequest): boolean;
   prepare(request: ShutdownRequest, signal: AbortSignal): Promise<() => void | Promise<void>>;
 }
 
@@ -25,7 +27,9 @@ const refused = () => new InstallerError('shutdown-control-unavailable', 'The ex
 function authorize(params: unknown, method: MainLifecycleMethod, boot: ManagedDaemonBoot): Record<string, unknown> {
   if (!params || typeof params !== 'object' || Array.isArray(params)) throw refused();
   const value = params as Record<string, unknown>;
-  const keys = method === 'daemon.shutdown' ? ['installationId', 'capability', 'request'] : ['installationId', 'capability'];
+  const keys = ['installationId', 'capability'];
+  if (method === 'daemon.shutdown') keys.push('request');
+  else if (Object.hasOwn(value, 'immediateStopOperationId')) keys.push('immediateStopOperationId');
   if (Object.keys(value).length !== keys.length || !keys.every(key => Object.hasOwn(value, key))) throw refused();
   const token = value['capability'];
   if (value['installationId'] !== boot.location.installationId || typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)
@@ -33,14 +37,15 @@ function authorize(params: unknown, method: MainLifecycleMethod, boot: ManagedDa
   return value;
 }
 
-function assertOperation(boot: ManagedDaemonBoot, request: ShutdownRequest, identity: DaemonIdentity): void {
+function readQuiescingRequest(boot: ManagedDaemonBoot, operationId: string, identity: DaemonIdentity): ShutdownRequest {
   const { location } = boot;
   const active = inspectController(location);
   if (active.kind !== 'present' || active.snapshot.installation.activeReleaseId !== identity.releaseId
-    || active.snapshot.operation?.operationId !== request.operationId || active.snapshot.operation.phase !== 'quiescing') throw refused();
-  const saved = readPrivateControlRecord(join(location.home, 'install', 'operations', request.operationId, 'shutdown.json'));
+    || active.snapshot.operation?.operationId !== operationId || active.snapshot.operation.phase !== 'quiescing') throw refused();
+  const saved = readPrivateControlRecord(join(location.home, 'install', 'operations', operationId, 'shutdown.json'));
   const durable = parseShutdownRequest(saved, location, identity);
-  parseShutdownRequest(request, location, identity, durable);
+  if (durable.operationId !== operationId) throw refused();
+  return durable;
 }
 
 export function managedLifecycleControl(boot: ManagedDaemonBoot, shutdown?: ShutdownControl, isReady = () => true): LifecycleControl {
@@ -48,9 +53,25 @@ export function managedLifecycleControl(boot: ManagedDaemonBoot, shutdown?: Shut
     const data = authorize(params, method, boot);
     if (!isReady()) throw new InstallerError('lifecycle-starting', 'The selected daemon has not reached application readiness');
     const identity = { ...managedReadyEvidence(boot).identity, state: shutdown?.state() ?? 'ready' };
-    if (method === 'daemon.lifecycleStatus') return { result: identity };
+    if (method === 'daemon.lifecycleStatus') {
+      if (!Object.hasOwn(data, 'immediateStopOperationId')) return { result: identity };
+      signal.throwIfAborted();
+      const operationId = data['immediateStopOperationId'];
+      if (typeof operationId !== 'string') throw refused();
+      let durable: ShutdownRequest;
+      try {
+        assertToken(operationId);
+        assertRelativeFile(operationId);
+        durable = readQuiescingRequest(boot, operationId, identity);
+      } catch {
+        throw refused();
+      }
+      if (durable.mode !== 'graceful') throw refused();
+      const eligible = identity.state === 'draining' && shutdown?.canEscalate?.(durable) === true;
+      return { result: { operationId, identity, eligible } };
+    }
     const request = parseShutdownRequest(data['request'], boot.location, identity);
-    assertOperation(boot, request, identity);
+    parseShutdownRequest(request, boot.location, identity, readQuiescingRequest(boot, request.operationId, identity));
     if (!shutdown) throw refused();
     const afterWrite = await shutdown.prepare(request, signal);
     signal.throwIfAborted();

@@ -41,6 +41,10 @@ export function applicationShutdownControl(boot: ManagedDaemonBoot, stop: () => 
     installationId: location.installationId, releaseId: admission.candidateReleaseId, protocolVersion: 1, state });
   return {
     state: () => state,
+    canEscalate(request) {
+      return immediate !== undefined && state === 'draining' && armed?.request.mode === 'graceful'
+        && canonicalJson(armed.request) === canonicalJson(request);
+    },
     async prepare(raw, signal) {
       signal.throwIfAborted();
       const previous = armed;

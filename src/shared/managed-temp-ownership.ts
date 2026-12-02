@@ -81,6 +81,7 @@ export type TempClass = z.infer<typeof retentionClass>;
 export type TempOwner = z.infer<typeof ownerSchema>;
 export type TempInactivityAnchor = z.infer<typeof anchorSchema>;
 type EntryRecord = z.infer<typeof entrySchema>;
+type LaunchRecord = EntryRecord['launches'][number];
 type Registry = Omit<z.infer<typeof registrySchema>, 'entries'> & { entries: EntryRecord[] };
 
 export interface TempEntry {
@@ -109,6 +110,10 @@ export interface BorrowerProof {
   readonly owner: TempOwner;
   readonly monitor: TempOwner;
 }
+
+export type ManagedTempLaunchRecovery =
+  | { readonly reservationId: string; readonly kind: 'never-started' | 'drained' }
+  | { readonly reservationId: string; readonly kind: 'protected'; readonly reason: string };
 
 export interface TempEvidenceHold {
   readonly generation: number;
@@ -342,7 +347,7 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
         || (entry.pinned && (entry.retentionClass !== 'evidence' || entry.pinGeneration === 0 || entry.evidenceHold === null))
         || (!entry.pinned && entry.evidenceHold !== null)
         || new Set(entry.launches.map(launch => launch.id)).size !== entry.launches.length
-        || entry.launches.some(launch => (launch.settled && launch.monitor === null)
+        || entry.launches.some(launch => (launch.settled && launch.monitor === null && launch.protocol === 1)
           || (launch.arm !== null && (launch.protocol !== 2 || launch.monitor === null)))
         || (entry.state !== 'active' && entry.launches.some(launch => !launch.settled)))) {
       throw new TempOwnershipError('Managed temp registry contains inconsistent entry state');
@@ -863,28 +868,75 @@ export class ManagedTempOwnership {
     return arm;
   }
 
-  /** Reconcile a native drain receipt, including after the launching owner has exited. */
+  async #launchQuiescence(directory: string, entry: EntryRecord, launch: LaunchRecord): Promise<'never-started' | 'drained'> {
+    if (launch.protocol === 2 && launch.arm === null) {
+      const liveness = observeManagedTempOwner(entry.owner, this.#readOwner);
+      if (liveness === 'absent' || liveness === 'replaced') {
+        // This gate version cannot start a command without a published arm.
+        return 'never-started';
+      }
+      throw new TempOwnershipError('Unarmed managed temp launch owner is live or uncertain');
+    }
+    if (launch.monitor === null) throw new TempOwnershipError('Managed temp launch has no verified borrower');
+    const receiptDirectory = join(directory, `launch-${launch.id}`);
+    await privateDirectory(receiptDirectory, false);
+    const path = join(receiptDirectory, 'closed');
+    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+      .catch((cause: unknown) => { throw new TempOwnershipError('Managed temp launch has no drain proof', { cause }); });
+    try {
+      const info = await file.stat();
+      const expected = `CLOSED ${launch.id} ${launch.monitor.pid} ${launch.monitor.identity}\n`;
+      if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o077) !== 0 || info.nlink !== 1
+        || info.size !== Buffer.byteLength(expected) || await file.readFile('utf8') !== expected) {
+        throw new TempOwnershipError('Managed temp launch drain proof differs from the bound borrower');
+      }
+    } finally { await file.close(); }
+    return 'drained';
+  }
+
+  async #recoverLaunches(directory: string, registry: Registry): Promise<ManagedTempLaunchRecovery[]> {
+    const results: ManagedTempLaunchRecovery[] = [];
+    const key = keyOf(registry.scope);
+    for (const entry of registry.entries) {
+      for (const launch of entry.launches) {
+        if (launch.settled) continue;
+        const reservationId = `${key}.${entry.id}.${launch.id}`;
+        try {
+          const kind = await this.#launchQuiescence(directory, entry, launch);
+          launch.settled = true;
+          results.push({ reservationId, kind });
+        } catch (error) {
+          results.push({ reservationId, kind: 'protected', reason: error instanceof Error ? error.message : String(error) });
+        }
+      }
+    }
+    return results;
+  }
+
+  /** Discover and reconcile outstanding launches without a surviving caller ID. */
+  async reconcileLaunches(scope: ManagedTempScope): Promise<readonly ManagedTempLaunchRecovery[]> {
+    await this.#verifyScope(scope);
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, false);
+    return this.#withGuard(directory, async guard => {
+      const registry = await this.#loadScope(directory, key, guard);
+      const results = await this.#recoverLaunches(directory, registry);
+      if (results.some(result => result.kind !== 'protected')) await commitRegistry(directory, registry, guard);
+      return results;
+    });
+  }
+
+  /** Reconcile one reservation when its ID is already available. */
   async confirmQuiescence(reservationId: string): Promise<void> {
     const [key, id, nonce] = parseLaunchToken(reservationId);
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key, guard);
-      const launch = registry.entries.find(entry => entry.id === id)?.launches.find(candidate => candidate.id === nonce);
-      if (launch === undefined || launch.monitor === null) throw new TempOwnershipError('Managed temp launch has no verified borrower');
+      const entry = registry.entries.find(entry => entry.id === id);
+      const launch = entry?.launches.find(candidate => candidate.id === nonce);
+      if (entry === undefined || launch === undefined) throw new TempOwnershipError('Managed temp launch is unknown');
       if (launch.settled) return;
-      const receiptDirectory = join(directory, `launch-${nonce}`);
-      await privateDirectory(receiptDirectory, false);
-      const path = join(receiptDirectory, 'closed');
-      const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
-        .catch((cause: unknown) => { throw new TempOwnershipError('Managed temp launch has no drain proof', { cause }); });
-      try {
-        const info = await file.stat();
-        const expected = `CLOSED ${nonce} ${launch.monitor.pid} ${launch.monitor.identity}\n`;
-        if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o077) !== 0 || info.nlink !== 1
-          || info.size !== Buffer.byteLength(expected) || await file.readFile('utf8') !== expected) {
-          throw new TempOwnershipError('Managed temp launch drain proof differs from the bound borrower');
-        }
-      } finally { await file.close(); }
+      await this.#launchQuiescence(directory, entry, launch);
       launch.settled = true;
       await commitRegistry(directory, registry, guard);
     });
@@ -897,7 +949,8 @@ export class ManagedTempOwnership {
     const directory = await this.#scopeStorage(key, false);
     await this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key, guard);
-      let changed = false;
+      const recovered = await this.#recoverLaunches(directory, registry);
+      let changed = recovered.some(result => result.kind !== 'protected');
       for (const entry of registry.entries) {
         if (entry.state !== 'active' || entry.launches.some(launch => !launch.settled)) continue;
         const liveness = observeManagedTempOwner(entry.owner, this.#readOwner);

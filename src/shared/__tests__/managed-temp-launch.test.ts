@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, realpath, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import type { Duplex } from 'node:stream';
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../managed-temp-authority.js';
 import { MANAGED_TEMP_LAUNCH_MODE, ManagedTempOwnership, currentManagedTempOwner } from '../managed-temp-ownership.js';
-import type { LaunchReservation, TempLease } from '../managed-temp-ownership.js';
+import type { LaunchReservation } from '../managed-temp-ownership.js';
 import { readProcessIdentity } from '../daemon-process.js';
 import { runManagedTempProcess } from '../process-group.js';
 
@@ -40,24 +40,42 @@ async function setup(t: TestContext) {
   await execute(process.env['CC'] || 'cc', ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', nativeSource, '-o', binary]);
   const authority = await initializeManagedTempAuthority(base, state);
   const scope = await authority.resolve(checkout);
-  const leaseFile = join(root, 'lease.json'), marker = join(root, 'payload-marker.json');
+  const marker = join(root, 'payload-marker.json');
   const registryFile = join(state, 'scopes', scope.projectKey, 'entries.json');
   const registry = async () => JSON.parse(await readFile(registryFile, 'utf8')) as {
     entries: { state: string; launches: { id: string; monitor: { pid: number } | null; settled: boolean }[] }[];
   };
-  const run = (mode: string) => ['--import', 'tsx', controllerFixture, mode, state, checkout, binary, leaseFile, marker];
-  return { root, state, scope, authority, binary, marker, registry, run, leaseFile };
+  const run = (mode: string) => ['--import', 'tsx', controllerFixture, mode, state, checkout, binary, marker];
+  return { root, state, scope, authority, binary, marker, registry, run, registryFile };
 }
 
-test('a launcher crash before spawn leaves an unbound durable launch reservation', async t => {
+test('restart discovers and settles a never-started reservation with no returned identifier', async t => {
   const f = await setup(t);
   await assert.rejects(execute(process.execPath, f.run('before-spawn')), { code: 23 });
   const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
-  const reservation = JSON.parse(await readFile(`${f.leaseFile}.reservation`, 'utf8')) as LaunchReservation;
+  assert.equal((await f.registry()).entries[0]?.state, 'active');
+  const recovery = await ownership.reconcileLaunches(f.scope);
+  assert.equal(recovery.length, 1);
+  assert.equal(recovery[0]?.kind, 'never-started');
+  await ownership.observeInactivity(f.scope);
+  assert.equal((await f.registry()).entries[0]?.state, 'orphaned');
+  await assert.rejects(stat(f.marker), { code: 'ENOENT' });
+});
+
+test('legacy launch state without a verified borrower stays protected on restart', async t => {
+  const f = await setup(t);
+  await assert.rejects(execute(process.execPath, f.run('before-spawn')), { code: 23 });
+  const legacy = await f.registry();
+  const entry = legacy.entries[0];
+  assert.ok(entry);
+  entry.launches = entry.launches.map(({ id, monitor, settled }) => ({ id, monitor, settled }));
+  await writeFile(f.registryFile, JSON.stringify({ ...legacy, version: 2 }));
+  const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
+  const [unproven] = await ownership.reconcileLaunches(f.scope);
+  assert.equal(unproven?.kind, 'protected');
+  assert.match(unproven.reason, /no verified borrower/);
   await ownership.observeInactivity(f.scope);
   assert.equal((await f.registry()).entries[0]?.state, 'active');
-  await assert.rejects(ownership.confirmQuiescence(reservation.reservationId), /no verified borrower/);
-  await assert.rejects(stat(f.marker), { code: 'ENOENT' });
 });
 
 test('EOF after native readiness and before borrower binding prevents the real command from executing', async t => {
@@ -66,11 +84,11 @@ test('EOF after native readiness and before borrower binding prevents the real c
   await assert.rejects(stat(f.marker), { code: 'ENOENT' });
   const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
   await ownership.observeInactivity(f.scope);
-  assert.equal((await f.registry()).entries[0]?.state, 'active');
+  assert.equal((await f.registry()).entries[0]?.state, 'orphaned');
   assert.equal((await f.registry()).entries[0]?.launches[0]?.monitor, null);
 });
 
-test('a crashed launcher leaves bound descendants protected until native drain proof is reconciled', async t => {
+test('restart discovers a crashed launch and reconciles its native descendant drain receipt', async t => {
   const f = await setup(t);
   const launcher = spawn(process.execPath, f.run('bound'), { stdio: 'ignore' });
   const exited = once(launcher, 'exit');
@@ -82,20 +100,22 @@ test('a crashed launcher leaves bound descendants protected until native drain p
     const grandchildBirth = readProcessIdentity(children.grandchild);
     assert.ok(rootBirth);
     assert.ok(grandchildBirth);
-    const lease = JSON.parse(await readFile(f.leaseFile, 'utf8')) as TempLease;
     const active = (await f.registry()).entries[0];
     assert.equal(active?.state, 'active');
     assert.ok(active.launches[0]?.monitor);
     assert.equal(active.launches[0].settled, false);
-    const reservationId = `${lease.leaseId}.${active.launches[0].id}`;
     const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
-    await assert.rejects(ownership.confirmQuiescence(reservationId), /no drain proof/);
+    const pending = await ownership.reconcileLaunches(f.scope);
+    assert.equal(pending.length, 1);
+    assert.equal(pending[0]?.kind, 'protected');
 
     launcher.kill('SIGKILL');
     await exited;
-    await ownership.observeInactivity(f.scope);
-    assert.equal((await f.registry()).entries[0]?.state, 'active');
-    await waitFor(() => ownership.confirmQuiescence(reservationId), 'crash did not produce a native descendant drain receipt');
+    await waitFor(async () => {
+      const result = await ownership.reconcileLaunches(f.scope);
+      assert.equal(result[0]?.kind, 'drained');
+      assert.equal(result[0]?.reservationId, pending[0]?.reservationId);
+    }, 'crash did not produce a native descendant drain receipt');
     assert.equal(readProcessIdentity(children.child), undefined);
     assert.equal(readProcessIdentity(children.grandchild), undefined);
     await ownership.observeInactivity(f.scope);
@@ -104,6 +124,26 @@ test('a crashed launcher leaves bound descendants protected until native drain p
     if (launcher.exitCode === null && launcher.signalCode === null) launcher.kill('SIGKILL');
     await exited;
   }
+});
+
+test('restart preserves an armed launch with missing or mismatched drain proof', async t => {
+  const f = await setup(t);
+  await assert.rejects(execute(process.execPath, f.run('armed-no-go')), { code: 23 });
+  const ownership = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 10, launchSupervisor: f.binary });
+  const [pending, unarmed] = await ownership.reconcileLaunches(f.scope);
+  assert.equal(pending?.kind, 'protected');
+  assert.match(pending.reason, /no drain proof/);
+  assert.equal(unarmed?.kind, 'never-started');
+  const launchId = pending.reservationId.split('.').at(-1);
+  const receipt = join(dirname(f.registryFile), `launch-${launchId}`, 'closed');
+  await writeFile(receipt, 'CLOSED different-launch\n', { mode: 0o600 });
+
+  const [mismatched] = await ownership.reconcileLaunches(f.scope);
+  assert.equal(mismatched?.kind, 'protected');
+  assert.match(mismatched.reason, /differs from the bound borrower/);
+  await ownership.observeInactivity(f.scope);
+  assert.equal((await f.registry()).entries[0]?.state, 'active');
+  await assert.rejects(stat(f.marker), { code: 'ENOENT' });
 });
 
 test('a managed launch can release after verified drain while missing supervision keeps the lease protected', async t => {

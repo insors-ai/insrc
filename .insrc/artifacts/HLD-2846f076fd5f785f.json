@@ -22,7 +22,7 @@
     "epicSlug": "linked-scratchpads-vs-code",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 9,
         "contentHash": "2e0153163c31063ba1272ed29497be9beb09b7a9a72774a4d203b3a0b01f9e9e",
@@ -33,9 +33,20 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 9,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T07:58:22.310Z"
+      }
     },
     "envelope": {
+      "description": "",
+      "references": [],
       "attachments": []
     },
     "revision": 9

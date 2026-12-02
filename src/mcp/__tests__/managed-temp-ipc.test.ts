@@ -10,6 +10,8 @@ import type { Duplex } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { openManagedTempAuthority } from '../../shared/managed-temp-authority.js';
+import { RPC_AUDIT } from '../../daemon/repo-call-audit.js';
+import { methodClasses } from '../../daemon/threads/method-class.js';
 import { readProcessIdentity } from '../../shared/daemon-process.js';
 import { currentManagedTempOwner, MANAGED_TEMP_LAUNCH_MODE, ManagedTempOwnership } from '../../shared/managed-temp-ownership.js';
 import type { LaunchReservation, TempEvidenceHold, TempLease } from '../../shared/managed-temp-ownership.js';
@@ -59,6 +61,10 @@ test('managed temp MCP and Unix IPC verify repository and kernel-owned lease sco
 		assert.ok(names.includes(`insrc_temp_${name}`));
 	}
 	assert.equal(names.includes('insrc_temp_bind_borrower'), false);
+	for (const method of ['temp.openLaunch', 'temp.armBorrower', 'temp.confirmLaunch']) {
+		assert.equal(methodClasses.classOf(method), 'session');
+		assert.equal(RPC_AUDIT[method]?.kind, 'daemon-store');
+	}
 	assert.deepEqual(body(await call('readiness')), { status: 'ready' });
 	assert.deepEqual(body(await call('readiness', { fullProjectPath: foreign })), { status: 'scope-denied' });
 	await assert.rejects(stat(state), { code: 'ENOENT' });

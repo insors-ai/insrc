@@ -71,10 +71,13 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['temp.renew', 'session', false],
 	['temp.release', 'session', false],
 	['temp.prepareLaunch', 'session', false],
+	['temp.openLaunch', 'session', false],
 	['temp.pin', 'session', false],
 	['temp.retirePin', 'session', false],
 	['temp.readiness', 'session', false],
 	['temp.bindBorrower', 'session', false],
+	['temp.armBorrower', 'session', false],
+	['temp.confirmLaunch', 'session', false],
 	// Full-runtime diagnostic; the admin worker's limited handler map does not serve it.
 	['daemon.qualificationState', 'session', false],
 	['access.revoke', 'session', false],

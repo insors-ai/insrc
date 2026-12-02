@@ -265,6 +265,50 @@
           "revision": 11,
           "at": "2026-12-02T15:42:55.573Z",
           "externalId": "7350795446"
+        },
+        {
+          "target": {
+            "entityId": "HLD-2846f076fd5f785f",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/HLD.md"
+          },
+          "revision": 12,
+          "at": "2026-12-02T18:04:08.640Z",
+          "externalId": "7353910428"
+        },
+        {
+          "target": {
+            "entityId": "HLD-2846f076fd5f785f",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/ux-mock.html"
+          },
+          "revision": 12,
+          "at": "2026-12-02T18:04:10.485Z",
+          "externalId": "7353910840"
+        },
+        {
+          "target": {
+            "entityId": "HLD-2846f076fd5f785f",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/sequence-diagram.html"
+          },
+          "revision": 12,
+          "at": "2026-12-02T18:04:12.174Z",
+          "externalId": "7353911327"
+        },
+        {
+          "target": {
+            "entityId": "HLD-2846f076fd5f785f",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/component-dependency.html"
+          },
+          "revision": 12,
+          "at": "2026-12-02T18:04:13.710Z",
+          "externalId": "7353911682"
         }
       ],
       "binding": {

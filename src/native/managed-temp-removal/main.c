@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/syscall.h>
+#include <sys/utsname.h>
 #include <unistd.h>
 
 enum { MAX_ENTRIES = 4096, MAX_REL = 4096, MAX_DEPTH = 32, MAX_MANIFEST = 8 * 1024 * 1024 };
@@ -46,17 +47,18 @@ static int same_mount(int fd) {
  return statx(fd, "", AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW, STATX_MNT_ID, &info) == 0
   && (info.stx_mask & STATX_MNT_ID) && info.stx_mnt_id == expected_mount;
 }
-static int supported_mount(void) {
+static const char *supported_mount(void) {
  FILE *mounts = fopen("/proc/self/mountinfo", "re");
- if (!mounts) return 0;
+ if (!mounts) return NULL;
  char *line = NULL;
  size_t capacity = 0;
- int supported = 0;
+ const char *supported = NULL;
  while (getline(&line, &capacity, mounts) >= 0) {
   uint64_t id;
   if (sscanf(line, "%" SCNu64, &id) != 1 || id != expected_mount) continue;
   const char *filesystem = strstr(line, " - ");
-  if (filesystem) supported = !strncmp(filesystem + 3, "ext4 ", 5) || !strncmp(filesystem + 3, "tmpfs ", 6);
+  if (filesystem && !strncmp(filesystem + 3, "ext4 ", 5)) supported = "ext4";
+  if (filesystem && !strncmp(filesystem + 3, "tmpfs ", 6)) supported = "tmpfs";
   break;
  }
  free(line);
@@ -203,19 +205,30 @@ static int publish_receipt(const char *path, const char *digest) {
 int main(int argc, char **argv) {
  int checking = argc > 1 && !strcmp(argv[1], "check");
  int staging = argc > 1 && !strcmp(argv[1], "stage");
- if ((checking || staging) ? argc != 9 : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
+ int probing = argc > 1 && !strcmp(argv[1], "probe");
+ if (probing ? argc != 6 : (checking || staging) ? argc != 9 : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
  uint64_t device, inode;
- const char *target = argv[6], *quarantine = argv[7];
- if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode) || !parse_id(argv[5], &expected_mount)
-  || !relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')
-  || strncmp(quarantine, ".insrc-quarantine-", 18) || strlen(quarantine) != 54 || !strcmp(target, quarantine)) return 2;
+ if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)
+  || !parse_id(argv[5], &expected_mount)) return 2;
  int root = open(argv[2], O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
  struct stat s;
  struct statfs volume;
  if (root < 0 || fstat(root, &s) < 0 || (uint64_t)s.st_dev != device || (uint64_t)s.st_ino != inode
   || !same_mount(root) || fstatfs(root, &volume) < 0 || (volume.f_type != 0xef53 && volume.f_type != 0x01021994)
-  || !supported_mount()
-  || s.st_uid != getuid() || (s.st_mode & 077) || !load_manifest(argv[8])) return 3;
+  || s.st_uid != getuid() || (s.st_mode & 077)) return 3;
+ const char *filesystem = supported_mount();
+ if (!filesystem) return 3;
+ if (probing) {
+  struct utsname kernel;
+  int anchor = open_beneath(root, ".", O_PATH | O_DIRECTORY);
+  if (anchor < 0 || !same_mount(anchor) || uname(&kernel) < 0) return 3;
+  close(anchor);
+  return printf("insrc-managed-temp-removal-v1 %s %s %s %s\n", kernel.sysname, kernel.machine, kernel.release, filesystem) > 0 ? 0 : 3;
+ }
+ const char *target = argv[6], *quarantine = argv[7];
+ if (!relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')
+  || strncmp(quarantine, ".insrc-quarantine-", 18) || strlen(quarantine) != 54 || !strcmp(target, quarantine)) return 2;
+ if (!load_manifest(argv[8])) return 3;
  char parent_path[MAX_REL];
  strcpy(parent_path, target);
  char *last = strrchr(parent_path, '/');

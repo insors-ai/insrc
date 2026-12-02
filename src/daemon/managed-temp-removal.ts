@@ -1,21 +1,27 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { access, open } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { z } from 'zod';
-import type { ManagedTempAuthority } from '../shared/managed-temp-authority.js';
+import type { ManagedTempAuthority, ManagedTempScope } from '../shared/managed-temp-authority.js';
 import { currentManagedTempOwner, ManagedTempOwnership, observeManagedTempOwner } from '../shared/managed-temp-ownership.js';
 import type { ClaimResult, ManagedTempCleanupClaim, ProvenAbsentObservation, RegisteredObservation } from '../shared/managed-temp-ownership.js';
 import type { TempSubtreeProof } from './managed-temp-stability.js';
+import { sampleManagedTempVolume } from './managed-temp-policy.js';
 
 const execute = promisify(execFile);
 const idPattern = /^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})\.[a-f0-9-]{36}$/;
 const limit = 8 * 1024 * 1024;
 const digest = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const hex = z.string().regex(/^[a-f0-9]{64}$/);
+// Each signature requires the real-mount and interrupted-deletion qualification suite.
+const qualifiedNativePaths = new Set([
+  'insrc-managed-temp-removal-v1 Linux x86_64 7.0.0-44-generic ext4\n',
+  'insrc-managed-temp-removal-v1 Linux x86_64 7.0.0-44-generic tmpfs\n',
+]);
 const manifestSchema = z.object({
   version: z.literal(1),
   claim: z.unknown(),
@@ -32,8 +38,6 @@ export type TempRemovalResult =
   | Exclude<ClaimResult, { kind: 'granted' }>;
 
 export interface TempRemovalOptions {
-  /** The supervisor admits only a positively qualified Linux/filesystem path. */
-  readonly qualified: boolean;
   readonly binary?: string;
 }
 
@@ -89,7 +93,7 @@ export class ManagedTempRemoval {
   readonly #binary: string;
   readonly #directory: string;
 
-  constructor(authority: ManagedTempAuthority, readonly options: TempRemovalOptions) {
+  constructor(authority: ManagedTempAuthority, options: TempRemovalOptions = {}) {
     this.#directory = authority.stateDirectory;
     this.#binary = options.binary ?? fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal', import.meta.url));
     this.storage = new ManagedTempOwnership(authority, {
@@ -98,14 +102,20 @@ export class ManagedTempRemoval {
         const paths = claimPaths(this.#directory, claim.claimId);
         const record = await readJournal(claim, paths);
         const receipt = await readPrivate(paths.receipt);
-        return record?.hash === hash && receipt?.toString('ascii') === `REMOVED ${hash}\n`;
+        return record?.hash === hash && receipt?.equals(Buffer.from(`REMOVED ${hash}\n`, 'ascii')) === true;
       },
     });
   }
 
-  async available(): Promise<boolean> {
-    if (process.platform !== 'linux' || !this.options.qualified) return false;
-    return access(this.#binary, constants.X_OK).then(() => true, () => false);
+  async available(scope: ManagedTempScope, identity: Candidate['rootIdentity'], mount: string): Promise<boolean> {
+    if (process.platform !== 'linux') return false;
+    try {
+      const { stdout } = await execute(this.#binary, ['probe', scope.root, identity.device, identity.inode, mount],
+        { env: {}, timeout: 1000, maxBuffer: 1024 });
+      return qualifiedNativePaths.has(stdout);
+    } catch {
+      return false;
+    }
   }
 
   async #apply(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>): Promise<TempRemovalResult> {
@@ -130,11 +140,13 @@ export class ManagedTempRemoval {
   }
 
   async remove(observation: Candidate, proof: TempSubtreeProof): Promise<TempRemovalResult> {
-    if (!await this.available()) return { kind: 'blocked', reason: 'Managed temp native removal is disabled' };
     const key = observation.scope.kind === 'project' ? observation.scope.projectKey : observation.scope.scopeKey;
     if (proof.scopeKey !== key || proof.target !== observation.target || !isDeepStrictEqual(proof.identity, observation.identity)
       || !isDeepStrictEqual(proof.rootIdentity, observation.rootIdentity) || proof.entries.length === 0) {
       return { kind: 'stale', reason: 'Managed temp removal proof differs from authority observation' };
+    }
+    if (!await this.available(observation.scope, observation.rootIdentity, proof.mount)) {
+      return { kind: 'blocked', reason: 'Managed temp native removal is disabled for this runtime or mount' };
     }
     const grant = await this.storage.compareAndClaim(observation);
     if (grant.kind !== 'granted') return grant;
@@ -155,7 +167,6 @@ export class ManagedTempRemoval {
   }
 
   async recover(claim: ManagedTempCleanupClaim, priorNativeDrained: boolean): Promise<TempRemovalResult> {
-    if (!await this.available()) return { kind: 'blocked', reason: 'Managed temp native removal is disabled' };
     const claimant = claim.claimant;
     if (!priorNativeDrained || claimant === null) {
       return { kind: 'unresolved', claimId: claim.claimId, reason: 'Prior managed temp removal actor is not proven drained' };
@@ -165,6 +176,10 @@ export class ManagedTempRemoval {
       return { kind: 'unresolved', claimId: claim.claimId, reason: 'Prior managed temp claimant is live or uncertain' };
     }
     try {
+      const { mount } = await sampleManagedTempVolume(claim.scope, claim.rootIdentity);
+      if (!await this.available(claim.scope, claim.rootIdentity, mount)) {
+        return { kind: 'blocked', reason: 'Managed temp native removal is disabled for this runtime or mount' };
+      }
       return await this.#apply(claim, claimPaths(this.#directory, claim.claimId));
     } catch (error) {
       return { kind: 'unresolved', claimId: claim.claimId, reason: error instanceof Error ? error.message : String(error) };

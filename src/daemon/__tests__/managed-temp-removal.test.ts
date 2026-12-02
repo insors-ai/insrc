@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { release, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -15,7 +15,10 @@ import { scanManagedTempSubtree } from '../managed-temp-stability.js';
 
 const execute = promisify(execFile);
 const source = fileURLToPath(new URL('../../native/managed-temp-removal/main.c', import.meta.url));
-const linux = { skip: process.platform !== 'linux' };
+const linux = {
+  skip: process.platform === 'linux' && process.arch === 'x64' && release() === '7.0.0-44-generic'
+    ? false : 'requires the qualified Linux kernel and architecture',
+};
 
 async function fixture(t: TestContext, parent = tmpdir()) {
   const root = await mkdtemp(join(parent, 'insrc-native-removal-'));
@@ -29,7 +32,7 @@ async function fixture(t: TestContext, parent = tmpdir()) {
   await execute(process.env['CC'] ?? 'cc', ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', source, '-o', binary]);
   const authority = await initializeManagedTempAuthority(payload, state);
   const scope = await authority.resolve(checkout);
-  const removal = new ManagedTempRemoval(authority, { qualified: true, binary });
+  const removal = new ManagedTempRemoval(authority, { binary });
   const owner = currentManagedTempOwner();
   const lease = await removal.storage.allocate(scope, 'evidence', owner);
   const target = lease.entry.id;
@@ -45,9 +48,14 @@ async function fixture(t: TestContext, parent = tmpdir()) {
     return { observation, proof: scan.proof };
   };
   const reopen = async (helper = binary) => new ManagedTempRemoval(
-    await openManagedTempAuthority(state), { qualified: true, binary: helper },
+    await openManagedTempAuthority(state), { binary: helper },
   );
   return { root, scope, state, binary, removal, owner, target, child, observe, reopen, lease };
+}
+
+async function actor(f: Awaited<ReturnType<typeof fixture>>, script: string, body: string) {
+  await copyFile(f.binary, script + '.native');
+  await writeFile(script, '#!/bin/sh\nif [ "$1" = probe ]; then exec "$0.native" "$@"; fi\n' + body, { mode: 0o700 });
 }
 
 test('a new evidence pin prevents native removal of the older observation', linux, async t => {
@@ -55,7 +63,7 @@ test('a new evidence pin prevents native removal of the older observation', linu
   const stale = await f.observe();
   await f.removal.storage.pin(f.scope, f.target, f.owner);
   const helper = join(f.root, 'unexpected-start');
-  await writeFile(helper, '#!/bin/sh\n: > "$0.started"\nexit 23\n', { mode: 0o700 });
+  await actor(f, helper, ': > "$0.started"\nexit 23\n');
   const removal = await f.reopen(helper);
   assert.equal((await removal.remove(stale.observation, stale.proof)).kind, 'stale');
   await assert.rejects(lstat(helper + '.started'), { code: 'ENOENT' });
@@ -83,11 +91,27 @@ test('the native handoff rejects descendant mutation and scope replacement', lin
   ]), { code: 3 });
 });
 
+test('an unqualified runtime is disabled before a claim or recovery starts', linux, async t => {
+  const f = await fixture(t);
+  const { observation, proof } = await f.observe();
+  const script = join(f.root, 'unsupported');
+  await writeFile(script, '#!/bin/sh\nif [ "$1" = probe ]; then printf "insrc-managed-temp-removal-v1 Linux x86_64 unknown tmpfs\\n"; else : > "$0.started"; fi\n', { mode: 0o700 });
+  const unsupported = await f.reopen(script);
+  assert.equal((await unsupported.remove(observation, proof)).kind, 'blocked');
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), []);
+  assert.equal((await f.removal.storage.compareAndClaim(observation)).kind, 'granted');
+  const [claim] = await f.removal.storage.listCleanupClaims(f.scope);
+  assert.ok(claim);
+  assert.equal((await unsupported.recover(claim, true)).kind, 'blocked');
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), [claim]);
+  await assert.rejects(lstat(script + '.started'), { code: 'ENOENT' });
+});
+
 test('native removal rejects a same-device bind mount with its own mount identity', linux, async t => {
   const f = await fixture(t);
   const { observation, proof } = await f.observe();
   const script = join(f.root, 'stage-stop');
-  await writeFile(script, '#!/bin/sh\nexit 23\n', { mode: 0o700 });
+  await actor(f, script, 'exit 23\n');
   const removal = await f.reopen(script);
   assert.equal((await removal.remove(observation, proof)).kind, 'unresolved');
   const [claim] = await removal.storage.listCleanupClaims(f.scope);
@@ -121,18 +145,35 @@ test('restart recovers a staged claim with an exact durable receipt and preserve
     const f = await fixture(t);
     const { observation, proof } = await f.observe();
     const script = join(f.root, 'stage-stop');
-    await writeFile(script, '#!/bin/sh\n"$0.native" stage "$2" "$3" "$4" "$5" "$6" "$7" "$8" || exit 24\nexit 23\n', { mode: 0o700 });
-    await copyFile(f.binary, script + '.native');
+    if (partial) {
+      const interposer = join(f.root, 'interrupt.c');
+      await writeFile(interposer, `
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <unistd.h>
+int unlinkat(int parent, const char *name, int flags) {
+  int (*actual)(int, const char *, int) = dlsym(RTLD_NEXT, "unlinkat");
+  int result = actual(parent, name, flags);
+  if (result == 0) _exit(91);
+  return result;
+}
+`);
+      await execute(process.env['CC'] ?? 'cc', ['-shared', '-fPIC', interposer, '-o', script + '.so', '-ldl']);
+    }
+    await actor(f, script, partial
+      ? 'LD_PRELOAD="$0.so" exec "$0.native" "$@"\n'
+      : '"$0.native" stage "$2" "$3" "$4" "$5" "$6" "$7" "$8" || exit 24\nexit 23\n');
     const interrupted = await f.reopen(script);
-    assert.equal((await interrupted.remove(observation, proof)).kind, 'unresolved');
+    const attempt = await interrupted.remove(observation, proof);
+    assert.equal(attempt.kind, 'unresolved');
     const [claim] = await interrupted.storage.listCleanupClaims(f.scope);
     assert.ok(claim);
     const quarantined = join(f.scope.root, claim.quarantineTarget, 'original');
-    assert.equal(await readFile(quarantined, 'utf8'), 'protected data');
+    if (partial) await assert.rejects(lstat(quarantined), { code: 'ENOENT' });
+    else assert.equal(await readFile(quarantined, 'utf8'), 'protected data');
     await assert.rejects(lstat(f.lease.entry.path), { code: 'ENOENT' });
     const restarted = await f.reopen();
     assert.equal((await restarted.recover(claim, false)).kind, 'unresolved');
-    if (partial) await rm(quarantined);
     const recovered = await restarted.recover(claim, true);
     if (partial) {
       assert.equal(recovered.kind, 'unresolved');
@@ -146,4 +187,24 @@ test('restart recovers a staged claim with an exact durable receipt and preserve
       assert.match(await readFile(join(f.state, `sweep-removal-${claim.claimId}.receipt`), 'utf8'), /^REMOVED [a-f0-9]{64}\n$/);
     }
   }
+});
+
+test('a receipt with a changed high bit cannot retire a native removal fence', linux, async t => {
+  const f = await fixture(t);
+  const { observation, proof } = await f.observe();
+  const script = join(f.root, 'corrupt-receipt');
+  await actor(f, script, '"$0.native" "$@" || exit 24\nprintf "\\322" | dd of="$9" bs=1 count=1 conv=notrunc status=none\n');
+  const removal = await f.reopen(script);
+  const result = await removal.remove(observation, proof);
+  assert.equal(result.kind, 'unresolved');
+  const [claim] = await removal.storage.listCleanupClaims(f.scope);
+  assert.ok(claim);
+  assert.equal((await f.removal.recover(claim, true)).kind, 'unresolved');
+  assert.deepEqual(await removal.storage.listCleanupClaims(f.scope), [claim]);
+  const path = join(f.state, `sweep-removal-${claim.claimId}.receipt`);
+  const altered = await readFile(path);
+  assert.equal(altered[0], 0xd2);
+  altered[0] = 0x52;
+  await writeFile(path, altered);
+  assert.equal((await f.removal.recover(claim, true)).kind, 'removed');
 });

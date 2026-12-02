@@ -18,7 +18,19 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "PLAN-05067746c91deddd-s4",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/S004/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-02T09:33:29.865Z",
+          "externalId": "7341099446"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#463",

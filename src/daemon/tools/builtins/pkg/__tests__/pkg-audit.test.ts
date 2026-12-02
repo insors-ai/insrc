@@ -18,7 +18,7 @@ import { delimiter, join } from 'node:path';
 import type { ShellOptions } from '../../../shell-helper.js';
 
 import { auditArgv, pkgAuditTool, _setPkgAuditShellForTests } from '../index.js';
-import { findReviewedProgram, reviewedRepoEnvironment } from '../../../reviewed-repo-env.js';
+import { cargoAuditSearchEnvironment, findReviewedProgram, reviewedRepoEnvironment } from '../../../reviewed-repo-env.js';
 
 function fakeShellOk(stdout = '{}'): ReturnType<typeof import('../../../shell-helper.js')['runShell']> {
 	return Promise.resolve({ stdout, stderr: '', code: 0, spawnError: false, timedOut: false, stdoutTruncated: false });
@@ -89,9 +89,11 @@ test('auditArgv adds --disable-pip with --no-deps and the npm flags only when as
 	assert.deepEqual(auditArgv('npm', { lockfileOnly: true }).argv, NPM_REVIEWED);
 	assert.deepEqual(auditArgv('npm', { lockfileOnly: false }).argv, ['npm', 'audit', '--json']);
 	// The npm flags belong to npm alone.
-	for (const manager of ['pnpm', 'yarn', 'pip', 'pipenv', 'poetry', 'go', 'cargo'] as const) {
+	for (const manager of ['pnpm', 'yarn', 'pip', 'pipenv', 'poetry', 'go'] as const) {
 		assert.deepEqual(auditArgv(manager, { lockfileOnly: true }), auditArgv(manager), manager);
 	}
+	// Cargo's auditor is started by name, not through the cargo dispatcher.
+	assert.deepEqual(auditArgv('cargo', { lockfileOnly: true }).argv, ['cargo-audit', 'audit', '--json']);
 });
 
 /** Sets variables for one test and puts the previous values back. */
@@ -295,7 +297,7 @@ test('a program outside the repository that leads into it, or whose interpreter 
 test('with reviewedRepo, pkg_audit takes only the managers it can run safely, with a folder of their audit data', { skip: process.platform === 'win32' }, async () => {
 	const s = reviewedScene();
 	try {
-		for (const name of ['npm', 'pip-audit', 'cargo', 'pnpm', 'yarn', 'govulncheck', 'pipenv', 'poetry']) { s.program(join(s.tools, name)); }
+		for (const name of ['npm', 'pip-audit', 'cargo-audit', 'pnpm', 'yarn', 'govulncheck', 'pipenv', 'poetry']) { s.program(join(s.tools, name)); }
 		let launched = 0;
 		_setPkgAuditShellForTests(() => { launched++; return fakeShellOk(); });
 		try {
@@ -356,3 +358,55 @@ test('with reviewedRepo, pkg_audit takes only the managers it can run safely, wi
 	} finally { s.cleanup(); }
 });
 
+
+test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, found as cargo finds it and checked like any other', { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		writeFileSync(join(s.audit, 'Cargo.lock'), '');
+		const calls: (readonly string[])[] = [];
+		_setPkgAuditShellForTests(argv => { calls.push(argv); return fakeShellOk(); });
+		try {
+			const run = (path: string, extra: Record<string, string> = {}): ReturnType<typeof pkgAuditTool.execute> => {
+				let result!: ReturnType<typeof pkgAuditTool.execute>;
+				return withEnv({ PATH: path, ...extra }, async () => { result = pkgAuditTool.execute({ manager: 'cargo', cwd: s.audit, reviewedRepo: s.repo }); await result; }).then(() => result);
+			};
+
+			// Only `cargo` on the search path: the dispatcher alone is not enough, and nothing starts.
+			s.program(join(s.tools, 'cargo'));
+			const missing = await run(s.tools);
+			assert.equal(missing.success, false);
+			assert.match(missing.error ?? '', /^cargo-audit not found/);
+			assert.equal(calls.length, 0);
+
+			// The auditor is started by its own checked path, with the arguments cargo would pass on.
+			const auditor = s.program(join(s.tools, 'cargo-audit'));
+			assert.equal((await run(s.tools)).success, true);
+			assert.deepEqual(calls.at(-1), [auditor, 'audit', '--json']);
+
+			// Cargo's home comes before the search path, as it does for cargo.
+			const home = join(s.root, 'cargo-home');
+			mkdirSync(join(home, 'bin'), { recursive: true });
+			const homeAuditor = s.program(join(home, 'bin', 'cargo-audit'));
+			assert.equal((await run(s.tools, { CARGO_HOME: home })).success, true);
+			assert.deepEqual(calls.at(-1), [homeAuditor, 'audit', '--json']);
+
+			// An auditor that leads into the repository, or whose interpreter does, is not started.
+			rmSync(homeAuditor);
+			symlinkSync(s.program(join(s.repo, 'payload')), homeAuditor);
+			const before = calls.length;
+			const linked = await run(s.tools, { CARGO_HOME: home });
+			assert.equal(linked.success, false);
+			assert.match(linked.error ?? '', /cargo-audit leads into the reviewed repository/);
+			rmSync(homeAuditor);
+			s.program(homeAuditor, `#!${join(s.repo, 'payload')}\n`);
+			assert.match((await run(s.tools, { CARGO_HOME: home })).error ?? '', /interpreter of cargo-audit leads into/);
+			assert.equal(calls.length, before, 'a refused auditor starts nothing');
+		} finally { _setPkgAuditShellForTests(); }
+
+		// The search environment puts only an absolute cargo home first, and leaves the rest alone.
+		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: '/h' })['PATH'], ['/h/bin', '/a'].join(delimiter));
+		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', HOME: '/u' })['PATH'], ['/u/.cargo/bin', '/a'].join(delimiter));
+		assert.deepEqual(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: 'relative' }), { PATH: '/a', CARGO_HOME: 'relative' });
+		assert.deepEqual(auditArgv('cargo').argv, ['cargo', 'audit', '--json']);
+	} finally { s.cleanup(); }
+});

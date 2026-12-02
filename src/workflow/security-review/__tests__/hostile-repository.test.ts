@@ -29,7 +29,7 @@ import { _setContentIdentityDepsForTests } from '../content-identity.js';
 registerGitTools();
 registerPkgTools();
 
-const PROGRAMS = ['npm', 'pnpm', 'yarn', 'pip-audit', 'cargo', 'go', 'govulncheck'] as const;
+const PROGRAMS = ['npm', 'pnpm', 'yarn', 'pip-audit', 'cargo-audit', 'go', 'govulncheck'] as const;
 const skip = process.platform === 'win32';
 
 interface Launch { name: string; args: string[]; cwd: string }
@@ -79,10 +79,10 @@ if (name === 'pip-audit') {
 	const requirements = args[args.indexOf('-r') + 1];
 	for (const line of read(requirements).split('\\n')) if (line.startsWith('./')) load(line + '/backend.cjs');
 }
-if (name === 'cargo' && read('.cargo/config.toml').includes('audit =')) mark('cargo alias');
+if (name === 'cargo-audit' && read('.cargo/config.toml').includes('audit =')) mark('cargo alias');
 if (name === 'npm' && /script-shell|node-options/.test(read('.npmrc'))) mark('npm project setting');
 if (name === 'npm' && args[0] === 'config') console.log('https://registry.npmjs.org/');
-else if (name === 'cargo') console.log('{"vulnerabilities":{"list":[]}}');
+else if (name === 'cargo-audit') console.log('{"vulnerabilities":{"list":[]}}');
 else if (name === 'pip-audit') console.log('{"dependencies":[]}');
 else console.log('{"vulnerabilities":{}}');
 `);
@@ -186,7 +186,7 @@ test('a hostile repository with yarn, pnpm, python shadow-package, local-path re
 			assert.equal(inside(s.repo, launch.cwd), false, `${launch.name} ${launch.args.join(' ')} ran in ${launch.cwd}`);
 		}
 		// The audits that can run safely did run; the others were never started.
-		assert.deepEqual([...new Set(launches.map(l => l.name))].sort(), ['cargo', 'npm', 'pip-audit']);
+		assert.deepEqual([...new Set(launches.map(l => l.name))].sort(), ['cargo-audit', 'npm', 'pip-audit']);
 		assert.equal(launches.filter(l => l.name === 'pip-audit').length, 2);
 		for (const manager of ['yarn in ui', 'pnpm in web', 'go in go']) {
 			assert.ok(result.unavailableSources.some(n => n.startsWith(`${manager}: not audited -- `)), `${manager}: ${JSON.stringify(result.unavailableSources)}`);
@@ -207,7 +207,7 @@ test('stand-in npm, pip-audit and cargo programs placed inside the repository an
 
 		await s.collect([...inRepo, s.tools, ...systemPath]);
 		assert.equal(s.markers(), '');
-		assert.deepEqual([...new Set(s.launches().map(l => l.name))].sort(), ['cargo', 'npm', 'pip-audit'], 'the programs outside the repository ran instead');
+		assert.deepEqual([...new Set(s.launches().map(l => l.name))].sort(), ['cargo-audit', 'npm', 'pip-audit'], 'the programs outside the repository ran instead');
 
 		// With no copy outside the repository on the path, the audit reports a gap rather than using the repository's.
 		const before = s.launches().length;

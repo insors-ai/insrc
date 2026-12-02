@@ -131,6 +131,20 @@ function interpreterLine(file: string): string[] | undefined {
 }
 
 /**
+ * The search environment for `cargo-audit`, the program `cargo audit` would
+ * start: cargo looks in its home's `bin` folder before the search path, so the
+ * same order is used. `env` is the reduced environment, whose cargo home (if any)
+ * is already known to lie outside the repository.
+ */
+export function cargoAuditSearchEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+	const cargoHome = env['CARGO_HOME'] ?? (env['HOME'] !== undefined && isAbsolute(env['HOME']) ? join(env['HOME'], '.cargo') : undefined);
+	if (cargoHome === undefined || !isAbsolute(cargoHome)) { return env; }
+	const key = Object.keys(env).find(name => (process.platform === 'win32' ? name.toUpperCase() : name) === 'PATH') ?? 'PATH';
+	const searchPath = env[key];
+	return { ...env, [key]: [join(cargoHome, 'bin'), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
+}
+
+/**
  * Where `name` is on `env`'s search path, provided neither it nor the
  * interpreter its '#!' line names reaches into `reviewedRepo` -- a program
  * outside the repository may be a link into it. The caller starts exactly the

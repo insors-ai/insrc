@@ -10,7 +10,7 @@
 import { promises as fs } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { runShell } from '../../shell-helper.js';
-import { findReviewedProgram, isInsideRepo, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
+import { cargoAuditSearchEnvironment, findReviewedProgram, isInsideRepo, reviewedRepoEnvironment } from '../../reviewed-repo-env.js';
 import { registerTool } from '../../registry.js';
 import type {
   Tool, ToolApprovalGate, ToolInput, ToolResult,
@@ -202,7 +202,10 @@ export function auditArgv(manager: Manager, opts: AuditArgvOpts = {}): { argv: s
         ? { argv: pipAuditArgv(opts.requirementsPath), expectsJson: true, nonZeroOk: true }
         : { argv: ['poetry', 'audit'], expectsJson: false, nonZeroOk: true };
     case 'go':     return { argv: ['govulncheck', './...'],      expectsJson: false, nonZeroOk: true };
-    case 'cargo':  return { argv: ['cargo', 'audit', '--json'],  expectsJson: true,  nonZeroOk: true };
+    // `cargo audit` makes cargo look for the `cargo-audit` program on its own; started from a
+    // reviewed repository's audit that second program would go unchecked, so the program
+    // is started by name instead (the same arguments cargo would pass on).
+    case 'cargo':  return { argv: opts.lockfileOnly === true ? ['cargo-audit', 'audit', '--json'] : ['cargo', 'audit', '--json'], expectsJson: true, nonZeroOk: true };
   }
 }
 
@@ -586,7 +589,7 @@ export const pkgAuditTool: Tool = {
     let env: NodeJS.ProcessEnv | undefined;
     if (reviewedRepo !== undefined) {
       env = reviewedRepoEnvironment(reviewedRepo);
-      const program = findReviewedProgram(argv[0]!, reviewedRepo, env);
+      const program = findReviewedProgram(argv[0]!, reviewedRepo, argv[0] === 'cargo-audit' ? cargoAuditSearchEnvironment(env) : env);
       if (!program.ok) { return fail('pkg_audit', program.reason); }
       // What was checked is what runs.
       command = [program.path, ...argv.slice(1)];

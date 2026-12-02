@@ -221,11 +221,14 @@ export function createConfigSyncEngine(deps: ConfigSyncDeps): ConfigSyncEngine {
   };
 
   return {
-    async pullFromDaemon(): Promise<void> {
+    async pullFromDaemon(signal?: AbortSignal): Promise<void> {
+      if (signal?.aborted) return;
+      const timeout = signal === undefined ? undefined : 5_000;
       let snapshot;
       try {
-        snapshot = await gateway.catalog();
+        snapshot = await gateway.catalog(timeout);
       } catch (err) {
+        if (signal?.aborted) return;
         // Daemon unreachable — leave the native mirror at its last-known values.
         const message = err instanceof Error ? err.message : String(err);
         notifier.error(`insrc: could not read daemon config — ${message}`);
@@ -236,11 +239,13 @@ export function createConfigSyncEngine(deps: ConfigSyncDeps): ConfigSyncEngine {
       // config (config.catalog omits models.tasks.*). Fetch it once, and only when
       // needed; a raw-read failure degrades the per-role keys ONLY (global keys
       // still sync), leaving those settings at their last-known values.
+      if (signal?.aborted) return;
       let raw: Record<string, unknown> | undefined;
       if (keyMap.entries.some((e) => e.source === 'raw')) {
         try {
-          raw = await gateway.rawConfig();
+          raw = await gateway.rawConfig(timeout);
         } catch (err) {
+          if (signal?.aborted) return;
           const message = err instanceof Error ? err.message : String(err);
           // Distinct from the whole-config read failure: only the per-role
           // overrides degrade here; the global keys still synced from the catalog.
@@ -249,6 +254,7 @@ export function createConfigSyncEngine(deps: ConfigSyncDeps): ConfigSyncEngine {
         }
       }
 
+      if (signal?.aborted) return;
       const next = new Map<string, unknown>();
       for (const entry of keyMap.entries) {
         if (entry.source === 'raw') {
@@ -270,6 +276,7 @@ export function createConfigSyncEngine(deps: ConfigSyncDeps): ConfigSyncEngine {
       // reload storm — the k5 loop-suppression UX proper is still s3's).
       lastSyncedSnapshot = next;
       for (const [nativeKey, value] of next) {
+        if (signal?.aborted) return;
         try {
           await settings.write(nativeKey, value);
         } catch {

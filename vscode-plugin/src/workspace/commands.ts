@@ -27,6 +27,7 @@ export interface WorkspaceOfferDeps {
   registrar: WorkspaceRegistrar;
   folders: WorkspaceFolders;
   prompts: PromptStore;
+  signal?: AbortSignal | undefined;
 }
 
 /** Set a status detail without changing the daemon state the surface already shows. */
@@ -42,11 +43,12 @@ function detail(status: StatusSurface, text: string): void {
  * errored status and does NOT trigger onDeclined (retryable).
  */
 async function runRegisterFlow(
-  deps: Pick<WorkspaceOfferDeps, 'consent' | 'status' | 'registrar'>,
+  deps: Pick<WorkspaceOfferDeps, 'consent' | 'status' | 'registrar' | 'signal'>,
   root: string,
   onDeclined?: () => void,
 ): Promise<void> {
   const current = await deps.registrar.state(root);
+  if (deps.signal?.aborted) return;
   if (current.registered) {
     detail(deps.status, 'workspace already registered');
     return;
@@ -58,6 +60,7 @@ async function runRegisterFlow(
       'insrc scopes its code-knowledge to this repository by enrolling it with the local daemon (via repo.add). Nothing is enrolled until you accept.',
     acceptLabel: 'Register',
   });
+  if (deps.signal?.aborted) return;
   if (outcome !== 'accepted') {
     onDeclined?.();
     return; // nothing enrolled (k4)
@@ -65,8 +68,10 @@ async function runRegisterFlow(
 
   try {
     await deps.registrar.register(root);
+    if (deps.signal?.aborted) return;
     detail(deps.status, 'workspace registered');
   } catch (err) {
+    if (deps.signal?.aborted) return;
     // Surfaced, not swallowed; NOT dismissed (the developer opted in — retryable).
     const message = err instanceof Error ? err.message : String(err);
     deps.status.set({ state: 'errored', detail: `workspace registration failed: ${message}` });
@@ -79,6 +84,7 @@ async function runRegisterFlow(
  * dismissal so it is not re-nagged.
  */
 export async function offerWorkspaceRegistration(deps: WorkspaceOfferDeps): Promise<void> {
+  if (deps.signal?.aborted) return;
   const root = deps.folders()[0];
   if (root === undefined) return; // no workspace folder open — nothing to offer
   if (deps.prompts.wasDismissed(root)) return; // one-time: respect a prior dismissal (lc1)

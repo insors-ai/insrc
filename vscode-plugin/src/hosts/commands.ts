@@ -17,6 +17,7 @@ export interface HostCommandDeps {
   consent: ConsentGate;
   status: StatusSurface;
   registry: AiHostRegistry;
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -27,9 +28,11 @@ export interface HostCommandDeps {
  * is reflected as a status detail; wiring never changes daemon reachability.
  */
 export async function offerHostWiring(
-  deps: Pick<HostCommandDeps, 'consent' | 'status' | 'registry'>,
+  deps: Pick<HostCommandDeps, 'consent' | 'status' | 'registry' | 'signal'>,
 ): Promise<void> {
+  if (deps.signal?.aborted) return;
   const present = await deps.registry.detectPresent();
+  if (deps.signal?.aborted) return;
 
   if (present.length === 0) {
     deps.status.set({ state: deps.status.current().state, detail: 'no supported AI hosts detected' });
@@ -44,11 +47,12 @@ export async function offerHostWiring(
     acceptLabel: 'Wire',
     items: displayNames,
   });
-  if (outcome !== 'accepted') return; // declined/dismissed → nothing written (k4)
+  if (outcome !== 'accepted' || deps.signal?.aborted) return;
 
   const wired: string[] = [];
   const failed: string[] = [];
   for (const adapter of present) {
+    if (deps.signal?.aborted) return;
     try {
       await adapter.wire();
       wired.push(adapter.descriptor.displayName);
@@ -58,7 +62,7 @@ export async function offerHostWiring(
     }
   }
 
-  deps.status.set({ state: deps.status.current().state, detail: summarise(wired, failed) });
+  if (!deps.signal?.aborted) deps.status.set({ state: deps.status.current().state, detail: summarise(wired, failed) });
 }
 
 /** A concise wire outcome for the status detail. */

@@ -75,6 +75,24 @@ test('wire writes BOTH the mcpServers.insrc entry + the steering block; skips th
   assert.match(fs2.files.get(STEER)!, /insrc guidance/, 'steering still written');
 });
 
+test('selected MCP rebinding updates existing insrc wiring without adding a new registration', async () => {
+  const entry = { command: '/usr/bin/env', args: ['INSRC_HOME=/home/u/.insrc', '/runtime/node', '/release/mcp.js'] };
+  for (const spec of [byExtSpec(), { ...byExtSpec(), mcpFormat: 'toml' as const }]) {
+    const fs = fakeFs();
+    const adapter = createHostAdapter(spec, deps(fs));
+    adapter.rebindMcp!(entry);
+    assert.equal(fs.files.has(MCP), false);
+    await adapter.wire();
+    assert.match(fs.files.get(MCP)!, /daemon\/scripts\/insrc-mcp/);
+    adapter.rebindMcp!(entry);
+    const rebound = fs.files.get(MCP)!;
+    assert.match(rebound, /\/release\/mcp\.js/);
+    assert.doesNotMatch(rebound, /daemon\/scripts\/insrc-mcp/);
+    adapter.rebindMcp!(entry);
+    assert.equal(fs.files.get(MCP), rebound);
+  }
+});
+
 test('unwire removes exactly the insrc key + the marker block, restoring prior content (reversible)', async () => {
   const fs = fakeFs({ [MCP]: JSON.stringify({ mcpServers: { other: { command: 'x' } } }, null, 2), [STEER]: '# notes\n' });
   const a = createHostAdapter(byExtSpec(), deps(fs));

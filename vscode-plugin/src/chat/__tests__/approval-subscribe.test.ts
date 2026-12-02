@@ -143,8 +143,8 @@ test('approval-subscribe.test.ts: the extension attaches the prompter and shows 
 	const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'extension.ts'), 'utf8');
 	assert.match(src, /createApprovalPrompter\(\{/);
 	assert.match(src, /showWarningMessage\(text, 'Approve', 'Decline', 'Show details'\)/);
-	assert.match(src, /void activationSettled\.then\(\(\) => \{\s*if \(!approvalsDisposed\) approvals\.start\(\)/);
-	assert.match(src, /context\.subscriptions\.push\(\{ dispose: \(\) => \{\s*approvalsDisposed = true;\s*approvals\.stop\(\)/);
+	assert.match(src, /async function onDaemonReady\([^)]*\)[\s\S]*?approvals\.stop\(\);\s*approvals\.start\(\)/);
+	assert.match(src, /context\.subscriptions\.push\(\{ dispose: \(\) => approvals\.stop\(\) \}\)/);
 	assert.match(approvalText(req()), /^Destructive call: k8s_delete in \/work\/repo with \{/);
 });
 

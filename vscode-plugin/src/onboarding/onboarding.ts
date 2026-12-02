@@ -15,6 +15,8 @@ export interface OnboardingDeps {
   folders: WorkspaceFolders;
   prompts: PromptStore;
   onboarded: OnboardingStore;
+  signal?: AbortSignal | undefined;
+  recheckRegistration?: boolean;
 }
 
 /** Run one onboarding step; a step's failure never aborts the sequence (runOnboarding never throws). */
@@ -36,20 +38,22 @@ async function step(run: () => Promise<void>): Promise<void> {
  * The per-workspace onboarded flag is set only after a rooted run completes.
  */
 export async function runOnboarding(deps: OnboardingDeps): Promise<void> {
-  const { registrar, registry, consent, status, folders, prompts, onboarded } = deps;
+  const { registrar, registry, consent, status, folders, prompts, onboarded, signal } = deps;
+  if (signal?.aborted) return;
   const root = folders()[0];
 
   // One-time gate (lc1): a previously-onboarded workspace re-runs nothing.
-  if (root !== undefined && onboarded.wasOnboarded(root)) return;
+  const alreadyOnboarded = root !== undefined && onboarded.wasOnboarded(root);
+  if (alreadyOnboarded && !deps.recheckRegistration) return;
 
   // Register (per-workspace). Only when a folder is open; the offer self-guards
   //    already-registered / previously-dismissed to a no-op.
   if (root !== undefined) {
-    await step(() => offerWorkspaceRegistration({ consent, status, registrar, folders, prompts }));
+    await step(() => offerWorkspaceRegistration({ consent, status, registrar, folders, prompts, signal }));
   }
 
   // 3. Wire (global). The offer self-guards 'no supported host present' to a no-op.
-  await step(() => offerHostWiring({ consent, status, registry }));
+  if (!alreadyOnboarded && !signal?.aborted) await step(() => offerHostWiring({ consent, status, registry, signal }));
 
   // Mark the workspace onboarded ONLY once the first-run sequence has SETTLED —
   // i.e. NOT while the register step is left in an accepted-but-errored (RETRYABLE)
@@ -60,7 +64,7 @@ export async function runOnboarding(deps: OnboardingDeps): Promise<void> {
   // register prompt. So: settled = registered OR previously-dismissed. A success or
   // a decline both settle; an accepted-but-failed register leaves the workspace
   // un-onboarded, and the (idempotent, self-guarded) sequence re-prompts next time.
-  if (root !== undefined) {
+  if (root !== undefined && !alreadyOnboarded && !signal?.aborted) {
     let registerRetryable = false;
     try {
       const settled = (await registrar.state(root)).registered || prompts.wasDismissed(root);
@@ -68,6 +72,6 @@ export async function runOnboarding(deps: OnboardingDeps): Promise<void> {
     } catch {
       registerRetryable = false; // indeterminate ⇒ don't block onboarding
     }
-    if (!registerRetryable) onboarded.markOnboarded(root);
+    if (!registerRetryable && !signal?.aborted) onboarded.markOnboarded(root);
   }
 }

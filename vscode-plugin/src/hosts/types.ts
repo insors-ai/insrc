@@ -8,6 +8,8 @@
  * AiHostAdapter / AiHost / AiHostKind split, but data-driven rather than enum.
  */
 
+import type { McpLaunchTarget } from './mcp-writer.js';
+
 /** How a host's presence is determined. */
 export type HostDetection =
   /** Present iff an extension with `extensionId` is installed+enabled (HostEnv.getExtension). */
@@ -63,6 +65,8 @@ export interface AiHostAdapter {
   detectPresent(): Promise<boolean>;
   /** Write BOTH mcpServers.insrc + the steering marker block, reversibly (k4). */
   wire(): Promise<void>;
+  /** Refresh an existing insrc-owned MCP registration after a verified release change. */
+  rebindMcp?(entry: McpLaunchTarget): void;
   /** Remove EXACTLY the mcpServers.insrc key + the steering block, restoring prior content. */
   unwire(): Promise<void>;
 }

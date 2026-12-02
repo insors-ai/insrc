@@ -10,6 +10,7 @@
  */
 import type { HostFileSystem } from './fs.js';
 import { composeMcpEntry, createMcpConfigWriter } from './mcp-writer.js';
+import type { McpLaunchTarget } from './mcp-writer.js';
 import { createTomlMcpConfigWriter } from './toml-mcp-writer.js';
 import {
   STEERING_MARKER_START,
@@ -25,7 +26,7 @@ export interface HostAdapterDeps {
   /** The host-owned-file seam the writers use. */
   fs: HostFileSystem;
   /** Resolver for the built insrc-mcp stdio entry (~/.insrc/daemon/scripts/insrc-mcp), or undefined. */
-  launchTarget: () => string | undefined | Promise<string | undefined>;
+  launchTarget: () => string | McpLaunchTarget | undefined | Promise<string | McpLaunchTarget | undefined>;
   /** The tracked-workflow steering body; defaults to the extension-bundled canonical block (test seam). */
   steeringBody?: () => string;
 }
@@ -72,6 +73,14 @@ export function createHostAdapter(spec: HostSpec, deps: HostAdapterDeps): AiHost
       }
       // tracked-workflow steering — always written (ships with the extension).
       steering.upsert(steeringPath, block());
+    },
+
+    rebindMcp(entry): void {
+      const { mcpConfigPath, steeringPath } = spec.resolveConfig();
+      const steeringText = deps.fs.read(steeringPath);
+      if (steeringText?.includes(STEERING_MARKER_START) && steeringText.includes(STEERING_MARKER_END)) {
+        mcp.writeInsrcServer(mcpConfigPath, entry, true);
+      }
     },
 
     async unwire(): Promise<void> {

@@ -16,6 +16,7 @@ import { HostFileAccessError, type HostFileSystem } from './fs.js';
 
 /** The MCP server key the registration is filed under — the replace anchor (k4). */
 export const SERVER_KEY = 'insrc';
+export interface McpLaunchTarget { command: string; args: string[] }
 
 /**
  * Compose the value written under `mcpServers.insrc`, or `undefined` (fail-safe
@@ -28,9 +29,10 @@ export const SERVER_KEY = 'insrc';
  * tool-call).
  */
 export function composeMcpEntry(
-  launchTargetPath: string | undefined,
-): { command: '/bin/bash'; args: string[] } | undefined {
+  launchTargetPath: string | McpLaunchTarget | undefined,
+): McpLaunchTarget | undefined {
   if (launchTargetPath === undefined || launchTargetPath === '') return undefined;
+  if (typeof launchTargetPath !== 'string') return launchTargetPath;
   return { command: '/bin/bash', args: [launchTargetPath] };
 }
 
@@ -42,7 +44,7 @@ export interface McpConfigWriter {
    *   existing content is not a JSON object, or `mcpServers` is present-but-
    *   non-object (fail-safe: never clobber).
    */
-  writeInsrcServer(mcpConfigPath: string, serverEntry: object): void;
+  writeInsrcServer(mcpConfigPath: string, serverEntry: object, existingOnly?: boolean): void;
   /**
    * Remove the `mcpServers.insrc` entry, leaving every other key/server intact;
    * a no-op when the entry (or the file) is absent.
@@ -103,9 +105,10 @@ export function createMcpConfigWriter(fs: HostFileSystem): McpConfigWriter {
   const serialise = (root: JsonRecord): string => `${JSON.stringify(root, null, 2)}\n`;
 
   return {
-    writeInsrcServer(mcpConfigPath, serverEntry): void {
+    writeInsrcServer(mcpConfigPath, serverEntry, existingOnly = false): void {
       const { existing, root } = readRoot(mcpConfigPath);
       const servers = mcpServersOf(root, mcpConfigPath) ?? {};
+      if (existingOnly && !Object.hasOwn(servers, SERVER_KEY)) return;
       servers[SERVER_KEY] = serverEntry;
       root['mcpServers'] = servers;
       const next = serialise(root);

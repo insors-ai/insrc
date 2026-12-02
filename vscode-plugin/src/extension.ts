@@ -18,12 +18,11 @@ import { ConnectionsWorkbenchOwner } from './connections/session-owner.js';
 import { ConnectionsManagerHost } from './connections/host.js';
 import { registerConnectionCommands } from './connections/wiring.js';
 import { ConnectionRemovals } from '../../src/shared/connection-manager/removal.js';
-import { createIpcClient, rpc } from '../../src/shared/ipc-client.js';
 import { PATHS } from '../../src/shared/paths.js';
 import { createStatusSurface } from './surfaces/status-surface.js';
 import { createCommandRegistry } from './surfaces/command-registry.js';
 import { createConsentGate } from './surfaces/consent-gate.js';
-import { activateExtension } from './activation.js';
+import { createDaemonConnection, createInstallerActivation } from './activation.js';
 import { InstallerControl } from './installer-control.js';
 import { registerInstallerTerminalCommands } from './installer-terminal.js';
 import type { ModelDefinitions } from './models/definitions.js';
@@ -109,9 +108,21 @@ export function activate(context: vscode.ExtensionContext): void {
   const status = createStatusSurface(statusItem as unknown as StatusBarHandle);
   context.subscriptions.push(statusItem);
 
-  const client = createIpcClient();
+  const isLocal = vscode.env.remoteName === undefined;
+  const createControl = () => new InstallerControl(context.extensionPath, {
+    home: PATHS.insrc,
+    installationId: process.env['INSRC_INSTALLATION_ID'] ?? 'default',
+  });
+  let installerControl: InstallerControl | undefined;
+  if (isLocal && (process.platform === 'darwin' || process.platform === 'linux')) {
+    try { installerControl = createControl(); } catch { /* Ordinary IPC remains available. */ }
+  }
+  const connection = createDaemonConnection(installerControl?.location.daemonEndpoint.address ?? PATHS.sockFile);
+  const { client, read: readDaemon } = connection;
+  const installerActivation = createInstallerActivation({ control: installerControl, client, status, onReady: onDaemonReady });
+  context.subscriptions.push(installerActivation);
   // Connection sessions outlive every manager view; no socket is opened until requested.
-  const connectionsOwner = new ConnectionsWorkbenchOwner();
+  const connectionsOwner = new ConnectionsWorkbenchOwner({ openLane: connection.openLane });
   context.subscriptions.push(connectionsOwner);
   const connectionMutations = createConnectionsMutationController(connectionsOwner);
   context.subscriptions.push(connectionMutations);
@@ -128,11 +139,8 @@ export function activate(context: vscode.ExtensionContext): void {
     commands,
     host: vscode.window,
     extensionPath: context.extensionPath,
-    createControl: () => new InstallerControl(context.extensionPath, {
-      home: PATHS.insrc,
-      installationId: process.env['INSRC_INSTALLATION_ID'] ?? 'default',
-    }),
-    isLocal: vscode.env.remoteName === undefined,
+    createControl: () => installerControl ?? createControl(),
+    isLocal,
     cwd: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? homedir(),
     acceptOffer: async offer => await vscode.window.showInformationMessage(
       `Open the installer terminal to upgrade insrc from ${offer.currentReleaseId} to ${offer.candidateReleaseId}?`,
@@ -151,12 +159,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.showInformationMessage(message, options, ...items),
   );
 
-  // S002 sc6: the daemon lifecycle controller over the daemon's own scripts, and
-  // its durable commands (install gated by sc4; start/stop/restart/update).
-  const daemonRoot = join(homedir(), '.insrc', 'daemon');
-
-  // S003 sc5: the pluggable AI-host registry over the real editor env + fs, with
-  // the insrc-mcp launch target resolved from the same daemon home S002 installs.
+  // The host registry uses the selected managed runtime or the existing legacy registration.
   const env: HostEnv = {
     getExtension: (id) => vscode.extensions.getExtension(id) !== undefined,
     appName: vscode.env.appName,
@@ -167,7 +170,9 @@ export function activate(context: vscode.ExtensionContext): void {
     env,
     fs: defaultHostFileSystem,
     launchTarget: async () => {
-      const target = join(daemonRoot, 'scripts', 'insrc-mcp');
+      const managed = installerActivation.mcpTarget();
+      if (managed || !installerActivation.allowsLegacyMcp()) return managed;
+      const target = join(PATHS.insrc, 'daemon', 'scripts', 'insrc-mcp');
       return existsSync(target) ? target : undefined;
     },
   });
@@ -196,16 +201,6 @@ export function activate(context: vscode.ExtensionContext): void {
   };
   registerWorkspaceCommands({ commands, consent, status, registrar, folders });
 
-  // Story E202610160e1265ed:S001: the controller lets activation start an installed daemon that the
-  // probe finds stopped.
-  // The settings pull, the update check and onboarding all need a reachable daemon, so they wait for
-  // activation to settle (the probe and any automatic start finished) instead of racing the start.
-  let resolveActivationSettled: () => void = () => {};
-  const activationSettled = new Promise<void>((resolve) => {
-    resolveActivationSettled = resolve;
-  });
-  activateExtension({ client, status, onSettled: () => resolveActivationSettled() });
-
   const approvals = createApprovalPrompter({
     client,
     notifier: createApprovalNotifier({
@@ -221,14 +216,7 @@ export function activate(context: vscode.ExtensionContext): void {
       notice: text => { void vscode.window.showWarningMessage(text); },
     }),
   });
-  let approvalsDisposed = false;
-  context.subscriptions.push({ dispose: () => {
-    approvalsDisposed = true;
-    approvals.stop();
-  } });
-  void activationSettled.then(() => {
-    if (!approvalsDisposed) approvals.start();
-  });
+  context.subscriptions.push({ dispose: () => approvals.stop() });
 
   // S001-settings-UI sc8: the ConfigSync engine that keeps the native
   // `contributes.configuration` surface truthful to the daemon. The real
@@ -261,8 +249,6 @@ export function activate(context: vscode.ExtensionContext): void {
   // The sc8 ConfigGateway (config.catalog/config.show/config.write over the shared
   // client) — constructed once and reused by the ConfigSync engine AND the S007
   // Repo Configuration panel (its writeKeyPath/rawConfig per-repo read/write).
-  const readDaemon = <T>(method: string, params?: unknown, timeoutMs?: number): Promise<T> =>
-    timeoutMs === undefined ? client.rpc<T>(method, params) : rpc<T>(method, params, undefined, { timeoutMs });
   const configGateway = createDaemonConfigGateway(client, readDaemon);
   const configSync = createConfigSyncEngine({
     gateway: configGateway,
@@ -272,17 +258,6 @@ export function activate(context: vscode.ExtensionContext): void {
     // Native tier edits are checked against the daemon's model definitions (s6).
     definitions: () => client.rpc<ModelDefinitions>('models.definitions'),
     onRestartRequired: (keys) => { void vscode.window.showInformationMessage(`insrc: ${keys.join(', ')} saved — applies on the next daemon launch`, {}); },
-  });
-  // Reconcile the native mirror with the daemon on activation (non-blocking).
-  // Then move a value the user typed under a renamed settings id (ISSUE-8d7b4704660a5866) to its new id, once.
-  void activationSettled.then(async () => {
-    await configSync.pullFromDaemon();
-    await migrateLegacyKeys({
-      keyMap: MERGED_KEY_MAP,
-      read: (key) => vscode.workspace.getConfiguration().inspect<unknown>(key)?.globalValue,
-      apply: (changed) => configSync.applyChanges(changed),
-      clear: async (key) => { await vscode.workspace.getConfiguration().update(key, undefined, vscode.ConfigurationTarget.Global); },
-    });
   });
   // Live-push each native insrc.* edit to the daemon (diff/validate/write in sc8).
   context.subscriptions.push(
@@ -592,7 +567,7 @@ export function activate(context: vscode.ExtensionContext): void {
         void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
       },
     });
-    const chatModelDefinitions = () => rpc<ModelDefinitions>('models.definitions', undefined, undefined, { timeoutMs: 10_000 });
+    const chatModelDefinitions = () => readDaemon<ModelDefinitions>('models.definitions', undefined, 10_000);
     const chatProviders = createProviderRegistry({
       spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,
       resolveOllamaTarget: createChatOllamaResolver({
@@ -887,7 +862,7 @@ export function activate(context: vscode.ExtensionContext): void {
       // refreshed independently of the webview and any active chat turn.
       definitions: chatModelDefinitions,
       catalogReachable: async () => {
-        await rpc('daemon.status', undefined, undefined, { timeoutMs: 5_000 });
+        await readDaemon('daemon.status', undefined, 5_000);
         return true;
       },
       // LLM chat titling: a one-shot over the same CLI (no resume; timeout-bounded) names the
@@ -1099,19 +1074,38 @@ export function activate(context: vscode.ExtensionContext): void {
     },
   };
 
-  // S005: ONE coherent first-run onboarding sequence (install → register → wire),
-  // replacing the three scattered fire-and-forget offer IIFEs — off the activation
-  // critical path, guarded so activate() never throws/blocks (S001 preserved). Any
-  // step the developer skips stays reachable via its durable command (ac2); the
-  // uninstall reversal is the vscode:uninstall hook (src/uninstall.ts).
-  void (async () => {
-    await activationSettled;
-    try {
-      await runOnboarding({ registrar, registry, consent, status, folders, prompts, onboarded });
-    } catch {
-      /* never let onboarding surface an error into activation */
+  let settingsRefresh = Promise.resolve();
+  async function onDaemonReady(signal: AbortSignal, managed: boolean): Promise<void> {
+    approvals.stop();
+    approvals.start();
+    // A setting write already in flight finishes before a new daemon can update the mirror.
+    settingsRefresh = settingsRefresh.catch(() => {}).then(async () => {
+      await configSync.pullFromDaemon(signal);
+      if (signal.aborted) return;
+      await migrateLegacyKeys({
+        keyMap: MERGED_KEY_MAP,
+        read: (key) => signal.aborted ? undefined : vscode.workspace.getConfiguration().inspect<unknown>(key)?.globalValue,
+        apply: async (changed) => { if (!signal.aborted) await configSync.applyChanges(changed); },
+        clear: async (key) => { if (!signal.aborted) await vscode.workspace.getConfiguration().update(key, undefined, vscode.ConfigurationTarget.Global); },
+      });
+    });
+    await settingsRefresh;
+    const target = installerActivation.mcpTarget();
+    if (target && !signal.aborted) {
+      const hosts = await registry.detectPresent();
+      if (signal.aborted) return;
+      for (const host of hosts) {
+        try { host.rebindMcp?.(target); } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          void vscode.window.showWarningMessage(`insrc: Could not update MCP for ${host.descriptor.displayName}. ${reason}`);
+        }
+      }
     }
-  })();
+    if (!signal.aborted) await runOnboarding({ registrar, registry, consent, status, folders, prompts, onboarded,
+      signal, recheckRegistration: managed });
+  }
+
+  installerActivation.start();
 }
 
 /**

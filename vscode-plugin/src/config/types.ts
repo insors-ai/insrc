@@ -138,7 +138,7 @@ export interface ConfigKeyMap {
  */
 export interface ConfigSyncEngine {
   /** Pull daemon values into the native settings mirror (activation + manual refresh). Never throws. */
-  pullFromDaemon(): Promise<void>;
+  pullFromDaemon(signal?: AbortSignal): Promise<void>;
   /** React to native settings changes: diff vs the last-synced snapshot, validate, write. Never throws. */
   applyChanges(changed: readonly ChangedKey[]): Promise<void>;
 }

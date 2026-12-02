@@ -101,10 +101,11 @@ export function createTomlMcpConfigWriter(fs: HostFileSystem): McpConfigWriter {
   };
 
   return {
-    writeInsrcServer(mcpConfigPath, serverEntry): void {
+    writeInsrcServer(mcpConfigPath, serverEntry, existingOnly = false): void {
       const existing = readOrThrow(mcpConfigPath);
       const body = entryBodyLines(serverEntry);
       if (existing === undefined || existing.trim() === '') {
+        if (existingOnly) return;
         writeOrThrow(mcpConfigPath, `[[mcp_servers]]\n${body.join('\n')}\n`);
         return;
       }
@@ -117,6 +118,7 @@ export function createTomlMcpConfigWriter(fs: HostFileSystem): McpConfigWriter {
       }
       const { lines } = toLines(tablesOnly);
       const matches = insrcSections(parseSections(lines));
+      if (existingOnly && matches.length === 0) return;
       if (matches.length > 1) {
         throw new HostFileAccessError(`insrc: host mcp config has ${matches.length} '${SERVER_KEY}' [[mcp_servers]] sections; refusing to guess: ${mcpConfigPath}`);
       }

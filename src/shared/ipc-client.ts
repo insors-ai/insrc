@@ -215,7 +215,7 @@ export function openStream(
  * injectable socket seam `rpc` takes, so the client is unit-testable with a
  * fake socket (no live daemon required).
  */
-export function createIpcClient(connect?: () => Socket): IpcClient {
+export function createIpcClient(connect?: () => Socket, reachabilityTimeoutMs?: number): IpcClient {
   const call = <T>(method: string, params?: unknown): Promise<T> =>
     connect === undefined ? rpc<T>(method, params) : rpc<T>(method, params, connect);
 
@@ -224,7 +224,7 @@ export function createIpcClient(connect?: () => Socket): IpcClient {
     status: () => call<DaemonStatus>('daemon.status'),
     reachability: async () => {
       try {
-        await call<DaemonStatus>('daemon.status');
+        await rpc<DaemonStatus>('daemon.status', undefined, connect, { timeoutMs: reachabilityTimeoutMs });
         return 'running';
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);

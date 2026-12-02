@@ -12,18 +12,41 @@
  */
 
 import { accessSync, closeSync, constants, openSync, readSync, realpathSync, statSync } from 'node:fs';
-import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, delimiter, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 
-/** The real path of `path`; of a path that does not exist, the real path of its
- *  deepest existing ancestor with the rest appended (it could be created later). */
-function realPathOf(path: string): string {
-	const absolute = resolve(path);
-	try {
-		return realpathSync.native(absolute);
-	} catch {
-		const parent = dirname(absolute);
-		return parent === absolute ? absolute : join(realPathOf(parent), basename(absolute));
+/**
+ * Every location `path` passes through, followed the way the operating system
+ * follows it: a link is followed where it stands, and `..` after a link is the
+ * parent of the link's TARGET (not of the link's own folder, which is all a
+ * textual clean-up of the path would give). Each name is listed as it stands in
+ * its real parent folder, then as what it resolves to; the last entry is the
+ * real path. A name that does not exist is kept as it is, with the rest of the
+ * path appended (it could be created later).
+ */
+function physicalSteps(path: string): string[] {
+	const absolute = isAbsolute(path) ? path : `${process.cwd()}${sep}${path}`;
+	const { root } = parse(absolute);
+	let current = root;
+	try { current = realpathSync.native(root); } catch { /* the root as it is */ }
+	const steps = [current];
+	for (const name of absolute.slice(root.length).split(/[\\/]+/)) {
+		if (name === '' || name === '.') { continue; }
+		if (name === '..') {
+			current = dirname(current);
+			steps.push(current);
+			continue;
+		}
+		const stands = join(current, name);
+		steps.push(stands);
+		try { current = realpathSync.native(stands); } catch { current = stands; }
+		steps.push(current);
 	}
+	return steps;
+}
+
+/** The real path of `path` (see physicalSteps). */
+function realPathOf(path: string): string {
+	return physicalSteps(path).at(-1)!;
 }
 
 function contains(root: string, path: string): boolean {
@@ -39,10 +62,7 @@ function contains(root: string, path: string): boolean {
  */
 export function isInsideRepo(path: string, repoPath: string): boolean {
 	const repo = realPathOf(repoPath);
-	for (let current = resolve(path); ; current = dirname(current)) {
-		if (contains(repo, realPathOf(current))) { return true; }
-		if (dirname(current) === current) { return false; }
-	}
+	return physicalSteps(path).some(step => contains(repo, step));
 }
 
 /**
@@ -86,7 +106,8 @@ export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.Pro
 		// Windows environment names ignore case ('Path').
 		const key = process.platform === 'win32' ? name.toUpperCase() : name;
 		if (key === 'PATH') {
-			env[name] = value.split(delimiter).filter(entry => isAbsolute(entry) && !isInsideRepo(entry, reviewedRepo)).join(delimiter);
+			// Each entry is passed on as the real folder it was checked as, so the child searches what was checked.
+			env[name] = value.split(delimiter).filter(entry => isAbsolute(entry) && !isInsideRepo(entry, reviewedRepo)).map(realPathOf).join(delimiter);
 		} else if (paths.has(key)) {
 			if (value.split(delimiter).every(entry => isAbsolute(entry) && !isInsideRepo(entry, reviewedRepo))) { env[name] = value; }
 		} else if (values.has(key)) {
@@ -141,7 +162,7 @@ export function cargoAuditSearchEnvironment(env: NodeJS.ProcessEnv): NodeJS.Proc
 	if (cargoHome === undefined || !isAbsolute(cargoHome)) { return env; }
 	const key = Object.keys(env).find(name => (process.platform === 'win32' ? name.toUpperCase() : name) === 'PATH') ?? 'PATH';
 	const searchPath = env[key];
-	return { ...env, [key]: [join(cargoHome, 'bin'), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
+	return { ...env, [key]: [realPathOf(`${cargoHome}${sep}bin`), ...(searchPath === undefined || searchPath === '' ? [] : [searchPath])].join(delimiter) };
 }
 
 /**

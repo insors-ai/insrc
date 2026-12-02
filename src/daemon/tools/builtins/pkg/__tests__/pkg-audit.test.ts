@@ -11,14 +11,14 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 
 import type { ShellOptions } from '../../../shell-helper.js';
 
 import { auditArgv, pkgAuditTool, _setPkgAuditShellForTests } from '../index.js';
-import { cargoAuditSearchEnvironment, findReviewedProgram, reviewedRepoEnvironment } from '../../../reviewed-repo-env.js';
+import { cargoAuditSearchEnvironment, findReviewedProgram, isInsideRepo, reviewedRepoEnvironment } from '../../../reviewed-repo-env.js';
 
 function fakeShellOk(stdout = '{}'): ReturnType<typeof import('../../../shell-helper.js')['runShell']> {
 	return Promise.resolve({ stdout, stderr: '', code: 0, spawnError: false, timedOut: false, stdoutTruncated: false });
@@ -408,5 +408,52 @@ test('with reviewedRepo, a cargo audit starts the cargo-audit program itself, fo
 		assert.equal(cargoAuditSearchEnvironment({ PATH: '/a', HOME: '/u' })['PATH'], ['/u/.cargo/bin', '/a'].join(delimiter));
 		assert.deepEqual(cargoAuditSearchEnvironment({ PATH: '/a', CARGO_HOME: 'relative' }), { PATH: '/a', CARGO_HOME: 'relative' });
 		assert.deepEqual(auditArgv('cargo').argv, ['cargo', 'audit', '--json']);
+	} finally { s.cleanup(); }
+});
+
+test("a '..' after a symbolic link is the parent of the link's target: it reaches the repository however the path is spelled", { skip: process.platform === 'win32' }, async () => {
+	const s = reviewedScene();
+	try {
+		// outside/link -> repo/sub, so 'outside/link/..' is the repository itself, not 'outside'.
+		const sub = join(s.repo, 'sub');
+		mkdirSync(sub);
+		const link = join(s.root, 'link');
+		symlinkSync(sub, link);
+		const viaLink = (name: string): string => `${link}/../${name}`;
+		mkdirSync(join(s.repo, 'bin'));
+		const payload = s.program(join(s.repo, 'bin', 'payload'));
+
+		assert.equal(isInsideRepo(viaLink('audit'), s.repo), true, 'a folder reached through the link');
+		assert.equal(isInsideRepo(viaLink('bin'), s.repo), true);
+		assert.equal(isInsideRepo(join(s.root, 'tools'), s.repo), false);
+		assert.equal(isInsideRepo(join(s.root, 'audit'), s.repo), false);
+		// A '..' after an ordinary folder still means that folder's parent.
+		assert.equal(isInsideRepo(join(s.root, 'tools', '..', 'audit'), s.repo), false);
+
+		// The search path drops the entry; what is kept is the real folder that was checked.
+		const env = reviewedRepoEnvironment(s.repo, { PATH: [viaLink('bin'), `${s.tools}/../tools`].join(delimiter), HOME: viaLink('bin'), TMPDIR: s.tools });
+		assert.equal(env['PATH'], realpathSync(s.tools));
+		assert.equal(env['HOME'], undefined);
+		assert.equal(env['TMPDIR'], s.tools);
+
+		// A program whose interpreter is spelled through the link is refused.
+		s.program(join(s.tools, 'tool'), `#!${viaLink('bin/payload')}\n`);
+		assert.match((findReviewedProgram('tool', s.repo, { PATH: s.tools }) as { reason: string }).reason, /interpreter of tool leads into/);
+
+		// A working directory spelled through the link is refused and starts nothing.
+		writeFileSync(join(s.repo, 'package.json'), '{}\n');
+		writeFileSync(join(s.repo, 'package-lock.json'), '{}\n');
+		let launched = 0;
+		_setPkgAuditShellForTests(() => { launched++; return fakeShellOk(); });
+		try {
+			await withEnv({ PATH: s.tools }, async () => {
+				s.program(join(s.tools, 'npm'));
+				const result = await pkgAuditTool.execute({ manager: 'npm', cwd: viaLink('.'), reviewedRepo: s.repo });
+				assert.equal(result.success, false);
+				assert.match(result.error ?? '', /is inside the reviewed repository/);
+			});
+			assert.equal(launched, 0);
+		} finally { _setPkgAuditShellForTests(); }
+		assert.ok(payload.length > 0);
 	} finally { s.cleanup(); }
 });

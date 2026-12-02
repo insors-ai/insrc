@@ -2,13 +2,14 @@
 import type { Crepe } from '@milkdown/crepe';
 import { CodeMirrorBlock } from '@milkdown/kit/component/code-block';
 import { EditorViewReady, editorViewCtx } from '@milkdown/kit/core';
-import { TextSelection } from '@milkdown/kit/prose/state';
+import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
+import { EditorView as CodeView } from '@codemirror/view';
 import type { MilkdownPlugin } from '@milkdown/kit/ctx';
 import type { EditorView, NodeView, NodeViewConstructor } from '@milkdown/kit/prose/view';
 
-type Audit = { enabled: boolean; installed: number; classVerified: number; stateSelections: number; originalSelects: number; currentHandoffs: number; created: number; destroyed: number; calls: Record<string, number>; forwarded: number; blocked: number; scoped: number; denied: number; disposed: number };
+type Audit = { enabled: boolean; installed: number; classVerified: number; stateSelections: number; originalSelects: number; currentHandoffs: number; innerMutations: number; defaultMutations: number; delegatedMutations: number; foregroundRetargets: number; created: number; destroyed: number; calls: Record<string, number>; forwarded: number; blocked: number; scoped: number; denied: number; disposed: number };
 const global = globalThis as typeof globalThis & { __scratchCodeFocusMode?: boolean; __scratchCodeFocusAudit?: Audit };
-export const focusAudit: Audit = global.__scratchCodeFocusAudit = { enabled: global.__scratchCodeFocusMode === true, installed: 0, classVerified: 0, stateSelections: 0, originalSelects: 0, currentHandoffs: 0, created: 0, destroyed: 0, calls: {}, forwarded: 0, blocked: 0, scoped: 0, denied: 0, disposed: 0 };
+export const focusAudit: Audit = global.__scratchCodeFocusAudit = { enabled: global.__scratchCodeFocusMode === true, installed: 0, classVerified: 0, stateSelections: 0, originalSelects: 0, currentHandoffs: 0, innerMutations: 0, defaultMutations: 0, delegatedMutations: 0, foregroundRetargets: 0, created: 0, destroyed: 0, calls: {}, forwarded: 0, blocked: 0, scoped: 0, denied: 0, disposed: 0 };
 const controllers = new WeakMap<EditorView, { explicit(allowed: boolean, effect: () => void): void; focus(allowed: boolean, effect: () => void): void; dispose(): void }>();
 export function installFocusCandidate(view: EditorView, enabled: boolean) {
   focusAudit.enabled = enabled;
@@ -16,13 +17,18 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
   const factories = view.props.nodeViews;
   const original: NodeViewConstructor | undefined = factories?.['code_block'];
   if (!original || !view.state.schema.nodes['code_block']) throw new Error('Configured public code-block factory is unavailable');
-  let live = true, intentional = false;
+  let live = true, intentional = false, retargeting = false;
   const entries = new Set<{ node: NodeView; getPos: () => number | undefined; select: NonNullable<NodeView['setSelection']> }>();
-  const ownsFocus = (dom: HTMLElement) => {
+  const ownsFocus = (dom: globalThis.Node) => {
     if (!live || !view.dom.isConnected || !dom.isConnected || !view.dom.ownerDocument.hasFocus()) return false;
     let active = view.root.activeElement;
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-    return !!active && view.dom.contains(active);
+    if (active === view.dom) return true;
+    if (!(dom instanceof HTMLElement)) return false;
+    const element = dom.querySelector<HTMLElement>('.cm-editor');
+    const cm = element ? CodeView.findFromDOM(element) : undefined;
+    return !!cm && cm.root === view.root && !!active &&
+      (active === cm.contentDOM || cm.contentDOM.contains(active));
   };
   const count = (name: string) => { focusAudit.calls[name] = (focusAudit.calls[name] ?? 0) + 1; };
   const wrapped: NodeViewConstructor = (...args) => {
@@ -34,6 +40,26 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
     }
     if (block) focusAudit.classVerified++;
     let destroyed = false; focusAudit.created++;
+    const codeOwner = () => {
+      if (!live || destroyed || !(node.dom instanceof HTMLElement) || !view.dom.isConnected || !node.dom.isConnected || !view.dom.contains(node.dom)) return undefined;
+      let position: number | undefined;
+      try { position = args[2](); } catch { return undefined; }
+      if (position === undefined || position < 0 || view.nodeDOM(position) !== node.dom) return undefined;
+      const currentNode = view.state.doc.nodeAt(position);
+      const element = node.dom.querySelector<HTMLElement>('.cm-editor');
+      const cm = element ? CodeView.findFromDOM(element) : undefined;
+      if (!currentNode || currentNode.type !== view.state.schema.nodes['code_block'] || !cm ||
+        !cm.dom.isConnected || !cm.contentDOM.isConnected || !node.dom.contains(cm.dom) ||
+        !cm.dom.contains(cm.contentDOM) || cm.root !== view.root ||
+        cm.state.doc.toString() !== currentNode.textContent) return undefined;
+      return { position, cm };
+    };
+    const ownsCodeTextFocus = (cm: CodeView) => {
+      if (!view.dom.ownerDocument.hasFocus() || view.composing || cm.composing) return false;
+      let active = view.root.activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      return !!active && (active === cm.contentDOM || cm.contentDOM.contains(active));
+    };
     const facade: NodeView = { get dom() { return node.dom; } };
     if ('contentDOM' in node) Object.defineProperty(facade, 'contentDOM', { get: () => node.contentDOM });
     if ('multiType' in node) Object.defineProperty(facade, 'multiType', { get: () => node.multiType });
@@ -42,16 +68,43 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
     if (node.selectNode) facade.selectNode = () => {
       current(); count('selectNode');
       if (enabled) {
-        // HLD10/LLD4's sole delegation exception: use the exported original
-        // selection state, retaining its watcher and lazy-lifecycle owner.
-        // Selection display grants no focus or inner-selection authority.
+        // HLD11/LLD5 retains the original exported selection-state owner.
         block!.selected.value = true;
         focusAudit.stateSelections++;
+        const owner = codeOwner(), selection = view.state.selection;
+        if (!retargeting && owner && selection instanceof NodeSelection &&
+          selection.from === owner.position && ownsCodeTextFocus(owner.cm)) {
+          const doc = view.state.doc;
+          retargeting = true;
+          try {
+            view.dom.focus({ preventScroll: true });
+            if (view.state.doc !== doc || view.state.selection !== selection) throw new Error('Whole-node retarget changed model');
+            focusAudit.foregroundRetargets++;
+          } finally { retargeting = false; }
+        }
       } else { focusAudit.originalSelects++; node.selectNode!.call(node); }
     };
     if (node.deselectNode) facade.deselectNode = () => { current(); count('deselectNode'); node.deselectNode!.call(node); };
     if (node.stopEvent) facade.stopEvent = event => { current(); count('stopEvent'); return node.stopEvent!.call(node, event); };
-    if (node.ignoreMutation) facade.ignoreMutation = mutation => { current(); count('ignoreMutation'); return node.ignoreMutation!.call(node, mutation); };
+    if (enabled || node.ignoreMutation) facade.ignoreMutation = mutation => {
+      current(); count('ignoreMutation');
+      if (enabled && mutation.type === 'selection') {
+        const owner = codeOwner(), model = view.state.selection;
+        // Document selection cannot prove ownership across a foreign shadow
+        // root; unknown endpoints simply retain original/default behavior.
+        const selection = node.dom.ownerDocument.getSelection();
+        if (owner && ownsCodeTextFocus(owner.cm) && model instanceof TextSelection &&
+          model.$anchor.sameParent(model.$head) && model.$anchor.parent.type.spec.code &&
+          model.$anchor.before() === owner.position && selection?.anchorNode && selection.focusNode &&
+          owner.cm.contentDOM.contains(selection.anchorNode) && owner.cm.contentDOM.contains(selection.focusNode)) {
+          focusAudit.innerMutations++;
+          return true;
+        }
+      }
+      if (node.ignoreMutation) { focusAudit.delegatedMutations++; return node.ignoreMutation.call(node, mutation); }
+      focusAudit.defaultMutations++;
+      return !node.contentDOM && mutation.type !== 'selection';
+    };
     if (node.setSelection) facade.setSelection = (...values) => {
       current(); count('setSelection');
       if (enabled && !intentional && !ownsFocus(node.dom)) { focusAudit.blocked++; return; }
@@ -95,7 +148,7 @@ export function installFocusCandidate(view: EditorView, enabled: boolean) {
         focusAudit.currentHandoffs++;
       });
     },
-    dispose() { if (!live) throw new Error('Focus controller disposed twice'); live = false; intentional = false; controllers.delete(view); focusAudit.disposed++; },
+    dispose() { if (!live) throw new Error('Focus controller disposed twice'); live = false; intentional = false; retargeting = false; entries.clear(); controllers.delete(view); focusAudit.disposed++; },
   };
   controllers.set(view, control);
   view.setProps({ nodeViews: { ...factories, code_block: wrapped } });

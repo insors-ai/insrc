@@ -1,0 +1,16 @@
+{
+  "runId": "ed06ade9-a753-425b-8ed7-0447fb25d109",
+  "passed": false,
+  "status": "halted-directional-fixture-input-inconclusive",
+  "observations": 42,
+  "passedObservations": 41,
+  "failedObservations": [
+    "trusted-reverse-keyboard-is-directional"
+  ],
+  "priorThreeModelFailuresResolvedInThisFixture": true,
+  "productionIntegrated": false,
+  "nativeRun": false,
+  "task11Admitted": false,
+  "cleanupConfirmed": true,
+  "requiredDecision": "Explicit live-CM click and focus precondition for directional stage, unchanged candidate, one newly frozen corrected run."
+}

@@ -181,6 +181,18 @@ async function run() {
       check('tab-preserves-user-selection', same(pointerInner, cm()?.state.selection.toJSON()) && same(pointerModel, view.state.selection.toJSON()), snapshot('trusted-tab'));
       check('pointer-tab-no-model-handoff', focusAudit.currentHandoffs === handoffsAfterPointer);
 
+      tracePhase = 'trusted-reverse-keyboard';
+      document.body.dataset['handoffStage'] = 'reverse-keyboard';
+      check('trusted-reverse-keyboard-completed', await until(() => document.body.dataset['reverseKeyboardDone'] === 'true'));
+      await frames();
+      const reversedByUser = cm()?.state.selection.main;
+      check('trusted-reverse-keyboard-is-directional', reversedByUser?.anchor === 5 && reversedByUser.head === 2, snapshot('trusted-reverse-keyboard'));
+      check('trusted-reverse-keyboard-outer-direction', !!reversedByUser &&
+        view.state.selection instanceof TextSelection &&
+        view.state.selection.anchor === codePosition + 1 + reversedByUser.anchor &&
+        view.state.selection.head === codePosition + 1 + reversedByUser.head, snapshot('trusted-reverse-keyboard'));
+      check('trusted-reverse-keyboard-no-model-handoff', focusAudit.currentHandoffs === handoffsAfterPointer);
+
       // Selected-state lifetime: keep the existing CM alive while selected,
       // then perform a new visibility exit after deselection to permit the
       // vendor's ordinary offscreen teardown timer.
@@ -207,6 +219,8 @@ async function run() {
       check('remounted-node-command-current', document.activeElement === view.dom && view.state.selection === unmountedNode && selected());
       snapshots.push(snapshot('remounted-node-command'));
       check('original-focus-taking-select-never-called', focusAudit.originalSelects === 0 && focusAudit.stateSelections > 0);
+      check('owned-inner-selection-policy-exercised', focusAudit.innerMutations > 0);
+      check('foreground-whole-node-retarget-exercised', focusAudit.foregroundRetargets > 0);
     }
     sourceUnchanged = view.state.doc === originalDoc && codec.serialize(view.state.doc) === original;
     check('exact-source-and-document-identity', sourceUnchanged);

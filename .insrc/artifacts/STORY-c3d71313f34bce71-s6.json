@@ -29,6 +29,17 @@
           "revision": 4,
           "at": "2026-12-02T05:55:12.498Z",
           "externalId": "7336431191"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-c3d71313f34bce71-s6",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-02T06:04:33.311Z",
+          "externalId": "7336607931"
         }
       ],
       "binding": {

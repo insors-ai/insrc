@@ -18,7 +18,19 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-05067746c91deddd-s1",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md"
+          },
+          "revision": 3,
+          "at": "2026-12-02T08:24:46.346Z",
+          "externalId": "7339410729"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#460",

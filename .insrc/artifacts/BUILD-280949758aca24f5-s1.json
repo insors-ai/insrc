@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "9a7bdfa0386d957e5687abe9bd752d3455834455c98862675b8d301bb2422cc3",
+        "at": "2026-12-02T04:38:45.901Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-77984bcb-f3a5-4e24-bf63-34ab08dbceb6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T04:38:45.484Z",
+    "epicCreatedAt": "2026-12-01T20:41:11.398Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "280949758aca24f5",
+    "storyId": "s1",
+    "revision": 1,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "keep-scratchpad-text-editable-narrow-split"
+  },
+  "body": {
+    "focus": "Keep scratchpad text readable and pointer editable in narrow split panes through localized responsive styling, preserving wider presentation; add browser/native regressions and requalify affected S004 package/runtime evidence.",
+    "producesLld": false,
+    "commit": "4133edc20"
+  },
+  "citations": []
+}

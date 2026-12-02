@@ -100,12 +100,24 @@ test('the real manager waits past a graceful acknowledgement for wrapper exit, a
     const original = readFileSync(recordPath);
     const record = readDaemonIdentity(f.location);
     assert.ok(record);
+    const operationId = record.admission.operationId;
+    const current = f.manager().inspect();
+    assert.equal(current.kind, 'present');
+    const pending = {
+      ...current.snapshot,
+      installation: { ...current.snapshot.installation, activeReleaseId: f.next.releaseId, operationId },
+      operation: { operationId, phase: 'activating' as const, candidateId: f.old.releaseId, predecessorId: f.next.releaseId },
+    };
+    assert.deepEqual(await observeInstalledDaemon(f.location, pending, f.next), { state: 'uncertain' },
+      'an admitted successor can be observed before selection without being reported as the selected daemon');
+    assert.deepEqual(await observeInstalledDaemon(f.location, { ...pending, operation: undefined }, f.next), { state: 'conflict' },
+      'the same daemon conflicts with selection without the matching active admission');
     const foreign = 'foreign-instance';
     try {
       writeFileSync(recordPath, JSON.stringify({ ...record, admission: { ...record.admission, childInstanceId: foreign },
         ready: { ...record.ready, identity: { ...record.ready.identity, instanceId: foreign } } }));
       assert.deepEqual(await peer.observe(f.location), { state: 'uncertain' }, 'a different live IPC identity cannot be reused');
-      assert.deepEqual(await projection(), { state: 'uncertain' });
+      assert.deepEqual(await projection(), { state: 'conflict' });
     } finally { writeFileSync(recordPath, original); }
     let completed = false;
     const stopped = f.manager().execute({ protocolVersion: 1, installationId: f.location.installationId, operationId: 'stop', action: 'stop' })

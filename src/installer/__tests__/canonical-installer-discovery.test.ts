@@ -188,6 +188,16 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       assert.deepEqual(foreign.launch, { operationId: 'previous', match: 'uncorrelated' });
       assert.deepEqual(calls, ['daemon.lifecycleStatus', 'daemon.lifecycleStatus']);
       assert.deepEqual(readFileSync(ctl), initial);
+
+      const operationId = 'active-during-conflict';
+      editController(f, value => ({ ...value, installation: { ...value.installation, operationId },
+        operation: { operationId, phase: 'preparing', predecessorId: f.old.releaseId } }));
+      const conflicting = await h.read(f.home, ['--operation-id', operationId]);
+      assert.equal(conflicting.status, 'uncertain', 'a live identity mismatch takes precedence over the active operation');
+      assert.equal(conflicting.daemon, undefined);
+      assert.equal(conflicting.retry, undefined);
+      assert.deepEqual(conflicting.launch, { operationId, match: 'uncorrelated' });
+      editController(f, value => ({ ...value, installation: { ...value.installation, operationId: undefined }, operation: undefined }));
     } finally {
       if (server.listening) { server.close(); await once(server, 'close'); }
     }
@@ -248,6 +258,7 @@ test('canonical managed discovery binds bundle and dev selection to exact daemon
       schemaVersion: 2, mode: 'dev', sourceOffer, manifest: { ...dev.manifest, payloadSha256: dev.inventorySha256 },
       inventorySha256: dev.inventorySha256, checkoutRelativePath: 'dev/checkouts/fixture',
     }), { mode: 0o600 });
+    unlinkSync(join(f.home, 'install/daemon-identity.json'));
     editController(f, value => ({ ...value, installation: { ...value.installation, activeReleaseId: dev.releaseId, delivery } }));
     const selected = await h.read(f.home);
     assert.equal(selected.selected?.releaseId, dev.releaseId);

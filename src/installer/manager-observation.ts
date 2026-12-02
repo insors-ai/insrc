@@ -121,6 +121,7 @@ export async function observeInstallation(manager: InstallerManager, options: { 
         return { ...uncertain, code: 'candidate-conflict' };
       }
       const lifecycle = await observeInstalledDaemon(location, snapshot, candidate);
+      if (lifecycle.state === 'conflict') return uncertain;
       result.selected = { mode: installed.mode, releaseId: candidate.releaseId, node: runtime.node, managerEntry, endpoint: location.daemonEndpoint };
       if (lifecycle.state === 'present' && lifecycle.identity.state === 'ready') {
         result.status = 'ready';

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { InstallerError, LaunchNotStartedError, MAX_CONTROL_BYTES } from './contracts.js';
 import type { ControllerSnapshot, InstallationLocation, Target } from './contracts.js';
 import type { PreparedCandidate } from './bundle.js';
-import { inspectController, readPrivateControlRecord } from './controller-store.js';
+import { inspectController, readPrivateControlRecord, readPrivateOperationData } from './controller-store.js';
 import { probeDataLease } from './daemon-data-lease.js';
 import { daemonSocketMatch, readDaemonIdentity, removeExitedSocket } from './daemon-identity-record.js';
 import type { DaemonIdentityRecord } from './daemon-identity-record.js';
@@ -73,11 +73,14 @@ function control(location: InstallationLocation, record: DaemonIdentityRecord, m
   });
 }
 
-export async function reachableIdentity(location: InstallationLocation, record: DaemonIdentityRecord): Promise<DaemonIdentity> {
-  const identity = parseDaemonIdentity(await control(location, record, 'daemon.lifecycleStatus'), record.ready.identity);
-  const current = readDaemonIdentity(location);
-  if (canonicalJson(current) !== canonicalJson(record)) throw uncertain();
+function bindLifecycleStatus(location: InstallationLocation, record: DaemonIdentityRecord, reply: unknown): DaemonIdentity {
+  const identity = parseDaemonIdentity(reply, record.ready.identity);
+  if (canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) throw uncertain();
   return identity;
+}
+
+export async function reachableIdentity(location: InstallationLocation, record: DaemonIdentityRecord): Promise<DaemonIdentity> {
+  return bindLifecycleStatus(location, record, await control(location, record, 'daemon.lifecycleStatus'));
 }
 
 interface CompletionLane {
@@ -153,34 +156,52 @@ function confirmedExit(location: InstallationLocation, record: DaemonIdentityRec
   return completion;
 }
 
-/** Read the exact selected POSIX daemon without acquiring the controller lock or unlinking an endpoint. */
+/** Read the exact selected POSIX daemon without acquiring a lock or unlinking an endpoint.
+ * Conflicting evidence suppresses lifecycle and recovery projection. Missing
+ * readiness alone is expected while a controller operation is in flight. */
 export async function observeInstalledDaemon(location: InstallationLocation, snapshot: ControllerSnapshot,
-  candidate: PreparedCandidate): Promise<DaemonObservation> {
+  candidate: PreparedCandidate): Promise<DaemonObservation | { state: 'conflict' }> {
   const unclear = { state: 'uncertain' } as const;
+  const conflict = { state: 'conflict' } as const;
   try {
     const record = readDaemonIdentity(location);
-    if (!record || snapshot.installation.activeReleaseId !== candidate.releaseId
-      || record.ready.identity.releaseId !== candidate.releaseId || record.admission.controllerRevision > snapshot.revision
-      || record.ready.candidateInventorySha256 !== candidate.inventorySha256) return unclear;
+    if (!record) return unclear;
+    if (snapshot.installation.activeReleaseId !== candidate.releaseId || record.admission.controllerRevision > snapshot.revision) return conflict;
+    const selected = record.ready.identity.releaseId === candidate.releaseId;
+    if (selected) {
+      if (record.ready.candidateInventorySha256 !== candidate.inventorySha256) return conflict;
+    } else {
+      // A successor may publish its identity just before the manager selects
+      // it. The exact retained live admission permits discovery of that
+      // operation for recovery without presenting the successor as selected.
+      const { operation } = snapshot;
+      if (!operation || operation.candidateId !== record.ready.identity.releaseId ||
+        operation.operationId !== record.admission.operationId || record.admission.purpose !== 'activation' ||
+        (operation.phase !== 'activating' && operation.phase !== 'blocked') ||
+        canonicalJson(readPrivateOperationData(location, operation.operationId, 'admission')) !== canonicalJson(record.admission)) return conflict;
+    }
     const socket = daemonSocketMatch(location, record);
-    if (socket === 'different') return unclear;
+    if (socket === 'different') return conflict;
     if (socket === 'exact') {
-      const identity = await reachableIdentity(location, record).catch(() => undefined);
-      // Authenticated lifecycleStatus asserts the daemon's own data lease.
-      if (identity && daemonSocketMatch(location, record) === 'exact') {
-        return { state: 'present', identity, endpoint: location.daemonEndpoint };
+      const reply = await control(location, record, 'daemon.lifecycleStatus').then(value => ({ value }), () => undefined);
+      if (reply) {
+        // Authenticated lifecycleStatus asserts the exact daemon's data lease.
+        const identity = bindLifecycleStatus(location, record, reply.value);
+        if (daemonSocketMatch(location, record) !== 'exact') return conflict;
+        return selected ? { state: 'present', identity, endpoint: location.daemonEndpoint } : unclear;
       }
     }
-    const shutdown = previousShutdown(location, snapshot, record.ready.identity);
-    if (!shutdown) return unclear;
-    // The bound wrapper publishes this only after the exact daemon exits.
-    // The caller rechecks the controller snapshot; a new managed launch must
-    // publish a new admission there before it can obtain the data lease.
-    readShutdownExit(location, shutdown, { readOnly: true });
-    if (canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record)) return unclear;
-    if (daemonSocketMatch(location, record) === 'different') return unclear;
+    if (!selected) return unclear;
+    try {
+      const shutdown = previousShutdown(location, snapshot, record.ready.identity);
+      if (!shutdown) return unclear;
+      // The bound wrapper writes this only after the exact daemon exits.
+      // Discovery needs no data lease to read the receipt.
+      readShutdownExit(location, shutdown, { readOnly: true });
+    } catch { return unclear; }
+    if (canonicalJson(readDaemonIdentity(location)) !== canonicalJson(record) || daemonSocketMatch(location, record) === 'different') return conflict;
     return { state: 'absent', resourceOwnershipReleased: true, evidence: { kind: 'observed-exit', identity: record.ready.identity } };
-  } catch { return unclear; }
+  } catch { return conflict; }
 }
 
 type ShutdownPeer = Pick<LifecyclePort, 'observe' | 'shutdown' | 'waitShutdownCompletion' | 'reconcileShutdown'>;

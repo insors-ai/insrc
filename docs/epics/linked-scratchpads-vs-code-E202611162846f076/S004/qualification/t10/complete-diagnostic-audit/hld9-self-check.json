@@ -1,0 +1,27 @@
+{
+  "artifact": "HLD-2846f076fd5f785f",
+  "revision": 9,
+  "structuralChecks": {
+    "stories": 10,
+    "uniqueContractOwners": true,
+    "rolloutMemberships": 10,
+    "validSequenceEndpoints": true,
+    "companionsPresent": 3
+  },
+  "visualCheck": "Generated sequence rendered in headless Chrome; source and all6 participants/10 messages inspected. At default100% the diagram requires horizontal pan/zoom. Zoom-out exposes full graph; Fit control enlarged rather than fitting in this preview. This existing generated-view navigation limitation is disclosed; no generator/product patch made. Component/UX definitions are byte-equivalent to HLD8; regenerated file timestamps changed.",
+  "images": [
+    {
+      "path": "hld9-sequence.png",
+      "sha256": "efdfb8c113a332c2e32d63e310af95c8d971bd50e0ef73da98aadc3d50b8261a"
+    },
+    {
+      "path": "hld9-sequence-fit.png",
+      "sha256": "418b4f93ac846580384e70bfb1aff18360c74288b26fb1ea82fadc260ac7e7d2"
+    },
+    {
+      "path": "hld9-sequence-zoom.png",
+      "sha256": "f3ff6b67d8a8dd9b19ece55fd0839b4c17f84ed3dccd96fbb8f2f158d5f5daa9"
+    }
+  ],
+  "scope": "Design permission only. No product fix/public-seam proof, Task10 pass, Task11 admission or performance pass claimed. Human approval remains pending."
+}

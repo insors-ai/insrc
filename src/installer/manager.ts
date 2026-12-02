@@ -198,10 +198,11 @@ export class InstallerManager {
     const request: ManagerRequest = { protocolVersion: 1, operationId, installationId: this.location.installationId, action: 'install' };
     parseInstaller('managerRequest', request); return this.#mutate(request, delivery, decision, signal);
   }
-  async upgradeFromTerminal(admission: TerminalAdmission, input: unknown, decision?: DependencyDecision, signal?: AbortSignal): Promise<ManagerEvent> {
+  async upgradeFromTerminal(admission: TerminalAdmission, input: unknown, decision?: DependencyDecision, signal?: AbortSignal, expectedOfferId?: string): Promise<ManagerEvent> {
     assertTerminalAdmission(admission); const request = parseManagerRequest(input);
     if (request.action !== 'upgrade' || request.installationId !== this.location.installationId) fail('identity-mismatch', 'Terminal upgrade targets another operation');
-    return this.#mutate(request, undefined, decision, signal);
+    if (expectedOfferId !== undefined && expectedOfferId !== request.acceptedOfferId) fail('offer-stale', 'The expected offer differs from terminal consent');
+    return this.#mutate(request, undefined, decision, signal, expectedOfferId);
   }
   #assertCurrent(active: Active): void {
     active.store.assertHeld(); const inspected = active.store.inspect();
@@ -544,13 +545,16 @@ export class InstallerManager {
     }
     await active.immediate; return this.#event(active, active.snapshot.operation!, 'progress');
   }
-  async #mutate(request: ManagerRequest, installDelivery?: Delivery, decision?: DependencyDecision, signal?: AbortSignal): Promise<ManagerEvent> {
+  async #mutate(request: ManagerRequest, installDelivery?: Delivery, decision?: DependencyDecision, signal?: AbortSignal, expectedOfferId?: string): Promise<ManagerEvent> {
     const checkCancellation = () => { if (signal?.aborted) fail('cancelled', 'Installation cancelled at a safe boundary'); };
     checkCancellation(); if (this.#active) fail('busy', 'Manager already owns an operation');
     const store = ControllerStore.acquire(this.location);
     let active: Active | undefined;
     try {
-      const inspected = store.inspect(); if (inspected.kind === 'corrupt') fail('controller-corrupt', inspected.reason);
+      const inspected = store.inspect();
+      if (expectedOfferId !== undefined && (inspected.kind !== 'present' ||
+        !inspected.snapshot.installation.activeReleaseId || inspected.snapshot.operation)) fail('offer-stale', 'The selected upgrade is no longer eligible');
+      if (inspected.kind === 'corrupt') fail('controller-corrupt', inspected.reason);
       if (inspected.kind === 'missing' && request.action !== 'install') fail('install-required', 'Installation is missing');
       if (inspected.kind === 'present' && inspected.snapshot.installation.activeReleaseId && request.action === 'install') fail('already-installed', 'Installation already exists; use upgrade');
       let initial: ControllerSnapshot = inspected.kind === 'present' ? inspected.snapshot : { schemaVersion: 1, revision: 0, installation: { schemaVersion: 1, installationId: this.location.installationId, dataHome: this.location.home, delivery: installDelivery! } };
@@ -615,7 +619,13 @@ export class InstallerManager {
       let offer: PreparedReleaseOffer | undefined;
       if (!recovering) {
         if (firstInstall || migrate) {
-          offer = this.#offer(await delivery.resolve(initial.installation.delivery), initial.installation.delivery, initial.installation.activeReleaseId);
+          try {
+            offer = this.#offer(await delivery.resolve(initial.installation.delivery), initial.installation.delivery, initial.installation.activeReleaseId);
+          } catch (cause) {
+            checkCancellation();
+            if (expectedOfferId !== undefined) throw new InstallerError('offer-stale', 'The expected upgrade offer could not be resolved at admission', { cause });
+            throw cause;
+          }
           if (request.action === 'upgrade') {
             if (offer.kind === 'dev-source') acceptResolvedDevSource(this.location, initial.installation.activeReleaseId, offer, request.acceptedOfferId!);
             else if (request.acceptedOfferId !== this.#offerId(offer, initial.installation.delivery, initial.installation.activeReleaseId)) fail('offer-stale', 'Upgrade acceptance differs from the exact current offer');

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../managed-temp-authority.js';
 import { currentManagedTempOwner, ManagedTempOwnership, TempBusyError } from '../managed-temp-ownership.js';
-import type { ClaimResult, TempEvidenceHold, TempLease } from '../managed-temp-ownership.js';
+import type { TempEvidenceHold, TempLease } from '../managed-temp-ownership.js';
 
 const execute = promisify(execFile);
 const authorityUrl = new URL('../managed-temp-authority.js', import.meta.url).href;
@@ -47,8 +47,11 @@ async function setup(t: TestContext) {
 test('separate producer and sweeper processes preserve hold and claim order across restart', async t => {
   const f = await setup(t);
   const { stdout } = await execute(process.execPath, f.child(`
+    const { writeFile } = await import('node:fs/promises');
+    const { join } = await import('node:path');
     const owner = currentManagedTempOwner();
     const lease = await storage.allocate(scope, 'evidence', owner);
+    await writeFile(join(lease.entry.path, 'evidence.txt'), 'producer result', { mode: 0o600 });
     const hold = await storage.pin(scope, lease.entry.id, owner);
     await storage.release(lease.leaseId, owner);
     process.stdout.write(JSON.stringify({ lease, hold }));
@@ -69,31 +72,64 @@ test('separate producer and sweeper processes preserve hold and claim order acro
 
   const worker = spawn(process.execPath, f.child(`
     const result = await storage.compareAndClaim(await storage.observe(scope, process.argv[5]));
-    process.stdout.write(JSON.stringify(result));
+    if (result.kind !== 'granted') process.exit(24);
+    process.stdout.write('granted');
     process.stdin.resume();
     await new Promise(resolve => process.stdin.once('end', resolve));
   `, lease.entry.id), { stdio: ['pipe', 'pipe', 'inherit'] });
   const exited = once(worker, 'exit');
   try {
     const [bytes] = await once(worker.stdout, 'data') as [Buffer];
-    const claim = JSON.parse(bytes.toString('utf8')) as ClaimResult;
-    assert.equal(claim.kind, 'granted');
-    await assert.rejects(storage.settleClaim(claim.claimId, 'unchanged'), /claimant state is live or uncertain/);
+    assert.equal(bytes.toString('utf8'), 'granted');
+    const [liveClaim] = await storage.listCleanupClaims(f.scope);
+    assert.ok(liveClaim);
+    await assert.rejects(storage.settleClaim(liveClaim.claimId, 'unchanged'), /claimant state is live or uncertain/);
     await assert.rejects(storage.pin(f.scope, lease.entry.id, current), TempBusyError);
     worker.stdin.end();
     await exited;
     const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 1000 });
+    const [claim] = await reopened.listCleanupClaims(f.scope);
+    assert.equal(claim?.target, lease.entry.id);
     await reopened.settleClaim(claim.claimId, 'unresolved');
     const stillClaimed = await reopened.observe(f.scope, lease.entry.id);
     assert.equal(stillClaimed.kind, 'registered');
     assert.equal((await reopened.compareAndClaim(stillClaimed)).kind, 'protected');
     await reopened.settleClaim(claim.claimId, 'unchanged');
     assert.equal((await reopened.observe(f.scope, lease.entry.id)).kind, 'registered');
-    assert.ok((await stat(lease.entry.path)).isDirectory());
+    assert.equal(await readFile(join(lease.entry.path, 'evidence.txt'), 'utf8'), 'producer result');
   } finally {
     if (!worker.stdin.writableEnded) worker.stdin.end();
     await exited;
   }
+});
+
+test('separate payload and authority exhaustion preserve the existing target and durable fences', async t => {
+  const f = await setup(t);
+  const noSpace = Object.assign(new Error('isolated storage exhaustion'), { code: 'ENOSPC' });
+  const owner = currentManagedTempOwner();
+  const storage = new ManagedTempOwnership(f.authority, { leaseMs: 1000 });
+  const lease = await storage.allocate(f.scope, 'cache', owner);
+  await storage.release(lease.leaseId, owner);
+  const payloadFull = new ManagedTempOwnership(f.authority, {
+    leaseMs: 1000,
+    atAllocationBoundary(stage) { if (stage === 'reservation-durable') throw noSpace; },
+  });
+  await assert.rejects(payloadFull.allocate(f.scope, 'scratch', owner), { code: 'ENOSPC' });
+  const eligible = await storage.observe(f.scope, lease.entry.id);
+  assert.equal(eligible.kind, 'registered');
+  const authorityFull = new ManagedTempOwnership(f.authority, {
+    leaseMs: 1000,
+    beforeClaimCommit() { throw noSpace; },
+  });
+  assert.deepEqual(await authorityFull.compareAndClaim(eligible), {
+    kind: 'blocked', reason: 'Managed temp authority cannot persist claim: ENOSPC',
+  });
+  assert.deepEqual(await storage.listCleanupClaims(f.scope), []);
+  const granted = await payloadFull.compareAndClaim(eligible);
+  assert.equal(granted.kind, 'granted');
+  const reopened = new ManagedTempOwnership(await openManagedTempAuthority(f.state), { leaseMs: 1000 });
+  assert.equal((await reopened.listCleanupClaims(f.scope))[0]?.claimId, granted.claimId);
+  assert.ok((await stat(lease.entry.path)).isDirectory());
 });
 
 test('separately opened consumers classify interrupted, corrupted and replaced scope state as uncertain', async t => {

@@ -9,11 +9,7 @@
 **HLD effective hash:** `cc012f3d99a2...`
 **Tracker:** [insors-ai/insrc#461](https://github.com/insors-ai/insrc/issues/461)
 
-Start a single supervised worker per backing filesystem after the authority initializes, hourly by default with configurable interval and class windows of one hour, one day and seven days for scratch, cache and evidence. Mode is fixed for a pass from the unrounded before-sample of the actual backing filesystem. At or below 85% consider only registered confirmed-inactive entries past retention. Above 85% also consider positive absence observed stable for 24 hours, including descendants. Live or uncertain owners, pending launch reservations, pins and overlapping protections are always preserved. Rotation and persisted bounded progress give repeatedly visited scopes a fair share. Stop or drain on shutdown without clearing unresolved claims.
-
-Destructive removal requires a granted authority claim and a platform-qualified contained native operation. Keep traversal anchored to verified handles, use no-follow and no-cross-mount traversal with mount identity including same-device bind mounts, and compare root, target and descendant identities at the transaction boundary. Use a private same-filesystem quarantine only if the platform can prove the atomic handoff and subsequent removal remain within the managed root. Persist or pre-record the claim's quarantine provenance so restart can distinguish original, moved and partially removed states. If any required containment or identity change cannot be safely accounted for, decline that candidate or disable destructive cleanup on that platform. Pathname-based recursive remove after a separate precheck is outside the supported protocol.
-
-Sample again on the same filesystem and publish an attempt and measured result separately from the last successful report. Surface a status-backed local pressure event whenever the measured post-sweep value is above 85%, regardless of protected skips or partial coverage. Persist event when writable and keep an in-memory latest event and local diagnostic when control storage is blocked. The existing daemon.status path exposes this event to the CLI Daemon pane and supported IDE daemon status clients. Clients surface it once per sweep ID per session, including on reconnect when pressure is still current. No delivery to external destinations and no changes to scheduling, retention or admission.
+Run supervised cleanup hourly by default on each verified backing filesystem. Use the completed Story 1 authority to discover and refresh scopes, classify protected entries and recover durable claims. A qualified native operation revalidates candidate evidence, removes within the managed scope and returns a claim-bound receipt. Publish attempts, coverage and local pressure alerts using the approved retention and 85% threshold.
 
 ## Contents
 
@@ -30,7 +26,18 @@ Sample again on the same filesystem and publish an attempt and measured result s
 
 ## 1. Epic impact analysis
 
-**Does not apply**: No earlier Story has an approved BUILD.
+**Stories covered:** `s1`
+
+S1 completed all seven original tasks. Its separately completed corrective build qualified typed scope discovery, durable retention and recovery, and native launch drain. S2 consumes the authority as implemented: reconcile launch and inactivity state before classifying, use retentionAnchor for elapsed time, distinguish scope faults from global binding failure, recover claims by authority enumeration, and supply a native claim-bound verifier for removal. S2 owns whole-subtree stability, contained native removal, scheduling and coverage. The HLD interface sketches predate the corrective build. This LLD records the current consumer signatures under the same capabilities and ownership boundaries.
+
+**Sources:**
+- docs/epics/manage-project-temporary-storage-E2026120205067746/S001/BUILD.md
+- docs/epics/manage-project-temporary-storage-E2026120205067746/S001/TESTS.md
+- docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md
+- docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/BUILD.md
+- docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/QUALIFICATION.md
+- src/shared/managed-temp-authority.ts
+- src/shared/managed-temp-ownership.ts
 
 ## 2. HLD context
 
@@ -89,7 +96,7 @@ interface TempSweepAttempt { sweepId: string; filesystemId: string; observedAt: 
 
 ### 4.1 `Unregistered stability observation` — new
 
-One bounded checkpoint per verified filesystem records candidate root/target identity, relative path, observation origin, comparable elapsed-time anchor and complete subtree metadata fingerprint. Scan fairly by per-scope cursor. Maintain partial walks as progress only; a partial walk never counts as a complete 24-hour endpoint. Persist a completed observation if it fits the bounded checkpoint, favor ready second observations over collecting more first observations, and restart the waiting period when identity, relevant descendants, mount/coverage evidence or time are uncertain. Process large trees using bounded revalidation checkpoints or independent positively absent subtrees only where overlap checks permit. Report candidates for which safe complete observation remains impossible.
+One bounded checkpoint per verified filesystem records candidate root/target identity, relative path, observation origin, comparable elapsed-time anchor and complete subtree metadata fingerprint. Scan fairly by per-scope cursor. Maintain partial walks as progress only; a partial walk never counts as a complete 24-hour endpoint. Persist a completed observation if it fits the bounded checkpoint, favor ready second observations over collecting more first observations, and restart the waiting period when identity, relevant descendants, mount/coverage evidence or time are uncertain. Process large trees using bounded revalidation checkpoints or independent positively absent subtrees only where overlap checks permit. Report candidates for which safe complete observation remains impossible. The S1 claim rechecks the registry revision and target identity. Carry the completed subtree proof to the qualified native handoff and revalidate descendant evidence before quarantine or removal. If complete equivalence cannot be proven, preserve the candidate and reset its observation window.
 
 **Call sites:**
 - `src/daemon/threads/main-services.ts`
@@ -98,13 +105,22 @@ One bounded checkpoint per verified filesystem records candidate root/target ide
 
 ### 4.2 `Sweep status and local alert` — new
 
-One backing filesystem has one latest attempt, optionally one last complete numeric observation and one current pressure event. Persist event when possible, keep in-memory blocked diagnostics and distinguish stale results after restart. Deduplicate presentation by sweep ID without changing the next scheduled pass.
+One backing filesystem has one latest attempt, optionally one last complete numeric observation and one current pressure event. Persist event when possible, keep in-memory blocked diagnostics and distinguish stale results after restart. Deduplicate presentation by sweep ID without changing the next scheduled pass. Include scoped discovery and refresh faults in partial coverage. Invalid global authority or the initial storage sample blocks destructive work.
 
 **Call sites:**
 - `src/daemon/threads/admin-status.ts`
 - `src/daemon/status.ts`
 - `src/cli/panes/ReposPane.tsx`
 - `vscode-plugin/src/panels/daemon-gateway.ts`
+
+### 4.3 `Native removal receipt and worker ownership` — new
+
+Each S1 grant identifies one original target and one authority-selected quarantine target. S2 allows one active native removal actor per claim. Recovery requires affirmative prior worker and native actor quiescence, including same-PID worker thread replacement. S2 persists a restart-safe receipt tied to the claim generation, scope/root, original target and quarantine. The authority verifies the receipt through its qualified verifier interface. Preserve ambiguous outcomes and reserve occupied quarantine for claim recovery.
+
+**Call sites:**
+- `src/shared/managed-temp-ownership.ts`
+- `src/daemon/threads/main-services.ts`
+- `src/daemon/threads/maintenance.ts`
 
 ## 5. Diagrams
 
@@ -114,8 +130,8 @@ One backing filesystem has one latest attempt, optionally one last complete nume
 
 | Contract | Role | How |
 | :--- | :--- | :--- |
-| `sc1` | consumes | Read admitted project and stable daemon-wide scopes and the verified backing filesystem from Story 1. Apply the same retention and safety rules to each scope. |
-| `sc2` | consumes | Consume typed observations, expected generation and authority-issued claim before any destructive action. Settle only after verified unchanged or removed result. Preserve an unresolved claim for recovery or blocked control state. |
+| `sc1` | consumes | Consume listScopes() with verified scopes and scoped faults. Apply current daemon project admission to project scopes and include the installation daemon scope. Work only on the sampled backing filesystem. Scoped faults leave healthy admitted scopes available with partial coverage. A global binding or catalog failure blocks destructive work. |
+| `sc2` | consumes | Call observeInactivity() before eligibility snapshots to reconcile launches and record conservative current-boot retention. Evaluate elapsed time with retentionAnchor and a comparable clock; retain inactiveAt as original completion. Enumerate outstanding fences via listCleanupClaims() before new claims and use the authority-issued quarantineTarget. Pass the exact observation to compareAndClaim() and honor stale, protected and blocked outcomes. For removed results supply settleClaim(claimId, { kind: 'removed', receipt }) and the qualified receipt verifier. The authority checks both paths are absent. Unchanged settlement requires the exact original and absent quarantine. Preserve unresolved fences. |
 | `sc3` | implements | Publish correlated per-filesystem attempts, last valid volume metrics and current pressure. S4 verifies the specified attempt and its covered scope, then checks entry-level outcomes on disk. |
 
 ## 7. Error paths
@@ -124,7 +140,7 @@ One backing filesystem has one latest attempt, optionally one last complete nume
 
 - **Registry or root is ambiguous** (recoverable)
   - Detection: Snapshot failure, inconsistent record or unexpected root identity
-  - Response: Skip affected scope and retain diagnostic reason. Never turn the read failure into positive absence.
+  - Response: Record a scoped discovery or refresh fault and continue with healthy admitted scopes as partial coverage. A global authority or catalog failure blocks destructive work. Preserve uncertain records.
   - User impact: Space may remain occupied until authority recovery.
 - **Race after scan** (recoverable)
   - Detection: Claim precondition or target identity no longer matches
@@ -132,7 +148,7 @@ One backing filesystem has one latest attempt, optionally one last complete nume
   - User impact: Renewed, pinned or newly allocated work survives.
 - **Interrupted or partial removal** (recoverable)
   - Detection: Cancellation, I/O failure, or worker crash with a durable claim
-  - Response: Retain remaining protection and recover against filesystem identity before finalizing or releasing the claim.
+  - Response: Enumerate durable claims, confirm prior worker and native actor quiescence, and inspect original and quarantine state. Settle removal only with qualified receipt verification. Preserve partial or ambiguous outcomes.
   - User impact: Some capacity returns on later attempts.
 - **Invalid filesystem capacity or changed mount** (recoverable)
   - Detection: Read error, zero/non-finite capacity or differing identities
@@ -158,6 +174,10 @@ One backing filesystem has one latest attempt, optionally one last complete nume
   - Detection: Cancelled, skipped or invalid observation leaves a stale last-complete report
   - Response: Expose attempt and coverage independently and emit pressure from a measured post-sample where available.
   - User impact: Consumers can detect stale results.
+- **Unregistered descendant changes after the last complete observation** (recoverable)
+  - Detection: Native handoff cannot reproduce the completed subtree identity and fingerprint.
+  - Response: Preserve the candidate and restart the observation window.
+  - User impact: The candidate remains until it satisfies the stability requirement.
 
 **Edge cases**
 
@@ -185,15 +205,18 @@ One backing filesystem has one latest attempt, optionally one last complete nume
 - **integration** — Exercise reviewed cross-story failure boundaries
   - Subjects: `Confirmed orphan anchor, interval boundary, and registered normal-only policy.`, `Checkpoint rotation, large subtree progress and descendant change during resumed scans.`, `No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion.`, `Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged.`, `Full control volume keeps blocked and stale numeric status distinct.`
   - Fixtures: `Isolated authority and payload filesystem probes, with interrupted-process and mixed-version test doubles where applicable.`
+- **integration** — Verify completed S1 contracts through the S2 worker.
+  - Subjects: `Registered retention survives reboot and requires a full proven current-boot interval.`, `A stable root with a changed descendant is rejected at native handoff.`, `Restart recovers a lost claim result and verifies the exact quarantine and removal receipt.`, `Worker replacement within one PID waits for prior native actor quiescence.`, `A scoped discovery or refresh fault reports partial coverage while healthy scopes progress.`
+  - Fixtures: `Completed S1 authority, isolated worker and native actor lifecycles, and restart-safe storage.`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `Threshold and class policy`, `Confirmed orphan anchor, interval boundary, and registered normal-only policy.` |
-| `ac2` | `Unregistered stability`, `Checkpoint rotation, large subtree progress and descendant change during resumed scans.` |
-| `ac3` | `Lease/pin races`, `Interruption and restart`, `Mount and traversal exclusion`, `No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion.` |
-| `ac4` | `Alert and status`, `Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged.`, `Full control volume keeps blocked and stale numeric status distinct.` |
+| `ac1` | `Threshold and class policy`, `Confirmed orphan anchor, interval boundary, and registered normal-only policy.`, `Registered retention survives reboot and requires a full proven current-boot interval.` |
+| `ac2` | `Unregistered stability`, `Checkpoint rotation, large subtree progress and descendant change during resumed scans.`, `A stable root with a changed descendant is rejected at native handoff.` |
+| `ac3` | `Lease/pin races`, `Interruption and restart`, `Mount and traversal exclusion`, `No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion.`, `Restart recovers a lost claim result and verifies the exact quarantine and removal receipt.`, `Worker replacement within one PID waits for prior native actor quiescence.` |
+| `ac4` | `Alert and status`, `Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged.`, `Full control volume keeps blocked and stale numeric status distinct.`, `A scoped discovery or refresh fault reports partial coverage while healthy scopes progress.` |
 
 ## 9. Alternatives considered
 
@@ -224,6 +247,13 @@ Reuse the graph and vector maintenance task timing and perform cleanup inline wi
 - **[[c9]]** `code` `src/daemon/status.ts`
 - **[[c10]]** `code` `src/cli/panes/ReposPane.tsx`
 - **[[c11]]** `code` `vscode-plugin/src/panels/daemon-gateway.ts`
+- **[[c12]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/BUILD.md`
+- **[[c13]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/TESTS.md`
+- **[[c14]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md`
+- **[[c15]]** `doc` `docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/BUILD.md`
+- **[[c16]]** `doc` `docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/QUALIFICATION.md`
+- **[[c17]]** `code` `src/shared/managed-temp-authority.ts`
+- **[[c18]]** `code` `src/shared/managed-temp-ownership.ts`
 
 ## Citations
 
@@ -238,3 +268,10 @@ Reuse the graph and vector maintenance task timing and perform cleanup inline wi
 - **[[c9]]** `code` `src/daemon/status.ts`
 - **[[c10]]** `code` `src/cli/panes/ReposPane.tsx`
 - **[[c11]]** `code` `vscode-plugin/src/panels/daemon-gateway.ts`
+- **[[c12]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/BUILD.md`
+- **[[c13]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/TESTS.md`
+- **[[c14]]** `doc` `docs/epics/manage-project-temporary-storage-E2026120205067746/S001/LLD.md`
+- **[[c15]]** `doc` `docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/BUILD.md`
+- **[[c16]]** `doc` `docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/QUALIFICATION.md`
+- **[[c17]]** `code` `src/shared/managed-temp-authority.ts`
+- **[[c18]]** `code` `src/shared/managed-temp-ownership.ts`

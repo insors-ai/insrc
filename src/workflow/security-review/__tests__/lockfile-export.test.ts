@@ -176,6 +176,21 @@ test("generateLockfileExport(pipenv): an entry whose 'index' resolves (via _meta
 	}
 });
 
+test('a lockfile whose every package comes from another source refuses with that reason, not with "no pin"', () => {
+	const dir = tmpDir();
+	try {
+		writeFileSync(join(dir, 'Pipfile.lock'), JSON.stringify({
+			_meta: { sources: [{ name: 'internal', url: 'https://pkg.example.internal/simple' }] },
+			default: { privatepkg: { version: '==1.0.0', index: 'internal' } },
+		}));
+		const result = generateLockfileExport('pipenv', dir, dir);
+		assert.equal(result.includedNames.size, 0);
+		assert.match(result.refusal ?? '', /a source other than PyPI/);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
 test("generateLockfileExport(pipenv): an entry whose 'index' resolves to a DIFFERENT (non-PyPI) url is still excluded as a secondary index", () => {
 	const dir = tmpDir();
 	try {

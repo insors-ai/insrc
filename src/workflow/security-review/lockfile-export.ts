@@ -324,7 +324,12 @@ export function generateLockfileExport(manager: 'pipenv' | 'poetry', manifestDir
 		}
 	}
 
-	return writePins(outDir, pins, unresolvedDependencies);
+	const result = writePins(outDir, pins, unresolvedDependencies);
+	// Nothing left because the packages come from other sources: say that, not that there was no pin.
+	const sourceExcluded = unresolvedDependencies.some(note => /not plain PyPI|names? one other than PyPI/.test(note));
+	return pins.length === 0 && sourceExcluded
+		? { ...result, refusal: 'the lockfile takes its packages from a source other than PyPI, so a pinned name cannot be looked up there' }
+		: result;
 }
 
 /** pip's options that say where packages come from ('--pypi-url' is its other

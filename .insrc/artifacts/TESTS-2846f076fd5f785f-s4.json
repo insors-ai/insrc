@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 32,
-        "contentHash": "cd407a0c5b2a3cfb9e2bd81bb37ea7aee7a93fb50763dd3116854e04dbb69f6e",
-        "at": "2026-12-02T17:27:31.217Z",
+        "number": 33,
+        "contentHash": "8c03c178a5ac37c8afacfd10e44bf42e4c6d2c2e34cd85ea57a1b26917e996c3",
+        "at": "2026-12-03T06:40:37.500Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-02T17:27:31.091Z",
+    "updatedAt": "2026-12-03T06:40:37.214Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 32
+    "revision": 33
   },
   "body": {
     "tasks": [
@@ -1084,35 +1084,117 @@
       },
       {
         "taskId": "t10",
-        "commit": "8869a9ff9",
-        "ranAt": "2026-12-02T17:27:31.091Z",
-        "testsPassed": false,
+        "commit": "5f8e52d48",
+        "ranAt": "2026-12-03T06:40:37.214Z",
+        "testsPassed": true,
         "tests": [
           {
             "name": "NativeDatedAuthoringLifecycle",
             "level": "live",
             "source": "mapping",
-            "cases": [],
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+                "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; confirmed directional bridge failure, native group not qualified"
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/cohesive-fix-r1/RESULTS.md; final-runtime-binding.json binds44 exact-production native actors, current/floor production authoring and15-role lifecycle, code IME/lock/history, dated guards/creation matrix. Forward current-source evidence audits b67bec45 passed; canonical-runtime-binding.json proves registered checkout/browser and raw/shipped host equivalence."
             }
           },
           {
             "name": "NativeGroupedFindAndAccessibility",
             "level": "live",
             "source": "mapping",
-            "cases": [],
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
+                "result": "pass"
+              }
+            ],
             "files": [],
             "reported": {
-              "result": "fail",
-              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; real Shift+Arrow input loses outer range direction, full native matrix unrun"
+              "result": "pass",
+              "evidence": "docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/cohesive-fix-r1/final-runtime-binding.json; current/floor-dated-grouped.json and current/floor-production-search.json contain actual keyboard/Tab/aria/caption/lazy-folded Find and12 Search cases per host (rapid without300ms precondition plus settled; continuously focused500ms). All exact actual VSIX browser bytes, native source/version/history invariance, passive context-fenced observations and confirmed actor disposal. Native current99201847 and floorbda79202 passed."
             }
           }
         ],
-        "files": [],
-        "note": "no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility"
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1040,
+            "titles": [
+              {
+                "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 923,
+            "titles": [
+              {
+                "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 496,
+            "titles": [
+              {
+                "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6837,
+            "titles": [
+              {
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              },
+              {
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
       }
     ]
   },

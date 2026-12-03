@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 44 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -245,14 +245,31 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-02T17:27:31.091Z on commit `8869a9ff9`. Tests check: **failed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
-
-no test files to run; reported as failed by the builder: NativeDatedAuthoringLifecycle; NativeGroupedFindAndAccessibility
+Run at 2026-12-03T06:40:37.214Z on commit `5f8e52d48`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **live: NativeDatedAuthoringLifecycle**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; confirmed directional bridge failure, native group not qualified
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | dated guard native evidence binds current product and driver source to trusted independent history proof | `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` |
+| pass | dated creation native evidence binds current source and raw worker bytes to separate native history | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` |
+| pass | dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation | `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` |
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/cohesive-fix-r1/RESULTS.md; final-runtime-binding.json binds44 exact-production native actors, current/floor production authoring and15-role lifecycle, code IME/lock/history, dated guards/creation matrix. Forward current-source evidence audits b67bec45 passed; canonical-runtime-binding.json proves registered checkout/browser and raw/shipped host equivalence.
 
 **live: NativeGroupedFindAndAccessibility**
 
-Reported by the builder, not run by the gate: **fail**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/focus-feasibility/public-ownership-r2/FINDING.md; real Shift+Arrow input loses outer range direction, full native matrix unrun
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback | `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` |
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/cohesive-fix-r1/final-runtime-binding.json; current/floor-dated-grouped.json and current/floor-production-search.json contain actual keyboard/Tab/aria/caption/lazy-folded Find and12 Search cases per host (rapid without300ms precondition plus settled; continuously focused500ms). All exact actual VSIX browser bytes, native source/version/history invariance, passive context-fenced observations and confirmed actor disposal. Native current99201847 and floorbda79202 passed.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` | 0 | 1 | 1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 0 | 1 | 0.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.5 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.8 s |  |

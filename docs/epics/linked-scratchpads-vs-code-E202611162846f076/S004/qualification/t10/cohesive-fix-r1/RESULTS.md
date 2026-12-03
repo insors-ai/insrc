@@ -46,3 +46,11 @@ The original native dated inverse and creation drivers also passed again on curr
 Certificate-audit attemptc31eaa25 correctly rejected a basic seams result accidentally selected for the extended Task4 guard certificate (`lastEntryDayUndoRedo` absent). The Task4 certificate now references the full extended guard actor from the already-passing production cohort73e933b5; Task5 references its fresh creation actor4c72cfb6. Both reports and all audit failure logs remain. This was selection of the wrong retained evidence record; no source/assertion/driver was weakened.
 
 All three forward current-source evidence audits passed in canonical runb67bec45 (zero failed/skipped cases); logs/counts/close journals and confirmed cleanup are retained. Registered Task10 validation follows the scoped implementation commit.
+
+## Registered validation outcome
+
+Implementation commit **5f8e52d48**. The registered `insrc_build_step validate s4/t10` call persisted `testsPassed:true` for that commit, both named groups and all four mapped files (six actual test cases) passed. The MCP caller timed out after300s. The independently owned judge session01a23aa2 reached the separate hard300s deadline with **no usable final verdict**. The previous BUILD failure remains; it is not a new failed semantic verdict, and no pass has been copied into the ledger. Task10 remains open and Task11 unadmitted.
+
+This is the already-approved, previously deferred framework defect **ISSUE-ccf85890d1e5dd27**, `docs/standalone/make-build-validation-outcomes-retrievable-across-E20261130ccf85890/ISSUE.md`. No duplicate issue or validation was started. `registered-validation-timeout.json` retains the request identity, actual persisted case results, timestamps, source deadline and observed absence of a verdict. The unfinished judge's observations are not a completed pass/fail; verification limits remain explicit in the coverage ledger.
+
+Correction to the progress report: background metadata `git_config` activity after the judge exited was initially mistaken for continued validation finalization. Inspection of the owned judge session and fixed deadline confirms no final verdict was produced. That background activity does not authorize waiting for or asserting a late pass. User direction is required before resuming the deferred framework work; no override is inferred.

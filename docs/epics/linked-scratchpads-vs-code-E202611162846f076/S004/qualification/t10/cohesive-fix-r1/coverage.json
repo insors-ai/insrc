@@ -89,7 +89,7 @@
     {
       "id": "final-hosts",
       "required": "exact final runtime both hosts + 15-role lifecycle + registered gate",
-      "status": "native-complete-registered-gate-pending",
+      "status": "local-native-complete-registered-verdict-unavailable",
       "evidence": "final-runtime-binding.json; registered gate still pending"
     },
     {
@@ -100,10 +100,11 @@
     }
   ],
   "integrationAllowed": true,
-  "registeredTask10": "pending",
+  "registeredTask10": "blocked-by-no-verdict-300s-deadline",
   "limits": [
     "Direct malformed-owner callback cases are contract tests, not trusted input. Native TextDocument history is tested separately.",
     "Foreign-root/composition default exclusions were source-reviewed; actual code IME, peer/window and source-equality behavior have separate native/configured checks.",
     "Historical failures are retained; no older runtime pass is relabelled."
-  ]
+  ],
+  "frameworkIssue": "ISSUE-ccf85890d1e5dd27"
 }

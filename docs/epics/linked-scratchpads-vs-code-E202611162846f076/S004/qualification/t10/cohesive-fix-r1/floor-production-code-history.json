@@ -1,0 +1,110 @@
+{
+  "passed": true,
+  "result": {
+    "passed": true,
+    "vscode": "1.141.0",
+    "checks": {
+      "nativeCodeLock": [
+        {
+          "name": "initial",
+          "locked": true,
+          "sourceAndVersionUnchanged": true
+        },
+        {
+          "name": "unlock",
+          "locked": false,
+          "sourceAndVersionUnchanged": true
+        },
+        {
+          "name": "relock",
+          "locked": true,
+          "sourceAndVersionUnchanged": true
+        },
+        {
+          "name": "second-unlock",
+          "locked": false,
+          "sourceAndVersionUnchanged": true
+        }
+      ],
+      "nativeReverseSelection": {
+        "direction": {
+          "anchor": 5,
+          "head": 2
+        },
+        "sourceUnchanged": true
+      },
+      "codeIME": {
+        "events": [
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "target": "cm-content"
+          }
+        ],
+        "exactNativeSource": true,
+        "noImplicitSave": true
+      },
+      "nativeHistory": true,
+      "canonicalWhileSearchFocused": true,
+      "currentCommandReturnAndSave": true
+    },
+    "warnings": [],
+    "sourceTransitions": {
+      "source": "# Native code\n\n```text\nalpha beta\n```\n\nAfter.\n",
+      "edited": "# Native code\n\n```text\n漢字alpha beta\n```\n\nAfter.\n",
+      "external": "# Native code\n\n```text\n漢字alpha beta\n```\n\nExternal after.\n"
+    },
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "1ca43f6c2b0e358706e59837eadee1850eefaae9e0f71e1d34b7edde9d4c3184",
+      "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+      "scratch-editor/editor.js": "3b0087dfa7334ec2fec92d047b271ad5243252e29d4ba91d8de38940819eb282",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-cQBuc0",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-03 11:54:00.904 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:00.905 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:01.904 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:54:01.905 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:03.902 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:03.903 [trace] Command 'undo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "-03T06:24:05.942Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T06:24:05.942Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T06:24:05.946Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 300922]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:24:05.946Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43297/devtools/browser/d653d853-9bcb-44f6-89ca-0671360b5811\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n(node:300986) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  },
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-cQBuc0"
+}

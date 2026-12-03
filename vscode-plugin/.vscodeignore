@@ -31,3 +31,8 @@ esbuild.mjs
 # NOTE: the sibling repo `src/` (the daemon internals) is never at risk of being
 # packaged — vsce only ever includes files WITHIN the package root, and the
 # esbuild bundle inlined only the thin ipc-client (k5). No glob is needed for it.
+
+# Immutable build inputs do not ship; bundled receipt and license do.
+scripts/**
+vendor/**
+package-lock.json

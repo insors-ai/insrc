@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
+const {verifyMilkdownArtifact,verifyMilkdownBundle}=await import(new URL('../../../scripts/verify-milkdown-components-artifact.mjs',import.meta.url).href);
+test('public code mode propagation preserves source selection focus theme and lazy lifetimes',async t=>{
+ const receipt=verifyMilkdownArtifact(),chrome=['/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);assert.ok(chrome);
+ const root=await mkdtemp(join(tmpdir(),'insrc-code-mode-'));t.diagnostic('Retained code mode: '+root);
+ const emitted=await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-code-mode-browser.ts',import.meta.url))],outfile:join(root,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',metafile:true,loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
+ await writeFile(join(root,'dependency-receipt.json'),JSON.stringify({receipt,verification:verifyMilkdownBundle(emitted,receipt,{requireBridge:true}),metafile:emitted.metafile},null,2));
+ await writeFile(join(root,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script defer src="fixture.js"></script>');
+ const html=await runScratchBrowser(chrome,root);await writeFile(join(root,'result.html'),html);
+ const match=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(html);assert.ok(match,html.slice(-4000));
+ const result=JSON.parse(match[1]!.replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));await writeFile(join(root,'browser-result.json'),JSON.stringify(result,null,2));assert.equal(result.passed,true,JSON.stringify(result));
+});

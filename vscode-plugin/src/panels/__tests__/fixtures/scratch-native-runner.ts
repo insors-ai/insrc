@@ -6,20 +6,27 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:net';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
+import { buildFocusAssets } from './scratch-code-focus-assets.js';
 import { scratchHostWorkerBytes } from './scratch-host-worker-bundle.js';
 import { startScratchOwnedProcess } from './scratch-owned-process.js';
 import { runInProcessGroup } from '../../../../../src/shared/process-group.js';
 
-export async function nativeScratchRun(fixture: string, options: { workspace?: boolean; timeoutMs?: number } = {}) {
+export async function nativeScratchRun(fixture: string, options: { workspace?: boolean; timeoutMs?: number; bundleEditor?: (outdir: string) => Promise<unknown> } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'insrc-scratch-host-')), extension = join(root, 'extension'), out = join(extension, 'out');
   await mkdir(out, { recursive: true });
   if (options.workspace) await mkdir(join(root, 'workspace'), { recursive: true });
   const { bundleScratchEditor, pluginLogger } = await import('../../../../esbuild.mjs');
   await build({ entryPoints: [fileURLToPath(new URL(fixture, import.meta.url))], outfile: join(out, 'fixture.cjs'), bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['vscode'], plugins: [pluginLogger], logLevel: 'silent' });
   await writeFile(join(out,'scratch-validation-host-worker.js'),await scratchHostWorkerBytes());
-  await bundleScratchEditor(join(out, 'scratch-editor'));
+  const candidateVariant = process.env['INSRC_NATIVE_FOCUS_CANDIDATE'] === '1' && !options.bundleEditor;
+  if (candidateVariant) {
+    await buildFocusAssets(fileURLToPath(new URL('../../../../../', import.meta.url)), false, join(out, 'scratch-editor'));
+    const editor = join(out, 'scratch-editor/editor.js');
+    await writeFile(editor, Buffer.concat([Buffer.from('globalThis.__scratchCodeFocusMode=true;\n'), await readFile(editor)]));
+  } else await (options.bundleEditor ?? bundleScratchEditor)(join(out, 'scratch-editor'));
   await writeFile(join(extension, 'package.json'), JSON.stringify({ name: 'scratch-lifecycle-fixture', publisher: 'insrc-test', version: '0.0.1', engines: { vscode: '^1.141.0' }, main: './out/fixture.cjs', activationEvents: ['*'], contributes: { customEditors: [{ viewType: 'insrc.scratchpad.editor', displayName: 'Scratchpad qualification', selector: [{ filenamePattern: '*.md' }], priority: 'option' }] } }));
   return { root, async dispose(options: { retainFiles?: boolean } = {}) { if (!options.retainFiles) await rm(root, { recursive: true, force: true }); }, async launch(role: string, extraEnv: NodeJS.ProcessEnv = {}) {
+    if (candidateVariant) extraEnv = { INSRC_NATIVE_OWNED_CODE: '1', INSRC_NATIVE_NO_AI: '1', INSRC_NATIVE_PRIVATE_DISPLAY: '1', ...extraEnv };
     const runtimeAssets = Object.fromEntries(await Promise.all(['fixture.cjs', 'scratch-validation-host-worker.js', 'scratch-editor/editor.js', 'scratch-editor/editor.css', 'scratch-editor/validator.js', 'scratch-editor/find-worker.js'].map(async name => [name, createHash('sha256').update(await readFile(join(out, name))).digest('hex')])));
     const data = join(root, role, 'profile'); await mkdir(join(data, 'User'), { recursive: true });
     await writeFile(join(data, 'User', 'settings.json'), JSON.stringify({ 'chat.disableAIFeatures': extraEnv['INSRC_NATIVE_NO_AI']==='1', 'security.workspace.trust.enabled': false, 'workbench.startupEditor': 'none', 'update.mode': 'none', 'extensions.autoUpdate': false, 'telemetry.telemetryLevel': 'off', 'files.simpleDialog.enable': true, 'files.hotExit': 'onExitAndWindowClose' }));
@@ -59,6 +66,6 @@ exit 0
     const evidence = JSON.parse(await readFile(join(root, `${role}.json`), 'utf8').catch(() => JSON.stringify({ passed: false, error: 'No native evidence' })));
     const trace: string[] = [];
     for (const stamp of await readdir(join(data, 'logs')).catch(() => [])) { const text = await readFile(join(data, 'logs', stamp, 'window1', 'renderer.log'), 'utf8').catch(() => ''); trace.push(...text.split('\n').filter(line => /Command 'undo'|Command 'redo'/.test(line))); }
-    return { ...evidence, runtimeAssets, retainedRoot: root, beforeIdleKill, intentionalRestartCrash: restartRequested && result.aborted === true, commandTrace: trace, exitCode: result.exitCode, timedOut: result.timedOut, ...('disposal' in result?{disposal:result.disposal,evidenceError:result.evidenceError}:{}), output: (result.stdout + result.stderr).slice(-4000) };
+    return { ...evidence, fixtureVariant: candidateVariant ? 'focus-contract-candidate' : 'production-or-explicit-builder', runtimeAssets, retainedRoot: root, beforeIdleKill, intentionalRestartCrash: restartRequested && result.aborted === true, commandTrace: trace, exitCode: result.exitCode, timedOut: result.timedOut, ...('disposal' in result?{disposal:result.disposal,evidenceError:result.evidenceError}:{}), output: (result.stdout + result.stderr).slice(-4000) };
   } };
 }

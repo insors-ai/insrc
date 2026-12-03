@@ -1,0 +1,98 @@
+{
+  "passed": true,
+  "target": "current",
+  "version": "1.148.0",
+  "fixture": "scratch-dated-grouped-host.ts",
+  "runtimeFreeze": "/home/subho/.insrc/scratchpad-s004-dependency-build/docs/epics/linked-scratchpads-vs-code-E202611162846f076/S004/qualification/t10/cohesive-fix-r1/production-freeze.json",
+  "freezeSha256": "bad9e32bf885cfcba44e0d51375d2a140b0a1fdaf852206cc965195a67cb6107",
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o",
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "release": "7.0.0-44-generic",
+    "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+    "cores": 32,
+    "totalmem": 65501945856,
+    "node": "v22.22.1"
+  },
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "platform": "linux",
+    "initiallyLazy": true,
+    "labels": [
+      {
+        "day": "2026-12-01",
+        "label": "Collapse Tuesday, December 1, 2026, 1 entry",
+        "expanded": "true"
+      },
+      {
+        "day": "2026-11-30",
+        "label": "Collapse Monday, November 30, 2026, 1 entry",
+        "expanded": "true"
+      },
+      {
+        "day": "Undated",
+        "label": "Collapse Undated, 1 entry",
+        "expanded": "true"
+      }
+    ],
+    "keyboard": true,
+    "tabSafe": true,
+    "modes": [
+      {
+        "locked": true,
+        "prose": true,
+        "captionTailAtom": true,
+        "captionPrecise": true,
+        "lazyCode": true,
+        "nativeFold": true,
+        "unfold": true,
+        "inputFocus": true,
+        "cancelledModeReplay": true
+      },
+      {
+        "locked": false,
+        "prose": true,
+        "captionTailAtom": true,
+        "captionPrecise": true,
+        "lazyCode": true,
+        "nativeFold": true,
+        "unfold": true,
+        "inputFocus": true,
+        "cancelledModeReplay": true
+      }
+    ],
+    "sourceUnchanged": true,
+    "nativeVersionUnchanged": true,
+    "noImplicitActions": true,
+    "incoming": [
+      "editor-ready",
+      "asset-request",
+      "editor-initialized",
+      "lock",
+      "lock",
+      "lock"
+    ],
+    "warnings": [],
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "9075e970fce2145f51423242eabd328f733a6479ca97638e62b7e25b51d5fd59",
+      "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+      "scratch-editor/editor.js": "3b0087dfa7334ec2fec92d047b271ad5243252e29d4ba91d8de38940819eb282",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o",
+    "intentionalRestartCrash": false,
+    "commandTrace": [],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": " StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T06:19:06.616Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T06:19:06.617Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o/dated-grouped/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o/dated-grouped/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T06:19:06.618Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o/dated-grouped/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:19:06.618Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-0JEi9o/dated-grouped/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:19:08.615Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 277188]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:19:08.616Z]\u001b[0m Extension host with pid 277188 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T06:19:08.616Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T06:19:08.618Z]\u001b[0m IPC Object URL: Removed channel vscode:cfcaf69f-e4bc-43ab-a03f-d6b6dd97e50e.\n\u001b[90m[main 2026-12-03T06:19:08.618Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T06:19:08.618Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 277140]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 277140]: successfully killed the process\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T06:19:08.619Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T06:19:08.623Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 277140]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:19:08.623Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:35359/devtools/browser/e0a7c121-4fcd-4ee1-a710-a0818f359768\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:277188) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

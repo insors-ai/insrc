@@ -1,0 +1,47 @@
+{
+  "runId": "1a9913cf-e3cd-4486-ab2f-e1772a3df790",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-transitions.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-code-focus-transitions.test.ts",
+      "childId": "5f911423-12e9-42df-9100-e64b31785182",
+      "log": ".insrc/tmp/test-harness/runs/1a9913cf-e3cd-4486-ab2f-e1772a3df790/0-vscode-plugin_src_panels___tests___scratch-code-focus-transitions.test.ts.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/1a9913cf-e3cd-4486-ab2f-e1772a3df790/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/1a9913cf-e3cd-4486-ab2f-e1772a3df790/cleanup.json",
+  "incomplete": false
+}

@@ -19,7 +19,7 @@ test('trusted native Find composition pointer and workbench shortcut edges prese
     result = await fixture.launch('find-edges', { HOME: home, DISPLAY: display.display, INSRC_NATIVE_PRIVATE_DISPLAY: '1',
       INSRC_NATIVE_OWNED_CODE: '1', INSRC_NATIVE_NO_AI: '1', INSRC_CODE_BIN: code });
     assert.equal(result.passed, true, JSON.stringify(result)); assert.equal(result.privateDisplay, true);
-    assert.equal(result.shortcuts.length, 6); assert.equal(result.timedOut, false); assert.equal(result.exitCode, 0);
+    assert.equal(result.shortcuts.length, process.env['INSRC_NATIVE_RAPID_SEARCH']==='1'?12:6); assert.equal(result.timedOut, false); assert.equal(result.exitCode, 0);
     assert.equal(result.disposal?.state, 'confirmed'); assert.equal(result.evidenceError, undefined);
   } catch (cause) { error = cause; }
   finally {

@@ -66,7 +66,8 @@ test('rollback qualification runs from a Git-free source snapshot',async()=>{
   for(const file of ['package.json','tsconfig.json'])cpSync(join(root,file),join(snapshot,file));
   cpSync(join(root,'vscode-plugin/package.json'),join(snapshot,'vscode-plugin/package.json'));
   symlinkSync(join(root,'node_modules'),join(snapshot,'node_modules'),'dir');
-  symlinkSync(join(root,'vscode-plugin/node_modules'),join(snapshot,'vscode-plugin/node_modules'),'dir');
+  for(const name of ['node_modules','scripts','vendor'])cpSync(join(root,'vscode-plugin',name),join(snapshot,'vscode-plugin',name),{recursive:true});
+  cpSync(join(root,'vscode-plugin/package-lock.json'),join(snapshot,'vscode-plugin/package-lock.json'));
   assert.equal(existsSync(join(snapshot,'.git')),false);
   const {childEnvironment,runtimeContext}=await import(new URL('../../../../scripts/test-harness/context.mjs',import.meta.url).href);
   const result=await runInProcessGroup(process.execPath,['--import','tsx','--test','--test-name-pattern=^real production Find rollback','vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts'],{cwd:snapshot,env:childEnvironment(runtimeContext()),timeoutMs:120000});

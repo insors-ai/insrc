@@ -63,11 +63,13 @@ export async function focusNativeScratchEditor(port: number, _title: string, opt
 export async function nativeBrowserAction(port: number, selector: string, options: {
   mode?: 'action' | 'observe'; contextFence?: string;
   wheel?: { deltaY: number };
+  dragText?: { anchor: number; head: number };
+  inputGuard?: 'focus' | 'editable';
   expression?: string; afterInputExpression?: string; profilePath?: string | undefined; click?: boolean; hover?: boolean; text?: string; imeText?: string | undefined; keys?: { key: string; ctrl?: boolean; shift?: boolean }[]; afterTextKeys?: { key: string; ctrl?: boolean; shift?: boolean }[]; dropFile?: string; timeoutMs?: number; screenshot?: string;
 } = {}): Promise<any> {
   const observing = options.mode === 'observe';
-  if (observing && (options.click || options.hover || options.wheel || options.dropFile || options.text !== undefined || options.imeText !== undefined ||
-    options.keys?.length || options.afterTextKeys?.length || options.afterInputExpression || options.profilePath)) throw new Error('Observation cannot deliver input or profile a renderer');
+  if (observing && (options.click || options.dragText || options.hover || options.wheel || options.dropFile || options.text !== undefined || options.imeText !== undefined ||
+    options.keys?.length || options.afterTextKeys?.length || options.afterInputExpression || options.profilePath || options.inputGuard)) throw new Error('Observation cannot deliver input or profile a renderer');
   const requestMs=options.timeoutMs??5000;
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(requestMs) })).json() as {type:string;webSocketDebuggerUrl?:string}[];
   const target = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl); if (!target?.webSocketDebuggerUrl) throw new Error('No native page');
@@ -97,7 +99,16 @@ export async function nativeBrowserAction(port: number, selector: string, option
         const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
         const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{...identity,returnByValue:true,awaitPromise:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
         if(observing){const value=await evaluate(options.expression??'return {text:el.textContent,value:el.value,focused:document.activeElement===el};');return {value,contextFence:context.uniqueId};}
-        const point={x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
+        const point=options.click ? await evaluate(`
+          const candidates=[];
+          const add=r=>{if(r.width>0&&r.height>0){candidates.push({x:r.left+Math.min(8,r.width/2),y:r.top+r.height/2});candidates.push({x:r.left+r.width/2,y:r.top+r.height/2});}};
+          // Code text geometry excludes the toolbar and language popup. Never click a covered surface.
+          const lines=el.matches('.cm-content')?[...el.querySelectorAll('.cm-line')]:el.matches('.ProseMirror')?[...el.querySelectorAll(':scope > h1,:scope > h2,:scope > h3,:scope > p,:scope > ul > li')]:[];
+          if(lines.length)for(const line of lines)add(line.getBoundingClientRect());else for(const r of el.getClientRects())add(r);
+          for(const p of candidates){if(p.x<0||p.y<0||p.x>=innerWidth||p.y>=innerHeight)continue;const hit=document.elementFromPoint(p.x,p.y);if(hit&&(hit===el||el.contains(hit)))return p;}
+          throw Error('Input target is covered or not visible: '+el.outerHTML.slice(0,180));
+        `) : {x:rect.x+Math.min(20,rect.width/2),y:rect.y+Math.min(12,rect.height/2)};
+        if(options.click&&(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)))continue; // target changed before input; no input was delivered
         if(options.hover)await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point},context.sessionId);
         if(options.wheel)await call('Input.dispatchMouseEvent',{type:'mouseWheel',...point,deltaX:0,deltaY:options.wheel.deltaY},context.sessionId);
         if(options.click){await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},context.sessionId);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},context.sessionId);}
@@ -108,6 +119,19 @@ export async function nativeBrowserAction(port: number, selector: string, option
           // retried. Mouse/key/paste actions are never replayed after a race.
           if(!options.click&&!options.hover&&error instanceof Error&&error.message==='Cannot find context with specified id')continue;
           throw error;
+        }
+        const inputGuard=options.inputGuard??(options.text!==undefined||options.imeText!==undefined?'editable':options.keys?.length?'focus':undefined);
+        if(inputGuard)await evaluate(`let active=document.activeElement;while(active?.shadowRoot?.activeElement)active=active.shadowRoot.activeElement;
+          const form=el.closest('button,input,textarea,select'),code=el.closest('.cm-content');
+          const owns=active&&(active===el||el.contains(active)||(!form&&(code?code===active:el.closest('.ProseMirror')===active)));
+          if(!document.hasFocus()||!owns)throw Error('Input focus precondition failed: '+JSON.stringify({selector:${JSON.stringify(selector)},active:active?.outerHTML.slice(0,220)}));
+          if(${inputGuard==='editable'}&&(!(active instanceof HTMLElement)||active.matches(':disabled,[readonly]')||!active.isContentEditable&&!active.matches('input,textarea')))throw Error('Input editability precondition failed');return true;`);
+        if(options.dragText){
+          const points=await evaluate(`const endpoints=${JSON.stringify(options.dragText)};const locate=offset=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(offset<=node.textContent.length){const range=document.createRange();range.setStart(node,offset);range.collapse(true);const rect=range.getBoundingClientRect();if(!rect.height)throw new Error('Text drag endpoint is not visible');return {x:rect.x+0.25,y:rect.y+rect.height/2};}offset-=node.textContent.length;}throw new Error('Text drag endpoint outside DOM');};return {from:locate(endpoints.anchor),to:locate(endpoints.head)};`);
+          await call('Input.dispatchMouseEvent',{type:'mouseMoved',...points.from},context.sessionId);
+          await call('Input.dispatchMouseEvent',{type:'mousePressed',...points.from,button:'left',clickCount:1},context.sessionId);
+          for(let step=1;step<=8;step++)await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.from.x+(points.to.x-points.from.x)*step/8,y:points.from.y+(points.to.y-points.from.y)*step/8,button:'left',buttons:1},context.sessionId);
+          await call('Input.dispatchMouseEvent',{type:'mouseReleased',...points.to,button:'left',clickCount:1},context.sessionId);
         }
         const dispatchKeys=async(keys:NonNullable<typeof options.keys>)=>{for(const key of keys) {
           const name=key.key, code=name===' '?'Space':name.length===1?`Key${name.toUpperCase()}`:name;

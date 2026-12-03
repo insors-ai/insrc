@@ -59,7 +59,7 @@ export async function runHarness(root, selection, { buildOptions, testArgs, sync
 				if (result.code !== 0) throw harnessError('build-failed', 'VSCode asset synchronization failed.');
 			}
 			await prepareBuild(run, scope, buildOptions);
-			const preparedInput = inputFingerprint(run.root);
+			const preparedInput = inputFingerprint(run.root, run.record.selectedFiles);
 			async function execute(file) {
 				const log = join(run.workspace, `${results.length}-${file.replaceAll('/', '_')}.log`), fd = openSync(log, 'wx', 0o600);
 				try {
@@ -79,7 +79,7 @@ export async function runHarness(root, selection, { buildOptions, testArgs, sync
 				run.transition('mutating');
 				const result = await execute(MUTATION_FILE);
 				if (result.code !== 0 || result.timedOut || result.coverageIncomplete) throw harnessError('test-failed', 'Output-mutating regression failed; readers were not admitted.');
-				if (inputFingerprint(run.root) !== preparedInput) throw harnessError('build-drift', 'Source changed during the mutation lane.');
+				if (inputFingerprint(run.root, run.record.selectedFiles) !== preparedInput) throw harnessError('build-drift', 'Source changed during the mutation lane.');
 				publishPrepared(run, buildOptions?.requiredArtifacts);
 			}
 			run.transition('reading');
@@ -96,7 +96,7 @@ export async function runHarness(root, selection, { buildOptions, testArgs, sync
 			if (effectiveConcurrency === 1) await worker();
 			else await Promise.all(Array.from({ length: Math.min(effectiveConcurrency, readers.length) }, worker));
 			if (fingerprint(run.root, ['out', 'packages/project-memory/dist']) !== prepared.outputFingerprint) throw harnessError('build-drift', 'Output changed while tests were reading.');
-			if (inputFingerprint(run.root) !== prepared.inputFingerprint) throw harnessError('build-drift', 'Source changed during validation.');
+			if (inputFingerprint(run.root, run.record.selectedFiles) !== prepared.inputFingerprint) throw harnessError('build-drift', 'Source changed during validation.');
 			report.incomplete = scope.stopped || results.length !== selection.files.length || results.some(result => result.timedOut || result.interrupted || result.unconfirmed || result.coverageIncomplete);
 			save();
 			return { runId: run.runId, workspace: run.workspace, results, code: report.incomplete || results.some(result => result.code !== 0) ? 1 : 0 };

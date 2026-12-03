@@ -23,7 +23,9 @@
  * manifest. Without it the packaged extension neither activates nor uninstalls.
  */
 import { build } from 'esbuild';
-import { writeFileSync } from 'node:fs';
+import { verifyMilkdownArtifact, verifyMilkdownBundle } from './scripts/verify-milkdown-components-artifact.mjs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -73,13 +75,14 @@ export async function bundle(outdir) {
 
 /** An entirely local webview bundle, distinct from the Node/CJS host entries. */
 export async function bundleScratchEditor(outdir) {
-  await build({
+  const receipt = verifyMilkdownArtifact();
+  const workers = await build({
     entryPoints: { validator: join(here, 'src/panels/scratch-validation-browser-worker.ts'),
       'find-worker': join(here, 'src/panels/scratch-find-worker.ts') },
     bundle: true, platform: 'browser', conditions: ['worker'], format: 'iife', target: 'chrome120',
-    outdir, minify: true, logLevel: 'silent',
+    outdir, minify: true, logLevel: 'silent', metafile: true,
   });
-  return build({
+  const editor = await build({
     entryPoints: { editor: join(here, 'src/panels/scratch-editor-webview.ts') },
     bundle: true,
     platform: 'browser',
@@ -94,6 +97,16 @@ export async function bundleScratchEditor(outdir) {
     assetNames: 'assets/[name]-[hash]',
     logLevel: 'silent',
   });
+  const workerInputs = verifyMilkdownBundle(workers, receipt);
+  const editorInputs = verifyMilkdownBundle(editor, receipt, { requireBridge: true });
+  const finalReceipt = verifyMilkdownArtifact();
+  if (JSON.stringify(finalReceipt) !== JSON.stringify(receipt)) throw Error('Dependency drift during bundle');
+  const identities = Object.fromEntries(Object.entries(receipt.identities).map(([name, { realpath, ...portable }]) => [name, portable]));
+  const outputs = Object.fromEntries(['editor.js', 'validator.js', 'find-worker.js'].map(name => [name,
+    createHash('sha256').update(readFileSync(join(outdir, name))).digest('hex')]));
+  writeFileSync(join(outdir, 'milkdown-components.LICENSE'), readFileSync(join(here, 'vendor/milkdown-components/7.23.0/LICENSE')));
+  writeFileSync(join(outdir, 'dependency-provenance.json'), JSON.stringify({ ...receipt, identities, workerInputs, editorInputs, outputs }, null, 2) + '\n');
+  return editor;
 }
 
 // Run as a script (`node esbuild.mjs`) -> bundle into ./out.

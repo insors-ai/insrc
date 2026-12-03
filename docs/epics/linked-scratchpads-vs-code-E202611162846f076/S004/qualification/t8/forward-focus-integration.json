@@ -1,0 +1,21 @@
+{
+  "task": "s4/t8",
+  "recordedUnder": "open s4/t10",
+  "passed": true,
+  "runtime": {
+    "scratch-editor/editor.js": "3b0087dfa7334ec2fec92d047b271ad5243252e29d4ba91d8de38940819eb282",
+    "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+    "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+    "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+  },
+  "sourceBinding": "../t10/cohesive-fix-r1/canonical-runtime-binding.json",
+  "nativeRefreshRun": "4c72cfb6-946a-4c51-b02f-7c9d947d0ece",
+  "safetyRuns": [
+    "de5c8379-a81f-4e20-ac39-ad6492b62ebc (dated safety passed; explicit fixture failures retained)",
+    "4426c741-115a-461c-8266-0f688ed7fccf",
+    "99201847-e3cc-45ce-b19a-a60660f2d874",
+    "bda79202-bafe-44c1-ae89-0a36b5f53486",
+    "be7b0d06-252e-4249-ba84-941705a497cb"
+  ],
+  "preserved": "S001 native source/history/independent proof/recovery/Send; S002 saved-only list/raw indexing/title128/physical3 previews; S003 rendered Find/IME/code/caption/viewport/source-cancelled reveal. Prior Task8 outcomes and all failures retained. No timing or task-order waiver."
+}

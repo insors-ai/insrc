@@ -1,0 +1,407 @@
+{
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-Nyu3Vu",
+  "result": {
+    "passed": true,
+    "vscode": "1.141.0",
+    "platform": "linux",
+    "trustedTyping": true,
+    "inputEvents": [
+      {
+        "type": "beforeinput",
+        "trusted": true
+      },
+      {
+        "type": "input",
+        "trusted": true
+      }
+    ],
+    "independentSourceProof": true,
+    "exactUndoRedo": true,
+    "exactWholeBlockInverse": true,
+    "unchangedOriginalStamps": true,
+    "noOpenRewrite": true,
+    "commonImageLoaded": true,
+    "rendererDeletionVerified": true,
+    "deletionInputEvents": [
+      {
+        "trusted": true,
+        "key": "Backspace"
+      }
+    ],
+    "deletionProof": [
+      {
+        "phase": "discard",
+        "at": 1796279050190
+      },
+      {
+        "phase": "start",
+        "at": 1796279050490,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796279050494,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796279050499,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796279050500
+      },
+      {
+        "phase": "confirm",
+        "at": 1796279050501,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      }
+    ],
+    "commonSource": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+    "sourceBytes": 880,
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796279048847
+      },
+      {
+        "phase": "start",
+        "at": 1796279049146,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796279049166,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796279049174,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796279049177
+      },
+      {
+        "phase": "confirm",
+        "at": 1796279049179,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279049575
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279049990
+      },
+      {
+        "phase": "discard",
+        "at": 1796279050190
+      },
+      {
+        "phase": "start",
+        "at": 1796279050490,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796279050494,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796279050499,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796279050500
+      },
+      {
+        "phase": "confirm",
+        "at": 1796279050501,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279050923
+      },
+      {
+        "phase": "discard",
+        "at": 1796279051124
+      },
+      {
+        "phase": "start",
+        "at": 1796279051424,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796279051429,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "accept",
+        "at": 1796279051437,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 1796279051438
+      },
+      {
+        "phase": "confirm",
+        "at": 1796279051438,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279051891
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279052308
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279052724
+      },
+      {
+        "phase": "discard",
+        "at": 1796279052860
+      },
+      {
+        "phase": "start",
+        "at": 1796279053160,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796279053162,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "accept",
+        "at": 1796279053167,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "discard",
+        "at": 1796279053168
+      },
+      {
+        "phase": "confirm",
+        "at": 1796279053168,
+        "identity": {
+          "paneSessionId": "03402e70-38c7-4fa6-909c-e0ae1db93bbf",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279053572
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796279053990
+      }
+    ],
+    "sourceAuthority": "production TextDocument and fixed independent host verifier",
+    "lastEntryDayUndoRedo": true,
+    "wholeDocumentUndoRedo": true,
+    "sourceTransitions": {
+      "source": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+      "edited": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+      "withoutDay": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## Undated\n\nLegacy body.\n",
+      "empty": ""
+    },
+    "scope": "S004/t4 native guards and source history",
+    "warnings": [],
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "13d2d09e185a4c658e0f8180395682ce7c9937b3a2f0d92a8656a74c2d144c6c",
+      "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+      "scratch-editor/editor.js": "3b0087dfa7334ec2fec92d047b271ad5243252e29d4ba91d8de38940819eb282",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-Nyu3Vu",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-03 11:54:09.574 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:09.576 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:09.990 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:54:09.991 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:10.923 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:10.924 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:11.891 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:11.891 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:12.308 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:54:12.308 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:12.724 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:12.725 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:13.572 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:54:13.573 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:54:13.990 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:54:13.991 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "026-12-03T06:24:16.046Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T06:24:16.048Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 301929]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:24:16.049Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:38877/devtools/browser/43dd5ae4-340d-49f4-b60a-6ebdf3e193ca\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]\n(node:301965) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

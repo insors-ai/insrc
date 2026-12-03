@@ -1,15 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+import { startNativeScratchDisplay } from './fixtures/scratch-list-native-services.js';
 import { nativeScratchRun } from './fixtures/scratch-native-runner.js';
 
 test('scratch real VS Code lifecycle multipane second-window conflicts and delayed-close restart recovery', { skip: process.env['INSRC_NATIVE_LIFECYCLE_TESTS'] !== '1', timeout: 900000 }, async () => {
   assert.equal(process.env['INSRC_NATIVE_PRIVATE_DISPLAY'], '1', 'Use a private display for automated native input');
-  assert.ok(process.env['DISPLAY'] || process.platform !== 'linux', 'Native qualification needs a display');
+
   const evidencePath=process.env['INSRC_NATIVE_EVIDENCE']?.replace('{suite}','lifecycle');
   const h = await nativeScratchRun('./scratch-editor-lifecycle-host.ts');
   const results: unknown[] = [];
+  let privateDisplay: Awaited<ReturnType<typeof startNativeScratchDisplay>> | undefined; const previousDisplay=process.env['DISPLAY'];
   try {
+    if(process.env['INSRC_NATIVE_AUTO_DISPLAY']==='1'){privateDisplay=await startNativeScratchDisplay(h.root);process.env['DISPLAY']=privateDisplay.display;}
+    assert.ok(process.env['DISPLAY'] || process.platform !== 'linux', 'Native qualification needs a display');
     // Native child processes have separate user-data dirs and document models.
     const peer = h.launch('peer'); const main = await h.launch('main'); results.push(main);
     await writeFile(`${h.root}/peer-done`, 'done'); results.push(await peer);
@@ -36,6 +40,6 @@ test('scratch real VS Code lifecycle multipane second-window conflicts and delay
     assert.equal(results.length, 15, 'Six actual blocked-process interruptions and fresh-host verification are mandatory');
   } finally {
     if (evidencePath) await writeFile(evidencePath, JSON.stringify({ retainedRoot: h.root, requiredCoverage: true, results }, null, 2));
-    await h.dispose({ retainFiles: true });
+    try { await privateDisplay?.close(); } finally { if(previousDisplay===undefined)delete process.env['DISPLAY'];else process.env['DISPLAY']=previousDisplay;await h.dispose({ retainFiles: true }); }
   }
 });

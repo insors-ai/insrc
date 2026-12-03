@@ -1,0 +1,407 @@
+{
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV",
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "platform": "linux",
+    "trustedTyping": true,
+    "inputEvents": [
+      {
+        "type": "beforeinput",
+        "trusted": true
+      },
+      {
+        "type": "input",
+        "trusted": true
+      }
+    ],
+    "independentSourceProof": true,
+    "exactUndoRedo": true,
+    "exactWholeBlockInverse": true,
+    "unchangedOriginalStamps": true,
+    "noOpenRewrite": true,
+    "commonImageLoaded": true,
+    "rendererDeletionVerified": true,
+    "deletionInputEvents": [
+      {
+        "trusted": true,
+        "key": "Backspace"
+      }
+    ],
+    "deletionProof": [
+      {
+        "phase": "discard",
+        "at": 1796277771658
+      },
+      {
+        "phase": "start",
+        "at": 1796277771958,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796277771962,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796277771967,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796277771969
+      },
+      {
+        "phase": "confirm",
+        "at": 1796277771969,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      }
+    ],
+    "commonSource": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+    "sourceBytes": 880,
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796277770314
+      },
+      {
+        "phase": "start",
+        "at": 1796277770614,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796277770633,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796277770642,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796277770645
+      },
+      {
+        "phase": "confirm",
+        "at": 1796277770647,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "534b1bda5cf23830b6af01af81dda50fae298c7495ca96202e81738d58ccff20"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277771042
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277771458
+      },
+      {
+        "phase": "discard",
+        "at": 1796277771658
+      },
+      {
+        "phase": "start",
+        "at": 1796277771958,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796277771962,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796277771967,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796277771969
+      },
+      {
+        "phase": "confirm",
+        "at": 1796277771969,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 4,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277772408
+      },
+      {
+        "phase": "discard",
+        "at": 1796277772608
+      },
+      {
+        "phase": "start",
+        "at": 1796277772908,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796277772913,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "accept",
+        "at": 1796277772919,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "discard",
+        "at": 1796277772920
+      },
+      {
+        "phase": "confirm",
+        "at": 1796277772920,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 3,
+          "editId": "edit_3",
+          "baseVersion": 6,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 3
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277773358
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277773775
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277774192
+      },
+      {
+        "phase": "discard",
+        "at": 1796277774327
+      },
+      {
+        "phase": "start",
+        "at": 1796277774627,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796277774629,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "accept",
+        "at": 1796277774635,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "discard",
+        "at": 1796277774636
+      },
+      {
+        "phase": "confirm",
+        "at": 1796277774636,
+        "identity": {
+          "paneSessionId": "c1d0cb21-d4a9-4dcd-a164-d444e1571c52",
+          "draftSeq": 4,
+          "editId": "edit_4",
+          "baseVersion": 10,
+          "baseDigest": "538096914261518668467d1d97b87116d85421c2a061d0d1a700327267c5815a"
+        },
+        "allowed": true,
+        "requestId": 4
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277775040
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796277775475
+      }
+    ],
+    "sourceAuthority": "production TextDocument and fixed independent host verifier",
+    "lastEntryDayUndoRedo": true,
+    "wholeDocumentUndoRedo": true,
+    "sourceTransitions": {
+      "source": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.\n\n- First item\n- Second item\n\n| Name | Value |\n| --- | --- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+      "edited": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## 2026-11-30\n\n### 2026-11-30T18:30:00.000+05:30\n\nOlder body.\n\n## Undated\n\nLegacy body.\n",
+      "withoutDay": "# Dated compatibility\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nBody release.x\n\n* First item\n* Second item\n\n| Name    | Value |\n| ------- | ----- |\n| release | ready |\n\n![alt](assets/dated-probe.png \"Caption release\")\n\nFixed small-probe padding 0.\n\nFixed small-probe padding 1.\n\nFixed small-probe padding 2.\n\nFixed small-probe padding 3.\n\nFixed small-probe padding 4.\n\nFixed small-probe padding 5.\n\nFixed small-probe padding 6.\n\nFixed small-probe padding 7.\n\nFixed small-probe padding 8.\n\nFixed small-probe padding 9.\n\nFixed small-probe padding 10.\n\nFixed small-probe padding 11.\n\nFixed small-probe padding 12.\n\nFixed small-probe padding 13.\n\nFixed small-probe padding 14.\n\nFixed small-probe padding 15.\n\n### 2026-12-01T18:30:00.000+05:30\n\n```text\nfunction release() {\n  hidden release\n}\n```\n\n## Undated\n\nLegacy body.\n",
+      "empty": ""
+    },
+    "scope": "S004/t4 native guards and source history",
+    "warnings": [],
+    "fixtureVariant": "focus-contract-candidate",
+    "runtimeAssets": {
+      "fixture.cjs": "e53aa5edca88463ec2a536e3b3bdcbe579d323cd757bb8dccb9cd61644746963",
+      "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+      "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-03 11:32:51.041 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:51.043 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:51.458 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:32:51.459 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:52.408 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:52.408 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:53.358 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:53.359 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:53.775 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:32:53.775 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:54.192 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:54.193 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:55.040 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:55.041 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:55.475 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:32:55.476 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T06:02:55.522Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T06:02:55.524Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV/dated-guards/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV/dated-guards/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T06:02:55.524Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV/dated-guards/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:02:55.524Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-Y0yLEV/dated-guards/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:02:57.521Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 245661]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:02:57.521Z]\u001b[0m Extension host with pid 245661 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T06:02:57.521Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T06:02:57.524Z]\u001b[0m IPC Object URL: Removed channel vscode:fc0e20d9-1d85-4652-b9dc-1f44b292dafd.\n\u001b[90m[main 2026-12-03T06:02:57.524Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T06:02:57.524Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 245622]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 245622]: successfully killed the process\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T06:02:57.525Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T06:02:57.528Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 245622]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:02:57.528Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:39501/devtools/browser/3da2259e-decf-4a59-9d90-9e1b7bb34f62\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:245661) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

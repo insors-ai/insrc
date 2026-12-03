@@ -3,6 +3,7 @@ import { CrepeFeature } from '@milkdown/crepe';
 import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { NodeSelection, TextSelection, Plugin } from '@milkdown/kit/prose/state';
+import { undoDepth, redoDepth } from '@milkdown/kit/prose/history';
 import { $prose } from '@milkdown/kit/utils';
 import { Decoration, DecorationSet } from '@milkdown/kit/prose/view';
 import { scratchMilkdownCodec } from '../../scratch-markdown-milkdown.js';
@@ -192,6 +193,29 @@ async function run() {
         view.state.selection.anchor === codePosition + 1 + reversedByUser.anchor &&
         view.state.selection.head === codePosition + 1 + reversedByUser.head, snapshot('trusted-reverse-keyboard'));
       check('trusted-reverse-keyboard-no-model-handoff', focusAudit.currentHandoffs === handoffsAfterPointer);
+
+      // Public API contract cases, distinct from trusted keyboard/pointer input.
+      // Reverse direction at identical bounds: the old bridge compares sorted bounds and misses this.
+      const directionDoc = view.state.doc, historyBefore = { undo: undoDepth(view.state), redo: redoDepth(view.state) };
+      for (const [anchor, head] of [[2, 5], [5, 2], [2, 5]] as const) {
+        tracePhase = `public-equal-bounds-${anchor}-${head}`;
+        const current = cm(); if (!current || !current.hasFocus) throw new Error('Equal-bounds contract requires actual current CM focus');
+        current.dispatch({ selection: { anchor, head } }); await frames();
+        check(`public-equal-bounds-${anchor}-${head}`, view.state.selection instanceof TextSelection &&
+          view.state.selection.anchor === codePosition + 1 + anchor && view.state.selection.head === codePosition + 1 + head &&
+          current.state.selection.main.anchor === anchor && current.state.selection.main.head === head, snapshot(tracePhase));
+      }
+      check('selection-only-source-history-invariant', view.state.doc === directionDoc && codec.serialize(view.state.doc) === original &&
+        undoDepth(view.state) === historyBefore.undo && redoDepth(view.state) === historyBefore.redo);
+      tracePhase = 'trusted-reverse-pointer';
+      document.body.dataset['handoffStage'] = 'reverse-pointer';
+      check('trusted-reverse-pointer-completed', await until(() => document.body.dataset['reversePointerDone'] === 'true'));
+      await frames();
+      const dragged = cm()?.state.selection.main;
+      check('trusted-reverse-pointer-is-directional', dragged?.anchor === 5 && dragged.head === 2, snapshot(tracePhase));
+      check('trusted-reverse-pointer-outer-direction', view.state.selection instanceof TextSelection &&
+        view.state.selection.anchor === codePosition + 6 && view.state.selection.head === codePosition + 3, snapshot(tracePhase));
+      check('trusted-reverse-pointer-no-model-handoff', focusAudit.currentHandoffs === handoffsAfterPointer);
 
       // Selected-state lifetime: keep the existing CM alive while selected,
       // then perform a new visibility exit after deselection to permit the

@@ -1,0 +1,35 @@
+{
+  "runId": "ce3d7c67-370d-4e1b-bf07-91ac28c4910f",
+  "passed": false,
+  "steps": [
+    {
+      "args": [
+        "install",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "childId": "8ddcc75f-be44-4228-955d-85c4c4f208d8",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/ce3d7c67-370d-4e1b-bf07-91ac28c4910f/child-8ddcc75f-be44-4228-955d-85c4c4f208d8.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/ce3d7c67-370d-4e1b-bf07-91ac28c4910f/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    },
+    {
+      "args": [
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "childId": "d024be31-78e2-42c5-9677-80493b5c8aed",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/ce3d7c67-370d-4e1b-bf07-91ac28c4910f/child-d024be31-78e2-42c5-9677-80493b5c8aed.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/ce3d7c67-370d-4e1b-bf07-91ac28c4910f/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false
+    }
+  ]
+}

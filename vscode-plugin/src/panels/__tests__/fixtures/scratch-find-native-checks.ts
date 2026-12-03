@@ -74,7 +74,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   const beforeLockSave=saved;saved=document.getText();assert.equal(document.isDirty,true);assert.equal(await readFile(resolved.filePath,'utf8'),beforeLockSave,'Lock admits the draft without silently saving');
   await act(query,{click:true,keys:[{key:'s',ctrl:true}]});await until(()=>!document.isDirty,'Explicit Save after pending Lock');assert.equal(await readFile(resolved.filePath,'utf8'),saved);
   await act(`${pane} [aria-label="Edit scratchpad"]`,{click:true});await until(async()=>(await inspect()).editable==='true','Unlock after admitted pending Lock');
-  await act(query,{keys:[{key:'Escape'}]});
+  await act(query,{click:true,keys:[{key:'Escape'}]});
   // Actual native selection and explicit Send, then Find while chat is unready.
   await deps.prepareSend();deps.reveal(pane);
   await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'Home'},{key:'End',shift:true}]});

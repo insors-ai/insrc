@@ -8,10 +8,10 @@
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-view.ts": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find.ts": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-code.ts": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
-    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
-    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7"
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
   },
-  "legacyAssetSha256": "5bd5bcbe0f169bc72112fa3ef6a0ba9b00dce73f50922f123169960fb958655e",
+  "legacyAssetSha256": "1b0d1b8b71742a6d0c5357e9e5a99dd5c63db6eb973fb46a4f2b6944e0f8246c",
   "result": {
     "rows": [
       {
@@ -121,7 +121,7 @@
   "recovery": [
     {
       "schemaVersion": 1,
-      "documentUri": "file:///home/subho/.insrc/q28094975/insrc-package-rollback-ecOkCf/note.md",
+      "documentUri": "file:///home/subho/.insrc/q28094975/insrc-package-rollback-zQPxx3/note.md",
       "windowSessionId": "rollback_window",
       "draft": {
         "type": "draft",

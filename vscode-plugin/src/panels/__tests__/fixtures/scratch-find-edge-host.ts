@@ -77,14 +77,15 @@ export async function run() {
     await read('.scratch-pane',"globalThis.__nativeRendererFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeRendererFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),stack:new Error().stack}),true);return true;");
     for (const locked of [true, false]) {
       if (!locked) await act('[aria-label="Edit scratchpad"]', { click: true });
-      for (const selector of ['.ProseMirror p', '.cm-content', query]) {
-        const shortcut: any = { locked, selector }; result.shortcuts.push(shortcut);
+      for (const timing of (process.env['INSRC_NATIVE_RAPID_SEARCH']==='1'?['rapid','settled']:['settled'])) for (const selector of ['.ProseMirror p', '.cm-content', query]) {
+        const shortcut: any = { locked, selector, timing }; result.shortcuts.push(shortcut);
         shortcut.origin = await act(selector, { click: true, afterInputExpression: `return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({focused:(el.matches('.ProseMirror p')?el.closest('.ProseMirror'):el)===document.activeElement||el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)}))));` });
         assert.equal(shortcut.origin.focused, true, 'Confirm actual originating editor focus before the trusted shortcut');
         // VS Code's native webview focus relay polls at 250ms. An inner
         // focused element alone is not a settled originating native context.
         // Observe both documents continuously across that relay interval;
         // never focus either document from this precondition/read path.
+        if(timing==='settled'){
         let stableSince=0;
         await until(async()=>{
           const inner=await read(selector,"return {focused:(el.matches('.ProseMirror p')?el.closest('.ProseMirror'):el)===document.activeElement||el.contains(document.activeElement),documentFocus:document.hasFocus()};");
@@ -92,8 +93,17 @@ export async function run() {
           if(!inner.focused||!inner.documentFocus||!outer.webview||!outer.documentFocus){stableSince=0;return false;}
           stableSince ||= performance.now();shortcut.originReady={inner,outer,stableMs:performance.now()-stableSince};return shortcut.originReady.stableMs>=300;
         });
+        }
         await act(selector, { keys: [{ key: 'F', ctrl: true, shift: true }] });
-        await until(async () => { shortcut.search = await read('.search-view', 'return {visible:el.getBoundingClientRect().width>0,focused:el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)};'); return shortcut.search.visible && shortcut.search.focused; });
+        let searchFocusedSince=0;
+        await until(async () => {
+          shortcut.search = await read('.search-view', 'return {visible:el.getBoundingClientRect().width>0,focused:el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)};');
+          if(!shortcut.search.visible||!shortcut.search.focused){searchFocusedSince=0;return false;}
+          searchFocusedSince ||= performance.now();shortcut.search.stableMs=performance.now()-searchFocusedSince;
+          // Correctness observation only: keep Search open beyond the native focus relay.
+          // No focus mutation, performance-input delay or first-focused-frame success.
+          return shortcut.search.stableMs>=500;
+        });
         await vscode.commands.executeCommand('workbench.action.closeSidebar');
         await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
         // Commands resolve before every workbench focus/layout callback has

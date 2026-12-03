@@ -1,0 +1,52 @@
+{
+  "setup-failure/dependency-receipt.json.gz": {
+    "originalBytes": 924973,
+    "originalSha256": "bb994f8425774ced67104e96bc1de9141ace9a8d193a3c7da039012c7f084e39",
+    "storedSha256": "188f68e1b4bef4f781f5a284205b5a83e97cb262aefec8b96dc88f5cda944250"
+  },
+  "setup-failure/dependency-provenance.json": {
+    "originalBytes": 3928,
+    "originalSha256": "cec28d5d77cc389c6f99dc135df2bb93566cdea36d44326bf2ae3de0e90e3e43",
+    "storedSha256": "cec28d5d77cc389c6f99dc135df2bb93566cdea36d44326bf2ae3de0e90e3e43"
+  },
+  "setup-failure/fixture.js.gz": {
+    "originalBytes": 5772254,
+    "originalSha256": "03b320c84c5f9af6fadc825a362ebb7dde4b3e9a5df8cc8a0219b67593344dc0",
+    "storedSha256": "40f23e9dac1e074f85047ecc79afc2b2e5413aa8e34a828afdc8a92529b2bb66"
+  },
+  "setup-failure/fixture.css": {
+    "originalBytes": 97522,
+    "originalSha256": "d9812e65e2cde119b37253490b19a03836fe504ef1d86e477fd93cdf6417a6af",
+    "storedSha256": "d9812e65e2cde119b37253490b19a03836fe504ef1d86e477fd93cdf6417a6af"
+  },
+  "compatibility-failure/browser-result.json": {
+    "originalBytes": 3547,
+    "originalSha256": "e51c8c9da898a57d0a44b5541c27772f99344deedc4c90270609be12848fb14f",
+    "storedSha256": "e51c8c9da898a57d0a44b5541c27772f99344deedc4c90270609be12848fb14f"
+  },
+  "compatibility-failure/dependency-receipt.json.gz": {
+    "originalBytes": 924973,
+    "originalSha256": "c8053155b7ccf76afc7d9a5a8160746b20a03b9114022d2b5323e9399da189e2",
+    "storedSha256": "1cc14c3cde45bd58cbf984216d0b21ee972d4000a50db3f0055a138b322c2232"
+  },
+  "compatibility-failure/dependency-provenance.json": {
+    "originalBytes": 3928,
+    "originalSha256": "cec28d5d77cc389c6f99dc135df2bb93566cdea36d44326bf2ae3de0e90e3e43",
+    "storedSha256": "cec28d5d77cc389c6f99dc135df2bb93566cdea36d44326bf2ae3de0e90e3e43"
+  },
+  "compatibility-failure/result.html": {
+    "originalBytes": 2466,
+    "originalSha256": "758e9c8f4ad5ddd1d4ba30330077f483445df649ef6b9fc2a7856f6c6bbfe189",
+    "storedSha256": "758e9c8f4ad5ddd1d4ba30330077f483445df649ef6b9fc2a7856f6c6bbfe189"
+  },
+  "compatibility-failure/fixture.js.gz": {
+    "originalBytes": 5772420,
+    "originalSha256": "b06ba33a42aa388b6bf689330dfad591428d44bd180156b4a1058267bffd5f16",
+    "storedSha256": "8897386058e177ae7d479306101c93ab9b0dd5a657edd329707b2599dbaa2a3b"
+  },
+  "compatibility-failure/fixture.css": {
+    "originalBytes": 97522,
+    "originalSha256": "d9812e65e2cde119b37253490b19a03836fe504ef1d86e477fd93cdf6417a6af",
+    "storedSha256": "d9812e65e2cde119b37253490b19a03836fe504ef1d86e477fd93cdf6417a6af"
+  }
+}

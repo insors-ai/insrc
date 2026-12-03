@@ -1,0 +1,37 @@
+{
+  "browser-result.json": {
+    "originalBytes": 70625,
+    "originalSha256": "3e51e38d94bd0299c31c77741143dee2f59a6ef3339fd0deeff6ae941c9dd5dd",
+    "storedSha256": "3e51e38d94bd0299c31c77741143dee2f59a6ef3339fd0deeff6ae941c9dd5dd"
+  },
+  "dependency-receipt.json.gz": {
+    "originalBytes": 924631,
+    "originalSha256": "5398855590453d2985dea71908509031a87fbed9c47e67a4680dd5d5e47ce80c",
+    "storedSha256": "8975d5ae5a7b2e98fe637ac9d85508eff000337e3e004fd2fb2b13da70beca18"
+  },
+  "diagnostic-hashes.json": {
+    "originalBytes": 170,
+    "originalSha256": "e965796ca5b371b81a0d74fbae77fd3c6373a1e2a522c6fdc77d0b983fb27d63",
+    "storedSha256": "e965796ca5b371b81a0d74fbae77fd3c6373a1e2a522c6fdc77d0b983fb27d63"
+  },
+  "diagnostic-original-source.ts": {
+    "originalBytes": 8610,
+    "originalSha256": "785aacfe75064c92d2821ca82d5a098fc3106ca3170f1561428ded463e1a87f3",
+    "storedSha256": "785aacfe75064c92d2821ca82d5a098fc3106ca3170f1561428ded463e1a87f3"
+  },
+  "diagnostic-instrumented-source.ts": {
+    "originalBytes": 10112,
+    "originalSha256": "15e24edacc7421d8f9a1ea821a9784a0be0ae5a2f470680d3bf8f84b42a43b9f",
+    "storedSha256": "15e24edacc7421d8f9a1ea821a9784a0be0ae5a2f470680d3bf8f84b42a43b9f"
+  },
+  "fixture.js.gz": {
+    "originalBytes": 5774046,
+    "originalSha256": "87e8d8c40592bc17c3ba7e5d9e200bd1a994f9079cfb29a8eeeeee38e4c0c5e3",
+    "storedSha256": "6298b893e1cb7913cbfd5a4a275bd5d8621bd40dc44645298711e0e6cf141f06"
+  },
+  "result.html": {
+    "originalBytes": 42827,
+    "originalSha256": "3cfc7cb84d6e69460020b3db3584de03ae2a4ef2df662c421662937bd1bf32ad",
+    "storedSha256": "3cfc7cb84d6e69460020b3db3584de03ae2a4ef2df662c421662937bd1bf32ad"
+  }
+}

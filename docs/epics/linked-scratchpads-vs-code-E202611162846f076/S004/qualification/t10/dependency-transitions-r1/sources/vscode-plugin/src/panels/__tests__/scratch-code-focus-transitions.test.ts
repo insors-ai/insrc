@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { nativeBrowserAction } from './fixtures/scratch-native-cdp.js';
+import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
+const { verifyMilkdownArtifact, verifyMilkdownBundle } = await import(new URL('../../../scripts/verify-milkdown-components-artifact.mjs', import.meta.url).href);
+test('configured downstream focus preserves Unicode source transitions peer controls lock and actual code composition', async t => {
+  const receipt = verifyMilkdownArtifact();
+  const chrome = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync); assert.ok(chrome);
+  const root = await mkdtemp(join(tmpdir(), 'insrc-code-focus-transitions-')); t.diagnostic('Retained additional compatibility: ' + root);
+  const result = await build({ entryPoints: [fileURLToPath(new URL('./fixtures/scratch-code-focus-transitions-browser.ts', import.meta.url))], outfile: join(root, 'fixture.js'), bundle: true, platform: 'browser', format: 'iife', target: 'chrome120', metafile: true, loader: { '.woff': 'file', '.woff2': 'file', '.ttf': 'file' }, logLevel: 'silent' });
+  await writeFile(join(root, 'dependency-receipt.json'), JSON.stringify({ receipt, bundle: verifyMilkdownBundle(result, receipt, { requireBridge: true }), metafile: result.metafile }, null, 2));
+  await writeFile(join(root, 'index.html'), '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script defer src="fixture.js"></script>');
+  const html = await runScratchBrowser(chrome, root, 'scratch-result', '', async port => {
+    await nativeBrowserAction(port, 'body[data-transition-stage="mount"] [data-compat="primary"] :is(.milkdown-code-block-placeholder,.cm-content)', { timeoutMs: 15000, click: true });
+    await nativeBrowserAction(port, 'body[data-transition-stage="mount"] [data-compat="peer"] :is(.milkdown-code-block-placeholder,.cm-content)', { timeoutMs: 15000, click: true, afterInputExpression: "document.body.dataset.transitionMountDone='true';return true;" });
+    await nativeBrowserAction(port, 'body[data-transition-stage="peer"] [data-compat="peer"] .cm-content', { timeoutMs: 15000, click: true, afterInputExpression: "document.body.dataset.transitionPeerDone='true';return true;" });
+    await nativeBrowserAction(port, 'body[data-transition-stage="language"] [data-compat="primary"] .language-button', { timeoutMs: 15000, click: true });
+    await nativeBrowserAction(port, 'body[data-transition-stage="language"] [data-compat="primary"] .search-input', { timeoutMs: 15000, click: true, text: 'text', afterInputExpression: "document.body.dataset.transitionLanguageDone='true';return true;" });
+    await nativeBrowserAction(port, 'body[data-transition-stage="composition"] [data-compat="primary"] .cm-content', { timeoutMs: 15000, click: true, keys: [{ key: 'Home' }], imeText: '漢字', text: '漢字', afterInputExpression: "document.body.dataset.transitionCompositionDone='true';return true;" });
+  });
+  await writeFile(join(root, 'result.html'), html);
+  const match = /<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(html); assert.ok(match, html.slice(-4000));
+  const evidence = JSON.parse(match[1]!.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'));
+  await writeFile(join(root, 'browser-result.json'), JSON.stringify(evidence, null, 2));
+  assert.equal(evidence.passed, true, JSON.stringify(evidence));
+});

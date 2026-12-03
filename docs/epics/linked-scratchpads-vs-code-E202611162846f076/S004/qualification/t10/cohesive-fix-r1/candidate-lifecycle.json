@@ -1,0 +1,1624 @@
+{
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+  "requiredCoverage": true,
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "main",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276369034
+        },
+        {
+          "phase": "start",
+          "at": 1796276369334,
+          "identity": {
+            "paneSessionId": "0af41e64-37cd-442e-9591-635778a0b24f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276369341,
+          "identity": {
+            "paneSessionId": "0af41e64-37cd-442e-9591-635778a0b24f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276369346,
+          "identity": {
+            "paneSessionId": "0af41e64-37cd-442e-9591-635778a0b24f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276369349
+        },
+        {
+          "phase": "confirm",
+          "at": 1796276369351,
+          "identity": {
+            "paneSessionId": "0af41e64-37cd-442e-9591-635778a0b24f",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "0ccc94f8bf9c8dc4382b976773fc264356d8a6e98f47d0cfc38aa6b9b55e80d1"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276369514
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276369518
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276369571
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276370402
+        },
+        {
+          "phase": "discard",
+          "at": 1796276370535
+        },
+        {
+          "phase": "start",
+          "at": 1796276370836,
+          "identity": {
+            "paneSessionId": "ade01cc3-57ea-4eae-bec6-b701d13fe293",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276370843,
+          "identity": {
+            "paneSessionId": "ade01cc3-57ea-4eae-bec6-b701d13fe293",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276370848,
+          "identity": {
+            "paneSessionId": "ade01cc3-57ea-4eae-bec6-b701d13fe293",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276370849
+        },
+        {
+          "phase": "confirm",
+          "at": 1796276370850,
+          "identity": {
+            "paneSessionId": "ade01cc3-57ea-4eae-bec6-b701d13fe293",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 6,
+            "baseDigest": "40c5886c9ca3c337950f3b76ad979dd20a34e757408c82d70dc3b02bccde1004"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276370944
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276371172
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276372395
+        },
+        {
+          "phase": "discard",
+          "at": 1796276372950
+        },
+        {
+          "phase": "discard",
+          "at": 1796276373621
+        },
+        {
+          "phase": "start",
+          "at": 1796276373922,
+          "identity": {
+            "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276373929,
+          "identity": {
+            "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276373934,
+          "identity": {
+            "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276373970
+        },
+        {
+          "phase": "discard",
+          "at": 1796276374590
+        },
+        {
+          "phase": "start",
+          "at": 1796276374891,
+          "identity": {
+            "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276374898,
+          "identity": {
+            "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276374902,
+          "identity": {
+            "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276374902
+        },
+        {
+          "phase": "confirm",
+          "at": 1796276374903,
+          "identity": {
+            "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276374928
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276374947
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "nativeTypingSave": true,
+        "nativeRevert": true,
+        "multipaneOneDocument": true,
+        "nativeCRLFEdit": true,
+        "cleanExternalEdit": true,
+        "crossWindowConflict": {
+          "disk": "peer",
+          "dirty": "primary",
+          "saveRefused": true
+        },
+        "close-receipt": {
+          "paneSessions": [
+            "9626e6a7-0bcb-4f49-8fcc-22d705345f7a"
+          ],
+          "proofLifecycle": [],
+          "browserProof": {
+            "lastInputAt": 1796276372947,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 0,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        },
+        "close-apply": {
+          "paneSessions": [
+            "59dbba56-dc02-4504-bc87-aeb13af1f922"
+          ],
+          "proofLifecycle": [
+            {
+              "phase": "start",
+              "at": 1796276373922,
+              "identity": {
+                "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              }
+            },
+            {
+              "phase": "result",
+              "at": 1796276373929,
+              "identity": {
+                "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "accept",
+              "at": 1796276373934,
+              "identity": {
+                "paneSessionId": "59dbba56-dc02-4504-bc87-aeb13af1f922",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            }
+          ],
+          "browserProof": {
+            "lastInputAt": 1796276373618,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 1,
+            "held": null,
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "receive",
+                "type": "result",
+                "requestId": 1,
+                "allowed": true,
+                "candidate": true
+              },
+              {
+                "direction": "send",
+                "type": "accept",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 0,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        },
+        "close-apply-ack": {
+          "paneSessions": [
+            "8f641a97-3e51-4c46-a60a-485b430a2a96"
+          ],
+          "proofLifecycle": [
+            {
+              "phase": "start",
+              "at": 1796276374891,
+              "identity": {
+                "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              }
+            },
+            {
+              "phase": "result",
+              "at": 1796276374898,
+              "identity": {
+                "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "accept",
+              "at": 1796276374902,
+              "identity": {
+                "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            },
+            {
+              "phase": "confirm",
+              "at": 1796276374903,
+              "identity": {
+                "paneSessionId": "8f641a97-3e51-4c46-a60a-485b430a2a96",
+                "draftSeq": 1,
+                "editId": "edit_1",
+                "baseVersion": 1,
+                "baseDigest": "4c71937bdb87b87ad878df675f82db6e999572f168940ac873a48a9b499670d8"
+              },
+              "allowed": true,
+              "requestId": 1
+            }
+          ],
+          "browserProof": {
+            "lastInputAt": 1796276374587,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 1,
+            "held": null,
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              },
+              {
+                "direction": "receive",
+                "type": "result",
+                "requestId": 1,
+                "allowed": true,
+                "candidate": true
+              },
+              {
+                "direction": "send",
+                "type": "accept",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "persisted": true,
+          "diskUnchanged": true,
+          "attemptedAcksBeforeClose": 1,
+          "deliveredAcksBeforeClose": 0,
+          "deliveredAcksAfterClose": 0
+        }
+      },
+      "warnings": [
+        "Scratchpad message was not delivered; recovery data is retained.",
+        "Scratchpad message was not delivered; recovery data is retained."
+      ],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "onStorage'\n\u001b[90m[main 2026-12-03T05:39:35.283Z]\u001b[0m Lifecycle#onWillShutdown - begin 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:35.283Z]\u001b[0m Lifecycle#onWillShutdown - begin 'workspaceStorage'\n\u001b[90m[main 2026-12-03T05:39:35.283Z]\u001b[0m Lifecycle#onWillShutdown - begin 'join.agentHost'\n\u001b[90m[main 2026-12-03T05:39:35.283Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 215179]: waiting to exit...\n\u001b[90m[main 2026-12-03T05:39:35.283Z]\u001b[0m Lifecycle#onWillShutdown - begin 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m Lifecycle#onWillShutdown - end 'instanceLockfile'\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m StorageMainService: closed workspace storage (ext-dev)\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:39:35.284Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:35.285Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/main/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/main/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:35.285Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/main/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:35.285Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/main/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:40701/devtools/browser/5d3eeea9-424f-4028-a18f-554c9cabf4c3\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:215179) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n[text file model] handleSaveError(4) - exit - resulted in a save error: Error: Unable to write file '/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110928-lifecycle-matrix.md' (Error: File Modified Since) file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110928-lifecycle-matrix.md\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "peer",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "secondWindowSave": true
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:32.498Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:32.498Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:32.498Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:34.493Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 215246]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:34.493Z]\u001b[0m Extension host with pid 215246 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:39:34.493Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:39:34.495Z]\u001b[0m IPC Object URL: Removed channel vscode:2e81b26c-4c0a-450f-8242-e0b36a5738fd.\n\u001b[90m[main 2026-12-03T05:39:34.496Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:39:34.496Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 215186]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:39:34.496Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 215186]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:39:34.496Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:39:34.497Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:39:34.501Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 215186]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:34.501Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43521/devtools/browser/c3a53e4e-7a3a-4eb3-b922-2d55bc620b7c\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nFailed to create default profile extensions manifest in extensions installation folder. file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/extensions Unable to create file 'vscode-userdata:/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/peer/extensions/extensions.json' that already exists when overwrite flag is not set\n[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "reload",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276379668
+        },
+        {
+          "phase": "start",
+          "at": 1796276379969,
+          "identity": {
+            "paneSessionId": "fa9a5afa-f956-44e4-921b-6db16ec0c897",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276379976,
+          "identity": {
+            "paneSessionId": "fa9a5afa-f956-44e4-921b-6db16ec0c897",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276379980,
+          "identity": {
+            "paneSessionId": "fa9a5afa-f956-44e4-921b-6db16ec0c897",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276380133
+        },
+        {
+          "phase": "confirm",
+          "at": 1796276380134,
+          "identity": {
+            "paneSessionId": "fa9a5afa-f956-44e4-921b-6db16ec0c897",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "5515ded0357775d400fdf194cc0037b7ea08c919d7cb4a255ca3fe29d9951549"
+          },
+          "allowed": false,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276380134
+        },
+        {
+          "phase": "invalidate",
+          "at": 1796276380138
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "receipt": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "apply": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "apply-ack": {
+          "retained": true,
+          "notReplayed": true,
+          "source": "# Original durable file\n",
+          "records": 1
+        },
+        "samePanelRendererRestart": {
+          "samePhysicalPanel": true,
+          "cleanInitialized": true,
+          "acceptedEditDrained": true,
+          "oldAcknowledgementNotDelivered": true,
+          "oldRecoveryRetained": true,
+          "hostSessions": [
+            "140881ba-cb88-4e4d-95fd-90e161a16e4e",
+            "fa9a5afa-f956-44e4-921b-6db16ec0c897",
+            "b0446f1e-b688-43f8-8e12-1716a3be0a33"
+          ]
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "026-12-03T05:39:40.897Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:39:40.897Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:40.898Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/reload/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/reload/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:40.898Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/reload/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:40.899Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/reload/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:42.895Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 216366]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:42.895Z]\u001b[0m Extension host with pid 216366 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:39:42.895Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:39:42.897Z]\u001b[0m IPC Object URL: Removed channel vscode:32650948-6e3f-4f44-b687-4cba2f97cc5e.\n\u001b[90m[main 2026-12-03T05:39:42.898Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:39:42.898Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 216336]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:39:42.898Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 216336]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:39:42.898Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:39:42.899Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:39:42.902Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 216336]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:42.902Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:40923/devtools/browser/c64c2802-8867-481d-801a-d89b4ab73363\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:216366) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_idle",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276385450
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "idle",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "interruptedWhileBlocked": {
+          "type": "idle",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 480,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedidleOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1796276385447,
+            "trustedInputs": 1,
+            "allTrusted": true,
+            "validates": 0,
+            "held": null,
+            "workerEvents": [],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": false
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "beforeIdleKill": {
+        "lastInputAt": 1796276385447,
+        "killAt": 1796276385493,
+        "elapsedMs": 46,
+        "beforeDeadline": true
+      },
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "IWH4q/scratches/20261203-110944-crash-during-idle.md, event: <none>)\n[History stack global-default]: notifyNavigation() not ignoring (editor: file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110944-crash-during-idle.md, event: <none>)\n[History stack global-default]: onNonSelectionAwareEditorNavigation() (editor: file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110944-crash-during-idle.md, event: <none>)\n[History stack global-default]: add() (editor: file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110944-crash-during-idle.md, event: <none>)\n[History stack global-default]: index: 0, navigating: false\n- group: 0, editor: file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-110944-crash-during-idle.md, selection: <none>\n\t\t\t\n\u001b[90m[main 2026-12-03T05:39:45.014Z]\u001b[0m Setting background throttling for window 1 to 'true'\n[McpGateway][ToolBroker] Initialized\nWebview(9a3ac4d2-30af-40bf-a0d6-000a45a90d87): webview ready\nWebview.loadLocalResource - trying to load resource. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.css\nWebview.loadLocalResource - trying to load resource. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.js\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.css\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_idle/out/scratch-editor/editor.js\n\u001b[90m[main 2026-12-03T05:39:45.253Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_idle/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:45.253Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_idle/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:43147/devtools/browser/76c53151-5478-4b79-8b62-452c9644d11f\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:217200) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_idle",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "idle",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 480,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedidleOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 217881]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m Extension host with pid 217881 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_idle/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_idle/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_idle/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_idle/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:39:48.416Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:48.418Z]\u001b[0m IPC Object URL: Removed channel vscode:a3d60296-78e6-4f80-8836-c7687ba09acf.\n\u001b[90m[main 2026-12-03T05:39:48.419Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:39:48.419Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 217849]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 217849]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:39:48.420Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:39:48.423Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 217849]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:48.423Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43085/devtools/browser/8d57bf16-9d65-4c64-a38c-49f8e1cc1d9a\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_validation",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276390978
+        },
+        {
+          "phase": "start",
+          "at": 1796276391278,
+          "identity": {
+            "paneSessionId": "3d80bfec-c594-48bd-a0b1-5988be2bca86",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276391285,
+          "identity": {
+            "paneSessionId": "3d80bfec-c594-48bd-a0b1-5988be2bca86",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276391312
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "validation",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1dcd93042c80a4311cf6ff5ee18ac84c47bd466167a4d820655cf995c0e48c02",
+          "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+        },
+        "activeFind": [],
+        "interruptedWhileBlocked": {
+          "type": "validation",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 499,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedvalidationResumedOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1796276391310,
+            "trustedInputs": 2,
+            "allTrusted": true,
+            "validates": 1,
+            "held": {
+              "type": "insrc-qualification",
+              "phase": "validation",
+              "requestId": 1
+            },
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": true
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ssets/pending_validation/out/scratch-editor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.css\nWebview.loadLocalResource - trying to load resource. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.js\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.css\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_validation/out/scratch-editor/editor.js\n[chat entitlement context] update(): {\"installed\":true,\"disabled\":true,\"untrusted\":false,\"disabledInWorkspace\":false}\n\u001b[90m[main 2026-12-03T05:39:50.590Z]\u001b[0m Setting background throttling for window 1 to 'true'\n[McpGateway][ToolBroker] Initialized\n\u001b[90m[main 2026-12-03T05:39:50.604Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:50.604Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:50.678Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:50.679Z]\u001b[0m User data changed\n\u001b[90m[main 2026-12-03T05:39:50.680Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/snippets\nUser data changed\n\u001b[90m[main 2026-12-03T05:39:50.776Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:50.776Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_validation/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:51.296Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\nDevTools listening on ws://127.0.0.1:43017/devtools/browser/853e3300-e0c1-4ecc-bc73-5fe68f7998eb\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:218607) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_validation",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "validation",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 499,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedvalidationResumedOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "0m[main 2026-12-03T05:39:54.302Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-03T05:39:54.302Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-03T05:39:54.302Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-03T05:39:54.302Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:54.303Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:39:54.303Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:39:54.303Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:39:54.304Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_validation/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_validation/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:54.304Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_validation/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:54.304Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_validation/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:54.305Z]\u001b[0m IPC Object URL: Removed channel vscode:4e8665a4-7e84-4deb-8399-d3a052f3ea6f.\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 219290]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 219290]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:39:54.306Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:39:54.308Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 219290]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:39:54.308Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43437/devtools/browser/14dd072a-d9b5-47db-a2ba-6a98a98a770a\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_result",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276396907
+        },
+        {
+          "phase": "start",
+          "at": 1796276397208,
+          "identity": {
+            "paneSessionId": "2f1ff475-60a7-402a-95c7-b042286cc6a2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276397215,
+          "identity": {
+            "paneSessionId": "2f1ff475-60a7-402a-95c7-b042286cc6a2",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276397246
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "result",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "fde2721bf1bd628f9141dbe0dd1aeb039357c4a841d0a8cef1cee63fd7afeac9",
+          "instrumentation": "Parks a real configured validation job at the named boundary after posting a test-only observed marker; never fabricates an admission result."
+        },
+        "activeFind": [],
+        "interruptedWhileBlocked": {
+          "type": "result",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 491,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedresultResumedOriginal interrupted file\n",
+          "probe": {
+            "lastInputAt": 1796276397244,
+            "trustedInputs": 2,
+            "allTrusted": true,
+            "validates": 1,
+            "held": {
+              "type": "insrc-qualification",
+              "phase": "result",
+              "requestId": 1,
+              "allowed": true
+            },
+            "workerEvents": [
+              {
+                "direction": "send",
+                "type": "validate",
+                "requestId": 1
+              }
+            ],
+            "actionInputs": []
+          },
+          "resumedWhileBusy": true
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_result/out/scratch-editor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_result/out/scratch-editor/editor.css\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_result/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_result/out/scratch-editor/editor.js\n\u001b[90m[main 2026-12-03T05:39:56.438Z]\u001b[0m [File Watcher (node.js)] [raw] [\"rename\"] snippets\n\u001b[90m[main 2026-12-03T05:39:56.438Z]\u001b[0m [File Watcher (node.js)] [raw] [\"rename\"] snippets\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\n\u001b[90m[main 2026-12-03T05:39:56.461Z]\u001b[0m Setting background throttling for window 1 to 'true'\n[McpGateway][ToolBroker] Initialized\nPolicyConfiguration#update []\nPolicyConfiguration#updatePolicyDefinitions [\n  'terminal.explorerKind',\n  'terminal.sourceControlRepositoriesKind',\n  'terminal.external.windowsExec',\n  'terminal.external.osxExec',\n  'terminal.external.linuxExec'\n]\nPolicyConfiguration#update []\n[chat entitlement context] update(): {\"installed\":true,\"disabled\":true,\"untrusted\":false,\"disabledInWorkspace\":false}\n\u001b[90m[main 2026-12-03T05:39:56.539Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:56.539Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:56.614Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:39:56.614Z]\u001b[0m User data changed\n\u001b[90m[main 2026-12-03T05:39:56.614Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/snippets\nUser data changed\n\u001b[90m[main 2026-12-03T05:39:56.886Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:39:56.886Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_result/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:39:57.181Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\nDevTools listening on ws://127.0.0.1:41853/devtools/browser/33e80004-cf25-4c72-9d49-8320f472168f\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:220022) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_result",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "result",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 491,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# InterruptedresultResumedOriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ge (ext-dev)\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:40:00.248Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:40:00.249Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_result/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_result/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:00.249Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_result/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:00.249Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_result/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:00.250Z]\u001b[0m IPC Object URL: Removed channel vscode:c957cd80-f575-4709-9e51-0c2501b0668a.\n\u001b[90m[main 2026-12-03T05:40:00.251Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:40:00.251Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 220717]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:40:00.251Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 220717]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:40:00.251Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:40:00.252Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:40:00.254Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 220717]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:00.255Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:36547/devtools/browser/fb40b645-5407-4212-916b-9b2da7179c3d\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_receipt",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276402883
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "browserProof": {
+          "lastInputAt": 1796276402879,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 0,
+          "held": null,
+          "workerEvents": [],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "receipt",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 487,
+          "bound": 2129920,
+          "status": "Waiting for a typing gap…",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_receiptriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "/probe-assets/pending_receipt/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_receipt/out/scratch-editor/editor.js\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\nPolicyConfiguration#update []\nPolicyConfiguration#update []\n\u001b[90m[main 2026-12-03T05:40:02.361Z]\u001b[0m [File Watcher (node.js)] [raw] [\"rename\"] snippets\n\u001b[90m[main 2026-12-03T05:40:02.362Z]\u001b[0m [File Watcher (node.js)] [raw] [\"rename\"] snippets\nPolicyConfiguration#updatePolicyDefinitions [\n  'settingsSync.keybindingsPerPlatform',\n  'settingsSync.ignoredExtensions',\n  'settingsSync.ignoredSettings'\n]\nPolicyConfiguration#update []\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\nPolicyConfiguration#update []\n\u001b[90m[main 2026-12-03T05:40:02.409Z]\u001b[0m Setting background throttling for window 1 to 'true'\n[McpGateway][ToolBroker] Initialized\nPolicyConfiguration#updatePolicyDefinitions [\n  'terminal.explorerKind',\n  'terminal.sourceControlRepositoriesKind',\n  'terminal.external.windowsExec',\n  'terminal.external.osxExec',\n  'terminal.external.linuxExec'\n]\nPolicyConfiguration#update []\n\u001b[90m[main 2026-12-03T05:40:02.462Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:40:02.462Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/snippets\n[chat entitlement context] update(): {\"installed\":true,\"disabled\":true,\"untrusted\":false,\"disabledInWorkspace\":false}\n\u001b[90m[main 2026-12-03T05:40:02.537Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:40:02.538Z]\u001b[0m User data changed\n\u001b[90m[main 2026-12-03T05:40:02.538Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/snippets\nUser data changed\n\u001b[90m[main 2026-12-03T05:40:02.785Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:02.785Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_receipt/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:43293/devtools/browser/2850898c-e5c3-4984-8591-470e317008f8\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:221451) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_receipt",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "receipt",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 487,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_receiptriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "tcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:05.996Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:05.996Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 222165]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:05.996Z]\u001b[0m Extension host with pid 222165 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:40:05.997Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:40:05.997Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:40:05.997Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:40:05.998Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_receipt/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_receipt/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:05.998Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_receipt/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:05.998Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_receipt/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:05.999Z]\u001b[0m IPC Object URL: Removed channel vscode:e0c9e989-a8f8-418d-a984-0f5a5e2964d4.\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 222135]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 222135]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:40:06.000Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:40:06.004Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 222135]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:06.004Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43071/devtools/browser/d0d7499f-068b-4ed4-9c61-3fe3c9d6c37a\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_apply",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276408596
+        },
+        {
+          "phase": "start",
+          "at": 1796276408897,
+          "identity": {
+            "paneSessionId": "c2922856-4e83-4b92-9584-719a9cf86198",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276408904,
+          "identity": {
+            "paneSessionId": "c2922856-4e83-4b92-9584-719a9cf86198",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276408909,
+          "identity": {
+            "paneSessionId": "c2922856-4e83-4b92-9584-719a9cf86198",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "browserProof": {
+          "lastInputAt": 1796276408593,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 1,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            }
+          ],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "apply",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 482,
+          "bound": 2129920,
+          "status": "Draft retained; waiting for document update.",
+          "nativeDirty": false,
+          "attemptedAcks": 0,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_applyriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "itor/editor.css, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_apply/out/scratch-editor/editor.css\nWebview.loadLocalResource - Loaded. requestUri=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_apply/out/scratch-editor/editor.js, resourceToLoad=file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/probe-assets/pending_apply/out/scratch-editor/editor.js\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\nPolicyConfiguration#update []\nPolicyConfiguration#updatePolicyDefinitions [\n  'settingsSync.keybindingsPerPlatform',\n  'settingsSync.ignoredExtensions',\n  'settingsSync.ignoredSettings'\n]\nPolicyConfiguration#update []\nPolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]\nPolicyConfiguration#update []\n\u001b[90m[main 2026-12-03T05:40:08.154Z]\u001b[0m Setting background throttling for window 1 to 'true'\n[McpGateway][ToolBroker] Initialized\nPolicyConfiguration#updatePolicyDefinitions [\n  'terminal.explorerKind',\n  'terminal.sourceControlRepositoriesKind',\n  'terminal.external.windowsExec',\n  'terminal.external.osxExec',\n  'terminal.external.linuxExec'\n]\nPolicyConfiguration#update []\n\u001b[90m[main 2026-12-03T05:40:08.183Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:40:08.183Z]\u001b[0m [File Watcher (node.js)] [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/snippets\n[chat entitlement context] update(): {\"installed\":true,\"disabled\":true,\"untrusted\":false,\"disabledInWorkspace\":false}\n\u001b[90m[main 2026-12-03T05:40:08.258Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:40:08.258Z]\u001b[0m User data changed\n\u001b[90m[main 2026-12-03T05:40:08.259Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/snippets\nUser data changed\n\u001b[90m[main 2026-12-03T05:40:08.542Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:08.542Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:08.877Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n\nDevTools listening on ws://127.0.0.1:37227/devtools/browser/ffc0507d-6a6b-45ec-8c46-1b8ca92057f1\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:222994) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_apply",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "apply",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 482,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_applyriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "[File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 223723]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m Extension host with pid 223723 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:40:12.075Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:40:12.077Z]\u001b[0m IPC Object URL: Removed channel vscode:5d6e7651-d77a-4943-873a-4b233ca0bad3.\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 223693]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 223693]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:40:12.078Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:40:12.079Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:40:12.079Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:40:12.079Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:40:12.079Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:40:12.082Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 223693]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:12.082Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:41285/devtools/browser/21c78163-fce8-41bb-938b-af88fae86891\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "pending_apply-ack",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [
+        {
+          "phase": "discard",
+          "at": 1796276414696
+        },
+        {
+          "phase": "start",
+          "at": 1796276414997,
+          "identity": {
+            "paneSessionId": "36fa90e2-07a4-4da6-868b-6bbc16d4b636",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 1796276415004,
+          "identity": {
+            "paneSessionId": "36fa90e2-07a4-4da6-868b-6bbc16d4b636",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 1796276415009,
+          "identity": {
+            "paneSessionId": "36fa90e2-07a4-4da6-868b-6bbc16d4b636",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 1796276415012
+        },
+        {
+          "phase": "confirm",
+          "at": 1796276415014,
+          "identity": {
+            "paneSessionId": "36fa90e2-07a4-4da6-868b-6bbc16d4b636",
+            "draftSeq": 1,
+            "editId": "edit_1",
+            "baseVersion": 1,
+            "baseDigest": "099fd103675b6c2bc94797896d854ebead1f328eea361732317c9cd8ebf4a209"
+          },
+          "allowed": true,
+          "requestId": 1
+        }
+      ],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "browserProof": {
+          "lastInputAt": 1796276414692,
+          "trustedInputs": 1,
+          "allTrusted": true,
+          "validates": 1,
+          "held": null,
+          "workerEvents": [
+            {
+              "direction": "send",
+              "type": "validate",
+              "requestId": 1
+            },
+            {
+              "direction": "receive",
+              "type": "result",
+              "requestId": 1,
+              "allowed": true,
+              "candidate": true
+            },
+            {
+              "direction": "send",
+              "type": "accept",
+              "requestId": 1
+            }
+          ],
+          "actionInputs": []
+        },
+        "interruptedWhileBlocked": {
+          "type": "apply-ack",
+          "released": false,
+          "hostDisposed": false,
+          "recordBytes": 490,
+          "bound": 2129920,
+          "status": "Draft retained; waiting for document update.",
+          "nativeDirty": true,
+          "attemptedAcks": 1,
+          "deliveredAcks": 0,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "paused": true,
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": true,
+      "commandTrace": [],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "file/User/snippets\n[McpGateway][ToolBroker] Initialized\n[chat entitlement context] update(): {\"installed\":true,\"disabled\":true,\"untrusted\":false,\"disabledInWorkspace\":false}\n\u001b[90m[main 2026-12-03T05:40:14.366Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply-ack/profile/User/snippets\n\u001b[90m[main 2026-12-03T05:40:14.366Z]\u001b[0m User data changed\n\u001b[90m[main 2026-12-03T05:40:14.366Z]\u001b[0m [File Watcher (node.js)]  >> normalized [ADDED] /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply-ack/profile/User/snippets\nUser data changed\n\u001b[90m[main 2026-12-03T05:40:14.650Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply-ack/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:14.650Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/pending_apply-ack/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:14.956Z]\u001b[0m lifecycle (main): phase changed (value: 4)\n_performTextEdits [{\"resource\":{\"$mid\":1,\"fsPath\":\"/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\",\"external\":\"file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\",\"path\":\"/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\",\"scheme\":\"file\"},\"textEdit\":{\"text\":\"Interrupted_apply_ack\",\"range\":{\"startLineNumber\":1,\"startColumn\":4,\"endLineNumber\":1,\"endColumn\":4}},\"versionId\":1}]\n[text file model] onModelContentChanged() - enter file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - new versionId 1 file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md\n[backup tracker] scheduling backup file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md \n[backup tracker] clearing pending backup creation file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md \n[backup tracker] scheduling backup file:///home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/scratches/20261203-111013-crash-during-apply-ack.md \n\nDevTools listening on ws://127.0.0.1:40057/devtools/browser/8e9d94fb-e53c-4072-a3cc-e0d8cc4c2dfd\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:224466) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.148.0",
+      "platform": "linux",
+      "node": "v24.22.1",
+      "role": "verify_apply-ack",
+      "privateDisplay": true,
+      "display": ":2",
+      "proofLifecycle": [],
+      "checks": {
+        "probeAssets": {
+          "phase": "observe",
+          "baseEditor": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+          "baseWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentedEditor": "da2c2527d39469e238643454d88e512aa3dddc08313f3ccf0a3e8d57fdaaa311",
+          "instrumentedWorker": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+          "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged."
+        },
+        "activeFind": [],
+        "pendingCrashRecovery": {
+          "type": "apply-ack",
+          "exactDraft": true,
+          "sourceUnchanged": true,
+          "noReplay": true,
+          "cleanCanonical": true,
+          "recordBytes": 490,
+          "bound": 2129920,
+          "source": "# Original interrupted file\n",
+          "draft": "# OInterrupted_apply_ackriginal interrupted file\n"
+        }
+      },
+      "warnings": [],
+      "fixtureVariant": "focus-contract-candidate",
+      "runtimeAssets": {
+        "fixture.cjs": "8814c3c56b0ec356868071a9c2ffcb020d2f99e6a7a60164d8490adb2eab3ecb",
+        "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+        "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+        "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+        "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+        "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+      },
+      "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "ode.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:18.309Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-03T05:40:18.309Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 225151]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:18.309Z]\u001b[0m Extension host with pid 225151 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply-ack/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply-ack/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply-ack/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-NIWH4q/verify_apply-ack/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-03T05:40:18.310Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T05:40:18.312Z]\u001b[0m IPC Object URL: Removed channel vscode:7f47b14d-c4b8-4e14-98eb-398c9f38d3d2.\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 225114]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 225114]: successfully killed the process\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T05:40:18.313Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T05:40:18.315Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 225114]: received exit event with code 0\n\u001b[90m[main 2026-12-03T05:40:18.315Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:39797/devtools/browser/64474747-a5ee-4d4b-a10d-c9f82b47780b\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n"
+    }
+  ]
+}

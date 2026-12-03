@@ -1,0 +1,8 @@
+{
+  "allFrozenInputsMatch": true,
+  "originalFreezeRecoveredByExactSha256": true,
+  "expectedFreezeSha256": "68d26be0d5c231f7155aa2158a47f8d690d407f241d3f82da567a7c3f0cbc7da",
+  "currentFreezeSha256": "68d26be0d5c231f7155aa2158a47f8d690d407f241d3f82da567a7c3f0cbc7da",
+  "nativeCorePassed": true,
+  "duplicateCoordinatorLaunch": "rejected harness-busy; no second tests admitted"
+}

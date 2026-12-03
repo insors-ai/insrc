@@ -1,0 +1,46 @@
+{
+  "diagnosticCollectionSucceeded": true,
+  "acceptancePassed": false,
+  "adapterOrPackageChanged": false,
+  "coordinator": "e4495199-e298-4e8b-a397-9f96ba219d16",
+  "failureNames": [
+    "source-undo-focus-and-source",
+    "trusted-code-composition-commits",
+    "composition-preserves-current-directional-mapping"
+  ],
+  "undo": {
+    "externalFocusPreserved": true,
+    "restoredActualPreReplacementSource": true,
+    "restoredStaleInitialSnapshot": false,
+    "actualPreReplacementSource": "# Unicode\n\nBefore.\n\n```Liquid\nα😀 Beta\n第二行 café\n```\n\nAfter.\n",
+    "undoSource": "# Unicode\n\nBefore.\n\n```Liquid\nα😀 Beta\n第二行 café\n```\n\nAfter.\n"
+  },
+  "composition": {
+    "cmHasFocus": false,
+    "cmReadonly": false,
+    "pmEditable": true,
+    "actualActiveElement": "<div contenteditable=\"true\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" tabindex=\"0\" data-dragging=\"false\"><h1 id=\"unicode\">Unicode</h1><p>Before.</p><div class=\"milkdown-code-block\" contenteditable=\"false\" data-v-app=\"\"><div class=\"tools\"><button type=\"button\" class=\"language-button\" data-expanded=\"true\">text<div class=\"expand-icon\"><span class=\"milkdown-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-w",
+    "compositionEvents": [],
+    "pointerTargets": [
+      "language-button",
+      "language-list-item",
+      "cm-line cm-activeLine",
+      "language-button",
+      "search-input",
+      "list-wrapper"
+    ]
+  },
+  "lock": {
+    "pmEditable": false,
+    "crepeReadonly": true,
+    "cmReadonly": false,
+    "scope": "Observed in low-level configured two-editor fixture; production-path behavior still to qualify"
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  }
+}

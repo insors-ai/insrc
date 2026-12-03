@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "name": "@milkdown/components",
+  "version": "7.23.0-insrc.1",
+  "provenanceSha256": "0a0a9dc63d698437f31b11eb8497cdec0bf0332fefa8017ecab864732fc9f5df",
+  "archiveSha256": "0688216a75b6bb1a9c4ccdaff5b9f8146186521c2614da7567e81b76875e41e9",
+  "entrySha256": "7e0e57887efa876fbb5f7fde5eecb4f8f1586c5b9af3b41e9184a9f96128a11d",
+  "identities": {
+    "@milkdown/components": {
+      "version": "7.23.0-insrc.1",
+      "path": "node_modules/@milkdown/components",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@milkdown/components",
+      "packageSha256": "8a50e6c5938808be3d343db10f065150fc15be7e14540265b90bf18d6f43bae3"
+    },
+    "prosemirror-state": {
+      "version": "1.4.4",
+      "path": "node_modules/prosemirror-state",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/prosemirror-state",
+      "packageSha256": "b40080e3d2ebfaab5a6ee44b3b2cb20761d79cbe514411df8641a8434d2b65ef"
+    },
+    "prosemirror-view": {
+      "version": "1.44.0",
+      "path": "node_modules/prosemirror-view",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/prosemirror-view",
+      "packageSha256": "73d63e4f4025cb42e6389b650f7a7cee06c724bd7cb0336b08642cd601e1a48c"
+    },
+    "@codemirror/state": {
+      "version": "6.7.6",
+      "path": "node_modules/@codemirror/state",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@codemirror/state",
+      "packageSha256": "0d5d4cb502ac5ece9c5c76104fd72b30b4a5b16eeaf7a5d6f0a8abbf295c10c3"
+    },
+    "@codemirror/view": {
+      "version": "6.44.2",
+      "path": "node_modules/@codemirror/view",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@codemirror/view",
+      "packageSha256": "50f6aa19868902eefa059f88d87421fbdb41cebef813dbc7ac6e021f63e8dabf"
+    },
+    "vue": {
+      "version": "3.5.46",
+      "path": "node_modules/vue",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/vue",
+      "packageSha256": "47c50ced20bc21e0b90f30546862582d40a1c7946daaddce3f5ca372ba500f39"
+    },
+    "@vue/reactivity": {
+      "version": "3.5.46",
+      "path": "node_modules/@vue/reactivity",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@vue/reactivity",
+      "packageSha256": "328b13186b21798a10f0688ec12f63327e7e6addde6879af594cca61a1e207a8"
+    },
+    "@vue/runtime-core": {
+      "version": "3.5.46",
+      "path": "node_modules/@vue/runtime-core",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@vue/runtime-core",
+      "packageSha256": "360a9d025bfc735e4c09f24ea12f8ca89644a1d6bd844270c7013cfeed11a7e6"
+    },
+    "@vue/runtime-dom": {
+      "version": "3.5.46",
+      "path": "node_modules/@vue/runtime-dom",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@vue/runtime-dom",
+      "packageSha256": "f06c812bd20b5530fb950b745763117b9cf766e834afab6333169e259de17b45"
+    },
+    "@vue/shared": {
+      "version": "3.5.46",
+      "path": "node_modules/@vue/shared",
+      "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/vscode-plugin/node_modules/@vue/shared",
+      "packageSha256": "35b689380f035eb36c8b5da9e3124f1525b606cecdd78d8172781ce75fa71960"
+    }
+  }
+}

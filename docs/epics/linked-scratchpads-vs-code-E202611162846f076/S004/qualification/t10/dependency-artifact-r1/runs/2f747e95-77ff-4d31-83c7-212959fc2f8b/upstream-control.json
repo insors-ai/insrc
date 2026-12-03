@@ -1,0 +1,104 @@
+{
+  "tree": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control",
+  "ownerRunId": "2f747e95-77ff-4d31-83c7-212959fc2f8b",
+  "sourceFingerprint": "05a51c15702526393a5aa4ad4f8b536ef296e225d7a28372e9e86d8b619ae102",
+  "archiveSha256": "efc2527d44fb07ecd36b2d63cc956322a2dd9fcfea875699c19d44ad9d83d5ae",
+  "installedReceipt": {
+    "schemaVersion": 1,
+    "name": "@milkdown/components",
+    "version": "7.23.0",
+    "provenanceSha256": "0a0a9dc63d698437f31b11eb8497cdec0bf0332fefa8017ecab864732fc9f5df",
+    "archiveSha256": "efc2527d44fb07ecd36b2d63cc956322a2dd9fcfea875699c19d44ad9d83d5ae",
+    "entrySha256": "9633df2f2787e3065a9c5f78c39649e406c870755a675b63a715ebdde46ae9c8",
+    "identities": {
+      "@milkdown/components": {
+        "version": "7.23.0",
+        "path": "node_modules/@milkdown/components",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@milkdown/components",
+        "packageSha256": "0a9b08e1cfbf0a9d8b52d707583303ef06543ee50d2f3c3b63aca8b3710b9ff3",
+        "payloadSha256": "2949a6e618faa5d9ef363547e11267a2212ff33a1dde1f8562b619e03ceb9c44"
+      },
+      "prosemirror-state": {
+        "version": "1.4.4",
+        "path": "node_modules/prosemirror-state",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/prosemirror-state",
+        "packageSha256": "b40080e3d2ebfaab5a6ee44b3b2cb20761d79cbe514411df8641a8434d2b65ef",
+        "payloadSha256": "5e3432a57741c47ec785383903e7129dc8b68988d35bc68ae17bacfe48eb55a4"
+      },
+      "prosemirror-view": {
+        "version": "1.44.0",
+        "path": "node_modules/prosemirror-view",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/prosemirror-view",
+        "packageSha256": "73d63e4f4025cb42e6389b650f7a7cee06c724bd7cb0336b08642cd601e1a48c",
+        "payloadSha256": "04fa4bac5c0e1dde3f0c3988a388c122ecc9619dae55449b6e925bae23080aeb"
+      },
+      "@codemirror/state": {
+        "version": "6.7.6",
+        "path": "node_modules/@codemirror/state",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@codemirror/state",
+        "packageSha256": "0d5d4cb502ac5ece9c5c76104fd72b30b4a5b16eeaf7a5d6f0a8abbf295c10c3",
+        "payloadSha256": "ab7d829ed86678570db79260982a26d80a363131f043b45a56d68c1aa9dcdcb0"
+      },
+      "@codemirror/view": {
+        "version": "6.44.2",
+        "path": "node_modules/@codemirror/view",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@codemirror/view",
+        "packageSha256": "50f6aa19868902eefa059f88d87421fbdb41cebef813dbc7ac6e021f63e8dabf",
+        "payloadSha256": "7366dd3ba46f4e0e3557198a524f958cabe085862b3b5e82b6497a655497de29"
+      },
+      "vue": {
+        "version": "3.5.46",
+        "path": "node_modules/vue",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/vue",
+        "packageSha256": "47c50ced20bc21e0b90f30546862582d40a1c7946daaddce3f5ca372ba500f39",
+        "payloadSha256": "3de0941e1689e26631c071b10e773820050a98b6a2292de46a5ab2587f958e06"
+      },
+      "@vue/reactivity": {
+        "version": "3.5.46",
+        "path": "node_modules/@vue/reactivity",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@vue/reactivity",
+        "packageSha256": "328b13186b21798a10f0688ec12f63327e7e6addde6879af594cca61a1e207a8",
+        "payloadSha256": "c641b7f11c75397a0b4a31fd91a305b4b171a622cc052a1aac02938e8edd10ab"
+      },
+      "@vue/runtime-core": {
+        "version": "3.5.46",
+        "path": "node_modules/@vue/runtime-core",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@vue/runtime-core",
+        "packageSha256": "360a9d025bfc735e4c09f24ea12f8ca89644a1d6bd844270c7013cfeed11a7e6",
+        "payloadSha256": "15878b7520bd88791f2dc6e168796b6bafc5a5b2790eb1ca00227581cbc53559"
+      },
+      "@vue/runtime-dom": {
+        "version": "3.5.46",
+        "path": "node_modules/@vue/runtime-dom",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@vue/runtime-dom",
+        "packageSha256": "f06c812bd20b5530fb950b745763117b9cf766e834afab6333169e259de17b45",
+        "payloadSha256": "bf7557e733f010388efc4ec84353177597833e8b7bb9646dafd4c3d4eb9a90b7"
+      },
+      "@vue/shared": {
+        "version": "3.5.46",
+        "path": "node_modules/@vue/shared",
+        "realpath": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/upstream-control/vscode-plugin/node_modules/@vue/shared",
+        "packageSha256": "35b689380f035eb36c8b5da9e3124f1525b606cecdd78d8172781ce75fa71960",
+        "payloadSha256": "579abc27d4ac3f35e37616bd33b1cf1719c17d07f3f60980cff2f3f1b0423a59"
+      }
+    }
+  },
+  "results": [
+    {
+      "childId": "a90b7baa-3132-46de-b2ed-c04ee629767d",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/child-a90b7baa-3132-46de-b2ed-c04ee629767d.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    },
+    {
+      "childId": "ee4924a9-c65c-401e-a3a5-16dc46933dda",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/child-ee4924a9-c65c-401e-a3a5-16dc46933dda.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2f747e95-77ff-4d31-83c7-212959fc2f8b/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    }
+  ]
+}

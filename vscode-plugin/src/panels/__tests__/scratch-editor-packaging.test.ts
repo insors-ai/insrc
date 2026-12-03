@@ -24,7 +24,7 @@ test('Milkdown lockfile pins one compatible dependency graph', () => {
   const milkdown = packages.filter(([name]) => name.includes('node_modules/@milkdown/'));
   assert.ok(milkdown.length > 10);
   for (const [path, entry] of milkdown) {
-    assert.equal(entry.version, '7.23.0', path);
+    assert.equal(entry.version, path === 'node_modules/@milkdown/components' ? '7.23.0-insrc.1' : '7.23.0', path);
     assert.equal(path.split('node_modules/').length, 2, `deduplicated ${path}`);
   }
   for (const name of ['prosemirror-model', 'prosemirror-state', 'prosemirror-view']) {
@@ -106,15 +106,15 @@ test('scratch editor emits local browser JS/CSS alongside CJS and includes them 
         }); zip.readEntry();
       });
     });
-    const required = ['package.json', 'out/extension.js', 'out/uninstall.js', 'out/package.json', 'out/scratch-editor/editor.js', 'out/scratch-editor/editor.css', 'out/scratch-editor/validator.js', 'out/scratch-editor/find-worker.js', 'out/scratch-validation-host-worker.js'];
+    const required = ['package.json', 'out/extension.js', 'out/uninstall.js', 'out/package.json', 'out/scratch-editor/editor.js', 'out/scratch-editor/editor.css', 'out/scratch-editor/validator.js', 'out/scratch-editor/find-worker.js', 'out/scratch-validation-host-worker.js', 'out/scratch-editor/dependency-provenance.json', 'out/scratch-editor/milkdown-components.LICENSE'];
     for (const name of required) {
       assert.ok(archived.has(`extension/${name}`), name);
       assert.deepEqual(archived.get(`extension/${name}`), readFileSync(join(dir, name)), `${name}: actual archived bytes`);
     }
     const names = [...archived.keys()];
-    assert.ok(!names.some(path => path.includes('/node_modules/') || path.includes('/__tests__/') || path.endsWith('.ts')));
+    assert.ok(!names.some(path => path.includes('/node_modules/') || path.includes('/__tests__/') || path.endsWith('.ts') || path.includes('/vendor/') || path.includes('/scripts/')));
     for (const [name, bytes] of archived) if (name.endsWith('.js')) {
-      assert.doesNotMatch(bytes.toString('utf8'), /__scratchIdleProbe|__scratchPerfWorker|__scratchFindTrace|__findSampleObserver|__findEdges|__findPerf|__findResource|__insrc_result|__savedDeleteButton|__savedPerf|__savedSearchInput|__scratchFindNativeProbe|__scratchNativeEvents|__scratchPerf|retirement-entered|candidate-probe|Fixture accept delivery failed|insrc-qualification/, `${name}: fixture instrumentation must not ship`);
+      assert.doesNotMatch(bytes.toString('utf8'), /__scratchCodeFocusMode|__scratchCodeFocusAudit|__scratchCodeFocusProbe|__scratchIdleProbe|__scratchPerfWorker|__scratchFindTrace|__findSampleObserver|__findEdges|__findPerf|__findResource|__insrc_result|__savedDeleteButton|__savedPerf|__savedSearchInput|__scratchFindNativeProbe|__scratchNativeEvents|__scratchPerf|retirement-entered|candidate-probe|Fixture accept delivery failed|insrc-qualification/, `${name}: fixture instrumentation must not ship`);
     }
     // S003's immutable native qualification describes older runtime bytes.
     // This audit binds the actual current archive to a fresh independent build;

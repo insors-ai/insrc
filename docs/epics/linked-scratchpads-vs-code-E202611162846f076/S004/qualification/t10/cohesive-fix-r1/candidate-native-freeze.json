@@ -1,0 +1,18 @@
+{
+  "stage": "Task10 fixture-only complete feasibility; not a Task9 VSIX certificate",
+  "runtime": {
+    "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+    "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+    "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+    "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+    "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+  },
+  "rawNativeHostWorker": {
+    "sha256": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3"
+  },
+  "tools": {
+    "/usr/share/code/code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+    "/home/subho/.insrc/native-tools/VSCode-linux-x64/code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456"
+  },
+  "basis": "native-core-r3.json downstream-adapted; tested application policy and mode code unchanged"
+}

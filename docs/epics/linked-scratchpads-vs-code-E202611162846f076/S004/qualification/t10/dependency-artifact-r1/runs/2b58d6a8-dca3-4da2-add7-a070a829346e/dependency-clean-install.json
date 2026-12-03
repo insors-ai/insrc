@@ -1,0 +1,83 @@
+{
+  "runId": "2b58d6a8-dca3-4da2-add7-a070a829346e",
+  "passed": true,
+  "steps": [
+    {
+      "args": [
+        "install",
+        "--package-lock-only",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "childId": "12be9554-8619-462d-9bda-b59ebf232ecc",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-12be9554-8619-462d-9bda-b59ebf232ecc.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    },
+    {
+      "args": [
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "childId": "6fd7813c-754d-4e74-bc76-84c96b863b75",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-6fd7813c-754d-4e74-bc76-84c96b863b75.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    },
+    {
+      "args": [
+        "ls",
+        "@milkdown/components",
+        "@milkdown/kit",
+        "@milkdown/crepe",
+        "--all",
+        "--json"
+      ],
+      "childId": "c85b0604-1289-41ad-9c50-36afea3f6bc5",
+      "log": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-c85b0604-1289-41ad-9c50-36afea3f6bc5.log",
+      "closeJournal": "/home/subho/.insrc/scratchpad-s004-dependency-build/.insrc/tmp/test-harness/runs/2b58d6a8-dca3-4da2-add7-a070a829346e/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false
+    }
+  ],
+  "unrelatedVersionChanges": [],
+  "components": {
+    "version": "7.23.0-insrc.1",
+    "resolved": "file:vendor/milkdown-components/7.23.0/milkdown-components-7.23.0-insrc.1.tgz",
+    "integrity": "sha512-CkjH4cgCuD0SmmF+BhvfUardLiYs34W+ECSl1ZQ+2MFGWcghREhSCn/PGkaZToUyZ7taOhHGWBqz24mRaKANPA==",
+    "license": "MIT",
+    "dependencies": {
+      "@floating-ui/dom": "^1.5.1",
+      "@milkdown/core": "7.23.0",
+      "@milkdown/ctx": "7.23.0",
+      "@milkdown/exception": "7.23.0",
+      "@milkdown/plugin-diff": "7.23.0",
+      "@milkdown/plugin-tooltip": "7.23.0",
+      "@milkdown/preset-commonmark": "7.23.0",
+      "@milkdown/preset-gfm": "7.23.0",
+      "@milkdown/prose": "7.23.0",
+      "@milkdown/transformer": "7.23.0",
+      "@milkdown/utils": "7.23.0",
+      "@types/lodash-es": "^4.17.12",
+      "clsx": "^2.0.0",
+      "dompurify": "^3.2.5",
+      "lodash-es": "^4.17.21",
+      "nanoid": "^6.0.0",
+      "unist-util-visit": "^5.0.0",
+      "vue": "^3.5.20"
+    },
+    "peerDependencies": {
+      "@codemirror/language": "^6",
+      "@codemirror/state": "^6",
+      "@codemirror/view": "^6"
+    }
+  }
+}

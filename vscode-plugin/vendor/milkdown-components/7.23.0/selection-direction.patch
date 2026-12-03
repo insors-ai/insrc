@@ -1,0 +1,37 @@
+--- a/src/code-block/view/node-view.ts
++++ b/src/code-block/view/node-view.ts
+@@ -194,10 +194,10 @@
+     if (this.updating || !this.cm.hasFocus) return
+     let offset = (this.getPos() ?? 0) + 1
+     const { main } = update.state.selection
+-    const selFrom = offset + main.from
+-    const selTo = offset + main.to
++    const selFrom = offset + main.anchor
++    const selTo = offset + main.head
+     const pmSel = this.view.state.selection
+-    if (update.docChanged || pmSel.from !== selFrom || pmSel.to !== selTo) {
++    if (update.docChanged || pmSel.anchor !== selFrom || pmSel.head !== selTo) {
+       const tr = this.view.state.tr
+       update.changes.iterChanges((fromA, toA, fromB, toB, text) => {
+         if (text.length)
+--- a/lib/code-block/index.js
++++ b/lib/code-block/index.js
+@@ -613,10 +613,10 @@
+       if (this.updating || !this.cm.hasFocus) return;
+       let offset = ((_a = this.getPos()) != null ? _a : 0) + 1;
+       const { main } = update.state.selection;
+-      const selFrom = offset + main.from;
+-      const selTo = offset + main.to;
++      const selFrom = offset + main.anchor;
++      const selTo = offset + main.head;
+       const pmSel = this.view.state.selection;
+-      if (update.docChanged || pmSel.from !== selFrom || pmSel.to !== selTo) {
++      if (update.docChanged || pmSel.anchor !== selFrom || pmSel.head !== selTo) {
+         const tr = this.view.state.tr;
+         update.changes.iterChanges((fromA, toA, fromB, toB, text) => {
+           if (text.length)
+@@ -943,4 +943,3 @@
+ ];
+ 
+ export { CodeMirrorBlock, codeBlockComponent, codeBlockConfig, codeBlockView, defaultConfig };
+-//# sourceMappingURL=index.js.map

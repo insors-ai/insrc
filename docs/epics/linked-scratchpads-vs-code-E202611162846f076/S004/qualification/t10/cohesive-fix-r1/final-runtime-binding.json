@@ -1,0 +1,278 @@
+{
+  "passed": true,
+  "productionFreezeSha256": "896b24651a849dc4a27f5659f79cb5ef57be02a4db16d713a1b9758540ce2ac9",
+  "runtime": {
+    "scratch-editor/editor.js": "3b0087dfa7334ec2fec92d047b271ad5243252e29d4ba91d8de38940819eb282",
+    "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+    "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+    "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+  },
+  "nativeRoleChecks": [
+    {
+      "evidence": "current-production-authoring.json",
+      "role": "current-production-authoring.json",
+      "version": "1.148.0",
+      "fixtureSha256": "08882e6629d43c16a8fc64b5e6695ded169163b2b87e219ef6f6b8c047993cdc"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "main",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "peer",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "reload",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_idle",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_idle",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_validation",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_validation",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_result",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_result",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_receipt",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_receipt",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_apply",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_apply",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "pending_apply-ack",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-lifecycle.json",
+      "role": "verify_apply-ack",
+      "version": "1.148.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "current-production-code-history.json",
+      "role": "current-production-code-history.json",
+      "version": "1.148.0",
+      "fixtureSha256": "1ca43f6c2b0e358706e59837eadee1850eefaae9e0f71e1d34b7edde9d4c3184"
+    },
+    {
+      "evidence": "current-production-dated-guards.json",
+      "role": "current-production-dated-guards.json",
+      "version": "1.148.0",
+      "fixtureSha256": "13d2d09e185a4c658e0f8180395682ce7c9937b3a2f0d92a8656a74c2d144c6c"
+    },
+    {
+      "evidence": "current-dated-matrix.json",
+      "role": "current-dated-matrix.json",
+      "version": "1.148.0",
+      "fixtureSha256": "26318afc1e146d59c4dca8456215c04665986fc1f37f8a7c4fd723bee2fb77e6"
+    },
+    {
+      "evidence": "current-dated-grouped.json",
+      "role": "current-dated-grouped.json",
+      "version": "1.148.0",
+      "fixtureSha256": "9075e970fce2145f51423242eabd328f733a6479ca97638e62b7e25b51d5fd59"
+    },
+    {
+      "evidence": "current-native.json",
+      "role": "current-native.json",
+      "version": "1.148.0",
+      "fixtureSha256": "cb22737ebc2a4fe2e36bb67c9c338dc31c97ab6b17ffe95fd6518b6df4d11764"
+    },
+    {
+      "evidence": "current-production-search.json",
+      "role": "current-production-search.json",
+      "version": "1.148.0",
+      "fixtureSha256": "6154ce5b3e609a5fdcaefbece92fd89f404d37547313dd1c0b188a8a25569320"
+    },
+    {
+      "evidence": "floor-production-authoring.json",
+      "role": "floor-production-authoring.json",
+      "version": "1.141.0",
+      "fixtureSha256": "08882e6629d43c16a8fc64b5e6695ded169163b2b87e219ef6f6b8c047993cdc"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "main",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "peer",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "reload",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_idle",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_idle",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_validation",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_validation",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_result",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_result",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_receipt",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_receipt",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_apply",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_apply",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "pending_apply-ack",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-lifecycle.json",
+      "role": "verify_apply-ack",
+      "version": "1.141.0",
+      "fixtureSha256": "266d481ccf3fe61a2fe74f56c0157055cf96471f805cbce26a18e224f7c1b307"
+    },
+    {
+      "evidence": "floor-production-code-history.json",
+      "role": "floor-production-code-history.json",
+      "version": "1.141.0",
+      "fixtureSha256": "1ca43f6c2b0e358706e59837eadee1850eefaae9e0f71e1d34b7edde9d4c3184"
+    },
+    {
+      "evidence": "floor-production-dated-guards.json",
+      "role": "floor-production-dated-guards.json",
+      "version": "1.141.0",
+      "fixtureSha256": "13d2d09e185a4c658e0f8180395682ce7c9937b3a2f0d92a8656a74c2d144c6c"
+    },
+    {
+      "evidence": "floor-dated-matrix.json",
+      "role": "floor-dated-matrix.json",
+      "version": "1.141.0",
+      "fixtureSha256": "26318afc1e146d59c4dca8456215c04665986fc1f37f8a7c4fd723bee2fb77e6"
+    },
+    {
+      "evidence": "floor-dated-grouped.json",
+      "role": "floor-dated-grouped.json",
+      "version": "1.141.0",
+      "fixtureSha256": "9075e970fce2145f51423242eabd328f733a6479ca97638e62b7e25b51d5fd59"
+    },
+    {
+      "evidence": "floor-native.json",
+      "role": "floor-native.json",
+      "version": "1.141.0",
+      "fixtureSha256": "cb22737ebc2a4fe2e36bb67c9c338dc31c97ab6b17ffe95fd6518b6df4d11764"
+    },
+    {
+      "evidence": "floor-production-search.json",
+      "role": "floor-production-search.json",
+      "version": "1.141.0",
+      "fixtureSha256": "6154ce5b3e609a5fdcaefbece92fd89f404d37547313dd1c0b188a8a25569320"
+    }
+  ],
+  "nativeRoleCount": 44,
+  "scope": "Each listed production native actor is bound to every browser asset from the actually-created VSIX; fixture host bundle hashes are separate. Both Search cohorts contain six rapid and six settled cases held focused for at least 500ms. No timing acceptance."
+}

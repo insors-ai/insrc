@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "checks": {
+      "nativeReverseSelection": {
+        "direction": [
+          {
+            "editable": true,
+            "selection": {
+              "type": "text",
+              "anchor": 19,
+              "head": 16
+            },
+            "connected": true,
+            "code": [
+              {
+                "readonly": false,
+                "hasFocus": true,
+                "composing": false,
+                "selection": {
+                  "ranges": [
+                    {
+                      "anchor": 5,
+                      "head": 2
+                    }
+                  ],
+                  "main": 0
+                },
+                "text": "alpha beta"
+              }
+            ]
+          }
+        ],
+        "sourceUnchanged": true
+      },
+      "codeIME": {
+        "events": [
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "input",
+            "trusted": true,
+            "target": "cm-content"
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "target": "cm-content"
+          }
+        ],
+        "exactNativeSource": true,
+        "noImplicitSave": true
+      },
+      "nativeHistory": true,
+      "canonicalWhileSearchFocused": true,
+      "currentCommandReturnAndSave": true
+    },
+    "warnings": [],
+    "sourceTransitions": {
+      "source": "# Native code\n\n```text\nalpha beta\n```\n\nAfter.\n",
+      "edited": "# Native code\n\n```text\n漢字alpha beta\n```\n\nAfter.\n",
+      "external": "# Native code\n\n```text\n漢字alpha beta\n```\n\nExternal after.\n"
+    },
+    "fixtureVariant": "focus-contract-candidate",
+    "runtimeAssets": {
+      "fixture.cjs": "62f967f98a88fa6cfc5899a60db4551040b0f2c16de04d1eb70cad90e59d53bb",
+      "scratch-validation-host-worker.js": "985a55698245dbd6f6a1ab5799caf9afe8a854276b67164b5501ae13d22506a3",
+      "scratch-editor/editor.js": "78a7bb12e536c67cc1b82b1318cbf603eb59717913e801f4ada1e521ef7fcff6",
+      "scratch-editor/editor.css": "e0b93c6f13ddd1baebd03553f638b8cae25db81a86fef2bd6440cfe1f58b8c45",
+      "scratch-editor/validator.js": "1ae5eaea4d317d7c81cb7046ceb601ed0fa1e5d75458b640bd74b170d34176db",
+      "scratch-editor/find-worker.js": "3794fa8e06b5657d60b3a71190580af1a29c954d8b43723702a0ee94d2d28203"
+    },
+    "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-03 11:32:43.453 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:43.455 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:43.825 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-03 11:32:43.827 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-03 11:32:45.291 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-03 11:32:45.292 [trace] Command 'undo' was handled by 'custom-editor'."
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "sed application shared storage\n\u001b[90m[main 2026-12-03T06:02:45.342Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-03T06:02:45.343Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ/code-native-history/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ/code-native-history/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-03T06:02:45.343Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ/code-native-history/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:02:45.343Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ/code-native-history/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-03T06:02:47.340Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 244785]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:02:47.340Z]\u001b[0m Extension host with pid 244785 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-03T06:02:47.340Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-03T06:02:47.343Z]\u001b[0m IPC Object URL: Removed channel vscode:4ba2dbe3-e7e1-43c1-8639-477040374f7c.\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 244746]: attempting to kill the process...\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 244746]: successfully killed the process\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-03T06:02:47.344Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-03T06:02:47.348Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 244746]: received exit event with code 0\n\u001b[90m[main 2026-12-03T06:02:47.348Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:37707/devtools/browser/71fae878-f087-4365-8b76-0e66ddfcb204\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:244785) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  },
+  "retainedRoot": "/home/subho/.insrc/q28094975/insrc-scratch-host-faiqNQ"
+}

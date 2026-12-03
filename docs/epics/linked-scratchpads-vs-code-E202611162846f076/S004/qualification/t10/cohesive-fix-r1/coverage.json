@@ -1,0 +1,109 @@
+{
+  "task": "2846f076fd5f785f/s4/t10",
+  "scope": "original 11 tasks, 22 groups and 23 subjects retained",
+  "areas": [
+    {
+      "id": "artifact",
+      "required": "13 existing artifact/admission checks and final consumer revalidation",
+      "status": "passed-with-stated-scope",
+      "evidence": "runs/production-current-final / 13 artifact cases"
+    },
+    {
+      "id": "runtime-identities",
+      "required": "components/PM/CM/Vue + bundled output/VSIX identities",
+      "status": "passed-with-stated-scope",
+      "evidence": "production-package.json; final-runtime-binding.json"
+    },
+    {
+      "id": "causal-controls",
+      "required": "original/unadapted + original/adapted + downstream/adapted",
+      "status": "passed-with-stated-scope",
+      "evidence": "native-core-r3.json; independent-control.json; runs/integration-contract-package"
+    },
+    {
+      "id": "selection-direction",
+      "required": "pointer/key reverse, same bounds, source/history invariant",
+      "status": "passed-with-stated-scope",
+      "evidence": "runs/integration-contract-package; current-production-code-history.json; floor-production-code-history.json"
+    },
+    {
+      "id": "owners",
+      "required": "field/peer/cross-node/multiple code/native pane/window",
+      "status": "passed-with-stated-scope",
+      "evidence": "runs/integration-contract-package; production lifecycle and Search on both hosts"
+    },
+    {
+      "id": "native-authority",
+      "required": "actual native history, flush/proof/canonical snapshots",
+      "status": "passed-with-stated-scope",
+      "evidence": "production code-history and 15-role lifecycle on each host"
+    },
+    {
+      "id": "input-contract",
+      "required": "hit-test/focus/editability/real input provenance",
+      "status": "passed-with-stated-scope",
+      "evidence": "scratch-input-contract.test.ts; retained covered/unfocused failures; native actor preconditions"
+    },
+    {
+      "id": "composition-controls",
+      "required": "code IME and query/language/caption/copy/preview controls",
+      "status": "passed-with-stated-scope",
+      "evidence": "production authoring/Find and code IME on both hosts; configured language/delegation transitions"
+    },
+    {
+      "id": "lock-propagation",
+      "required": "actual production initial/unlock/relock/remount with unchanged source",
+      "status": "passed-with-stated-scope",
+      "evidence": "native-lock-r3.json; public mode/theme/lazy/reentrant checks; production code lock rows both hosts"
+    },
+    {
+      "id": "policy-negatives",
+      "required": "missing/duplicate/stale/composing/root/source/callback branches",
+      "status": "passed-with-stated-scope",
+      "evidence": "runs/integration-contract-package; direct real NodeView optional callback/default/delegation and invalid-owner tests; static public ownership/root/composition exclusions"
+    },
+    {
+      "id": "lazy-config",
+      "required": "retention/teardown/remount/config/theme/folding/registry cleanup",
+      "status": "passed-with-stated-scope",
+      "evidence": "configured transition/mode/browser cases plus production folded/lazy Find and lifecycle both hosts"
+    },
+    {
+      "id": "native-search",
+      "required": "rapid/settled + return + source/history while away",
+      "status": "passed-with-stated-scope",
+      "evidence": "current-production-search.json; floor-production-search.json (12 each)"
+    },
+    {
+      "id": "dated-regression",
+      "required": "creation/history/guards/caption/lazy/folded Find/accessibility",
+      "status": "passed-with-stated-scope",
+      "evidence": "production matrix/grouped/guard/native responsive and cross-story runs"
+    },
+    {
+      "id": "integration-package",
+      "required": "complete feasibility then integration, affected Task8/9 + rollback",
+      "status": "passed-with-stated-scope",
+      "evidence": "production-package.json; production-rollback.json; production-native-fallback.json; strict-build and affected current safety runs"
+    },
+    {
+      "id": "final-hosts",
+      "required": "exact final runtime both hosts + 15-role lifecycle + registered gate",
+      "status": "native-complete-registered-gate-pending",
+      "evidence": "final-runtime-binding.json; registered gate still pending"
+    },
+    {
+      "id": "timing",
+      "required": "Task11 only after Task10 passes; all existing limits/workloads",
+      "status": "deferred-to-task11",
+      "evidence": "Task11 unadmitted until registered Task10 pass; no performance verdict"
+    }
+  ],
+  "integrationAllowed": true,
+  "registeredTask10": "pending",
+  "limits": [
+    "Direct malformed-owner callback cases are contract tests, not trusted input. Native TextDocument history is tested separately.",
+    "Foreign-root/composition default exclusions were source-reviewed; actual code IME, peer/window and source-equality behavior have separate native/configured checks.",
+    "Historical failures are retained; no older runtime pass is relabelled."
+  ]
+}

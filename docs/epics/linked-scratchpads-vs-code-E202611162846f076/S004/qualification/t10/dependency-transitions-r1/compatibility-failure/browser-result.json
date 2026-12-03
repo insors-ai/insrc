@@ -1,0 +1,152 @@
+{
+  "passed": false,
+  "observations": [
+    {
+      "name": "unicode-multiline-background-selection-focus-neutral",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "unicode-multiline-command-current-direction",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "background-whole-node-retains-other-editor",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "cross-node-range-retains-peer-and-exact-kind",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "source-replacement-while-away-preserves-focus",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "source-undo-while-away",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "source-undo-focus-and-source",
+      "ok": false,
+      "details": null
+    },
+    {
+      "name": "source-redo-while-away",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "source-redo-focus-and-source",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "language-control-owns-focus",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "lock-and-background-selection-preserve-language-control",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "trusted-code-composition-commits",
+      "ok": false,
+      "details": {
+        "inner": "α😀 Changed Beta\n第二行 café",
+        "outer": "α😀 Changed Beta\n第二行 café",
+        "selection": {
+          "type": "text",
+          "anchor": 25,
+          "head": 20
+        }
+      }
+    },
+    {
+      "name": "composition-preserves-current-directional-mapping",
+      "ok": false,
+      "details": null
+    },
+    {
+      "name": "peer-source-unmodified",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "source-doc-replaced-only-by-declared-edit-cases",
+      "ok": true,
+      "details": null
+    },
+    {
+      "name": "all-nodeviews-destroyed-once",
+      "ok": true,
+      "details": {
+        "enabled": true,
+        "installed": 2,
+        "classVerified": 2,
+        "stateSelections": 1,
+        "originalSelects": 0,
+        "currentHandoffs": 1,
+        "innerMutations": 0,
+        "defaultMutations": 209,
+        "delegatedMutations": 0,
+        "foregroundRetargets": 0,
+        "created": 2,
+        "destroyed": 2,
+        "calls": {
+          "ignoreMutation": 209,
+          "stopEvent": 6,
+          "update": 4,
+          "setSelection": 2,
+          "selectNode": 1,
+          "deselectNode": 1
+        },
+        "forwarded": 2,
+        "blocked": 0,
+        "scoped": 1,
+        "denied": 0,
+        "disposed": 2
+      }
+    },
+    {
+      "name": "two-controllers-disposed",
+      "ok": true,
+      "details": null
+    }
+  ],
+  "audit": {
+    "enabled": true,
+    "installed": 2,
+    "classVerified": 2,
+    "stateSelections": 1,
+    "originalSelects": 0,
+    "currentHandoffs": 1,
+    "innerMutations": 0,
+    "defaultMutations": 209,
+    "delegatedMutations": 0,
+    "foregroundRetargets": 0,
+    "created": 2,
+    "destroyed": 2,
+    "calls": {
+      "ignoreMutation": 209,
+      "stopEvent": 6,
+      "update": 4,
+      "setSelection": 2,
+      "selectNode": 1,
+      "deselectNode": 1
+    },
+    "forwarded": 2,
+    "blocked": 0,
+    "scoped": 1,
+    "denied": 0,
+    "disposed": 2
+  },
+  "scope": "Additional configured public-contract and trusted-input compatibility cases; source edits/Undo are public API operations, not a claim of native TextDocument proof. Remaining native/packaging/full lifecycle gates are separate."
+}

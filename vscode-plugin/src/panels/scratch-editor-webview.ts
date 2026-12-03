@@ -3,12 +3,17 @@ import { Crepe, CrepeFeature, type CrepeConfig } from '@milkdown/crepe';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/classic.css';
 import './scratch-editor.css';
+import { configureScratchCodeMode } from './scratch-code-mode.js';
+import { attachScratchCodeFocus, focusScratchCode } from './scratch-code-focus.js';
 
 /** Do not expose library AI, even if another caller passes feature overrides.
  * Construction alone never creates an editor or starts a network operation. */
 export function createScratchCrepe(config: CrepeConfig): Crepe {
-  const crepe = new Crepe({ ...config, features: { ...config.features, [CrepeFeature.AI]: false } });
+  const mode = configureScratchCodeMode(config);
+  const crepe = new Crepe({ ...mode.config, features: { ...config.features, [CrepeFeature.AI]: false } });
+  crepe.editor.use(mode.plugin);
   crepe.editor.config(configureScratchSchema);
+  attachScratchCodeFocus(crepe);
   return crepe;
 }
 
@@ -371,13 +376,13 @@ export class ScratchEditorPane {
     if (result.conflict) { this.fail(result.conflict); return; }
     if (result.revalidate) this.observer?.refresh();
     if (msg.type === 'focus-request') {
-      if (!this.failed && this.crepe) this.crepe.editor.action(ctx => ctx.get(editorViewCtx).focus());
+      if (!this.failed && this.crepe) this.crepe.editor.action(ctx => { const view = ctx.get(editorViewCtx); focusScratchCode(view, !this.disposed && !this.deleting && !this.lockTransition && !this.state!.hasPending && !this.state!.conflicted && this.state!.snapshot.version === msg.docVersion && this.state!.draftSeq === msg.draftSeq, () => view.focus()); });
       // VS Code 1.146's preload relays webview focus on a 250 ms poll. Wait
       // through that bookkeeping interval before acknowledging focus; an
       // inner-frame focus event alone can leave another native editor active.
       // A timer also works when an occluded view does not paint frames.
       await new Promise(resolve => setTimeout(resolve, 350));
-      const focused = !this.failed && !this.disposed && !this.state.hasPending && !this.state.conflicted &&
+      const focused = !this.failed && !this.disposed && !this.deleting && !this.lockTransition && !this.state.hasPending && !this.state.conflicted &&
         this.state.snapshot.version === msg.docVersion && this.state.draftSeq === msg.draftSeq &&
         document.hasFocus() && this.editorRoot.contains(document.activeElement);
       this.post({ type: 'focus-ready', paneSessionId: this.options.paneSessionId, requestId: msg.requestId, docVersion: msg.docVersion, draftSeq: msg.draftSeq, focused });

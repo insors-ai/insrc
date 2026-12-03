@@ -84,7 +84,7 @@ test('Candidate stays read-only and serves the prior commit until matching durab
 	await publish(null);
 	const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', `
 import { declareLiveStoreOwner } from './src/db/graph/store.ts';
-import { startManagedDaemonProbation } from './src/daemon/managed-daemon-probation.ts';
+import { activateDaemonServing, startManagedDaemonProbation } from './src/daemon/managed-daemon-probation.ts';
 import { daemonRunFiles } from './src/daemon/run-file-ownership.ts';
 import { directDispatch } from './src/daemon/server.ts';
 declareLiveStoreOwner();
@@ -93,8 +93,10 @@ const probation = await startManagedDaemonProbation({ assertProbationActive() {}
 lease.release();
 process.send('probation');
 await probation.waitForCommit();
-probation.activate(directDispatch({ 'repo.list': async () => [] }));
-process.send('committed');
+await activateDaemonServing(probation,
+  () => { throw new Error('probation socket is already listening'); },
+  directDispatch({ 'repo.list': async () => [] }),
+  () => process.send('committed: background services started'));
 `], {
 		env: { ...process.env, HOME: home, INSRC_PROBATION_UPDATE: active.id, INSRC_PROBATION_RELEASE: candidate.releaseId },
 		stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
@@ -120,6 +122,6 @@ process.send('committed');
 	assert.deepEqual(await readFile(graph), before);
 	const committed = nextMessage();
 	await publish({ id: active.id, decision: 'committed', detail: 'matching update' });
-	assert.equal(await committed, 'committed');
+	assert.equal(await committed, 'committed: background services started');
 	assert.deepEqual(await call('repo.list'), []);
 });

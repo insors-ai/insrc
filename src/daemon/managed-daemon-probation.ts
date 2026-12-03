@@ -24,6 +24,18 @@ export interface DaemonProbation {
 	activate(forward: ForwardRequest): void;
 }
 
+/** Enable live background services after ordinary traffic is admitted. */
+export async function activateDaemonServing(
+	probation: Pick<DaemonProbation, 'activate'> | undefined,
+	listen: () => Promise<void>,
+	forward: ForwardRequest,
+	startBackgroundServices: () => void,
+): Promise<void> {
+	if (probation === undefined) await listen();
+	else probation.activate(forward);
+	startBackgroundServices();
+}
+
 /** Called only after the inherited supervisor grants startup run-file ownership. */
 export async function startManagedDaemonProbation(
 	managed: Pick<ManagedDaemonLifecycle, 'assertProbationActive'>,

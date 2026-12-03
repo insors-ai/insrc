@@ -11,9 +11,11 @@ import { promisify } from 'node:util';
 import type { Worker } from 'node:worker_threads';
 import { initializeManagedTempAuthority } from '../../shared/managed-temp-authority.js';
 import { currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
+import { activateDaemonServing } from '../managed-daemon-probation.js';
 import { managedTempSweepPolicy, sampleManagedTempVolume } from '../managed-temp-policy.js';
 import { ManagedTempRemoval } from '../managed-temp-removal.js';
 import { runManagedTempSweep } from '../managed-temp-sweep.js';
+import { directDispatch } from '../server.js';
 import { ThreadServices } from '../threads/main-services.js';
 import { ManagedTempSweepService } from '../threads/managed-temp-sweep-service.js';
 import { startWorker } from '../threads/workers.js';
@@ -49,6 +51,22 @@ async function eventually(check: () => boolean | Promise<boolean>): Promise<void
 
 const exists = (path: string) => lstat(path).then(() => true,
   error => { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false; throw error; });
+
+test('ordinary startup and committed update promotion both start background services after serving', async () => {
+  const forward = directDispatch({});
+  const events: string[] = [];
+  const start = () => { events.push('start'); };
+  await activateDaemonServing(undefined, async () => { events.push('listen'); }, forward, start);
+  assert.deepEqual(events, ['listen', 'start']);
+  events.length = 0;
+  await activateDaemonServing({
+    activate(dispatch) {
+      assert.equal(dispatch, forward);
+      events.push('activate');
+    },
+  }, async () => { assert.fail('the probation socket is already listening'); }, forward, start);
+  assert.deepEqual(events, ['activate', 'start']);
+});
 
 test('a scoped discovery fault preserves healthy normal cleanup and global binding failure blocks it', async t => {
   const f = await fixture(t);

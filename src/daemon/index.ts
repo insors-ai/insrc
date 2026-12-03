@@ -52,7 +52,7 @@ import { cheapTierIgnoreModel } from '../indexer/ignore-proposal-model.js';
 import { IndexerService } from '../indexer/index.js';
 import { IpcServer, directDispatch } from './server.js';
 import { declareLiveStoreOwner } from '../db/graph/store.js';
-import { startManagedDaemonProbation } from './managed-daemon-probation.js';
+import { activateDaemonServing, startManagedDaemonProbation } from './managed-daemon-probation.js';
 import { launchSourceUpdate } from './source-update-launch.js';
 import { launchManagedUpdate } from './managed-update-launch.js';
 import { installStoreFileOpenDiagnostic } from './store-file-open-diagnostic.js';
@@ -626,17 +626,15 @@ async function main(): Promise<void> {
 	const hostsSharedState = !routed.has('session');
 	if (hostsSharedState) initChatHandlers();
 
-	if (probation === undefined) await server.listen();
-	else probation.activate(forward);
 	let managedTempSweep: ManagedTempSweepService | undefined;
-	if (probation === undefined) {
+	await activateDaemonServing(probation, () => server.listen(), forward, () => {
 		try {
 			managedTempSweep = new ManagedTempSweepService(workerServices, () => listRepos(db));
 			managedTempSweep.start();
 		} catch (error) {
 			log.warn({ err: error instanceof Error ? error.message : String(error) }, 'Managed temp sweep configuration is invalid');
 		}
-	}
+	});
 	void getProgressRuntime().catch(() => { log.warn('could not initialize task progress storage'); });
 	if (probation === undefined && startupGrant !== undefined) await startupGrant.returnGrant();
 	else startupRunFiles?.release();

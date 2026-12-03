@@ -1,0 +1,1026 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796272720526-knyie4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-03T04:41:15.411Z",
+    "epicCreatedAt": "2026-12-03T04:41:15.411Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 154883,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "4e4c67d3c1830a09",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "seededFromSpec": "ce5d954691441e27",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ad7ca241e211fb4def181d79d1693cd7e39dbadad42b9f782f79024a4ebb8454",
+        "at": "2026-12-03T04:41:15.421Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-03T04:44:24.535Z",
+        "override": {
+          "reason": "Automated reviews are unavailable (being rewritten); the user approved the Define in chat after it was presented."
+        }
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Shared language coverage foundation for reviews",
+    "flavor": "enhancement",
+    "summary": {
+      "audience": "product",
+      "prose": "Every review should say plainly what it checked and refuse to call a repository covered when part of it was not. This epic lays the shared groundwork that lets each language be added one at a time: one agreed way for a language to describe what it understands, one place that gathers every language in a repository and reports gaps, one complete audit the security review runs, and one agreed bar a language must clear to count as supported. Once it lands, adding a language no longer means editing four separate places, and a repository that uses an unsupported ecosystem is stopped with a clear explanation instead of passing quietly."
+    },
+    "problem": "Insrc's reviews look complete when they are not. The security review's dependency audit covers npm, pip-family and cargo projects; pnpm, yarn and Go projects are recognised but not audited, and projects built with Maven, Gradle, sbt, NuGet, Bundler, Composer or any other ecosystem are not recognised at all, so a repository that uses only those gets neither an audit nor a note saying so [[c1]]. The same knowledge about which languages and ecosystems exist is written separately in four places (the security review, the package tool, the build gate and the analyzer), so each answers differently and none reports what it does not know [[c1]] [[c2]] [[c3]] [[c4]]. A repository may mix several languages (insrc itself combines TypeScript, a second npm project and a Kotlin project built with Gradle), yet nothing runs every applicable language's checks and joins the results. Where a dependency graph cannot be read from repository files there is no agreed rule for when the review may establish it by running the ecosystem's own tooling, and no agreed behaviour when coverage is missing: an unsupported or partly covered project simply passes unnoticed [[c5]] [[c6]].",
+    "nonGoals": [
+      {
+        "text": "Migrating the existing npm, pip/pipenv/poetry and cargo audits to the new contract.",
+        "rationale": "Settled in the SPEC: each existing integration migrates inside its own language epic (TS/JS, Python, Rust), not the foundation, so the foundation stays small and the contract is exercised by real languages."
+      },
+      {
+        "text": "Delivering support for any specific new ecosystem (pnpm, yarn, Go, Java, Kotlin, Scala, Ruby, C#).",
+        "rationale": "Each language is its own epic after the foundation; the foundation only provides the seams they plug into."
+      },
+      {
+        "text": "Extending what the indexer parses for any language, including adding a parser for a language it does not read.",
+        "rationale": "The reach of the analyzer and design review is bounded by the indexer; widening it belongs to each language epic, and Ruby, the only roster language without a parser, is added in the Ruby epic."
+      },
+      {
+        "text": "Language-specific vulnerability checklists for the security review's code pass.",
+        "rationale": "Agreed as a separate cross-cutting epic after the language epics, because it touches the shared prompt and benefits from seeing several languages together."
+      },
+      {
+        "text": "Bringing the code review flow to parity.",
+        "rationale": "The code review is being rewritten and its endpoints are disabled; parity belongs to that rewrite."
+      },
+      {
+        "text": "Returning findings with an incomplete verdict, or a verdict limited to an acknowledged scope.",
+        "rationale": "Ruled out in the SPEC: missing required coverage stops the review."
+      },
+      {
+        "text": "Running project code during dependency resolution without explicit approval.",
+        "rationale": "Ruled out in the SPEC; the default stays hermetic and execution needs per-repo permission."
+      },
+      {
+        "text": "A locally downloaded advisory database.",
+        "rationale": "Ruled out in favour of online lookups that send only public-registry coordinates."
+      },
+      {
+        "text": "Fetching or scanning dependencies that come from a git URL or tarball.",
+        "rationale": "Decided with the user: the review never fetches arbitrary remote code, so such dependencies are reported as not checked."
+      }
+    ],
+    "assumptions": [
+      {
+        "text": "Reviews run on the user's own repositories, so establishing a dependency graph with the ecosystem's own tooling is acceptable when the repository has been explicitly permitted.",
+        "confidence": "high",
+        "source": "c7"
+      },
+      {
+        "text": "An online advisory service is acceptable provided only public-registry coordinates are sent.",
+        "confidence": "high",
+        "source": "c7"
+      },
+      {
+        "text": "The existing evidence-provider categories remain the review-level seam, and language handling sits beneath them.",
+        "confidence": "med",
+        "source": "c5"
+      },
+      {
+        "text": "Ruby is the only language on the roster that the indexer does not already parse.",
+        "confidence": "med",
+        "source": "c8"
+      },
+      {
+        "text": "The typecheck and test defaults the build gate already holds for node, python, go, rust and jvm projects can seed the shared per-language description.",
+        "confidence": "med",
+        "source": "c3"
+      },
+      {
+        "text": "Real ecosystem tools are not installed on every machine, so tests that need them can only run where the tool exists and must be reported as skipped, never as passed, elsewhere.",
+        "confidence": "high",
+        "source": "c7"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "k1",
+        "text": "A review never completes with an unsupported ecosystem or an unresolved coverage gap; it stops and names exactly what is missing. A private package is a declared limit, not missing coverage (k9).",
+        "type": "invariant",
+        "source": "c6"
+      },
+      {
+        "id": "k2",
+        "text": "A failed or unreadable advisory lookup is reported as unavailable, never as clean.",
+        "type": "invariant",
+        "source": "c7"
+      },
+      {
+        "id": "k3",
+        "text": "Only public-registry coordinates are sent to the advisory service; nothing about a private package is sent, and a private package is never looked up under a similar public name.",
+        "type": "contract",
+        "source": "c13"
+      },
+      {
+        "id": "k4",
+        "text": "Project code runs during dependency resolution only with explicit per-repo permission that is off by default; the lockfile-only mode shipped by the security-review fix stays the default.",
+        "type": "invariant",
+        "source": "c9"
+      },
+      {
+        "id": "k5",
+        "text": "Every language handling that claims part of a repository runs and the results are merged; no handling takes precedence by order.",
+        "type": "contract",
+        "source": "c7"
+      },
+      {
+        "id": "k6",
+        "text": "The existing npm, pip family and cargo audits keep their current behaviour until their own language epic migrates them.",
+        "type": "invariant",
+        "source": "c6"
+      },
+      {
+        "id": "k7",
+        "text": "An audit must establish direct and transitive dependencies; when the graph cannot be established the review stops.",
+        "type": "stakeholder",
+        "source": "c6"
+      },
+      {
+        "id": "k8",
+        "text": "Each language epic pins its ecosystem roster and proves it against the shared acceptance suite; tests that need a real tool are gated and reported as skipped when the tool is absent.",
+        "type": "contract",
+        "source": "c6"
+      },
+      {
+        "id": "k9",
+        "text": "A private package is a dependency whose source the review cannot access: it is not in the repository and is not available as a public-registry package, so there is nothing to read, scan or look up. It is reported as 'not checked: source not accessible', never as clean, and it is a declared limit that does not stop the review.",
+        "type": "contract",
+        "source": "c13"
+      },
+      {
+        "id": "k10",
+        "text": "Workspace siblings and local-path dependencies are in the repository and are reviewed as its code, not treated as private. Git-URL and tarball dependencies are reported as not checked because the review never fetches arbitrary remote code. A private proxy of a public registry counts as public only when the repository declares it a mirror. A dependency whose source cannot be determined is reported as not checked, never assumed public.",
+        "type": "contract",
+        "source": "c14"
+      },
+      {
+        "id": "k11",
+        "text": "Test-file naming and the typecheck and test commands for a language are described once and used by both the build gate and the analyzer.",
+        "type": "convention",
+        "source": "c3"
+      },
+      {
+        "id": "k12",
+        "text": "Files in a language with no package ecosystem are required coverage only when the repository's own setting declares them, and the setting is empty by default; undeclared files are listed as not recognised and never stop a review.",
+        "type": "stakeholder",
+        "source": "c11"
+      },
+      {
+        "id": "k13",
+        "text": "Coverage always spans the whole repository, even when a review's targets are narrowed.",
+        "type": "stakeholder",
+        "source": "c15"
+      },
+      {
+        "id": "k14",
+        "text": "Ecosystems that no language recognises are detected from a maintained catalogue of known ecosystem marker files and are named with their location; an ecosystem missing from the catalogue goes undetected, and that limit is stated.",
+        "type": "contract",
+        "source": "c15"
+      },
+      {
+        "id": "k15",
+        "text": "An installed version that an ecosystem's rules cannot compare is reported as unavailable and stops the review.",
+        "type": "stakeholder",
+        "source": "c15"
+      },
+      {
+        "id": "k16",
+        "text": "The stop on missing coverage applies from the first release that wires it into the security review, with no flag to turn it off.",
+        "type": "stakeholder",
+        "source": "c16"
+      }
+    ],
+    "stories": [
+      {
+        "id": "s1",
+        "title": "Add a language by describing it once",
+        "userValue": "A maintainer adds support for a language by writing one description of what it claims in a repository, how its dependencies are established, how its versions compare and how its tests are named and run, instead of editing four separate places.",
+        "sizeEstimate": "L",
+        "existingCapabilityRefs": [
+          "c10"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "a language description that names the manifests and directories it claims",
+            "when": "a review inspects a repository",
+            "then": "the description decides which paths the language claims, and each claimed path is attributed to that language",
+            "operationalizes": [
+              "k5"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "a language description that says how its dependency graph is established",
+            "when": "a review needs a project's dependency graph",
+            "then": "the description states, for that project, whether the graph can be read from repository files alone or needs the ecosystem's own tooling, and how long establishing it may take",
+            "operationalizes": [
+              "k4",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "a language description that is missing a required part",
+            "when": "it is registered",
+            "then": "registration is refused with a message naming the missing part, and the language is not treated as supported",
+            "operationalizes": [
+              "k1"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "two language descriptions that claim the same directory",
+            "when": "the repository is inspected",
+            "then": "both descriptions claim it and neither is dropped",
+            "operationalizes": [
+              "k5"
+            ]
+          },
+          {
+            "id": "ac28",
+            "given": "a language description that says how its versions compare",
+            "when": "an installed version is compared with a version range",
+            "then": "the comparison follows that description's rules, and a version those rules cannot compare is reported as such",
+            "operationalizes": [
+              "k15"
+            ]
+          },
+          {
+            "id": "ac29",
+            "given": "a language description that says how its test files are named and how its projects are typechecked and tested",
+            "when": "the build gate or the analyzer asks about a project in that language",
+            "then": "they use those test-file names and those commands",
+            "operationalizes": [
+              "k11"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "A language is added by one description that is refused, naming what is wrong, when it is incomplete or inconsistent."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Review every language a repository contains",
+        "userValue": "A reviewer of a repository that mixes languages gets every applicable language checked and one merged result.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac5",
+            "given": "a repository with TypeScript at its root, a second npm project in a subdirectory and a Kotlin project built with Gradle",
+            "when": "its contents are gathered",
+            "then": "every language handling that claims part of the repository runs, and each project is reported by name",
+            "operationalizes": [
+              "k5"
+            ]
+          },
+          {
+            "id": "ac6",
+            "given": "two languages that both claim one directory",
+            "when": "the repository is gathered",
+            "then": "both run and neither shadows the other, whatever order they were registered in",
+            "operationalizes": [
+              "k5"
+            ]
+          },
+          {
+            "id": "ac7",
+            "given": "one language's handling that fails or cannot run",
+            "when": "the other languages complete",
+            "then": "the failure is recorded against that language and the repository is not reported as covered",
+            "operationalizes": [
+              "k1"
+            ]
+          },
+          {
+            "id": "ac40",
+            "given": "a language's handling that runs longer than the time limit its description declares",
+            "when": "the limit passes",
+            "then": "it is abandoned and recorded as failed against that language, and the other languages still complete",
+            "operationalizes": [
+              "k1",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac41",
+            "given": "a review whose targets are narrowed to part of a repository",
+            "when": "the repository is gathered",
+            "then": "the whole repository is covered, not only the targeted part",
+            "operationalizes": [
+              "k13"
+            ]
+          },
+          {
+            "id": "ac42",
+            "given": "a repository containing a known ecosystem marker that no registered language claims",
+            "when": "the repository is gathered",
+            "then": "the ecosystem is recorded as not recognised with the location of the marker, and other unclaimed files are listed without being treated as an ecosystem",
+            "operationalizes": [
+              "k14",
+              "k1"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "One pass over a repository runs every claiming language and records every project, failure and unrecognised ecosystem."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "title": "Reviews say what was and was not covered",
+        "userValue": "A reader can tell at a glance what a review checked, what it recognised but could not check, and what it did not recognise.",
+        "sizeEstimate": "M",
+        "dependsOn": [
+          "s2"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac8",
+            "given": "a repository with audited, recognised-but-unaudited and unrecognised ecosystems",
+            "when": "its coverage is reported",
+            "then": "one coverage section lists each ecosystem and directory under exactly one heading",
+            "operationalizes": [
+              "k1"
+            ]
+          },
+          {
+            "id": "ac9",
+            "given": "an ecosystem in the repository that no language recognises",
+            "when": "coverage is reported",
+            "then": "it appears under not recognised together with its marker's path",
+            "operationalizes": [
+              "k14",
+              "k1"
+            ]
+          },
+          {
+            "id": "ac10",
+            "given": "a repository whose ecosystems are all audited",
+            "when": "coverage is reported",
+            "then": "the coverage section says so explicitly instead of being absent",
+            "operationalizes": [
+              "k1"
+            ]
+          },
+          {
+            "id": "ac43",
+            "given": "any project or dependency that was not audited",
+            "when": "coverage is reported",
+            "then": "it is listed with the reason it was not audited",
+            "operationalizes": [
+              "k1"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "A single coverage section states, for every project and dependency outcome, whether it was audited and if not why."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "title": "Decide when required coverage is missing",
+        "userValue": "The user is never given a clean-looking result for a repository that could not be fully covered, and is told exactly what is missing.",
+        "sizeEstimate": "M",
+        "dependsOn": [
+          "s3"
+        ],
+        "localConstraints": [
+          {
+            "id": "lc1",
+            "text": "What counts as required coverage is defined once, documented, and applied identically to every language.",
+            "type": "contract",
+            "source": "c6"
+          }
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac11",
+            "given": "coverage that includes an ecosystem no language recognises",
+            "when": "it is evaluated",
+            "then": "the evaluation says stop and names the ecosystem, its location and what would make it supported",
+            "operationalizes": [
+              "k1",
+              "k14"
+            ]
+          },
+          {
+            "id": "ac12",
+            "given": "coverage that includes a recognised project whose dependency graph could not be fully established, a failed language or a refused tooling run",
+            "when": "it is evaluated",
+            "then": "the evaluation says stop and names the project, the cause and what would resolve it",
+            "operationalizes": [
+              "k1",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac13",
+            "given": "a file in a language that has no package ecosystem",
+            "when": "coverage is evaluated",
+            "then": "it stops the review only when the repository's own setting declares it required, and the same definition applies to every language",
+            "operationalizes": [
+              "k12"
+            ]
+          },
+          {
+            "id": "ac44",
+            "given": "coverage that includes an advisory outcome that is unavailable, including a version that cannot be compared",
+            "when": "it is evaluated",
+            "then": "the evaluation says stop and names the packages affected",
+            "operationalizes": [
+              "k2",
+              "k15"
+            ]
+          },
+          {
+            "id": "ac34",
+            "given": "coverage whose only gaps are declared limits such as private packages and git or tarball sources",
+            "when": "it is evaluated",
+            "then": "the evaluation says complete, lists each as a limit and does not report them as clean",
+            "operationalizes": [
+              "k9",
+              "k10"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "From a repository's coverage, one rule decides whether it is complete or must stop, naming each cause."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "title": "Look up advisories for public packages only",
+        "userValue": "Vulnerabilities in dependencies are exposed without sending internal package names to an outside service.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac14",
+            "given": "resolved dependencies, some from public registries and some from private sources",
+            "when": "advisories are looked up",
+            "then": "only the public-registry coordinates leave the machine",
+            "operationalizes": [
+              "k3"
+            ]
+          },
+          {
+            "id": "ac15",
+            "given": "a dependency whose source the review cannot access: it is not in the repository and is not available as a public-registry package",
+            "when": "advisories are looked up",
+            "then": "it is reported as 'not checked: source not accessible', never as clean, and nothing about it is sent to the advisory service",
+            "operationalizes": [
+              "k3",
+              "k9",
+              "k2"
+            ]
+          },
+          {
+            "id": "ac16",
+            "given": "an advisory service that is unreachable or returns an unreadable answer",
+            "when": "advisories are looked up",
+            "then": "the affected packages are reported as unavailable, never as clean",
+            "operationalizes": [
+              "k2"
+            ]
+          },
+          {
+            "id": "ac17",
+            "given": "an advisory that names affected versions by an ecosystem's own version rules",
+            "when": "an installed version is matched against it",
+            "then": "that ecosystem's rules decide whether the version is affected, and a version the rules cannot compare is reported as unavailable with that reason",
+            "operationalizes": [
+              "k2",
+              "k15"
+            ]
+          },
+          {
+            "id": "ac30",
+            "given": "dependencies that come from a git URL or a tarball URL",
+            "when": "advisories are looked up",
+            "then": "they are reported as not checked with the reason, and nothing is fetched from those locations",
+            "operationalizes": [
+              "k10"
+            ]
+          },
+          {
+            "id": "ac31",
+            "given": "a workspace sibling or a local-path dependency whose source is in the repository",
+            "when": "advisories are looked up",
+            "then": "it is treated as part of the repository's own code and is not reported as a private package",
+            "operationalizes": [
+              "k10"
+            ]
+          },
+          {
+            "id": "ac32",
+            "given": "a private proxy of a public registry, once with the repository declaring it a mirror and once without",
+            "when": "advisories are looked up",
+            "then": "packages through the declared mirror are treated as public and looked up, and packages through an undeclared proxy are reported as not checked",
+            "operationalizes": [
+              "k10",
+              "k3"
+            ]
+          },
+          {
+            "id": "ac33",
+            "given": "a dependency whose source cannot be determined",
+            "when": "advisories are looked up",
+            "then": "it is reported as not checked and is never assumed to be public",
+            "operationalizes": [
+              "k10",
+              "k2"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Every resolved dependency gets exactly one advisory outcome, and only provably public coordinates are sent."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "title": "Project tooling runs only with explicit permission",
+        "userValue": "A repository's own build tooling is run to establish its dependencies only when the owner has allowed it for that repository.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac18",
+            "given": "a repository with no permission set",
+            "when": "establishing a dependency graph needs the project's own scripts or plugins",
+            "then": "nothing of the project runs and the project is recorded as refused, with how to enable permission",
+            "operationalizes": [
+              "k4",
+              "k1"
+            ]
+          },
+          {
+            "id": "ac19",
+            "given": "permission granted for a repository",
+            "when": "a graph needs the ecosystem's own tooling",
+            "then": "the tooling runs isolated from the checkout, the checkout is left unchanged, and the resolved graph is returned",
+            "operationalizes": [
+              "k4"
+            ]
+          },
+          {
+            "id": "ac20",
+            "given": "permission granted for one repository",
+            "when": "another repository is reviewed",
+            "then": "the other repository is unaffected and still needs its own permission",
+            "operationalizes": [
+              "k4"
+            ]
+          },
+          {
+            "id": "ac21",
+            "given": "a project whose dependency graph can be read from its lockfiles",
+            "when": "permission is off",
+            "then": "its graph is still established without running anything of the project",
+            "operationalizes": [
+              "k4"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Project tooling runs only in isolation and only for a repository whose owner permitted it."
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "title": "Reviewers and maintainers get one answer about which languages a repository contains",
+        "userValue": "Adding a language changes one place, and the security review, package tool, build gate and analyzer give the same answer about which languages a repository contains.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1",
+          "s2"
+        ],
+        "existingCapabilityRefs": [
+          "c10"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac22",
+            "given": "a language that is described once",
+            "when": "the security review, package tool, build gate and analyzer ask what a repository contains",
+            "then": "all four give consistent answers for that language",
+            "operationalizes": [
+              "k5",
+              "k11"
+            ]
+          },
+          {
+            "id": "ac23",
+            "given": "a language not yet migrated to the shared description, such as npm, the pip family or cargo",
+            "when": "any of the four asks about it",
+            "then": "its existing behaviour is unchanged",
+            "operationalizes": [
+              "k6"
+            ]
+          },
+          {
+            "id": "ac24",
+            "given": "a language added by its description alone",
+            "when": "the four tools run on a repository using it",
+            "then": "none of them needed a language-specific edit",
+            "operationalizes": [
+              "k5"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Four tools answer which languages and projects a repository holds from one source."
+          }
+        ]
+      },
+      {
+        "id": "s9",
+        "title": "Run a complete audit in one step",
+        "userValue": "A reviewer who runs the security review gets one audit that finds every language's projects, looks up advisories for the public packages, records every outcome and stops with named reasons when coverage is missing, without each language epic building that assembly again.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s2",
+          "s3",
+          "s4",
+          "s5",
+          "s6"
+        ],
+        "existingCapabilityRefs": [
+          "c12"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac35",
+            "given": "a repository whose projects are all audited by registered language units",
+            "when": "the security review runs",
+            "then": "the review completes, and every dependency of every project has its advisory outcome recorded in the coverage section",
+            "operationalizes": [
+              "k5",
+              "k7"
+            ]
+          },
+          {
+            "id": "ac36",
+            "given": "dependencies that cannot be looked up: a private package, a git or tarball source, an undeclared proxy or an unknown source",
+            "when": "the security review runs",
+            "then": "each appears as not checked with its reason and never as clean, and those dependencies alone do not stop the review",
+            "operationalizes": [
+              "k9",
+              "k10"
+            ]
+          },
+          {
+            "id": "ac37",
+            "given": "an advisory service that is unreachable or answers unreadably, or a version that cannot be compared",
+            "when": "the security review runs",
+            "then": "the affected packages appear as unavailable and the review stops, naming them and what would resolve it",
+            "operationalizes": [
+              "k2",
+              "k15"
+            ]
+          },
+          {
+            "id": "ac38",
+            "given": "a failed language, a graph that could not be established, a refused tooling run or an unrecognised ecosystem",
+            "when": "the security review runs in the first release that includes this audit",
+            "then": "the review stops with no flag to turn that off, returns no findings and no clean verdict, and names what is missing and what would resolve it",
+            "operationalizes": [
+              "k1",
+              "k16",
+              "k4"
+            ]
+          },
+          {
+            "id": "ac39",
+            "given": "a repository whose only audited projects are npm, pip-family or cargo, which the existing audit handles",
+            "when": "the security review runs",
+            "then": "those audits behave as they do today and are not reported as unrecognised",
+            "operationalizes": [
+              "k6"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "The security review gets its dependency audit from one assembly of detection, advisories, coverage and the stop decision."
+          }
+        ]
+      },
+      {
+        "id": "s8",
+        "title": "Prove a language's support is complete with one shared suite",
+        "userValue": "A language epic can show, with evidence that is the same for every language, that its support is complete.",
+        "sizeEstimate": "M",
+        "dependsOn": [
+          "s4",
+          "s5",
+          "s6",
+          "s7",
+          "s9"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac25",
+            "given": "a language description and fixtures for each ecosystem in its pinned roster",
+            "when": "the shared suite runs",
+            "then": "it proves detection, review integration, direct and transitive auditing and stopping on a coverage gap, or names the case that failed",
+            "operationalizes": [
+              "k8",
+              "k7",
+              "k1"
+            ]
+          },
+          {
+            "id": "ac26",
+            "given": "a case that needs a real ecosystem tool that is not installed",
+            "when": "the suite runs",
+            "then": "the case is reported as skipped, never as passed, and the language is not declared complete from skipped cases alone",
+            "operationalizes": [
+              "k8"
+            ]
+          },
+          {
+            "id": "ac27",
+            "given": "a new language being added",
+            "when": "it is run through the suite",
+            "then": "it needs only its own fixtures and the shared cases are reused unchanged",
+            "operationalizes": [
+              "k8"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Any language proves its support against one shared set of cases, with absent tools reported as skipped."
+          }
+        ]
+      }
+    ],
+    "openQuestions": [],
+    "functionalDefinition": {
+      "requirements": [
+        {
+          "id": "E202612034e4c67d3:FR001",
+          "statement": "Every review of a repository identifies each language and ecosystem it contains and states, for each, whether it was audited, recognised but not audited, or not recognised.",
+          "scope": "doc",
+          "rationale": "Closes the silent-omission gap for every language, including ones not yet built."
+        },
+        {
+          "id": "E202612034e4c67d3:FR002",
+          "statement": "When a repository holds several languages, the review applies the handling of every language that claims part of it and presents one merged result, with no language shadowing another.",
+          "scope": "doc",
+          "rationale": "Repositories such as insrc itself mix TypeScript, a second npm project and a Kotlin Gradle project."
+        },
+        {
+          "id": "E202612034e4c67d3:FR003",
+          "statement": "A review stops, naming exactly what is missing and how to resolve it, when a required language or ecosystem is unsupported, its dependency graph cannot be fully established, or an advisory outcome cannot be determined.",
+          "scope": "doc",
+          "rationale": "Settled decision: missing required coverage stops the review."
+        },
+        {
+          "id": "E202612034e4c67d3:FR004",
+          "statement": "A language can describe, in one place, what it claims in a repository, how its direct and transitive dependencies are established, how its versions are compared, how its test files are named and how it is typechecked and tested; the security review, package tool, build gate and analyzer all read from that one description.",
+          "scope": "doc",
+          "rationale": "Removes the four duplicated lists so adding a language is one change."
+        },
+        {
+          "id": "E202612034e4c67d3:FR005",
+          "statement": "Dependency advisories are looked up for public-registry packages only; private or internal packages are reported as not checked, and a failed lookup is reported as unavailable, never clean.",
+          "scope": "doc",
+          "rationale": "Protects internal package names and keeps gaps from reading as clean."
+        },
+        {
+          "id": "E202612034e4c67d3:FR006",
+          "statement": "Running a project's own tooling to establish its dependency graph requires explicit per-repo permission that is off by default, and a project that needs it without permission stops the review with instructions to enable it.",
+          "scope": "doc",
+          "rationale": "Keeps repository-controlled code from running without consent."
+        },
+        {
+          "id": "E202612034e4c67d3:FR007",
+          "statement": "The security review runs one complete audit that finds every language's projects, looks up advisories, records every outcome and stops with named reasons, without each language rebuilding that assembly.",
+          "scope": "doc",
+          "rationale": "One owner for the join of detection, advisories, coverage and the stop."
+        },
+        {
+          "id": "E202612034e4c67d3:FR008",
+          "statement": "A shared acceptance suite lets any language prove detection, review integration, direct and transitive auditing and stopping on gaps against fixtures, and tests that need a real tool are skipped visibly when the tool is absent.",
+          "scope": "doc",
+          "rationale": "Gives every language epic one bar for completeness."
+        },
+        {
+          "id": "E202612034e4c67d3:S001:FR001",
+          "statement": "A language is added by one description that is refused, naming what is wrong, when it is incomplete or inconsistent.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E202612034e4c67d3:S002:FR001",
+          "statement": "One pass over a repository runs every claiming language and records every project, failure and unrecognised ecosystem.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E202612034e4c67d3:S003:FR001",
+          "statement": "A single coverage section states, for every project and dependency outcome, whether it was audited and if not why.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E202612034e4c67d3:S004:FR001",
+          "statement": "From a repository's coverage, one rule decides whether it is complete or must stop, naming each cause.",
+          "scope": "item",
+          "itemRef": "s4"
+        },
+        {
+          "id": "E202612034e4c67d3:S005:FR001",
+          "statement": "Every resolved dependency gets exactly one advisory outcome, and only provably public coordinates are sent.",
+          "scope": "item",
+          "itemRef": "s5"
+        },
+        {
+          "id": "E202612034e4c67d3:S006:FR001",
+          "statement": "Project tooling runs only in isolation and only for a repository whose owner permitted it.",
+          "scope": "item",
+          "itemRef": "s6"
+        },
+        {
+          "id": "E202612034e4c67d3:S007:FR001",
+          "statement": "Four tools answer which languages and projects a repository holds from one source.",
+          "scope": "item",
+          "itemRef": "s7"
+        },
+        {
+          "id": "E202612034e4c67d3:S009:FR001",
+          "statement": "The security review gets its dependency audit from one assembly of detection, advisories, coverage and the stop decision.",
+          "scope": "item",
+          "itemRef": "s9"
+        },
+        {
+          "id": "E202612034e4c67d3:S008:FR001",
+          "statement": "Any language proves its support against one shared set of cases, with absent tools reported as skipped.",
+          "scope": "item",
+          "itemRef": "s8"
+        }
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts:57-76",
+      "quotedText": "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/pkg/index.ts:41-44",
+      "quotedText": "export type Manager ="
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts:52",
+      "quotedText": "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/analyze/explore/test-locate.ts:47-48",
+      "quotedText": "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/workflow/review-round/evidence-provider.ts:24",
+      "quotedText": "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c7",
+      "kind": "stakeholder",
+      "ref": "user confirmation in chat of the converged SPEC",
+      "quotedText": "Advisory source: online lookups; only public-registry coordinates are sent; internal or private packages are reported 'not checked: private source'; a failed lookup is 'unavailable', never clean."
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/indexer/resolver.ts:365-368",
+      "quotedText": "return EXT_TO_LANG[ext] ?? 'config';"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/LLD.md"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "s1 analyzeBundles[0]",
+      "quotedText": "a repo with pom.xml, build.gradle.kts, Gemfile, composer.json and a .csproj returned no managers and no note"
+    },
+    {
+      "id": "c11",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on required coverage by explicit declaration",
+      "quotedText": "A is fine"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:64",
+      "quotedText": "readonly unavailableSources: readonly string[];"
+    },
+    {
+      "id": "c13",
+      "kind": "stakeholder",
+      "ref": "user statement in chat while defining 'private package'",
+      "quotedText": "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+    },
+    {
+      "id": "c14",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on git-URL dependencies and private proxies",
+      "quotedText": "1. I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code 2. I'd treat them as public only if the repository declares the proxy a mirror, - ok"
+    },
+    {
+      "id": "c15",
+      "kind": "stakeholder",
+      "ref": "user confirmation in chat of the new Define and of the unresolved-version, narrowed-targets and marker-catalogue choices",
+      "quotedText": "yes, start with a new define. delete any redundant/superceded artifacts"
+    },
+    {
+      "id": "c16",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on when the stop is enforced",
+      "quotedText": "go with option 1"
+    }
+  ]
+}

@@ -110,5 +110,5 @@
     "Final human build approval and daemon activation remain separate steps."
   ],
   "supersededBy": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-final-evidence.json",
-  "supersessionNote": "Original87-pass qualification remains historical. Current production and test bytes have91-pass native qualification plus refreshed t1/t3 gates. The owner-aware activation procedure below is retained, but its old source/compiled fingerprints must not be used for activation; use the new evidence identities. Final t4 gate and human BUILD approval still pending."
+  "supersessionNote": "Original87-pass qualification remains historical. Current production and test bytes have91-pass native qualification and passing refreshed t1/t3/t4 gates. The owner-aware activation procedure below is retained, but its old source/compiled fingerprints must not be used for activation; use the new evidence identities. Final human BUILD approval and activation remain pending."
 }

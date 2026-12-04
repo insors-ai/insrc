@@ -1,7 +1,7 @@
 {
   "story": "03ad2621402b6e23/s1",
   "recordedAt": "2026-12-04T12:02:23.514888+00:00",
-  "status": "both-review-findings-fixed-native-qualified-final-readiness-validation-pending",
+  "status": "ready-for-human-build-approval",
   "findings": [
     {
       "severity": "P2",
@@ -399,7 +399,7 @@
     "t1": "passed: typecheck clean;59 tests passed across discovery and readonly suites; all5 acceptance checks satisfied",
     "t2": "unchanged task; full regression passed",
     "t3": "passed: all5 checks, typecheck, mapped plugin configuration/lifecycle tests and inspected91-pass native evidence; source hashes verified by gate",
-    "t4": "pending final readiness validation"
+    "t4": "passed: all4 readiness checks, typecheck clean and inspected final91-pass qualification with source identity verified"
   },
   "activation": {
     "performed": false,
@@ -410,6 +410,6 @@
     "Linux/Codex0.172.0 qualification only; no full-repository or cross-platform qualification claim.",
     "No exact native built-in read/analyze allowlist is claimed.",
     "Existing tracker binding/push/attachment failures remain separate.",
-    "Registered validation and human BUILD approval remain pending."
+    "All applicable registered task validations passed; final human BUILD approval and activation remain pending."
   ]
 }

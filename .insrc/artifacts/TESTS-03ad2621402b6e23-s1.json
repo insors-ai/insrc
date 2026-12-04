@@ -1,0 +1,990 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 8,
+        "contentHash": "b3ba901534acd1a397aadddd2b6caf8ecd375661dbb76ab9d491754d41a2f540",
+        "at": "2026-12-04T12:10:19.432Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "03ad2621402b6e23",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T09:47:00.064Z",
+    "updatedAt": "2026-12-04T12:10:19.108Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "epicSlug": "preserve-codex-mcp-isolation-when-bootstrap",
+    "revision": 8
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "f492ee6b2",
+        "ranAt": "2026-12-04T12:03:33.286Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "TransportProjectionAndArguments",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: discovery retains only required transport metadata",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: malformed discovery refuses without leaking raw configuration",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: discovery errors retain retry classification without sensitive output",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: combined overrides round-trip literal names and commands",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: direct callers cannot omit enabled peer exclusions",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "TransportProjectionAndArguments: unsupported discovery prevents judge execution",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers places -C cwd before mcp list --json",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers reports a server as enabled unless explicitly marked otherwise",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers propagates a plain Error on a non-zero exit",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers propagates a plain Error on unparseable JSON",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers propagates a plain Error when the output is valid JSON but not an array",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers propagates on timeout",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+                "title": "discoverCodexMcpServers propagates on abort",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1328,
+            "titles": [
+              {
+                "title": "discoverCodexMcpServers places -C cwd before mcp list --json",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers reports a server as enabled unless explicitly marked otherwise",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers propagates a plain Error on a non-zero exit",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers propagates a plain Error on unparseable JSON",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers propagates a plain Error when the output is valid JSON but not an array",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers propagates on timeout",
+                "result": "pass"
+              },
+              {
+                "title": "discoverCodexMcpServers propagates on abort",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 44795,
+            "titles": [
+              {
+                "title": "claude reviewer-session arguments allow reading and insrc analyze only",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments use a read-only sandbox and ONE combined native per-server allowlist",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is not registered, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is registered but globally disabled, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments quote a dotted (or otherwise special) server name as a TOML key, not as a dotted -c path",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery retains only required transport metadata",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: malformed discovery refuses without leaking raw configuration",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery errors retain retry classification without sensitive output",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: combined overrides round-trip literal names and commands",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: direct callers cannot omit enabled peer exclusions",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: unsupported discovery prevents judge execution",
+                "result": "pass"
+              },
+              {
+                "title": "a claude read-only session runs in the repo with the session arguments and returns the checked answer",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session takes the LAST message as the answer",
+                "result": "pass"
+              },
+              {
+                "title": "a session with no checked answer fails",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexProjectMcpServersUnexcludableError and calls neither discoverCodexMcpServers nor runCodex when walkProjectMcpConfigLayers returns true",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws ReadOnlySessionTimeoutError and never calls runCodex when discovery consumes the entire remaining budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce calls runCodex with the recomputed remaining timeoutMs, not the original, after discovery consumes part of the budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 1 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 2 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce proceeds normally (no new error) when the servers list includes an ordinary server whose override codex accepts, and runCodex succeeds, exactly as today",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce re-throws the original, unmodified error when runCodex fails for a reason that does NOT match the bootstrap-rejection wording (e.g. a generic non-zero exit, or the existing 'no agent_message item' case)",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: rejected exclusions never consume queued success",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: unsupported metadata is terminal even with transient-looking server names",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: unsupported hosted-app control never retries without it",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is retried once",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is never retried more than once",
+                "result": "pass"
+              },
+              {
+                "title": "an error that is not transient is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "a session is stopped at its deadline and that is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "the retry gets only the time that remains",
+                "result": "pass"
+              },
+              {
+                "title": "no attempt starts once the deadline has passed",
+                "result": "pass"
+              },
+              {
+                "title": "one-shot calls and the edit session build the same arguments as before",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session that produces no model output is killed early and retried once as a fresh run",
+                "result": "pass"
+              },
+              {
+                "title": "a codex run silent twice fails with its session named, and a run that is answering is never cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "only the read-only session is watched: a one-shot codex call that is silent at first is not cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints no output and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints an item event and then goes silent, stallMs after its last output",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call that keeps printing within stallMs completes, and without stallMs no watchdog is armed",
+                "result": "pass"
+              },
+              {
+                "title": "claude ignores stallMs and read-only sessions keep the first-output watchdog",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session given stallMs is killed after that much stdout silence, also after an early item event, and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session without stallMs keeps the first-output watchdog: model output printed early then a long silence is not a stall",
+                "result": "pass"
+              },
+              {
+                "title": "a size refusal in a claude session envelope is now an InputTooLargeError, and a codex session refusal still is",
+                "result": "pass"
+              },
+              {
+                "title": "with effort, claude invocations carry --effort <e> and codex invocations carry -c model_reasoning_effort=<e>, in complete, structured, edit session and both review sessions",
+                "result": "pass"
+              },
+              {
+                "title": "without effort every argv is byte-identical to today's",
+                "result": "pass"
+              },
+              {
+                "title": "capabilityPolicy omitted skips the qualification check entirely (zero calls), defaulting to write-sandboxed -- today's exact dispatch is unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession rejects an unqualified provider's strict-read-analyze request before spawning any subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession dispatches normally for a qualified provider requesting strict-read-analyze",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's retry attempt carries the identical capabilityPolicy value as the original call",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: a rejected Codex exclusion preserves capability policy without redispatch",
+                "result": "pass"
+              },
+              {
+                "title": "a qualified claude session under capabilityPolicy:'strict-read-analyze' actually closes the MCP surface: its argv carries --strict-mcp-config + an --mcp-config naming ONLY the insrc server, unlike a 'write-sandboxed' session's argv, which carries neither",
+                "result": "pass"
+              },
+              {
+                "title": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+                "result": "pass"
+              },
+              {
+                "title": "a strict session that fails on the new flag is not retried without it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "33a386847",
+        "ranAt": "2026-12-04T10:04:18.770Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "NoRelaxedExclusionRecovery",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "NoRelaxedExclusionRecovery: rejected exclusions never consume queued success",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "NoRelaxedExclusionRecovery: unsupported metadata is terminal even with transient-looking server names",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ReadOnlyProviderRegression",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "ReadOnlyProviderRegression: a rejected Codex exclusion preserves capability policy without redispatch",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "runReadOnlySession rejects an unqualified provider's strict-read-analyze request before spawning any subprocess",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "readOnlySessionOnce throws CodexProjectMcpServersUnexcludableError and calls neither discoverCodexMcpServers nor runCodex when walkProjectMcpConfigLayers returns true",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 44513,
+            "titles": [
+              {
+                "title": "claude reviewer-session arguments allow reading and insrc analyze only",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments use a read-only sandbox and ONE combined native per-server allowlist",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is not registered, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is registered but globally disabled, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments quote a dotted (or otherwise special) server name as a TOML key, not as a dotted -c path",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery retains only required transport metadata",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: malformed discovery refuses without leaking raw configuration",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery errors retain retry classification without sensitive output",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: combined overrides round-trip literal names and commands",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: direct callers cannot omit enabled peer exclusions",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: unsupported discovery prevents judge execution",
+                "result": "pass"
+              },
+              {
+                "title": "a claude read-only session runs in the repo with the session arguments and returns the checked answer",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session takes the LAST message as the answer",
+                "result": "pass"
+              },
+              {
+                "title": "a session with no checked answer fails",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexProjectMcpServersUnexcludableError and calls neither discoverCodexMcpServers nor runCodex when walkProjectMcpConfigLayers returns true",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws ReadOnlySessionTimeoutError and never calls runCodex when discovery consumes the entire remaining budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce calls runCodex with the recomputed remaining timeoutMs, not the original, after discovery consumes part of the budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 1 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 2 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce proceeds normally (no new error) when the servers list includes an ordinary server whose override codex accepts, and runCodex succeeds, exactly as today",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce re-throws the original, unmodified error when runCodex fails for a reason that does NOT match the bootstrap-rejection wording (e.g. a generic non-zero exit, or the existing 'no agent_message item' case)",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: rejected exclusions never consume queued success",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: unsupported metadata is terminal even with transient-looking server names",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is retried once",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is never retried more than once",
+                "result": "pass"
+              },
+              {
+                "title": "an error that is not transient is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "a session is stopped at its deadline and that is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "the retry gets only the time that remains",
+                "result": "pass"
+              },
+              {
+                "title": "no attempt starts once the deadline has passed",
+                "result": "pass"
+              },
+              {
+                "title": "one-shot calls and the edit session build the same arguments as before",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session that produces no model output is killed early and retried once as a fresh run",
+                "result": "pass"
+              },
+              {
+                "title": "a codex run silent twice fails with its session named, and a run that is answering is never cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "only the read-only session is watched: a one-shot codex call that is silent at first is not cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints no output and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints an item event and then goes silent, stallMs after its last output",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call that keeps printing within stallMs completes, and without stallMs no watchdog is armed",
+                "result": "pass"
+              },
+              {
+                "title": "claude ignores stallMs and read-only sessions keep the first-output watchdog",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session given stallMs is killed after that much stdout silence, also after an early item event, and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session without stallMs keeps the first-output watchdog: model output printed early then a long silence is not a stall",
+                "result": "pass"
+              },
+              {
+                "title": "a size refusal in a claude session envelope is now an InputTooLargeError, and a codex session refusal still is",
+                "result": "pass"
+              },
+              {
+                "title": "with effort, claude invocations carry --effort <e> and codex invocations carry -c model_reasoning_effort=<e>, in complete, structured, edit session and both review sessions",
+                "result": "pass"
+              },
+              {
+                "title": "without effort every argv is byte-identical to today's",
+                "result": "pass"
+              },
+              {
+                "title": "capabilityPolicy omitted skips the qualification check entirely (zero calls), defaulting to write-sandboxed -- today's exact dispatch is unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession rejects an unqualified provider's strict-read-analyze request before spawning any subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession dispatches normally for a qualified provider requesting strict-read-analyze",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's retry attempt carries the identical capabilityPolicy value as the original call",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: a rejected Codex exclusion preserves capability policy without redispatch",
+                "result": "pass"
+              },
+              {
+                "title": "a qualified claude session under capabilityPolicy:'strict-read-analyze' actually closes the MCP surface: its argv carries --strict-mcp-config + an --mcp-config naming ONLY the insrc server, unlike a 'write-sandboxed' session's argv, which carries neither",
+                "result": "pass"
+              },
+              {
+                "title": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+                "result": "pass"
+              },
+              {
+                "title": "a strict session that fails on the new flag is not retried without it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "f492ee6b2",
+        "ranAt": "2026-12-04T12:06:27.425Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "NativeCodexConfigurationIsolation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+                "title": "NativeCodexConfigurationIsolation",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+                "title": "NoRelaxedExclusionRecovery: unsupported hosted-app control never retries without it",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts",
+                "title": "NativeRpc rejects pending calls and closes on cancellation",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts",
+                "title": "NativeRpc refuses pre-cancelled startup without spawning",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts",
+                "title": "NativeRpc handles spawn failure without waiting for an RPC timeout",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts",
+                "title": "NativeRpc disposes descendants retaining stdio after parent exit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "NativeCodexToolSurface",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Final owned run adb444ea-c901-408a-aa9e-dc4ceea70fd8:91/91 passed, zero skips, Node22.22.1/Codex0.172.0. Native exec positive/restricted calls and thread-correlated catalogs retained at /tmp/.insrc/codex-isolation-03ad2621-http-qualified and embedded in docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-final-evidence.json. Exactly insrc_analyze/insrc_analyze_step catalog; no peers/tools or hosted bridge; shared config unchanged, cleanup confirmed. Source hashes match final bytes; HTTP plugin parser test and owned NativeRpc lifecycle tests passed."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 909,
+            "titles": [
+              {
+                "title": "NativeCodexGlobalConfigurationIsolation",
+                "result": "skipped"
+              },
+              {
+                "title": "NativeCodexConfigurationIsolation",
+                "result": "pass"
+              },
+              {
+                "title": "NativeCodexExecCanaries",
+                "result": "skipped"
+              },
+              {
+                "title": "NativeCodexThreadCatalog",
+                "result": "skipped"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 663,
+            "titles": [
+              {
+                "title": "NativeRpc rejects pending calls and closes on cancellation",
+                "result": "pass"
+              },
+              {
+                "title": "NativeRpc refuses pre-cancelled startup without spawning",
+                "result": "pass"
+              },
+              {
+                "title": "NativeRpc handles spawn failure without waiting for an RPC timeout",
+                "result": "pass"
+              },
+              {
+                "title": "NativeRpc disposes descendants retaining stdio after parent exit",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 44704,
+            "titles": [
+              {
+                "title": "claude reviewer-session arguments allow reading and insrc analyze only",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments use a read-only sandbox and ONE combined native per-server allowlist",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is not registered, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments throw when insrc is registered but globally disabled, with no argv constructed",
+                "result": "pass"
+              },
+              {
+                "title": "codex reviewer-session arguments quote a dotted (or otherwise special) server name as a TOML key, not as a dotted -c path",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery retains only required transport metadata",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: malformed discovery refuses without leaking raw configuration",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: discovery errors retain retry classification without sensitive output",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: combined overrides round-trip literal names and commands",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: direct callers cannot omit enabled peer exclusions",
+                "result": "pass"
+              },
+              {
+                "title": "TransportProjectionAndArguments: unsupported discovery prevents judge execution",
+                "result": "pass"
+              },
+              {
+                "title": "a claude read-only session runs in the repo with the session arguments and returns the checked answer",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session takes the LAST message as the answer",
+                "result": "pass"
+              },
+              {
+                "title": "a session with no checked answer fails",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexProjectMcpServersUnexcludableError and calls neither discoverCodexMcpServers nor runCodex when walkProjectMcpConfigLayers returns true",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws ReadOnlySessionTimeoutError and never calls runCodex when discovery consumes the entire remaining budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce calls runCodex with the recomputed remaining timeoutMs, not the original, after discovery consumes part of the budget",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 1 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 2 of 2 unsafe servers)",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce proceeds normally (no new error) when the servers list includes an ordinary server whose override codex accepts, and runCodex succeeds, exactly as today",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce re-throws the original, unmodified error when runCodex fails for a reason that does NOT match the bootstrap-rejection wording (e.g. a generic non-zero exit, or the existing 'no agent_message item' case)",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: rejected exclusions never consume queued success",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: unsupported metadata is terminal even with transient-looking server names",
+                "result": "pass"
+              },
+              {
+                "title": "NoRelaxedExclusionRecovery: unsupported hosted-app control never retries without it",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is retried once",
+                "result": "pass"
+              },
+              {
+                "title": "a transient CLI error is never retried more than once",
+                "result": "pass"
+              },
+              {
+                "title": "an error that is not transient is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "a session is stopped at its deadline and that is not retried",
+                "result": "pass"
+              },
+              {
+                "title": "the retry gets only the time that remains",
+                "result": "pass"
+              },
+              {
+                "title": "no attempt starts once the deadline has passed",
+                "result": "pass"
+              },
+              {
+                "title": "one-shot calls and the edit session build the same arguments as before",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session that produces no model output is killed early and retried once as a fresh run",
+                "result": "pass"
+              },
+              {
+                "title": "a codex run silent twice fails with its session named, and a run that is answering is never cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "only the read-only session is watched: a one-shot codex call that is silent at first is not cut by the stall limit",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints no output and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call with stallMs kills a run that prints an item event and then goes silent, stallMs after its last output",
+                "result": "pass"
+              },
+              {
+                "title": "a structured codex call that keeps printing within stallMs completes, and without stallMs no watchdog is armed",
+                "result": "pass"
+              },
+              {
+                "title": "claude ignores stallMs and read-only sessions keep the first-output watchdog",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session given stallMs is killed after that much stdout silence, also after an early item event, and throws CliStallError",
+                "result": "pass"
+              },
+              {
+                "title": "a codex read-only session without stallMs keeps the first-output watchdog: model output printed early then a long silence is not a stall",
+                "result": "pass"
+              },
+              {
+                "title": "a size refusal in a claude session envelope is now an InputTooLargeError, and a codex session refusal still is",
+                "result": "pass"
+              },
+              {
+                "title": "with effort, claude invocations carry --effort <e> and codex invocations carry -c model_reasoning_effort=<e>, in complete, structured, edit session and both review sessions",
+                "result": "pass"
+              },
+              {
+                "title": "without effort every argv is byte-identical to today's",
+                "result": "pass"
+              },
+              {
+                "title": "capabilityPolicy omitted skips the qualification check entirely (zero calls), defaulting to write-sandboxed -- today's exact dispatch is unaffected",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession rejects an unqualified provider's strict-read-analyze request before spawning any subprocess",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession dispatches normally for a qualified provider requesting strict-read-analyze",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's retry attempt carries the identical capabilityPolicy value as the original call",
+                "result": "pass"
+              },
+              {
+                "title": "ReadOnlyProviderRegression: a rejected Codex exclusion preserves capability policy without redispatch",
+                "result": "pass"
+              },
+              {
+                "title": "a qualified claude session under capabilityPolicy:'strict-read-analyze' actually closes the MCP surface: its argv carries --strict-mcp-config + an --mcp-config naming ONLY the insrc server, unlike a 'write-sandboxed' session's argv, which carries neither",
+                "result": "pass"
+              },
+              {
+                "title": "claudeReadOnlySessionArgs adds --setting-sources user for strict-read-analyze only, and the analyze server command is the daemon's Node path",
+                "result": "pass"
+              },
+              {
+                "title": "a strict session that fails on the new flag is not retried without it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "4e4d00095",
+        "ranAt": "2026-12-04T12:10:19.108Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ProviderRegressionAndRolloutReadiness",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Final owned Node22.22.1 run adb444ea-c901-408a-aa9e-dc4ceea70fd8 built all required output, ran seven provider suites serially with91/91 passed and zero skips, including native positive/restricted calls, plugin-backed HTTP and correlated catalogs. Cleanup confirmed. Current source and compiled provider hashes retained in docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-final-evidence.json. Refreshed t1/t3 registered gates passed all checks/typecheck. Original t2 is unchanged and its tests passed. Complete cross-task self-review records both critical findings resolved, strict capability/native built-in limits, no global config/auth changes and controlled owner-aware activation; old rollout fingerprints explicitly superseded. Daemon not restarted; human BUILD approval is pending. Tracker binding/attachment failures remain separate."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

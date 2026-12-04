@@ -1,0 +1,173 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 8,
+        "contentHash": "50d1af93fa5db2c785790139b71de4f622e76d9952fe56d99a688fc8b852660b",
+        "at": "2026-12-04T12:12:12.831Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 8,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T12:24:54.633Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-86aed8f8-ea58-4502-b803-524e0a1e48c5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T09:47:00.064Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "03ad2621402b6e23",
+    "storyId": "s1",
+    "revision": 8,
+    "updatedAt": "2026-12-04T12:10:19.108Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "preserve-codex-mcp-isolation-when-bootstrap"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      }
+    ],
+    "summary": "Resolved both critical self-review findings within the existing Story: disabled HTTP plugin entries now include a fixed credential-free transport URL, and interactive native qualification owns its process group with bounded, observed disposal and cancellation. Final owned build and91 tests passed with zero skips, including plugin-backed HTTP parsing, four lifecycle regressions and actual restricted native calls/catalogs. Refreshed t1/t3 gates passed, original t2 remained unchanged, and cross-task self-review found no remaining implementation gaps. Current source/compiled identities and owner-aware activation instructions are recorded; cached-daemon activation awaits final human BUILD approval. Tracker binding/attachment follow-on failures remain separate.",
+    "testRecord": {
+      "md": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t1-validation-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/cli-provider.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/cli-codex-mcp-discovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/cli-readonly-session.live.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t3-qualification-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t3-hosted-app-fix-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t3-runtime-canary-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t4-self-review-rollout-readiness.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "src/agent/providers/__tests__/helpers/native-codex-rpc.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-final-evidence.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T12:10:19.108Z"
+      }
+    ],
+    "commit": "4e4d00095"
+  },
+  "citations": []
+}

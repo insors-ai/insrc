@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a2187e6c-c850-415d-8e43-d09c931f1370",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T09:29:59.815Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "03ad2621402b6e23",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify native Codex configuration and runtime MCP surface",
+      "parent": {
+        "entityId": "STORY-03ad2621402b6e23-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-03ad2621402b6e23-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-03ad2621402b6e23-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-03ad2621402b6e23-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "0b577a8f2cff11670b6acb30bb3d3a6b9b595e3243374f7c442e3a57766de675",
+        "at": "2026-12-04T11:55:16.246Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:29:59.816Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Qualify native Codex configuration and runtime MCP surface",
+    "summary": "Run serial owned native qualification against freshly built provider bytes; separately prove configuration semantics and actual exposed tools.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Exact production discovery and combined argv parse in installed Codex and disable every discovered enabled peer. Cover the observed stdio plugin servers, an owned plugin-backed HTTP server, a top-level HTTP server and escaped names. Assert the fixed HTTP URL in effective disabled entries; top-level inheritance alone is insufficient.",
+      "Shared config before/after checks and an independent concurrent CLI snapshot show no global mutation. Interactive NativeRpc owns its new process group and sweeps on exit/error/abort/dispose; pending requests reject promptly, disposal is bounded to five seconds and unconfirmed group/platform closure is an explicit failure. Regress inherited-pipe parent exit, cancellation, pre-aborted startup and spawn failure; no executing descendant or credential copying.",
+      "A corrected provider invocation returns a small schema-valid response; trusted CLI-correlated catalog/startup evidence proves excluded MCP servers expose no tools and insrc exposes only the allowed analyze tools. Model self-report and config-only evidence are insufficient. Final-byte evidence must retain the fixed HTTP transport values and --disable apps; fixture overlays may add setup fields but never remove production restrictions.",
+      "Record Codex version, source identity, redacted argument shape, results and limitations. Missing trustworthy runtime evidence or env-skipped mandatory tests remain unverified and block a claim of qualification. Native built-in tools remain outside any exact allowlist claim.",
+      "If the installed CLI supplies no trustworthy correlated runtime evidence, leave this task incomplete and report the concrete evidence gap; do not substitute config-only/model-self-report proof or broaden this issue into timeout/framework work."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "NativeCodexConfigurationIsolation"
+      },
+      {
+        "level": "live",
+        "name": "NativeCodexToolSurface"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

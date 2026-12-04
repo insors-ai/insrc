@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-09b3dac1-c9e7-40f1-a973-5563325563af",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T09:29:59.809Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "03ad2621402b6e23",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build transport-valid invocation exclusions",
+      "parent": {
+        "entityId": "STORY-03ad2621402b6e23-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-03ad2621402b6e23-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "6545fb936b5ca562c311a95021f397fac63825b1679b9bfeed3897d3a5391c54",
+        "at": "2026-12-04T11:55:16.240Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:29:59.811Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Build transport-valid invocation exclusions",
+    "summary": "Complete existing transport-aware invocation exclusions with parser-valid HTTP disabled entries, preserving narrow discovery projection and existing caller guarantees.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Discovery validates report objects, unique names and conservative enabled state; enabled peers require supported transport metadata. Disabled peers and insrc need no copied transport.",
+      "Retain only stdio type/command or streamable_http type; validate HTTP URL presence without retaining it. Reject malformed or unsupported enabled transports with named refusal.",
+      "Enabled stdio peers get enabled=false plus a correctly TOML-escaped discovered command. Positively identified HTTP peers get enabled=false plus the fixed URL http://127.0.0.1:9/insrc-disabled, without a command field or a copied configured URL. Explicitly disabled peers are omitted. Preserve exact insrc tool restrictions, --disable apps, missing/disabled-insrc errors and immutable inputs.",
+      "No copied args/env/auth/headers/configured URLs, global configuration mutation, extra subprocess or cache. The HTTP loopback URL is a static structural value only, never an execution fallback. Keep valid fake discovery metadata and dotted/quoted names/command escaping coverage.",
+      "Test malformed discovery objects/names and command/name control characters with literal TOML round-trip assertions or explicit refusal; sensitive sentinel values are absent from the retained projection, overrides and new validation diagnostics."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "TransportProjectionAndArguments"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

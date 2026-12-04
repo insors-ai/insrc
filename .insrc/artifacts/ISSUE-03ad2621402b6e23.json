@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796373410023-bghtfx",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:38:41.634Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 111609,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "03ad2621402b6e23",
+    "epicSlug": "preserve-codex-mcp-isolation-when-bootstrap",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "908284e3228d8ecf0be23792af41c9c1f5b8f4fded413a2385b8596f76a9b92d",
+        "at": "2026-12-04T08:38:41.640Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:53:30.170Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "03ad2621402b6e23",
+      "slug": "EPIC-03ad2621402b6e23"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-04T11:55:43.234Z"
+    }
+  },
+  "body": {
+    "title": "Preserve Codex MCP isolation when bootstrap rejects disable overrides",
+    "reproduction": "1. Use the Codex read-only session introduced by Story a9ae072ce3b7b794/S001, documented in docs/standalone/cliprovider-runreadonlysession-s-read-only-tool-E20261124a9ae072c/S001/LLD.md. The per-server disable logic was added in commit4760a99bd (2026-11-24 15:34IST) and wired into execution in abfb4c761 (15:48IST). [[c1]] [[c8]]\n2. In an environment where codex mcp list --json reports built-in/plugin servers codex_app and enabled cua_repl alongside insrc, start a read-only judge session. In the live2026-12-04 check, both offending names report stdio transports and are absent from /home/subho/.codex/config.toml; codex_app is already disabled but still receives an override. [[c2]] [[c3]]\n3. Observe Codex bootstrap reject the partial disable override with invalid transport in mcp_servers.codex_app; recovery removes that override and retries. The next bootstrap rejects cua_repl; recovery removes its override too. Daemon logs show both retries at12:26:16–17IST, after the judge start at12:26:15IST. The following judge attempt did start and inspect the repository. [[c4]] [[c5]]\nExpected: the session either enforces its documented non-insrc MCP exclusion guarantee, or explicitly refuses when that guarantee cannot be established. Observed: startup recovers by dropping the rejected exclusion, with no demonstrated replacement exclusion for enabled cua_repl. This records loss of the guarantee, not proof an excluded tool was invoked. [[c3]] [[c5]]",
+    "rootCause": "codexReadOnlySessionArgs creates an enabled=false entry for every discovered non-insrc server, including already-disabled servers. Codex rejects partial overrides for the observed built-in/plugin registrations even though mcp list can describe their transports. readOnlySessionOnce then filters the named server out of attemptServers and rebuilds argv, so the retry omits that server's disable entry. The exact Codex-internal reason those registrations reject the override remains unverified; the provider's removal of the exclusion is directly visible. [[c3]] [[c5]]\nThe recovery was introduced by96ed7c3f8 (2026-11-24 19:38IST), extended to multiple rejected servers by16bbb6800 (20:41IST), and the combined TOML override plus warnings arrived in71de28e05 (21:42IST), all under Story a9ae072ce3b7b794/S001. [[c1]] [[c8]] Related ISSUE-08f9dd3412bc10f0 records the original bootstrap crash; this follow-up tracks the still-present retry/exclusion-contract gap after that recovery. [[c6]]\nThe overrides are arguments to a child invocation; this path does not modify the shared config file or establish disruption of other sessions. The two observed retries consumed about two seconds, and are not an established cause of the separate validation no-verdict/timeout problem. Analyzer caller coverage was incomplete and its test lookup broad; direct source reads, Git history and live logs supplement that limit. [[c2]] [[c3]] [[c4]] [[c7]]",
+    "fixIntent": "Restore an explicit, verifiable per-invocation MCP exclusion contract for Codex read-only sessions. Investigate a supported way to exclude built-in/plugin registrations; if an enabled server cannot be excluded under the requested policy, report that limitation and refuse rather than silently claim isolation after dropping its override. Avoid unnecessary overrides of already-disabled registrations where compatible with the effective policy. Preserve other sessions and shared configuration. Add regression and isolated live evidence for normal servers, already-disabled and incompatible built-in/plugin servers, multiple failures, effective tool exposure, bounded recovery and diagnostics. Do not infer a native built-in tool allowlist from MCP restrictions. Reference the originating Story and existing bootstrap issue throughout subsequent design. This request is to log the defect only: no code, design or build is authorized by this record. [[c1]] [[c3]] [[c5]] [[c6]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/cliprovider-runreadonlysession-s-read-only-tool-E20261124a9ae072c/S001/LLD.md",
+      "quotedText": "Originating Story a9ae072ce3b7b794/S001: CliProvider read-only tool restriction design."
+    },
+    {
+      "id": "c2",
+      "kind": "step-output",
+      "ref": "Live read-only Codex/config inspection,2026-12-04",
+      "quotedText": "codex mcp list --json exits0: codex_app enabled=false, cua_repl enabled=true; both transport.type=stdio. Neither is present in the inspected user config; no config content or secrets recorded."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts:327-339",
+      "quotedText": "For each server other than insrc, add a table entry with enabled=false, then pass the combined table through -c to codex exec."
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "/tmp/.insrc/daemon.19.log:46360-46364",
+      "quotedText": "Judge start1796367375170; rejected codex_app override1796367376532 with298639ms remaining; rejected cua_repl override1796367377073 with298098ms remaining."
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts:949-977",
+      "quotedText": "Recovery filters the rejected server out of attemptServers, deducts elapsed budget and retries with that override absent."
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/codexreadonlysessionargs-blanket-per-server-disable-override-E2026112408f9dd34/ISSUE.md",
+      "quotedText": "Related ISSUE-08f9dd3412bc10f0 documents the original partial-override bootstrap failures for codex_app and cua_repl."
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "insrc_analyze_step file-scoped provider grounding,2026-12-04",
+      "quotedText": "Provider file:70 indexed entities,35 exports;10 inferred caller records with incomplete graph coverage. Broad432-candidate test lookup is not complete relevant test evidence."
+    },
+    {
+      "id": "c8",
+      "kind": "step-output",
+      "ref": "Git show/log/blame inspection for src/agent/providers/cli-provider.ts,2026-12-04",
+      "quotedText": "4760a99bd:2026-11-24T15:34:33+05:30 disable construction; abfb4c761:15:48:31 live discovery wiring;96ed7c3f8:19:38:27 single retry;16bbb6800:20:41:52 multiple-server recovery;71de28e05:21:42:51 combined table and warning logs. Commits carry Insrc-Story:a9ae072ce3b7b794/s1."
+    }
+  ]
+}

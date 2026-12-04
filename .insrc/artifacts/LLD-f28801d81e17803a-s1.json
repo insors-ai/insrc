@@ -1,0 +1,724 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796390039494-7bubsw",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T13:14:54.254Z",
+    "epicCreatedAt": "2026-12-04T12:48:41.745Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 42536,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f28801d81e17803a",
+    "epicSlug": "refine-scratchpad-toolbar-document-spacing",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796390039494-7bubsw",
+    "hldEffectiveHash": "b6d8d4d8abc394a03017f92d95259880401be4e248f2770c79477299b8402a94",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Refine scratchpad toolbar and document spacing",
+    "standalone": true,
+    "sizeClass": "small",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 4,
+        "contentHash": "3eb8b9200d11a1425ac6acc418b43eb156f22cd9c0ff64e1cf57567e7f8e5d34",
+        "at": "2026-12-04T13:14:58.835Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T13:22:03.789Z"
+      }
+    },
+    "revision": 4,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "84735a068362d37568e953b681bf02c8e59bcf8a"
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "Make the scratchpad controls clear and compact: a persistent search field with magnifying-glass icon at the top left; current-state lock/unlock and a distinct New dated entry control at the top right; no bottom pencil. Reduce the Markdown editor's horizontal inset to16px at all pane widths. Existing search, lock confirmation, dated-entry insertion and selection-to-chat behavior remain in the same editor. All scratchpad-owned icons are monochrome and follow the active VS Code theme."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Refine scratchpad toolbar and document spacing"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "ScratchEditorPane.openFind",
+          "signature": "openFind(focusQuery?: boolean): void",
+          "parameters": [
+            {
+              "name": "focusQuery",
+              "type": "boolean",
+              "purpose": "Defaults true for Ctrl/Cmd+F, focusing/selecting the query; false when pointer focus or typing activates the persistent field without selecting or overwriting user input.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Activates the existing pane-local Find session when the editor is ready; no new search engine."
+          },
+          "errors": [],
+          "preconditions": [
+            "Preserve current findReady/failed/disposed/deletion admission checks."
+          ],
+          "postconditions": [
+            "Persistent search field and magnifying-glass icon occupy the toolbar's left region; remove the separate Find launch button and secondary hidden row.",
+            "Capture the existing source focus/anchor and suppress selection Send as before. Input focus opens Find without select-all; the first typed character and native input history are preserved.",
+            "Ctrl/Cmd+F still focuses/selects the query. Escape uses closeFind to stop worker/highlights and restore source focus while retaining this pane's query in the visible field. A separately labelled Clear search action clears the query; inactive count/navigation/help do not occupy a second toolbar row.",
+            "Do not start a search worker or steal editor focus merely because the toolbar is rendered. Search remains available when document editing is locked, but is disabled during initial load, terminal failure or deletion.",
+            "All scratchpad-owned icons (search, lock/unlock, new entry, find navigation/clear and other action icons) are monochrome inline SVGs using currentColor and the active VS Code icon/editor foreground. Icon buttons use transparent default backgrounds and theme toolbar hover/active, disabledForeground, focusBorder and contrastBorder tokens. No colored emoji, hard-coded icon colors or fixed light/dark palette. CSS theme changes apply without reloading. Do not recolor note images, syntax highlighting or user content."
+          ]
+        },
+        {
+          "name": "ScratchFindBar.update",
+          "signature": "update(state: ScratchFindState): void",
+          "parameters": [
+            {
+              "name": "state",
+              "type": "ScratchFindState",
+              "purpose": "Existing pane-local closed/empty/searching/ready/no-match/unavailable view state.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Renders the current Find state inside the persistent search region."
+          },
+          "errors": [],
+          "preconditions": [
+            "Keep existing query/IME handling, pointer-navigation eligibility, status announcements and retry behavior."
+          ],
+          "postconditions": [
+            "The search field stays visible even when Find is closed. Closed state retains its query but hides stale counts/highlights/navigation; readiness and parent admission determine disabled state.",
+            "Search icon is decorative, input has a programmatic label and Search scratchpad placeholder. Query/max-length/literal case-insensitive worker semantics remain unchanged.",
+            "Ready state shows count and previous/next controls; searching/no-match/unavailable feedback remains accessible, with retry only when unavailable. Do not show a verbose always-on help sentence; preserve search-scope description via accessible description or tooltip.",
+            "Retain Enter/Shift+Enter navigation and IME composition protection; Find controls do not mutate Markdown, selection/history or invoke Send.",
+            "All scratchpad-owned icons (search, lock/unlock, new entry, find navigation/clear and other action icons) are monochrome inline SVGs using currentColor and the active VS Code icon/editor foreground. Icon buttons use transparent default backgrounds and theme toolbar hover/active, disabledForeground, focusBorder and contrastBorder tokens. No colored emoji, hard-coded icon colors or fixed light/dark palette. CSS theme changes apply without reloading. Do not recolor note images, syntax highlighting or user content."
+          ]
+        },
+        {
+          "name": "ScratchEditorPane.setLocked",
+          "signature": "setLocked(value: boolean): void",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "boolean",
+              "purpose": "Existing host-acknowledged locked state; no new lock preference.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "void",
+            "meaning": "Updates existing editor editability and controls from authoritative lock state."
+          },
+          "errors": [],
+          "preconditions": [
+            "Preserve existing changeLock request/acknowledgment, validation flush, error/timeout and lock persistence."
+          ],
+          "postconditions": [
+            "Top-right lock control shows a closed padlock when locked/read-only and an open padlock when editing is unlocked; remove the pencil glyph.",
+            "Tooltip names the next action; accessible state and label unambiguously describe lock status. Use a consistent lock-toggle semantic, with pressed state tracking the documented lock state rather than inverting it accidentally.",
+            "Pending changes disable the control and report busy; never flip the displayed state optimistically before host confirmation. Failure retains previous state and existing diagnostics.",
+            "Keep insertion asset actions and recovery/text-editor fallback discoverable in the existing toolbar when eligible; group them with authoring actions without changing their admission rules.",
+            "All scratchpad-owned icons (search, lock/unlock, new entry, find navigation/clear and other action icons) are monochrome inline SVGs using currentColor and the active VS Code icon/editor foreground. Icon buttons use transparent default backgrounds and theme toolbar hover/active, disabledForeground, focusBorder and contrastBorder tokens. No colored emoji, hard-coded icon colors or fixed light/dark palette. CSS theme changes apply without reloading. Do not recolor note images, syntax highlighting or user content."
+          ]
+        },
+        {
+          "name": "ScratchEditorPane.createEntry",
+          "signature": "createEntry(): Promise<void>",
+          "parameters": [],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Runs the existing guarded new-dated-entry operation from the toolbar."
+          },
+          "errors": [],
+          "preconditions": [
+            "Retain dated projection readiness, conflict/busy/composition checks and existing unlock-confirmation/validation path."
+          ],
+          "postconditions": [
+            "Place exactly one New dated entry control in the toolbar's top-right group, beside lock/unlock. Use a distinct plus/new-entry icon and accessible New dated entry label; remove the lower/center pencil.",
+            "Preserve existing local-date placement and original dates on edited blocks; no changes to model, structure, insertion transaction or undo/redo.",
+            "Toolbar uses a flexible left search region and trailing actions; at narrow splits/zoom no overlap or horizontal document overflow. Optional result adornments may wrap without moving primary actions below the editor.",
+            "Apply16px horizontal ProseMirror padding at every width within the existing shell inset; remove the wide-screen120px gutter. Keep normal list, blockquote and code indentation, block-handle access and selection positioning. Do not modify shared shell styling for other panels.",
+            "All scratchpad-owned icons (search, lock/unlock, new entry, find navigation/clear and other action icons) are monochrome inline SVGs using currentColor and the active VS Code icon/editor foreground. Icon buttons use transparent default backgrounds and theme toolbar hover/active, disabledForeground, focusBorder and contrastBorder tokens. No colored emoji, hard-coded icon colors or fixed light/dark palette. CSS theme changes apply without reloading. Do not recolor note images, syntax highlighting or user content."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Lock request fails, times out or cannot validate pending content.",
+          "detection": "Existing lock-transition timeout or host lock/action-error response.",
+          "response": "Keep previous acknowledged state, existing read-only/editability behavior and diagnostics. Show a busy/disabled lock control while pending; do not falsely show unlocked.",
+          "userImpact": "The icon remains truthful and text is retained; retry after the existing failure is resolved.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Find worker fails or query is invalid.",
+          "detection": "Existing ScratchFindSession unavailable state and query validation.",
+          "response": "Keep the search field visible, preserve the query and existing accessible error/retry behavior, and prevent stale navigation. Do not fall back to a new engine or alter the document.",
+          "userImpact": "User can correct the query or retry without losing note content.",
+          "recoverable": true
+        },
+        {
+          "scenario": "New entry is unavailable during invalid/stale dated projection, composition, busy operation, conflict or failed editor initialization.",
+          "detection": "Existing updateEntryButton/createEntry guards and editor state.",
+          "response": "Keep the top-right control disabled/busy as appropriate; retain existing diagnostics and date/source safeguards.",
+          "userImpact": "Toolbar position does not bypass insertion or validation barriers.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "First character typed into inactive persistent search field.",
+          "expected": "Open the existing Find session without select-all or replacing the typed character; forward exactly the query using existing debounced search."
+        },
+        {
+          "input": "Escape with an active search and later reopening.",
+          "expected": "Stop active search/highlights/worker and restore the prior source focus; retain pane-local query in the still-visible field. Ctrl/Cmd+F reopens and selects it; explicit Clear search empties it."
+        },
+        {
+          "input": "IME composition, Enter/Shift+Enter or native textbox Undo/Redo.",
+          "expected": "Do not navigate during composition; preserve normal query editing/history and existing explicit navigation rules."
+        },
+        {
+          "input": "Locked note, search input focused or selection Send visible.",
+          "expected": "Find remains usable read-only; focusing search suppresses Send. Toolbar actions never send automatically. A new dated entry retains its existing explicit unlock-confirmation path."
+        },
+        {
+          "input": "Narrow split,200% zoom, dark/light/high-contrast theme.",
+          "expected": "Search stays in leading toolbar region and lock/new-entry in trailing region; field can shrink without clipping labels/focus outlines, controls overlap or horizontal document overflow.16px content padding applies at wide and narrow widths."
+        },
+        {
+          "input": "List indentation, code blocks, links/images, long title or collapsed dated group.",
+          "expected": "Reduce outer editor gutter only. Keep semantic nesting, code scrolling, block handles, collapsible group and selection geometry correct."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Lock changes remain host-confirmed and use current persistence/validation barriers; existing dated creation and original block dates remain unchanged.",
+          "source": "c2"
+        },
+        {
+          "text": "Find retains literal/case-insensitive semantics, worker bounds, query history, keyboard/IME/native field focus and pane-local ownership. Only presentation/activation plumbing changes.",
+          "source": "c4"
+        },
+        {
+          "text": "Selection-to-chat requires an explicit Send click; search/toolbar controls do not modify the note or send content implicitly.",
+          "source": "c2"
+        },
+        {
+          "text": "No daemon, IPC, storage, second editor view or shared shell redesign.",
+          "source": "c1"
+        },
+        {
+          "text": "Scratchpad-owned icons inherit active VS Code theme colors without recoloring user images or syntax content.",
+          "source": "c7"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Verify rendered toolbar placement, distinct controls and compact document spacing.",
+          "subjects": [
+            "ScratchToolbarLayout"
+          ],
+          "fixturesNeeded": [
+            "Extend an existing production scratchpad browser fixture or add one focused fixture mounting ScratchEditorPane with actual CSS/Milkdown. Use DOM geometry to verify persistent leading search and trailing lock/new-entry controls, no bottom duplicate, and wide/narrow content inset.",
+            "Exercise wide desktop and320px split at normal and200% zoom, light/dark/high-contrast themes and long title/list/code content. Verify focus outlines and no horizontal toolbar overlap/overflow. Measure document content gutter independently from intentional list/code indentation.",
+            "Inspect generated UX companion source and rendered mock against the LLD. Mock verification is design evidence, not a runtime test.",
+            "Assert monochrome SVG/currentColor for all scratchpad-owned icons; verify computed normal/disabled/hover/focus/high-contrast colors against VS Code theme variables. Change theme variables on a mounted pane and require immediate update without reload. No emoji, hard-coded icon palette or filter that recolors document images."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Preserve actual Find behavior with a persistent field.",
+          "subjects": [
+            "ScratchSearchInteractions"
+          ],
+          "fixturesNeeded": [
+            "Extend existing scratch-find-pane browser scenarios: clicking/typing in inactive input must preserve first character/caret and native text history; Ctrl/Cmd+F focuses/selects existing query; Enter/Shift+Enter and IME behavior remain.",
+            "Escape stops active search and restores prior editor/code focus while field/query stay visible; clear action explicitly empties. Cover empty/searching/ready/no-match/unavailable/retry and pane isolation.",
+            "Keep worker bounds/disposal and query/selection ownership assertions. Field presence alone must not start a worker or steal document focus. Search works while locked and is gated during initialization/failure/deletion."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Verify existing editing and dated-entry operations through relocated controls.",
+          "subjects": [
+            "ScratchLockAndDatedActions"
+          ],
+          "fixturesNeeded": [
+            "Use host-message/browser seams to delay/reject lock acknowledgment. Assert current-state padlock, accessible label/state, disabled/busy behavior and previous-state retention on error; preserve persistence and lock validation.",
+            "Click new top-right entry action in locked/unlocked notes. Assert the existing unlock-confirmation barrier, one correct local-dated insertion, original dates retained during edits, exact Undo/Redo and no bottom duplicate.",
+            "Retain selection-to-chat explicit-click, concurrent edits/conflict, asset-action eligibility and collapse/reveal regressions. Do not weaken assertions beyond intentional presentation/label changes."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "ScratchToolbarLayout",
+            "ScratchSearchInteractions"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "ScratchToolbarLayout",
+            "ScratchLockAndDatedActions"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "ScratchToolbarLayout",
+            "ScratchLockAndDatedActions"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "ScratchToolbarLayout",
+            "ScratchSearchInteractions",
+            "ScratchLockAndDatedActions"
+          ]
+        }
+      ],
+      "testFramework": "Existing Node built-in/tsx tests and Chromium browser fixtures under the repository-owned coordinator on Node22.22.1+. Build/typecheck the plugin and run targeted Find/lock/dated/layout regression suites. Native VS Code smoke may use an owned isolated test profile if needed; do not claim native qualification from browser mocks. No implementation or runtime validation has occurred at design time."
+    },
+    "migration": {
+      "stateBefore": "The installed scratchpad shows a pencil edit-lock action and a Find launcher at the left, a second pencil for New dated entry below the document, and Milkdown's large horizontal gutter at widths above600px. Search is an initially hidden row. Existing lock/search/dated operations are already implemented.",
+      "stateAfter": "One persistent toolbar has a labelled search field/icon on the left and distinct current-state padlock plus New dated entry on the right. The bottom duplicate is removed. Horizontal document padding is16px at all widths within the scratchpad shell. Existing state engines, Markdown and persistence/IPC contracts are unchanged.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "After human LLD approval, implement this small standalone Story through the routed build stage, using the existing controls/search and targeted browser tests; no plan is needed for the triage route.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Build/typecheck and run targeted scratchpad browser and relevant protocol/lock/dated regressions under the owned coordinator. Verify generated UX mock and actual runtime UI separately; self-review focus, accessibility, busy/error and responsive behavior.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Present the validated BUILD for human approval. Then package/install the local VS Code extension using the documented owned build process and verify installed bytes. A VS Code window reload activates changed webview code; no daemon restart, data conversion or Marketplace publishing is required by this UX change.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Scratch Markdown bytes and dated structure, original edited block dates, persisted lock preference, existing IPC messages and selection Send remain compatible. Search's closed presentation changes to a visible retained-query field; Escape still closes the session/restores focus, while Clear search explicitly empties the query. Existing UI fixtures/locators should be updated for intentional labels/placement without deleting behavior assertions. The changed icon does not alter edit permission.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One compact persistent toolbar",
+        "oneLineSummary": "Reuse the current Find bar inline at the left and move clear lock/new-entry controls to the right.",
+        "approach": "Compose one scratchpad toolbar with the persistent search field/icon on its left and the current lock and dated-creation operations on its right. Adapt existing Find bar presentation so inactive search keeps the field visible but clears result adornments; preserve current search worker/session semantics. Replace the two ambiguous pencils with current-state lock/unlock and a distinct new-entry icon. Set scratchpad horizontal editor padding to16px at every width, retaining normal list/blockquote indentation.",
+        "pros": [
+          "Directly matches the requested layout and removes duplicate Find affordances and bottom entry control.",
+          "Reuses existing actions, persistence/validation barriers and search logic; no second editor view or dependency."
+        ],
+        "cons": [
+          "Existing browser UI assertions must change for persistent visibility and keyboard focus; meaningful behavior assertions must remain."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Search launcher plus separate contextual strip",
+        "oneLineSummary": "Keep the existing hidden Find bar and use an icon launcher beside right-aligned actions.",
+        "approach": "Rearrange the current toolbar and reduce editor padding, but retain a separate collapsible Find row opened by a launcher icon. Replace the lock glyph and move new entry to the toolbar without making the query field persistent.",
+        "pros": [
+          "Smaller adjustment to existing Find open/close presentation."
+        ],
+        "cons": [
+          "Does not meet the requested always-visible search bar at the top left.",
+          "Adds a second search row and retains a launch step the user asked to remove."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Retains the hidden query and launcher the user asked to replace."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "One proposed scratchpad toolbar shown in read-only, editing/search and pending-lock states; these are examples of the same pane, not alternate views. Search is left, padlock/new-entry are right and document content uses a compact16px inner gutter. The generated mock illustrates layout; actual focus/disabled/theme/responsive behavior must be verified during the build. Accessible action names are shown as text in this annotated diagram. Production and the local layout preview use monochrome inline SVGs with currentColor and active VS Code theme tokens; no colored emoji.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "Scratchpad — read-only",
+          "description": "Mock state caption.",
+          "wrap": true,
+          "weight": "bolder",
+          "size": "medium"
+        },
+        {
+          "type": "ColumnSet",
+          "description": "Search field/icon aligned left; padlock and new-entry actions aligned right.",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 1,
+              "description": "Decorative magnifying-glass icon.",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⌕",
+                  "description": "Search icon; not another launcher.",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 9,
+              "description": "Always-visible query field.",
+              "items": [
+                {
+                  "type": "Input.Text",
+                  "id": "locked_query",
+                  "placeholder": "Search scratchpad…",
+                  "description": "Persistent labelled search. This layout mock uses a placeholder for example query text; production retains actual pane-local query value.",
+                  "label": "Search"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 1,
+              "items": [],
+              "description": "Flexible space keeps the authoring actions against the toolbar's trailing edge."
+            },
+            {
+              "type": "Column",
+              "width": 6,
+              "description": "Adjacent lock/unlock and New dated entry actions at the top right.",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "description": "Two distinct primary actions together; native implementation uses compact icons and accessible tooltips.",
+                  "actions": [
+                    {
+                      "type": "Action.Submit",
+                      "title": "Unlock",
+                      "description": "Locked/read-only. Activate to unlock for editing. Use a monochrome current-state padlock SVG in production; this annotated mock names its accessible action."
+                    },
+                    {
+                      "type": "Action.Submit",
+                      "title": "New entry",
+                      "description": "New dated entry using existing guarded insertion and unlock-confirmation behavior. Use a monochrome plus/new-entry SVG inheriting currentColor."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Test scratchpad",
+          "description": "Example title aligned near document's compact inset.",
+          "wrap": true,
+          "size": "large",
+          "weight": "bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "▾ Undated · 2 entries",
+          "description": "Existing document grouping.",
+          "wrap": true,
+          "isSubtle": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Note text starts near the pane edge, without the wide Milkdown gutter.",
+          "description": "Body sample. No separate lower New dated entry control.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Same toolbar — editing with search results",
+          "description": "State caption, not a second view.",
+          "wrap": true,
+          "weight": "bolder",
+          "size": "medium"
+        },
+        {
+          "type": "ColumnSet",
+          "description": "Search field/icon aligned left; padlock and new-entry actions aligned right.",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 1,
+              "description": "Decorative magnifying-glass icon.",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⌕",
+                  "description": "Search icon; not another launcher.",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 9,
+              "description": "Always-visible query field.",
+              "items": [
+                {
+                  "type": "Input.Text",
+                  "id": "editing_query",
+                  "placeholder": "note",
+                  "description": "Persistent labelled search. This layout mock uses a placeholder for example query text; production retains actual pane-local query value.",
+                  "label": "Search"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 1,
+              "items": [],
+              "description": "Flexible space keeps the authoring actions against the toolbar's trailing edge."
+            },
+            {
+              "type": "Column",
+              "width": 6,
+              "description": "Adjacent lock/unlock and New dated entry actions at the top right.",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "description": "Two distinct primary actions together; native implementation uses compact icons and accessible tooltips.",
+                  "actions": [
+                    {
+                      "type": "Action.Submit",
+                      "title": "Lock",
+                      "description": "Unlocked/editable. Activate to lock. Use a monochrome current-state padlock SVG in production; this annotated mock names its accessible action."
+                    },
+                    {
+                      "type": "Action.Submit",
+                      "title": "New entry",
+                      "description": "New dated entry using existing guarded insertion and unlock-confirmation behavior. Use a monochrome plus/new-entry SVG inheriting currentColor."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "1 of 3    ↑ Previous    ↓ Next    × Clear",
+          "description": "Result count and navigation belong to search; optional adornments wrap only when needed.",
+          "wrap": true,
+          "isSubtle": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "2026-12-04\nAn edited dated block keeps its original date.",
+          "description": "Existing dated structure is retained.",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Same toolbar — awaiting lock confirmation",
+          "description": "Busy-state caption.",
+          "wrap": true,
+          "weight": "bolder",
+          "size": "medium"
+        },
+        {
+          "type": "ColumnSet",
+          "description": "Search field/icon aligned left; padlock and new-entry actions aligned right.",
+          "columns": [
+            {
+              "type": "Column",
+              "width": 1,
+              "description": "Decorative magnifying-glass icon.",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "⌕",
+                  "description": "Search icon; not another launcher.",
+                  "wrap": true
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 9,
+              "description": "Always-visible query field.",
+              "items": [
+                {
+                  "type": "Input.Text",
+                  "id": "busy_query",
+                  "placeholder": "note",
+                  "description": "Persistent labelled search. This layout mock uses a placeholder for example query text; production retains actual pane-local query value.",
+                  "label": "Search"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": 1,
+              "items": [],
+              "description": "Flexible space keeps the authoring actions against the toolbar's trailing edge."
+            },
+            {
+              "type": "Column",
+              "width": 6,
+              "description": "Adjacent lock/unlock and New dated entry actions at the top right.",
+              "items": [
+                {
+                  "type": "ActionSet",
+                  "description": "Two distinct primary actions together; native implementation uses compact icons and accessible tooltips.",
+                  "actions": [
+                    {
+                      "type": "Action.Submit",
+                      "title": "Lock",
+                      "description": "Pending acknowledgment; keep current icon and disable this control. Use a monochrome current-state padlock SVG in production; this annotated mock names its accessible action."
+                    },
+                    {
+                      "type": "Action.Submit",
+                      "title": "New entry",
+                      "description": "New dated entry using existing guarded insertion and unlock-confirmation behavior. Use a monochrome plus/new-entry SVG inheriting currentColor."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Locking… current state is retained until confirmed. Lock and New dated entry are disabled during the transition.",
+          "description": "Existing pending/status feedback; mock describes rather than simulates host acknowledgment.",
+          "wrap": true,
+          "isSubtle": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Narrow panes: search shrinks, optional result controls may wrap, and primary actions stay at the top right. Content padding remains16px; normal list/code indentation is preserved.",
+          "description": "Responsive design note; actual browser geometry/focus checks are required.",
+          "wrap": true,
+          "isSubtle": true
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/refine-scratchpad-toolbar-document-spacing-E20261204f28801d8/S001/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/refine-scratchpad-toolbar-document-spacing-E20261204f28801d8/S001/ux-mock.html",
+        "title": "UX mock"
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "New standalone small presentation Story, with no built sibling Stories.",
+      "storiesCovered": [],
+      "findings": "Consume the existing scratchpad mechanisms; no redesign of prior search, persistence, validation, dated-block semantics, selection-to-chat or daemon IPC.",
+      "sources": [
+        "vscode-plugin/src/panels/scratch-editor-webview.ts",
+        "vscode-plugin/src/panels/scratch-find-bar.ts"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "stakeholder",
+      "ref": "/home/subho/.insrc/chat-attachments/mwj7juyg-k4b6qg/1-image.png",
+      "quotedText": "User requests search bar/icon top left, lock/unlock and new dated entry top right, and less left text margin."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor-webview.ts",
+      "quotedText": "The current edit pencil invokes changeLock; lower pencil invokes createEntry. setLocked uses acknowledged state and busy barriers; openFind/closeFind own source focus."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor.css",
+      "quotedText": "Compact ProseMirror padding applies only within max-width600px; new-entry uses display:block and margin:1rem auto."
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find-client.ts",
+      "quotedText": "open activates retained query, setQuery ignores inactive sessions, close stops worker and retains query. Consume existing engine unchanged."
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "design.story s1 scratchpad UI ownership and reuse",
+      "quotedText": "ScratchEditorPane consumes existing Find bar/client/view and dated modules.28 test-fixture importers; incomplete graph supplemented by direct source reads."
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+      "quotedText": "Existing browser tests assert query/state, keyboard/IME/focus/native field history, explicit Send, pane isolation, narrow layout and disposal."
+    },
+    {
+      "id": "c7",
+      "kind": "stakeholder",
+      "ref": "User clarification — monochrome VS Code theme icons",
+      "quotedText": "all icons should be monochrome, following current active VS Code theme"
+    }
+  ]
+}

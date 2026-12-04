@@ -80,12 +80,35 @@ test('d9f85b3c t5 — entity boxes carry typed scalar columns, list types for mu
 });
 
 test('d9f85b3c t5 — relationship lines carry the slot name and the cardinality: many, required one, optional one, and a self-loop', () => {
-	const rels = source.split('\n').filter(l => l.includes('||--'));
+	const rels = source.split('\n').filter(l => l.includes('--'));
 	assert.deepEqual(rels, [
-		'  DeliverySnapshot ||--o{ DeliveryItem : "items"',
-		'  DeliveryItem ||--o| DeliveryItem : "parentId"',
-		'  DeliveryItem ||--o{ DeliveryEvidenceEntry : "evidence"',
-		'  DeliveryItem ||--|| DeliveryEvidenceEntry : "owner"',
+		'  DeliverySnapshot }o--o{ DeliveryItem : "items"',
+		'  DeliveryItem }o--o| DeliveryItem : "parentId"',
+		'  DeliveryItem }o--o{ DeliveryEvidenceEntry : "evidence"',
+		'  DeliveryItem }o--|| DeliveryEvidenceEntry : "owner"',
+	]);
+});
+
+test('9a303867 — the far end says what the slot states, at least one of many included, and the near end limits nothing', () => {
+	const slots = {
+		many:      { range: 'Item', multivalued: true },
+		required:  { range: 'Item', multivalued: true, required: true },
+		minimum:   { range: 'Item', minimum_cardinality: 1, maximum_cardinality: 5 },
+		bounded:   { range: 'Item', maximum_cardinality: 5 },
+		one:       { range: 'Item', required: true },
+		maybe:     { range: 'Item' },
+		notNeeded: { range: 'Item', multivalued: true, required: true, minimum_cardinality: 0 },
+	};
+	const drawn = erDefinitionToPage({ classes: { Owner: { attributes: slots }, Item: {} } }, 'Ends').visual;
+	assert.equal(drawn.kind, 'mermaid');
+	assert.deepEqual((drawn.kind === 'mermaid' ? drawn.source : '').split('\n').filter(l => l.includes('--')), [
+		'  Owner }o--o{ Item : "many"',
+		'  Owner }o--|{ Item : "required"',
+		'  Owner }o--|{ Item : "minimum"',
+		'  Owner }o--o{ Item : "bounded"',
+		'  Owner }o--|| Item : "one"',
+		'  Owner }o--o| Item : "maybe"',
+		'  Owner }o--o{ Item : "notNeeded"',
 	]);
 });
 
@@ -142,7 +165,7 @@ test('d9f85b3c t5 — names with quotes, angle brackets, colons or non-ASCII giv
 	}
 	assert.ok(src.includes('  Kunde_VIP["Kunde \'VIP\'"] {'), src);
 	assert.ok(src.includes('    string naive_id PK "naïve:id"') || src.includes('    string na_ve_id PK "naïve:id"'), src);
-	assert.ok(src.includes('  Kunde_VIP ||--o{ Bestellung_x : "<b>"'), src);
+	assert.ok(src.includes('  Kunde_VIP }o--o{ Bestellung_x : "<b>"'), src);
 
 	const html = renderCompanionPage(
 		{ projectName: 'p', workItemId: 'w', sourceDoc: { id: 'd', href: './d.md' }, date: 'd', user: 'u', contextLine: 'c' },

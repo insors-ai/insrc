@@ -344,12 +344,17 @@ export function erDefinitionToIr(erDef: ErDefinition): DocumentIR {
 /** The kind badge on an ER companion page. */
 export const ER_KIND_LABEL = 'Entity-relationship model';
 
-/** The right-hand end of a relationship line: many, required one, or optional one. */
+/** The right-hand end of a relationship line, how many targets one owner has: one or more,
+ *  none or more, exactly one, or none or one. */
 function erTargetCardinality(slot: ErSlot): string {
 	const token = crowsFootToken(slot);
-	if (token.endsWith('-to-many')) return 'o{';
+	if (token.endsWith('-to-many')) return token === 'one-to-many' ? '|{' : 'o{';
 	return token === 'one-to-one' ? '||' : 'o|';
 }
+
+/** The left-hand end: none or more, because a slot says nothing about how many owners may point
+ *  at one target, and a line cannot be drawn without a mark. */
+const ER_OWNER_CARDINALITY = '}o';
 
 /**
  * Build the ER companion page from its definition: an erDiagram with each
@@ -381,7 +386,7 @@ export function erDefinitionToPage(erDef: ErDefinition, title: string): Companio
 	for (const [name, cls] of classes) {
 		for (const [slotName, slot] of Object.entries(cls.attributes ?? {})) {
 			if (!isClass(slot.range)) continue;
-			lines.push(`  ${ids.id(name)} ||--${erTargetCardinality(slot)} ${ids.id(slot.range)} : "${mermaidLabel(slotName)}"`);
+			lines.push(`  ${ids.id(name)} ${ER_OWNER_CARDINALITY}--${erTargetCardinality(slot)} ${ids.id(slot.range)} : "${mermaidLabel(slotName)}"`);
 		}
 	}
 

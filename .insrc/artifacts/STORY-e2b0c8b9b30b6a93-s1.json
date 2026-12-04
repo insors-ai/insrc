@@ -69,6 +69,28 @@
           "revision": 1,
           "at": "2026-12-04T15:09:15.410Z",
           "externalId": "7415419264"
+        },
+        {
+          "target": {
+            "entityId": "BUILD-e2b0c8b9b30b6a93-s1",
+            "type": "BUILD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/BUILD.md"
+          },
+          "revision": 11,
+          "at": "2026-12-04T16:24:08.258Z",
+          "externalId": "7417353445"
+        },
+        {
+          "target": {
+            "entityId": "TESTS-e2b0c8b9b30b6a93-s1",
+            "type": "TESTS",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/TESTS.md"
+          },
+          "revision": 11,
+          "at": "2026-12-04T16:24:10.094Z",
+          "externalId": "7417354280"
         }
       ]
     },

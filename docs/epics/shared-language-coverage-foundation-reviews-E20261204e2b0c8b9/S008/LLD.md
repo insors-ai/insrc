@@ -301,3 +301,12 @@ Each fixture holds a repository and the audit's expected rendered report for it 
 - **[[c4]]** `code` `src/daemon/tools/git-isolation.ts:11` — "export function gitEnvironment(): NodeJS.ProcessEnv {"
 - **[[c5]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s8.json`
 - **[[c6]]** `doc` `docs/plans/language-coverage-decisions.md:77` — "18. A language is declared complete only when every acceptance case passed and none was"
+
+## Citations
+
+- **[[c1]]** `doc` `docs/testing.md:41` — "Explicit `INSRC_LIVE_TESTS=1` uses serial file admission to preserve the"
+- **[[c2]]** `code` `src/workflow/security-review/__tests__/hostile-repository.live.test.ts:37` — "const live = process.env['INSRC_LIVE_TESTS'] === '1' && process.platform !== 'win32';"
+- **[[c3]]** `doc` `docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S009/LLD.md`
+- **[[c4]]** `code` `src/daemon/tools/git-isolation.ts:11` — "export function gitEnvironment(): NodeJS.ProcessEnv {"
+- **[[c5]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s8.json`
+- **[[c6]]** `doc` `docs/plans/language-coverage-decisions.md:77` — "18. A language is declared complete only when every acceptance case passed and none was"

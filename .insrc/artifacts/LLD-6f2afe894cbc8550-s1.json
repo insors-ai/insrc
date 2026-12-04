@@ -1,0 +1,701 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796395916052-hp7r9d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T14:58:11.251Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 373385,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "epicSlug": "compact-scratchpad-typography-format-date-labels",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796395916052-hp7r9d",
+    "hldEffectiveHash": "6f2afe894cbc8550952bd2b19922b5c65ba13dc9097b046ca642b001b9347cf5",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Compact scratchpad typography and format date labels",
+    "standalone": true,
+    "sizeClass": "feature",
+    "triageRationale": "The additional request is no longer a mechanical CSS-only change: displayed date text differs from immutable canonical timestamp headings. One cohesive scratchpad Story needs a display projection and explicit Find/selection/accessibility mapping, plus formatting and regression tasks. Reuse existing dated presentation/projection and Find engines; no new subsystem, IPC or storage contract.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d66039441aa8f885b2381556d7ae1a5a5a720e1ea1f65fd140c0275d9bbf1ed2",
+        "at": "2026-12-04T14:58:11.991Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:06:13.360Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "38db07b928eeeeec467f408a811246239704b193"
+  },
+  "body": {
+    "summary": {
+      "prose": "Combine compact typography/top spacing with readable date labels. Supersedes the unapproved CSS-only ISSUE-76d7af230371562a. Show entries as04, December2026 14:50 and day groups as04, December2026. Preserve canonical ISO Markdown, original timestamp wall-clock/timezone semantics and existing mutation/validation barriers.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature; no parent HLD. Supersedes unapproved ISSUE-76d7af230371562a. No shared contracts.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Compact scratchpad typography and format date labels"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "formatScratchDateLabel (new)",
+          "signature": "formatScratchDateLabel(source: string, kind: 'day' | 'entry'): string | undefined",
+          "parameters": [
+            {
+              "name": "source",
+              "type": "string",
+              "purpose": "Validated canonical day or entry stamp; parser owns calendar validity.",
+              "optional": false
+            },
+            {
+              "name": "kind",
+              "type": "'day' | 'entry'",
+              "purpose": "Select day-only or full timestamp label.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "meaning": "Exact English dd, Month YYYY or dd, Month YYYY HH:mm label."
+          },
+          "errors": [
+            {
+              "type": "undefined result / literal-source fallback",
+              "condition": "Invalid/stale/unowned label mapping; no mutation."
+            }
+          ],
+          "preconditions": [
+            "Reuse validScratchDatedDay/parseScratchDatedStamp; no new timestamp grammar."
+          ],
+          "postconditions": [
+            "Use zero-padded day/hour/minute, full English month and four-digit year; e.g.04, December2026 14:50 (with spaces: '04, December 2026 14:50'). Preserve stored date/hour/minute substrings, never convert through host timezone. Omit seconds, milliseconds and offset in display only.",
+            "No Date.now, source writes, mutation or network. Invalid source returns undefined. New helper belongs in proposed vscode-plugin/src/panels/scratch-date-labels.ts."
+          ]
+        },
+        {
+          "name": "ScratchDatedView friendly-label presentation",
+          "signature": "projectDateLabels(document: ProseNode, shape: ScratchDatedShape): ScratchDateLabelProjection | undefined",
+          "parameters": [
+            {
+              "name": "document",
+              "type": "ProseNode",
+              "purpose": "Exact immutable document identity.",
+              "optional": false
+            },
+            {
+              "name": "shape",
+              "type": "ScratchDatedShape",
+              "purpose": "Current validated dated shape and source header intervals.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ScratchDateLabelProjection | undefined",
+            "meaning": "Pane-owned immutable label table; undefined means literal source fallback."
+          },
+          "errors": [
+            {
+              "type": "undefined result / literal-source fallback",
+              "condition": "Invalid/stale/unowned label mapping; no mutation."
+            }
+          ],
+          "preconditions": [
+            "Only validated top-level day/entry headers from current dated shape; never marker-looking content inside Undated, code, quotes or body headings.",
+            "Reuse existing yielded dated presentation rebuild and cancellation; no new full-document validation per keypress."
+          ],
+          "postconditions": [
+            "Render selectable noneditable label spans using owned widgets and hide only their canonical header text in presentation; keep original heading nodes/content and source byte serialization unchanged. Preserve heading semantics and expose formatted text once to accessibility; hidden ISO spans aria-hidden, not a second readable label.",
+            "Keep labels in both locked/unlocked modes; existing guard still prevents metadata edits. Retain collapse buttons/counts and Undated label. New dated entry keeps original capture/order behavior.",
+            "On stale/failure/invalid shape atomically clear labels and mapping, show raw source and existing diagnostic; never publish a half-formatted table.",
+            "Use textContent for labels; no innerHTML or user-driven CSS content."
+          ]
+        },
+        {
+          "name": "Find display-label integration",
+          "signature": "projectScratchFind(document: ProseNode, options: { current(): boolean; now?: () => number; yieldWork?: () => Promise<void>; dateLabels?: ScratchDateLabelProjection }): Promise<ScratchFindProjection>",
+          "parameters": [
+            {
+              "name": "document",
+              "type": "ProseNode",
+              "purpose": "Canonical document being searched.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ current(): boolean; now?: () => number; yieldWork?: () => Promise<void>; dateLabels?: ScratchDateLabelProjection }",
+              "purpose": "Existing bounded projection scheduling with exact matching label table.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ScratchFindProjection>",
+            "meaning": "Visible text projection whose date segments map to formatted label offsets and source heading ownership."
+          },
+          "errors": [
+            {
+              "type": "ScratchFindSuperseded",
+              "condition": "Document/display generation no longer current; cancel projection."
+            },
+            {
+              "type": "Existing Find unavailable state",
+              "condition": "Projection/worker bounds or renderer fail; keep query/retry."
+            }
+          ],
+          "preconditions": [
+            "Label table must match exact document identity and display generation; never reuse against another document."
+          ],
+          "postconditions": [
+            "Extend pane-private segment/target kind with date-label, carrying heading owner and display offsets. Emit formatted visible heading text once in place of raw ISO only for owned valid labels. Find matches the visible date text, including English month names. Do not add hidden ISO aliases or duplicate matches; raw ISO queries still work only in literal fallback/source view.",
+            "mapScratchFindRange maps date-label matches into label text ranges, not equal-length PM text offsets. Find view paints/reveals label spans, expands owning collapsed day through existing authorization and preserves focus/selection. Offset-at-position, caret anchors and viewport windows map atomically via source heading intervals.",
+            "Publish a display generation with the label table. A label-table change on the same Doc invalidates Find presentation/cache and advances the existing worker docGeneration once; late replies cannot paint a stale label. Scroll/collapse without label changes uses windows only. Worker remains plain bounded text protocol; no new daemon/IPC payload."
+          ]
+        },
+        {
+          "name": "Visible selection and copy integration",
+          "signature": "extractScratchVisibleSelection(range: Range, document: ProseNode, labels: ScratchDateLabelProjection): { text: string; sourceFrom: number; sourceTo: number } | undefined",
+          "parameters": [
+            {
+              "name": "range",
+              "type": "Range",
+              "purpose": "Selection endpoints in the current pane.",
+              "optional": false
+            },
+            {
+              "name": "document",
+              "type": "ProseNode",
+              "purpose": "Snapshot whose draft/version ownership is checked.",
+              "optional": false
+            },
+            {
+              "name": "labels",
+              "type": "ScratchDateLabelProjection",
+              "purpose": "Current non-owning label map.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "selection | undefined",
+            "meaning": "Selected visible text with canonical ownership intervals, or refusal."
+          },
+          "errors": [
+            {
+              "type": "undefined result / literal-source fallback",
+              "condition": "Invalid/stale/unowned label mapping; no mutation."
+            }
+          ],
+          "preconditions": [
+            "Exact current document and pane; reject stale/disconnected/mixed opaque code mappings and hidden collapsed ranges."
+          ],
+          "postconditions": [
+            "Map endpoints within a date span using display UTF-16 offsets; include exactly selected formatted substring, not hidden ISO or collapse button text. Mixed label/body selections concatenate in document order with existing block separators. Source intervals provide identity/bounds, not replacement text.",
+            "Integrate the shared extractor with explicit selection Send and text/plain copy only when selection intersects date labels; leave ordinary body/code behavior unchanged. Copy must not leak hidden ISO text. Cut/paste/edit across immutable metadata stays guarded. Send retains existing explicit click, flush, version/draft checks and failure retention; no native payload schema changes."
+          ]
+        },
+        {
+          "name": "Scratchpad compact typography",
+          "signature": "scratch-editor.css scoped heading and inset rules",
+          "parameters": [],
+          "returns": {
+            "type": "CSS presentation",
+            "meaning": "20px h1,16px h2,14px h3; compact coherent h4-h6;12px top inset."
+          },
+          "errors": [],
+          "preconditions": [
+            "Keep styles scoped to .scratch-pane .milkdown .ProseMirror."
+          ],
+          "postconditions": [
+            "Use20/16/14px h1-h3,1.4 line height,600 weight; h4-h6 no larger than h3. Set top padding12px and first top-level block margin-top0. Preserve16px side gutter and existing bottom editing space/body/code/list styles.",
+            "Theme-derived colors and monochrome icons persist. At280/320/900px and100/200% zoom titles/date labels wrap without document horizontal overflow; block handles and focus outlines remain reachable."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ScratchDateLabelProjection (new, pane-private)",
+        "change": "new",
+        "details": "One pane owns at most one current immutable table. Each table belongs to exactly one ProseNode identity and display generation; zero-to-many ordered, non-overlapping label records. Each record owns one validated canonical header source interval and a formatted UTF-16 text string; kind day or entry. Renderer, Find and selection are non-owning consumers. Rebuild replaces table atomically; stale table is never mapped into a new Doc. No persistence, public protocol, Markdown or date identity changes.",
+        "callSites": [
+          "vscode-plugin/src/panels/scratch-dated-view.ts",
+          "vscode-plugin/src/panels/scratch-find.ts",
+          "vscode-plugin/src/panels/scratch-editor-webview.ts"
+        ]
+      },
+      {
+        "entity": "ScratchFindSegment/Target (pane-private)",
+        "change": "field-modify",
+        "details": "Add date-label kind with canonical heading owner/source interval plus display-relative offsets. Canonical PM offsets and displayed UTF-16 offsets are distinct. Existing text/code/caption semantics remain. Consumers validate document+display generation before publishing/painting; fallback table omission preserves raw projection.",
+        "callSites": [
+          "vscode-plugin/src/panels/scratch-find.ts",
+          "vscode-plugin/src/panels/scratch-editor-webview.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Invalid/stale/failed dated projection or label mapping",
+          "detection": "Existing shape validity, Doc identity, source interval validation and display generation checks.",
+          "response": "Atomically drop labels, reveal raw canonical metadata and clear dependent date Find paint. Keep note visible and existing diagnostics; later valid projection may recover.",
+          "userImpact": "No source change or false formatted timestamp; temporary literal fallback.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Stale Find reply or source replacement during reveal/copy/Send",
+          "detection": "Doc, query, worker and display generation mismatch; pane/source epoch changes.",
+          "response": "Reject stale mapping, cancel reveal, rebuild against current table. Refuse stale Send with existing retained-selection diagnostic.",
+          "userImpact": "Retry without hidden content or cross-document text leakage.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Find projection bound or label rendering failure",
+          "detection": "Existing bounded worker/projection errors or renderer failure.",
+          "response": "Keep source visible; retain query and explicit retry. Never bypass size bounds or render untrusted HTML.",
+          "userImpact": "Search may be unavailable with actionable status; editing/recovery integrity remains.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "2026-12-04T14:50:59.999+05:30 on a computer in a different timezone",
+          "expected": "04, December 2026 14:50. Source/calendar day/wall-time stay unchanged; no rounding or host timezone conversion."
+        },
+        {
+          "input": "Day group2026-12-04; entry at midnight; years0000/0099/9999; leap day",
+          "expected": "Day04, December2026 with spaces; entry00:00 in24-hour format. Validate via current parser; pad year4digits and day2. Correct Gregorian validity."
+        },
+        {
+          "input": "Entry labels truncate seconds, so two original stamps share one displayed minute",
+          "expected": "Keep two independent records keyed by source interval/Doc, preserve original order and identity; never deduplicate entries."
+        },
+        {
+          "input": "Legacy/Undated body includes example ISO-looking headings; invalid edited metadata",
+          "expected": "Only confirmed canonical metadata is formatted. Literal examples/invalid source remain untouched; Undated name unchanged."
+        },
+        {
+          "input": "Find forDecember,14:50 or complete formatted label",
+          "expected": "Match visible labels exactly once per visible occurrence, count hidden-day contents through existing full-note index and reveal only authorized target. No hidden ISO aliases. Existing canonical-ISO heading query expectations change intentionally to visible-text expectations; literal fallback remains searchable raw."
+        },
+        {
+          "input": "Partial date-label selection or selection spanning label and body",
+          "expected": "Copy and explicit Send contain exactly selected visible formatted text and body separators, no hidden ISO or control labels. No automatic Send. Empty/stale/disconnected mapping refuses safely."
+        },
+        {
+          "input": "Locked/unlocked notes, collapse, IME composition, Undo/Redo, replace/rollback",
+          "expected": "Labels never mutate document, selection/history or timestamp identity. Body editing/IME and canonical serializer unchanged. Collapsed-label reveal follows current cancellation barriers."
+        },
+        {
+          "input": "280/320/900px,200% zoom, long title, high-contrast theme and many dated headings",
+          "expected": "Compact readable hierarchy and12px inset;16px gutter preserved; labels wrap, no document overflow, handles/focus outlines reachable. Reuse yielded dated projection and cancellation; no new per-key full validation."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Canonical timestamp text, parsed instant/offset, chronological ordering and serializer remain authoritative.",
+          "source": "c3"
+        },
+        {
+          "text": "Visible date label offsets are not canonical source offsets; Find and selection must use explicit mappings.",
+          "source": "c4"
+        },
+        {
+          "text": "Selection Send remains an explicit clicked action bound to current source version/sequence and validation barriers.",
+          "source": "c5"
+        },
+        {
+          "text": "Existing toolbar placement, theme icon styling,16px horizontal gutter and host-confirmed lock/dated behavior remain.",
+          "source": "c8"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing Node/tsx tests, actual Crepe/Chromium browser fixtures and repository-owned coordinator on Node22.22.1+. Extend existing dated/Find/toolbar suites and add formatter/projection tests. Preview rendering is design evidence only; no production implementation or runtime qualification claimed.",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove deterministic lossless-source formatting and identity-safe mapping.",
+          "subjects": [
+            "ScratchDateLabelFormat",
+            "ScratchDateLabelProjection"
+          ],
+          "fixturesNeeded": [
+            "Exact formatting for English month names, day/year zero padding,24-hour00/23 times, offset ±14:00, leap days and invalid values; host timezone matrix must not change labels.",
+            "Duplicate displayed minutes remain separate source owners; Doc identity/generation mismatch refuses; body/Undated examples remain literal; canonical bytes/digest unchanged."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove display text works with actual editor, Find, copy and explicit Send.",
+          "subjects": [
+            "ScratchDateLabelEditor",
+            "ScratchDateLabelFind",
+            "ScratchDateLabelSelection"
+          ],
+          "fixturesNeeded": [
+            "Actual Crepe locked/unlocked view: formatted labels visible, raw ISO not displayed/announced twice, document identity/serialization/history unchanged; metadata editing guarded; source replacement/invalid/stale projection recovers correctly.",
+            "Find formatted month/HH:mm/full labels, cross-label boundaries, collapsed day reveal, duplicate-minute counts, stale generation/query replies and cancellation. Change old canonical timestamp-heading expectations intentionally; no hidden aliases/double counting. Assert worker scans only on source/label changes, windows for viewport/collapse.",
+            "Trusted pointer/keyboard selection and copy events: partial label, whole label and mixed body/label; exact visible text, no control labels or hidden ISO. Actual explicit Send payload, unchanged native schema, stale source/refusal/failure retention, no automatic messages."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove compact geometry and existing scratchpad regressions.",
+          "subjects": [
+            "ScratchCompactDateLayout",
+            "ScratchDatedRegression"
+          ],
+          "fixturesNeeded": [
+            "Mounted browser computed h1/h2/h3 sizes20/16/14px,12px first-block inset including empty statuses,16px horizontal padding, coherent lower headings, unchanged body/code/list typography. Long titles/date labels wrap at280/320/900px and100/200% zoom without document overflow; block-handle hit tests and theme/focus colors.",
+            "Run existing toolbar, dated view/creation/guard/Find, source/history/lock/refusal, source-worker/rollback and explicit Send regressions under owned coordinator. Retain original date bytes when editing a body and across save/reopen."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "ScratchCompactDateLayout"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "ScratchDateLabelFormat",
+            "ScratchDateLabelEditor"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "ScratchDateLabelProjection",
+            "ScratchDatedRegression"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "ScratchDateLabelFind",
+            "ScratchDateLabelSelection"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Completed toolbar Story provides persistent search and16px horizontal gutter, while default headings/top spacing remain large and canonical ISO metadata is displayed literally. Unapproved ISSUE-76d7af230371562a proposed CSS-only compactness.",
+      "stateAfter": "One same rich scratchpad view has20/16/14px title/day/entry text and12px top inset. Confirmed dated metadata appears as English dd, Month YYYY [HH:mm], with original ISO source retained. Search/copy/Send use mapped visible labels and current-source ownership. This LLD replaces the unapproved CSS-only proposal.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Present this combined LLD and both generated/clean previews; obtain human approval. Then author the triage-routed plan with formatter/projection, editor+Find+selection integration, and validation tasks.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Implement only approved tasks via build admission. Add pure formatter/projection and CSS integration; keep serializers/metadata guards and native schema unchanged. Validate under owned coordinator and inspect actual rendered UI separately from mocks.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Present validated BUILD for human approval, then package/install local extension and verify bytes. Window reload activates new projection; no daemon restart or note conversion.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "Canonical date format, full precision/offsets, ordering, original edited dates, Markdown bytes, validation, recovery and IPC remain compatible. Visible Find heading text intentionally follows formatted labels; no hidden ISO alias matches while formatting is active. Literal/invalid fallback searches raw source. Reverting extension removes presentation only and needs no data rollback.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Document-bound display projection",
+        "oneLineSummary": "Keep ISO source and render compact formatted date labels with explicit source/display mapping.",
+        "approach": "Add a pure validated English date formatter and pane-private immutable label records tied to exact ProseMirror document identity/source intervals. Reuse dated presentation decorations to hide only confirmed canonical metadata text and expose selectable formatted labels. Integrate the same records with Find mapping and selection extraction; keep canonical Markdown and guard/history engines unchanged.",
+        "pros": [
+          "Preserves source timestamps and original timezone wall-time.",
+          "Visible labels, Find and selection use one consistent projection.",
+          "Applies in locked/unlocked modes without data migration."
+        ],
+        "cons": [
+          "Requires explicit display/source interval mapping and regression coverage."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Rewrite headings to friendly dates",
+        "oneLineSummary": "Store the human-friendly format in Markdown.",
+        "approach": "Replace canonical ISO headings with friendly date strings and teach the dated parser, validation and ordering to accept the new serialization.",
+        "pros": [
+          "Displayed text naturally equals source text."
+        ],
+        "cons": [
+          "Changes persistent format and loses offset/seconds precision unless a second metadata format is added.",
+          "Breaks source compatibility and expands scope into migration."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Requires persistent data migration and loses timestamp source compatibility."
+      },
+      {
+        "id": "a3",
+        "name": "CSS-generated labels only",
+        "oneLineSummary": "Overlay friendly text without adapting search or selection.",
+        "approach": "Use generated CSS content or ad-hoc DOM replacements to display pretty dates while leaving canonical search and selection mappings untouched.",
+        "pros": [
+          "Small visual-only patch."
+        ],
+        "cons": [
+          "Find cannot reliably match/highlight visible dates; copy/Send may expose hidden ISO text.",
+          "Risks accessibility and ProseMirror DOM/model mismatch."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Breaks visible-text Find/selection mapping."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "Same scratchpad pane with compact20/16/14px title/day/entry hierarchy and12px top inset. Framework mock annotates controls; clean layout-preview.html/png beside LLD shows exact typography. Production icons remain monochrome/currentColor. Design preview only, no runtime verification.",
+      "body": [
+        {
+          "type": "ColumnSet",
+          "description": "Existing search left and primary actions right.",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "Input.Text",
+                  "id": "date_query",
+                  "placeholder": "Search scratchpad…",
+                  "description": "Persistent Find includes displayed date text."
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "Unlock · New dated entry",
+                  "description": "Annotated names for monochrome icon controls.",
+                  "size": "default",
+                  "wrap": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Project scratchpad",
+          "description": "20px title;12px below toolbar.",
+          "size": "medium",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "04, December 2026 · 2 entries",
+          "description": "16px day heading; existing collapse control.",
+          "size": "default",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "04, December 2026 14:50",
+          "description": "14px entry stamp; source precision/offset retained.",
+          "size": "small",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Notes for the next working session.",
+          "description": "Existing body typography and16px side gutter.",
+          "size": "default",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "04, December 2026 13:10",
+          "description": "Independent original entry identity.",
+          "size": "small",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "Search and editing controls stay in the toolbar.",
+          "description": "Same editor view.",
+          "size": "default",
+          "wrap": true
+        }
+      ]
+    },
+    "componentDependencyDefinition": {
+      "id": "scratch-date-label-consumers",
+      "narrative": "One pane owns one table for exactly one canonical Doc and generation;0..N labels map one validated header each. Renderer/Find/selection are non-owning consumers. Arrows show dependency direction, not persisted relationships.",
+      "components": [
+        {
+          "id": "doc",
+          "label": "Canonical ProseMirror Doc",
+          "description": "Existing immutable canonical source."
+        },
+        {
+          "id": "labels",
+          "label": "Date label projection (new)",
+          "description": "Proposed formatter and source/display mapping.",
+          "path": "vscode-plugin/src/panels/scratch-date-labels.ts"
+        },
+        {
+          "id": "view",
+          "label": "Dated presentation",
+          "description": "Labels and existing collapse controls.",
+          "path": "vscode-plugin/src/panels/scratch-dated-view.ts"
+        },
+        {
+          "id": "find",
+          "label": "Find mapping",
+          "description": "Displayed text and exact source owner mapping.",
+          "path": "vscode-plugin/src/panels/scratch-find.ts"
+        },
+        {
+          "id": "selection",
+          "label": "Selection/copy/Send",
+          "description": "Visible text with source ownership checks.",
+          "path": "vscode-plugin/src/panels/scratch-editor-webview.ts"
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "labels",
+          "to": "doc",
+          "label": "reads source/identity"
+        },
+        {
+          "from": "view",
+          "to": "labels",
+          "label": "renders"
+        },
+        {
+          "from": "find",
+          "to": "labels",
+          "label": "consumes text/mapping"
+        },
+        {
+          "from": "selection",
+          "to": "labels",
+          "label": "maps visible offsets"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Story with no built siblings.",
+      "storiesCovered": [],
+      "findings": "Reuse existing completed scratchpad toolbar and dated behavior without reopening their records.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/standalone/compact-scratchpad-typography-format-date-labels-E202612046f2afe89/S001/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/compact-scratchpad-typography-format-date-labels-E202612046f2afe89/S001/component-dependency.html",
+        "title": "Component dependencies"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "stakeholder",
+      "ref": "User feedback in this chat"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-dated-view.ts:159-169"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-dated-model.ts:47-60"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-find.ts:157-241"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor-webview.ts:676-679"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor.css:18"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/compact-scratchpad-headings-top-spacing-E2026120476d7af23/ISSUE.md"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/refine-scratchpad-toolbar-document-spacing-E20261204f28801d8/S001/BUILD.md"
+    }
+  ]
+}

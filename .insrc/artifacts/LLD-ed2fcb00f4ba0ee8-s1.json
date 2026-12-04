@@ -56,7 +56,16 @@
       "references": [],
       "attachments": []
     },
-    "rangeBase": "298c6c0f6f0e0bef9acfdbca49f0f9a71024ccfe"
+    "rangeBase": "298c6c0f6f0e0bef9acfdbca49f0f9a71024ccfe",
+    "questionResolutions": {
+      "q8dbe1915": {
+        "question": "Which deployment can provide the required runtime mutation proof? The current S1 authority enforces a shared backing-device binding for scope roots. A dedicated-scope filesystem needs an explicit S1 compatibility decision and real qualification before it is admitted. The corrective build must keep the old destructive path disabled unless it proves an approved compatible boundary.",
+        "status": "resolved",
+        "choice": "Qualify a dedicated-scope filesystem",
+        "rationale": "The user selected dedicated filesystems. Target an explicitly provisioned, independently mounted ext4 filesystem per scope first, with authority and recovery state stored separately. Use tmpfs for isolated test fixtures only in this plan. Require fresh runtime-specific containment and mandatory writer-exclusion evidence before enabling deletion. Preserve the legacy shared mode for observation.",
+        "resolvedAt": "2026-12-04T07:15:06.719Z"
+      }
+    }
   },
   "body": {
     "hldContextSlice": {

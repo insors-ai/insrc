@@ -215,3 +215,18 @@ Have an authority-controlled provisioner allocate and isolate every payload in i
 ## 11. Open questions
 
 - Which deployment can provide the required runtime mutation proof? The current S1 authority enforces a shared backing-device binding for scope roots. A dedicated-scope filesystem needs an explicit S1 compatibility decision and real qualification before it is admitted. The corrective build must keep the old destructive path disabled unless it proves an approved compatible boundary.
+
+## Resolved questions
+
+- `q8dbe1915` — Which deployment can provide the required runtime mutation proof? The current S1 authority enforces a shared backing-device binding for scope roots. A dedicated-scope filesystem needs an explicit S1 compatibility decision and real qualification before it is admitted. The corrective build must keep the old destructive path disabled unless it proves an approved compatible boundary.
+  - **resolved**: Qualify a dedicated-scope filesystem — The user selected dedicated filesystems. Target an explicitly provisioned, independently mounted ext4 filesystem per scope first, with authority and recovery state stored separately. Use tmpfs for isolated test fixtures only in this plan. Require fresh runtime-specific containment and mandatory writer-exclusion evidence before enabling deletion. Preserve the legacy shared mode for observation. _(2026-12-04T07:15:06.719Z)_
+
+## Citations
+
+- **[[c1]]** `prior-artifact` `docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/ISSUE.md`
+- **[[c2]]** `code` `src/shared/managed-temp-ownership.ts`
+- **[[c3]]** `prior-artifact` `docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md`
+- **[[c4]]** `code` `src/daemon/managed-temp-sweep.ts`
+- **[[c5]]** `code` `src/daemon/managed-temp-stability.ts`
+- **[[c6]]** `code` `src/daemon/managed-temp-removal.ts`
+- **[[c7]]** `doc` `https://man7.org/linux/man-pages/man2/rename.2.html`

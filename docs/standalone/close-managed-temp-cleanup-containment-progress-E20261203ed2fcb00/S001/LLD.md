@@ -1,14 +1,14 @@
 <!-- insrc:artifact LLD-ed2fcb00f4ba0ee8-s1 -->
 
-# LLD: STORY-ed2fcb00f4ba0ee8-s1 — Design the correction for the four approved managed temp cleanup defects in ISSUE-ed2fcb00f4ba0ee8, originating in managed temporary storage Story s2.
+# LLD: STORY-ed2fcb00f4ba0ee8-s1 — Correct managed temp cleanup containment and progress on dedicated filesystems, with Linux/ext4 first, macOS/APFS next, and Windows/NTFS gated on native daemon support.
 
 ## Summary
 
 **Epic:** `close-managed-temp-cleanup-containment-progress`
-**HLD base run:** `wf-1796366012023-kutja2`
-**HLD effective hash:** `ca74594f5a06...`
+**HLD base run:** `wf-1796369289471-zyo5ja`
+**HLD effective hash:** `86a3cb37a316...`
 
-Correct four defects in the managed temp sweeper. Prove containment throughout native mutation, process large expired registered trees in bounded batches under one authority claim, retain scan progress between passes, and retire recovery records after durable settlement. Installations without a qualified mutation boundary continue to report observations and preserve payloads.
+Correct containment, registered-cache progress, discovery fairness and recovery-record retirement in managed temp cleanup. Qualify dedicated ext4 scopes on Linux first and APFS scopes on macOS second. NTFS is the Windows target once a native Windows daemon exists. Each platform keeps destructive cleanup disabled until its own deployment passes qualification.
 
 ## Contents
 
@@ -57,6 +57,7 @@ runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAttempt>
 **Postconditions:**
 - Rotate the first scope even after a full pass. Interleave bounded scope pages so a pressure backlog cannot monopolize the complete-endpoint budget.
 - Persist one acknowledged enumeration cursor per admitted scope with root identity and directory generation. Use a qualified seekable cursor within an unchanged generation. Reset on replacement or invalid cursor, report churn, and never convert discovery progress into eligibility. Prefer ready endpoints and let registered work proceed when the unregistered checkpoint pool is saturated.
+- Report usage independently per verified backing filesystem. On APFS, account for a scope volume's configured quota and the shared container's available capacity so a volume can report pressure at its own limit or when the container limits its growth. If an NTFS scope uses VHDX, distinguish NTFS volume usage from the host volume's ability to back the image.
 
 ### 3.2 `ManagedTempRemoval`
 
@@ -77,6 +78,7 @@ ManagedTempRemoval.remove(observation: Candidate, proof: TempSubtreeProof): Prom
 **Preconditions:**
 - A qualified backend must enforce containment for the entire mutation, including a retained descriptor after a namespace move. Use a dedicated managed filesystem rooted at the authority scope with no shared writable aliases and a kernel-enforced writer exclusion boundary during mutation. A mount ID, filesystem type, private mode under the same user, or an open-time path check alone provides insufficient evidence.
 - Verify live admission and claim, current mount and filesystem boundary, exact entries, and protected descendants. Recover only after prior worker and native actor drain.
+- Linux phase: independently mounted ext4 per scope, with tmpfs reserved for isolated fixtures. macOS phase: a dedicated APFS volume per scope with a defined quota and a qualified Darwin actor, including mount identity, mandatory writer exclusion, and interrupted-recovery checks. Windows phase: a dedicated NTFS volume per scope, optionally VHDX-backed, after native daemon lifecycle, IPC, and packaging support exists. Qualify volume and file identity, junction/reparse-point handling, writer exclusion, and interrupted recovery on the Windows actor before enabling it.
 
 **Postconditions:**
 - Use the original registered claim across all pages. Preserve exact unregistered observation and 24-hour proof requirements.
@@ -107,6 +109,15 @@ A claim owns at most one active journal, manifest and receipt set plus a bounded
 **Call sites:**
 - `src/daemon/managed-temp-removal.ts`
 - `src/shared/managed-temp-ownership.ts`
+
+### 4.4 `Dedicated scope filesystem binding` — new
+
+Persistent authority owns zero or one admitted filesystem binding per project or daemon scope. The binding links the scope key to the platform backend and durable backing-volume identity. It is stored separately from scope payload and quarantine. Reverify the live mount and binding on restart and scope access. Platform qualification belongs to the exact supported runtime and backend. Shared roots can be observed. A stale or missing volume, unqualified actor, or foreign nested mount leaves payload and claims protected. NTFS hosted in a VHDX remains an NTFS scope with a separate host-volume capacity diagnostic.
+
+**Call sites:**
+- `src/shared/managed-temp-ownership.ts`
+- `src/daemon/managed-temp-sweep.ts`
+- `src/daemon/managed-temp-removal.ts`
 
 ## 5. Diagrams
 
@@ -141,6 +152,9 @@ A claim owns at most one active journal, manifest and receipt set plus a bounded
 | Large stable root, full checkpoint pool, and a busy first project | Later admitted scopes and the suffix beyond the first 4,096 names receive service across sweeps, including after restart. |
 | Exactly 85% usage | Normal policy still admits only eligible registered work. |
 | Old native v1 claim with partial quarantine | Preserve the existing fence unless exact recovery through a qualified backend is proven. |
+| APFS scope has quota headroom and its shared container cannot allocate more storage | Measure effective allocation pressure using the verified scope and shared-container capacity. Preserve the distinction between missing telemetry and a valid normal sample. |
+| Windows daemon prerequisite or NTFS native qualification is missing | Windows dedicated cleanup remains unavailable. Preserve any data and make the missing capability visible where the platform can report it. |
+| NTFS reparse point, APFS nested foreign mount or backing-volume substitution | No cross-boundary deletion or claim settlement. |
 
 **Invariants to preserve**
 
@@ -160,12 +174,15 @@ A claim owns at most one active journal, manifest and receipt set plus a bounded
 - **live** — Qualify the deployment boundary before enabling mutation
   - Subjects: `Native runtime qualification for exact filesystem and mandatory mutation boundary`
   - Fixtures: `Dedicated scope filesystem and a kernel-enforced writer boundary matching the target deployment`
+- **live** — Qualify each follow-on native backend against its real platform
+  - Subjects: `macOS APFS qualification with quota and shared-container pressure`, `Windows NTFS qualification after native daemon support`
+  - Fixtures: `Darwin dedicated APFS volumes with an independent control store and a contained writer`, `Windows NTFS volumes, junction and mount-point fixtures, and a VHDX fixture if that provisioning form is enabled`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `Held-handle namespace move and substitution are blocked by a qualified mutation domain`, `Native runtime qualification for exact filesystem and mandatory mutation boundary` |
+| `ac1` | `Held-handle namespace move and substitution are blocked by a qualified mutation domain`, `Native runtime qualification for exact filesystem and mandatory mutation boundary`, `macOS APFS qualification with quota and shared-container pressure`, `Windows NTFS qualification after native daemon support` |
 | `ac2` | `Large registered tree resumes bounded cleanup under one authority claim`, `Legacy claims, lease and pin races, unchanged age and pressure boundaries` |
 | `ac3` | `Full passes alternate first scope and wide roots resume after restart` |
 | `ac4` | `Durable settlement retires only its own records and restart retries interrupted retirement`, `Legacy claims, lease and pin races, unchanged age and pressure boundaries` |
@@ -183,6 +200,7 @@ A claim owns at most one active journal, manifest and receipt set plus a bounded
 1. Read the existing registry and checkpoint versions before attempting work. Initialize new cursor fields lazily and keep comparable completed observations. — ↩ rollbackable
 2. Read existing claim recovery files conservatively. Retain pending or ambiguous state. Require recorded qualification for the exact mutation path before any destructive operation on a legacy or new claim. — ↩ rollbackable
 3. Commit new progress durably under the original claim and retire records only after settlement. An older daemon may resume serving but must keep cleanup disabled if its actor cannot understand pending progress or the required isolation. — ✕ non-rollbackable
+4. Enable platforms in order after their separate qualification is recorded. A macOS or Windows deployment must keep destructive capability disabled when its native backend or deployment proof is missing. Independent control state retains legacy and unresolved claims throughout provisioning and rollback. — ↩ rollbackable
 
 **Backward compat:** External lease, release, pin and temp-resolution APIs retain their request and response shapes. Upgrading requires no payload rewrite. Older cleanup actors must stay disabled until newer unresolved progress is settled or an explicitly supported recovery path is available.
 
@@ -211,6 +229,9 @@ Have an authority-controlled provisioner allocate and isolate every payload in i
 - **[[c5]]** `code` `src/daemon/managed-temp-stability.ts`
 - **[[c6]]** `code` `src/daemon/managed-temp-removal.ts`
 - **[[c7]]** `doc` `https://man7.org/linux/man-pages/man2/rename.2.html`
+- **[[c8]]** `doc` `https://support.apple.com/en-ie/guide/disk-utility/dskua9e6a110/mac`
+- **[[c9]]** `doc` `https://learn.microsoft.com/en-us/windows/win32/fileio/reparse-points`
+- **[[c10]]** `doc` `https://learn.microsoft.com/en-us/windows-server/storage/disk-management/manage-virtual-hard-disks`
 
 ## 11. Open questions
 
@@ -219,7 +240,7 @@ Have an authority-controlled provisioner allocate and isolate every payload in i
 ## Resolved questions
 
 - `q8dbe1915` — Which deployment can provide the required runtime mutation proof? The current S1 authority enforces a shared backing-device binding for scope roots. A dedicated-scope filesystem needs an explicit S1 compatibility decision and real qualification before it is admitted. The corrective build must keep the old destructive path disabled unless it proves an approved compatible boundary.
-  - **resolved**: Qualify a dedicated-scope filesystem — The user selected dedicated filesystems. Target an explicitly provisioned, independently mounted ext4 filesystem per scope first, with authority and recovery state stored separately. Use tmpfs for isolated test fixtures only in this plan. Require fresh runtime-specific containment and mandatory writer-exclusion evidence before enabling deletion. Preserve the legacy shared mode for observation. _(2026-12-04T07:15:06.719Z)_
+  - **resolved**: Qualify a dedicated-scope filesystem — Carry forward the user's dedicated-filesystem decision into the platform revision. Qualify Linux/ext4 first, then macOS/APFS with quota and shared-container pressure accounting. Windows/NTFS requires a separately tracked native Windows daemon prerequisite. tmpfs remains fixture-only. Each platform keeps deletion disabled until its qualification is recorded. _(2026-12-04T07:30:16.490Z)_
 
 ## Citations
 
@@ -230,3 +251,6 @@ Have an authority-controlled provisioner allocate and isolate every payload in i
 - **[[c5]]** `code` `src/daemon/managed-temp-stability.ts`
 - **[[c6]]** `code` `src/daemon/managed-temp-removal.ts`
 - **[[c7]]** `doc` `https://man7.org/linux/man-pages/man2/rename.2.html`
+- **[[c8]]** `doc` `https://support.apple.com/en-ie/guide/disk-utility/dskua9e6a110/mac`
+- **[[c9]]** `doc` `https://learn.microsoft.com/en-us/windows/win32/fileio/reparse-points`
+- **[[c10]]** `doc` `https://learn.microsoft.com/en-us/windows-server/storage/disk-management/manage-virtual-hard-disks`

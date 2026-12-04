@@ -62,7 +62,8 @@ export function checkUnit(candidate: unknown): RegistrationRefusal {
 
 	const hasHook = (name: string): boolean => isFields(hooks) && typeof hooks[name] === 'function';
 	for (const name of HOOK_NAMES) {
-		if (isFields(hooks) && hooks[name] !== undefined && !hasHook(name)) inconsistent.push(`hook ${name} is not a function`);
+		// a hook key that is there at all must hold a function, even when it holds undefined
+		if (isFields(hooks) && name in hooks && !hasHook(name)) inconsistent.push(`hook ${name} is not a function`);
 	}
 	if (!isFields(descriptor)) return { languageId: '', missing, inconsistent };
 

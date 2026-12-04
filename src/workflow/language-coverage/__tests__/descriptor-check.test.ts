@@ -66,7 +66,7 @@ test('every inconsistent part is named in one refusal', () => {
 	for (const name of ['', '.', '..', 'a/b', 'a\\b']) assertBreaks(broken({ skipDirectoryNames: [name] }), /is not a directory name/);
 	assertBreaks(broken({ resultFormat: 'junit' }), /resultFormat 'junit'/);
 	assertBreaks(broken({ testCommand: 'sample test' }), /testCommand is neither null nor a command/);
-	assertBreaks(broken({}, { ...stubHooks(), compareVersions: 'semver' }), /hook compareVersions is not a function/);
+	for (const compareVersions of ['semver', null, undefined]) assertBreaks(broken({}, { ...stubHooks(), compareVersions }), /hook compareVersions is not a function/);
 	assertBreaks(broken({ claims: ['sample.toml'] }), /claim rule 'sample\.toml' is not an object/);
 	assertBreaks(broken({ projects: [project({}), 'extra'] }), /project kind 'extra' is not an object/);
 	assertBreaks(broken({ sourceSuffixes: '.sample' }), /sourceSuffixes is not a list/);
@@ -147,6 +147,6 @@ test('the allowed repeats, suffixes, extra hooks and hook-free non-auditable kin
 	accepted(validUnit({}, { ...stubHooks(), compareVersions: () => 'equal', resolveWithTooling: async () => ({ established: false, dependencies: [] }) }));
 	accepted(validUnit({ projects: [{ projectKind: 'plain', graphSource: 'tooling', auditable: false, graphTimeoutMs: 1 }] }, {}));
 	accepted(validUnit({ typecheckCommand: null, testCommand: null, skipDirectoryNames: [] }));
-	class Hooks { readGraph = undefined; async resolveWithTooling() { return { established: false, dependencies: [] }; } }
+	class Hooks { async resolveWithTooling() { return { established: false, dependencies: [] }; } }
 	accepted(broken({ projects: [project({ graphSource: 'tooling' })] }, new Hooks()));
 });

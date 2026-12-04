@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a99c122c-584c-436a-8864-ecdc4c9aeaa0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.988Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove the schema with draft Gradle and Go units and confirm nothing else changed",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#523",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "c8e258e8ec4e2f5b7051b5f4f4a4c710fc41635493629ef013639c43cde08a38",
+        "at": "2026-12-04T15:05:09.988Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.990Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove the schema with draft Gradle and Go units and confirm nothing else changed",
+    "summary": "A test describes a Gradle build with no lockfile whose graph needs tooling and a Go module whose graph is read from files, registers both through an empty registry and reads them back. It is the check that the descriptor shape holds before later Stories rely on it; if either cannot be described, stop and amend the high-level design.",
+    "size": "S",
+    "order": 7,
+    "acceptanceChecks": [
+      "Both draft units register and are read back with claim rules in order, source suffixes, project kinds, graph source and time limit, test-file naming, commands and result format unchanged.",
+      "The Go draft's versions are ordered by the comparer made for it, and each draft's claimed file names match a marker of its own ecosystem in the catalogue.",
+      "No file outside src/workflow/language-coverage imports the new module, and apart from the new module only src/types/semver.d.ts has changed among source and build configuration files.",
+      "The build succeeds and the module's tests pass."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "draft-units.test.ts: the draft Gradle and Go units state the files they claim and the project kind each shows (attributing repository paths with these rules is proven by the gathering Story)"
+      },
+      {
+        "level": "integration",
+        "name": "draft-units.test.ts: the draft Gradle project kind states graph source tooling and the draft Go project kind states files, each with its time limit"
+      },
+      {
+        "level": "integration",
+        "name": "draft-units.test.ts: the draft units keep their test-file naming, typecheck command, test command and result format through registration (the build gate and analyzer using them is proven by the Story that switches them)"
+      },
+      {
+        "level": "integration",
+        "name": "draft-units.test.ts: the draft units keep their source suffixes through registration (leaving such files out of the unclaimed list is proven by the gathering Story)"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

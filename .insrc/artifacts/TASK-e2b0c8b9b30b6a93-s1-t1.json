@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1ef292c7-721c-4974-8983-da0b1da5462e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.970Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Declare the types of the four shared contracts, with compile-time checks",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#517",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "bc270529a8c1e2d00c9e3b3327d26c4e3e401052fe9104a02c6f02ff5e555f83",
+        "at": "2026-12-04T15:05:09.971Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.973Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Declare the types of the four shared contracts, with compile-time checks",
+    "summary": "Create src/workflow/language-coverage with plain type declarations for the language unit contract (descriptor, claim rule, project kind, claimed project, read-only file view, hooks, unit, registration refusal and outcome, registry and factory, tooling session types, SettingUnreadable), the coverage vocabulary, the coordinate, source, graph and version model, and the marker catalogue contract. Add .typecheck.ts fixtures under __type-tests__ and a __tests__ file that compiles them with a throwaway tsconfig, as the neighbouring modules do, because the build compiles no fixture there.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Every type named in the LLD's data model changes is declared with the members of its HLD sketch, including sourceSuffixes on the descriptor, 'ignored' in NotCheckedReason, registryHost on a coverage entry and the optional signal on sessionFor.",
+      "A coverage entry in a state other than 'audited' and 'in-repository' without cause, detail or toResolve does not compile, shown by @ts-expect-error lines that are each a real error.",
+      "types.test.ts compiles every fixture of the module and fails when a fixture's expectation no longer holds; tsconfig.json and tsconfig.typecheck.json are not changed.",
+      "The project type check passes with the new files."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "types.test.ts: the sc1 type fixtures compile, with each expected error a real one"
+      },
+      {
+        "level": "unit",
+        "name": "types.test.ts: the sc2 coverage fixtures compile, and a non-audited entry without cause, detail or toResolve is rejected"
+      },
+      {
+        "level": "unit",
+        "name": "types.test.ts: the sc3 and sc4 type fixtures compile, with each expected error a real one"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

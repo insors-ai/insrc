@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-322b9c57-02a9-421b-9027-df9c8b311a25",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.983Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Ship the version-1 catalogue of ecosystem marker files",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#521",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "41a1a86d2ddcd641103b72b4f7a6a1ab7f00ba260f3694305fd4a462d634cc27",
+        "at": "2026-12-04T15:05:09.983Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.984Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Ship the version-1 catalogue of ecosystem marker files",
+    "summary": "markerCatalogueFactory.shipped() returns a constant, unchangeable catalogue of version 1 with its stated limit and the ecosystems and files the LLD lists, matched case-sensitively against a whole file name.",
+    "size": "S",
+    "order": 5,
+    "acceptanceChecks": [
+      "Every ecosystem and file named in the LLD's catalogue entry matches, requirements-dev.txt matches pip and Foo.csproj matches nuget.",
+      "Package.json, DESCRIPTION, an ordinary source file and any path such as sub/go.mod or sub/Foo.csproj match nothing.",
+      "Every pattern compiles and is anchored at both ends; version is 1 and knownLimit says an ecosystem missing from the list goes undetected.",
+      "list() holds exactly the markers match() can return, in a stable order, and writing to it or to a marker throws."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "marker-catalogue.test.ts: every listed ecosystem file matches its ecosystem"
+      },
+      {
+        "level": "unit",
+        "name": "marker-catalogue.test.ts: a different case, a non-marker file and a path match nothing"
+      },
+      {
+        "level": "unit",
+        "name": "marker-catalogue.test.ts: version and known limit are present and every pattern is anchored"
+      },
+      {
+        "level": "unit",
+        "name": "marker-catalogue.test.ts: list holds exactly what match returns and cannot be changed"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

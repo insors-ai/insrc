@@ -18,6 +18,24 @@
         "relation": "derived-from"
       },
       "references": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#507",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-04T13:23:29.796Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-04T13:23:32.745Z"
+          }
+        ]
+      },
       "attachments": [
         {
           "target": {
@@ -52,28 +70,10 @@
           "at": "2026-12-04T15:09:15.410Z",
           "externalId": "7415419264"
         }
-      ],
-      "binding": {
-        "reference": {
-          "entityId": "insors-ai/insrc#507",
-          "type": "github:issue",
-          "relation": "tracked-by"
-        },
-        "createdAtRevision": 1,
-        "posted": [
-          {
-            "kind": "task-list",
-            "at": "2026-12-04T13:23:29.796Z"
-          },
-          {
-            "kind": "design",
-            "at": "2026-12-04T13:23:32.745Z"
-          }
-        ]
-      }
+      ]
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",

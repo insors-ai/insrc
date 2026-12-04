@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0c31c27e-baee-477e-9613-9a315e78c4f2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.976Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build the registry, the shipped list and the registry factory",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#519",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "352a13306725642b3dca9ac7fcd2635ed0f867de371254c8fa046b24a3ad99eb",
+        "at": "2026-12-04T15:05:09.977Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.978Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build the registry, the shipped list and the registry factory",
+    "summary": "The registry runs the descriptor check, refuses duplicates and unreadable values without throwing, stores a deep-frozen copy with hooks bound to their original object, and lists units sorted by language id. The module holds the one shipped list (empty) and exports a factory builder over a given list plus languageRegistryFactory over the shipped one; a refused shipped unit throws.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "A refused unit is answered with one refusal holding both lists, is not stored and is not returned by units().",
+      "A null value, a value without descriptor or hooks and a value whose property reads throw are refused and register does not throw.",
+      "A duplicate language id is refused and the first unit stays unchanged; two units claiming the same file name both register.",
+      "units() returns a new list sorted by languageId whatever the registration order, with a unit's claim rules in the order given, so the first rule of a repeated file name still names the default project kind.",
+      "Changing the caller's object afterwards changes nothing, writing to a returned descriptor throws, and a class-instance hook still sees its own 'this' after the caller replaces the method.",
+      "empty() and shipped() give independent registries, shipped() over the empty shipped list holds nothing, and a factory over a list holding a bad unit throws an Error naming its language id and every problem."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "registry.test.ts: units() returns each unit's claim rules exactly as registered, in order"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: a refused unit is not returned by units()"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: a value that is not a unit is refused without throwing"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: two units claiming the same file name both register and both are returned by units() (running both over one directory is proven by the gathering Story)"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: a duplicate language id is refused and the first unit is unchanged"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: the stored unit is a deep-frozen copy with hooks bound at registration"
+      },
+      {
+        "level": "unit",
+        "name": "registry.test.ts: units() is a new list sorted by languageId whatever the registration order"
+      },
+      {
+        "level": "unit",
+        "name": "registry-factory.test.ts: empty and shipped registries are independent and the shipped list is empty"
+      },
+      {
+        "level": "unit",
+        "name": "registry-factory.test.ts: a factory over a list holding a refused unit throws naming the unit and its parts"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

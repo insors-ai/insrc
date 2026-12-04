@@ -1,0 +1,765 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 11,
+        "contentHash": "a0e9ad62c4800e5968f5899f28bb5c4e247df884f910d764da90d902df3b01ce",
+        "at": "2026-12-04T15:43:12.177Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T15:13:45.989Z",
+    "updatedAt": "2026-12-04T15:43:12.079Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "revision": 11
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "89d1495e7",
+        "ranAt": "2026-12-04T15:13:45.989Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "types.test.ts: the sc1 type fixtures compile, with each expected error a real one",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/types.test.ts",
+                "title": "the sc1 type fixtures compile, with each expected error a real one",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/language-coverage/__tests__/types.test.ts",
+                "title": "every compile-time fixture of the module is compiled by one of the tests above",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "types.test.ts: the sc2 coverage fixtures compile, and a non-audited entry without cause, detail or toResolve is rejected",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/types.test.ts",
+                "title": "the sc2 coverage fixtures compile, and a non-audited entry without cause, detail or toResolve is rejected",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "types.test.ts: the sc3 and sc4 type fixtures compile, with each expected error a real one",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/types.test.ts",
+                "title": "the sc3 and sc4 type fixtures compile, with each expected error a real one",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/types.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1670,
+            "titles": [
+              {
+                "title": "the sc1 type fixtures compile, with each expected error a real one",
+                "result": "pass"
+              },
+              {
+                "title": "the sc2 coverage fixtures compile, and a non-audited entry without cause, detail or toResolve is rejected",
+                "result": "pass"
+              },
+              {
+                "title": "the sc3 and sc4 type fixtures compile, with each expected error a real one",
+                "result": "pass"
+              },
+              {
+                "title": "every compile-time fixture of the module is compiled by one of the tests above",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "ad657a27a",
+        "ranAt": "2026-12-04T15:21:28.980Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "descriptor-check.test.ts: every missing required part is named in one refusal",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "every missing required part is named in one refusal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: every inconsistent part is named in one refusal",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "every inconsistent part is named in one refusal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: a claim fileName that is not a plain name or a leading-star suffix is refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "a claim fileName that is not a plain name or a leading-star suffix is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: a graphTimeoutMs that is not a positive whole number is refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "a graphTimeoutMs that is not a positive whole number is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: an auditable project kind without the hook its graph source needs is refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "an auditable project kind without the hook its graph source needs is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: a named scheme with no ordering yet is refused as not yet provided",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "a named scheme with no ordering yet is refused as not yet provided",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: an invalid or empty test-file pattern, an empty command and an absent command key are refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "an invalid or empty test-file pattern, an empty command and an absent command key are refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: an absent or empty suffix list and a malformed suffix are refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "an absent or empty suffix list and a malformed suffix are refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "descriptor-check.test.ts: the allowed repeats, suffixes, extra hooks and hook-free non-auditable kinds are accepted",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+                "title": "the allowed repeats, suffixes, extra hooks and hook-free non-auditable kinds are accepted",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 212,
+            "titles": [
+              {
+                "title": "every missing required part is named in one refusal",
+                "result": "pass"
+              },
+              {
+                "title": "every inconsistent part is named in one refusal",
+                "result": "pass"
+              },
+              {
+                "title": "a claim fileName that is not a plain name or a leading-star suffix is refused",
+                "result": "pass"
+              },
+              {
+                "title": "a graphTimeoutMs that is not a positive whole number is refused",
+                "result": "pass"
+              },
+              {
+                "title": "an auditable project kind without the hook its graph source needs is refused",
+                "result": "pass"
+              },
+              {
+                "title": "a named scheme with no ordering yet is refused as not yet provided",
+                "result": "pass"
+              },
+              {
+                "title": "an invalid or empty test-file pattern, an empty command and an absent command key are refused",
+                "result": "pass"
+              },
+              {
+                "title": "an absent or empty suffix list and a malformed suffix are refused",
+                "result": "pass"
+              },
+              {
+                "title": "the allowed repeats, suffixes, extra hooks and hook-free non-auditable kinds are accepted",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "4e7b49fa3",
+        "ranAt": "2026-12-04T15:26:19.424Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "registry.test.ts: units() returns each unit's claim rules exactly as registered, in order",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "units() returns each unit's claim rules exactly as registered, in order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: a refused unit is not returned by units()",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "a refused unit is not returned by units()",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: a value that is not a unit is refused without throwing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "a value that is not a unit is refused without throwing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: two units claiming the same file name both register and both are returned by units() (running both over one directory is proven by the gathering Story)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "two units claiming the same file name both register and both are returned by units()",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: a duplicate language id is refused and the first unit is unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "a duplicate language id is refused and the first unit is unchanged",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: the stored unit is a deep-frozen copy with hooks bound at registration",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "the stored unit is a deep-frozen copy with hooks bound at registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry.test.ts: units() is a new list sorted by languageId whatever the registration order",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+                "title": "units() is a new list sorted by languageId whatever the registration order",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry-factory.test.ts: empty and shipped registries are independent and the shipped list is empty",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry-factory.test.ts",
+                "title": "empty and shipped registries are independent and the shipped list is empty",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "registry-factory.test.ts: a factory over a list holding a refused unit throws naming the unit and its parts",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/registry-factory.test.ts",
+                "title": "a factory over a list holding a refused unit throws naming the unit and its parts",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/registry-factory.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 207,
+            "titles": [
+              {
+                "title": "empty and shipped registries are independent and the shipped list is empty",
+                "result": "pass"
+              },
+              {
+                "title": "a factory over a list holding a refused unit throws naming the unit and its parts",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 237,
+            "titles": [
+              {
+                "title": "units() returns each unit's claim rules exactly as registered, in order",
+                "result": "pass"
+              },
+              {
+                "title": "a refused unit is not returned by units()",
+                "result": "pass"
+              },
+              {
+                "title": "a value that is not a unit is refused without throwing",
+                "result": "pass"
+              },
+              {
+                "title": "two units claiming the same file name both register and both are returned by units()",
+                "result": "pass"
+              },
+              {
+                "title": "a duplicate language id is refused and the first unit is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "the stored unit is a deep-frozen copy with hooks bound at registration",
+                "result": "pass"
+              },
+              {
+                "title": "units() is a new list sorted by languageId whatever the registration order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "fa5673a34",
+        "ranAt": "2026-12-04T15:28:27.508Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "version-comparers.test.ts: semver and go-module versions are ordered, including build metadata and pseudo-versions",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+                "title": "semver and go-module versions are ordered, including build metadata and pseudo-versions",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "version-comparers.test.ts: a version the scheme cannot parse is uncomparable",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+                "title": "a version the scheme cannot parse is uncomparable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "version-comparers.test.ts: a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+                "title": "a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "version-comparers.test.ts: a scheme that is not provided is uncomparable, and a semver unit never calls its extra hook",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+                "title": "a scheme that is not provided is uncomparable, and a semver unit never calls its extra hook",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 234,
+            "titles": [
+              {
+                "title": "semver and go-module versions are ordered, including build metadata and pseudo-versions",
+                "result": "pass"
+              },
+              {
+                "title": "a version the scheme cannot parse is uncomparable",
+                "result": "pass"
+              },
+              {
+                "title": "a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable",
+                "result": "pass"
+              },
+              {
+                "title": "a scheme that is not provided is uncomparable, and a semver unit never calls its extra hook",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "0bd22c84c",
+        "ranAt": "2026-12-04T15:30:27.818Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "marker-catalogue.test.ts: every listed ecosystem file matches its ecosystem",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/marker-catalogue.test.ts",
+                "title": "every listed ecosystem file matches its ecosystem",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "marker-catalogue.test.ts: a different case, a non-marker file and a path match nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/marker-catalogue.test.ts",
+                "title": "a different case, a non-marker file and a path match nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "marker-catalogue.test.ts: version and known limit are present and every pattern is anchored",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/marker-catalogue.test.ts",
+                "title": "version and known limit are present and every pattern is anchored",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "marker-catalogue.test.ts: list holds exactly what match returns and cannot be changed",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/marker-catalogue.test.ts",
+                "title": "list holds exactly what match returns and cannot be changed",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/marker-catalogue.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 213,
+            "titles": [
+              {
+                "title": "every listed ecosystem file matches its ecosystem",
+                "result": "pass"
+              },
+              {
+                "title": "a different case, a non-marker file and a path match nothing",
+                "result": "pass"
+              },
+              {
+                "title": "version and known limit are present and every pattern is anchored",
+                "result": "pass"
+              },
+              {
+                "title": "list holds exactly what match returns and cannot be changed",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "e68ef3d2a",
+        "ranAt": "2026-12-04T15:32:12.566Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "tooling-provider.test.ts: every request is refused as permission-off, with no, a live or an aborted signal",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/tooling-provider.test.ts",
+                "title": "every request is refused as permission-off, with no, a live or an aborted signal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/tooling-provider.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 206,
+            "titles": [
+              {
+                "title": "every request is refused as permission-off, with no, a live or an aborted signal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "f13e13523",
+        "ranAt": "2026-12-04T15:43:12.079Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "draft-units.test.ts: the draft Gradle and Go units state the files they claim and the project kind each shows (attributing repository paths with these rules is proven by the gathering Story)",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/draft-units.test.ts",
+                "title": "the draft Gradle and Go units state the files they claim and the project kind each shows",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "draft-units.test.ts: the draft Gradle project kind states graph source tooling and the draft Go project kind states files, each with its time limit",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/draft-units.test.ts",
+                "title": "the draft Gradle project kind states graph source tooling and the draft Go project kind states files, each with its time limit",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "draft-units.test.ts: the draft units keep their test-file naming, typecheck command, test command and result format through registration (the build gate and analyzer using them is proven by the Story that switches them)",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/draft-units.test.ts",
+                "title": "the draft units keep their test-file naming, typecheck command, test command and result format through registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "draft-units.test.ts: the draft units keep their source suffixes through registration (leaving such files out of the unclaimed list is proven by the gathering Story)",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/language-coverage/__tests__/draft-units.test.ts",
+                "title": "the draft units keep their source suffixes through registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/draft-units.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 253,
+            "titles": [
+              {
+                "title": "the draft Gradle and Go units state the files they claim and the project kind each shows",
+                "result": "pass"
+              },
+              {
+                "title": "the draft Gradle project kind states graph source tooling and the draft Go project kind states files, each with its time limit",
+                "result": "pass"
+              },
+              {
+                "title": "the draft units keep their test-file naming, typecheck command, test command and result format through registration",
+                "result": "pass"
+              },
+              {
+                "title": "the draft units keep their source suffixes through registration",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

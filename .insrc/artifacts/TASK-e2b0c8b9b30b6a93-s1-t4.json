@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f27ac656-153a-4b33-88d3-0d91a8fece0c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.980Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Order versions for the semver, Go module and custom schemes",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#520",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b6ec723c094ed7e344ea51a1a893e75b577d2bfe5b2aea61447cc0972b78b9f9",
+        "at": "2026-12-04T15:05:09.980Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.981Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Order versions for the semver, Go module and custom schemes",
+    "summary": "versionComparersFactory.create() returns comparerFor(unit), which orders semver and Go module versions with the existing semver dependency, calls a custom unit's compareVersions hook under a guard, and answers 'uncomparable' for everything else. The ambient declaration in src/types/semver.d.ts gains the comparison function it needs.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "v1.2.3 and v1.2.3+incompatible are 'equal' under go-module, and the pseudo-version v0.0.0-20240101000000-abcdef123456 is 'less' than v0.1.0.",
+      "1.2 against 1.2.0 and any unparsable version are 'uncomparable'.",
+      "A custom hook's four answers are passed through; a hook that throws or returns anything else gives 'uncomparable', as does a scheme that is not provided.",
+      "A semver unit that also supplies compareVersions is ordered semantically and the hook is never called.",
+      "No new package is added, and the only change to src/types/semver.d.ts is the added declaration and its comment."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "version-comparers.test.ts: semver and go-module versions are ordered, including build metadata and pseudo-versions"
+      },
+      {
+        "level": "unit",
+        "name": "version-comparers.test.ts: a version the scheme cannot parse is uncomparable"
+      },
+      {
+        "level": "unit",
+        "name": "version-comparers.test.ts: a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable"
+      },
+      {
+        "level": "unit",
+        "name": "version-comparers.test.ts: a scheme that is not provided is uncomparable, and a semver unit never calls its extra hook"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

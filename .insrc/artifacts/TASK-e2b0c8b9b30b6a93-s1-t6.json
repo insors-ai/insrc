@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b28bbe07-7b62-4ade-8828-ce64b7731709",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:05:09.985Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Ship the tooling-session provider that refuses everything",
+      "parent": {
+        "entityId": "STORY-e2b0c8b9b30b6a93-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e2b0c8b9b30b6a93-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#522",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d2ee2042b1f2bd7c7edd08f1698a424c844af846a8424006b898fc4a4ee68565",
+        "at": "2026-12-04T15:05:09.986Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:05:09.987Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Ship the tooling-session provider that refuses everything",
+    "summary": "refusingToolingSessionProvider resolves every sessionFor call to a refusal with reason 'permission-off', so no project code can run before the permission gate of a later Story exists.",
+    "size": "S",
+    "order": 6,
+    "acceptanceChecks": [
+      "sessionFor resolves to a ToolingRefusal with reason 'permission-off' and a detail saying project tooling is not permitted, with no signal, a live signal and an aborted signal.",
+      "The implementation has no branch that builds a session and imports nothing that starts a process."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "tooling-provider.test.ts: every request is refused as permission-off, with no, a live or an aborted signal"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

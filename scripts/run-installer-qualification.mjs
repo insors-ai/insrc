@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { constants, existsSync } from 'node:fs';
 import { copyFile, readFile, realpath, statfs, writeFile } from 'node:fs/promises';
 import { machine, release } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { operationTimeBudgets } from '../src/installer/operation-time-budgets.mjs';
@@ -13,6 +13,7 @@ import { withRun } from './test-harness/process.mjs';
 import { parseArgs, runHarness } from './test-harness/run.mjs';
 import { withQualificationDeadline } from './qualification-containment.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { lifecycleQualificationArgs, planLifecycleQualification } from './installer-qualification-lifecycle.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
 
 const command = promisify(execFile);
@@ -76,12 +77,20 @@ export async function runInstallerQualificationPhase(spec) {
   const startedAt = performance.now();
   const checkout = await realpath(spec.checkout);
   const root = await realpath(spec.root);
-  const selection = parseArgs(checkout, spec.args);
   const { expectedEnvironment, expectedCandidate } = spec;
   const environment = await observeQualificationEnvironment(root, expectedEnvironment);
   if (environment.translation !== 'native') throw new Error('Translated execution cannot qualify a native release');
+  const lifecycle = spec.lifecycleScenarios === undefined ? undefined
+    : planLifecycleQualification(environment, spec.mode, spec.lifecycleScenarios);
+  const args = spec.args ?? (lifecycle ? [] : undefined);
+  if (!Array.isArray(args)) throw new Error('Expected qualification coordinator arguments');
+  if (lifecycle && args.some(arg => !/^--(?:concurrency|(?:build|file|run|cleanup)-ms)=\d+$/.test(arg))) {
+    throw new Error('Lifecycle scenario selection only accepts coordinator budgets and concurrency');
+  }
+  const selection = parseArgs(checkout, lifecycle ? [...args, ...lifecycleQualificationArgs(lifecycle)] : args);
   const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
   if (existsSync(activeLease)) throw new Error('Qualification checkout already has a retained coordinator');
+  const lifecycleLogs = new Set();
   let hostBefore, proof, run, status;
   try {
     const artifacts = await bindQualificationCandidateInputs(spec, checkout);
@@ -120,6 +129,29 @@ export async function runInstallerQualificationPhase(spec) {
       try { return await runHarness(checkout, selection, { ownedRun: run, ownedScope: scope }); }
       finally { clock.finishWork(); }
     }), { budgetMs: selection.budgets.runMs });
+    if (lifecycle && status.results.length) {
+      const { parseTapRun, resultOfTitle } = await import(pathToFileURL(join(checkout, 'out/daemon/steps/build-step/tap-results.js')).href);
+      const observations = new Map();
+      for (const result of status.results) {
+        const log = await realpath(resolve(checkout, result.log));
+        if (dirname(log) !== run.workspace) throw new Error('Lifecycle case log escaped the retained coordinator workspace');
+        lifecycleLogs.add(basename(log));
+        const tap = parseTapRun(await readFile(log, 'utf8'));
+        observations.set(result.file, { tap, result });
+      }
+      for (const row of lifecycle) {
+        if (row.status !== 'selected') continue;
+        row.cases = row.cases.map(test => {
+          const observation = observations.get(test.file);
+          const complete = observation?.result.code === 0 && !observation.result.coverageIncomplete
+            && !observation.result.timedOut && !observation.result.interrupted && !observation.result.unconfirmed;
+          return { ...test, result: observation ? resultOfTitle(observation.tap, test.title) : 'not found', fileComplete: complete,
+            ...(observation && { log: basename(observation.result.log) }) };
+        });
+        row.fixtureResult = row.cases.every(test => test.result === 'pass' && test.fileComplete) ? 'pass' : 'fail';
+      }
+      if (lifecycle.some(row => row.fixtureResult === 'fail')) status.code = 1;
+    }
     return status;
   } finally {
     if (proof && hostBefore) {
@@ -127,7 +159,7 @@ export async function runInstallerQualificationPhase(spec) {
       const cleanupPath = run && join(run.workspace, 'cleanup.json');
       const cleanup = cleanupPath && existsSync(cleanupPath) ? JSON.parse(await readFile(cleanupPath, 'utf8')) : null;
       const evidence = [];
-      for (const name of ['results.json', 'prepared.json', 'cleanup.json', 'child-results.jsonl']) {
+      for (const name of ['results.json', 'prepared.json', 'cleanup.json', 'child-results.jsonl', ...lifecycleLogs]) {
         const source = run && join(run.workspace, name);
         if (source && existsSync(source)) {
           await copyFile(source, join(proof.evidenceDirectory, name), constants.COPYFILE_EXCL);
@@ -136,7 +168,8 @@ export async function runInstallerQualificationPhase(spec) {
       }
       const scope = environment.virtualization === 'host' ? 'host-smoke' : 'guest-phase';
       const report = { schemaVersion: 1, scope, admission: proof, candidate: expectedCandidate, hostSentinel: { before: hostBefore, after: hostAfter },
-        runId: run?.runId, copyFrom: run?.workspace, resultCode: status?.code ?? 1, cleanup, evidence };
+        runId: run?.runId, copyFrom: run?.workspace, resultCode: status?.code ?? 1, cleanup, evidence,
+        ...(lifecycle && { lifecycleFixtures: lifecycle }) };
       await writeFile(join(proof.evidenceDirectory, 'phase.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
       if (hostBefore !== hostAfter || cleanup?.confirmedClosed !== true || cleanup.closureMode !== 'owned-groups'
         || cleanup.cancellationErrors.length || cleanup.evidenceErrors.length || existsSync(activeLease)) {

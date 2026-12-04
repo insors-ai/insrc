@@ -1,0 +1,47 @@
+{
+  "runId": "4fb3af4c-39f9-4b53-a055-fd3c9dfa3fd9",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts",
+      "childId": "295b3503-0a3c-4cfb-9084-3c4dbaf5c531",
+      "log": ".insrc/tmp/test-harness/runs/4fb3af4c-39f9-4b53-a055-fd3c9dfa3fd9/0-vscode-plugin_src_panels___tests___scratch-mapped-typing.test.ts.log",
+      "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/4fb3af4c-39f9-4b53-a055-fd3c9dfa3fd9/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/4fb3af4c-39f9-4b53-a055-fd3c9dfa3fd9/cleanup.json",
+  "incomplete": false
+}

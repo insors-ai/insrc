@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
 import { EditorState } from '@milkdown/kit/prose/state';
+import { findWrapping, ReplaceAroundStep } from '@milkdown/kit/prose/transform';
 import { createScratchBackgroundCodec } from '../scratch-markdown-codec.js';
 import { ScratchDatedProjection } from '../scratch-dated-projection.js';
 import { mapScratchDateLabels,scanScratchDateLabels,scratchDateLabelAt,scratchDateLabelOwner,currentScratchDateLabels } from '../scratch-date-labels.js';
@@ -53,6 +54,36 @@ test('mapped owners refuse metadata deletion foreign Docs and inserted headings 
  assert.equal(mapper.append(state.tr.insert(header.headerTo+1,heading)),undefined);
  assert.equal(mapper.snapshot().document,before.document);assert.equal(mapper.snapshot().prefix,0);
  const accepted=mapper.append(state.tr.insertText('safe',header.headerTo+1));assert.ok(accepted);assert.notEqual(accepted.snapshot.document,accepted.snapshot.baseline.document);
+ // A wrapper's unchanged gap still moves intervening metadata under a new
+ // parent. Its two changed endpoints cannot be checked as separate bodies.
+ const range=document.resolve(header.headerTo).blockRange(document.resolve(shape.days[1]!.entries[0]!.to));assert.ok(range);
+ const wrapping=findWrapping(range,state.schema.nodes['blockquote']!);assert.ok(wrapping);
+ const wrap=state.tr.wrap(range,wrapping);assert.ok(wrap.steps[0] instanceof ReplaceAroundStep);
+ assert.equal(consume(ScratchDatedMap.scan(shape)).append(wrap),undefined);
+ const localRange=document.resolve(header.headerTo).blockRange(document.resolve(header.to));assert.ok(localRange);
+ const localWrapping=findWrapping(localRange,state.schema.nodes['blockquote']!);assert.ok(localWrapping);
+ assert.ok(consume(ScratchDatedMap.scan(shape)).append(state.tr.wrap(localRange,localWrapping)),'one-body wrapping remains valid');
+});
+
+test('mapped body boundaries include newly inserted paragraphs and preserve exact metadata ends',async()=>{
+ const pane=new ScratchDatedProjection(undefined,{delayMs:0,mappedBody:()=>true});
+ try{
+  let state=EditorState.create({doc:codec.parse(source),plugins:[pane.plugin]});await ready(pane);
+  const shape=pane.state.shape!;assert.equal(shape.kind,'dated');if(shape.kind!=='dated')return;
+  const start=shape.days[0]!.entries[0]!.headerTo;
+  let labels=consume(scanScratchDateLabels(state.doc,shape,1))!;
+  const tr=state.tr.insert(start,state.schema.nodes['paragraph']!.create());state=state.apply(tr);
+  assert.ok(pane.state.mapped);labels=mapScratchDateLabels(labels,pane.state.mapped)!;
+  for(let i=0;i<20;i++){
+   state=state.apply(state.tr.insertText('x',start+1+i));assert.ok(pane.state.mapped);
+   labels=mapScratchDateLabels(labels,pane.state.mapped)!;assert.ok(labels);
+  }
+  const mapped=pane.state.shape!;assert.equal(mapped.kind,'dated');if(mapped.kind!=='dated')return;
+  assert.equal(mapped.days[0]!.entries[0]!.headerTo,start);
+  const fresh=consume(scanScratchDated(state.doc));assert.equal(fresh.kind,'dated');if(fresh.kind!=='dated')return;
+  assert.deepEqual(mapped.days,fresh.days);
+  assert.deepEqual(labels.labels,consume(scanScratchDateLabels(state.doc,fresh,2))!.labels);
+ }finally{pane.dispose();}
 });
 
 test('ScratchMappedTypingPresentation: configured browser widgets and collapse stay stable across trusted prose code and table edits plus idle compaction',async()=>{

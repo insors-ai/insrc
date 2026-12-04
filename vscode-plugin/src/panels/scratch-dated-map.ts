@@ -49,20 +49,23 @@ export class ScratchDatedMap {
     if(tr.before!==this.document||!tr.docChanged)return;
     const incoming:StepMap[]=[],presentation=scratchHeadingIdsOnly(tr),oldPrefix=this.maps.length;
     let charged=0,last=this.lastBody;
-    const point=(position:number)=>{for(const map of this.maps)position=map.map(position);for(const map of incoming)position=map.map(position);return position;};
+    const point=(position:number,assoc=1)=>{for(const map of this.maps)position=map.map(position,assoc);for(const map of incoming)position=map.map(position,assoc);return position;};
     const inverse=(position:number)=>{for(let i=incoming.length-1;i>=0;i--)position=incoming[i]!.invert().map(position);for(let i=oldPrefix-1;i>=0;i--)position=this.maps[i]!.invert().map(position);return position;};
     const contains=(index:number,from:number,to:number):boolean=>{
       const body=this.bodies[index];if(!body)return false;
       let start:number,end:number;
       const cached=this.cachedBody;
-      if(cached?.index===index&&cached.prefix===oldPrefix){start=cached.from;end=cached.to;for(const map of incoming){start=map.map(start);end=map.map(end);}}
-      else{start=point(body.from);end=point(body.to);}
+      if(cached?.index===index&&cached.prefix===oldPrefix){start=cached.from;end=cached.to;for(const map of incoming){start=map.map(start,-1);end=map.map(end);}}
+      else{start=point(body.from,-1);end=point(body.to);}
       return from>=start&&to<=end;
     };
     for(const step of tr.steps){
       if(!presentation){
         const ranges:{from:number;to:number}[]=[];
         step.getMap().forEach((from,to)=>ranges.push({from,to}));
+        // The preserved gap can contain metadata even when both replacement
+        // endpoints lie in bodies. Structural wrapping must stay in ONE body.
+        if(step instanceof ReplaceAroundStep){ranges.length=0;ranges.push({from:step.from,to:step.to});}
         if(step instanceof AddMarkStep||step instanceof RemoveMarkStep)ranges.push({from:step.from,to:step.to});
         else if(step instanceof AttrStep)ranges.push({from:step.pos,to:step.pos+1});
         else if(!(step instanceof ReplaceStep)&&!(step instanceof ReplaceAroundStep))return;
@@ -85,8 +88,8 @@ export class ScratchDatedMap {
     }
     for(const map of incoming)this.maps.push(map);this.bytes+=charged;this.document=tr.doc;this.lastBody=last;
     const body=this.bodies[last];if(body){let from=body.from,to=body.to;const cached=this.cachedBody;
-      if(cached?.index===last&&cached.prefix===oldPrefix){from=cached.from;to=cached.to;for(const map of incoming){from=map.map(from);to=map.map(to);}}
-      else for(const map of this.maps){from=map.map(from);to=map.map(to);}
+      if(cached?.index===last&&cached.prefix===oldPrefix){from=cached.from;to=cached.to;for(const map of incoming){from=map.map(from,-1);to=map.map(to);}}
+      else for(const map of this.maps){from=map.map(from,-1);to=map.map(to);}
       this.cachedBody={prefix:this.maps.length,index:last,from,to};
     }
     return Object.freeze({before:tr.before,snapshot:this.snapshot(),maps:Object.freeze(incoming)});
@@ -96,11 +99,11 @@ export class ScratchDatedMap {
  * operation. Ordinary consumers can read kind/document/title/Undated lazily. */
 export function mappedScratchDatedShape(snapshot:ScratchDatedMapSnapshot):Classified{
   if(!trusted.has(snapshot))throw new Error('Foreign dated mapping');
-  const base=snapshot.baseline,point=(value:number)=>snapshot.map(value);
+  const base=snapshot.baseline,point=(value:number)=>snapshot.map(value),headerEnd=(value:number)=>snapshot.map(value,-1);
   let days:Extract<Classified,{kind:'dated'}>['days']|undefined;
-  const undated=base.undated?Object.freeze({...base.undated,from:point(base.undated.from),headerTo:point(base.undated.headerTo),to:point(base.undated.to)}):undefined;
-  if(base.kind==='legacy')return Object.freeze({kind:'legacy',document:snapshot.document,titleTo:point(base.titleTo),undated:undated!});
-  return Object.freeze({kind:'dated',document:snapshot.document,titleTo:point(base.titleTo),...(undated?{undated}:{}),get days(){
-    return days??=Object.freeze(base.days.map(day=>Object.freeze({...day,from:point(day.from),headerTo:point(day.headerTo),to:point(day.to),entries:Object.freeze(day.entries.map(entry=>Object.freeze({...entry,from:point(entry.from),headerTo:point(entry.headerTo),to:point(entry.to)})))})));
+  const undated=base.undated?Object.freeze({...base.undated,from:point(base.undated.from),headerTo:headerEnd(base.undated.headerTo),to:point(base.undated.to)}):undefined;
+  if(base.kind==='legacy')return Object.freeze({kind:'legacy',document:snapshot.document,titleTo:headerEnd(base.titleTo),undated:undated!});
+  return Object.freeze({kind:'dated',document:snapshot.document,titleTo:headerEnd(base.titleTo),...(undated?{undated}:{}),get days(){
+    return days??=Object.freeze(base.days.map(day=>Object.freeze({...day,from:point(day.from),headerTo:headerEnd(day.headerTo),to:point(day.to),entries:Object.freeze(day.entries.map(entry=>Object.freeze({...entry,from:point(entry.from),headerTo:headerEnd(entry.headerTo),to:point(entry.to)})))})));
   }});
 }

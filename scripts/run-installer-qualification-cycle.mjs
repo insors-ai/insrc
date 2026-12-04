@@ -1,0 +1,113 @@
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { join, relative, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
+
+const id = /^[a-z0-9][a-z0-9-]{0,95}$/;
+const validId = value => typeof value === 'string' && id.test(value);
+const sentinel = /^[a-f0-9]{64}$/;
+
+async function readOptional(path) {
+  try { return JSON.parse(await readFile(path, 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+}
+
+async function writeOnce(path, value) {
+  await writeFile(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+}
+
+export async function verifyPhaseClosure(evidenceRoot) {
+  const report = await readOptional(join(evidenceRoot, 'phase.json'));
+  if (!report || !sentinel.test(report.hostSentinel?.before ?? '') || report.hostSentinel.before !== report.hostSentinel.after
+    || !Array.isArray(report.evidence) || report.evidence.length === 0 || !Number.isInteger(report.resultCode)
+    || report.cleanup?.confirmedClosed !== true
+    || report.cleanup.closureMode !== 'owned-groups' || report.cleanup.cancellationErrors.length
+    || report.cleanup.evidenceErrors.length) throw new Error('Phase has no matching sentinel and positive owned closure');
+  for (const item of report.evidence) {
+    if (!isDeepStrictEqual(await describeQualificationEvidence(evidenceRoot, item.path), item)) {
+      throw new Error(`Retained qualification evidence changed: ${item.path}`);
+    }
+  }
+  return { report, phase: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
+}
+
+/** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */
+export async function runRetainedQualificationPhase(config, phaseId) {
+  if (!validId(config.cycle) || !validId(config.target) || !validId(phaseId) || !Array.isArray(config.phases)
+    || config.phases.some(phase => !validId(phase.id)) || new Set(config.phases.map(phase => phase.id)).size !== config.phases.length) {
+    throw new Error('Invalid qualification cycle identity');
+  }
+  const requested = config.phases.filter(phase => phase.id === phaseId);
+  if (requested.length !== 1) throw new Error('Expected exactly one planned phase');
+  const phase = requested[0];
+  if (!['bundle', 'dev', 'shared'].includes(phase.mode) || !['manual', 'vscode', 'jetbrains', 'suite'].includes(phase.surface)
+    || !['fixture', 'candidate', 'unavailable', 'deferred'].includes(phase.kind)) throw new Error('Invalid qualification phase');
+  const root = await realpath(config.root);
+  const cycle = join(root, config.cycle, config.target);
+  await mkdir(cycle, { recursive: true, mode: 0o700 });
+  if (await realpath(cycle) !== cycle) throw new Error('Aliased qualification journal');
+  const configSha256 = createHash('sha256').update(JSON.stringify(config)).digest('hex');
+  const journal = join(cycle, `${phaseId}.start.json`);
+  const outcome = join(cycle, `${phaseId}.outcome.json`);
+  const key = { target: config.target, mode: phase.mode, surface: phase.surface, id: phaseId };
+  const start = { schemaVersion: 1, ...key, configSha256, startedAt: new Date().toISOString(), kind: phase.kind };
+  for (const earlier of config.phases.slice(0, config.phases.indexOf(phase))) {
+    const record = await readOptional(join(cycle, `${earlier.id}.outcome.json`));
+    if (record?.configSha256 !== configSha256 || !['confirmed', 'not-run'].includes(record.closure)) {
+      throw new Error(`Previous qualification phase has no proven closure: ${earlier.id}`);
+    }
+    if (record.closure === 'confirmed') {
+      const { phase: verified } = await verifyPhaseClosure(earlier.spec.evidenceRoot);
+      if (!isDeepStrictEqual(record.phaseEvidence, verified)) throw new Error(`Previous phase evidence changed: ${earlier.id}`);
+    }
+  }
+  const prior = await readOptional(outcome);
+  if (prior) {
+    if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
+    if (prior.closure === 'confirmed') {
+      const { phase: verified } = await verifyPhaseClosure(phase.spec.evidenceRoot);
+      if (!isDeepStrictEqual(prior.phaseEvidence, verified)) throw new Error('Retained phase report changed');
+    }
+    return prior;
+  }
+
+  await writeOnce(journal, start);
+  let result;
+  if (phase.kind === 'unavailable' || phase.kind === 'deferred') {
+    if (typeof phase.reason !== 'string' || !phase.reason.trim()) throw new Error('An unavailable or deferred phase requires an exact reason');
+    result = { status: phase.kind, closure: 'not-run', reason: phase.reason };
+  } else {
+    const evidenceRoot = await realpath(phase.spec.evidenceRoot);
+    const suffix = relative(root, evidenceRoot);
+    if (!suffix || suffix === '..' || suffix.startsWith('../')) throw new Error('Qualification evidence must be under its owned cycle root');
+    let failed;
+    try {
+      await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(phase.spec);
+    } catch (error) { failed = error.message; }
+    try {
+      const { report, phase: phaseEvidence } = await verifyPhaseClosure(evidenceRoot);
+      result = { status: failed || report.resultCode !== 0 ? 'failed' : 'passed', closure: 'confirmed', phaseEvidence,
+        reportScope: report.scope, ...(failed && { reason: failed }) };
+    } catch (error) {
+      result = { status: 'failed', closure: 'uncertain', reason: [failed, error.message].filter(Boolean).join('. ') };
+    }
+  }
+  const final = { ...start, ...result, finishedAt: new Date().toISOString() };
+  await writeOnce(outcome, final);
+  return final;
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  try {
+    const config = JSON.parse(await readFile(process.argv[2], 'utf8'));
+    const outcome = await runRetainedQualificationPhase(config, process.argv[3]);
+    process.stdout.write(JSON.stringify(outcome) + '\n');
+    process.exitCode = outcome.status === 'failed' ? 1 : 0;
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  }
+}

@@ -131,6 +131,7 @@ test('usb-macos-slow-profile-propagates-guarded-fixture-and-supervisor-deadlines
       assert.equal(installerFixtureWaits('darwin'), undefined);
       assert.equal(config.coordinator.fileMs, 600_000);
       assert.deepEqual(installerHostModes('darwin'), ['bundle', 'dev']);
+      assert.deepEqual(installerHostModes('linux', 'bundle'), ['bundle']);
       assert.throws(() => verifyUsbMacosQualificationTiming(request), /admitted slow-vm/);
     } else {
       const observed = verifyUsbMacosQualificationTiming(request);

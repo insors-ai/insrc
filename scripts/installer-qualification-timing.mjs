@@ -32,9 +32,9 @@ export function verifyUsbMacosQualificationTiming({ platform, coordinator, concu
 
 /** Apply the approved slow case bound to one selected mode per invocation. */
 export function installerHostModes(platform = process.platform, mode = process.env.INSRC_QUALIFICATION_HOST_MODE) {
-  if (!installerFixtureWaits(platform)) return ['bundle', 'dev'];
+  if (mode === undefined && !installerFixtureWaits(platform)) return ['bundle', 'dev'];
   if (mode !== 'bundle' && mode !== 'dev') {
-    throw new Error('Slow macOS installer host qualification requires one explicit bundle or dev mode');
+    throw new Error('Installer host qualification requires one explicit bundle or dev mode');
   }
   return [mode];
 }

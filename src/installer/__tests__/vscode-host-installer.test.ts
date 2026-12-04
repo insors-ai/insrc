@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -28,12 +28,12 @@ const slowTiming = installerFixtureWaits();
 type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
 
 function editor(): { main: string; cli: string } | undefined {
+  const executable = process.env['INSRC_VSCODE_TEST_EXECUTABLE'];
   if (process.platform === 'darwin') {
-    const root = '/Applications/Visual Studio Code.app/Contents';
-    const main = join(root, 'MacOS/Code'), cli = join(root, 'Resources/app/bin/code');
+    const main = executable ?? '/Applications/Visual Studio Code.app/Contents/MacOS/Code';
+    const cli = join(dirname(dirname(main)), 'Resources/app/bin/code');
     return existsSync(main) && existsSync(cli) ? { main, cli } : undefined;
   }
-  const executable = process.env['INSRC_VSCODE_TEST_EXECUTABLE'];
   return process.platform === 'linux' && executable && existsSync(executable)
     ? { main: executable, cli: executable } : undefined;
 }
@@ -201,9 +201,9 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
 }
 
 const host = editor();
-if (slowTiming) {
-  for (const mode of installerHostModes()) test(`packaged VS Code ${mode} host on slow macOS`, {
-    skip: !host && 'requires a local VS Code host', timeout: slowTiming.scenarioMs,
+if (slowTiming || process.env['INSRC_QUALIFICATION_HOST_MODE']) {
+  for (const mode of installerHostModes()) test(`packaged VS Code ${mode} host ${slowTiming ? 'on slow macOS' : 'on current target'}`, {
+    skip: !host && 'requires a local VS Code host', timeout: slowTiming?.scenarioMs ?? 720_000,
   }, async t => {
     assert.ok(host);
     const result = await runScenario(mode, host);

@@ -2,13 +2,14 @@ import '../src/installer/qualification-time-budgets.mjs';
 import { execFile } from 'node:child_process';
 import { constants, existsSync } from 'node:fs';
 import { copyFile, readFile, realpath, statfs, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { machine, release } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { operationTimeBudgets } from '../src/installer/operation-time-budgets.mjs';
 import { createRun } from './test-harness/context.mjs';
-import { npmEntrypoint } from './test-harness/build.mjs';
+import { BUILD_INPUTS, npmEntrypoint } from './test-harness/build.mjs';
 import { withRun } from './test-harness/process.mjs';
 import { parseArgs, runHarness } from './test-harness/run.mjs';
 import { withQualificationDeadline } from './qualification-containment.mjs';
@@ -54,12 +55,16 @@ export async function bindQualificationCandidateInputs(spec, checkout) {
     if (!sha256 || files?.[role]?.sha256 !== sha256) throw new Error(`Required qualification artifact is unavailable or mismatched: ${role}`);
   }
   const filesToVerify = Object.keys(expectedDigests).map(role => files[role]);
-  const dev = candidate.dev;
+  await verifyCheckoutIdentity(candidate.dev, checkout, [candidate.dev?.predecessorCommit, candidate.dev?.sourceCommit]);
+  return filesToVerify;
+}
+
+async function verifyCheckoutIdentity(dev, checkout, commits) {
   if (!dev || typeof dev.branch !== 'string' || !dev.branch.trim()) {
     throw new Error('Exact dev candidate identity requires a named branch');
   }
-  for (const commit of [dev.predecessorCommit, dev.sourceCommit]) {
-    if (!/^[a-f0-9]{40,64}$/.test(commit)) throw new Error('Expected a full dev commit ID');
+  for (const commit of commits) {
+    if (typeof commit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)) throw new Error('Expected a full dev commit ID');
     const resolved = (await command('git', ['rev-parse', '--verify', `${commit}^{commit}`], { cwd: checkout, timeout: 30_000 })).stdout.trim();
     if (resolved !== commit) throw new Error('Dev candidate commit identity mismatch');
   }
@@ -69,15 +74,24 @@ export async function bindQualificationCandidateInputs(spec, checkout) {
   if (!branch || branch !== dev.branch) throw new Error('Qualification checkout is not on the selected dev branch');
   const origin = (await command('git', ['remote', 'get-url', 'origin'], { cwd: checkout, timeout: 30_000 })).stdout.trim();
   if (origin !== dev.repository) throw new Error('Qualification checkout remote identity mismatch');
-  return filesToVerify;
 }
 
 /** Run one selected, owned guest phase and retain verifiable admission and cleanup evidence. */
 export async function runInstallerQualificationPhase(spec) {
+  return runPhase(spec, false);
+}
+
+/** A controlled test phase has real target observations but cannot qualify release inputs. */
+export async function runInstallerFixturePhase(spec) {
+  return runPhase(spec, true);
+}
+
+async function runPhase(spec, fixture) {
   const startedAt = performance.now();
   const checkout = await realpath(spec.checkout);
   const root = await realpath(spec.root);
-  const { expectedEnvironment, expectedCandidate } = spec;
+  const { expectedEnvironment } = spec;
+  const expectedCandidate = fixture ? null : spec.expectedCandidate;
   const environment = await observeQualificationEnvironment(root, expectedEnvironment);
   if (environment.translation !== 'native') throw new Error('Translated execution cannot qualify a native release');
   const lifecycle = spec.lifecycleScenarios === undefined ? undefined
@@ -93,7 +107,21 @@ export async function runInstallerQualificationPhase(spec) {
   const lifecycleLogs = new Set();
   let hostBefore, proof, run, status;
   try {
-    const artifacts = await bindQualificationCandidateInputs(spec, checkout);
+    const expectedRuntime = fixture ? spec.fixtureRuntime : expectedCandidate?.runtime;
+    const privateRuntime = spec.files?.privateRuntime;
+    let artifacts;
+    if (fixture) {
+      await verifyCheckoutIdentity(spec.fixtureSource, checkout, [spec.fixtureSource?.sourceCommit]);
+      const gitStatus = await command('git', ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS],
+        { cwd: checkout, timeout: 30_000 });
+      if (gitStatus.stdout.trim()) throw new Error('Fixture qualification checkout has uncommitted build inputs');
+      if (!expectedRuntime || privateRuntime?.sha256 !== expectedRuntime.sha256 || process.versions.node !== '22.22.1') {
+        throw new Error('Fixture phase requires the verified Node 22.22.1 archive');
+      }
+      const actualExecutable = createHash('sha256').update(await readFile(await realpath(process.execPath))).digest('hex');
+      if (actualExecutable !== spec.executableSha256) throw new Error('Fixture runtime executable digest mismatch');
+      artifacts = [privateRuntime];
+    } else artifacts = await bindQualificationCandidateInputs(spec, checkout);
     const runtimeOptions = { cwd: checkout, timeout: 120_000 };
     const npmVersion = (await command(process.execPath, [npmEntrypoint(process.env), '--version'], runtimeOptions)).stdout.trim();
     const java = await command(spec.java.executable, ['-version'], runtimeOptions);
@@ -101,8 +129,8 @@ export async function runInstallerQualificationPhase(spec) {
     if (version !== spec.java.version) throw new Error('Qualification Java version mismatch');
     proof = await preflightInstallerQualification({ root, installation: spec.installation, protectedInstallation: spec.protectedInstallation,
       evidenceRoot: spec.evidenceRoot, scratchRoot: spec.scratchRoot, expectedEnvironment, environment,
-      runtime: { nodeVersion: process.versions.node, abi: process.versions.modules, npmVersion, sha256: spec.files.privateRuntime.sha256 },
-      expectedRuntime: expectedCandidate.runtime, artifacts, java: { executable: spec.java.executable, version },
+      runtime: { nodeVersion: process.versions.node, abi: process.versions.modules, npmVersion, sha256: privateRuntime.sha256 },
+      expectedRuntime, artifacts, java: { executable: spec.java.executable, version },
       minimumFreeBytes: spec.minimumFreeBytes, previousActorsClosed: !existsSync(activeLease),
       ...(expectedEnvironment.platform === 'darwin' && expectedEnvironment.profile === 'slow-vm' ? {
         usbMacosTiming: { ...spec.supervisor, coordinator: selection.budgets, concurrency: selection.concurrency,
@@ -159,15 +187,19 @@ export async function runInstallerQualificationPhase(spec) {
       const cleanupPath = run && join(run.workspace, 'cleanup.json');
       const cleanup = cleanupPath && existsSync(cleanupPath) ? JSON.parse(await readFile(cleanupPath, 'utf8')) : null;
       const evidence = [];
-      for (const name of ['results.json', 'prepared.json', 'cleanup.json', 'child-results.jsonl', ...lifecycleLogs]) {
+      const fixtureLogs = fixture ? (status?.results ?? []).map(result => basename(result.log)) : [];
+      const names = new Set(['results.json', 'prepared.json', 'cleanup.json', 'child-results.jsonl', ...lifecycleLogs, ...fixtureLogs]);
+      for (const name of names) {
         const source = run && join(run.workspace, name);
         if (source && existsSync(source)) {
           await copyFile(source, join(proof.evidenceDirectory, name), constants.COPYFILE_EXCL);
           evidence.push(await describeQualificationEvidence(proof.evidenceDirectory, name));
         }
       }
-      const scope = environment.virtualization === 'host' ? 'host-smoke' : 'guest-phase';
+      const scope = environment.virtualization === 'host' ? 'host-smoke' : fixture ? 'guest-fixture' : 'guest-phase';
       const report = { schemaVersion: 1, scope, admission: proof, candidate: expectedCandidate, hostSentinel: { before: hostBefore, after: hostAfter },
+        elapsedMs: Math.round(performance.now() - startedAt),
+        ...(fixture && { fixtureSource: spec.fixtureSource, executableSha256: spec.executableSha256 }),
         runId: run?.runId, copyFrom: run?.workspace, resultCode: status?.code ?? 1, cleanup, evidence,
         ...(lifecycle && { lifecycleFixtures: lifecycle }) };
       await writeFile(join(proof.evidenceDirectory, 'phase.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });

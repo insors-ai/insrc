@@ -711,8 +711,10 @@ export class ScratchEditorPane {
     const selection = window.getSelection(); if (!selection?.rangeCount) return;
     let touches = scratchSelectionInDate(selection.anchorNode) || scratchSelectionInDate(selection.focusNode);
     // Ordinary collapsed body typing does no projection/selection traversal.
-    if (!touches && !selection.isCollapsed && this.dateLabels) touches = !!this.crepe.editor.action(ctx =>
-      extractScratchVisibleSelection(ctx.get(editorViewCtx), selection.getRangeAt(0), this.dateLabels, this.datedHidden.ranges)?.dateLabels) || scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0));
+    if (!touches && !selection.isCollapsed) {
+      const mapped = this.crepe.editor.action(ctx => extractScratchVisibleSelection(ctx.get(editorViewCtx), selection.getRangeAt(0), this.dateLabels, this.datedHidden.ranges));
+      touches = !!mapped?.dateLabels || !mapped && scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0));
+    }
     if (!touches) return;
     event.preventDefault(); event.stopImmediatePropagation();
     this.dayStatus.textContent = 'Use the text editor to change dated section boundaries.'; this.dayStatus.hidden = false;

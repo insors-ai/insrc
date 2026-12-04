@@ -8,10 +8,10 @@
     "Webview noEmit pass"
   ],
   "sourceSha256": {
-    "vscode-plugin/src/panels/scratch-visible-selection.ts": "049faa76d1051dc1d35306aac9a8b1c672d9a192c7ce049a6406643a27441cf1",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "c653c9aed852c17f25c6920a4a139b26dcb43c558103c7c8eb91792ce1d30ea4",
+    "vscode-plugin/src/panels/scratch-visible-selection.ts": "3fa592332047a43ebae91b790f1e88ba745bb02018e4a1cf834e19cb9bbece6b",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "0799a63cbc6a6675db35660c76fe9e94f41e5ecc30ec6c836724703638d976bd",
     "vscode-plugin/src/panels/__tests__/scratch-date-selection.test.ts": "164abc1c074932dd8d65d09e9955df1e9ba9f63994b01487003f7a3b9e2230bf",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "77f4713b16e77db80cb07dd5ce986b0c46de05e554a6061ac3887ffb407b7930"
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "186dc4256ea33d8818e00d27863d1e15f1445ccd40c9715a1743763b4d167ed1"
   },
   "selfReview": [
     "Source interval traversal preserves textBetween separator/leaf behavior, substitutes only branded Doc-bound heading owners, rejects hidden/stale/disconnected/mixed opaque ranges.",
@@ -19,6 +19,8 @@
     "Explicit Send retains flush/version/draft and retention paths with additional label freshness fence. Selection never sends automatically.",
     "Date edit intent is intercepted before paste handlers and stale PM caret mutation. Ordinary collapsed body typing does no selection traversal.",
     "Analyzer identified panels as partial reuse; broad unrelated graph candidates were not used as evidence. Direct inspection reused existing source selection, clipboard and guard paths.",
-    "Production label publication remains disabled until Task4. Browser tests include synthetic selection/clipboard/edit events; trusted input and integrated native layout qualification are not claimed here."
-  ]
+    "Production label publication remains disabled until Task4. Browser tests include synthetic selection/clipboard/edit events; trusted input and integrated native layout qualification are not claimed here.",
+    "Registered verdict found stale intervening widgets in body-to-body selections. Fixed missing-table fallback refusal and exact rendered generation checks for every selected heading, with missing-table/generation-mismatch clipboard and Send regressions."
+  ],
+  "fixQualificationRun": "b0b78013-7626-443f-b810-f91ab0f14743"
 }

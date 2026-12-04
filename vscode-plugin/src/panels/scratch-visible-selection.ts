@@ -25,6 +25,17 @@ export function extractScratchVisibleSelection(view: EditorView, range: Range, l
   const document = view.state.doc;
   if (!view.dom.isConnected || !range.startContainer.isConnected || !range.endContainer.isConnected ||
     !view.dom.contains(range.startContainer) || !view.dom.contains(range.endContainer) || labels && !currentScratchDateLabels(document, labels)) return;
+  if (!labels && scratchRangeTouchesDate(view.dom, range)) return;
+  const rendered = (label: ScratchDateLabel): Element | undefined => {
+    if (!labels) return;
+    const owner = view.nodeDOM(label.nodePosition);
+    if (!(owner instanceof Element)) return;
+    const spans = owner.querySelectorAll('.scratch-date-label');
+    const span = spans.length === 1 ? spans[0] : undefined;
+    return span && span.getAttribute('data-scratch-date-label') === String(label.nodePosition) &&
+      span.getAttribute('data-scratch-date-generation') === String(labels.generation) &&
+      span.textContent === label.text && span.childNodes.length === 1 && span.firstChild?.nodeType === Node.TEXT_NODE ? span : undefined;
+  };
   const endpoint = (node: Node, offset: number, end: boolean): { position: number; label?: ScratchDateLabel; offset?: number } | undefined => {
     const element = elementAt(node);
     if (element?.closest('button,.scratch-day-hidden,.scratch-date-source,.cm-editor')) return;
@@ -32,9 +43,7 @@ export function extractScratchVisibleSelection(view: EditorView, range: Range, l
     if (!span) return { position: view.posAtDOM(node, offset) };
     if (!labels) return;
     const label = scratchDateLabelAt(labels, Number(span.getAttribute('data-scratch-date-label')));
-    const owner = label && view.nodeDOM(label.nodePosition);
-    if (!label || !owner?.contains(span) || span.textContent !== label.text || span.childNodes.length !== 1 || !span.firstChild ||
-      span.firstChild.nodeType !== Node.TEXT_NODE) return;
+    if (!label || rendered(label) !== span) return;
     const at = node === span ? offset === 0 ? 0 : offset === 1 ? label.text.length : -1 : node === span.firstChild ? offset : -1;
     if (!Number.isInteger(at) || at < 0 || at > label.text.length) return;
     return { position: end ? label.sourceTo : label.sourceFrom, label, offset: at };
@@ -53,6 +62,7 @@ export function extractScratchVisibleSelection(view: EditorView, range: Range, l
         if (first) first = false; else text += '\n\n';
       }
       if (owned) {
+        if (!rendered(owned)) throw new Error('Stale rendered date label.');
         used = true;
         text += owned.text.slice(start.label === owned ? start.offset : 0, end.label === owned ? end.offset : owned.text.length);
         return false;

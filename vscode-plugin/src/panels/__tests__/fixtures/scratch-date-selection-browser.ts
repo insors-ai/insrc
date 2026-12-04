@@ -28,7 +28,7 @@ void (async () => {
       const table = labels; if(!table || !currentScratchDateLabels(state.doc,table)) return base;
       return base.add(state.doc,table.labels.flatMap(record=>[
         Decoration.inline(record.sourceFrom,record.sourceTo,{style:'display:none','aria-hidden':'true'}),
-        Decoration.widget(record.sourceFrom,()=>{const span=document.createElement('span');span.className='scratch-date-label';span.dataset['scratchDateLabel']=String(record.nodePosition);span.contentEditable='false';span.textContent=record.text;return span;},{key:`date:${record.nodePosition}:${table.generation}`,side:1,ignoreSelection:true})
+        Decoration.widget(record.sourceFrom,()=>{const span=document.createElement('span');span.className='scratch-date-label';span.dataset['scratchDateLabel']=String(record.nodePosition);span.dataset['scratchDateGeneration']=String(table.generation);span.contentEditable='false';span.textContent=record.text;return span;},{key:`date:${record.nodePosition}:${table.generation}`,side:1,ignoreSelection:true})
       ]));
     };
     view.dispatch(view.state.tr.setMeta('test-date-labels',true).setMeta('addToHistory',false));
@@ -67,6 +67,14 @@ void (async () => {
     select(entry.firstChild!,0,entry.firstChild!,entry.textContent!.length);
     const stale=labels;labels=undefined;pane['dateLabels']=undefined;pane['selectionChanged']();ensure(pane['send'].hidden,'unowned display refuses Send');
     const staleData=new DataTransfer(),staleCopy=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:staleData});entry.dispatchEvent(staleCopy);ensure(staleCopy.defaultPrevented&&staleData.types.length===0,'unowned display refuses copy');
+    const firstBody=body.firstChild!, lastBody=[...view.dom.querySelectorAll('p')].find(p=>p.textContent==='Second body.')!.firstChild!;
+    const bodyToBody=select(firstBody,0,lastBody,6);
+    ensure(!read(bodyToBody),'missing-table body-to-body selection refuses');
+    const mixedStaleData=new DataTransfer(),mixedStaleCopy=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:mixedStaleData});body.dispatchEvent(mixedStaleCopy);
+    ensure(mixedStaleCopy.defaultPrevented&&mixedStaleData.types.length===0,'missing-table mixed copy cannot expose ISO');
+    labels=build(2);pane['dateLabels']=labels;
+    ensure(!read(bodyToBody),'intervening widget generation mismatch refuses');pane['selectionChanged']();ensure(pane['send'].hidden,'stale intervening widget refuses Send');
+    const generationCopy=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:new DataTransfer()});body.dispatchEvent(generationCopy);ensure(generationCopy.defaultPrevented,'generation mismatch copy blocked');
     labels=stale;pane['dateLabels']=labels;
     const detached=entry.cloneNode(true);const oldRange=document.createRange();oldRange.selectNodeContents(detached);ensure(!read(oldRange),'disconnected selection refuses');
     ensure(view.state.doc===doc && pane['crepe']!.getMarkdown()===markdown,'source untouched');

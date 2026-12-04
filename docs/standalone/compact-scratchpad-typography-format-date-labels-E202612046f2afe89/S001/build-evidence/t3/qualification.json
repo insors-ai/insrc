@@ -1,0 +1,24 @@
+{
+  "task": "6f2afe894cbc8550/s1/t3",
+  "baseline": "80205ffc9a88d301b0d33bd404022ca986a7a9fa",
+  "qualificationCheckout": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f",
+  "tests": "6 passed in selection, existing pane and dated guard suites",
+  "typechecks": [
+    "Extension noEmit pass",
+    "Webview noEmit pass"
+  ],
+  "sourceSha256": {
+    "vscode-plugin/src/panels/scratch-visible-selection.ts": "049faa76d1051dc1d35306aac9a8b1c672d9a192c7ce049a6406643a27441cf1",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "c653c9aed852c17f25c6920a4a139b26dcb43c558103c7c8eb91792ce1d30ea4",
+    "vscode-plugin/src/panels/__tests__/scratch-date-selection.test.ts": "164abc1c074932dd8d65d09e9955df1e9ba9f63994b01487003f7a3b9e2230bf",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "77f4713b16e77db80cb07dd5ce986b0c46de05e554a6061ac3887ffb407b7930"
+  },
+  "selfReview": [
+    "Source interval traversal preserves textBetween separator/leaf behavior, substitutes only branded Doc-bound heading owners, rejects hidden/stale/disconnected/mixed opaque ranges.",
+    "Native body/code clipboard behavior remains owned by existing paths. Date copy writes plain text only; no hidden source aliases or control text.",
+    "Explicit Send retains flush/version/draft and retention paths with additional label freshness fence. Selection never sends automatically.",
+    "Date edit intent is intercepted before paste handlers and stale PM caret mutation. Ordinary collapsed body typing does no selection traversal.",
+    "Analyzer identified panels as partial reuse; broad unrelated graph candidates were not used as evidence. Direct inspection reused existing source selection, clipboard and guard paths.",
+    "Production label publication remains disabled until Task4. Browser tests include synthetic selection/clipboard/edit events; trusted input and integrated native layout qualification are not claimed here."
+  ]
+}

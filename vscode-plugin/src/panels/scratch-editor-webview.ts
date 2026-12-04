@@ -43,6 +43,8 @@ import { ScratchDatedCreation } from './scratch-dated-creation.js';
 import { captureScratchDatedStamp } from './scratch-dated-model.js';
 import { ScratchDatedGuard } from './scratch-dated-guard.js';
 import { ScratchDatedView } from './scratch-dated-view.js';
+import { extractScratchVisibleSelection, scratchRangeTouchesDate, scratchSelectionInDate } from './scratch-visible-selection.js';
+import type { ScratchDateLabelProjection } from './scratch-date-labels.js';
 import { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
 
 export interface ScratchPaneOptions {
@@ -82,7 +84,8 @@ export class ScratchEditorPane {
   private deleting: string | undefined;
   private disposed = false;
   private initialization: Promise<void> | undefined;
-  private selected: { readonly text: string; readonly doc: ProseNode } | undefined;
+  private dateLabels: ScratchDateLabelProjection | undefined;
+  private selected: { readonly text: string; readonly doc: ProseNode; readonly dateLabels?: ScratchDateLabelProjection } | undefined;
   private captured: ScratchSelectionSend | undefined;
   private pendingSelection: ScratchSelectionSend | undefined;
   private sendSequence = 0;
@@ -136,6 +139,7 @@ export class ScratchEditorPane {
     this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
     this.send = this.button('Send selection to chat', 'Send', () => {
       if (this.creating || this.pendingSelection) return;
+      const selectedLabels = this.selected?.dateLabels;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
       if (!captured) return;
       this.clearActionFailure();
@@ -150,7 +154,7 @@ export class ScratchEditorPane {
       }, 30_000);
       this.hideSend();
       void this.flusher.flush().then(result => {
-        if (result.draftSeq !== captured.draftSeq || this.state!.draftSeq !== captured.draftSeq || this.disposed || this.failed) throw new Error('Selection source changed; reselect and retry Send.');
+        if (result.draftSeq !== captured.draftSeq || this.state!.draftSeq !== captured.draftSeq || this.disposed || this.failed || selectedLabels && selectedLabels !== this.dateLabels) throw new Error('Selection source changed; reselect and retry Send.');
         this.post(captured);
       }).catch(error => {
         if (this.pendingSelection !== captured || this.disposed) return;
@@ -197,6 +201,8 @@ export class ScratchEditorPane {
     this.editorRoot.addEventListener('wheel', this.findScrollIntent, { passive: true, capture: true });
     this.editorRoot.addEventListener('touchstart', this.findScrollIntent, { passive: true, capture: true });
     root.addEventListener('scroll', this.hideSend, true);
+    root.addEventListener('copy', this.copyDateSelection, true);
+    for (const type of ['beforeinput', 'cut', 'paste']) root.addEventListener(type, this.protectDateSelection, true);
     root.addEventListener('paste', this.pasteFiles, true);
     root.addEventListener('drop', this.dropFiles, true);
     root.addEventListener('paste', this.pasteUrl, true);
@@ -619,7 +625,7 @@ export class ScratchEditorPane {
     const selected = this.selected, state = this.state;
     if (!selected || !state || !this.crepe || this.lockTransition || this.failed || this.deleting !== undefined || this.pendingSelection) return;
     const sameDocument = this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc === selected.doc);
-    if (!sameDocument || state.conflicted) {
+    if (!sameDocument || state.conflicted || selected.dateLabels && selected.dateLabels !== this.dateLabels) {
       this.retainedSelection.value = selected.text; this.retainedSelection.hidden = false;
       this.status.textContent = 'Selection source changed; reselect and retry Send.'; this.hideSend(); return;
     }
@@ -663,7 +669,7 @@ export class ScratchEditorPane {
     const selection = window.getSelection();
     if (!selection || selection.isCollapsed || !selection.anchorNode || !selection.focusNode ||
       !this.editorRoot.contains(selection.anchorNode) || !this.editorRoot.contains(selection.focusNode)) { this.hideSend(); return; }
-    let selected: { readonly text: string; readonly doc: ProseNode };
+    let selected: { readonly text: string; readonly doc: ProseNode; readonly dateLabels?: ScratchDateLabelProjection };
     try {
       selected = this.crepe.editor.action(ctx => {
         const view = ctx.get(editorViewCtx), range = selection.getRangeAt(0);
@@ -673,11 +679,15 @@ export class ScratchEditorPane {
         if ((code || endCode) && code !== endCode) throw new Error('Mixed code selection is not synchronized.');
         // Crepe forwards CodeMirror's selection to the outer ProseMirror state.
         // Its opaque node view cannot be mapped through posAtDOM.
-        const from = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.from : view.posAtDOM(range.startContainer, range.startOffset);
-        const to = code && code === focusElement?.closest('.cm-editor') ? view.state.selection.to : view.posAtDOM(range.endContainer, range.endOffset);
+        if (!code) {
+          const mapped = extractScratchVisibleSelection(view, range, this.dateLabels, this.datedHidden.ranges);
+          if (!mapped) throw new Error('Selection display is not current.');
+          return { text: mapped.text, doc: view.state.doc, ...(mapped.dateLabels ? { dateLabels: mapped.dateLabels } : {}) };
+        }
+        const { from, to } = view.state.selection;
         if (this.datedHidden.ranges.some(range => from < range.to && to > range.from)) throw new Error('Expand the day before sending its hidden content.');
         const text = view.state.doc.textBetween(from, to, '\n\n', node => node.type.name === 'hardbreak' ? '\n' : typeof node.attrs['alt'] === 'string' ? node.attrs['alt'] : '');
-        if (code && text !== selection.toString()) throw new Error('Code selection is not synchronized.');
+        if (text !== selection.toString()) throw new Error('Code selection is not synchronized.');
         return { text, doc: view.state.doc };
       });
     } catch { this.hideSend(); return; }
@@ -688,8 +698,28 @@ export class ScratchEditorPane {
     this.send.style.top = `${Math.max(4, Math.min(rect.bottom + 4, window.innerHeight - 40))}px`;
     this.send.hidden = false;
   };
+  private readonly copyDateSelection = (event: ClipboardEvent): void => {
+    if (!this.crepe || !(event.target instanceof Node) || !this.editorRoot.contains(event.target)) return;
+    const selection = window.getSelection(); if (!selection?.rangeCount || selection.isCollapsed) return;
+    const mapped = this.crepe.editor.action(ctx => extractScratchVisibleSelection(ctx.get(editorViewCtx), selection.getRangeAt(0), this.dateLabels, this.datedHidden.ranges));
+    if (!mapped?.dateLabels && (mapped || !scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0)))) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (mapped?.dateLabels && event.clipboardData) { event.clipboardData.clearData(); event.clipboardData.setData('text/plain', mapped.text); }
+  };
+  private readonly protectDateSelection = (event: Event): void => {
+    if (!this.crepe || !(event.target instanceof Node) || !this.editorRoot.contains(event.target)) return;
+    const selection = window.getSelection(); if (!selection?.rangeCount) return;
+    let touches = scratchSelectionInDate(selection.anchorNode) || scratchSelectionInDate(selection.focusNode);
+    // Ordinary collapsed body typing does no projection/selection traversal.
+    if (!touches && !selection.isCollapsed && this.dateLabels) touches = !!this.crepe.editor.action(ctx =>
+      extractScratchVisibleSelection(ctx.get(editorViewCtx), selection.getRangeAt(0), this.dateLabels, this.datedHidden.ranges)?.dateLabels) || scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0));
+    if (!touches) return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    this.dayStatus.textContent = 'Use the text editor to change dated section boundaries.'; this.dayStatus.hidden = false;
+  };
   private readonly keydown = (event: KeyboardEvent): void => {
     const target = event.target instanceof Element ? event.target : undefined;
+    if (event.key === 'Backspace' || event.key === 'Delete' || event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) { this.protectDateSelection(event); if (event.defaultPrevented) return; }
     const otherField = target?.closest('input,textarea,select') && target !== this.findBar.query;
     const findTarget = !!target && (this.editorRoot.contains(target) || this.findBar.element.contains(target));
     if (target && this.editorRoot.contains(target) && !target.closest('button,input,textarea,select') &&
@@ -746,6 +776,8 @@ export class ScratchEditorPane {
     this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
     for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
+    this.root.removeEventListener('copy', this.copyDateSelection, true);
+    for (const type of ['beforeinput', 'cut', 'paste']) this.root.removeEventListener(type, this.protectDateSelection, true);
     this.root.removeEventListener('paste', this.pasteFiles, true);
     this.root.removeEventListener('drop', this.dropFiles, true);
     this.root.removeEventListener('paste', this.pasteUrl, true);

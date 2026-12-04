@@ -377,3 +377,18 @@ As the first shape, but instead of asking git about folders the walk collects .g
 - **[[c10]]** `doc` `docs/plans/language-coverage-decisions.md:34` — "The fixed skips (`.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `__pycache__`) stay. The"
 - **[[c11]]** `doc` `docs/plans/language-coverage-decisions.md:143` — "22. **Fixed skipped folders:** `node_modules`, `.venv` and `__pycache__` are never entered, even"
 - **[[c12]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:113` — "export function enumerateManagers(repoPath: string, _targets: ReviewTargets): ManagerEnumeration {"
+- **[[c2]]** `code` `src/indexer/file-filter.ts:345` — "const ig = ignore();"
+- **[[c3]]** `code` `src/daemon/tools/git-isolation.ts:21` — "export const GIT_READ_ARGS = ["
+- **[[c4]]** `code` `src/workflow/security-review/content-identity.ts:100` — "export async function computeContentIdentity(repoPath: string, targets: ReviewTargets): Promise<string> {"
+- **[[c5]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c6]]** `code` `src/workflow/security-review/__tests__/dependency-advisories.test.ts:11` — "import test from 'node:test';"
+- **[[c7]]** `code` `src/daemon/db/drivers/rdbms-common.ts:2278` — "export async function withTimeout<T>("
+- **[[c8]]** `code` `src/indexer/embedder.ts:78` — "async function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {"
+- **[[c9]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c10]]** `doc` `docs/plans/language-coverage-decisions.md:34` — "The fixed skips (`.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `__pycache__`) stay. The"
+- **[[c11]]** `doc` `docs/plans/language-coverage-decisions.md:143` — "22. **Fixed skipped folders:** `node_modules`, `.venv` and `__pycache__` are never entered, even"
+- **[[c12]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"

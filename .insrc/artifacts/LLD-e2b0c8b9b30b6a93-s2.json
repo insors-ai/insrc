@@ -27,7 +27,7 @@
     "storyTitle": "Review every language a repository contains",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 3,
         "contentHash": "9312362dd6cf3c659f6b351bb80851f5db352640b837a0ee0532c7afd59ad82e",
@@ -38,9 +38,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T13:28:14.032Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). Approved by the user in chat on 2026-12-04 after two cross-design consistency checks and a controller check of the final fixes, accepting the four stated limits."
+        }
+      }
     },
-    "revision": 3
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

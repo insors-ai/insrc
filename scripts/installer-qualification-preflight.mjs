@@ -65,7 +65,8 @@ export async function preflightInstallerQualification({ root, installation, prot
     throw new Error('Qualification scratch must be in the fixture root, outside the installation and evidence directories');
   }
   if (await statIfPresent(endpoint)) throw new Error('Qualification endpoint is already occupied');
-  if (!isDeepStrictEqual(environment, expectedEnvironment) || environment.platform !== process.platform
+  const { baseline, ...expectedObservation } = expectedEnvironment;
+  if (typeof baseline !== 'string' || !baseline.trim() || !isDeepStrictEqual(environment, expectedObservation) || environment.platform !== process.platform
     || environment.processArchitecture !== process.arch) throw new Error('Native qualification baseline mismatch');
   if (!isDeepStrictEqual(runtime, expectedRuntime) || !runtime?.nodeVersion?.startsWith('22.')
     || runtime.nodeVersion !== process.versions.node || runtime.abi !== process.versions.modules
@@ -92,6 +93,6 @@ export async function preflightInstallerQualification({ root, installation, prot
     if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification prerequisite digest or size mismatch: ${reference.path}`);
     verified.push(observed);
   }
-  return { environment, runtime, java: { executable: javaPath, version: java.version }, artifacts: verified,
+  return { baseline, environment, runtime, java: { executable: javaPath, version: java.version }, artifacts: verified,
     home, endpoint, evidenceDirectory, scratchDirectory, freeBytes, timing, hostBefore: await snapshotQualificationHost(protectedInstallation) };
 }

@@ -36,25 +36,27 @@ export async function observeQualificationEnvironment(directory, target) {
     osVersion = /^VERSION_ID="?([^"\n]+)"?$/m.exec(os)?.[1] ?? osVersion;
     if (target.virtualization === 'orbstack' && !/orbstack/i.test(release())) throw new Error('Expected an OrbStack guest kernel');
   }
-  return { platform: process.platform, osVersion, kernelVersion: release(), baseline: target.baseline,
+  return { platform: process.platform, osVersion, kernelVersion: release(),
     processArchitecture: process.arch, kernelArchitecture, translation: translated ? 'translated' : 'native',
     virtualization: target.virtualization, filesystem, profile: operationTimeBudgets().profile };
 }
 
-async function bindCandidateInputs(spec, checkout) {
+export async function bindQualificationCandidateInputs(spec, checkout) {
   const { expectedCandidate: candidate, files } = spec;
   const expectedDigests = {
-    bundlePredecessor: candidate.bundle.predecessorArchiveSha256, bundleCandidate: candidate.bundle.archiveSha256,
-    bundleManifest: candidate.bundle.manifestSha256, privateRuntime: candidate.runtime.sha256,
-    bootstrap: candidate.scriptSha256, nativeBinding: candidate.nativeBindingSha256,
-    vscode: candidate.vscode.sha256, jetbrains: candidate.jetbrains.sha256,
+    bundlePredecessor: candidate?.bundle?.predecessorArchiveSha256, bundleCandidate: candidate?.bundle?.archiveSha256,
+    bundleManifest: candidate?.bundle?.manifestSha256, privateRuntime: candidate?.runtime?.sha256,
+    bootstrap: candidate?.scriptSha256, nativeBinding: candidate?.nativeBindingSha256,
+    vscode: candidate?.vscode?.sha256, jetbrains: candidate?.jetbrains?.sha256,
   };
   for (const [role, sha256] of Object.entries(expectedDigests)) {
-    if (!sha256 || files[role]?.sha256 !== sha256) throw new Error(`Required qualification artifact is unavailable or mismatched: ${role}`);
+    if (!sha256 || files?.[role]?.sha256 !== sha256) throw new Error(`Required qualification artifact is unavailable or mismatched: ${role}`);
   }
   const filesToVerify = Object.keys(expectedDigests).map(role => files[role]);
   const dev = candidate.dev;
-  if (!dev) throw new Error('Exact dev candidate identity is required');
+  if (!dev || typeof dev.branch !== 'string' || !dev.branch.trim()) {
+    throw new Error('Exact dev candidate identity requires a named branch');
+  }
   for (const commit of [dev.predecessorCommit, dev.sourceCommit]) {
     if (!/^[a-f0-9]{40,64}$/.test(commit)) throw new Error('Expected a full dev commit ID');
     const resolved = (await command('git', ['rev-parse', '--verify', `${commit}^{commit}`], { cwd: checkout, timeout: 30_000 })).stdout.trim();
@@ -63,7 +65,7 @@ async function bindCandidateInputs(spec, checkout) {
   const current = (await command('git', ['rev-parse', 'HEAD'], { cwd: checkout, timeout: 30_000 })).stdout.trim();
   if (current !== dev.sourceCommit) throw new Error('Qualification checkout is not at the selected candidate commit');
   const branch = (await command('git', ['branch', '--show-current'], { cwd: checkout, timeout: 30_000 })).stdout.trim();
-  if (branch !== dev.branch) throw new Error('Qualification checkout is not on the selected dev branch');
+  if (!branch || branch !== dev.branch) throw new Error('Qualification checkout is not on the selected dev branch');
   const origin = (await command('git', ['remote', 'get-url', 'origin'], { cwd: checkout, timeout: 30_000 })).stdout.trim();
   if (origin !== dev.repository) throw new Error('Qualification checkout remote identity mismatch');
   return filesToVerify;
@@ -82,7 +84,7 @@ export async function runInstallerQualificationPhase(spec) {
   if (existsSync(activeLease)) throw new Error('Qualification checkout already has a retained coordinator');
   let hostBefore, proof, run, status;
   try {
-    const artifacts = await bindCandidateInputs(spec, checkout);
+    const artifacts = await bindQualificationCandidateInputs(spec, checkout);
     const runtimeOptions = { cwd: checkout, timeout: 120_000 };
     const npmVersion = (await command(process.execPath, [npmEntrypoint(process.env), '--version'], runtimeOptions)).stdout.trim();
     const java = await command(spec.java.executable, ['-version'], runtimeOptions);

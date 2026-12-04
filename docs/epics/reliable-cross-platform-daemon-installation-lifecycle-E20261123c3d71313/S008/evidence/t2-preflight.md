@@ -30,3 +30,21 @@ passed both preflight and production-deadline files again. Its phase report
 labels the scope `host-smoke`, links four hashed coordinator records, and
 confirms matching host sentinels and owned cleanup. The record is at
 `/tmp/insrc-s8-t2-integrated.A2CLm1yR/evidence-revised/phase.json`.
+
+The final host-smoke run `bd41383b-ad8e-4f9b-a79a-dae91479dcba` passed eight
+cases, including all three real-store dispatch cases under the actual
+`slow-vm` coordinator with `INSRC_HOME` set. The earlier retry
+`b2c6b502-13a0-4588-a47b-7d8a7b8a2f41` failed at the LMDB fixture socket
+because it inherited the phase home. Each real-store child now selects its
+own short, existing fixture home explicitly. The final phase record at
+`/tmp/insrc-s8-t2-integrated.A2CLm1yR/evidence-final-retry/phase.json`
+records the requested baseline separately from the measured environment,
+matches the before/after host sentinels, and confirms owned-group closure.
+Its four evidence digests were verified against the copied files. The
+real-store TAP log is retained at
+`.insrc/tmp/test-harness/runs/bd41383b-ad8e-4f9b-a79a-dae91479dcba/1-src_daemon___tests___store-failure-dispatch.test.ts.log`.
+
+`compileTestKotlin --rerun installerHostDriverJar` recompiled the JetBrains
+fixture successfully under Java 21. The retained Gradle log is
+`/tmp/insrc-s8-t2-final.R8HwBqdR/jetbrains-driver-recompiled.log` with SHA-256
+`c0c0543e6e5d00478f49f3c94eb5d6fcfe1fa75bcd821c7cf2b40275a23cc245`.

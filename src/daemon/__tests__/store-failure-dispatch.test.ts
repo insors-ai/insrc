@@ -138,6 +138,12 @@ function tempHome(name: string): { home: string; store: string } {
 	return { home, store: join(home, 'graph.lmdb') };
 }
 
+function fixtureEnvironment(home: string): NodeJS.ProcessEnv {
+	// The qualification runner protects the host with an explicit INSRC_HOME.
+	// Each real-store child still needs its own existing, short socket path.
+	return { HOME: home, INSRC_HOME: join(home, '.insrc') };
+}
+
 /** One request over a real socket; resolves with the first line answered.
  *  Never waits for ever: a connection that ends without an answer (the child
  *  died) and a silent one both reject. */
@@ -170,7 +176,7 @@ test('detection through the real wrappers: a read through the dispatcher records
 		{ id: 9, method: 'test.stream', params: {}, stream: true },
 	].entries()) {
 		const { home, store } = tempHome(`read-${i}`);
-		const a = await runLockLossSequence(store, { ...storeTiming, env: { HOME: home } });
+		const a = await runLockLossSequence(store, { ...storeTiming, env: fixtureEnvironment(home) });
 		const served = await a.send({ op: 'serve' });
 		assert.ok(served.ok, served.ok ? '' : served.message);
 		assert.deepEqual(await a.send({ op: 'health' }), { ok: true, value: { state: 'ok' } });
@@ -194,7 +200,7 @@ test('detection through the real wrappers: a read through the dispatcher records
 
 test('periodic check records locks-lost when no request or write has met the failure', { skip }, async () => {
 	const { home, store } = tempHome('periodic');
-	const a = await runLockLossSequence(store, { ...storeTiming, env: { HOME: home } });
+	const a = await runLockLossSequence(store, { ...storeTiming, env: fixtureEnvironment(home) });
 	assert.deepEqual(await a.send({ op: 'health' }), { ok: true, value: { state: 'ok' } }, 'nothing has met the failure yet');
 
 	await a.send({ op: 'reader-check-every', ms: 200 });
@@ -212,7 +218,7 @@ test('periodic check records locks-lost when no request or write has met the fai
 
 	// Control: on a store that was not broken the same timer records nothing.
 	const c = tempHome('periodic-healthy');
-	const b = await runLockLossSequence(c.store, { ...storeTiming, touchLockFile: false, env: { HOME: c.home } });
+	const b = await runLockLossSequence(c.store, { ...storeTiming, touchLockFile: false, env: fixtureEnvironment(c.home) });
 	await b.send({ op: 'reader-check-every', ms: 100 });
 	await new Promise(r => setTimeout(r, 600));
 	assert.deepEqual(await b.send({ op: 'health' }), { ok: true, value: { state: 'ok' } });

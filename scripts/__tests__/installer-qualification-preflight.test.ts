@@ -7,6 +7,7 @@ import { test, type TestContext } from 'node:test';
 import { promisify } from 'node:util';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
+import { bindQualificationCandidateInputs, observeQualificationEnvironment } from '../run-installer-qualification.mjs';
 
 async function fixture(t: TestContext) {
   const parent = await realpath(await mkdtemp(join(tmpdir(), 'insrc-qual-preflight-')));
@@ -20,12 +21,11 @@ async function fixture(t: TestContext) {
   await mkdir(evidenceRoot, { recursive: true });
   await writeFile(controller, '{"release":"v2"}\n');
   await writeFile(join(root, 'candidate.zip'), 'exact candidate bytes');
-  const environment = { platform: process.platform, processArchitecture: process.arch, kernelArchitecture: process.arch,
-    translation: 'native', osVersion: 'fixture-os', baseline: 'fixture-baseline', filesystem: 'fixture-fs', profile: 'normal' };
+  const environment = await observeQualificationEnvironment(root, { virtualization: 'host' });
   const runtime = { nodeVersion: process.versions.node, npmVersion: '10.9.4', abi: process.versions.modules, sha256: 'a'.repeat(64) };
   const input = { root, evidenceRoot, installation: { home, endpoint: join(home, 'daemon.sock') },
     protectedInstallation: { home: protectedHome, endpoint: join(protectedHome, 'daemon.sock') },
-    environment, expectedEnvironment: structuredClone(environment), runtime, expectedRuntime: structuredClone(runtime),
+    environment, expectedEnvironment: { ...environment, baseline: 'fixture-baseline' }, runtime, expectedRuntime: structuredClone(runtime),
     java: { executable: process.execPath, version: 'fixture-java-21' },
     minimumFreeBytes: 1, previousActorsClosed: true, artifacts: [await describeQualificationEvidence(root, 'candidate.zip')],
   };
@@ -48,6 +48,38 @@ test('qualification-preflight-rejects-conflicting-owner-or-invalid-runtime', asy
   await rm(input.installation.endpoint);
   await writeFile(join(input.root, 'candidate.zip'), 'different candidate');
   await assert.rejects(preflightInstallerQualification(input), /prerequisite digest/);
+
+  const checkout = join(input.root, 'checkout');
+  await mkdir(checkout);
+  const run = promisify(execFile);
+  const git = async (...args: string[]) => (await run('git', args, { cwd: checkout, timeout: 10_000 })).stdout.trim();
+  await git('init', '--initial-branch=installer');
+  const commit = (subject: string) => git('-c', 'user.email=fixture@example.invalid', '-c', 'user.name=Fixture', 'commit', '--allow-empty', '-m', subject);
+  await commit('predecessor');
+  const predecessorCommit = await git('rev-parse', 'HEAD');
+  await commit('candidate');
+  const sourceCommit = await git('rev-parse', 'HEAD');
+  const repository = 'https://example.invalid/installer';
+  await git('remote', 'add', 'origin', repository);
+  const sha256 = 'a'.repeat(64);
+  const files = Object.fromEntries(['bundlePredecessor', 'bundleCandidate', 'bundleManifest', 'privateRuntime', 'bootstrap', 'nativeBinding', 'vscode', 'jetbrains']
+    .map(role => [role, { path: `${role}.fixture`, sha256 }]));
+  const expectedCandidate = {
+    bundle: { predecessorArchiveSha256: sha256, archiveSha256: sha256, manifestSha256: sha256 },
+    dev: { repository, branch: 'installer', predecessorCommit, sourceCommit }, runtime: { sha256 },
+    scriptSha256: sha256, nativeBindingSha256: sha256, vscode: { sha256 }, jetbrains: { sha256 },
+  };
+  assert.equal((await bindQualificationCandidateInputs({ expectedCandidate, files }, checkout)).length, 8);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate, files: { ...files, bundlePredecessor: undefined } }, checkout), /bundlePredecessor/);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate, files: { ...files, jetbrains: { sha256: 'b'.repeat(64) } } }, checkout), /jetbrains/);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate: { ...expectedCandidate,
+    dev: { ...expectedCandidate.dev, sourceCommit: predecessorCommit } }, files }, checkout), /selected candidate commit/);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate: { ...expectedCandidate,
+    dev: { ...expectedCandidate.dev, branch: 'different' } }, files }, checkout), /selected dev branch/);
+  await git('switch', '--detach', sourceCommit);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate, files }, checkout), /selected dev branch/);
+  await assert.rejects(bindQualificationCandidateInputs({ expectedCandidate: { ...expectedCandidate,
+    dev: { ...expectedCandidate.dev, branch: '' } }, files }, checkout), /named branch/);
 });
 
 test('qualification-preflight-preserves-native-baseline-and-isolated-host', async t => {
@@ -58,6 +90,11 @@ test('qualification-preflight-preserves-native-baseline-and-isolated-host', asyn
   assert.equal(await snapshotQualificationHost(input.protectedInstallation), before);
   assert.deepEqual(captured.runtime, input.runtime);
   assert.deepEqual(captured.environment, input.environment);
+  assert.equal(captured.baseline, 'fixture-baseline');
+  assert.equal(Object.hasOwn(captured.environment, 'baseline'), false);
+  assert.equal(captured.environment.platform, process.platform);
+  assert.equal(captured.environment.processArchitecture, process.arch);
+  assert.match(captured.environment.filesystem, /^\d+$/);
   assert.deepEqual(captured.artifacts, input.artifacts);
   assert.ok(captured.freeBytes[input.root]! >= input.minimumFreeBytes);
   assert.equal(captured.scratchDirectory, input.root);

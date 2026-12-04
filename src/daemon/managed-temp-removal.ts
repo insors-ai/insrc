@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { z } from 'zod';
 import type { ManagedTempAuthority, ManagedTempScope } from '../shared/managed-temp-authority.js';
+import { managedExt4Uuid, readManagedExt4Root } from '../shared/managed-temp-ext4.js';
 import { currentManagedTempOwner, ManagedTempOwnership, observeManagedTempOwner } from '../shared/managed-temp-ownership.js';
 import type { ClaimResult, ManagedTempCleanupClaim, ProvenAbsentObservation, RegisteredObservation } from '../shared/managed-temp-ownership.js';
 import type { TempSubtreeProof } from './managed-temp-stability.js';
@@ -30,6 +31,7 @@ const manifestSchema = z.object({
   mount: z.string().regex(/^[1-9][0-9]*$/),
   fingerprint: hex,
   manifestHash: hex,
+  ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
 }).strict();
 
 type Candidate = RegisteredObservation | ProvenAbsentObservation;
@@ -118,8 +120,12 @@ export class ManagedTempRemoval {
   }
 
   async available(scope: ManagedTempScope, identity: Candidate['rootIdentity'], mount: string): Promise<boolean> {
-    if (process.platform !== 'linux' || !this.#legacyFixture) return false;
+    if (process.platform !== 'linux') return false;
     try {
+      if (!this.#legacyFixture) {
+        const ext4 = await readManagedExt4Root(scope.root, this.#directory);
+        return ext4.device === identity.device && ext4.inode === identity.inode && ext4.mount === mount;
+      }
       const { stdout } = await execute(this.#binary, ['probe', scope.root, identity.device, identity.inode, mount],
         { env: {}, timeout: 1000, maxBuffer: 1024 });
       return legacyFixturePaths.has(stdout);
@@ -143,19 +149,36 @@ export class ManagedTempRemoval {
     await this.storage.applyCleanupClaim(claim, async () => {
       const record = await readJournal(claim, paths);
       if (record === undefined) return 'unchanged';
+      const ext4 = this.#legacyFixture ? undefined : await readManagedExt4Root(claim.scope.root, this.#directory);
+      if (ext4 !== undefined && (record.journal.ext4Uuid !== ext4.uuid
+        || claim.rootIdentity.device !== ext4.device || claim.rootIdentity.inode !== ext4.inode)) {
+        throw new Error('Managed temp removal journal cannot verify its brokered ext4 volume');
+      }
       const receipt = await readPrivate(paths.receipt);
       if (receipt === undefined) {
         const manifest = await readPrivate(paths.manifest);
         if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
           throw new Error('Managed temp removal manifest cannot be verified');
         }
-        await execute(this.#binary, [
+        const command = ext4 === undefined ? [
           'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
           claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
-        ], {
-          env: this.#bindNativeToDaemon ? { INSRC_MANAGED_TEMP_PARENT: String(process.pid) } : {},
-          timeout: 30_000, maxBuffer: 4096,
-        });
+        ] : [
+          'remove-ext4', claim.scope.root, ext4.uuid, ext4.device, ext4.inode, ext4.mount,
+          claim.target, claim.quarantineTarget, record.hash,
+        ];
+        try {
+          await execute(this.#binary, command, {
+            env: this.#bindNativeToDaemon || ext4 !== undefined ? { INSRC_MANAGED_TEMP_PARENT: String(process.pid) } : {},
+            timeout: 30_000, maxBuffer: 4096,
+          });
+        } catch (error) {
+          if (ext4 === undefined) throw error;
+          const status = (error as { code?: number | string }).code;
+          if (status === 8) throw new Error('Managed temp ext4 writer is busy', { cause: error });
+          if (status === 7) throw new Error(mutationDisabled, { cause: error });
+          throw error;
+        }
       }
       kind = 'removed';
       return { kind, receipt: record.hash };
@@ -172,6 +195,8 @@ export class ManagedTempRemoval {
     if (!await this.available(observation.scope, observation.rootIdentity, proof.mount)) {
       return { kind: 'blocked', reason: mutationDisabled };
     }
+    const ext4 = this.#legacyFixture ? undefined : await readManagedExt4Root(observation.scope.root, this.#directory).catch(() => undefined);
+    if (!this.#legacyFixture && ext4 === undefined) return { kind: 'blocked', reason: mutationDisabled };
     const grant = await this.storage.compareAndClaim(observation);
     if (grant.kind !== 'granted') return grant;
     try {
@@ -182,6 +207,7 @@ export class ManagedTempRemoval {
       await writeRecord(paths.manifest, manifest, paths.directory);
       const record = manifestSchema.parse({
         version: 1, claim, mount: proof.mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
+        ...(ext4 === undefined ? {} : { ext4Uuid: ext4.uuid }),
       });
       await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
       return await this.#apply(claim, paths);

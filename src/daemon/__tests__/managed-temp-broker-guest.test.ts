@@ -91,7 +91,7 @@ async function runGuest(t: TestContext, initScript: string, binding = false) {
   const { stdout, stderr } = await execute('qemu-system-x86_64', [
     '-accel', 'tcg', '-nodefaults', '-nographic', '-serial', 'stdio', '-monitor', 'none', '-nic', 'none',
     '-no-reboot', '-m', binding ? '1024' : '256', '-kernel', kernel, '-initrd', archive,
-    '-append', 'quiet console=ttyS0 panic=-1 rootfstype=ramfs',
+    '-append', 'quiet console=ttyS0 panic=-1 rootfstype=ramfs' + (binding ? ' sysctl.user.max_user_namespaces=0' : ''),
     ...devices,
   ], { timeout: 40_000, maxBuffer: 256 * 1024, killSignal: 'SIGKILL' });
   assert.doesNotMatch(stdout, /FAIL:|Kernel panic/, stdout + stderr);
@@ -118,6 +118,9 @@ test('the authority reopens the bound ext4 volume and refuses substituted volume
   const results = await runGuest(t, 'managed-temp-ext4-guest.sh', true);
   assert.deepEqual(results, [
     'PASS: ext4 admission is explicit and policy uses its own filesystem pressure',
+    'PASS: appliance writer cannot create another mount namespace or access the backing device',
+    'PASS: deployed broker defers a busy claim and recovers under a kernel-sealed writer mount',
+    'PASS: deployed actor refuses a foreign mount on its private view',
     'PASS: missing volume preserves the recorded claim',
     'PASS: verified ext4 binding, leases, and claims survive remount and authority restart',
     'PASS: extra writable alias is refused',

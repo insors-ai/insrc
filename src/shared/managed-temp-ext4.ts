@@ -7,10 +7,10 @@ const binary = fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal',
 export const managedExt4Uuid = /^(?!0{32}$)[a-f0-9]{32}$/;
 
 /** Reopen and verify an independent, private ext4 root using the kernel's on-volume UUID. */
-export async function readManagedExt4Root(root: string) {
+export async function readManagedExt4Root(root: string, state: string) {
   if (process.platform !== 'linux') throw new Error('Dedicated managed temp ext4 scopes require Linux');
   try {
-    const { stdout } = await execute(binary, ['probe-ext4', root], { env: {}, maxBuffer: 1024, timeout: 1000 });
+    const { stdout } = await execute(binary, ['probe-ext4', root, state], { env: {}, maxBuffer: 1024, timeout: 1000 });
     const match = /^([a-f0-9]{32}) ([0-9]+) ([1-9][0-9]*) ([1-9][0-9]*)\n$/.exec(stdout);
     if (!match || !match[1] || !managedExt4Uuid.test(match[1]) || !match[2] || !match[3] || !match[4]) {
       throw new Error('Invalid ext4 probe response');

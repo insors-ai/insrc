@@ -3,22 +3,27 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <grp.h>
 #include <inttypes.h>
 #include <linux/mount.h>
 #include <linux/openat2.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/ioctl.h>
+#include <sys/mount.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/statvfs.h>
 #include <sys/syscall.h>
 #include <sys/sysmacros.h>
 #include <sys/utsname.h>
+#include <sys/un.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -45,12 +50,18 @@ static size_t count;
 static uint64_t expected_mount;
 static int actor_mount_pin = -1;
 static int sealed_writer = -1;
+static int production_actor = 0;
+static int actor_connection = -1;
 
 /* The broker pins its writer mount and never reopens it in this transaction.
  * A lost broker kills the child, with the writer mount still sealed. */
 static int mutation_permitted(void) {
  struct statvfs view;
  if (sealed_writer < 0) return INSRC_MANAGED_TEMP_LEGACY_FIXTURE;
+ if (actor_connection >= 0) {
+  struct pollfd connection = { .fd = actor_connection, .events = POLLIN };
+  if (poll(&connection, 1, 0) != 0) return 0;
+ }
  return fstatvfs(sealed_writer, &view) == 0 && (view.f_flag & ST_RDONLY);
 }
 
@@ -281,29 +292,11 @@ static int private_scope_views(dev_t device, uint64_t actor, uint64_t writer) {
 struct managed_fs_uuid { uint8_t length, uuid[16]; };
 #define MANAGED_GETFSUUID _IOR(0x15, 0, struct managed_fs_uuid)
 
-static int probe_ext4(const char *path) {
- if (*path != '/') return MUTATION_DISABLED;
- int root = open(path, O_RDONLY | O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC);
- if (root < 0) return MUTATION_DISABLED;
- struct statx mount = {0};
- struct stat identity;
+static int ext4_uuid(int root, char uuid[33]) {
  struct managed_fs_uuid id = {0};
- const char *filesystem = NULL;
- if (statx(root, "", AT_EMPTY_PATH, STATX_MNT_ID, &mount) == 0 && (mount.stx_mask & STATX_MNT_ID)) {
-  expected_mount = mount.stx_mnt_id;
-  filesystem = supported_mount(path);
- }
- int ok = filesystem && !strcmp(filesystem, "ext4") && fstat(root, &identity) == 0
-  && identity.st_uid == getuid() && !(identity.st_mode & 077)
-  && dedicated_backing_device(path, (uint64_t)identity.st_dev)
-  && private_scope_views(identity.st_dev, expected_mount, 0)
-  && ioctl(root, MANAGED_GETFSUUID, &id) == 0 && id.length == sizeof(id.uuid)
-  && still_named(root, -1, path);
- close(root);
- if (!ok) return MUTATION_DISABLED;
- for (size_t i = 0; i < sizeof(id.uuid); ++i) if (printf("%02x", (unsigned)id.uuid[i]) != 2) return 3;
- return printf(" %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
-  (uint64_t)identity.st_dev, (uint64_t)identity.st_ino, expected_mount) > 0 ? 0 : 3;
+ if (ioctl(root, MANAGED_GETFSUUID, &id) < 0 || id.length != sizeof(id.uuid)) return 0;
+ for (size_t i = 0; i < sizeof(id.uuid); ++i) snprintf(uuid + i * 2, 3, "%02x", (unsigned)id.uuid[i]);
+ return strspn(uuid, "0") < 32;
 }
 /* Seal the specific mount exported to writers. Linux will refuse a read-only
  * transition while one of its writable references is open. Other mount
@@ -402,20 +395,21 @@ static int run_actor(int argc, char **argv) {
  int guarded = argc > 1 && !strcmp(argv[1], "remove-guarded");
  if (guarded ? argc != 13 : probing ? argc != 6 : (checking || staging) ? argc != 9
   : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
- if (guarded && (!INSRC_MANAGED_TEMP_GUARD_FIXTURE || sealed_writer < 0 || !mutation_permitted())) return MUTATION_DISABLED;
+ if (guarded && ((!production_actor && !INSRC_MANAGED_TEMP_GUARD_FIXTURE)
+  || sealed_writer < 0 || !mutation_permitted())) return MUTATION_DISABLED;
  if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing && !guarded) return MUTATION_DISABLED;
  uint64_t device, inode;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)
   || !parse_id(argv[5], &expected_mount)) return 2;
- int root = open(argv[2], O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
+ int root = production_actor ? actor_mount_pin : open(argv[2], O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
  struct stat s;
  struct statfs volume;
  if (root < 0 || fstat(root, &s) < 0 || (uint64_t)s.st_dev != device || (uint64_t)s.st_ino != inode
   || !same_mount(root) || fstatfs(root, &volume) < 0 || (volume.f_type != 0xef53 && volume.f_type != 0x01021994)
   || s.st_uid != getuid() || (s.st_mode & 077)) return 3;
  const char *filesystem = supported_mount(guarded ? argv[2] : NULL);
- if (!filesystem || (guarded && !dedicated_backing_device(argv[2], device))) return 3;
- if (guarded && !still_named(actor_mount_pin, -1, argv[2])) return MUTATION_DISABLED;
+ if (!filesystem || (guarded && !production_actor && !dedicated_backing_device(argv[2], device))) return 3;
+ if (guarded && !production_actor && !still_named(actor_mount_pin, -1, argv[2])) return MUTATION_DISABLED;
  if (probing) {
   struct utsname kernel;
   int anchor = open_beneath(root, ".", O_PATH | O_DIRECTORY);
@@ -448,7 +442,7 @@ static int run_actor(int argc, char **argv) {
  if ((!moved && !absent(root, quarantine)) ||
   !walk(moved ? root : parent, moved ? quarantine : name, "", 0, 0, moved) || !all_seen()) return 4;
  if (checking) return 0;
- if (!still_named(root, -1, argv[2]) || (last && !still_named(parent, root, parent_path))) return 4;
+ if ((!production_actor && !still_named(root, -1, argv[2])) || (last && !still_named(parent, root, parent_path))) return 4;
  if (!moved && (!mutation_permitted()
   || syscall(SYS_renameat2, parent, name, root, quarantine, RENAME_NOREPLACE) < 0
   || fsync(root) < 0 || (parent != root && fsync(parent) < 0))) return 4;
@@ -460,7 +454,7 @@ static int run_actor(int argc, char **argv) {
  if (!walk(root, quarantine, "", 0, 0, 1) || !all_seen()) return 4;
  for (size_t i = 0; i < count; i++) rows[i].seen = 0;
  if (!walk(root, quarantine, "", 0, 1, 1) || !all_seen() || fsync(root) < 0
-  || !still_named(root, -1, argv[2]) || (last && !still_named(parent, root, parent_path))
+  || (!production_actor && !still_named(root, -1, argv[2])) || (last && !still_named(parent, root, parent_path))
   || !absent(parent, name) || !absent(root, quarantine)) return 4;
  return mutation_permitted() && publish_receipt(argv[9], argv[10]) ? 0 : 5;
 }
@@ -494,8 +488,11 @@ static int broker_remove(int argc, char **argv) {
  return result;
 }
 
+#include "ext4-broker.h"
+
 int main(int argc, char **argv) {
- if (argc == 3 && !strcmp(argv[1], "probe-ext4")) return probe_ext4(argv[2]);
+ if (argc == 7 && !strcmp(argv[1], "serve-ext4")) return serve_ext4(argv[2], argv[3], argv[4], argv[5], argv[6]);
+ if ((argc == 4 && !strcmp(argv[1], "probe-ext4")) || (argc == 10 && !strcmp(argv[1], "remove-ext4"))) return broker_client(argc, argv);
  if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
   return seal_writer_mount(argv[2], argv[3], argv[4], argv[5], NULL);
  }

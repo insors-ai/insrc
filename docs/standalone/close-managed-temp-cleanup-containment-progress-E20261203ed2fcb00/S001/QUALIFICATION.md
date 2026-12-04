@@ -32,4 +32,31 @@ The user accepted that a busy scope can defer cleanup even under disk pressure. 
 
 One private registry record binds the project or daemon scope to the UUID returned by the mounted ext4 filesystem, plus its root inode. Initial admission requires an explicitly supplied matching UUID and a fresh dedicated volume. Each open and discovery pass verifies the filesystem and its visible mount layout before trusting the scope. Mount IDs are sampled for the current sweep. If the kernel changes the device number while a claim is pending, the old claim and journal stay protected. Earlier registry readers reject version 4 records and keep their claims fenced.
 
-The sweep samples each admitted ext4 filesystem independently of the shared temp parent. The isolated binding test uses separate real ext4 disks for admission and substitution, reopens the authority across process restart and remount, and verifies durable claims and pins. Ext4 admission permits observation and ownership operations. Destructive admission additionally requires a deployed broker that can enforce writer exclusion across all mount namespaces, including other namespaces invisible to the local filesystem probe.
+The sweep samples each admitted ext4 filesystem independently of the shared temp parent. The authority verifies the root through the same deployed broker that performs cleanup. The release build refuses direct mutation and direct ext4 admission. A dedicated scope becomes eligible only when its live broker and recorded UUID agree.
+
+### Supported Linux ext4 deployment
+
+Use an isolated x86-64 Linux appliance running kernel 7.0.0-44-generic. Its trusted boot configuration includes `sysctl.user.max_user_namespaces=0`, which the kernel applies before starting userspace. The broker checks both that boot setting and the live limit. The appliance supervisor keeps mounts private, runs the root broker and its unprivileged daemon and writers in the appliance's initial mount and user namespaces, and reserves the block device for the broker. Root administration and the appliance supervisor are trusted. Use another deployment only after qualifying its complete writer boundary. [Linux kernel boot parameters](https://docs.kernel.org/admin-guide/kernel-parameters.html)
+
+The broker starts before the daemon and writers. It takes a root-only, unmounted ext4 block device, the empty private scope mountpoint at the authority-resolved path, the authority state directory, and the daemon's numeric UID and GID. Use a separate block device per scope. The daemon UID must own the empty scope directory. The release binary creates the private actor view, the writer view, and the protected local socket. One root supervisor process runs this command per dedicated scope.
+
+```bash
+out/bin/insrc-managed-temp-removal serve-ext4 "$EXT4_DEVICE" "$SCOPE_ROOT" "$AUTHORITY_STATE" "$DAEMON_UID" "$DAEMON_GID"
+```
+
+For first admission, run the following from the built backend as the daemon user. Supply the UUID of the provisioned ext4 volume without hyphens. The authority validates the real UUID via the running broker and rejects legacy or nonempty scopes.
+
+```bash
+node --input-type=module - "$PROJECT_PATH" "$EXT4_UUID" <<'JS'
+  import { daemonTempAuthority } from './out/daemon/managed-temp-resolve.js'
+  import { ManagedTempOwnership } from './out/shared/managed-temp-ownership.js'
+  const [project, uuid] = process.argv.slice(2)
+  const authority = await daemonTempAuthority()
+  const scope = project === '--daemon' ? await authority.daemonScope() : await authority.resolve(project)
+  await new ManagedTempOwnership(authority, { leaseMs: 60_000 }).provisionDedicatedExt4(scope, uuid)
+JS
+```
+
+The broker seals the sole writer view before it starts the cleanup actor. The actor drops privileges and receives the protected mount handle. The broker waits for exact actor exit before reopening writes. A busy writer defers the claim. Loss of the daemon connection stops and drains the actor. Loss of the broker stops the actor and may leave the writer view read-only. If the broker dies with its mounts still present, reboot the appliance to recreate the views from the original device. Pending claims and records stay outside those mounts.
+
+The deployed-path VM test compiles the release binary, runs the root broker against two real ext4 devices, and calls the authority and remover as the unprivileged daemon user. It exercises ordinary writer file access, kernel namespace restrictions, busy retry and receipt-backed recovery, a retained writer handle, foreign mount rejection, independent pressure sampling, a changed mount ID, and refusal to settle old claims on a missing or substituted volume. The host daemon was outside the test VM. [Release qualification run](/tmp/.insrc/t2-release-proof-2ui9Mytz.tap)

@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "e51070721215485405e282fde7790eada61c7438e25e14000f2ba1d6a734a721",
+        "at": "2026-12-04T18:03:45.033Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "9a303867a75a3dde",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T18:03:44.872Z",
+    "updatedAt": "2026-12-04T18:03:44.872Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-04T17:45:54.170Z",
+    "epicSlug": "data-model-diagrams-state-relationship-limits",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "51a0b6038",
+        "ranAt": "2026-12-04T18:03:44.872Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/artifacts/companion/__tests__/er-page.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/artifacts/companion/__tests__/er-page.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/artifacts/companion/__tests__/er-page.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 493,
+            "titles": [
+              {
+                "title": "d9f85b3c t5 — the visual is a Mermaid erDiagram, never a classDiagram, and the fixture is a valid definition",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — entity boxes carry typed scalar columns, list types for multi-valued, PK for identifiers, and no class-ranged slots",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — relationship lines carry the slot name and the cardinality: many, required one, optional one, and a self-loop",
+                "result": "pass"
+              },
+              {
+                "title": "9a303867 — the far end says what the slot states, at least one of many included, and the near end limits nothing",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — the entities table lists each entity with its description, key and relationships",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — one columns table per entity, with keys tagged and missing descriptions as null cells",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — an attribute-less entity's columns table has a single 'No columns' row",
+                "result": "pass"
+              },
+              {
+                "title": "d9f85b3c t5 — names with quotes, angle brackets, colons or non-ASCII give safe erDiagram source and escaped tables",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

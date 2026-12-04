@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "ddf9c1bbb9ada0b385c5da31b50cd32cfa5a129f17500bfb423054bb9cb0438f",
+        "at": "2026-12-04T18:00:56.644Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "82635921969fa5c7",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T17:58:25.702Z",
+    "updatedAt": "2026-12-04T18:00:56.496Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-04T17:43:00.583Z",
+    "epicSlug": "language-registration-loses-errors-values-accepts",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "eea3cf47b",
+        "ranAt": "2026-12-04T18:00:56.496Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/language-coverage/__tests__/descriptor-check.test.ts"
+            ]
+          },
+          {
+            "name": "src/workflow/language-coverage/__tests__/registry.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/language-coverage/__tests__/registry.test.ts"
+            ]
+          },
+          {
+            "name": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/language-coverage/__tests__/version-comparers.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/language-coverage/__tests__/descriptor-check.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 292,
+            "titles": [
+              {
+                "title": "every missing required part is named in one refusal",
+                "result": "pass"
+              },
+              {
+                "title": "every inconsistent part is named in one refusal",
+                "result": "pass"
+              },
+              {
+                "title": "a claim fileName that is not a plain name or a leading-star suffix is refused",
+                "result": "pass"
+              },
+              {
+                "title": "a graphTimeoutMs that is not a positive whole number is refused",
+                "result": "pass"
+              },
+              {
+                "title": "an auditable project kind without the hook its graph source needs is refused",
+                "result": "pass"
+              },
+              {
+                "title": "a named scheme with no ordering yet is refused as not yet provided",
+                "result": "pass"
+              },
+              {
+                "title": "an invalid or empty test-file pattern, an empty command and an absent command key are refused",
+                "result": "pass"
+              },
+              {
+                "title": "an absent or empty suffix list and a malformed suffix are refused",
+                "result": "pass"
+              },
+              {
+                "title": "a skipped folder name that no folder can have is refused",
+                "result": "pass"
+              },
+              {
+                "title": "the allowed repeats, suffixes, extra hooks and hook-free non-auditable kinds are accepted",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/language-coverage/__tests__/registry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 312,
+            "titles": [
+              {
+                "title": "units() returns each unit's claim rules exactly as registered, in order",
+                "result": "pass"
+              },
+              {
+                "title": "a refused unit is not returned by units()",
+                "result": "pass"
+              },
+              {
+                "title": "a value that is not a unit is refused without throwing",
+                "result": "pass"
+              },
+              {
+                "title": "two units claiming the same file name both register and both are returned by units()",
+                "result": "pass"
+              },
+              {
+                "title": "a duplicate language id is refused and the first unit is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "the stored unit is a deep-frozen copy with hooks bound at registration",
+                "result": "pass"
+              },
+              {
+                "title": "a value of the wrong type is reported without hiding the other problems",
+                "result": "pass"
+              },
+              {
+                "title": "what a descriptor answers from a getter or its prototype is checked and stored",
+                "result": "pass"
+              },
+              {
+                "title": "registration fixes which methods are the hooks, not what the object they are bound to holds",
+                "result": "pass"
+              },
+              {
+                "title": "units() is a new list sorted by languageId whatever the registration order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/language-coverage/__tests__/version-comparers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 307,
+            "titles": [
+              {
+                "title": "semver and go-module versions are ordered, including build metadata and pseudo-versions",
+                "result": "pass"
+              },
+              {
+                "title": "numeric pre-release identifiers are ordered by value at any length",
+                "result": "pass"
+              },
+              {
+                "title": "a version longer than the library reads is still ordered",
+                "result": "pass"
+              },
+              {
+                "title": "a version is read exactly when the semver library reads it",
+                "result": "pass"
+              },
+              {
+                "title": "ordinary versions are ordered as the semver library orders them",
+                "result": "pass"
+              },
+              {
+                "title": "a version the scheme cannot parse is uncomparable",
+                "result": "pass"
+              },
+              {
+                "title": "a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable",
+                "result": "pass"
+              },
+              {
+                "title": "a scheme that is not provided is uncomparable, and a semver unit never calls its extra hook",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

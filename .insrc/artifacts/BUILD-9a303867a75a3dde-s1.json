@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "3164085a432db311b9493737c8f7cda2b7d6e2a5fc130aeefcbd9ad40e5d3053",
+        "at": "2026-12-04T18:04:34.493Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-457c54f9-69f5-4ccf-9edc-2d40eae50093",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T18:02:24.527Z",
+    "epicCreatedAt": "2026-12-04T17:45:54.170Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "9a303867a75a3dde",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "data-model-diagrams-state-relationship-limits",
+    "updatedAt": "2026-12-04T18:03:44.872Z"
+  },
+  "body": {
+    "focus": "Data model diagrams state relationship limits that the definition does not give.\n\n1. The far end of a relationship line says exactly what the slot states: none or more, one or more, exactly one, or none or one.\n\n2. The near end claims no limit that the definition does not state. Because a slot says nothing about it, it is drawn as 'none or more'. This replaces the earlier plan's 'exactly one' near end.\n\n3. The test that pins the old lines is corrected, and covers a relationship that requires at least one of many, both by being required and by a stated minimum.\n\nPages already written are not rewritten by hand. They show the corrected lines the next time their record's diagrams are generated. Not part of this defect: any new way for a definition to state a limit on the near end, and the data model view in the editor panel, which shows the slot's own cardinality and draws no near end.",
+    "producesLld": false,
+    "commit": "51a0b6038",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Fixed the relationship lines on data model diagram pages (commit 51a0b6038, src/workflow/artifacts/companion/er.ts). The near end is drawn as 'none or more' instead of 'exactly one', and the far end of a relationship that needs at least one of many is drawn as 'one or more'. The pinned lines in er-page.test.ts are corrected and a new test covers every slot form, including required many and a stated minimum; the three affected tests failed before the fix. Self-check: all 227 tests under src/workflow/artifacts pass and the project typecheck is clean. The language-coverage Story s1 data model was rendered with the fixed generator into a scratch folder and viewed in headless Chrome: the diagram draws and the line ends match. Diagram pages already written were not changed. Not done or not checked: the full test sweep was not run; the editor panel view was not changed and its tests were not run.",
+    "testRecord": {
+      "md": "docs/standalone/data-model-diagrams-state-relationship-limits-E202612049a303867/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/artifacts/companion/__tests__/er-page.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:03:44.872Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifacts/companion/er.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:03:44.872Z"
+      }
+    ]
+  },
+  "citations": []
+}

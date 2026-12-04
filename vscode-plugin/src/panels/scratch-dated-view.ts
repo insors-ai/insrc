@@ -4,6 +4,7 @@ import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { ScratchDatedProjectionState } from './scratch-dated-projection.js';
 import type { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
+import { scratchIcon } from './scratch-icons.js';
 interface Group { readonly key: string; readonly at: number; readonly from: number; readonly to: number; readonly count: number; readonly virtual: boolean }
 const overlaps = (from: number, to: number, group: Group) => from === to ? from >= group.from && from < group.to : from < group.to && to > group.from;
 export class ScratchDatedView {
@@ -187,7 +188,7 @@ export class ScratchDatedView {
   private button(group: Group): HTMLButtonElement {
     let button = this.buttons.get(group.key);
     if (!button) {
-      button = document.createElement('button'); button.type = 'button'; button.contentEditable = 'false'; button.className = 'scratch-day-toggle'; button.dataset['day'] = group.key;
+      button = document.createElement('button'); button.type = 'button'; button.contentEditable = 'false'; button.className = 'scratch-day-toggle scratch-themed-button'; button.dataset['day'] = group.key;
       button.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); this.toggle(group.key); });
       this.buttons.set(group.key, button);
     }
@@ -199,7 +200,7 @@ export class ScratchDatedView {
     const label = group.key === 'Undated' ? 'Undated' : this.dates.format(new Date(`${group.key}T12:00:00Z`));
     button.setAttribute('aria-expanded', String(expanded)); button.setAttribute('aria-label', `${expanded ? 'Collapse' : 'Expand'} ${label}, ${group.count} ${group.count === 1 ? 'entry' : 'entries'}`);
     button.title = button.getAttribute('aria-label')!; button.disabled = this.deps.busy();
-    button.textContent = `${expanded ? '▾' : '▸'} ${group.virtual ? 'Undated · ' : ''}${group.count} ${group.count === 1 ? 'entry' : 'entries'}`;
+    button.replaceChildren(scratchIcon(expanded ? 'expanded' : 'collapsed'), document.createTextNode(`${group.virtual ? 'Undated · ' : ''}${group.count} ${group.count === 1 ? 'entry' : 'entries'}`));
   }
   private paint(): void {
     const view = this.view; if (!view || this.stopped) return;

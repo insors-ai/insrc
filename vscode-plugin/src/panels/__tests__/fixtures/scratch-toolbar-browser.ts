@@ -7,7 +7,7 @@ const delay = (ms = 20) => new Promise<void>(resolve => setTimeout(resolve, ms))
 const wait = async (test: () => boolean, label: string) => { const end = performance.now() + 12_000; while (!test()) { if (performance.now() > end) throw Error(label); await delay(); } };
 const ensure = (test: unknown, label: string) => { if (!test) throw Error(label); };
 const key = (el: Element, value: string, extra: KeyboardEventInit = {}) => el.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true, ...extra }));
-declare global { interface Window { toolbarCaptureReady?: boolean; toolbarCaptureDone?: boolean; toolbarActiveColor?: string; toolbarTrusted?: { hover: string; active: string; pending: boolean } } }
+declare global { interface Window { toolbarCaptureReady?: boolean; toolbarCaptureDone?: boolean; toolbarActiveColor?: string; toolbarHistory?: { typed: string; undo: string; redo: string; trusted: boolean }; toolbarTrusted?: { hover: string; active: string; pending: boolean } } }
 
 void (async () => {
  const NativeWorker = Worker; let scans = 0;
@@ -52,11 +52,15 @@ void (async () => {
   const themes: any[] = [];
   for (const [foreground, disabled, background] of [['rgb(17, 34, 51)', 'rgb(100, 110, 120)', 'rgb(255, 255, 255)'], ['rgb(220, 230, 240)', 'rgb(90, 100, 110)', 'rgb(30, 30, 30)'], ['rgb(255, 255, 0)', 'rgb(160, 160, 160)', 'rgb(0, 0, 0)']]) {
    for (const [name, value] of Object.entries({ '--vscode-icon-foreground': foreground!, '--vscode-editor-foreground': foreground!, '--vscode-disabledForeground': disabled!, '--vscode-editor-background': background!, '--vscode-input-background': background!, '--vscode-input-foreground': foreground!, '--vscode-focusBorder': foreground! })) root.style.setProperty(name, value);
-   ensure([...root.querySelectorAll<SVGSVGElement>('nav svg')].filter(svg => svg.getClientRects().length && !svg.closest('button')?.disabled).every(svg => getComputedStyle(svg).stroke === foreground && svg.getAttribute('stroke') === 'currentColor' && svg.getAttribute('fill') === 'none'), 'all toolbar icons inherit theme');
+   ensure([...root.querySelectorAll<SVGSVGElement>('svg[data-icon]')].filter(svg => svg.getClientRects().length && !svg.closest('button')?.disabled).every(svg => getComputedStyle(svg).stroke === foreground && svg.getAttribute('stroke') === 'currentColor' && svg.getAttribute('fill') === 'none'), 'all toolbar icons inherit theme');
    entry.disabled = true; ensure(getComputedStyle(entry.querySelector('svg')!).stroke === disabled, 'disabled icon theme'); entry.disabled = false;
    query.focus(); ensure(getComputedStyle(query.parentElement!).outlineColor === foreground, 'focus theme');
    themes.push({ foreground, disabled, background });
   }
+  const day = root.querySelector<HTMLButtonElement>('.scratch-day-toggle')!;
+  ensure(day.querySelector('[data-icon=expanded]'), 'expanded day uses an owned SVG');
+  view.dom.focus(); day.click(); await wait(() => !!day.querySelector('[data-icon=collapsed]'), 'collapsed day uses owned SVG');
+  day.click(); await wait(() => !!day.querySelector('[data-icon=expanded]'), 'day expansion SVG restored');
   view.dom.focus(); query.focus(); query.value = 'n'; query.setSelectionRange(1, 1); query.dispatchEvent(new InputEvent('input', { bubbles: true }));
   ensure(query.value === 'n' && query.selectionStart === 1, 'first character/caret preserved');
   await wait(() => bar.dataset['phase'] === 'ready', 'typed query searches');
@@ -68,9 +72,13 @@ void (async () => {
   root.style.background = 'var(--vscode-editor-background)'; root.style.color = 'var(--vscode-editor-foreground)';
   root.style.setProperty('--vscode-toolbar-hoverBackground', 'rgb(40, 50, 60)'); root.style.setProperty('--vscode-toolbar-activeBackground', 'rgb(60, 70, 80)');
   toggle.addEventListener('pointerdown', () => { window.toolbarActiveColor = getComputedStyle(toggle).backgroundColor; }, { once: true });
+  key(query, 'Escape');
+  const trustedInput: boolean[] = []; query.addEventListener('input', event => trustedInput.push(event.isTrusted));
   window.toolbarCaptureReady = true;
   await wait(() => window.toolbarCaptureDone === true, 'trusted hover/click capture');
   ensure(window.toolbarTrusted?.hover === 'rgb(40, 50, 60)' && window.toolbarTrusted.active === 'rgb(60, 70, 80)' && window.toolbarTrusted.pending, 'trusted theme hover/active and pending controls: ' + JSON.stringify(window.toolbarTrusted));
-  const pre = document.createElement('pre'); pre.id = 'scratch-result'; pre.textContent = JSON.stringify({ geometry, themes, layout: true, persistentSearch: true, lockConfirmation: true, trusted: window.toolbarTrusted }); document.body.append(pre);
+  ensure(window.toolbarHistory?.typed === 'alpha' && window.toolbarHistory.undo === '' && window.toolbarHistory.redo === 'alpha' && window.toolbarHistory.trusted && trustedInput.length >= 3 && trustedInput.every(Boolean), 'real query Undo/Redo values and trusted input: ' + JSON.stringify(window.toolbarHistory));
+  ensure(view.state.doc === before && !frames.some(m => ['draft', 'validate-draft', 'save', 'send-selection', 'undo', 'redo'].includes(m.type)), 'native query history stays local');
+  const pre = document.createElement('pre'); pre.id = 'scratch-result'; pre.textContent = JSON.stringify({ geometry, themes, layout: true, persistentSearch: true, lockConfirmation: true, trusted: window.toolbarTrusted, nativeHistory: window.toolbarHistory }); document.body.append(pre);
  } finally { await pane.dispose(); root.remove(); }
 })().catch(error => { const pre = document.createElement('pre'); pre.id = 'scratch-error'; pre.textContent = String(error?.stack ?? error); document.body.append(pre); });

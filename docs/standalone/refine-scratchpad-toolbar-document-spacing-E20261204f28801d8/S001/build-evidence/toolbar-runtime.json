@@ -55,5 +55,11 @@
     "hover": "rgb(40, 50, 60)",
     "active": "rgb(60, 70, 80)",
     "pending": true
+  },
+  "nativeHistory": {
+    "typed": "alpha",
+    "undo": "",
+    "redo": "alpha",
+    "trusted": true
   }
 }

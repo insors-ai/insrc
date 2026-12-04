@@ -18,6 +18,11 @@ async function qualify() {
   const output = await runScratchBrowser(chrome, dir, 'scratch-result', '', async port => {
    const end = Date.now() + 15_000;
    while (!(await nativeBrowserAction(port, '#toolbar-case', { mode: 'observe', expression: 'return !!globalThis.toolbarCaptureReady;' })).value) { assert.ok(Date.now() < end, 'toolbar fixture ready'); await new Promise(resolve => setTimeout(resolve, 50)); }
+   const query = '.scratch-find-bar input';
+   const typed = await nativeBrowserAction(port, query, { click: true, text: 'alpha', afterInputExpression: 'return el.value;' });
+   const undo = await nativeBrowserAction(port, query, { keys: [{ key: 'z', ctrl: true }], afterInputExpression: 'return el.value;' });
+   const redo = await nativeBrowserAction(port, query, { keys: [{ key: 'z', ctrl: true, shift: true }], afterInputExpression: 'return el.value;' });
+   await nativeBrowserAction(port, '#toolbar-case', { expression: `globalThis.toolbarHistory=${JSON.stringify({ typed, undo, redo, trusted: true })};return true;` });
    const hover = await nativeBrowserAction(port, '.scratch-lock-toggle', { hover: true, ...(evidence ? { screenshot: join(evidence, 'toolbar-runtime.png') } : {}), afterInputExpression: 'return getComputedStyle(el).backgroundColor;' });
    const clicked = await nativeBrowserAction(port, '.scratch-lock-toggle', { click: true, afterInputExpression: 'return { active:globalThis.toolbarActiveColor, pending:el.disabled };' });
    await nativeBrowserAction(port, '#toolbar-case', { expression: `globalThis.toolbarTrusted=${JSON.stringify({ hover, ...clicked })};globalThis.toolbarCaptureDone=true;return true;` });
@@ -34,5 +39,5 @@ test('ScratchToolbarLayout: persistent leading search trailing actions compact g
  const result = await get(); assert.equal(result.layout, true); assert.equal(result.geometry.length, 6); assert.equal(result.themes.length, 3);
  assert.deepEqual(result.trusted, { hover: 'rgb(40, 50, 60)', active: 'rgb(60, 70, 80)', pending: true });
 });
-test('ScratchSearchInteractions: first character retained query clear and keyboard focus', async () => { assert.equal((await get()).persistentSearch, true); });
+test('ScratchSearchInteractions: first character retained query clear and keyboard focus', async () => { const result = await get(); assert.equal(result.persistentSearch, true); assert.deepEqual(result.nativeHistory, { typed: 'alpha', undo: '', redo: 'alpha', trusted: true }); });
 test('ScratchLockAndDatedActions: acknowledged lock state and busy toolbar action admission', async () => { assert.equal((await get()).lockConfirmation, true); });

@@ -68,7 +68,7 @@
       "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/4-vscode-plugin_src_panels___tests___scratch-find-production.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts": {
-      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "runId": "0c0caa82-6ec2-434d-ab00-1b9d31f28eb6",
       "code": 0,
       "counts": {
         "tests": 3,
@@ -78,10 +78,10 @@
         "skipped": 0,
         "todo": 0
       },
-      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/6-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+      "log": ".insrc/tmp/test-harness/runs/0c0caa82-6ec2-434d-ab00-1b9d31f28eb6/2-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": {
-      "runId": "6793fb77-5861-4ce9-a718-957a1c6b6e1c",
+      "runId": "0c0caa82-6ec2-434d-ab00-1b9d31f28eb6",
       "code": 0,
       "counts": {
         "tests": 2,
@@ -91,10 +91,10 @@
         "skipped": 0,
         "todo": 0
       },
-      "log": ".insrc/tmp/test-harness/runs/6793fb77-5861-4ce9-a718-957a1c6b6e1c/0-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
+      "log": ".insrc/tmp/test-harness/runs/0c0caa82-6ec2-434d-ab00-1b9d31f28eb6/0-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": {
-      "runId": "e98eb183-140a-45e0-a5e8-79bfad72f3d6",
+      "runId": "0c0caa82-6ec2-434d-ab00-1b9d31f28eb6",
       "code": 0,
       "counts": {
         "tests": 1,
@@ -104,7 +104,7 @@
         "skipped": 0,
         "todo": 0
       },
-      "log": ".insrc/tmp/test-harness/runs/e98eb183-140a-45e0-a5e8-79bfad72f3d6/1-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log"
+      "log": ".insrc/tmp/test-harness/runs/0c0caa82-6ec2-434d-ab00-1b9d31f28eb6/1-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": {
       "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
@@ -169,9 +169,9 @@
     "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.webview.json: exit 0 (noEmit)"
   ],
   "selfReview": [
-    "Persistent search rendering starts no scan and steals no focus; first input character/caret survives activation. Escape retains query/restores source focus; explicit Clear empties; keyboard, IME, retry and pane ownership checks retained.",
+    "Persistent search rendering starts no scan and steals no focus; first input character/caret survives activation. Escape retains query/restores source focus; explicit Clear empties; keyboard, IME, retry and pane ownership checks retained. Trusted browser Input.insertText and real Ctrl+Z/Ctrl+Shift+Z verify textbox values alpha -> empty -> alpha. The fixture checks isTrusted on all three input events and unchanged document/action frames.",
     "Lock glyph/pressed state track host acknowledgments, including refusal; pending transitions disable primary actions without changing acknowledged state. Existing persistence, validation flush, and dated insertion engines unchanged.",
-    "Only the outer ProseMirror gutter changes; layout checked at 280/320/900px and 100/200% CSS zoom. Monochrome SVGs use currentColor; light/dark/high-contrast token changes and disabled/focus/trusted hover/pressed states checked.",
+    "Only the outer ProseMirror gutter changes; layout checked at 280/320/900px and 100/200% CSS zoom. Monochrome SVGs use currentColor; light/dark/high-contrast token changes and disabled/focus/trusted hover/pressed states checked. Coverage includes dated section expanded/collapsed SVGs, not only nav icons. Dated controls share transparent theme-aware button styling.",
     "New dated entry is unique in the toolbar. Existing dated source/history/IME/refusal, collapse/reveal, asset admission, click-only Send and historical rollback regressions pass.",
     "Current UI locators migrated; historical rollback sources left unchanged. Fold fixture expanded above CodeMirror visibleRanges 20-character coalescing threshold and waits for layout measurement; match counts and exclusion/ownership assertions retained."
   ],
@@ -179,5 +179,8 @@
     "Browser fixture palettes verify CSS token inheritance; this is not native VS Code theme, zoom or keyboard qualification.",
     "Native fixture lock selectors updated, but live native suites were not rerun.",
     "No daemon restart, extension installation, Marketplace release or full backend sweep performed for this UX change."
+  ],
+  "validationFixes": [
+    "First registered gate passed all checks/tests but rejected the remaining Unicode dated chevrons and lack of real textbox Undo/Redo value checks. Both corrected and targeted browser checks/typechecks passed; registered validation must be rerun."
   ]
 }

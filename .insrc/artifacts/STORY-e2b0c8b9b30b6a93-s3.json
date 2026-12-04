@@ -18,7 +18,19 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s3",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S003/LLD.md"
+          },
+          "revision": 1,
+          "at": "2026-12-04T13:35:37.621Z",
+          "externalId": "7413101519"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#509",

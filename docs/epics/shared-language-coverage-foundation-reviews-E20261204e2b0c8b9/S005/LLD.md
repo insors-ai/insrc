@@ -7,6 +7,7 @@
 **Epic:** `shared-language-coverage-foundation-reviews`
 **HLD base run:** `wf-1796377855989-yy439x`
 **HLD effective hash:** `e32310a47b37...`
+**Tracker:** [insors-ai/insrc#511](https://github.com/insors-ai/insrc/issues/511)
 
 This Story builds the advisory lookup. It sends only the names of packages that come from public registries, or from a host the repository declares to be a public mirror, to the public OSV advisory service, never a name matching the repository's private patterns, and decides on this machine which installed versions are affected. Every dependency gets exactly one answer, nothing that could not be looked up or compared is reported as clean, and the lookup can be cancelled. Nothing in a review calls it yet.
 
@@ -362,6 +363,17 @@ For each ecosystem present, the client downloads the service's full advisory arc
 **Rejected because:** It is not the online lookup the HLD specifies and adds a cache that can report clean from stale data, so it is only partial on ac16, sc8 and k2.
 
 ## 11. References
+
+- **[[c1]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:664` — "export async function collectDependencyAdvisories(repoPath: string, targets: ReviewTargets): Promise<SecurityAdvisoryEvidence> {"
+- **[[c2]]** `code` `src/workflow/security-review/npmrc-registry.ts:20` — "export function isRegistrySettingName(name: string): boolean {"
+- **[[c3]]** `code` `src/workflow/config/repo-config-store.ts:109` — "export function readRepoEntry(repoPath: string, configPath: string = repoConfigPath()): ReadResult {"
+- **[[c4]]** `doc` `https://google.github.io/osv.dev/post-v1-querybatch/`
+- **[[c5]]** `code` `src/daemon/tools/builtins/http/index.ts:13` — "import { fetch as undiciFetch, FormData, WebSocket } from 'undici';"
+- **[[c6]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c7]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c8]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "14. **Private name patterns.** Each repository may list name patterns (for example"
+
+## Citations
 
 - **[[c1]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:664` — "export async function collectDependencyAdvisories(repoPath: string, targets: ReviewTargets): Promise<SecurityAdvisoryEvidence> {"
 - **[[c2]]** `code` `src/workflow/security-review/npmrc-registry.ts:20` — "export function isRegistrySettingName(name: string): boolean {"

@@ -27,7 +27,7 @@
     "storyTitle": "Look up advisories for public packages only",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "c056a57338643b3f761b12621febbea29c91ac8b03535e8b9e169eed57c2bc62",
@@ -38,9 +38,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T13:44:06.530Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). Approved by the user in chat on 2026-12-04 after two cross-design consistency checks and a controller check of the final fixes, accepting the four stated limits."
+        }
+      }
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

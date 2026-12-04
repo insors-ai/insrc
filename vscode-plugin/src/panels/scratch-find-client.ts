@@ -1,4 +1,5 @@
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
+import { currentScratchDateLabels, sameScratchDateLabels, type ScratchDateLabelProjection } from './scratch-date-labels.js';
 import { SCRATCH_FIND, mapScratchFindRange, parseScratchFindReply, projectScratchFind,
   sameScratchFindStamp, scratchFindOffsetAtPosition, scratchFindQueryError,
   type ScratchFindRange, type ScratchFindProjection, type ScratchFindReply, type ScratchFindRequest, type ScratchFindState, type ScratchFindTargetRange } from './scratch-find.js';
@@ -36,6 +37,7 @@ export interface ScratchFindObservation {
 interface FindDependencies {
   session: string;
   document(): ProseNode | undefined;
+  dateLabels?: (() => ScratchDateLabelProjection | undefined) | undefined;
   caret(): number;
   viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] | undefined };
   createWorker(): ScratchFindPort;
@@ -62,6 +64,9 @@ export class ScratchFindSession {
   private desired = false;
   private needsScan = true;
   private projection: ScratchFindProjection | undefined;
+  private observedLabels: ScratchDateLabelProjection | undefined;
+  private labels: ScratchDateLabelProjection | undefined;
+  private announcedLabels: ScratchDateLabelProjection | undefined;
   private presentation: ScratchFindPresentation | undefined;
   private target = -1;
   private anchor = 0;
@@ -73,6 +78,25 @@ export class ScratchFindSession {
   }
   get state(): ScratchFindState { return this.value; }
   get current(): ScratchFindPresentation | undefined { return this.presentation; }
+  /** Normalize equivalent table allocations once, not on every paint/reveal. */
+  private currentLabels(): ScratchDateLabelProjection | undefined {
+    const document = this.deps.document(), value = this.deps.dateLabels?.();
+    const next = document && currentScratchDateLabels(document, value) ? value : undefined;
+    if (next !== this.observedLabels) {
+      this.observedLabels = next;
+      if (!sameScratchDateLabels(this.labels, next)) this.labels = next;
+    }
+    return this.labels;
+  }
+  /** Call atomically with publication/removal of the pane's visible labels. */
+  dateLabelsChanged(): void {
+    const next = this.currentLabels();
+    if (sameScratchDateLabels(this.announcedLabels, next)) return;
+    this.announcedLabels = next;
+    if (!this.active()) return;
+    this.docGeneration++;
+    this.schedule(SCRATCH_FIND.documentDelayMs, false);
+  }
   private publish(state = this.value, presentation = this.presentation): void {
     this.value = state; this.presentation = presentation; this.deps.changed(state, presentation);
   }
@@ -91,6 +115,7 @@ export class ScratchFindSession {
   isCurrent(presentation: ScratchFindPresentation): boolean {
     return this.active() && this.presentation === presentation &&
       this.projection === presentation.projection && this.deps.document() === presentation.projection.document &&
+      presentation.projection.dateLabels === this.currentLabels() &&
       presentation.result.workerEpoch === this.epoch && presentation.result.docGeneration === this.docGeneration &&
       presentation.result.queryGeneration === this.queryGeneration && presentation.result.requestId === this.sequence;
   }
@@ -98,6 +123,7 @@ export class ScratchFindSession {
   revealed(presentation: ScratchFindPresentation): void { if (this.canReveal(presentation)) { this.reveal = false; this.observe('reveal-complete', presentation); } }
   open(): void {
     if (this.disposed || this.active()) return;
+    this.announcedLabels = this.currentLabels();
     this.value = { phase: 'empty', query: this.value.query };
     this.captionAnchor = undefined; this.anchor = this.deps.caret(); this.schedule(SCRATCH_FIND.queryDelayMs);
   }
@@ -176,7 +202,7 @@ export class ScratchFindSession {
     this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
     this.publish({ phase: 'closed', query: this.value.query });
   }
-  dispose(): void { if (!this.disposed) { this.close(); this.disposed = true; this.publish({ phase: 'closed', query: '' }); } }
+  dispose(): void { if (!this.disposed) { this.close(); this.disposed = true; this.labels = this.observedLabels = this.announcedLabels = undefined; this.publish({ phase: 'closed', query: '' }); } }
   private ensureWorker(): void {
     if (this.port) return;
     const epoch = ++this.epoch, port = this.deps.createWorker();
@@ -202,12 +228,14 @@ export class ScratchFindSession {
       this.ensureWorker();
       if (this.needsScan) {
         const document = this.deps.document(); if (!document) throw new Error('Editor is unavailable.');
+        const dateLabels = this.currentLabels();
         this.preparing = true;
         let projection: ScratchFindProjection;
         this.observe('projection-start');
-        try { projection = await projectScratchFind(document, { current: () => this.active() && revision === this.revision && this.deps.document() === document }); }
+        try { projection = await projectScratchFind(document, { dateLabels,
+          current: () => this.active() && revision === this.revision && this.deps.document() === document && this.currentLabels() === dateLabels }); }
         finally { this.preparing = false; }
-        if (!this.active() || revision !== this.revision || this.deps.document() !== document) return;
+        if (!this.active() || revision !== this.revision || this.deps.document() !== document || this.currentLabels() !== dateLabels) return;
         this.observe('projection-end');
         this.projection = projection;
         const caption = this.captionAnchor;
@@ -216,10 +244,10 @@ export class ScratchFindSession {
       } else if (this.projection) {
         const viewport = this.deps.viewport();
         this.send({ ...this.identity(), kind: 'window', from: scratchFindOffsetAtPosition(this.projection, viewport.from),
-          to: scratchFindOffsetAtPosition(this.projection, Math.max(viewport.from, viewport.to)), index: this.target,
+          to: scratchFindOffsetAtPosition(this.projection, Math.max(viewport.from, viewport.to), 'end'), index: this.target,
           ...(viewport.windows ? { windows: viewport.windows.map(range => ({
             from: scratchFindOffsetAtPosition(this.projection!, range.from),
-            to: scratchFindOffsetAtPosition(this.projection!, range.to),
+            to: scratchFindOffsetAtPosition(this.projection!, range.to, 'end'),
           })).filter(range => range.from < range.to) } : {}) });
       }
     } catch {
@@ -250,6 +278,7 @@ export class ScratchFindSession {
     if (reply.docGeneration !== this.docGeneration || reply.queryGeneration !== this.queryGeneration) { void this.pump(); return; }
     const projection = this.projection;
     if (reply.kind === 'error' || !projection || projection.document !== this.deps.document()) { this.fail(reply.kind === 'error' ? reply.message : undefined); return; }
+    if (projection.dateLabels !== this.currentLabels()) { this.dateLabelsChanged(); return; }
     if (reply.current && !mapScratchFindRange(projection, reply.current)) { this.fail(); return; }
     for (let i = 0; i < reply.ranges.length; i += 2) {
       if (!mapScratchFindRange(projection, { from: reply.ranges[i]!, to: reply.ranges[i + 1]! })) { this.fail(); return; }

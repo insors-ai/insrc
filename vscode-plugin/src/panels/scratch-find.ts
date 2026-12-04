@@ -3,6 +3,7 @@
  * owning client, not serialized to this unprivileged worker. */
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { scratchUtf8Bytes } from './scratch-editor-protocol.js';
+import { currentScratchDateLabels, scratchDateLabelAt, type ScratchDateLabelProjection } from './scratch-date-labels.js';
 
 export const SCRATCH_FIND = Object.freeze({
   channel: 'scratch-find-v1' as const,
@@ -132,15 +133,16 @@ export function parseScratchFindReply(value: unknown): ScratchFindReply | undefi
  * unjoinable rendered runs; NUL is forbidden in a Find query. */
 export interface ScratchFindSegment {
   readonly from: number; readonly to: number;
-  readonly kind: 'text' | 'code' | 'caption';
-  /** Absolute PM text start, or the owning code/caption node position. */
+  readonly kind: 'text' | 'code' | 'caption' | 'date-label';
+  /** Absolute PM text start, or the owning code/caption/date heading position. */
   readonly position: number;
-  /** Code/caption-relative text offset. Zero for ordinary PM text. */
+  /** Code/caption/date-label-relative text offset. Zero for ordinary PM text. */
   readonly offset: number;
 }
 export interface ScratchFindProjection {
   readonly document: ProseNode; readonly text: string;
   readonly segments: readonly ScratchFindSegment[];
+  readonly dateLabels?: ScratchDateLabelProjection | undefined;
 }
 export interface ScratchFindTargetRange extends ScratchFindRange {
   readonly kind: ScratchFindSegment['kind'];
@@ -158,8 +160,10 @@ export async function projectScratchFind(document: ProseNode, options: {
   current(): boolean;
   now?: (() => number) | undefined;
   yieldWork?: (() => Promise<void>) | undefined;
+  dateLabels?: ScratchDateLabelProjection | undefined;
 }): Promise<ScratchFindProjection> {
   const now = options.now ?? (() => performance.now());
+  const dateLabels = currentScratchDateLabels(document, options.dateLabels) ? options.dateLabels : undefined;
   // MessageChannel yields to input/layout without nested-timer clamping.
   // The ports are owned by this projection and closed on success or failure.
   let channel: MessageChannel | undefined, resume: (() => void) | undefined;
@@ -193,7 +197,10 @@ export async function projectScratchFind(document: ProseNode, options: {
     check(); const frame = stack.at(-1)!, node = frame.node;
     if (!frame.entered) { frame.entered = true; if (node.isBlock) boundary(); if (node.type.spec.code) frame.code = frame.position + 1; }
     const caption = node.type.name === 'image' || node.type.name === 'image-block';
-    if (node.isText || caption) {
+    const dateLabel = dateLabels && node.type.name === 'heading' ? scratchDateLabelAt(dateLabels, frame.position) : undefined;
+    if (dateLabel?.nodePosition === frame.position) {
+      emit(dateLabel.text, 'date-label', frame.position, 0); boundary(); stack.pop();
+    } else if (node.isText || caption) {
       const value: unknown = node.isText ? node.text : node.attrs['caption'] ?? node.attrs['title'] ?? '';
       if (typeof value !== 'string') throw new Error('Find caption is not supported text.');
       if (caption && frame.textOffset === 0) boundary();
@@ -219,7 +226,7 @@ export async function projectScratchFind(document: ProseNode, options: {
   check();
   // A terminal separator is harmless and prevents joining a later append to
   // an older run; it is not counted as searchable content by the worker.
-  return { document, text: projectionText, segments };
+  return { document, text: projectionText, segments, ...(dateLabels ? { dateLabels } : {}) };
   } finally { channel?.port1.close(); channel?.port2.close(); }
 }
 const scalarBoundary = (text: string, at: number): boolean => at === 0 || at === text.length ||
@@ -240,12 +247,15 @@ export function mapScratchFindRange(projection: ScratchFindProjection, match: Sc
   return cursor === match.to ? mapped : undefined;
 }
 /** Maps an existing PM caret/viewport position to the nearest following live
- * projected position. Atomic captions count only before their owning node. */
-export function scratchFindOffsetAtPosition(projection: ScratchFindProjection, position: number): number {
+ * projected position. Captions and friendly dates use atomic source owners. */
+export function scratchFindOffsetAtPosition(projection: ScratchFindProjection, position: number, side: 'start' | 'end' = 'start'): number {
   const all = projection.segments; let low = 0, high = all.length;
   const start = (s: ScratchFindSegment): number => s.kind === 'code' ? s.position + 1 + s.offset : s.position;
-  const end = (s: ScratchFindSegment): number => s.kind === 'caption' ? s.position + 1 : start(s) + s.to - s.from;
+  const end = (s: ScratchFindSegment): number => s.kind === 'date-label' && projection.dateLabels
+    ? (scratchDateLabelAt(projection.dateLabels, s.position)?.sourceTo ?? s.position) + 1
+    : s.kind === 'caption' ? s.position + 1 : start(s) + s.to - s.from;
   while (low < high) { const mid = (low + high) >>> 1; if (end(all[mid]!) <= position) low = mid + 1; else high = mid; }
   const s = all[low]; if (!s) return projection.text.length;
+  if (s.kind === 'date-label') return side === 'end' && position >= s.position ? s.to : s.from;
   return s.from + (s.kind === 'caption' ? 0 : Math.max(0, Math.min(s.to - s.from, position - start(s))));
 }

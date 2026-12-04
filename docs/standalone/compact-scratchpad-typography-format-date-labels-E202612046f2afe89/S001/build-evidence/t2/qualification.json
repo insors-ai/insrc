@@ -1,0 +1,90 @@
+{
+  "task": "6f2afe894cbc8550/s1/t2",
+  "qualificationCheckout": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f",
+  "baseline": "80205ffc9a88d301b0d33bd404022ca986a7a9fa",
+  "files": {
+    "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts": {
+      "runId": "0ba9fd38-f2f7-4d77-b236-50c30b7815aa",
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f/.insrc/tmp/test-harness/runs/0ba9fd38-f2f7-4d77-b236-50c30b7815aa/0-vscode-plugin_src_panels___tests___scratch-date-find.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": {
+      "runId": "ce6e791e-413b-460f-b82e-b0b5cb6cb275",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f/.insrc/tmp/test-harness/runs/ce6e791e-413b-460f-b82e-b0b5cb6cb275/1-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": {
+      "runId": "ce6e791e-413b-460f-b82e-b0b5cb6cb275",
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f/.insrc/tmp/test-harness/runs/ce6e791e-413b-460f-b82e-b0b5cb6cb275/2-vscode-plugin_src_panels___tests___scratch-find-client.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": {
+      "runId": "ce6e791e-413b-460f-b82e-b0b5cb6cb275",
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f/.insrc/tmp/test-harness/runs/ce6e791e-413b-460f-b82e-b0b5cb6cb275/3-vscode-plugin_src_panels___tests___scratch-find-projection.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": {
+      "runId": "c8ae3bb1-6a57-42bb-af46-496c49ff86ee",
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f/.insrc/tmp/test-harness/runs/c8ae3bb1-6a57-42bb-af46-496c49ff86ee/0-vscode-plugin_src_panels___tests___scratch-find-view.test.ts.log"
+    }
+  },
+  "pass": 16,
+  "fail": 0,
+  "sourceSha256": {
+    "scratch-date-labels.ts": "7912bce4a73500f41b8ee191c873ac0f672b2dccbf09959919b64071a85d8b51",
+    "scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
+    "scratch-find-client.ts": "ebdc4917e032a303ab6dad565e2147431cb1257ea9c2a9789a651999630d2b83",
+    "scratch-find-view.ts": "8cc394d70ce65d6c444d75b74e0582ab5c6d535ddee872cc0a900065e23fc1be",
+    "__tests__/scratch-date-find.test.ts": "5bc90f4aec5399a5322226fa5cf4f219de4b538a78652ceb694a50897d01e97f",
+    "__tests__/fixtures/scratch-date-find-browser.ts": "fd94fc0521196b2a19d665ae9d95628d19f054df130551ac1e5dbbfc6e26281a",
+    "__tests__/fixtures/scratch-find-view-browser.ts": "381a4de148716c4279e502987aa930309db479b5779d75b7658f2514f353c1c3"
+  },
+  "typechecks": [
+    "Extension noEmit:pass",
+    "Webview noEmit:pass"
+  ],
+  "selfReview": [
+    "Visible formatted dates replace canonical metadata only in the optional Find projection; default source/raw behavior stays unchanged until t4. Worker protocol remains bounded plain text.",
+    "Date label match offsets are display-relative and map to the immutable source owner. Atomic start/end mapping bounds viewport windows; no hidden ISO aliases or duplicate minute deduplication.",
+    "Session normalizes equivalent table allocations, announces each real display transition once, fences stale replies/paints, and releases cached label references on disposal. Existing source/caption and code paths retained.",
+    "Real Crepe test uses existing decoration seam, exercises hidden-day reveal, exact date overlays, stable focus/selection/source, equivalent table allocation and actual collapse/expansion/resize scan counts. Late replies and raw/friendly transitions are tested against the real Find engine.",
+    "Existing Find view fixture assumed button order from before persistent Clear; navigation eligibility assertions now select match controls explicitly, without weakening them.",
+    "Production label publication, selection/copy/Send formatting and compact typography remain deferred to t3/t4. No full feature or native VS Code qualification claim."
+  ]
+}

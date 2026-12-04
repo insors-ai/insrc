@@ -31,6 +31,17 @@ export function currentScratchDateLabels(document: ProseNode, value: ScratchDate
   return value !== undefined && projections.has(value) && value.document === document;
 }
 
+/** A newly allocated equivalent table is not a display change. */
+export function sameScratchDateLabels(left: ScratchDateLabelProjection | undefined, right: ScratchDateLabelProjection | undefined): boolean {
+  if (left === right) return true;
+  if (!left || !right || !projections.has(left) || !projections.has(right) || left.document !== right.document || left.labels.length !== right.labels.length) return false;
+  return left.labels.every((label, index) => {
+    const other = right.labels[index]!;
+    return label.kind === other.kind && label.nodePosition === other.nodePosition && label.sourceFrom === other.sourceFrom &&
+      label.sourceTo === other.sourceTo && label.sourceText === other.sourceText && label.text === other.text;
+  });
+}
+
 /** Drive inside the existing dated-view yielded rebuild. Nothing is published
  * until completion; abandoning the iterator cannot publish partial labels. */
 export function* scanScratchDateLabels(document: ProseNode, shape: ScratchDatedShape, generation: number,

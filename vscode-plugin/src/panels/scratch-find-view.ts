@@ -4,6 +4,7 @@ import { SCRATCH_FIND, mapScratchFindRange, type ScratchFindTargetRange, type Sc
 import type { ScratchFindPresentation, ScratchFindOwnerMapping } from './scratch-find-client.js';
 import type { Mapping } from '@milkdown/kit/prose/transform';
 import { ScratchFindCode } from './scratch-find-code.js';
+import { currentScratchDateLabels, scratchDateLabelAt } from './scratch-date-labels.js';
 
 interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
@@ -100,6 +101,9 @@ export class ScratchFindView {
   private holdPainted(): void {
     this.beforeAbort?.abort(); this.beforeAbort = undefined;
     this.presentation = undefined; this.searching = true;
+    // Date labels can change without a PM text mapping. Never retain their
+    // rectangles across a source/display generation while a new scan is pending.
+    this.marks = this.marks.filter(mark => mark.kind !== 'date-label');
     this.deps.root.classList.add('scratch-find-searching');
     this.code.searching(); this.paintCaptions();
   }
@@ -201,7 +205,8 @@ export class ScratchFindView {
           const mark = this.marks.find(mark => mark.current);
           if (mark && mark.kind !== 'code') {
             if (expired()) { this.refuse(); return; }
-            const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
+            const rect = mark.kind === 'caption' ? this.captionRange(mark).getBoundingClientRect()
+              : mark.kind === 'date-label' ? this.dateLabelRange(mark).getBoundingClientRect() : view.coordsAtPos(mark.from);
             if (!this.valid(p) || !this.deps.canReveal(p)) return;
             if (expired()) { this.refuse(); return; }
             this.scrollRect(rect); if (!this.valid(p) || !this.deps.canReveal(p)) return;
@@ -241,13 +246,23 @@ export class ScratchFindView {
       caption.childNodes.length !== 1 || caption.firstChild?.nodeType !== Node.TEXT_NODE || mark.from < 0 || mark.to > text.length) throw new Error('Caption mapping changed.');
     const range = document.createRange(); range.setStart(caption.firstChild, mark.from); range.setEnd(caption.firstChild, mark.to); return range;
   }
+  private dateLabelRange(mark: Mark): Range {
+    const view = this.view!, table = this.presentation?.projection.dateLabels;
+    if (!table || !currentScratchDateLabels(view.state.doc, table)) throw new Error('Date label source changed.');
+    const record = scratchDateLabelAt(table, mark.nodePosition), owner = view.nodeDOM(mark.nodePosition);
+    if (!record || record.nodePosition !== mark.nodePosition || !(owner instanceof HTMLElement) || !view.dom.contains(owner)) throw new Error('Date label owner is unavailable.');
+    const spans = owner.querySelectorAll<HTMLElement>(`.scratch-date-label[data-scratch-date-label="${mark.nodePosition}"]`), span = spans[0];
+    if (spans.length !== 1 || !span || span.hidden || span.textContent !== record.text || span.childNodes.length !== 1 ||
+      span.firstChild?.nodeType !== Node.TEXT_NODE || mark.from < 0 || mark.to > record.text.length) throw new Error('Date label mapping changed.');
+    const range = document.createRange(); range.setStart(span.firstChild, mark.from); range.setEnd(span.firstChild, mark.to); return range;
+  }
   private paintCaptions(): void {
     const p = this.presentation; if (!this.searching && (!p || !this.valid(p))) { this.clearOverlay(); return; }
     const fragment = document.createDocumentFragment();
-    for (const mark of this.marks) if (mark.kind === 'caption' || mark.kind === 'text' && mark.current) {
+    for (const mark of this.marks) if (mark.kind === 'caption' || mark.kind === 'date-label' || mark.kind === 'text' && mark.current) {
       let range: Range;
-      if (mark.kind === 'caption') {
-        try { range = this.captionRange(mark); }
+      if (mark.kind === 'caption' || mark.kind === 'date-label') {
+        try { range = mark.kind === 'caption' ? this.captionRange(mark) : this.dateLabelRange(mark); }
         catch (error) { if (this.searching) continue; throw error; }
       }
       else {
@@ -258,6 +273,7 @@ export class ScratchFindView {
       for (const rect of range.getClientRects()) {
         if (rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
         const box = document.createElement('i'); box.className = mark.kind === 'text' ? 'scratch-find-prose scratch-find-current' : mark.current ? 'scratch-find-caption scratch-find-current' : 'scratch-find-caption';
+        if (mark.kind === 'date-label') box.classList.add('scratch-find-date');
         box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
         fragment.append(box);
       }

@@ -91,12 +91,12 @@ void(async()=>{
     const docRetained=layer.key.getState(view.state)!.find().length>0&&layer.key.getState(view.state)!.find()[0]!.from===oldStart+10;
     const countRetained=session.state.phase==='searching'&&session.state.previous?.total===1203&&!session.current&&!session.isCurrent(painted);
     const searchingVisible=root.classList.contains('scratch-find-searching')&&bar.status.textContent==='Searching… (previous: '+(painted.result.index+1)+' of 1203)'&&bar.element.getAttribute('aria-busy')==='true';
-    const disabled=[...bar.element.querySelectorAll<HTMLButtonElement>('button')].slice(0,2).every(b=>b.disabled);
+    const disabled=[...bar.element.querySelectorAll<HTMLButtonElement>('button')].filter(b=>b.title.includes('match')).every(b=>b.disabled);
     const pendingScans=scans;session.move(1);ensure(scans===pendingScans&&!session.current,'Searching navigation cannot act');
     view.dispatch(view.state.tr.insertText('again ',1));
     ensure(layer.key.getState(view.state)!.find().length>0&&bar.status.textContent!.includes('1203'),'Repeated typing retains passive paint/count');
     const renewed=await ready(painted.result.requestId);
-    const renewedCurrent=renewed.result.total===1203&&!renewed.reveal&&!root.classList.contains('scratch-find-searching')&&!bar.element.querySelector<HTMLButtonElement>('button')!.disabled&&scans>beforeScans;
+    const renewedCurrent=renewed.result.total===1203&&!renewed.reveal&&!root.classList.contains('scratch-find-searching')&&[...bar.element.querySelectorAll<HTMLButtonElement>('button')].filter(b=>b.title.includes('match')).every(b=>!b.disabled)&&scans>beforeScans;
     session.setQuery('prefix');await ready();
     ensure(root.querySelector('.scratch-find-caption'),'Paint caption before source edit');
     view.dispatch(view.state.tr.insertText('caption shift ',1));

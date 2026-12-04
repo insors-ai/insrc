@@ -1,7 +1,7 @@
 {
   "story": "03ad2621402b6e23/s1",
   "recordedAt": "2026-12-04T12:02:23.514888+00:00",
-  "status": "both-review-findings-fixed-native-qualified-build-validation-pending",
+  "status": "both-review-findings-fixed-native-qualified-final-readiness-validation-pending",
   "findings": [
     {
       "severity": "P2",
@@ -392,13 +392,14 @@
     "Fresh correlated native calls/catalogs qualify actual MCP exposure; no model self-report substitution.",
     "Owned group cleanup is observed; unconfirmed disposal fails. No native process framework changes or added dependencies.",
     "No persistent relationship/module/API/IPC/UX change requiring new diagrams.",
-    "Original loose disabled-substring assertion was corrected to inspect parsed TOML keys; failed run5bc36006 is preserved and superseded by final91-pass run."
+    "Original loose disabled-substring assertion was corrected to inspect parsed TOML keys; failed run5bc36006 is preserved and superseded by final91-pass run.",
+    "Final cross-task reread confirms both P2 findings closed, valid HTTP exclusions retain exact production controls, inherited-pipe/cancellation/spawn-failure cases pass, and constructor rejection still disposes canary fixtures. Prior task2 remains unchanged and its refusal/budget tests passed in the final suite."
   ],
   "registeredTaskValidation": {
-    "t1": "pending refresh",
+    "t1": "passed: typecheck clean;59 tests passed across discovery and readonly suites; all5 acceptance checks satisfied",
     "t2": "unchanged task; full regression passed",
-    "t3": "pending refresh",
-    "t4": "pending refresh"
+    "t3": "passed: all5 checks, typecheck, mapped plugin configuration/lifecycle tests and inspected91-pass native evidence; source hashes verified by gate",
+    "t4": "pending final readiness validation"
   },
   "activation": {
     "performed": false,

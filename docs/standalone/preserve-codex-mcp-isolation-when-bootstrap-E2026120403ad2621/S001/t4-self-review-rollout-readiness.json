@@ -2,7 +2,7 @@
   "issue": "ISSUE-03ad2621402b6e23",
   "task": "s1/t4",
   "recordedAt": "2026-12-04T11:11:47.294556+00:00",
-  "status": "ready-for-human-build-approval",
+  "status": "historical-snapshot-superseded-by-critical-review-fixes",
   "regression": {
     "runId": "597bf1bd-477f-483b-b9b8-8368dcf0d3c2",
     "tests": 87,
@@ -108,5 +108,7 @@
     "Linux native qualification on the recorded CLI version; this is not cross-platform release qualification.",
     "Only the relevant provider suites were run; no claim of a full repository test sweep.",
     "Final human build approval and daemon activation remain separate steps."
-  ]
+  ],
+  "supersededBy": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/review-fixes-final-evidence.json",
+  "supersessionNote": "Original87-pass qualification remains historical. Current production and test bytes have91-pass native qualification plus refreshed t1/t3 gates. The owner-aware activation procedure below is retained, but its old source/compiled fingerprints must not be used for activation; use the new evidence identities. Final t4 gate and human BUILD approval still pending."
 }

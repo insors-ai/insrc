@@ -1,0 +1,11 @@
+{
+  "qualificationRun": "9440ef60-d461-4710-8fb1-df8073902d31",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "558feaed14b2d0c9920ee59040814f94483ba8043912ac90049d28c628e2c6b7",
+    "vscode-plugin/src/panels/scratch-pending-journal.ts": "7335e2dc854a2808e8fd6ce335d47b33149b574713e4fb329198456bbb1f33d2",
+    "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts": "83d67d5a1b3f28b9dee7bada22f1f8d5fa538fdd8909e1b3883341188ef60b5b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-recovery-v1.ts.txt": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086"
+  },
+  "legacyReaderBaseline": "f1d8c25d5:vscode-plugin/src/panels/scratch-editor-recovery.ts",
+  "note": "New test formatting and conservative raw-header byte accounting changed after this run; registered validation reruns committed source."
+}

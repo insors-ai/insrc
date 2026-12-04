@@ -153,13 +153,22 @@ export class ScratchPendingJournal {
   get throughSeq(): number { return this.sequence; }
   get byteLength(): number { return this.bytes; }
   getFrame(sequence: number): ScratchJournalFrame | undefined { return this.frames.get(sequence)?.frame; }
-  admit(value: unknown): 'accepted' | 'duplicate' {
+  /** Check bounds/identity without consuming a sequence (e.g. before durable IO). */
+  check(value: unknown): 'accepted' | 'duplicate' {
+    return this.prepare(value).duplicate ? 'duplicate' : 'accepted';
+  }
+  private prepare(value: unknown): { frame: ScratchJournalFrame; json: string; bytes: number; duplicate: boolean } {
     const frame = parseScratchJournalFrame(value);
     if (!frame || !sameScratchJournalIdentity(this.header, frame)) throw new Error('Pending journal identity or frame mismatch');
     const json = JSON.stringify(frame), prior = this.frames.get(frame.toSeq);
-    if (prior) { if (prior.json !== json) throw new Error('Conflicting pending journal duplicate'); return 'duplicate'; }
+    if (prior) { if (prior.json !== json) throw new Error('Conflicting pending journal duplicate'); return { frame, json, bytes: 0, duplicate: true }; }
     if (frame.fromSeq !== this.sequence) throw new Error('Pending journal sequence gap');
     const bytes = scratchUtf8Bytes(json); if (this.bytes + bytes > SCRATCH_JOURNAL_BYTES) throw new Error('Pending journal epoch exceeds its byte limit');
+    return { frame, json, bytes, duplicate: false };
+  }
+  admit(value: unknown): 'accepted' | 'duplicate' {
+    const { frame, json, bytes, duplicate } = this.prepare(value);
+    if (duplicate) return 'duplicate';
     this.frames.set(frame.toSeq, { frame, json }); this.bytes += bytes; this.sequence = frame.toSeq; return 'accepted';
   }
 }

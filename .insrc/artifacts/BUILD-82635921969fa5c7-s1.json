@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 3,
         "contentHash": "374a27431fa99fd6165f28dea281b63cc83bb651d8d25b2f46c098a1344a9e02",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T18:07:18.245Z",
+        "override": {
+          "reason": "Automated code review is unavailable (being rewritten). Self-check: the build gate passed on its second run (typecheck clean, the changed test files pass), the first run having found the library's 256-character limit; 43 module tests pass. User approved in chat on 2026-12-04."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-0acb8dc2-9f56-4b30-bcd3-9ccf96280daa",

@@ -1,0 +1,578 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796406191005-r9bk8s",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:49:13.379Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 358221,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "epicSlug": "stabilize-scratchpad-typing-anchor-editor-messages",
+    "storyId": "s1",
+    "lldRunId": "wf-1796405098285-tmm1pw",
+    "lldEffectiveHash": "0c45cf96345d12a337512068cf93956148abf794064b9eb0018969fdd6025e42",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fe1bb4ed32910334ab770772207a6913c906f5a5c447794a6a494ee07a34a7c7",
+        "at": "2026-12-04T17:49:14.659Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:32.699Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "2d32c6586c9c3796c9ecab724763af9d014ec1fa"
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "Build a visible typing caret and fixed bottom messages while moving full Markdown compilation/validation behind a two-second pause. Establish bounded pending-edit recovery and exact action acknowledgement first, then preserve date/Find presentation and enable deferred capture only when those dependencies are ready. Finish with separate complete browser checks and real native VSCode full-bound timing/crash-recovery qualification; human BUILD approval remains a later gate."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Show the theme caret and pin messages below the editor",
+        "summary": "Apply the approved cursor-token styling and48px bottom message rail, with a scrollable editor/recovery region and correctly clipped Find/reveal geometry.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Focused unlocked prose and real CodeMirror show exactly one insertion indicator from editorCursor foreground with editor-foreground fallback; locked/blurred/IME modes and native date selection remain correct under light/dark/high-contrast tokens.",
+          "Move existing primary/day messages into a nonshrinking48px keyboard-scrollable footer; no top message nodes remain. Empty/progress/error/long/simultaneous messages keep title/caret/content rects and scroll position stable. Preserve error ownership/live-region behavior; retained recovery fields are outside PM in the middle scroll region.",
+          "Toolbar and footer stay pinned while the middle region scrolls; Find/reveal/CM viewport and bottom caret positions exclude occluded footer/header areas at280/320/900px and100/200 percent zoom. Save matching runtime screenshots beside the approved design."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchTypingCaret"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchBottomMessageRail"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Represent bounded pending edits before Markdown exists",
+        "summary": "Add the private v2 edit-frame/checkpoint/receipt contracts and reserved renderer sequence state while preserving existing Markdown-v1 compatibility; keep production deferred capture disabled.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Versioned capability/epoch/base/fingerprint/pane identities, contiguous frame sequences, duplicate equality, changed-step allowlist and hard byte/depth/count bounds are parsed explicitly. Journal frames cannot authorize source application.",
+          "Renderer state reserves draftSeq immediately and reports pending before a Markdown string exists. Old compile/proof/receipt/apply acknowledgements cannot clear a newer candidate or overwrite local pending Doc; exact source conflict behavior remains fail-closed.",
+          "Existing v1 draft/full-string parser/state fixtures remain supported as negotiated legacy behavior; unknown capability versions do not silently enable the new path. No eager/deferred protocols mix within an epoch."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ScratchPendingJournalIdentity"
+          },
+          {
+            "level": "unit",
+            "name": "ScratchPendingJournalBounds"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Persist recoverable pending edit journals",
+        "summary": "Extend the private recovery store with an immutable base header and bounded separately persisted step frames plus durable receipts, retaining legacy Markdown records.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Persist only changed frame payloads per edit under existing regular/no-follow/private-directory/atomic-rename/fsync discipline; do not rewrite the complete base or growing frame array per key. A durable receipt covers only successfully persisted contiguous frames.",
+          "Enforce approved1MiB base,2MiB frame,8MiB pending epoch,1024-step and64-depth bounds with idempotent duplicates, gap/mismatch/corrupt/IO failure retention. Accepted writes complete after detach; independent URI/window/pane/epoch origins cannot overwrite or cross-acknowledge.",
+          "Keep original epoch base and frame history while newer edits exist; do not rebase/drop an older prefix during typing. Only verified current checkpoint coverage allows safe compaction/reset. Legacy v1 files remain readable/discardable unchanged and incompatible v2 records remain inert/retained.",
+          "Versioned physical identification/namespacing keeps v2 base/frame records inert to a legacy recovery reader; current readers still discover original v1 Markdown records. Unknown-version records are retained, not interpreted as malformed v1 or deleted during rollback."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ScratchPendingJournalBounds"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchJournalRecovery"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Compile and recover step-mirrored candidates off the input path",
+        "summary": "Extend the configured codec worker boundary to mirror bounded accepted steps and compile/derive intent only on an explicit idle/flush request, including explicit v2 recovery replay.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Initialize an exact configured base/fingerprint and replay only the allowed schema/Step encodings with contiguous identity checks. Ordinary mirror messages perform no Markdown serialization/parse/roundtrip/full intent calculation; no full Doc JSON transfer occurs per key.",
+          "Compile requests operate on one immutable exact epoch/sequence/base candidate, with one active job and one latest desired generation. Stale/unsupported/failed results cannot publish or grant authority; existing independent browser/native source proof remains required.",
+          "An explicit recovery request reconstructs exactly the last durable contiguous journal prefix, compiles/validates it and returns a bounded recovery copy. Never auto-apply/rebase over changed source; keep unsupported/corrupt/oversized records and original source. Worker readiness/failure/disposal paths preserve pending data.",
+          "Replay matches the actual configured live Doc's source intent across LF/CRLF, dated empty-paragraph markers, formatting/links/images, real code and table edits. Compile preserves original source EOL and passes independent configured-codec/native fidelity before application."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchDeferredCompile"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchJournalRecovery"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Integrate native pending ownership and checkpoint admission",
+        "summary": "Wire journal capability negotiation, durable receipt routing and reserved sequence ownership into the native document controller and bridge before advertising the deferred path.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "The native controller counts pre-compilation edits and pending persistence as pending; validate pane/URI/window/epoch/original base/sequence ancestry before accepting frames. Durability acknowledgement and source application acknowledgement stay distinct.",
+          "A current compiled checkpoint uses its reserved identity and follows the existing exact full-draft validation/proof/adopt/native apply/ack chain. Source change and older native ack races preserve later frames and local Doc; no journal automatically edits the TextDocument.",
+          "Negotiated legacy panes keep their existing protocol; new capability is advertised only when its backing protocol/store/worker/native ownership are ready. Detached/closed/error paths retain admitted persistence and never report clean merely because no Markdown exists."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchNativePendingOwnership"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchPendingJournalIdentity"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Flush captured edits safely for actions and lifecycle transitions",
+        "summary": "Extend existing acknowledgement barriers and recovery-facing actions to cover reserved but uncompiled candidates, including Save/Send/lock/history/assets/close/delete/source changes.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t2",
+          "t3",
+          "t4",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "Explicit Save/Send/lock/Undo/Redo/source-changing asset insertion and orderly lifecycle capture expedite only their captured sequence before2000ms, then wait for compilation, independent proof and exact native acknowledgement. Preserve20s action timeout; newer typing refuses the old action instead of recapturing bytes.",
+          "Native close/delete/source replacement/conflict checks and renderer retention treat uncompiled journal work as pending. Recovery text comes from an explicit verified checkpoint/replay, never a stale older state.markdown string. Accepted persistence completes on detach and exact durable receipts support explicit recovery.",
+          "No automatic Send, false save, source/undo authority bypass or cross-pane action occurs. Test delayed IO/workers, late acknowledgements, failed flush, source races and reopening/legacy recovery compatibility."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchExplicitFlush"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchJournalRecovery"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Map dated presentation across pending body edits",
+        "summary": "Add the lazy exact-Doc protected-owner mapping and mapped decorations needed to retain friendly metadata during pending typing; keep its activation optional until consumers are ready.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Safe body transactions retain friendly label text/collapse preference and stable widget identity using PM decoration mapping plus exact before/after Doc identity; no raw/friendly alternation, full header validation or eager full label-table cloning per key.",
+          "Resolve protected metadata owners lazily from stable baseline identifiers and the current mapping prefix; detect deletion/unsafe structural changes and preserve original timestamps/precision plus existing source/metadata guards.",
+          "Bound retained mappings with the approved pending budget; yielded idle rebuild compacts the source-bound table. Governed creation/replacement/invalid cases retain explicit repair/fallback rules. Default behavior stays compatible until t8/t9 supply the full consumer path."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchMappedTypingPresentation"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Use current mapped owners for Find copy and Send",
+        "summary": "Adapt existing Find and visible-selection consumers to the pending body-edit mapping, retaining exact displayed text, stale-result refusal and user focus.",
+        "size": "M",
+        "order": 8,
+        "dependsOn": [
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "Find invalidates old Doc/worker results immediately; full projections rebuild after typing idle or explicit read-only query/navigation interaction. Collapse/scroll uses windows only and never starts Markdown compilation or source application.",
+          "Visible date selection/copy/explicit Send resolve exact current owners from stable mapped widget identity, including partial/mixed selections and body edits before the label. Reject stale/foreign/hidden/disconnected data; preserve metadata edit protections and native pointer/keyboard selection behavior.",
+          "Pending typing cannot publish stale highlights/reveal, change timestamp identity, move focus/caret through background work or automatically Send. Existing code/caption/source fallback and duplicate-minute Find behavior remain compatible. New path remains gated until complete observer/native activation."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchMappedTypingPresentation"
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Enable true two-second idle compilation and validation",
+        "summary": "Replace eager whole-document observer capture with bounded delta staging and one2000ms trailing compile/proof scheduler, enabling the new path only after recovery/actions/presentation are complete.",
+        "size": "M",
+        "order": 9,
+        "dependsOn": [
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8"
+        ],
+        "acceptanceChecks": [
+          "Ordinary synchronous transaction admission captures changed steps/Doc reference and reserves pending identity only. Instrument actual serializer/parse/full-intent/proof calls to prove zero starts during continuous typing and before1999ms; exactly one latest compile begins after2000ms from final accepted input/compositionend.",
+          "No max-wait, duplicate debounce layer or host/selection/layout-triggered compilation. New input resets deadline and cancels stale publication; one active immutable job plus latest desired generation remains bounded. Full compilation/proof runs off the input/render task.",
+          "Explicit captured actions retain immediate expedite and existing native acknowledgement safety. Initial load and governed source/creation operations are separate explicit paths. Unsafe/oversized/IO/worker failure retains source/journal/local text with footer feedback; no hidden eager fallback or periodic compile to evade caps.",
+          "Preserve the approved fixed footer/caret behavior and stable dated/Find presentation with the production deferred path active. Update intentional old300ms assumptions without weakening fidelity, transport, recovery or action checks."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ScratchTypingIdleDeadline"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchDeferredCompile"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchExplicitFlush"
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "title": "Qualify browser contracts and scratchpad compatibility",
+        "summary": "Run the complete focused unit/integration/contract and trusted browser UX matrix with the deferred path active; fix critical findings and retain evidence before native qualification.",
+        "size": "M",
+        "order": 10,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8",
+          "t9"
+        ],
+        "acceptanceChecks": [
+          "Owned Node22 unit/integration/contract and actual configured-editor/worker tests pass with no mapped case missing/skipped and confirmed actor closure. Cover exact2000ms trailing behavior and zero per-key full compilation; state/protocol/journal/bounds/actions/recovery/supersession/source-race/error paths all preserve ownership.",
+          "Trusted browser tests cover prose/code caret,48px footer and long-error accessibility, stable rects/scroll/focus, clipped Find/reveal, mapped metadata/selection, light/dark/high-contrast tokens and280/320/900px x100/200 percent zoom.",
+          "Existing source/EOL/codec/proof/history/rollback/toolbar/lock/assets/dated creation/guard/view/Find regressions pass; amend only intentional timer/footer expectations. Critical cross-boundary self-review findings are fixed with meaningful regressions.",
+          "Save source hashes, exact test mappings, logs/cleanup and runtime screenshots beside LLD; clearly label browser evidence and leave native1MiB/host lifecycle claims to t11. No packaging/install or human BUILD approval is part of this task's pass."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchTypingRegression"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchTypingCaret"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchBottomMessageRail"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchMappedTypingPresentation"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchJournalRecovery"
+          }
+        ]
+      },
+      {
+        "id": "t11",
+        "title": "Qualify native typing recovery and prepare BUILD approval",
+        "summary": "Use the existing owned private-display VSCode harness for full-bound timing and lifecycle/recovery scenarios, retain results and present the completed BUILD after validation.",
+        "size": "L",
+        "order": 11,
+        "dependsOn": [
+          "t10"
+        ],
+        "acceptanceChecks": [
+          "Current supported native VSCode on an owned private display passes actual prose/CodeMirror caret, footer/Find/selection and Save/Send/Undo/Redo/lock/close/IME behavior. No input targets the user's active desktop; unavailable/skipped native evidence is not a pass.",
+          "Use the original1MiB representative rich and dense-dated notes with20 trusted edits. Prove no per-key whole-document serializer/parse/intent/proof; keep the existing input-to-paint render budget and report the intentional2000ms idle wait separately from worker/proof/apply time. No reduced corpus, fake native clock or raised render bound can substitute.",
+          "Kill/restart the owned host after a durable journal receipt before2000ms, and explicitly recover exact acknowledged text. Native lifecycle/source conflicts/multiple origins/newer pending edits/older ack/IO/corrupt compatibility cases retain source and recovery authority. Confirm all test actors close.",
+          "Finish critical self-review and save native logs/profiles/source hashes/screenshots/test mappings and closure beside LLD. Prepare concrete validated BUILD handoff after successful task validation. Human BUILD approval and packaging/install come afterward; no automatic approval, Marketplace publication, note migration or daemon restart."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "ScratchTypingNativeQualification"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "ScratchTypingIdleDeadline",
+        "coveredByTaskIds": [
+          "t9",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchPendingJournalIdentity",
+        "coveredByTaskIds": [
+          "t2",
+          "t5",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchPendingJournalBounds",
+        "coveredByTaskIds": [
+          "t2",
+          "t3",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchDeferredCompile",
+        "coveredByTaskIds": [
+          "t4",
+          "t9",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchExplicitFlush",
+        "coveredByTaskIds": [
+          "t6",
+          "t9",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchJournalRecovery",
+        "coveredByTaskIds": [
+          "t3",
+          "t4",
+          "t6",
+          "t10",
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchMappedTypingPresentation",
+        "coveredByTaskIds": [
+          "t7",
+          "t8",
+          "t10"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchTypingCaret",
+        "coveredByTaskIds": [
+          "t1",
+          "t10",
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchBottomMessageRail",
+        "coveredByTaskIds": [
+          "t1",
+          "t10",
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchTypingNativeQualification",
+        "coveredByTaskIds": [
+          "t11"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchTypingRegression",
+        "coveredByTaskIds": [
+          "t10",
+          "t11"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone typing follow-up with no parent Epic siblings.",
+      "storiesCovered": [],
+      "findings": "Preserve the completed compact-date Story6f2afe894cbc8550 as a compatibility dependency; its BUILD was approved and plugin installed. Plan each new boundary before enabling deferred capture.",
+      "sources": [
+        "docs/standalone/compact-scratchpad-typography-format-date-labels-E202612046f2afe89/S001/BUILD.md",
+        "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#3-contract-details",
+      "quotedText": "Approved observer/scheduler/action/renderer contracts: immediate pending identity, off-input compile after2000ms, explicit flush and fixed footer/caret."
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#4-data-model-changes",
+      "quotedText": "Private v2 pending journal, uncompiled renderer candidates, lazy mapped metadata and message ownership."
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#6-error-paths",
+      "quotedText": "Bounded capture/IO, stale/gapped/foreign sequence/source races, exact action/recovery safety and retained error handling."
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#3-contract-details",
+      "quotedText": "Preserve friendly metadata through safe body edits, exact current owner mapping, Find freshness and source/history/selection compatibility."
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#7-test-strategy",
+      "quotedText": "All11 named test subjects span scheduler/journal/compile/actions/recovery/mapped presentation/caret/footer/native/regression proof."
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#10-ux",
+      "quotedText": "Approved existing toolbar, visible caret and48px pinned bottom messages, with the editor/recovery region scrolling between them."
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md#8-migration",
+      "quotedText": "Capability readiness before activation; legacy recovery preserved; no per-key base rewrite or unsafe prefix rebase; final human BUILD approval before packaging/install."
+    }
+  ]
+}

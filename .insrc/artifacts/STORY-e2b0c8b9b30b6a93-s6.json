@@ -18,7 +18,30 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s6",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S006/LLD.md"
+          },
+          "revision": 4,
+          "at": "2026-12-04T13:51:30.232Z",
+          "externalId": "7413473647"
+        },
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s6",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S006/sequence-diagram.html"
+          },
+          "revision": 4,
+          "at": "2026-12-04T13:51:32.819Z",
+          "externalId": "7413474790"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#512",

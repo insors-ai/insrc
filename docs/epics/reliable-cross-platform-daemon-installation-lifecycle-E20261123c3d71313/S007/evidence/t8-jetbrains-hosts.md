@@ -1,0 +1,33 @@
+# S7 T8 JetBrains host validation
+
+The test installs the target-matched plugin ZIP and a separate test driver into disposable IntelliJ IDEA profiles. It uses the SDK's bundled Java runtime and boot classpath from `product-info.json`. The runtime validates the packaged script, its exact target, and the shared control digests. Release and runtime bytes are staged locally for this fixture. Published downloads and full VM release qualification remain in S8.
+
+## Observed macOS ARM64 evidence
+
+The bundle fixture ran on IntelliJ IDEA Community 2024.2, build 242.20224.300. A Ctrl+C cancellation opened no TUI. A successful install launched the selected release's TUI on the same terminal device and left the original shell usable. The managed gateway reached the selected alternate fixture home while a legacy fixture socket was listening. The first IDE closed the test project and then exited with restart `ccda941e-17fb-4069-b19d-a370def40da9` in its graceful quiescing phase. The original owner completed the same restart and published a new ready incarnation before the second IDE opened. On reopen, the driver observed the matching result and a transient upgrade lookup failure followed by the exact replacement offer.
+
+The dev host run passed. The owner recorded an interrupted first install, and the IDE's Retry Install performed cleanup and reached readiness under the fresh operation `eeb97e19-9edb-4cbf-bb2f-7f489dd1f520`. The original terminal hosted the TUI and retained its interactive shell. Restart `920c4e9b-f26e-4e5e-98b2-e9589190f18f` completed after project close and IDE exit, and the second process observed it without replay. A transient lookup failed before publishing the exact dev offer. The accepted upgrade blocked at the fixture migration, and Retry Migration recovered `6e1f7d01-0a35-4a1f-a6d1-dad560fd1d14`. The same home then completed graceful stop, a fresh start, and a final stop. Native immediate proof was present. The dev run exercised graceful completion and verified that the fixture daemons, IDE profiles, and files were cleaned up.
+
+The refreshed bundle host run passed. Restart `ee7d903b-0fe4-468d-b24f-8491148ce556` completed after the original IDE exited. Startup retried a transient offer error, and the accepted offer named `fixture-b`. Retry Migration completed original operation `e221f98b-4862-4921-8ae4-8be2732435a7`. The separately confirmed immediate override joined graceful drain `f14495f1-8456-4025-8ce2-900326b5715e`. The driver declined the first confirmation, verified that the same drain remained active, accepted the second, observed the owner record the stopped result, and then verified a fresh start and final stop. The test runner confirmed fixture cleanup and no ordinary gateway calls to the listening legacy fixture.
+
+## Linux host
+
+OrbStack reports `Stopped`. Its existing data directory is `/Volumes/VM DISK/OrbStack`. The mount is absent and macOS reports no attached external physical disk. Packaged Linux asset parity has tracked test evidence. The actual Linux IDE host run requires the drive to be reconnected.
+
+## Fixture recovery and cleanup
+
+Launching the Gradle-transformed macOS native IDE executable failed signature validation on its extracted `Info.plist`. The fixture now starts the same SDK using its packaged Java runtime and boot metadata. The first reload check also exposed an early fixture cleanup that stopped the IDE process group after the IDE exited. The fixture now retains its group handle while the admitted owner finishes and verifies lease release before final cleanup. Failed fixture homes remain available as diagnostic evidence.
+
+## Test commands
+
+```bash
+node --import tsx --test src/installer/__tests__/jetbrains-host-installer.test.ts
+```
+
+For a Linux IDE with a graphical display, set `INSRC_JETBRAINS_TEST_HOME` to the local IntelliJ IDEA distribution root. The controller, application homes, project, and IDE settings all belong to the disposable fixture.
+
+## Full-suite findings
+
+The scoped JetBrains installer sweep passed all 21 cases. It covers both archive formats, ordinary IPC with Terminal disabled, installer control, startup coordination, alternate-home client rebinding, terminal behavior, exact offers, and lifecycle operations.
+
+The first full JetBrains sweep ran 452 tests. Three lifecycle fixture tests required the Node executable that the focused bridge supplied. The fixture now resolves Node from the development PATH when the bridge override is absent. The corrected sweep recorded 448 passed, three failed, and one skipped. Two `ProjectOpenWiringTest` assertions expected `node` for the legacy registration even though the branch already used `/bin/bash` before S7. `ArtifactContentTest` used a design-review fixture path absent from the same pre-S7 tree. The full backend suite is in progress in run `eb115f6c-fe8d-4fa3-9e30-cd1399f81bee`.

@@ -1,0 +1,290 @@
+package ai.insors.insrc.jetbrains.installer
+
+import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
+import ai.insors.insrc.jetbrains.daemon.DaemonState
+import com.intellij.notification.Notification
+import com.intellij.notification.NotificationsManager
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionPlaces
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.components.service
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.ex.ProjectManagerEx
+import com.intellij.openapi.startup.ProjectActivity
+import com.intellij.terminal.ui.TerminalWidget
+import com.intellij.util.concurrency.AppExecutorUtil
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import org.jetbrains.plugins.terminal.TerminalToolWindowManager
+import java.awt.Container
+import java.awt.Window
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.TimeUnit
+import javax.swing.JButton
+import javax.swing.JDialog
+import javax.swing.Timer
+
+/** Installed only inside the disposable host profile used by the native installer test. */
+class InstallerHostDriver : ProjectActivity {
+    override suspend fun execute(project: Project) {
+        val scenario = System.getenv("INSRC_JETBRAINS_HOST_SCENARIO")?.let(Path::of) ?: return
+        val spec = Gson().fromJson(Files.readString(scenario), JsonObject::class.java)
+        if (project.basePath != spec["project"].asString) return
+        AppExecutorUtil.getAppExecutorService().execute {
+            val root = scenario.parent
+            val phase = spec["phase"].asString
+            val result = runCatching { Scenario(project, root, spec).run(phase) }
+            Files.writeString(root.resolve("jetbrains-$phase-result.json"), Gson().toJson(result.fold(
+                onSuccess = { mapOf("ok" to true, "evidence" to it) },
+                onFailure = { mapOf("ok" to false, "error" to it.stackTraceToString()) },
+            )))
+            val application = ApplicationManager.getApplication()
+            application.invokeLater({ application.exit(true, true, false) }, ModalityState.any())
+        }
+    }
+
+    private class Scenario(private val project: Project, private val root: Path, private val spec: JsonObject) {
+        private val daemon = service<ManagedDaemonService>()
+        private val control = requireNotNull(daemon.control)
+        private val home = control.location.home
+        private val mode = spec["mode"].asString
+        private val previous = spec["previous"].asString
+        private val candidate = spec["candidate"].asString
+        private val prompts = home.resolve("vscode-fixture-prompts")
+        private val terminalResult = home.resolve("vscode-fixture-terminal-result")
+        private val tui = home.resolve("tui-started")
+        private val hold = home.resolve("vscode-fixture-hold-drain")
+        private val release = home.resolve("vscode-fixture-release-drain")
+        private val log = root.resolve("jetbrains-host-progress")
+        private val app = ApplicationManager.getApplication()
+
+        fun run(phase: String): Map<String, Any> = when (phase) {
+            "install" -> install()
+            "upgrade" -> upgrade()
+            else -> error("Unexpected host scenario $phase")
+        }
+
+        private fun install(): Map<String, Any> {
+            await("IDE observes the missing fixture") { daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING } }
+            var baseline = readPrompts().size
+            var terminal = openTerminal("InstallDaemon")
+            val at = widgets().size
+            invoke("InstallDaemon")
+            check(widgets().size == at) { "A duplicate action opened another native widget" }
+            val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
+            if (mode == "bundle") {
+                await("first terminal prompt") { readPrompts().firstOrNull() }
+                send(terminal, "\u0003")
+                await("cancelled installer outcome") { read(terminalResult).takeIf { it.contains("cancelled") || it.contains("\"code\":130") } }
+                check(!Files.exists(tui)) { "A cancelled installer reached the TUI" }
+                keepShell(terminal, "cancelled")
+                baseline = readPrompts().size
+                Files.move(home, Path.of(spec["parked"].asString))
+                await("fixture returns to missing after cancellation") { daemon.state().takeIf { it.inspection?.status == InstallerStatus.MISSING } }
+                terminal = openTerminal("InstallDaemon")
+            }
+            reply(terminal, baseline, answers + "yes")
+            var interrupted: String? = null
+            if (mode == "dev") {
+                val blocked = selected(InstallerStatus.BLOCKED, null)
+                interrupted = requireNotNull(blocked.retry?.takeIf { it.kind == "install-cleanup" }).operationId
+                check(!Files.exists(tui)) { "A failed install reached the TUI" }
+                keepShell(terminal, "failed")
+                await("IDE observes owner-correlated first-install cleanup") { daemon.state().inspection?.retry?.takeIf { it == blocked.retry } }
+                val retryStart = readPrompts().size
+                terminal = openTerminal("RetryInstallDaemon")
+                reply(terminal, retryStart, listOf("yes") + answers + "yes")
+            }
+            val ready = selected(InstallerStatus.READY, previous)
+            val operation = requireNotNull(ready.last?.operationId)
+            check(operation != interrupted && installLaunchReady(operation, control.inspect(operation)))
+            if (interrupted != null) {
+                val cleanup = Gson().fromJson(Files.readString(home.resolve("install/operations/$interrupted/install-retry.json")), JsonObject::class.java)
+                check(cleanup["cleanupComplete"].asBoolean && cleanup["operationId"].asString == interrupted)
+            }
+            val tuiRecord = await("installed TUI starts on the native terminal") {
+                read(tui).takeIf(String::isNotEmpty)?.let { Gson().fromJson(it, JsonObject::class.java) }
+            }
+            check(tuiRecord["release"].asString == previous && tuiRecord["tty"].asBoolean)
+            check(tuiRecord["device"].asLong > 0 && tuiRecord["device"].asLong == read(home.resolve("vscode-fixture-terminal-device")).toLong())
+            keepShell(terminal, "installed")
+            connected(previous)
+            Files.writeString(hold, "hold")
+            invoke("RestartDaemon")
+            val active = await("actual restart reaches graceful quiescing") {
+                control.inspect().active?.takeIf { it.phase == "quiescing" }
+            }
+            check(active.operationId != operation)
+            check(edt { ProjectManagerEx.getInstanceEx().forceCloseProject(project, true) })
+            check(project.isDisposed)
+            check(control.inspect().active?.operationId == active.operationId)
+            return mapOf("initial" to operation, "restart" to active.operationId, "oldInstance" to requireNotNull(ready.daemon).instanceId,
+                "delivery" to mode, "projectClosed" to true, "sameTerminalTui" to true, "shellRetained" to true)
+        }
+
+        private fun upgrade(): Map<String, Any> {
+            val restarted = selected(InstallerStatus.READY, previous)
+            val restart = spec["restart"].asString
+            check(restarted.last?.operationId == restart && restarted.daemon?.instanceId != spec["oldInstance"].asString)
+            connected(previous)
+            val warning = await("startup upgrade lookup encounters the isolated transient failure") {
+                notifications().firstOrNull { it.content.contains("Could not check for an insrc upgrade") }
+            }
+            check(warning.content.contains("retry"))
+            Files.copy(root.resolve("next-offer.json"), home.resolve("vscode-fixture-offer.json"))
+            val offer = await("startup offers the exact replacement after retry") {
+                notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
+            }
+            val promptCount = readPrompts().size
+            val before = widgets()
+            edt {
+                val action = requireNotNull(offer.actions.firstOrNull { it.templateText == "Open Installer" })
+                val context = SimpleDataContext.builder().add(CommonDataKeys.PROJECT, project).add(Notification.KEY, offer).build()
+                Notification.fire(offer, action, context)
+            }
+            val terminal = await("accepted upgrade opens one native widget") { widgets().singleOrNull { widget -> before.none { it === widget } } }
+            reply(terminal, promptCount, listOf("yes", "yes"))
+            val blocked = selected(InstallerStatus.BLOCKED, previous)
+            val operation = requireNotNull(blocked.active)
+            check(blocked.retry == InstallerRetry("upgrade", operation.operationId))
+            check(operation.hook == InstallerHook("graph-format", "1", "run"))
+            keepShell(terminal, "blocked-upgrade")
+            await("IDE can retry the exact blocked migration") { daemon.state().inspection?.retry?.takeIf { it == blocked.retry } }
+            invoke("RetryMigration")
+            val upgraded = selected(InstallerStatus.READY, candidate)
+            check(upgradeLaunchReady(operation.operationId, candidate, control.inspect(operation.operationId)))
+            check(upgraded.daemon?.instanceId != restarted.daemon?.instanceId)
+            connected(candidate)
+            await("IDE verifies the exact migration before enabling the next action") {
+                notifications().firstOrNull { it.content == "Migration completed and the selected insrc daemon is ready." }
+            }
+
+            Files.deleteIfExists(release)
+            Files.writeString(hold, "hold")
+            invoke("StopDaemon")
+            val graceful = await("graceful stop starts on the selected daemon") { control.inspect().active?.takeIf { it.phase == "quiescing" } }
+            val native = spec["immediateCapability"].asBoolean
+            val escalate = spec["immediate"].asBoolean
+            if (native) {
+                val proof = await("IDE discovers live immediate proof at shipped timing") { daemon.state().inspection?.immediateStop }
+                check(proof.operationId == graceful.operationId && proof.releaseId == candidate && proof.instanceId == upgraded.daemon?.instanceId)
+                if (escalate) {
+                    confirm("Continue Graceful Shutdown")
+                    check(control.inspect().active?.operationId == graceful.operationId)
+                    confirm("Stop Immediately")
+                }
+            } else {
+                check(control.inspect().immediateStop == null)
+                check(daemon.state().inspection?.immediateStop == null)
+            }
+            if (!escalate) Files.writeString(release, "release")
+            val stopped = selected(InstallerStatus.STOPPED, candidate)
+            check(stopped.last?.operationId == graceful.operationId && stopped.last.phase == "stopped")
+            await("IDE corroborates the stop before enabling the next action") {
+                notifications().firstOrNull { it.content == "The insrc daemon stopped." }
+            }
+            Files.deleteIfExists(hold)
+            invoke("StartDaemon")
+            val started = selected(InstallerStatus.READY, candidate)
+            val start = requireNotNull(started.last?.takeIf { it.phase == "ready" && it.operationId != graceful.operationId })
+            check(started.daemon?.instanceId != upgraded.daemon?.instanceId)
+            connected(candidate)
+            await("IDE confirms the fresh start") { notifications().firstOrNull { it.content == "The insrc daemon started." } }
+            invoke("StopDaemon")
+            val finished = selected(InstallerStatus.STOPPED, candidate)
+            check(finished.last?.phase == "stopped" && finished.last.operationId != graceful.operationId)
+            return mapOf("reloadedRestart" to restart, "migrationRetry" to operation.operationId,
+                "exactOffer" to candidate, "gracefulStop" to graceful.operationId, "freshStart" to start.operationId, "immediate" to escalate,
+                "immediateProofAvailable" to native, "reconnected" to true)
+        }
+
+        private fun connected(releaseId: String) {
+            await("ordinary gateway rebinds to $releaseId") {
+                val binding = daemon.state().binding as? DaemonBinding.Managed
+                binding?.takeIf { it.selected.releaseId == releaseId && it.endpoint == control.location.endpoint &&
+                    service<DaemonGatewayService>().probe() == DaemonState.CURRENT }
+            }
+        }
+
+        private fun confirm(choice: String) = edt {
+            var clicked = false
+            val timer = Timer(50) {
+                val dialog = Window.getWindows().filterIsInstance<JDialog>().firstOrNull { it.isShowing && it.title == "Stop insrc Daemon Immediately" }
+                val button = dialog?.let { buttons(it).firstOrNull { b -> b.text == choice } }
+                if (button != null) {
+                    clicked = true
+                    button.doClick()
+                }
+            }
+            timer.start()
+            try { execute(action("StopDaemonImmediately")) } finally { timer.stop() }
+            check(clicked) { "Immediate shutdown did not present the separate confirmation" }
+        }
+
+        private fun buttons(container: Container): List<JButton> = container.components.flatMap {
+            when (it) { is JButton -> listOf(it); is Container -> buttons(it); else -> emptyList() }
+        }
+
+        private fun openTerminal(id: String): TerminalWidget {
+            val before = widgets()
+            invoke(id)
+            return await("$id opened one new native terminal") { widgets().singleOrNull { widget -> before.none { it === widget } } }
+        }
+
+        private fun keepShell(terminal: TerminalWidget, stage: String) {
+            val marker = root.resolve("idle-$stage")
+            val literal = "'${marker.toString().replace("'", "'\\''")}'"
+            edt { terminal.sendCommandToExecute("printf retained > $literal") }
+            await("original shell retained after $stage") { read(marker).takeIf { it == "retained" } }
+            check(widgets().any { it === terminal })
+        }
+
+        private fun widgets(): List<TerminalWidget> = edt { TerminalToolWindowManager.getInstance(project).terminalWidgets.toList() }
+        private fun notifications(): List<Notification> = edt {
+            NotificationsManager.getNotificationsManager().getNotificationsOfType(Notification::class.java, project).toList()
+        }
+
+        private fun readPrompts(): List<String> = read(prompts).lineSequence().filter(String::isNotBlank).toList()
+        private fun reply(widget: TerminalWidget, baseline: Int, values: List<String>) {
+            values.forEachIndexed { index, value ->
+                await("terminal prompt ${baseline + index + 1}") { readPrompts().getOrNull(baseline + index) }
+                send(widget, "$value\r")
+            }
+        }
+
+        private fun send(widget: TerminalWidget, input: String) = edt { requireNotNull(widget.ttyConnector).write(input) }
+        private fun read(path: Path): String = if (Files.isRegularFile(path)) Files.readString(path) else ""
+        private fun selected(status: InstallerStatus, releaseId: String?): InstallerInspection = await("owner is $status on $releaseId") {
+            runCatching { control.inspect() }.getOrNull()?.takeIf { it.status == status && it.selected?.releaseId == releaseId }
+        }
+
+        private fun invoke(name: String) = edt { execute(action(name)) }
+        private fun action(name: String): AnAction = requireNotNull(ActionManager.getInstance().getAction("ai.insors.insrc.$name"))
+        private fun execute(action: AnAction) {
+            val event = AnActionEvent.createFromAnAction(action, null, ActionPlaces.UNKNOWN, SimpleDataContext.getSimpleContext(CommonDataKeys.PROJECT, project))
+            action.actionPerformed(event)
+        }
+
+        private fun <T : Any> await(label: String, read: () -> T?): T {
+            Files.writeString(log, "Waiting for $label\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
+            val start = System.nanoTime()
+            while (System.nanoTime() - start < TimeUnit.SECONDS.toNanos(120)) {
+                read()?.let { return it }
+                Thread.sleep(100)
+            }
+            error("Timed out waiting for $label")
+        }
+
+        private fun <T> edt(action: () -> T): T {
+            var result: Result<T>? = null
+            app.invokeAndWait({ result = runCatching(action) }, ModalityState.any())
+            return requireNotNull(result).getOrThrow()
+        }
+    }
+}

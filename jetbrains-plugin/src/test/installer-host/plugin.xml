@@ -1,0 +1,11 @@
+<idea-plugin>
+    <id>ai.insors.insrc.installer.host.fixture</id>
+    <name>insrc Installer Host Fixture</name>
+    <vendor>insrc test fixture</vendor>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>ai.insors.insrc</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="ai.insors.insrc.jetbrains.installer.InstallerHostDriver"/>
+    </extensions>
+</idea-plugin>

@@ -129,6 +129,17 @@ sourceSets.named("test") {
     resources.srcDir(rootProject.file("../test-fixtures"))
 }
 
+// A separate test plugin drives a disposable graphical IDE. It never ships in the product ZIP.
+tasks.register<Jar>("installerHostDriverJar") {
+    dependsOn(tasks.named("testClasses"))
+    archiveFileName.set("insrc-installer-host-driver.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("installer-host"))
+    from(sourceSets["test"].output.classesDirs) {
+        include("ai/insors/insrc/jetbrains/installer/InstallerHostDriver*.class")
+    }
+    from("src/test/installer-host/plugin.xml") { into("META-INF") }
+}
+
 // Track the qualified installer source and target alongside the host steering resource.
 val installerSource = providers.environmentVariable("INSRC_INSTALLER_ASSETS").orElse("")
 val installerTarget = providers.environmentVariable("INSRC_INSTALLER_TARGET").orElse("")

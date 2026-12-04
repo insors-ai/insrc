@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -142,7 +143,8 @@ class InstallerLifecycleTest {
 
         init {
             Files.createDirectories(old.node.parent)
-            val node = Path.of(requireNotNull(System.getenv("INSRC_FIXTURE_NODE"))).toRealPath()
+            val node = (System.getenv("INSRC_FIXTURE_NODE")?.let(Path::of) ?: System.getenv("PATH").split(File.pathSeparator)
+                .map { Path.of(it).resolve("node") }.first(Files::isExecutable)).toRealPath()
             Files.writeString(old.node, "#!/bin/sh\nexec '${node.toString().replace("'", "'\\''")}' \"\$@\"\n")
             Files.setPosixFilePermissions(old.node, PosixFilePermissions.fromString("rwx------"))
             val script = root.resolve("inspect.sh")

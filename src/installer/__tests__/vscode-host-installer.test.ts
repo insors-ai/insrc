@@ -1,25 +1,20 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
-import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
 import { bundle as bundleExtension } from '../../../vscode-plugin/esbuild.mjs';
 import { stageVsCodeInstallerAssets, verifyVsCodeInstallerVsix } from '../../../vscode-plugin/scripts/installer-package.js';
-import { fixtureAssets, writeAssets } from '../../../vscode-plugin/src/__tests__/_installer-assets-fixture.js';
 import type { HostScenario } from '../../../vscode-plugin/src/__tests__/fixtures/installer-host-test.js';
-import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
-import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
 import type { Delivery } from '../contracts.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { InstallerManager } from '../manager.js';
 import { productionPeers } from '../production-peers.js';
-import { digest } from '../release-descriptor.js';
 import { prepareFixtureRelease } from './_installed-migration-fixture.js';
 import { ollamaFixture } from './_ollama-fixture.js';
+import { bundleDesktopFixtureControls, runDesktopFixtureProcess, stageDesktopFixtureAssets } from './_desktop-installer-fixture.js';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const plugin = join(repo, 'vscode-plugin');
@@ -37,74 +32,8 @@ function editor(): { main: string; cli: string } | undefined {
     ? { main: executable, cli: executable } : undefined;
 }
 
-async function runOwned(f: Fixture, command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, ms: number) {
-  const child = f.capture.trackChild(spawnFixture(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] }));
-  let log = '';
-  for (const stream of [child.stdout!, child.stderr!]) stream.on('data', chunk => { log = (log + String(chunk)).slice(-16_384); });
-  const closed = once(child, 'close');
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const status = await Promise.race([closed, new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`Owned editor fixture deadline expired for ${command}\n${log}`)), ms);
-    })]);
-    return { status, log };
-  } finally {
-    clearTimeout(timer);
-    await stopOwnedChildren([child]);
-  }
-}
-
-async function controls(f: Fixture) {
-  const names = ['manager-entry', 'terminal-entry', 'discovery-entry'] as const;
-  for (const name of names) {
-    const output = { 'manager-entry': 'manager.mjs', 'terminal-entry': 'bootstrap.mjs', 'discovery-entry': 'inspect.mjs' }[name];
-    const artifact = await build({
-      entryPoints: [join(repo, 'src/installer', name + '.ts')], bundle: true, platform: 'node', format: 'esm',
-      target: 'node22', outfile: join(f.root, output), metafile: true,
-      define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(f.target) },
-      banner: { js: 'import {createRequire as __createRequire} from "node:module"; const require=__createRequire(import.meta.url);' },
-      plugins: [{
-        name: 'isolated-installer-test-inputs',
-        setup(hooks) {
-          hooks.onResolve({ filter: /^\.\/production-peers\.js$/ }, () => ({ path: join(repo, 'src/installer/__tests__/_vscode-host-peers.ts') }));
-          hooks.onLoad({ filter: /\/terminal-main\.ts$/ }, ({ path }) => {
-            const source = readFileSync(path, 'utf8');
-            assert.ok(source.includes('ask: question => terminal.question(question, { signal: abort.signal })'));
-            const instrumented = source.replace('const terminal = createInterface', `
-              writeFileSync(join(location.home, 'vscode-fixture-terminal-device'), String(fstatSync(0).rdev));
-              const terminal = createInterface`).replace('ask: question => terminal.question(question, { signal: abort.signal })', `
-              ask: question => {
-                const answer = terminal.question(question, { signal: abort.signal });
-                appendFileSync(join(location.home, 'vscode-fixture-prompts'), question + '\\n');
-                return answer;
-              }`).replace('process.exitCode = result.code;', `
-              writeFileSync(join(location.home, 'vscode-fixture-terminal-result'), JSON.stringify(result));
-              process.exitCode = result.code;`);
-            return { contents: "import {appendFileSync, fstatSync, writeFileSync} from 'node:fs';\n" + instrumented, loader: 'ts' };
-          });
-        },
-      }],
-    });
-    assertManagerBoundary(artifact.metafile);
-  }
-}
-
 async function stage(f: Fixture, env: NodeJS.ProcessEnv) {
-  const target = `${f.target.os}-${f.target.arch}` as InstallerTarget;
-  const bootstrap = readFileSync(join(f.root, 'bootstrap.mjs'));
-  const asset = (file: string, bytes: Buffer) => ({ url: 'https://example.invalid/' + file, bytes: bytes.length, sha256: digest(bytes) });
-  const control = { target: f.target, bootstrap: asset('bootstrap', bootstrap), native: asset('native', native) };
-  const script = renderInstallerBootstrap('posix', { [target]: control }, readFileSync(join(f.root, 'inspect.mjs'), 'utf8'));
-  const assets = fixtureAssets(f.target, 'qualified', () => script);
-  const descriptor = JSON.parse(assets['release.json'].toString('utf8'));
-  assets['release.json'] = Buffer.from(JSON.stringify({ ...descriptor, bootstrap: control.bootstrap, native: control.native }));
-  const assetsPath = join(f.root, 'exact-fixture-assets');
-  await writeAssets(assetsPath, assets);
-  const cached = join(f.home, 'install/bootstrap', `${control.bootstrap.sha256}-${control.native.sha256}`);
-  mkdirSync(join(cached, 'native'), { recursive: true, mode: 0o700 });
-  writeFileSync(join(cached, 'bootstrap.mjs'), bootstrap, { mode: 0o600 });
-  writeFileSync(join(cached, 'native/control.node'), native, { mode: 0o700 });
-
+  const { assetsPath, target } = await stageDesktopFixtureAssets(f, native);
   const extension = join(f.root, 'vsix-source');
   mkdirSync(join(extension, 'assets'), { recursive: true });
   const packageJson = JSON.parse(readFileSync(join(plugin, 'package.json'), 'utf8'));
@@ -117,7 +46,7 @@ async function stage(f: Fixture, env: NodeJS.ProcessEnv) {
   await bundleExtension(join(extension, 'out'));
   stageVsCodeInstallerAssets(extension, assetsPath, target);
   const vsix = join(f.root, 'insrc-host-fixture.vsix');
-  const packaged = await runOwned(f, 'npm', ['--offline', 'exec', '--yes', '--package=@vscode/vsce@3.2.1', '--',
+  const packaged = await runDesktopFixtureProcess(f, 'npm', ['--offline', 'exec', '--yes', '--package=@vscode/vsce@3.2.1', '--',
     'vsce', 'package', '--no-dependencies', '--target', target, '--out', vsix], extension, env, 40_000);
   assert.deepEqual(packaged.status, [0, null], packaged.log);
   await verifyVsCodeInstallerVsix(vsix, assetsPath, target);
@@ -134,7 +63,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
   try {
     f.server.listen(f.port, '127.0.0.1');
     await once(f.server, 'listening');
-    await controls(f);
+    await bundleDesktopFixtureControls(f);
     const vsix = await stage(f, env);
     const dependencies = join(home, 'node_modules');
     symlinkSync(join(repo, 'node_modules'), dependencies, 'junction');
@@ -164,7 +93,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     writeFileSync(scenarioPath, JSON.stringify(scenario));
 
     const profile = [`--user-data-dir=${join(root, 'user-data')}`, `--extensions-dir=${join(root, 'extensions')}`];
-    const installed = await runOwned(f, code.cli, [...profile, '--install-extension', vsix], root, env, 45_000);
+    const installed = await runDesktopFixtureProcess(f, code.cli, [...profile, '--install-extension', vsix], root, env, 45_000);
     assert.deepEqual(installed.status, [0, null], installed.log);
     const driver = join(root, 'driver');
     mkdirSync(driver);
@@ -177,7 +106,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     // Start with a genuinely missing path. The harness supplies already
     // verified runtime and release bytes when the actual terminal is opened.
     renameSync(home, parked);
-    const editorRun = await runOwned(f, code.main, [...profile, `--extensionDevelopmentPath=${driver}`, `--extensionTestsPath=${suite}`,
+    const editorRun = await runDesktopFixtureProcess(f, code.main, [...profile, `--extensionDevelopmentPath=${driver}`, `--extensionTestsPath=${suite}`,
       '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes'], root,
     { ...env, INSRC_VSCODE_HOST_SCENARIO: scenarioPath }, 180_000);
     const resultPath = join(root, 'vscode-fixture-result.json');

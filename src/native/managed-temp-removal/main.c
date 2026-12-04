@@ -17,7 +17,15 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 
+/* The legacy mutable actor is built only for isolated regression fixtures.
+ * A release build can inspect and drain while dedicated-scope admission is
+ * unqualified. A filesystem name and an open descriptor are not a writer seal. */
+#ifndef INSRC_MANAGED_TEMP_LEGACY_FIXTURE
+#define INSRC_MANAGED_TEMP_LEGACY_FIXTURE 0
+#endif
+
 enum { MAX_ENTRIES = 4096, MAX_REL = 4096, MAX_DEPTH = 32, MAX_MANIFEST = 8 * 1024 * 1024 };
+enum { MUTATION_DISABLED = 7 };
 struct row {
  char path[MAX_REL];
  uint64_t device, inode, size, mode, links;
@@ -244,6 +252,7 @@ int main(int argc, char **argv) {
  int staging = argc > 1 && !strcmp(argv[1], "stage");
  int probing = argc > 1 && !strcmp(argv[1], "probe");
  if (probing ? argc != 6 : (checking || staging) ? argc != 9 : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
+ if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing) return MUTATION_DISABLED;
  uint64_t device, inode;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)
   || !parse_id(argv[5], &expected_mount)) return 2;
@@ -260,7 +269,9 @@ int main(int argc, char **argv) {
   int anchor = open_beneath(root, ".", O_PATH | O_DIRECTORY);
   if (anchor < 0 || !same_mount(anchor) || uname(&kernel) < 0) return 3;
   close(anchor);
-  return printf("insrc-managed-temp-removal-v1 %s %s %s %s\n", kernel.sysname, kernel.machine, kernel.release, filesystem) > 0 ? 0 : 3;
+  const char *protocol = INSRC_MANAGED_TEMP_LEGACY_FIXTURE
+   ? "insrc-managed-temp-removal-fixture-v1" : "insrc-managed-temp-removal-v2 observe-only";
+  return printf("%s %s %s %s %s\n", protocol, kernel.sysname, kernel.machine, kernel.release, filesystem) > 0 ? 0 : 3;
  }
  const char *target = argv[6], *quarantine = argv[7];
  if (!relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')

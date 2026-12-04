@@ -17,11 +17,13 @@ const idPattern = /^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})\.[a-f0-9-]{36}$/;
 const limit = 8 * 1024 * 1024;
 const digest = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const hex = z.string().regex(/^[a-f0-9]{64}$/);
-// Each signature requires the real-mount and interrupted-deletion qualification suite.
-const qualifiedNativePaths = new Set([
-  'insrc-managed-temp-removal-v1 Linux x86_64 7.0.0-44-generic ext4\n',
-  'insrc-managed-temp-removal-v1 Linux x86_64 7.0.0-44-generic tmpfs\n',
+// Historical removal/recovery integration fixtures use a separate build of the
+// native actor. A release actor cannot advertise this protocol.
+const legacyFixturePaths = new Set([
+  'insrc-managed-temp-removal-fixture-v1 Linux x86_64 7.0.0-44-generic ext4\n',
+  'insrc-managed-temp-removal-fixture-v1 Linux x86_64 7.0.0-44-generic tmpfs\n',
 ]);
+const mutationDisabled = 'Managed temp native removal is disabled without a qualified namespace and writer boundary';
 const manifestSchema = z.object({
   version: z.literal(1),
   claim: z.unknown(),
@@ -41,6 +43,8 @@ export type TempRemovalResult =
 export interface TempRemovalOptions {
   readonly binary?: string;
   readonly bindNativeToDaemon?: boolean;
+  /** Allows the separately compiled actor inside an isolated test fixture. */
+  readonly legacyFixture?: boolean;
 }
 
 function claimPaths(directory: string, id: string) {
@@ -95,11 +99,13 @@ export class ManagedTempRemoval {
   readonly #binary: string;
   readonly #directory: string;
   readonly #bindNativeToDaemon: boolean;
+  readonly #legacyFixture: boolean;
 
   constructor(authority: ManagedTempAuthority, options: TempRemovalOptions = {}) {
     this.#directory = authority.stateDirectory;
     this.#binary = options.binary ?? fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal', import.meta.url));
     this.#bindNativeToDaemon = options.bindNativeToDaemon ?? false;
+    this.#legacyFixture = options.binary !== undefined && options.legacyFixture === true;
     this.storage = new ManagedTempOwnership(authority, {
       leaseMs: 60_000,
       verifyRemovalReceipt: async (claim, hash) => {
@@ -112,11 +118,11 @@ export class ManagedTempRemoval {
   }
 
   async available(scope: ManagedTempScope, identity: Candidate['rootIdentity'], mount: string): Promise<boolean> {
-    if (process.platform !== 'linux') return false;
+    if (process.platform !== 'linux' || !this.#legacyFixture) return false;
     try {
       const { stdout } = await execute(this.#binary, ['probe', scope.root, identity.device, identity.inode, mount],
         { env: {}, timeout: 1000, maxBuffer: 1024 });
-      return qualifiedNativePaths.has(stdout);
+      return legacyFixturePaths.has(stdout);
     } catch {
       return false;
     }
@@ -164,7 +170,7 @@ export class ManagedTempRemoval {
       return { kind: 'stale', reason: 'Managed temp removal proof differs from authority observation' };
     }
     if (!await this.available(observation.scope, observation.rootIdentity, proof.mount)) {
-      return { kind: 'blocked', reason: 'Managed temp native removal is disabled for this runtime or mount' };
+      return { kind: 'blocked', reason: mutationDisabled };
     }
     const grant = await this.storage.compareAndClaim(observation);
     if (grant.kind !== 'granted') return grant;
@@ -197,7 +203,7 @@ export class ManagedTempRemoval {
     try {
       const { mount } = await sampleManagedTempVolume(claim.scope, claim.rootIdentity);
       if (!await this.available(claim.scope, claim.rootIdentity, mount)) {
-        return { kind: 'blocked', reason: 'Managed temp native removal is disabled for this runtime or mount' };
+        return { kind: 'blocked', reason: mutationDisabled };
       }
       return await this.#apply(claim, claimPaths(this.#directory, claim.claimId));
     } catch (error) {

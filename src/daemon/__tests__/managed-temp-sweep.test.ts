@@ -30,9 +30,11 @@ async function fixture(t: TestContext) {
   const checkout = join(root, 'checkout');
   await mkdir(payload);
   await mkdir(checkout);
-  await execute(process.env['CC'] ?? 'cc', ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', source, '-o', binary]);
+  await execute(process.env['CC'] ?? 'cc', [
+    '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-DINSRC_MANAGED_TEMP_LEGACY_FIXTURE=1', source, '-o', binary,
+  ]);
   const authority = await initializeManagedTempAuthority(payload, state);
-  const removal = new ManagedTempRemoval(authority, { binary });
+  const removal = new ManagedTempRemoval(authority, { binary, legacyFixture: true });
   const scope = await authority.resolve(checkout);
   const owner = currentManagedTempOwner();
   const lease = await removal.storage.allocate(scope, 'scratch', owner);
@@ -136,7 +138,7 @@ test('a same-process replacement waits for the prior actor and recovers the lost
       generations.push(worker);
       created?.(worker, reclaimed);
     }),
-    authority => new ManagedTempRemoval(authority, { binary: actor, bindNativeToDaemon: true }),
+    authority => new ManagedTempRemoval(authority, { binary: actor, legacyFixture: true, bindNativeToDaemon: true }),
   );
   try {
     service.start();

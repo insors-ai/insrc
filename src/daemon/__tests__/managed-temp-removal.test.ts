@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { release, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -20,7 +20,7 @@ const linux = {
     ? false : 'requires the qualified Linux kernel and architecture',
 };
 
-async function fixture(t: TestContext, parent = tmpdir()) {
+async function fixture(t: TestContext, parent = tmpdir(), legacyFixture = true) {
   const root = await mkdtemp(join(parent, 'insrc-native-removal-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const checkout = join(root, 'checkout');
@@ -29,10 +29,13 @@ async function fixture(t: TestContext, parent = tmpdir()) {
   const binary = join(root, 'native');
   await mkdir(checkout);
   await mkdir(payload);
-  await execute(process.env['CC'] ?? 'cc', ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', source, '-o', binary]);
+  await execute(process.env['CC'] ?? 'cc', [
+    '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
+    ...(legacyFixture ? ['-DINSRC_MANAGED_TEMP_LEGACY_FIXTURE=1'] : []), source, '-o', binary,
+  ]);
   const authority = await initializeManagedTempAuthority(payload, state);
   const scope = await authority.resolve(checkout);
-  const removal = new ManagedTempRemoval(authority, { binary });
+  const removal = new ManagedTempRemoval(authority, { binary, legacyFixture });
   const owner = currentManagedTempOwner();
   const lease = await removal.storage.allocate(scope, 'evidence', owner);
   const target = lease.entry.id;
@@ -48,7 +51,7 @@ async function fixture(t: TestContext, parent = tmpdir()) {
     return { observation, proof: scan.proof };
   };
   const reopen = async (helper = binary) => new ManagedTempRemoval(
-    await openManagedTempAuthority(state), { binary: helper },
+    await openManagedTempAuthority(state), { binary: helper, legacyFixture },
   );
   return { root, scope, state, binary, removal, owner, target, child, observe, reopen, lease };
 }
@@ -105,6 +108,85 @@ test('an unqualified runtime is disabled before a claim or recovery starts', lin
   assert.equal((await unsupported.recover(claim, true)).kind, 'blocked');
   assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), [claim]);
   await assert.rejects(lstat(script + '.started'), { code: 'ENOENT' });
+});
+
+test('the release actor preserves a durable claim and refuses mutation before and after a namespace move', linux, async t => {
+  const f = await fixture(t, tmpdir(), false);
+  const { observation, proof } = await f.observe();
+  const args = [f.scope.root, observation.rootIdentity.device, observation.rootIdentity.inode, proof.mount];
+  const probe = await execute(f.binary, ['probe', ...args]);
+  assert.match(probe.stdout, /^insrc-managed-temp-removal-v2 observe-only Linux /);
+  assert.equal((await f.removal.remove(observation, proof)).kind, 'blocked');
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), []);
+  assert.equal((await f.removal.storage.compareAndClaim(observation)).kind, 'granted');
+  const [claim] = await f.removal.storage.listCleanupClaims(f.scope);
+  assert.ok(claim);
+  const manifest = join(f.state, 'fixture.manifest');
+  await writeFile(manifest, proof.entries.map(row => [
+    row.device, row.inode, row.changeNs, row.modifiedNs, row.size, row.mode, row.links,
+    row.path === '' ? '-' : Buffer.from(row.path).toString('hex'),
+  ].join(' ')).join('\n') + '\n', { mode: 0o600 });
+  const candidate = [...args, claim.target, claim.quarantineTarget, manifest];
+  const receipt = join(f.state, 'fixture.receipt');
+  await execute(f.binary, ['check', ...candidate]);
+  await assert.rejects(execute(f.binary, ['stage', ...candidate]), { code: 7 });
+  const retained = await open(f.lease.entry.path);
+  try {
+    const moved = join(f.root, 'moved');
+    await rename(f.lease.entry.path, moved);
+    await mkdir(f.lease.entry.path);
+    await writeFile(f.child, 'replacement');
+    assert.equal((await retained.stat()).ino, (await lstat(moved)).ino);
+    await assert.rejects(execute(f.binary, ['remove', ...candidate, receipt, '0'.repeat(64)]), { code: 7 });
+    assert.equal((await f.removal.recover(claim, true)).kind, 'blocked');
+    assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), [claim]);
+    assert.equal(await readFile(join(moved, 'original'), 'utf8'), 'protected data');
+    assert.equal(await readFile(f.child, 'utf8'), 'replacement');
+    await assert.rejects(lstat(receipt), { code: 'ENOENT' });
+  } finally {
+    await retained.close();
+  }
+});
+
+test('an isolated filesystem rejects held-handle moves and writes through a read-only client mount', linux, async t => {
+  const root = await mkdtemp(join(tmpdir(), 'insrc-mutation-boundary-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const volume = join(root, 'volume'), outside = join(root, 'outside'), client = join(root, 'client');
+  const clientSource = join(root, 'client-source', 'owned');
+  await mkdir(volume);
+  await mkdir(outside);
+  await mkdir(client);
+  await mkdir(clientSource, { recursive: true });
+  await writeFile(join(clientSource, 'data'), 'retained client data');
+  await execute('bwrap', [
+    '--unshare-user', '--uid', '0', '--gid', '0', '--ro-bind', '/', '/',
+    '--tmpfs', volume, '--tmpfs', outside, '--ro-bind', clientSource, client,
+    '--', process.execPath, '--input-type=module', '--eval', `
+      import assert from 'node:assert/strict';
+      import { mkdir, open, rename, writeFile, readFile, stat } from 'node:fs/promises';
+      import { join } from 'node:path';
+      const [volume, outside, client] = process.argv.slice(1);
+      const owned = join(volume, 'owned');
+      await mkdir(owned);
+      await writeFile(join(owned, 'data'), 'retained');
+      assert.notEqual((await stat(volume)).dev, (await stat(outside)).dev);
+      const held = await open(owned);
+      const readOnly = await open(client);
+      try {
+        await assert.rejects(rename(
+          '/proc/self/fd/' + held.fd + '/data', join(outside, 'data'),
+        ), { code: 'EXDEV' });
+        await assert.rejects(writeFile(
+          '/proc/self/fd/' + readOnly.fd + '/data', 'substitution',
+        ), { code: 'EROFS' });
+        assert.equal(await readFile(join(owned, 'data'), 'utf8'), 'retained');
+        assert.equal(await readFile(join(client, 'data'), 'utf8'), 'retained client data');
+      } finally {
+        await readOnly.close();
+        await held.close();
+      }
+    `, volume, outside, client,
+  ]);
 });
 
 test('native removal rejects a same-device bind mount with its own mount identity', linux, async t => {

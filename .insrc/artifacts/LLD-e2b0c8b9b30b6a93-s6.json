@@ -27,7 +27,7 @@
     "storyTitle": "Project tooling runs only with explicit permission",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 4,
         "contentHash": "89823c3d93f55a29d6a2b62aa175359c34c4054e694732b7d029af1795414b0d",
@@ -38,9 +38,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T13:48:58.730Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). Approved by the user in chat on 2026-12-04 after two cross-design consistency checks and a controller check of the final fixes, accepting the four stated limits."
+        }
+      }
     },
-    "revision": 4
+    "revision": 4,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

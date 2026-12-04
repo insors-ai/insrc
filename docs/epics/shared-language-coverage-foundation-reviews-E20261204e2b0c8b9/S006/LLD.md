@@ -433,3 +433,17 @@ The gate copies the root and runs requests in a container from an image maintain
 - **[[c9]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"
 - **[[c10]]** `doc` `docs/plans/language-coverage-decisions.md:152` — "25. **Tools installed in a home folder:** the sandbox may read, read-only, only the one folder that"
 - **[[c11]]** `code` `src/workflow/security-review/audit-workspace.ts:415` — "created = mkdtempSync(join(parentDir, 'security-audit-'));"
+
+## Citations
+
+- **[[c1]]** `code` `src/daemon/steps/build-step/command-setting.ts:41` — "export function readBuildCommandSetting(repoPath: string, configPath: string = repoConfigPath()): BuildCommandSetting | undefined {"
+- **[[c2]]** `code` `src/daemon/tools/reviewed-repo-env.ts:102` — "export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {"
+- **[[c3]]** `code` `src/workflow/security-review/audit-workspace.ts:407` — "export function buildAuditWorkspace(repoPath: string, manager: AuditableManager, manifestDir: string, parentDir: string = PATHS.tmp, requirements?: RequirementsSnapshot): AuditWorkspaceResult {"
+- **[[c4]]** `doc` `https://code.claude.com/docs/en/sandboxing`
+- **[[c5]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c6]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c7]]** `doc` `docs/plans/language-coverage-decisions.md:52` — "11. **WSL2:** the Windows drives are hidden wherever they are mounted, and it is tested that"
+- **[[c8]]** `doc` `docs/plans/language-coverage-decisions.md:146` — "23. **Local services:** on Linux and WSL2 the shared network also exposes the machine's abstract"
+- **[[c9]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"
+- **[[c10]]** `doc` `docs/plans/language-coverage-decisions.md:152` — "25. **Tools installed in a home folder:** the sandbox may read, read-only, only the one folder that"
+- **[[c11]]** `code` `src/workflow/security-review/audit-workspace.ts:415` — "created = mkdtempSync(join(parentDir, 'security-audit-'));"

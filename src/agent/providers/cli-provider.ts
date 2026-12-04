@@ -214,6 +214,7 @@ function codexReply<T>(schema: StructuredSchema, parsed: unknown, what: string):
 export interface CodexMcpServerStatus {
 	readonly name: string;
 	readonly enabled: boolean;
+	readonly transport?: { readonly type: 'stdio'; readonly command: string } | { readonly type: 'streamable_http' } | undefined;
 }
 
 /** The insrc MCP server is not among codex's globally-registered servers, so
@@ -256,7 +257,7 @@ export class CodexProjectMcpServersUnexcludableError extends Error {
  *  opaque CliExitError surface. */
 export class CodexMcpServerOverrideUnsafeError extends Error {
 	constructor(readonly serverName: string) {
-		super(`codex: cannot safely exclude the '${serverName}' MCP server from a read-only session -- codex's own bootstrap rejects a partial override for it`);
+		super(`codex: cannot safely exclude the '${serverName}' MCP server from a read-only session -- a valid transport override could not be established`);
 		this.name = 'CodexMcpServerOverrideUnsafeError';
 	}
 }
@@ -272,32 +273,50 @@ const CODEX_MCP_SERVER_OVERRIDE_UNSAFE = /invalid transport\s+in `mcp_servers\.(
 const CODEX_INSRC_SERVER_NAME = 'insrc';
 const CODEX_INSRC_TOOL_NAMES: readonly string[] = ['insrc_analyze', 'insrc_analyze_step'];
 
-/** `codex -C cwd mcp list --json`: every globally-registered MCP server, by
- *  name and whether it is enabled. Used to build a read-only session's native
- *  per-server allowlist (codexReadOnlySessionArgs) without guessing at what
- *  else is registered. */
+/** Project `codex -C cwd mcp list --json` onto the fields needed for
+ *  invocation-local exclusions. Never retain args, env, URLs or auth values. */
 export async function discoverCodexMcpServers(binPath: string, cwd: string, timeoutMs: number, signal?: AbortSignal): Promise<readonly CodexMcpServerStatus[]> {
 	const out = await runSubprocess(binPath, ['-C', cwd, 'mcp', 'list', '--json'], '', timeoutMs, cwd, undefined, signal);
 	if (out.exitCode !== 0) {
-		throw new Error(`codex mcp list exited with ${out.exitCode}. stderr=${out.stderr} stdout=${out.stdout}`);
+		// Keep the existing retry classification without carrying raw configuration
+		// or credentials in the error/outer-loop warning.
+		const transient = isTransientCliError(`codex mcp list exited with ${out.exitCode}. stderr=${out.stderr} stdout=${out.stdout}`);
+		throw new Error(`codex mcp list exited with ${out.exitCode}${transient ? ' (transient CLI API error)' : ''}`);
 	}
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(out.stdout);
-	} catch (err) {
-		throw new Error(`codex mcp list printed unparseable JSON: ${(err as Error).message}. stdout=${out.stdout.slice(0, 300)}`);
+	} catch {
+		throw new Error('codex mcp list printed unparseable JSON');
 	}
 	if (!Array.isArray(parsed)) {
-		throw new Error(`codex mcp list did not print a JSON array. stdout=${out.stdout.slice(0, 300)}`);
+		throw new Error('codex mcp list did not print a JSON array');
 	}
+	const names = new Set<string>();
 	return parsed.map((entry): CodexMcpServerStatus => {
+		if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) throw new Error('codex mcp list entry is not an object');
 		const name = (entry as Record<string, unknown>)['name'];
-		if (typeof name !== 'string') throw new Error(`codex mcp list entry had no string name: ${JSON.stringify(entry)}`);
-		return { name, enabled: (entry as Record<string, unknown>)['enabled'] !== false };
+		if (typeof name !== 'string' || name.trim().length === 0) throw new Error('codex mcp list entry had no nonempty string name');
+		tomlQuotedString(name);
+		if (names.has(name)) throw new Error('codex mcp list reported a duplicate server name');
+		names.add(name);
+		const enabled = (entry as Record<string, unknown>)['enabled'] !== false;
+		if (!enabled || name === CODEX_INSRC_SERVER_NAME) return { name, enabled };
+		const transport = (entry as Record<string, unknown>)['transport'];
+		if (transport === null || typeof transport !== 'object' || Array.isArray(transport)) throw new CodexMcpServerOverrideUnsafeError(name);
+		const fields = transport as Record<string, unknown>;
+		if (fields['type'] === 'stdio' && typeof fields['command'] === 'string' && fields['command'].trim().length > 0) {
+			try { tomlQuotedString(fields['command']); } catch { throw new CodexMcpServerOverrideUnsafeError(name); }
+			return { name, enabled, transport: { type: 'stdio', command: fields['command'] } };
+		}
+		if (fields['type'] === 'streamable_http' && typeof fields['url'] === 'string' && fields['url'].trim().length > 0) {
+			return { name, enabled, transport: { type: 'streamable_http' } };
+		}
+		throw new CodexMcpServerOverrideUnsafeError(name);
 	});
 }
 
-/** Quote `name` as a TOML basic-string key (double-quoted, with `\` and `"`
+/** Quote a name or command as a TOML basic string (double-quoted, with `\` and `"`
  *  escaped). codex's own `-c key.path=value` override syntax splits its key
  *  on every `.` with no quoting support at all (confirmed live: a server
  *  literally named `review.server` turns `-c mcp_servers.review.server.enabled=false`
@@ -306,19 +325,19 @@ export async function discoverCodexMcpServers(binPath: string, cwd: string, time
  *  ISSUE-c85fa770c2cedefb for the live evidence) --
  *  so every server name here is instead written as a quoted key inside ONE
  *  combined `mcp_servers={...}` inline-table assignment, never as a dotted
- *  `-c` path. A control character in a name is rejected rather than
- *  mis-encoded (real server names are config keys, never control text). */
-function tomlQuotedKey(name: string): string {
-	if (/[\u0000-\u001f\u007f]/.test(name)) throw new Error(`codex: MCP server name '${name}' contains a control character and cannot be safely encoded`);
-	return `"${name.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+ *  `-c` path. Unsupported control text is rejected rather than mis-encoded. */
+function tomlQuotedString(value: string): string {
+	// Reject control characters and lone surrogates without echoing config values.
+	if (/[\u0000-\u001f\u007f\uD800-\uDFFF]/u.test(value)) throw new Error('codex: MCP override string cannot be safely encoded');
+	return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
 /**
  * codex arguments for a read-only session: a read-only sandbox, never
  * `--full-auto`, plus a native per-server allowlist built from the globally-
  * registered `servers` (discoverCodexMcpServers) -- the insrc server's own
- * enabled_tools override, and one `enabled=false` override per other
- * registered server, so no MCP server but insrc is reachable. The whole
+ * enabled_tools override, and a transport-valid `enabled=false` override per
+ * enabled peer. Already-disabled peers need no override. The whole
  * allowlist is ONE combined `-c mcp_servers={...}` inline-table assignment
  * (never separate per-server `-c mcp_servers.<name>.<field>=...` dotted-path
  * flags, which break on a dotted server name and which a later whole-table
@@ -329,11 +348,23 @@ export function codexReadOnlySessionArgs(schemaPath: string, cwd: string, modelA
 	if (insrcServer === undefined) throw new CodexMcpServerNotRegisteredError(CODEX_INSRC_SERVER_NAME);
 	if (!insrcServer.enabled) throw new CodexMcpServerDisabledError(CODEX_INSRC_SERVER_NAME);
 	const entries: string[] = [
-		`${tomlQuotedKey(CODEX_INSRC_SERVER_NAME)} = { enabled_tools = ${JSON.stringify(CODEX_INSRC_TOOL_NAMES)} }`,
+		`${tomlQuotedString(CODEX_INSRC_SERVER_NAME)} = { enabled_tools = ${JSON.stringify(CODEX_INSRC_TOOL_NAMES)} }`,
 	];
+	const names = new Set<string>();
 	for (const server of servers) {
-		if (server.name === CODEX_INSRC_SERVER_NAME) continue;
-		entries.push(`${tomlQuotedKey(server.name)} = { enabled = false }`);
+		if (typeof server.name !== 'string' || server.name.trim().length === 0 || names.has(server.name)) throw new Error('codex: MCP server names must be nonempty and unique');
+		names.add(server.name);
+		const key = tomlQuotedString(server.name);
+		if (server.name === CODEX_INSRC_SERVER_NAME || server.enabled === false) continue;
+		if (server.transport?.type === 'stdio' && typeof server.transport.command === 'string' && server.transport.command.trim().length > 0) {
+			let command: string;
+			try { command = tomlQuotedString(server.transport.command); } catch { throw new CodexMcpServerOverrideUnsafeError(server.name); }
+			entries.push(`${key} = { enabled = false, command = ${command} }`);
+		} else if (server.transport?.type === 'streamable_http') {
+			entries.push(`${key} = { enabled = false }`);
+		} else {
+			throw new CodexMcpServerOverrideUnsafeError(server.name);
+		}
 	}
 	const overrides = ['-c', `mcp_servers={ ${entries.join(', ')} }`];
 	return ['exec', '--output-schema', schemaPath, '--json', '--sandbox', 'read-only', '-C', cwd, ...overrides, ...modelArgs];

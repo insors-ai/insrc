@@ -1,0 +1,143 @@
+{
+  "issue": "ISSUE-03ad2621402b6e23",
+  "task": "s1/t1",
+  "createdAt": "2026-12-04T09:45:38.555302+00:00",
+  "sourceSha256": {
+    "src/agent/providers/cli-provider.ts": "67b00edc827bced08770c7c389d1e03559b568aab3cfbc551e6d65ad81de3df3",
+    "src/agent/providers/__tests__/cli-readonly-session.test.ts": "c9192be2d08e746d04d2338ad3bb8c0db9e0a569be5bdc6df249717b3969dbb9"
+  },
+  "runs": [
+    {
+      "runId": "0582fbb9-6fff-45e3-ab07-3b1862a337c8",
+      "scope": "Full provider suite before final redaction-classification adjustment",
+      "results": {
+        "runId": "0582fbb9-6fff-45e3-ab07-3b1862a337c8",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-readonly-session.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "childId": "2147792d-a1f6-40b1-8747-cb332de87701",
+            "log": ".insrc/tmp/test-harness/runs/0582fbb9-6fff-45e3-ab07-3b1862a337c8/0-src_agent_providers___tests___cli-readonly-session.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/0582fbb9-6fff-45e3-ab07-3b1862a337c8/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 53,
+                "pass": 53,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/0582fbb9-6fff-45e3-ab07-3b1862a337c8/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    },
+    {
+      "runId": "eef4a9f4-20fd-4f55-91e7-64c4e47aeb2a",
+      "scope": "Six focused transport tests after the final adjustment",
+      "results": {
+        "runId": "eef4a9f4-20fd-4f55-91e7-64c4e47aeb2a",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-readonly-session.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "unset",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-readonly-session.test.ts",
+            "childId": "5f5ff6e8-d0ab-43af-8c28-aac802701065",
+            "log": ".insrc/tmp/test-harness/runs/eef4a9f4-20fd-4f55-91e7-64c4e47aeb2a/0-src_agent_providers___tests___cli-readonly-session.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/eef4a9f4-20fd-4f55-91e7-64c4e47aeb2a/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 6,
+                "pass": 6,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/eef4a9f4-20fd-4f55-91e7-64c4e47aeb2a/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    }
+  ],
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "runtime": "Node 22.22.1",
+    "exitCode": 0
+  },
+  "selfReview": [
+    "Only validated transport fields retained; raw discovery reports excluded from new diagnostics.",
+    "Conservative enabled state; supported peers disabled; already-disabled peers omitted.",
+    "Round-trip TOML names/commands, duplicate/malformed metadata, immutable inputs and no-exec refusal covered.",
+    "No global Codex config edits, native tool policy changes or deadline-framework changes."
+  ],
+  "limitations": [
+    "Task 2 exclusion-removal recovery is intentionally still present and has not yet been fixed.",
+    "Native configuration and actual tool-surface qualification remain Task 3; no runtime qualification claimed.",
+    "Registered validation gate has not run yet."
+  ]
+}

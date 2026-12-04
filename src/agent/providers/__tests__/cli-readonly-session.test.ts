@@ -14,13 +14,16 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { parse as parseToml } from 'smol-toml';
 
 import {
 	claudeReadOnlySessionArgs, CliProvider, codexReadOnlySessionArgs, CodexMcpServerDisabledError, CodexMcpServerNotRegisteredError,
 	CodexMcpServerOverrideUnsafeError, CodexProjectMcpServersUnexcludableError, READ_ONLY_SESSION_ANALYZE_TOOLS,
 	READ_ONLY_SESSION_READ_TOOLS, ReadOnlySessionTimeoutError, CliStallError, CODEX_FIRST_OUTPUT_MS, InputTooLargeError,
+	discoverCodexMcpServers, isTransientCliError,
 } from '../cli-provider.js';
 import { UnqualifiedCapabilityPolicyError } from '../../../shared/types.js';
+import type { CodexMcpServerStatus } from '../cli-provider.js';
 import {
 	_captureCapabilityPolicyAttemptsForTests, _stopCapturingCapabilityPolicyAttemptsForTests,
 	_qualificationCheckCallCountForTests, _resetQualificationCheckCallCountForTests,
@@ -51,6 +54,7 @@ if (argv.includes('mcp') && argv.includes('list')) {
   appendFileSync(join(here, 'mcp-list-calls.jsonl'), JSON.stringify({ argv }) + '\\n');
   const sleepMs = Number(process.env.INSRC_FAKE_DISCOVERY_SLEEP_MS || 0);
   if (sleepMs > 0) await new Promise(r => setTimeout(r, sleepMs));
+  if (process.env.INSRC_FAKE_DISCOVERY_ERROR) { process.stderr.write(process.env.INSRC_FAKE_DISCOVERY_ERROR); process.exit(1); }
   const servers = process.env.INSRC_FAKE_DISCOVERY_SERVERS;
   process.stdout.write(servers ?? JSON.stringify([{ name: 'insrc', enabled: true }]));
   process.exit(0);
@@ -109,10 +113,10 @@ test('claude reviewer-session arguments allow reading and insrc analyze only', (
 });
 
 test('codex reviewer-session arguments use a read-only sandbox and ONE combined native per-server allowlist', () => {
-	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'alpha', enabled: true }, { name: 'beta', enabled: false }]);
+	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'alpha', enabled: true, transport: { type: 'streamable_http' } }, { name: 'beta', enabled: false }]);
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
-		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "alpha" = { enabled = false }, "beta" = { enabled = false } }',
+		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "alpha" = { enabled = false } }',
 	]);
 	assert.ok(!args.includes('--full-auto'));
 });
@@ -132,7 +136,7 @@ test('codex reviewer-session arguments throw when insrc is registered but global
 });
 
 test('codex reviewer-session arguments quote a dotted (or otherwise special) server name as a TOML key, not as a dotted -c path', () => {
-	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'review.server', enabled: true }, { name: 'has"quote', enabled: true }]);
+	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'review.server', enabled: true, transport: { type: 'streamable_http' } }, { name: 'has"quote', enabled: true, transport: { type: 'streamable_http' } }]);
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
 		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "review.server" = { enabled = false }, "has\\"quote" = { enabled = false } }',
@@ -140,6 +144,125 @@ test('codex reviewer-session arguments quote a dotted (or otherwise special) ser
 });
 
 // --- a session -----------------------------------------------------------------
+
+test('TransportProjectionAndArguments: discovery retains only required transport metadata', async () => {
+	const f = fakeCli([]);
+	const secret = 'discarded-sensitive-sentinel';
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([
+		{ name: 'insrc', enabled: true, transport: { type: 'unknown', auth: secret } },
+		{ name: 'disabled', enabled: false, transport: { type: 'unknown', env: secret } },
+		{ name: 'stdio', transport: { type: 'stdio', command: '/usr/bin/node', args: [secret], env: { TOKEN: secret } } },
+		{ name: 'http', enabled: 'unknown', transport: { type: 'streamable_http', url: `https://example.invalid/${secret}`, headers: { authorization: secret } } },
+	]);
+	try {
+		const servers = await discoverCodexMcpServers(f.bin, f.dir, 10_000);
+		assert.deepEqual(servers, [
+			{ name: 'insrc', enabled: true }, { name: 'disabled', enabled: false },
+			{ name: 'stdio', enabled: true, transport: { type: 'stdio', command: '/usr/bin/node' } },
+			{ name: 'http', enabled: true, transport: { type: 'streamable_http' } },
+		]);
+		assert.equal(f.mcpListCalls(), 1, 'no additional preflight');
+		assert.ok(!JSON.stringify(servers).includes(secret));
+		const args = codexReadOnlySessionArgs('/tmp/schema.json', f.dir, [], servers);
+		assert.ok(!JSON.stringify(args).includes(secret));
+		assert.ok(!args[args.indexOf('-c') + 1]!.includes('disabled'));
+	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+});
+
+test('TransportProjectionAndArguments: malformed discovery refuses without leaking raw configuration', async () => {
+	const f = fakeCli([]);
+	const secret = 'discarded-sensitive-sentinel';
+	const reports: unknown[] = [
+		{ secret }, [null], [false], [[]], [{ command: secret }], [{ name: '' }], [{ name: ' ' }],
+		[{ name: 'insrc' }, { name: 'insrc' }], [{ name: `invalid\n${secret}` }],
+		[{ name: 'peer', enabled: true, transport: { type: 'stdio', command: '', env: secret } }],
+		[{ name: 'peer', transport: { type: 'stdio', command: 42, env: secret } }],
+		[{ name: 'peer', transport: { type: 'stdio', command: `bad\n${secret}` } }],
+		[{ name: 'peer', transport: { type: 'streamable_http', url: '', auth: secret } }],
+		[{ name: 'peer', transport: { type: 'unknown', auth: secret } }],
+		[{ name: 'peer' }], [{ name: 'peer', transport: null }],
+	];
+	try {
+		for (const report of reports) {
+			process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify(report);
+			await assert.rejects(discoverCodexMcpServers(f.bin, f.dir, 10_000), (err: unknown) => {
+				assert.ok(err instanceof Error);
+				assert.ok(!err.message.includes(secret), 'no raw report/config values');
+				return true;
+			});
+		}
+		process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = `{broken:${secret}`;
+		await assert.rejects(discoverCodexMcpServers(f.bin, f.dir, 10_000), (err: unknown) => err instanceof Error && !err.message.includes(secret));
+		assert.equal(f.calls().length, 0);
+	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+});
+
+test('TransportProjectionAndArguments: discovery errors retain retry classification without sensitive output', async () => {
+	const f = fakeCli([]);
+	try {
+		for (const [reason, transient] of [['service unavailable', true], ['api error: 403 permission denied', false]] as const) {
+			process.env['INSRC_FAKE_DISCOVERY_ERROR'] = `${reason} discarded-sensitive-sentinel`;
+			await assert.rejects(discoverCodexMcpServers(f.bin, f.dir, 10_000), (err: unknown) => {
+				assert.ok(err instanceof Error);
+				assert.ok(!err.message.includes('discarded-sensitive-sentinel'));
+				assert.equal(isTransientCliError(err.message), transient);
+				return true;
+			});
+		}
+	} finally { delete process.env['INSRC_FAKE_DISCOVERY_ERROR']; f.cleanup(); }
+});
+
+test('TransportProjectionAndArguments: combined overrides round-trip literal names and commands', () => {
+	const name = 'review.server"\\工具';
+	const command = 'C:\\Program Files\\工具\\"server"😀';
+	const servers: readonly CodexMcpServerStatus[] = Object.freeze([
+		Object.freeze({ name: 'insrc', enabled: true }),
+		Object.freeze({ name, enabled: true, transport: Object.freeze({ type: 'stdio' as const, command }) }),
+		Object.freeze({ name: 'remote', enabled: true, transport: Object.freeze({ type: 'streamable_http' as const }) }),
+		Object.freeze({ name: 'codex_app', enabled: false }),
+	]);
+	const before = JSON.stringify(servers);
+	const modelArgs = Object.freeze(['--model', 'test-model']);
+	const args = codexReadOnlySessionArgs('/tmp/schema.json', '/repo', modelArgs, servers);
+	assert.equal(args.filter(a => a === '-c').length, 1);
+	const table = parseToml(args[args.indexOf('-c') + 1]!)['mcp_servers'];
+	assert.deepEqual(JSON.parse(JSON.stringify(table)), {
+		insrc: { enabled_tools: ['insrc_analyze', 'insrc_analyze_step'] },
+		[name]: { enabled: false, command }, remote: { enabled: false },
+	});
+	assert.equal(JSON.stringify(servers), before);
+	assert.deepEqual(modelArgs, ['--model', 'test-model']);
+});
+
+test('TransportProjectionAndArguments: direct callers cannot omit enabled peer exclusions', () => {
+	const insrc = { name: 'insrc', enabled: true };
+	for (const peer of [
+		{ name: 'peer', enabled: true }, { name: 'peer' },
+		{ name: 'peer', enabled: true, transport: { type: 'stdio', command: ' ' } },
+		{ name: 'peer', enabled: true, transport: { type: 'unknown' } },
+		...['bad\ncommand', 'bad\tcommand', 'bad\u007fcommand', 'bad\ud800command'].map(command => ({ name: 'peer', enabled: true, transport: { type: 'stdio', command } })),
+	]) {
+		assert.throws(() => codexReadOnlySessionArgs('/tmp/schema.json', '/repo', [], [insrc, peer] as readonly CodexMcpServerStatus[]),
+			(err: unknown) => err instanceof CodexMcpServerOverrideUnsafeError && err.serverName === 'peer');
+	}
+	for (const name of ['bad\nname', 'bad\ud800name', '']) {
+		assert.throws(() => codexReadOnlySessionArgs('/tmp/schema.json', '/repo', [], [insrc, { name, enabled: false }]));
+	}
+	assert.throws(() => codexReadOnlySessionArgs('/tmp/schema.json', '/repo', [], [insrc, insrc]), /unique/);
+	const args = codexReadOnlySessionArgs('/tmp/schema.json', '/repo', [], [insrc, { name: 'peer', enabled: false }]);
+	assert.ok(!args[args.indexOf('-c') + 1]!.includes('"peer"'));
+});
+
+test('TransportProjectionAndArguments: unsupported discovery prevents judge execution', async () => {
+	const f = fakeCli([{ out: codexOk('{"ok":true}') }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'peer', enabled: true }]);
+	try {
+		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
+		await assert.rejects(p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 10_000, internalRetry: false }), CodexMcpServerOverrideUnsafeError);
+		assert.equal(f.mcpListCalls(), 1);
+		assert.equal(f.calls().length, 0);
+	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+});
 
 test('a claude read-only session runs in the repo with the session arguments and returns the checked answer', async () => {
 	const f = fakeCli([{ out: claudeOk({ ok: true }) }]);
@@ -229,7 +352,7 @@ test('readOnlySessionOnce calls runCodex with the recomputed remaining timeoutMs
 
 test("readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 1 of 2 unsafe servers)", async () => {
 	const f = fakeCli([{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-plugin-a`', code: 1 }]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-plugin-a', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-plugin-a', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		await assert.rejects(
@@ -241,7 +364,7 @@ test("readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the se
 
 test("readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the server codex's own bootstrap-rejection message names (case 2 of 2 unsafe servers)", async () => {
 	const f = fakeCli([{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-plugin-b`', code: 1 }]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-plugin-b', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-plugin-b', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		await assert.rejects(
@@ -253,7 +376,7 @@ test("readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError naming the se
 
 test('readOnlySessionOnce proceeds normally (no new error) when the servers list includes an ordinary server whose override codex accepts, and runCodex succeeds, exactly as today', async () => {
 	const f = fakeCli([{ out: codexOk('{"ok":true}') }]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'an-ordinary-server', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'an-ordinary-server', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000 }), { ok: true });
@@ -287,7 +410,7 @@ test("readOnlySessionOnce retries once with the offending server removed from th
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
 		{ out: codexOk('{"ok":true}') },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }, { name: 'safe-y', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'safe-y', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
@@ -303,7 +426,7 @@ test("readOnlySessionOnce retries once with no non-insrc disable overrides at al
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
 		{ out: codexOk('{"ok":true}') },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
@@ -319,7 +442,7 @@ test('readOnlySessionOnce clears every unexcludable server it encounters in turn
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-z`', code: 1 },
 		{ out: codexOk('{"ok":true}') },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }, { name: 'unsafe-z', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'unsafe-z', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
@@ -334,7 +457,7 @@ test('readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError at the bound 
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-ghost`', code: 1 },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		await assert.rejects(
@@ -361,7 +484,7 @@ test("readOnlySessionOnce's retry uses the recomputed remaining budget, not a fr
 		{ sleepMs: 1_000, fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
 		{ sleepMs: 30_000, out: codexOk('{"ok":true}') },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
 		const t0 = Date.now();
@@ -755,7 +878,7 @@ test("readOnlySessionOnce's unsafe-MCP-server retry loop carries the identical c
 		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
 		{ out: codexOk('{"ok":true}') },
 	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: false }, { name: 'safe-y', enabled: false }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'safe-y', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
 	const attempts = _captureCapabilityPolicyAttemptsForTests();
 	try {
 		const p = new CliProvider({ kind: 'codex', binPath: f.bin });

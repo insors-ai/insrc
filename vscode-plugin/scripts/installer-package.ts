@@ -12,7 +12,7 @@ const extensionRoot = fileURLToPath(new URL('../', import.meta.url));
 const packagePrefix = 'extension/assets/installer/';
 const vsixManifest = 'extension.vsixmanifest';
 
-function qualifiedAssets(directory: string, target: InstallerTarget): InstallerAssetBytes {
+export function readQualifiedInstallerAssets(directory: string, target: InstallerTarget): InstallerAssetBytes {
   const files = readInstallerAssets(directory);
   verifyInstallerAssets(files, target);
   const descriptor = JSON.parse(files['release.json'].toString('utf8')) as { manifest: { target: Target } };
@@ -26,7 +26,7 @@ export function stageVsCodeInstallerAssets(extension: string, source?: string, t
     return;
   }
   if (!source || !target || !isInstallerTarget(target)) throw new Error('A qualified installer directory and its supported VSIX target are required');
-  const files = qualifiedAssets(source, target);
+  const files = readQualifiedInstallerAssets(source, target);
   const destination = join(extension, 'assets', 'installer');
   rmSync(destination, { force: true, recursive: true });
   mkdirSync(destination, { recursive: true });
@@ -77,7 +77,7 @@ async function readVsixAssets(path: string): Promise<Map<string, Buffer>> {
 }
 
 export async function verifyVsCodeInstallerVsix(path: string, source: string, target: InstallerTarget): Promise<void> {
-  const expected = qualifiedAssets(source, target);
+  const expected = readQualifiedInstallerAssets(source, target);
   const packaged = await readVsixAssets(path);
   const manifest = packaged.get(vsixManifest)?.toString('utf8') ?? '';
   const identity = /<Identity\b[^>]*\bTargetPlatform="([^"]+)"[^>]*\/>/.exec(manifest)?.[1];

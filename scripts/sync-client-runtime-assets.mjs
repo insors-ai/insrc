@@ -30,14 +30,18 @@ export function stageClientInstallerAssets(client, source, repositoryRoot = root
   const destination = join(repositoryRoot, client === 'vscode' ? 'vscode-plugin/assets' : 'jetbrains-plugin/build/generated-resources/insrc');
   copyInstallerAssets(source, destination); return destination;
 }
-export function syncClientRuntimeAssets(client, installerDirectory) {
+export function syncClientRuntimeAssets(client, installerDirectory, outputDirectory) {
   if (!['vscode', 'jetbrains'].includes(client)) throw new Error('expected vscode or jetbrains');
-  const destination = join(root, client === 'vscode' ? 'vscode-plugin/assets' : 'jetbrains-plugin/build/generated-resources/insrc');
+  const destination = outputDirectory ?? join(root, client === 'vscode' ? 'vscode-plugin/assets' : 'jetbrains-plugin/build/generated-resources/insrc');
   // Validate qualified inputs before changing generated resources.
   if (installerDirectory && JSON.parse(readFileSync(join(installerDirectory, 'installer-assets.json'), 'utf8')).publication !== 'qualified') throw new Error('IDE packaging requires a qualified installer release');
   mkdirSync(destination, { recursive: true });
   for (const name of ['insrc-daemon-install.sh', 'node-runtime-policy.json', 'install.sh', 'install.ps1', 'installer-assets.json']) rmSync(join(destination, name), { force: true });
+  if (client === 'jetbrains') {
+    rmSync(join(destination, 'release.json'), { force: true });
+    rmSync(join(destination, 'installer'), { force: true, recursive: true });
+  }
   copyFileSync(join(root, 'src/prompts/steering-block.md'), join(destination, 'steering-block.md'));
-  if (installerDirectory) stageClientInstallerAssets(client, installerDirectory);
+  if (installerDirectory) copyInstallerAssets(installerDirectory, destination);
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) syncClientRuntimeAssets(process.argv[2], process.env.INSRC_INSTALLER_ASSETS);
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) syncClientRuntimeAssets(process.argv[2], process.env.INSRC_INSTALLER_ASSETS, process.argv[3]);

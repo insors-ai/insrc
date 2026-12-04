@@ -1,4 +1,5 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.intellij.platform.gradle.tasks.BuildPluginTask
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 
 // insrc JetBrains IDE plugin (Epic 61d8c73edb68041a, Story S001).
@@ -127,24 +128,57 @@ sourceSets.named("test") {
     resources.srcDir(rootProject.file("../test-fixtures"))
 }
 
-// Bundle the canonical host steering resource.
+// Track the qualified installer source and target alongside the host steering resource.
+val installerSource = providers.environmentVariable("INSRC_INSTALLER_ASSETS").orElse("")
+val installerTarget = providers.environmentVariable("INSRC_INSTALLER_TARGET").orElse("")
+val hasInstallerInput = installerSource.get().isNotEmpty() || installerTarget.get().isNotEmpty()
+val installerTool = "scripts/installer-package.ts"
+val generatedResources = layout.buildDirectory.dir("generated-resources")
 val bundleBackendAssets by tasks.registering(Exec::class) {
     workingDir(rootProject.projectDir)
-    commandLine("node", "../scripts/sync-client-runtime-assets.mjs", "jetbrains")
+    if (hasInstallerInput) {
+        commandLine("node", "--import", "tsx", installerTool, "stage")
+        inputs.files(fileTree("../src/installer") { exclude("__tests__/**") })
+        inputs.files(installerTool, "../vscode-plugin/scripts/installer-package.ts", "../vscode-plugin/src/installer-assets.ts")
+    } else {
+        commandLine("node", "../scripts/sync-client-runtime-assets.mjs", "jetbrains")
+    }
+    val destination = generatedResources.map { it.dir("insrc") }
+    argumentProviders.add(CommandLineArgumentProvider { listOf(destination.get().asFile.absolutePath) })
+    inputs.property("installerSource", installerSource)
+    inputs.property("installerTarget", installerTarget)
+    if (installerSource.get().isNotEmpty()) {
+        inputs.dir(file(installerSource.get())).withPathSensitivity(PathSensitivity.RELATIVE)
+    }
     inputs.file("../scripts/sync-client-runtime-assets.mjs")
     inputs.file("../src/prompts/steering-block.md")
-    outputs.dir(layout.buildDirectory.dir("generated-resources/insrc"))
+    outputs.dir(destination)
 }
 
 sourceSets.named("main") {
-    resources.srcDir(layout.buildDirectory.dir("generated-resources"))
+    resources.srcDir(generatedResources)
 }
 
 tasks.named<ProcessResources>("processResources") {
     dependsOn(bundleBackendAssets)
-    // Copy tasks retain removed input files; purge only the retired resources.
+    // Copy tasks retain removed inputs. Clear the previous installer set before copying.
     doFirst {
-        check(!destinationDir.resolve("insrc/insrc-daemon-install.sh").exists() || destinationDir.resolve("insrc/insrc-daemon-install.sh").delete())
-        check(!destinationDir.resolve("insrc/node-runtime-policy.json").exists() || destinationDir.resolve("insrc/node-runtime-policy.json").delete())
+        val insrc = destinationDir.resolve("insrc")
+        for (name in listOf("insrc-daemon-install.sh", "node-runtime-policy.json", "install.sh", "install.ps1", "installer-assets.json", "release.json")) {
+            val path = insrc.resolve(name)
+            check(!path.exists() || path.delete()) { "Could not clear old installer resource $path" }
+        }
+        check(insrc.resolve("installer").deleteRecursively()) { "Could not clear old qualified installer resources" }
     }
 }
+
+val pluginArchive = tasks.named<BuildPluginTask>("buildPlugin")
+val verifyInstallerPluginArchive by tasks.registering(Exec::class) {
+    enabled = hasInstallerInput
+    workingDir(rootProject.projectDir)
+    commandLine("node", "--import", "tsx", installerTool, "verify")
+    val archive = pluginArchive.flatMap { it.archiveFile }
+    inputs.file(archive)
+    argumentProviders.add(CommandLineArgumentProvider { listOf(archive.get().asFile.absolutePath) })
+}
+pluginArchive.configure { finalizedBy(verifyInstallerPluginArchive) }

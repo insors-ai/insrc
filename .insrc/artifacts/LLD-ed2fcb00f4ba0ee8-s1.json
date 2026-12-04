@@ -28,7 +28,7 @@
     "standalone": true,
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 3,
         "contentHash": "830bcf02061ce4fdaed4d24a0eaef50255c3e430297c583ca11b64ea2531610c",
@@ -39,9 +39,20 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:52:06.131Z"
+      }
     },
     "envelope": {
+      "description": "",
+      "references": [],
       "attachments": []
     },
     "revision": 3,
@@ -53,7 +64,8 @@
         "rationale": "Carry forward the user's dedicated-filesystem decision into the platform revision. Qualify Linux/ext4 first, then macOS/APFS with quota and shared-container pressure accounting. Windows/NTFS requires a separately tracked native Windows daemon prerequisite. tmpfs remains fixture-only. Each platform keeps deletion disabled until its qualification is recorded.",
         "resolvedAt": "2026-12-04T07:30:16.490Z"
       }
-    }
+    },
+    "rangeBase": "0f1922d772fdf20fb6f9513e5565a68d3af3639d"
   },
   "body": {
     "hldContextSlice": {

@@ -1,0 +1,487 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796409676008-qdy6cp",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T18:43:27.101Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 130721,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "storyId": "s8",
+    "lldRunId": "wf-1796407891961-3dbewt",
+    "lldEffectiveHash": "ca69fcdcd2b019a9f896c3de33519f2abd2ac93ed18efe96c628ba08dee66d48",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "eb855fe012716bab8a09a5b9450cdf24d4581f6166e8c5fa0a102d856dc9e90b",
+        "at": "2026-12-04T18:43:27.203Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T18:55:18.665Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "e829acd91e1111fdd7188771ffb53cb4ccaa1f50"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build S8 around verifiable target-run evidence and the existing installer and IDE qualification entry points. The macOS USB-backed UTM run uses the trusted slow VM profile, longer fixture and IDE readiness deadlines, and a retained guest-local supervisor. Run focused tests for each task, then one combined macOS and Linux qualification cycle and full-suite verification. Preserve existing failures and keep Linux native immediate exit, missing baselines, and deferred Windows unqualified."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Record exact qualification evidence and target verdicts",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "summary": "Define the private versioned qualification manifest and exact matching rules. Use one target run with independently keyed scenario records and evidence hashes. Reconcile only equivalent candidate and environment identities.",
+        "acceptanceChecks": [
+          "Reject mismatched source, archive, runtime, IDE, environment, or evidence digests.",
+          "Keep failure, unavailable, deferred, and unexecuted required rows from qualifying a target.",
+          "Preserve safe Linux immediate refusal and native immediate exit as distinct rows."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "exact-evidence-identity-and-provenance"
+          },
+          {
+            "level": "unit",
+            "name": "matrix-required-row-and-status-accounting"
+          },
+          {
+            "level": "unit",
+            "name": "owned-cleanup-and-host-sentinel-gate"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Preflight isolated guests and verified candidates",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "summary": "Use the canonical coordinator, target-native probe and existing private fixtures to bind predecessor and successor packages, dev commits, IDE builds, private Node/npm, and the observed guest baseline. Verify scratch placement, disk headroom, timing profile and ownership before starting scenarios. For USB-backed macOS UTM, admit the fixed slow-vm qualification profile before any Node runner starts. Verify its trusted propagation through the coordinator, native runner, manager, wrapper and fixture daemon. Audit shorter positive-path fixture and IDE deadlines before allocating the long run.",
+        "acceptanceChecks": [
+          "Reject the production host v2 home and endpoint and capture before/after isolation sentinels.",
+          "Distinguish the available ARM64 guests and storage profile from x64, translated, and minimum-OS targets.",
+          "Recognize unavailable target artifacts before mutation. Record cleanup and exact candidate identity without mixing setup paths.",
+          "Record host/guest filesystem headroom and trusted budgets, IDE/Java prerequisite identity, prior fixture ownership or closure, and a verifiable path to copy evidence. An unavailable or unsafe prerequisite is an explicit non-passing preflight outcome.",
+          "Select INSRC_QUALIFICATION_PROFILE=slow-vm through the trusted qualification preloader and record observed profile and time limits at each owned layer. Use a serial USB-backed guest coordinator with 40 minutes for build, 80 minutes per file, four hours per batch, and a separate 30-second drain. Reject conflicting profile or any outer/per-file override that undercuts these allowances.",
+          "Under the slow test profile, raise real-store fixture startup and command-response waits to at least 120 seconds, packaged IDE startup and restart readiness waits to at least 10 minutes, and the overall packaged host scenario timeout to 60 minutes. Check the actual nested real LMDB child/socket and VS Code/JetBrains timers. Split modes into separately scoped guest invocations when needed to keep each file within 80 minutes while leaving cleanup headroom. Preserve normal and intentional negative-test timers and avoid changes to production operation policy.",
+          "Check the effective supervisor, test case, coordinator, manager, shutdown and cleanup clocks before VM execution. Test timeout propagation, detect early nested deadlines and confirm a bounded scope closes or records uncertain cleanup.",
+          "Use these longer waits for positive qualification work on the admitted macOS guest. Verify normal, negative-test, and protocol-deadline assertions retain their existing values. Prefer an independently scoped mode or scenario when the sum of per-case bounds risks the outer budget. Record any specifically needed bounded increase before admission and keep a separate cleanup reserve."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4",
+          "c7",
+          "c10",
+          "c12",
+          "c13"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "qualification-preflight-rejects-conflicting-owner-or-invalid-runtime"
+          },
+          {
+            "level": "integration",
+            "name": "qualification-preflight-preserves-native-baseline-and-isolated-host"
+          },
+          {
+            "level": "integration",
+            "name": "usb-macos-slow-profile-propagates-guarded-fixture-and-supervisor-deadlines"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Prepare bundle and dev lifecycle qualification scenarios",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "summary": "Map the existing installed manager/runtime tests to both delivery modes. Replay the qualification-facing cases with controlled local fixtures and surrounding tests while building; reserve the full native scenarios for the final coordinated run.",
+        "acceptanceChecks": [
+          "Exercise clean install, exact upgrade, verified private Node, ordinary no-build start, and real owner-bound readiness/exit.",
+          "Observe graceful stop/restart, interrupted migration and same-operation retry with ordered receipts, plus consented Ollama and no automatic coding CLI installation.",
+          "Keep store reopen and immediate exit native evidence explicit. Verify unsupported Linux escalation separately; no invented capability.",
+          "Exercise bad archive/hash, corrupt or inconsistent journal, stale offer, Unicode and space-containing paths, and bound concurrent owner/launch recovery. Preserve committed hook receipts and validated prefixes after repeated retries."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c5",
+          "c7",
+          "c10"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "lifecycle-exact-exit-and-target-immediate-eligibility"
+          },
+          {
+            "level": "integration",
+            "name": "migration-retry-and-ordered-hook-receipt"
+          },
+          {
+            "level": "integration",
+            "name": "bundle-and-dev-private-runtime-and-exact-upgrade"
+          },
+          {
+            "level": "integration",
+            "name": "live-lifecycle-restart-migration-and-dependency-faults"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Prepare packaged VS Code qualification scenarios",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "summary": "Reuse the packaged VS Code host fixture and add only qualification evidence plumbing where needed. Cover both delivery modes using isolated profiles before the final VM matrix.",
+        "acceptanceChecks": [
+          "Record the real selected package, exact endpoint, shared installer script and visible same-terminal TUI.",
+          "Capture startup, upgrade acceptance and decline, manual lifecycle, retry and reconnect outcomes with retained failure diagnostics.",
+          "Verify explicit upgrade consent after a plugin update, preserve the exact installed candidate on decline, and reconnect to a retained owner and diagnostics after the IDE closes while an operation remains active."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c6",
+          "c7",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "shared-terminal-and-selected-endpoint"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-packaged-terminal-startup-consent-and-tui"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Prepare packaged JetBrains qualification scenarios",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "summary": "Reuse the real JetBrains host fixture and its existing packaging and diagnostics boundaries. Capture both delivery modes and project close/reopen without treating prior S7 evidence as qualification of a changed candidate.",
+        "acceptanceChecks": [
+          "Use the shared terminal asset and exact selected daemon for startup, controls and upgrade consent.",
+          "Prove operation ownership and retained diagnostics across project close/reopen and capture same-terminal TUI and reconnect.",
+          "Verify upgrade decline preserves the exact incumbent and plugin update still needs explicit consent. Use exact readiness/operation identities and retain actionable diagnostics across project reopening."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c6",
+          "c7",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "shared-terminal-and-selected-endpoint"
+          },
+          {
+            "level": "integration",
+            "name": "jetbrains-packaged-terminal-startup-consent-and-tui"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Run the combined macOS and Linux qualification",
+        "size": "L",
+        "order": 6,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5"
+        ],
+        "summary": "After the preceding tasks are built and their surrounding tests pass, freeze the candidate and execute one coordinated S8 qualification cycle on the two isolated VM guests. Include outstanding S4 cases, both modes, both IDEs and the end-of-story full-suite verification. Store auditable results and native coverage gaps. On macOS UTM use guest-local retained supervision independent of SSH, under the tested slow-vm profile. Execute bounded, resumable qualification phases, preserving completed rows after confirmed cleanup.",
+        "acceptanceChecks": [
+          "Run the combined macOS UTM matrix including the S4 storage-sensitive case, real store reopen, and native immediate exit. Record both the old failure and the exact current outcome.",
+          "Run the Linux OrbStack matrix including native baseline identity, both modes and IDEs, and safe immediate refusal. Keep Linux immediate exit, missing native baselines, and Windows unqualified.",
+          "Preserve full backend and IDE suite outcomes and confirmed cleanup. Run full suites at this end-of-story checkpoint only. Use coherent coordinator batches and retry files missing final results after confirmed cleanup.",
+          "Validate candidate, runtime and evidence hashes, final matrix status and before/after host sentinels. A timeout, skipped native requirement, or unmatched historical run receives no pass credit.",
+          "Journal per-target/mode/IDE phases under bounded scopes. Resume only unset rows after confirmed owned closure. Record separate prior/recheck outcomes and fail closed on incomplete native, target, or cleanup evidence.",
+          "Use a six-hour retained supervisor ceiling for each slow native phase and reserve at least five hours fifteen minutes before admission. Native qualification allowances are two hours for build, three hours per command, five hours work, and a separate five-minute drain. Keep the coordinator limits distinct, and allow cooperative cancellation and complete diagnostic capture before the supervisor ceiling.",
+          "Record the actual effective profile, per-scenario and per-file limits, elapsed times, storage path, and ownership/cleanup status for each macOS phase. Use evidenced temporary APFS scratch for eligible fixture work where available and identify the environment separately. Preserve every timeout and requeue unstarted rows only after positive closure.",
+          "Keep the supervisor independent of SSH and use the six-hour ceiling per long phase, not across the whole qualification cycle. Keep one coordinated cycle with persisted state per target, mode and IDE; drain owned children and record logs before replenishing another phase's time budget."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c10",
+          "c11",
+          "c12",
+          "c13"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "macos-utm-combined-qualification-with-native-immediate-and-store-reopen"
+          },
+          {
+            "level": "smoke",
+            "name": "linux-orbstack-combined-qualification-with-explicit-immediate-refusal"
+          },
+          {
+            "level": "smoke",
+            "name": "deferred-windows-and-unavailable-native-baselines"
+          },
+          {
+            "level": "smoke",
+            "name": "s4-and-s7-regression-and-full-suite-evidence"
+          },
+          {
+            "level": "smoke",
+            "name": "macos-utm-observed-slow-profile-and-nested-deadline-headroom"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "exact-evidence-identity-and-provenance",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "matrix-required-row-and-status-accounting",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "owned-cleanup-and-host-sentinel-gate",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "lifecycle-exact-exit-and-target-immediate-eligibility",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "migration-retry-and-ordered-hook-receipt",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "bundle-and-dev-private-runtime-and-exact-upgrade",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "live-lifecycle-restart-migration-and-dependency-faults",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "shared-terminal-and-selected-endpoint",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "vscode-packaged-terminal-startup-consent-and-tui",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "jetbrains-packaged-terminal-startup-consent-and-tui",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "macos-utm-combined-qualification-with-native-immediate-and-store-reopen",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "linux-orbstack-combined-qualification-with-explicit-immediate-refusal",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "deferred-windows-and-unavailable-native-baselines",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "s4-and-s7-regression-and-full-suite-evidence",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "findings": "S1 supplies immutable bundle and manifest admission, independently verified private Node and visible shared terminal/TUI. The qualification plan binds exact script, archive, manifest, target and runtime/tool versions and never assumes a fixture replaces real native evidence. S2 supplies exact development repo/branch/commit receipt and verified native payload; exercise both delivery modes, stale offers and no fetch/build on normal startup. S3 supplies consented live Ollama preparation, recommendation-only CLI detection and first-install-only cleanup; no new installer/dependency mechanism is needed. S4 supplies exact ready identity, authenticated IPC drain and stop/restart, owner/exit proof and trusted deadlines. Its completion override preserved failed T12; carry the unmodified macOS storage failure and incomplete Linux full matrix into one combined run. Native immediate exit is enabled only for macOS ARM64 when the qualified binding exports it. Linux refusal is a distinct safety test that does not qualify Linux immediate exit. S5 supplies ordered check/run/test hooks, durable migration receipts and same-operation retry without repeating tested stages; exercise both delivery modes and prove readiness-to-TUI after ownership releases. S6 supplies packaged VS Code terminal and selected-endpoint startup/control. S7 supplies equivalent packaged JetBrains coverage with reconnect and diagnostics across project exit. The isolated host cases passed on their recorded targets, and S7's T8 still records full-suite failures despite story completion. S8 reuses those consumers and evidence when exact candidate/target/scenario coverage matches, keeps host v2 unchanged, and leaves deferred Windows plus unavailable native baselines unqualified. S4 shipped the admitted slow profile, but its macOS T12 real-store fixture still failed on a short nested timeout with USB storage. T2 will verify the selected profile, effective deadlines and retained child propagation and raise only fixture-specific readiness/response limits for that slow UTM run. T6 will verify and record the same admission and an independently retained guest supervisor, with separate execution and cleanup budgets. S6 and S7's IDE host evidence remains useful for spotting nested test timers; normal policy and intentional negative-test clocks retain their current values.",
+      "sources": [
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md",
+        "src/installer/native.ts:18-25",
+        "docs/testing.md",
+        "src/installer/operation-time-budgets.mjs:7-59",
+        "docs/testing.md:58-85",
+        "src/daemon/__tests__/store-failure-dispatch.test.ts:132-161",
+        "src/installer/__tests__/jetbrains-host-installer.test.ts:170-177"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:66-73"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:74-81"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:82-93"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:94-102"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:115-148"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:150-165"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:167-173"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:158-161"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:161-164"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:26-43"
+    },
+    {
+      "id": "c11",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:162-174"
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:74-81"
+    },
+    {
+      "id": "c13",
+      "kind": "analyze-bundle",
+      "ref": "docs/testing.md:58-85"
+    }
+  ]
+}

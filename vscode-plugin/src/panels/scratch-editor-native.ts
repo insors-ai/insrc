@@ -82,10 +82,10 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     if (pane.disposed) return false;
     return await pane.panel.webview.postMessage(message);
   };
-  async function error(pane: Pane, message: string): Promise<void> {
+  async function error(pane: Pane, message: string, requestId='action'): Promise<void> {
     warn(message);
     if (!pane.disposed) {
-      try { if (!await delivered(pane, { type: 'action-error', paneSessionId: pane.id, requestId: 'action', message })) warn('Scratchpad error notice could not be delivered.'); }
+      try { if (!await delivered(pane, { type: 'action-error', paneSessionId: pane.id, requestId, message })) warn('Scratchpad error notice could not be delivered.'); }
       catch { warn('Scratchpad error notice could not be delivered.'); }
     }
   }
@@ -289,7 +289,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       if (!await delivered(pane,result)) warn('Lock state confirmation was not delivered; the pane must synchronize before editing.'); return;
     }
     if (message.type === 'open-text') {
-      await openTextDocument(entry.document.uri); return;
+      try{await openTextDocument(entry.document.uri);}catch(failure){await error(pane,failure instanceof Error?`Scratchpad: ${failure.message}`:'Text editor could not be opened; original source retained.',message.requestId??'action');}return;
     }
     if (message.type === 'asset-request') {
       try {
@@ -539,9 +539,13 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   async function openTextDocument(uri: VSCode.Uri): Promise<void> {
     await validate(uri);
     if ((stopped||stopping) || deleting.has(uri.toString())) throw new Error('Scratchpad is disposed or the file is being deleted.');
-    const entry = documents.get(uri.toString());
-    if (entry?.closing) throw new Error('Scratchpad is closing; retry after pending work finishes.');
-    if (entry?.controller.hasPending || await hasJournalRecovery(uri.toString())) throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
+    const key=uri.toString(),entry=documents.get(key),source=entry?.controller.snapshot;
+    if(entry?.closing||entry?.document.isClosed)throw new Error('Scratchpad is closing; retry after pending work finishes.');
+    if(entry?.controller.hasPending||await hasJournalRecovery(key))throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
+    // Discovery yields. Recheck the actual live owner, pending work and source
+    // immediately before entering the native editor-switch lane.
+    const current=entry?.controller.snapshot;
+    if(stopped||stopping||deleting.has(key)||documents.get(key)!==entry||entry?.closing||entry?.document.isClosed||entry?.controller.hasPending||current?.version!==source?.version||current?.digest!==source?.digest)throw new Error('Scratchpad changed while preparing the text editor; retry. Pending edits are retained.');
     await api.commands.executeCommand('vscode.openWith', uri, 'default');
   }
   async function resolveEditor(document: VSCode.TextDocument, panel: VSCode.WebviewPanel, cancelled: () => boolean): Promise<void> {

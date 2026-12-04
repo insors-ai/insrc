@@ -64,6 +64,15 @@ async function run():Promise<unknown>{
     await orderly.ack(1);await pending;
     orderlyClose={before,readonly:orderly.pane['crepe']!.readonly,replies:orderly.frames.filter(m=>m.type==='flush-ready'),events:orderly.events};
   }finally{await orderly.dispose();}
+  const switching=await make('switching');let textSwitch;
+  try{const doc=switching.pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx).state.doc);
+    await switching.pane.receive({type:'recovery',paneSessionId:'switching',draftSeq:1,markdown:'Retained copy'});
+    switching.pane['fallback'].click();switching.pane['fallback'].click();const request=switching.frames.find(m=>m.type==='open-text');if(request?.type!=='open-text'||!request.requestId)throw Error('Missing scoped text switch');
+    const paused=switching.pane['crepe']!.readonly;
+    await switching.pane.receive({type:'action-error',paneSessionId:'switching',requestId:'unrelated',message:'Other action failed'});const unrelated=switching.pane['crepe']!.readonly;
+    await switching.pane.receive({type:'action-error',paneSessionId:'switching',requestId:request.requestId,message:'Source changed; retry'});
+    textSwitch={paused,unrelated,resumed:!switching.pane['crepe']!.readonly,requests:switching.frames.filter(m=>m.type==='open-text').length,unchanged:switching.pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx).state.doc===doc)};
+  }finally{await switching.dispose();}
   const failures=[];
   for(const kind of ['worker','dispose-validation','dispose-ack']as const){
     const suffix=kind==='worker'?`\n{const original=onmessage;onmessage=e=>{if(e.data?.type==='validate')throw new Error('qualification failure');return original(e);};}`:kind==='dispose-validation'?`\n{const original=onmessage;onmessage=e=>{if(e.data?.type==='validate'){const end=Date.now()+1000;while(Date.now()<end){}}return original(e);};}`:'';
@@ -71,6 +80,6 @@ async function run():Promise<unknown>{
   }
   const closingLock=await make('dispose_lock');
   try{closingLock.edit(' retained');closingLock.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click();await until(()=>closingLock.authorizations().length===1,'Lock disposal admission missing');await closingLock.pane.dispose();await closingLock.ack(1);failures.push({kind:'dispose-lock',requests:closingLock.frames.filter(m=>m.type==='save'),retained:closingLock.frames.filter(m=>m.type==='draft').at(-1),waiting:closingLock.pane['flusher'].waiting,actualLocked:closingLock.locked,cancelled:closingLock.frames.some(m=>m.type==='lock-cancel')});}finally{await closingLock.dispose();}
-  return{orderlyClose,actions,sent,locking,confirmationFaults,newer,nativeSave,failures};
+  return{textSwitch,orderlyClose,actions,sent,locking,confirmationFaults,newer,nativeSave,failures};
 }
 void run().then(result=>{const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(result);document.body.append(pre);}).catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error)+'\n'+(error instanceof Error?error.stack:'');document.body.append(pre);});

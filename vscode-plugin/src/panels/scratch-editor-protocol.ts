@@ -53,7 +53,7 @@ export type ScratchEditorToHost =
   | (Session & { readonly type: 'editor-ready'; readonly rendererSessionId?: string | undefined })
   | (Session & { readonly type: 'editor-initialized'; readonly success: boolean; readonly message: string })
   | (Session & { readonly type: 'delete-ready'; readonly requestId: string; readonly docVersion: number; readonly draftSeq: number; readonly clean: boolean })
-  | (Session & { readonly type: 'open-text' })
+  | (Session & { readonly type: 'open-text'; readonly requestId?:string|undefined })
   | (Session & { readonly type: 'focus-ready'; readonly requestId: string; readonly docVersion: number; readonly draftSeq: number; readonly focused: boolean })
   | ScratchDraftProposal
   | ScratchValidationIntent
@@ -127,7 +127,7 @@ export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost |
   switch (m.type) {
     case 'validate-draft': valid = sessionKeys(m, ['draftSeq','editId','baseVersion','baseDigest']) && count(m.draftSeq) && m.draftSeq > 0 && m.editId === scratchEditId(m.draftSeq) && version(m.baseVersion) && digest(m.baseDigest); break;
     case 'editor-ready': valid = sessionKeys(m, [], ['rendererSessionId']) && (m.rendererSessionId === undefined || token(m.rendererSessionId)); break;
-    case 'open-text': valid = sessionKeys(m, []); break;
+    case 'open-text': valid = sessionKeys(m, [],['requestId']) && (m.requestId===undefined||token(m.requestId)); break;
     case 'editor-initialized': valid = sessionKeys(m, ['success', 'message']) && typeof m.success === 'boolean' && text(m.message, 4096); break;
     case 'delete-ready': valid = sessionKeys(m, ['requestId', 'docVersion', 'draftSeq', 'clean']) && token(m.requestId) && version(m.docVersion) && count(m.draftSeq) && typeof m.clean === 'boolean'; break;
     case 'focus-ready': valid = sessionKeys(m, ['requestId', 'docVersion', 'draftSeq', 'focused']) && token(m.requestId) && version(m.docVersion) && count(m.draftSeq) && typeof m.focused === 'boolean'; break;

@@ -1,0 +1,8 @@
+{
+  "vscode-plugin/src/panels/scratch-editor-native.ts": "216db56c525b6f2d3f1587183d9f6602a9f448f935f6f96963a2220b07c4098b",
+  "vscode-plugin/src/panels/scratch-editor-webview.ts": "f2165a01ce64a2147211642558e91fc65deee7ed6be22402da20cfc922e5538d",
+  "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
+  "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "c7afd23a43477a68c280df38993062b9e4787ebca9f96a897f3e827471978a2b",
+  "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": "ebf39a64dc69fbb8f4a8ca556d7e0fb85dac8808864a20b0af09c449e8dfdad1",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts": "1c23af195c1cad7ad81b8d4deeb3aa8dfb8e94ae0c73c06194ddb4d3e73f22ef"
+}

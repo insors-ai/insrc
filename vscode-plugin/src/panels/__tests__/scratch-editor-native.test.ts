@@ -656,3 +656,23 @@ test('ScratchExplicitFlush: orderly native shutdown keeps bridge and proof owner
  h.send(id,{type:'flush-ready',requestId:request.requestId,draftSeq:1,docVersion:h.doc.version,confirmed:true});await closing;
  assert.equal(closed,true);assert.equal(h.doc.text,'# xBefore\n');assert.equal(h.incoming.size,0);assert.equal(h.applies,1);assert.equal(h.warnings.some(m=>m.includes('Orderly close could not')),false);
 }));
+
+
+test('ScratchJournalRecovery: text fallback rechecks pending frames and source changes after awaited journal discovery',async()=>{
+ for(const outcome of ['frame','source']as const)await fixture(async h=>{
+  const id=await h.open();h.send(id,{type:'journal-negotiate',schemaVersion:2,codecFingerprint:'f'.repeat(64)});await until(()=>h.messages.some(m=>m.type==='journal-capability'));
+  const cap=h.messages.find(m=>m.type==='journal-capability')!;if(cap.type!=='journal-capability')throw Error('missing capability');const {type:_,...identity}=cap;
+  const header={...identity,type:'journal-open' as const,epoch:'fallback_epoch',baseVersion:1,baseDigest:scratchDigest(h.doc.text),startSeq:0,markdown:h.doc.text};h.send(id,header);await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===0));
+  await new Promise(r=>setTimeout(r,20));
+  const gate=deferred(),original=h.recovery.listJournals.bind(h.recovery);let queried=false;
+  h.recovery.listJournals=async(...args)=>{const value=await original(...args);queried=true;await gate.promise;return value;};
+  try{
+   h.send(id,{type:'open-text'});await until(()=>queried);
+   if(outcome==='frame'){
+    const {type:__,markdown:___,startSeq:____,...owner}=header;h.send(id,{...owner,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===1));
+   }else h.external('# Changed while finding recovery\n');
+   gate.resolve();await until(()=>h.messages.some(m=>m.type==='action-error'&&m.message.includes('changed while preparing')));
+   assert.equal(h.commands.some(c=>c.name==='vscode.openWith'&&c.args[1]==='default'),false,outcome);assert.equal(h.applies,0);
+  }finally{gate.resolve();h.recovery.listJournals=original;}
+ });
+});

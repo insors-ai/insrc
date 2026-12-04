@@ -1,0 +1,38 @@
+{
+  "task": "6f2afe894cbc8550/s1/t1",
+  "qualification": {
+    "checkout": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f",
+    "baseline": "80205ffc9a88d301b0d33bd404022ca986a7a9fa",
+    "reason": "Concurrent source edits interrupted canonical checkout build preparation three times. Qualification snapshot isolates unchanged task files without changing workflow ownership."
+  },
+  "runId": "219fb224-b473-49c0-b204-5acae04cecc4",
+  "runtime": "Node22.22.1",
+  "pass": 11,
+  "fail": 0,
+  "sourceSha256": {
+    "vscode-plugin/src/panels/scratch-date-labels.ts": "c50a9689f69d7f5306fe08a4c035b3e8ec81297cff3ce065eed236b9d5188dfc",
+    "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts": "93d1d7c94e1d742de0f904d4b5e8e77ae8b5cdecfc4b24cd0f81cca3eb38b202",
+    "vscode-plugin/src/panels/scratch-dated-model.ts": "46f3257d1f0fb46f5df716ffaf343a2364a2c58e47ae181d45e101524ff97639",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "b92dc98452e5e2d0f45b807f758c7e524560bbcb2b059264adc6ad866555d52c"
+  },
+  "typechecks": [
+    "Extension tsconfig.json noEmit: pass after boolean freshness-predicate fix (isolated checkout).",
+    "Webview tsconfig.webview.json noEmit: pass after fix (isolated checkout)."
+  ],
+  "selfReview": [
+    "No source/parser/schema/persistence changes. Formatter reuses canonical validation and formats original calendar/wall-clock components rather than converting to host timezone.",
+    "Doc-bound records and arrays are frozen; completed tables have private provenance. Stale/foreign tables cannot acquire current ownership. Source/display offset intervals remain distinct.",
+    "One root-child walk avoids repeated linear nodeAt resolution. Generator yields per candidate/root child; cancellation publishes no partial table. No timers or full validation loop introduced.",
+    "Duplicate display minutes preserve source owner identity; Undated/code/quoted examples stay literal via existing dated shape.",
+    "Visual activation, Find/selection integration and typography deliberately deferred to approved t2-t4. No extension installation or full feature/runtime claim.",
+    "Freshness is a boolean check, not a TypeScript type predicate: false may mean a valid projection belongs to a different document. Initial TS2339 was corrected before commit; both typechecks passed."
+  ],
+  "canonicalValidationLimit": "Three earlier canonical preparations were interrupted by other sessions editing inputs; isolated owned qualification passed11 unit tests. After the typing-only fix, canonical coordinator also passed all5 Task1 cases. Both runs confirmed actor closure. No full browser/runtime/Story completion claim.",
+  "latestCanonicalRun": {
+    "runId": "04209c9a-c3c2-4a6c-bc51-c6c8d5eb8104",
+    "pass": 5,
+    "fail": 0,
+    "preparedWithStableInputs": true,
+    "cleanupConfirmed": true
+  }
+}

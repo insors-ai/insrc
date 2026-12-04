@@ -60,10 +60,17 @@ test('a value that is not a unit is refused without throwing', () => {
 		{ descriptor: validDescriptor(), hooks: Object.defineProperty({}, 'readGraph', { get: boom }) },
 		new Proxy({}, { get: boom }),
 	];
-	for (const value of throwing) {
-		const refusal = refusalOf(registry, value);
-		assert.deepEqual(refusal.inconsistent, ['the unit could not be read: boom']);
+	for (const value of throwing) assert.deepEqual(refusalOf(registry, value).inconsistent, ['the unit could not be read: boom']);
+	// whatever is thrown, even an error whose own message throws, ends in a refusal
+	const unspeakable = Object.defineProperty(new Error(), 'message', { get: boom });
+	const hostile = new Proxy({}, { getPrototypeOf: boom });
+	for (const thrown of [unspeakable, hostile, Object.defineProperty(new Error(), 'message', { value: Symbol('m') }), null, 'text']) {
+		const value = Object.defineProperty({ hooks: stubHooks() }, 'descriptor', { get: () => { throw thrown; }, enumerable: true });
+		assert.deepEqual(refusalOf(registry, value), { languageId: '', missing: [], inconsistent: ['the unit could not be read'] });
 	}
+	// a language id that can be read is still named
+	const named = { descriptor: validDescriptor(), hooks: Object.defineProperty({}, 'readGraph', { get: boom }) };
+	assert.equal(refusalOf(registry, named).languageId, 'sample');
 	const cyclic: Record<string, unknown> = { ...validDescriptor() };
 	cyclic['self'] = cyclic;
 	assert.match(refusalOf(registry, { descriptor: cyclic, hooks: stubHooks() }).inconsistent[0]!, /could not be read/);

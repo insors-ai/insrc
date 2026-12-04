@@ -36,14 +36,25 @@ function copyOf(unit: unknown): unknown {
 	return Object.freeze({ descriptor: frozenCopy(unit['descriptor']), hooks: boundHooks(unit['hooks']) });
 }
 
-/** Never throws: code that is not type-checked can register anything. */
+/** The result of a read that may throw, or '' when it does or gives no string. */
+function textOf(read: () => unknown): string {
+	try {
+		const value = read();
+		return typeof value === 'string' ? value : '';
+	} catch {
+		return '';
+	}
+}
+
+/** Never throws: code that is not type-checked can register anything, or throw anything. */
 function examine(unit: unknown): { readonly copy: unknown; readonly refusal: RegistrationRefusal } {
 	try {
 		const copy = copyOf(unit);
 		return { copy, refusal: checkUnit(copy) };
 	} catch (error) {
-		const why = error instanceof Error ? `: ${error.message}` : '';
-		return { copy: undefined, refusal: { languageId: '', missing: [], inconsistent: [`the unit could not be read${why}`] } };
+		const languageId = textOf(() => (unit as Partial<LanguageUnit>).descriptor?.languageId);
+		const why = textOf(() => error instanceof Error ? `: ${error.message}` : '');
+		return { copy: undefined, refusal: { languageId, missing: [], inconsistent: [`the unit could not be read${why}`] } };
 	}
 }
 

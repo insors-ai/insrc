@@ -26,12 +26,13 @@ test('a factory over a list holding a refused unit throws naming the unit and it
 		validUnit({ languageId: 'good' }),
 		validUnit({ languageId: 'bad', claims: [], resultFormat: 'junit' as never, versionScheme: 'maven' }),
 		validUnit({ languageId: 'good' }),
+		{ descriptor: validUnit({ languageId: 'unreadable' }).descriptor, hooks: Object.defineProperty({}, 'readGraph', { get: () => { throw new Error('boom'); } }) },
 	]);
 	assert.throws(() => factory.shipped(), (error: unknown) => {
 		assert.ok(error instanceof Error);
 		for (const part of [
 			'\'bad\'', 'missing: claims', 'resultFormat \'junit\' is not \'tap\' or \'exit-code\'', 'version scheme \'maven\' is not yet provided',
-			'\'good\'', 'languageId \'good\' is already registered',
+			'\'good\'', 'languageId \'good\' is already registered', '\'unreadable\'', 'the unit could not be read: boom',
 		]) assert.ok(error.message.includes(part), `${part} in ${error.message}`);
 		return true;
 	});

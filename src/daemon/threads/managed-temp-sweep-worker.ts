@@ -31,7 +31,7 @@ let attempt: TempSweepAttempt;
 try {
   const authority = await openManagedTempAuthority(init.state);
   attempt = await runManagedTempSweep({
-    authority, policy: init.policy,
+    authority, policy: init.policy, discoveryBinary: init.discoveryBinary,
     removal: {
       storage: {
         observe: (scope, target) => ask({ op: 'observe', scope, target }),

@@ -31,6 +31,7 @@ export interface SweepThreadData {
   readonly cancel: SharedArrayBuffer;
   readonly sweepPort: MessagePort;
   readonly policy: ReturnType<typeof managedTempSweepPolicy>;
+  readonly discoveryBinary: string;
 }
 
 export class ManagedTempSweepService {
@@ -111,7 +112,10 @@ export class ManagedTempSweepService {
     let exited = false;
     let report: TempSweepAttempt | undefined;
     let exit: Promise<number> | undefined;
-    const workerData: SweepThreadData = { state: this.#state, cancel: this.#cancel.buffer, sweepPort: port2, policy: this.#policy };
+    const workerData: SweepThreadData = {
+      state: this.#state, cancel: this.#cancel.buffer, sweepPort: port2, policy: this.#policy,
+      discoveryBinary: removal.discoveryBinary,
+    };
     try {
       const started = await this.launch(this.services, 'managed-temp-sweep', 'managed-temp-sweep-worker', {
         workerData: { ...workerData }, transferList: [port2],

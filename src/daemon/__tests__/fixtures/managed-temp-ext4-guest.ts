@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { open, readFile, readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../../shared/managed-temp-authority.js';
 import { currentManagedTempOwner, ManagedTempOwnership } from '../../../shared/managed-temp-ownership.js';
+import { acknowledgeManagedRootPage, readManagedRootPage } from '../../managed-temp-discovery.js';
 import { managedTempSweepPolicy, sampleManagedTempVolume } from '../../managed-temp-policy.js';
 import { ManagedTempRemoval } from '../../managed-temp-removal.js';
 import { runManagedTempSweep } from '../../managed-temp-sweep.js';
@@ -44,6 +46,46 @@ const unregistered = join(scope.root, 'caller-created');
 
 if (stage === 'prepare') {
   process.stdout.write(scope.root);
+} else if (stage === 'discovery-first') {
+  const candidates = Array.from({ length: 4100 }, () => randomUUID());
+  for (const name of candidates) mkdirSync(join(scope.root, name), { mode: 0o700 });
+  const volume = await sampleManagedTempVolume(scope);
+  const first = await readManagedRootPage(state, scope, volume);
+  assert.equal(first.names.length, 4096);
+  assert.ok(first.next);
+  const firstNames = new Set(first.names);
+  const target = candidates.find(name => !firstNames.has(name));
+  assert.ok(target);
+  const owner = currentManagedTempOwner();
+  const lease = await storage.registerExisting(scope, target, 'scratch', owner);
+  await storage.release(lease.leaseId, owner);
+  assert.equal(await acknowledgeManagedRootPage(state, scope, volume, first, undefined, true), true);
+  await writeFile('/work/discovery-first', JSON.stringify(first.names));
+  await writeFile('/work/discovery-target', target);
+} else if (stage === 'discovery-resume') {
+  const volume = await sampleManagedTempVolume(scope);
+  const initial = new Set<string>(JSON.parse(await readFile('/work/discovery-first', 'utf8')));
+  const last = await readManagedRootPage(state, scope, volume);
+  assert.equal(last.complete, true);
+  assert.equal(last.priorPartial, true);
+  assert.ok(last.names.length > 0 && last.names.length < 16);
+  assert.ok(last.names.every(name => !initial.has(name)));
+  const directoryNames = await readdir(scope.root);
+  assert.deepEqual([...initial, ...last.names].sort(), directoryNames.sort());
+  const target = await readFile('/work/discovery-target', 'utf8');
+  assert.ok(last.names.includes(target));
+  const result = await runManagedTempSweep({
+    authority, removal, policy: managedTempSweepPolicy({ INSRC_MANAGED_TEMP_SCRATCH_RETENTION_MS: '1' }),
+    admitted: async () => true, priorNativeDrained: () => removal.priorActorDrained(), stopped: () => false,
+    sample: async pass => ({ ...await sampleManagedTempVolume(pass), mode: 'normal' }),
+  });
+  assert.ok(result.faults.some(fault => /directory changed before discovery acknowledgement/.test(fault.reason)), JSON.stringify(result));
+  await assert.rejects(readdir(join(scope.root, target)), { code: 'ENOENT' });
+  assert.equal(await acknowledgeManagedRootPage(state, scope, volume, last), false);
+  const reset = await readManagedRootPage(state, scope, volume);
+  assert.equal(reset.discarded, true);
+  assert.equal(reset.names.length, 4096);
+  console.log('PASS: ext4 discovery seeks past 4096 names across restart and rejects a changed generation');
 } else if (stage === 'large-prepare') {
   await storage.provisionDedicatedExt4(scope, expected);
   await writeFile(unregistered, 'unregistered');

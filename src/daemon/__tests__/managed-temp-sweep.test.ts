@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,12 +10,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { Worker } from 'node:worker_threads';
-import { initializeManagedTempAuthority } from '../../shared/managed-temp-authority.js';
-import { currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
+import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../shared/managed-temp-authority.js';
+import { currentManagedTempClock, currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
 import { activateDaemonServing } from '../managed-daemon-probation.js';
+import { readManagedRootPage } from '../managed-temp-discovery.js';
 import { managedTempSweepPolicy, sampleManagedTempVolume } from '../managed-temp-policy.js';
 import { ManagedTempRemoval } from '../managed-temp-removal.js';
 import { runManagedTempSweep } from '../managed-temp-sweep.js';
+import { readManagedTempStability, writeManagedTempStability } from '../managed-temp-stability.js';
 import { directDispatch } from '../server.js';
 import { ThreadServices } from '../threads/main-services.js';
 import { ManagedTempSweepService } from '../threads/managed-temp-sweep-service.js';
@@ -79,7 +82,7 @@ test('a scoped discovery fault preserves healthy normal cleanup and global bindi
     ...await sampleManagedTempVolume(scope), mode: 'normal', usedPct: 40,
   });
   const common = {
-    removal: f.removal, policy, admitted: async () => true,
+    removal: f.removal, policy, discoveryBinary: f.binary, admitted: async () => true,
     priorNativeDrained: async () => true, stopped: () => false, sample,
   };
   const before = await runManagedTempSweep({
@@ -96,8 +99,11 @@ test('a scoped discovery fault preserves healthy normal cleanup and global bindi
     },
   });
   assert.equal(after.coverage, 'partial');
-  assert.deepEqual(after.coveredScopeKeys, [f.scope.projectKey]);
-  assert.deepEqual(after.faults, [{ scopeKey: 'corrupt-scope', reason: 'scope registry invalid' }]);
+  assert.deepEqual(after.coveredScopeKeys, []);
+  assert.deepEqual(after.faults, [
+    { scopeKey: 'corrupt-scope', reason: 'scope registry invalid' },
+    { scopeKey: f.scope.projectKey, reason: 'Managed scope directory changed before discovery acknowledgement' },
+  ]);
   assert.equal(after.report?.mode, 'normal');
   assert.equal(await exists(f.lease.entry.path), false);
   assert.equal(await readFile(loose, 'utf8'), 'unregistered');
@@ -176,4 +182,148 @@ test('unwritable control storage records a blocked attempt before fresh claims',
   } finally {
     await chmod(f.state, 0o700);
   }
+});
+
+test('completed scope passes alternate first priority across authority restart', async t => {
+  const f = await fixture(t);
+  const checkout = join(f.root, 'second');
+  await mkdir(checkout);
+  const second = await f.authority.resolve(checkout);
+  await f.removal.storage.allocate(second, 'cache', f.owner);
+  const deniedCheckout = join(f.root, 'denied');
+  await mkdir(deniedCheckout);
+  const denied = await f.authority.resolve(deniedCheckout);
+  await f.removal.storage.allocate(denied, 'cache', f.owner);
+  const keys = [f.scope.projectKey, second.projectKey].sort();
+  const sweep = async () => runManagedTempSweep({
+    authority: await openManagedTempAuthority(f.state), removal: f.removal, discoveryBinary: f.binary,
+    policy: managedTempSweepPolicy({}), admitted: async scope => scope.root !== denied.root,
+    priorNativeDrained: async () => true, stopped: () => false,
+  });
+  assert.deepEqual((await sweep()).coveredScopeKeys, keys);
+  assert.deepEqual((await sweep()).coveredScopeKeys, [...keys].reverse());
+  assert.deepEqual((await sweep()).coveredScopeKeys, keys);
+});
+
+test('wide scope pages replay after invalid or unacknowledged cursors and find registered entries after restart', async t => {
+  const f = await fixture(t);
+  const padding = Array.from({ length: 4100 }, () => randomUUID());
+  for (const name of padding) await mkdir(join(f.scope.root, name), { mode: 0o700 });
+  const volume = await sampleManagedTempVolume(f.scope);
+  const first = await readManagedRootPage(f.state, f.scope, volume, f.binary);
+  assert.equal(first.names.length, 4096);
+  assert.ok(first.next);
+  const names = new Set(first.names);
+  const late = padding.find(name => !names.has(name));
+  assert.ok(late);
+  const lease = await f.removal.storage.registerExisting(f.scope, late, 'scratch', f.owner);
+  await f.removal.storage.release(lease.leaseId, f.owner);
+  const prior = await f.removal.storage.observe(f.scope, late);
+  assert.equal(prior.kind, 'registered');
+  const original = f.lease.entry.id;
+  const cursorPath = join(f.state, `sweep-discovery-${f.scope.projectKey}.json`);
+  let churn = true;
+  const examined: string[] = [];
+  const sweep = async () => runManagedTempSweep({
+    authority: await openManagedTempAuthority(f.state), discoveryBinary: f.binary,
+    policy: managedTempSweepPolicy({ INSRC_MANAGED_TEMP_SCRATCH_RETENTION_MS: '1' }),
+    admitted: async () => true, priorNativeDrained: async () => true, stopped: () => false,
+    removal: {
+      storage: {
+        observe: async (scope, target) => {
+          examined.push(target);
+          if (churn) {
+            churn = false;
+            await chmod(f.scope.root, 0o500);
+            await chmod(f.scope.root, 0o700);
+          }
+          if (target === late) return f.removal.storage.observe(scope, target);
+          if (target === original) return { ...prior, target, entryId: target, protectedEntry: true };
+          return { ...prior, target, kind: 'proven-absent' };
+        },
+        observeInactivity: scope => f.removal.storage.observeInactivity(scope),
+        listCleanupClaims: scope => f.removal.storage.listCleanupClaims(scope),
+      },
+      remove: (observation, proof) => f.removal.remove(observation, proof),
+      removeRegisteredBatch: (observation, mount) => f.removal.removeRegisteredBatch(observation, mount),
+      recover: (claim, drained) => f.removal.recover(claim, drained),
+    },
+  });
+  const changed = await sweep();
+  assert.ok(changed.faults.some(fault => /directory changed before discovery acknowledgement/.test(fault.reason)));
+  assert.equal(await exists(cursorPath), false);
+  assert.equal(await exists(lease.entry.path), true);
+
+  const partial = await sweep();
+  assert.equal(partial.coverage, 'partial');
+  assert.equal(await exists(lease.entry.path), true);
+  const cursor = JSON.parse(await readFile(cursorPath, 'utf8')) as { witness: string };
+  await writeFile(cursorPath, JSON.stringify({ ...cursor, witness: 'ffff' }));
+  const reset = await sweep();
+  assert.ok(reset.faults.some(fault => /saved directory cursor changed/.test(fault.reason)));
+  assert.equal(await exists(lease.entry.path), true);
+
+  examined.length = 0;
+  await sweep();
+  assert.ok(examined.includes(late), 'the recovered continuation processes the actual registered entry');
+  assert.ok(examined.length < 16, 'resume seeks directly, without replaying the first 4,096 names');
+  assert.equal(await exists(lease.entry.path), false);
+
+  await rename(f.scope.root, f.scope.root + '.original');
+  await mkdir(f.scope.root, { mode: 0o700 });
+  const replacement = join(f.scope.root, late);
+  await mkdir(replacement, { mode: 0o700 });
+  const replacedPage = await readManagedRootPage(f.state, f.scope, volume, f.binary);
+  assert.equal(replacedPage.discarded, true);
+  assert.deepEqual(replacedPage.names, [late]);
+  examined.length = 0;
+  const replacedSweep = await sweep();
+  assert.deepEqual(examined, []);
+  assert.ok(replacedSweep.faults.some(fault => /scope identity changed/.test(fault.reason)));
+  assert.equal(await exists(replacement), true);
+});
+
+test('a full pressure checkpoint does not stop registered discovery later in the same page', async t => {
+  const f = await fixture(t);
+  for (let i = 0; i < 12; ++i) await mkdir(join(f.scope.root, randomUUID()), { mode: 0o700 });
+  const volume = await sampleManagedTempVolume(f.scope);
+  const page = await readManagedRootPage(f.state, f.scope, volume, f.binary);
+  const last = page.names.at(-1);
+  assert.ok(last);
+  const original = f.lease.entry.id;
+  // Use the real enumeration order to put an eligible registered candidate after pressure faults.
+  if (last !== original) {
+    const lease = await f.removal.storage.registerExisting(f.scope, last, 'cache', f.owner);
+    await f.removal.storage.release(lease.leaseId, f.owner);
+  }
+  const state = await readManagedTempStability(f.state, volume);
+  const now = currentManagedTempClock();
+  for (let i = 0; i < 256; ++i) {
+    state.endpoints.push({ scopeKey: f.scope.projectKey, target: `pending-${i}`, fingerprint: 'a'.repeat(64), completedAt: now });
+  }
+  await writeManagedTempStability(f.state, state);
+  const examined: string[] = [];
+  const report = await runManagedTempSweep({
+    authority: f.authority, discoveryBinary: f.binary,
+    policy: managedTempSweepPolicy(last === original
+      ? { INSRC_MANAGED_TEMP_SCRATCH_RETENTION_MS: '1' } : { INSRC_MANAGED_TEMP_CACHE_RETENTION_MS: '1' }),
+    sample: async scope => ({ ...await sampleManagedTempVolume(scope), mode: 'pressure', usedPct: 95 }),
+    admitted: async () => true, priorNativeDrained: async () => true, stopped: () => false,
+    removal: {
+      storage: {
+        observe: async (scope, target) => {
+          examined.push(target);
+          return f.removal.storage.observe(scope, target);
+        },
+        observeInactivity: scope => f.removal.storage.observeInactivity(scope),
+        listCleanupClaims: scope => f.removal.storage.listCleanupClaims(scope),
+      },
+      remove: (observation, proof) => f.removal.remove(observation, proof),
+      removeRegisteredBatch: (observation, mount) => f.removal.removeRegisteredBatch(observation, mount),
+      recover: (claim, drained) => f.removal.recover(claim, drained),
+    },
+  });
+  assert.ok(report.faults.some(fault => /checkpoint budget exhausted/.test(fault.reason)));
+  assert.equal(examined.at(-1), last);
+  assert.equal(await exists(join(f.scope.root, last)), false);
 });

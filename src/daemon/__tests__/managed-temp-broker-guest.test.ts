@@ -126,6 +126,7 @@ test('the authority reopens the bound ext4 volume and refuses substituted volume
     'PASS: verified ext4 binding, leases, and claims survive remount and authority restart',
     'PASS: extra writable alias is refused',
     'PASS: a substituted ext4 volume cannot settle the original claim',
+    'PASS: ext4 discovery seeks past 4096 names across restart and rejects a changed generation',
   ]);
 });
 

@@ -104,5 +104,9 @@ stop_broker
 start_broker /dev/vdb
 as_writer 'node /work/entry.mjs substitute'
 stop_broker
+start_broker /dev/vda
+as_writer 'node /work/entry.mjs discovery-first'
+as_writer 'node /work/entry.mjs discovery-resume'
+stop_broker
 trap - EXIT
 poweroff -f

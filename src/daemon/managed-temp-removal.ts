@@ -104,6 +104,7 @@ async function readJournal(claim: ManagedTempCleanupClaim, paths: ReturnType<typ
 
 export class ManagedTempRemoval {
   readonly storage: ManagedTempOwnership;
+  get discoveryBinary(): string { return this.#binary; }
   readonly #binary: string;
   readonly #directory: string;
   readonly #bindNativeToDaemon: boolean;

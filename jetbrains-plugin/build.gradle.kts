@@ -35,6 +35,7 @@ dependencies {
             IntelliJPlatformType.IntellijIdeaCommunity,
             providers.gradleProperty("platformVersion").get(),
         )
+        bundledPlugin("org.jetbrains.plugins.terminal")
         instrumentationTools()
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
         // The IntelliJ Plugin Verifier CLI, so the `verifyPlugin` task (run in CI)

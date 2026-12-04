@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceInterface="ai.insors.insrc.jetbrains.installer.InstallerTerminalHost"
+                        serviceImplementation="ai.insors.insrc.jetbrains.installer.JetBrainsInstallerTerminal"/>
+    </extensions>
+</idea-plugin>

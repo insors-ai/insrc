@@ -8,6 +8,7 @@ export PATH=/bin
 trap 'echo "FAIL: managed temp broker guest"; poweroff -f' EXIT
 mount -t proc proc /proc
 mount -t devtmpfs devtmpfs /dev
+echo "Guest kernel: $(uname -r)"
 mount --make-rprivate /
 mkdir -m 700 /control /outside /actor /writer /extra
 mount -t ext4 /dev/vda /actor
@@ -115,5 +116,22 @@ test ! -e "/actor/$quarantine"
 test "$(cat /control/receipt)" = "REMOVED $digest"
 test "$(cat /outside/file)" = outside
 echo 'PASS: recovery under a fresh seal removed exactly the claimed tree'
+
+rm /control/receipt
+mkdir /actor/entry
+printf original >/actor/entry/file
+{
+  row /actor/entry -
+  row /actor/entry/file 66696c65
+} >/control/manifest
+mount -o bind /outside/file /actor/entry/file
+expect_exit 4 broker
+test ! -e "/actor/$quarantine"
+test ! -e /control/receipt
+test "$(cat /outside/file)" = outside
+umount /actor/entry/file
+test "$(cat /actor/entry/file)" = original
+echo 'PASS: substituted mount is refused before the claimed tree is renamed'
+
 trap - EXIT
 poweroff -f

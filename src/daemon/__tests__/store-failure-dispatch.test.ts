@@ -19,9 +19,10 @@
 import { after, afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { createConnection } from 'node:net';
-import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { installerFixtureWaits } from '../../../scripts/installer-qualification-timing.mjs';
 
 import { IpcServer, directDispatch, failureMessage } from '../server.js';
@@ -30,8 +31,9 @@ import { getStoreHealth, resetStoreHealthForTests } from '../../db/graph/store.j
 import { killAllStoreChildren, runLockLossSequence } from '../../db/graph/__tests__/helpers/store-child-driver.js';
 import type { IndexJob, IpcRequest } from '../../shared/types.js';
 
-// A short root: the child's request socket lives under it (path limit ~104 bytes).
-const base = mkdtempSync('/tmp/insrc-dispatch-');
+// Honor the coordinator's admitted TMPDIR, with a short prefix for Unix sockets.
+const scratch = realpathSync(tmpdir());
+const base = mkdtempSync(join(scratch, 'isd-'));
 const storeWaitMs = installerFixtureWaits()?.storeMs;
 const storeTiming = { readinessMs: storeWaitMs, replyMs: storeWaitMs };
 beforeEach(() => { resetStoreHealthForTests(); });
@@ -169,7 +171,9 @@ function ask(sock: string, req: Record<string, unknown>): Promise<Record<string,
 
 const skip = process.platform === 'win32';
 
-test('detection through the real wrappers: a read through the dispatcher records at once', { skip }, async () => {
+test('detection through the real wrappers: a read through the dispatcher records at once', { skip }, async t => {
+	assert.equal(dirname(realpathSync(base)), scratch);
+	t.diagnostic(`Real-store fixture root: ${base}`);
 	for (const [i, req] of [
 		{ id: 7, method: 'test.read', params: {} },
 		{ id: 8, method: 'test.read', params: {}, stream: true },
@@ -179,10 +183,12 @@ test('detection through the real wrappers: a read through the dispatcher records
 		const a = await runLockLossSequence(store, { ...storeTiming, env: fixtureEnvironment(home) });
 		const served = await a.send({ op: 'serve' });
 		assert.ok(served.ok, served.ok ? '' : served.message);
+		const socket = join(home, '.insrc', 'daemon.sock');
+		assert.equal(served.value, socket);
 		assert.deepEqual(await a.send({ op: 'health' }), { ok: true, value: { state: 'ok' } });
 
 		const started = Date.now();
-		const answer = await ask(served.value as string, req);
+		const answer = await ask(socket, req);
 		assert.ok(Date.now() - started < 2_000, 'answered at once');
 		const message = req.method === 'test.stream' ? (answer['data'] as { error: unknown }).error : answer['error'];
 		assertNamed(message, `request ${req.method}`);

@@ -53,16 +53,22 @@ export async function preflightInstallerQualification({ root, installation, prot
     || isWithin(workspace, protectedEndpoint)) {
     throw new Error('Qualification root overlaps the protected host installation');
   }
-  const [home, endpoint, evidenceDirectory, scratchDirectory] = await Promise.all([
-    canonicalPath(installation.home), canonicalPath(installation.endpoint), realpath(evidenceRoot), realpath(scratchRoot),
+  const [home, evidenceDirectory, scratchDirectory] = await Promise.all([
+    canonicalPath(installation.home), realpath(evidenceRoot), realpath(scratchRoot),
   ]);
-  if (!isWithin(workspace, home) || home === workspace || !isWithin(home, endpoint)
-    || endpoint === home || !isWithin(workspace, evidenceDirectory) || evidenceDirectory === workspace
+  if (!isWithin(workspace, home) || home === workspace
+    || !isWithin(workspace, evidenceDirectory) || evidenceDirectory === workspace
     || isWithin(home, evidenceDirectory) || isWithin(evidenceDirectory, home)) {
-    throw new Error('Qualification home, endpoint and evidence must be owned descendants of the fixture root');
+    throw new Error('Qualification home and evidence must be owned descendants of the fixture root');
   }
   if (!isWithin(workspace, scratchDirectory) || isWithin(home, scratchDirectory) || isWithin(evidenceDirectory, scratchDirectory)) {
     throw new Error('Qualification scratch must be in the fixture root, outside the installation and evidence directories');
+  }
+  // Daemon IPC resolves daemon.sock from the INSRC_HOME supplied to the coordinator.
+  // Inspect that exact directory entry, including a symlink or other non-socket occupant.
+  const endpoint = join(home, 'daemon.sock');
+  if (installation.endpoint !== join(installation.home, 'daemon.sock')) {
+    throw new Error('Qualification endpoint must be daemon.sock in the selected installation home');
   }
   if (await statIfPresent(endpoint)) throw new Error('Qualification endpoint is already occupied');
   const { baseline, ...expectedObservation } = expectedEnvironment;

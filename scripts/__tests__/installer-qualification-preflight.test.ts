@@ -45,7 +45,15 @@ test('qualification-preflight-rejects-conflicting-owner-or-invalid-runtime', asy
   await mkdir(input.installation.home);
   await writeFile(input.installation.endpoint, 'occupied');
   await assert.rejects(preflightInstallerQualification(input), /endpoint is already occupied/);
+  const alternative = { ...input, installation: { ...input.installation, endpoint: join(input.installation.home, 'other.sock') } };
+  await assert.rejects(preflightInstallerQualification(alternative), /must be daemon.sock/);
   await rm(input.installation.endpoint);
+  await assert.rejects(preflightInstallerQualification(alternative), /must be daemon.sock/);
+  if (process.platform !== 'win32') {
+    await symlink(join(input.installation.home, 'missing'), input.installation.endpoint);
+    await assert.rejects(preflightInstallerQualification(input), /endpoint is already occupied/);
+    await rm(input.installation.endpoint);
+  }
   await writeFile(join(input.root, 'candidate.zip'), 'different candidate');
   await assert.rejects(preflightInstallerQualification(input), /prerequisite digest/);
 
@@ -87,6 +95,7 @@ test('qualification-preflight-preserves-native-baseline-and-isolated-host', asyn
   const before = await snapshotQualificationHost(input.protectedInstallation);
   const captured = await preflightInstallerQualification(input);
   assert.equal(captured.hostBefore, before);
+  assert.equal(captured.endpoint, join(captured.home, 'daemon.sock'));
   assert.equal(await snapshotQualificationHost(input.protectedInstallation), before);
   assert.deepEqual(captured.runtime, input.runtime);
   assert.deepEqual(captured.environment, input.environment);

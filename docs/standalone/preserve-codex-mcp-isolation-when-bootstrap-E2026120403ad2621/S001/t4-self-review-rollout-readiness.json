@@ -1,0 +1,112 @@
+{
+  "issue": "ISSUE-03ad2621402b6e23",
+  "task": "s1/t4",
+  "recordedAt": "2026-12-04T11:11:47.294556+00:00",
+  "status": "ready-for-human-build-approval",
+  "regression": {
+    "runId": "597bf1bd-477f-483b-b9b8-8368dcf0d3c2",
+    "tests": 87,
+    "pass": 87,
+    "fail": 0,
+    "skipped": 0,
+    "runtime": "Node 22.22.1",
+    "cliVersion": "codex-cli 0.172.0",
+    "preparedBuild": {
+      "runId": "597bf1bd-477f-483b-b9b8-8368dcf0d3c2",
+      "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+      "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+      "buildExitCode": 0,
+      "completedAt": "2026-12-04T11:01:19.010Z",
+      "inputFingerprint": "4af4abd1f61330e4a07b815ca3f7b7e0803d05ef56e0b109e477078c29db2576",
+      "outputFingerprint": "9903d0e3dfdc23057742f04ce71b3d8a329eab35538f776841cd10f8fa3928e1",
+      "requiredArtifacts": [
+        "out/daemon/index.js",
+        "out/bin/insrc-process-broker",
+        "out/bin/insrc-shutdown-watchdog.js",
+        "out/daemon/shutdown.js",
+        "out/daemon/shutdown-watchdog.js",
+        "out/shared/daemon-run-files.js",
+        "out/cli/services/daemon.js",
+        "out/cli/services/maintenance.js",
+        "out/daemon/server.js",
+        "out/shared/daemon-process.js",
+        "out/daemon/run-file-ownership.js"
+      ]
+    },
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "sourceIdentity": {
+    "src/agent/providers/cli-provider.ts": "38c3c4134a015781b53223c21899d25e3e3349da00d0aa3ff346b984435589a5",
+    "src/agent/providers/__tests__/cli-readonly-session.test.ts": "119460b7804691b892d9d8af330b3f00ac54d1f600fcdc417e4478cbb741a896",
+    "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts": "9b8a5ab1e34bcb65dd591a503419a4148f0c1c53c2c210c46a0bd196bb55d344"
+  },
+  "compiledProviderSha256": "704070dea902f90658617fd7209e13867ac5a7b3a2e6598852016fcb9a670a92",
+  "selfReview": [
+    {
+      "area": "Transport and argv trust boundary",
+      "result": "passed",
+      "evidence": "Typed ephemeral projection drops env/args/URL/auth; conservative enabled state and duplicate/name/transport validation; native and TOML round-trip tests cover both supported transports."
+    },
+    {
+      "area": "Failure and retry behavior",
+      "result": "passed",
+      "evidence": "No exclusion-removal loop remains. Typed refusals bypass text-based retry and timeout classification. Unsupported hosted-app control is terminal. Ordinary retries retain all exclusions/apps control within the original budget."
+    },
+    {
+      "area": "Capability and API preservation",
+      "result": "passed",
+      "evidence": "Unqualified strict-read-analyze is denied before subprocess admission. No public LLM/IPC/persistence signature changes, no exact native built-in tool allowlist claim, no other-provider or judge deadline changes."
+    },
+    {
+      "area": "Actual native MCP surface",
+      "result": "passed",
+      "evidence": "Fresh nonce canaries calibrate both stdio and HTTP call observations. Actual native CliProvider trace invokes insrc_analyze only. Thread-correlated filtered catalogs before/after a completed turn expose exactly the two allowed tools; the hosted bridge is absent."
+    },
+    {
+      "area": "Ownership and isolation",
+      "result": "passed",
+      "evidence": "All coordinator actors closed. Native fixtures dispose listeners, owned CLI groups and temporary resources. Cleanup precedes config-integrity assertions. No global MCP registration/config/auth edits or foreign-process termination."
+    },
+    {
+      "area": "Regression coverage",
+      "result": "passed",
+      "evidence": "Six relevant provider suites, 87 tests, owned full build, serial native qualification. Dedicated discovery regression and named error assertions fixed. Unknown apps feature refusal is explicitly covered."
+    },
+    {
+      "area": "Required artifacts",
+      "result": "passed",
+      "evidence": "Provider-internal ephemeral projection and invocation policy only; no new persistent relationship, module dependency or user-facing flow requires an ERD/UX companion."
+    }
+  ],
+  "openImplementationFindings": [],
+  "activation": {
+    "state": "not-performed-pending-human-approval",
+    "currentDaemonCwd": "/home/subho/work/dev/insors/insrc",
+    "procedure": [
+      "Obtain explicit approval for BUILD-03ad2621402b6e23-s1. Preserve the qualification version/source hashes and verify the activation root contains the qualified bytes.",
+      "Identify the daemon lifecycle owner and drain active daemon work. Do not confuse this checkout with the default installed root. The observed daemon currently runs out/daemon/index.js from this canonical checkout.",
+      "For a source-owned lifecycle targeting this verified checkout, use INSRC_DAEMON_ROOT=/home/subho/work/dev/insors/insrc scripts/daemon-ctl.sh --skip-sync --skip-install --skip-build restart. Use the registered owner path instead when the managed lifecycle selects one. If ownership/admission refuses, stop; do not force a PID kill or substitute another installation.",
+      "Use the same owner control status to verify a new daemon process/start time, expected root and qualified Node runtime. Compare active installed/source identity and compiled provider hash. Disk bytes or a standalone new-provider test alone do not establish the old daemon cache was replaced.",
+      "On the next owned daemon read-only session, verify the actual child CLI invocation retains --sandbox read-only, registered-peer exclusions and --disable apps; record the selected flags without dumping raw config/prompt/auth. Reconnect IDE/MCP clients as needed.",
+      "If activation or verification fails, keep the failure explicit. Do not automatically restore removal-based recovery, remove the apps control, switch provider/policy, mutate user Codex settings or terminate unrelated Codex sessions."
+    ],
+    "loadedDaemonVerification": "pending activation; not claimed as performed"
+  },
+  "trackerFollowOn": {
+    "lldTrackerPush": "failed: ISSUE-anchored bugfix has no parent Define",
+    "planTrackerPush": "failed: Story issue could not be ensured",
+    "documentAttachment": "failed: Story not bound to an issue",
+    "scope": "Reported separately; local plan/task approvals and builds remain recorded. No tracker framework patch introduced."
+  },
+  "limits": [
+    "Linux native qualification on the recorded CLI version; this is not cross-platform release qualification.",
+    "Only the relevant provider suites were run; no claim of a full repository test sweep.",
+    "Final human build approval and daemon activation remain separate steps."
+  ]
+}

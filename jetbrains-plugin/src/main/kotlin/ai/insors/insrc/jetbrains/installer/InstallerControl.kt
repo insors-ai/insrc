@@ -17,7 +17,9 @@ internal class InstallerControl(
     private val inspectionTimeoutMs: Long = 15_000,
     private val upgradeTimeoutMs: Long = 30_000,
     private val managerTimeoutMs: Long = 600_000,
+    private val diagnosticsRoot: Path = Path.of(System.getProperty("java.io.tmpdir")),
 ) {
+    private val diagnostics by lazy { InstallerDiagnostics(diagnosticsRoot) }
     fun verifiedScript(): InstallerScript = script()?.also { it.verifiedPath() }
         ?: throw InstallerControlException("installer-unavailable", "A qualified installer for this host is unavailable")
 
@@ -86,7 +88,9 @@ internal class InstallerControl(
 
     private fun run(command: List<String>, request: String?, timeoutMs: Long, readOnly: Boolean, byteLimit: Int, onFrame: (String) -> Unit) {
         check(!Thread.currentThread().isInterrupted)
-        val directory = privateInstallerDirectory("insrc-jb-control-")
+        diagnostics.reap()
+        val observation = if (readOnly) null else diagnostics.create()
+        val directory = observation?.directory ?: privateInstallerDirectory("insrc-jb-control-")
         val stdout = directory.resolve("stdout")
         val stderr = directory.resolve("stderr")
         val stdin = directory.resolve("request")
@@ -95,6 +99,7 @@ internal class InstallerControl(
             Files.deleteIfExists(stdout)
             Files.deleteIfExists(stderr)
             Files.deleteIfExists(stdin)
+            Files.deleteIfExists(directory.resolve("observer.lock"))
             Files.deleteIfExists(directory)
         }
         try {
@@ -102,10 +107,11 @@ internal class InstallerControl(
             Files.createFile(stdout, ownerOnly)
             Files.createFile(stderr, ownerOnly)
             if (request != null) Files.writeString(Files.createFile(stdin, ownerOnly), request)
-            val child = ProcessBuilder(command).apply {
+            val invocation = if (observation == null) command else InstallerDiagnostics.command(command, directory, byteLimit)
+            val child = ProcessBuilder(invocation).apply {
                 redirectInput((if (request == null) Path.of("/dev/null") else stdin).toFile())
-                redirectOutput(stdout.toFile())
-                redirectError(stderr.toFile())
+                redirectOutput(if (readOnly) ProcessBuilder.Redirect.to(stdout.toFile()) else ProcessBuilder.Redirect.DISCARD)
+                redirectError(if (readOnly) ProcessBuilder.Redirect.to(stderr.toFile()) else ProcessBuilder.Redirect.DISCARD)
                 environment().apply {
                     if (request == null) clear()
                     else {
@@ -138,12 +144,16 @@ internal class InstallerControl(
             frames.finish()
         } finally {
             val child = process
-            if (child != null && child.isAlive) {
-                // Only read-only helpers are cancelled. A mutation keeps its own input and output even after the observer is gone.
-                if (readOnly) {
-                    child.descendants().use { descendants -> descendants.forEach { it.destroyForcibly() } }
-                    child.destroyForcibly()
-                }
+            if (observation != null) {
+                observation.close()
+                // The writer owns closure across IDE exit. Reopening can reap a
+                // retired spool even if this callback never had a chance to run.
+                if (child == null) clean()
+                else if (child.isAlive) child.onExit().thenRun { diagnostics.reap(directory) }
+                else diagnostics.reap(directory)
+            } else if (child != null && child.isAlive) {
+                child.descendants().use { descendants -> descendants.forEach { it.destroyForcibly() } }
+                child.destroyForcibly()
                 child.onExit().thenRun { clean() }
             } else {
                 clean()

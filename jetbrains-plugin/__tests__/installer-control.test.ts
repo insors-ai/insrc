@@ -24,4 +24,5 @@ for (const title of [
   'exact retry launch and immediate proof must link to the observed owner',
   'packaged script is extracted only after verification of the target and embedded digests',
   'private manager finishes after its observer times out or is interrupted',
+  'manager diagnostics stay bounded without an observer and reopen reaps only retired spools',
 ]) test(title, { timeout: 300_000 }, () => verifyKotlinCase(title));

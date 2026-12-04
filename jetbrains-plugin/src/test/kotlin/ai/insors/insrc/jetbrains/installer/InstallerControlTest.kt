@@ -121,8 +121,7 @@ esac
         val selected = requireNotNull(parse(stopped).selected)
         Files.createDirectories(selected.node.parent)
         Files.createDirectories(selected.managerEntry.parent)
-        val node = (System.getenv("INSRC_FIXTURE_NODE")?.let(Path::of) ?: System.getenv("PATH").split(File.pathSeparator)
-            .map { Path.of(it).resolve("node") }.first { Files.isExecutable(it) }).toRealPath()
+        val node = fixtureNode()
         val nodeForShell = node.toString().replace("'", "'\"'\"'")
         Files.writeString(selected.node, "#!/bin/sh\nexec '$nodeForShell' \"\$@\"\n")
         Files.setPosixFilePermissions(selected.node, PosixFilePermissions.fromString("rwx------"))
@@ -167,6 +166,56 @@ esac
         await { InstallerControl(location, { asset }).inspect().last?.operationId == "interrupted" }
         assertEquals(listOf("lookup", "timed-out", "interrupted"), Files.readAllLines(requests))
     }
+
+    @Test
+    fun `manager diagnostics stay bounded without an observer and reopen reaps only retired spools`() {
+        val original = InstallerDiagnostics(temporary)
+        val observation = original.create()
+        val directory = observation.directory
+        for (name in listOf("stdout", "stderr")) {
+            Files.createFile(directory.resolve(name), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
+        }
+        val finish = temporary.resolve("finish")
+        val didFinish = temporary.resolve("did-finish")
+        val manager = temporary.resolve("manager.mjs")
+        Files.writeString(manager, """
+            import { existsSync, writeFileSync } from 'node:fs';
+            import { setTimeout as delay } from 'node:timers/promises';
+            process.stdout.write('a'.repeat(16384));
+            process.stderr.write('b'.repeat(16384));
+            for (let i = 0; i < 300 && !existsSync(${quoted(finish)}); i++) await delay(25);
+            if (existsSync(${quoted(finish)})) writeFileSync(${quoted(didFinish)}, 'done');
+        """.trimIndent())
+        val bound = 4096
+        val writer = ProcessBuilder(InstallerDiagnostics.command(listOf(fixtureNode().toString(), manager.toString()), directory, bound))
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectError(ProcessBuilder.Redirect.DISCARD)
+            .start()
+        try {
+            await { Files.size(directory.resolve("stdout")) == bound.toLong() && Files.size(directory.resolve("stderr")) == bound.toLong() }
+            // Emulate IDE exit by losing the lock and the original observer, without touching the processes.
+            observation.close()
+            InstallerDiagnostics(temporary).reap()
+            assertTrue(Files.isDirectory(directory))
+            assertFalse(Files.exists(directory.resolve("retired")))
+
+            Files.writeString(finish, "finish")
+            assertTrue(writer.waitFor(8, TimeUnit.SECONDS))
+            assertEquals(1, writer.exitValue(), "truncated output cannot certify command success")
+            assertTrue(Files.exists(didFinish), "the owner ran to completion after observation ended")
+            assertEquals(bound.toLong(), Files.size(directory.resolve("stdout")))
+            assertEquals(bound.toLong(), Files.size(directory.resolve("stderr")))
+            InstallerDiagnostics(temporary).reap()
+            assertFalse(Files.exists(directory))
+        } finally {
+            observation.close()
+            if (!Files.exists(finish)) Files.writeString(finish, "finish")
+            assertTrue(writer.waitFor(8, TimeUnit.SECONDS))
+        }
+    }
+
+    private fun fixtureNode(): Path = (System.getenv("INSRC_FIXTURE_NODE")?.let(Path::of) ?: System.getenv("PATH").split(File.pathSeparator)
+        .map { Path.of(it).resolve("node") }.first { Files.isExecutable(it) }).toRealPath()
 
     private fun await(predicate: () -> Boolean) {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)

@@ -5,6 +5,7 @@ import type { ScratchFindPresentation, ScratchFindOwnerMapping } from './scratch
 import type { Mapping } from '@milkdown/kit/prose/transform';
 import { ScratchFindCode } from './scratch-find-code.js';
 import { currentScratchDateLabels, scratchDateLabelAt } from './scratch-date-labels.js';
+import { scratchRenderedDateLabel } from './scratch-visible-selection.js';
 
 interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
@@ -14,6 +15,7 @@ interface FindViewDependencies {
   canReveal(presentation: ScratchFindPresentation): boolean;
   beforeReveal?: ((p: ScratchFindPresentation, target: ScratchFindTargetRange, signal: AbortSignal, deadline: number) => Promise<boolean>) | undefined;
   hiddenRanges?: (() => readonly ScratchFindRange[]) | undefined;
+  deferDocumentScan?: (()=>boolean) | undefined;
   unavailable(): void;
   viewportChanged(): void;
   documentChanged(mapPosition: (position: number) => number, mapOwner: ScratchFindOwnerMapping): void;
@@ -62,7 +64,7 @@ export class ScratchFindView {
     deps.root.append(this.overlay);
     this.plugin = new Plugin({ key: this.key,
       state: { init: () => DecorationSet.empty, apply: (tr, previous) => {
-        if (tr.docChanged) { this.mappings.push(tr.mapping); return previous.map(tr.mapping, tr.doc); }
+        if (tr.docChanged) { this.mappings.push(tr.mapping); return this.deps.deferDocumentScan?.()?DecorationSet.empty:previous.map(tr.mapping, tr.doc); }
         return (tr.getMeta(this.key) as DecorationSet | undefined) ?? previous;
       } },
       // Readonly contenteditable=false surfaces still need a native focus
@@ -87,7 +89,7 @@ export class ScratchFindView {
               const owner = mapping.mapResult(mark.nodePosition, 1);
               return owner.deleted ? [] : [{ ...mark, nodePosition: owner.pos }];
             });
-            if (this.presentation || this.searching) this.holdPainted();
+            if (this.presentation || this.searching) {if(this.deps.deferDocumentScan?.())this.show(undefined);else this.holdPainted();}
             this.decorationDocument = undefined;
             this.deps.documentChanged(position => mappings.reduce((at, mapping) => mapping.map(at, 1), position), position => {
               let deleted = false;
@@ -253,9 +255,8 @@ export class ScratchFindView {
     if (!table || !currentScratchDateLabels(view.state.doc, table)) throw new Error('Date label source changed.');
     const record = scratchDateLabelAt(table, mark.nodePosition), owner = view.nodeDOM(mark.nodePosition);
     if (!record || record.nodePosition !== mark.nodePosition || !(owner instanceof HTMLElement) || !view.dom.contains(owner)) throw new Error('Date label owner is unavailable.');
-    const spans = owner.querySelectorAll<HTMLElement>(`.scratch-date-label[data-scratch-date-label="${mark.nodePosition}"]`), span = spans[0];
-    if (spans.length !== 1 || !span || span.hidden || span.textContent !== record.text || span.childNodes.length !== 1 ||
-      span.firstChild?.nodeType !== Node.TEXT_NODE || mark.from < 0 || mark.to > record.text.length) throw new Error('Date label mapping changed.');
+    const span=scratchRenderedDateLabel(view,table,record);
+    if (!span?.firstChild || mark.from < 0 || mark.to > record.text.length) throw new Error('Date label mapping changed.');
     const range = document.createRange(); range.setStart(span.firstChild, mark.from); range.setEnd(span.firstChild, mark.to); return range;
   }
   private paintCaptions(): void {

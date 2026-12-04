@@ -1,0 +1,9 @@
+{
+  "vscode-plugin/src/panels/scratch-visible-selection.ts": "fac37ace37c8f011606d8b132b534199802ff24f1c0373854df44b3adc7d73a6",
+  "vscode-plugin/src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
+  "vscode-plugin/src/panels/scratch-find-client.ts": "8a2145ff042321ba8902770682a972bbffa906d9ff72cbae072820293185ad08",
+  "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "a4dc0413adfc97b6bd25c8211cf40364c61966623347432a9ea27ebf5916c964",
+  "vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts": "331e159ac3f613791129a4d627a3d5b53bb96c03a3ff5869c217a84c1298fdaa",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-consumers-browser.ts": "a165685f0768f3c4f562f446595a7fd00655ce60cd4662b7e30550a16471278b",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts": "71901bc2e2c05f0a5564f041999ce7ea9ff39919e9a5d3361e2c1d43029642c3"
+}

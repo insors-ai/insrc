@@ -28,13 +28,13 @@ void (async () => {
       const table = labels; if(!table || !currentScratchDateLabels(state.doc,table)) return base;
       return base.add(state.doc,table.labels.flatMap(record=>[
         Decoration.inline(record.sourceFrom,record.sourceTo,{style:'display:none','aria-hidden':'true'}),
-        Decoration.widget(record.sourceFrom,()=>{const span=document.createElement('span');span.className='scratch-date-label';span.dataset['scratchDateLabel']=String(record.nodePosition);span.contentEditable='false';span.textContent=record.text;return span;},{key:`date:${record.nodePosition}:${table.generation}`,side:1,ignoreSelection:true})
+        Decoration.widget(record.sourceFrom,()=>{const span=document.createElement('span');span.className='scratch-date-label';span.dataset['scratchDateOwner']=record.ownerId;span.dataset['scratchDateLabel']=String(record.nodePosition);span.dataset['scratchDateGeneration']=String(table.generation);span.contentEditable='false';span.textContent=record.text;return span;},{key:`date:${record.nodePosition}:${table.generation}`,side:1,ignoreSelection:true})
       ]));
     };
     view.dispatch(view.state.tr.setMeta('test-date-labels',true).setMeta('addToHistory',false));
     const session = pane['find']; session['deps'].dateLabels = ()=>labels;
     const query = pane['findBar'].query, bar = pane['findBar'].element;
-    const search = async (text: string, total: number) => { query.focus();query.value=text;query.dispatchEvent(new InputEvent('input',{bubbles:true}));await wait(()=>session.state.phase==='ready'||session.state.phase==='no-match'||session.state.phase==='unavailable','query settles');if(session.state.phase==='unavailable')throw Error(JSON.stringify(session.state));ensure(session.current?.result.total===total,'total '+text+': '+JSON.stringify(session.state)); };
+    const search = async (text: string, total: number) => { query.focus();query.value=text;query.dispatchEvent(new InputEvent('input',{bubbles:true}));await wait(()=>session.state.phase==='ready'||session.state.phase==='no-match'||session.state.phase==='unavailable','query settles');if(session.state.phase==='unavailable')throw Error(JSON.stringify({state:session.state,labels:labels?.labels,spans:[...root.querySelectorAll('.scratch-date-label')].map(s=>({text:s.textContent,owner:s.getAttribute('data-scratch-date-owner'),pos:s.getAttribute('data-scratch-date-label'),gen:s.getAttribute('data-scratch-date-generation')}))}));ensure(session.current?.result.total===total,'total '+text+': '+JSON.stringify(session.state)); };
     ensure(pane['datedView'].toggle('2026-12-03'),'collapse older day');
     await wait(()=>root.querySelector('[data-day="2026-12-03"]')?.getAttribute('aria-expanded')==='false','older day collapsed');
     await search('03, December 2026 00:01',1);

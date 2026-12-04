@@ -1,0 +1,54 @@
+import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { editorViewCtx } from '@milkdown/kit/core';
+import { extractScratchVisibleSelection } from '../../scratch-visible-selection.js';
+import { scratchDateLabelOwner } from '../../scratch-date-labels.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
+const wait=async(check:()=>boolean,label:string)=>{const end=performance.now()+20000;while(!check()){if(performance.now()>end)throw Error(label);await new Promise(r=>setTimeout(r,10));}};
+const ensure=(value:unknown,label:string)=>{if(!value)throw Error(label);};
+void(async()=>{
+ const NativeWorker=Worker;let scans=0;
+ globalThis.Worker=class extends NativeWorker{override postMessage(value:any,transfer:Transferable[]=[]){if(value?.channel==='scratch-find-v1'&&value.kind==='scan')scans++;super.postMessage(value,transfer);}};
+ const root=document.createElement('main');document.body.append(root);const frames:ScratchEditorToHost[]=[];let version=1;
+ const id='mapped_consumers',source='# Notes\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\nBody paragraph.\n\n### 2026-12-04T14:50:00.001+05:30\n\nSecond paragraph.\n\n## 2026-12-03\n\n### 2026-12-03T14:50:00.001-00:00\n\nOlder paragraph.\n';
+ const pane=new ScratchEditorPane(root,{paneSessionId:id,post:message=>{frames.push(message);if(message.type==='draft'&&message.apply)void(async()=>{await pane.receive({type:'apply-ack',paneSessionId:id,draftSeq:message.draftSeq,editId:message.editId,version:++version,digest:await scratchBrowserDigest(message.markdown),markdown:message.markdown});})();}});
+ // Opt into t7/t8 consumers without activating the production t9 observer.
+ pane['dated']['timing'].mappedBody=()=>true;pane['datedView']['deps'].mappedBody=()=>true;
+ pane['find']['deps'].deferDocumentScan=()=>true;pane['findView']['deps'].deferDocumentScan=()=>true;
+ try{
+  await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
+  await wait(()=>root.querySelectorAll('.scratch-date-label').length===5&&pane['dated'].mappingReady,'initial mapped owners');
+  const view=pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx)),session=pane['find'],query=pane['findBar'].query;
+  const search=async(text:string,total:number)=>{query.focus();query.value=text;query.dispatchEvent(new InputEvent('input',{bubbles:true}));await wait(()=>session.current?.result.total===total&&!!root.querySelector('.scratch-find-date'),'current friendly Find');};
+  await search('04, December 2026 14:50',2);await wait(()=>!!session.current&&!session.canReveal(session.current),'initial reveal');
+  const old=session.current!,spans=[...root.querySelectorAll<HTMLElement>('.scratch-date-label')],later=spans[2]!,baselinePosition=later.dataset['scratchDateLabel'];
+  const scansBefore=scans;Object.assign(globalThis,{mappedConsumersReady:true,mappedConsumersDone:false});
+  await wait(()=>(globalThis as any).mappedConsumersDone,'trusted body typing');
+  ensure(session.current===undefined&&!session.isCurrent(old)&&!root.querySelector('.scratch-find-current'),'no stale result or highlights');
+  ensure(scans===scansBefore,'no Find scans while typing');
+  const labels=pane['dateLabels']!,owner=scratchDateLabelOwner(labels,later.dataset['scratchDateOwner']!)!;
+  ensure(later===root.querySelectorAll('.scratch-date-label')[2]&&later.dataset['scratchDateLabel']===baselinePosition&&owner.nodePosition!==Number(baselinePosition),'stable widget resolves mapped owner rather than baseline position');
+  await search('December',5);await wait(()=>!!session.current&&!session.canReveal(session.current),'latest explicit query reveal');
+  ensure(document.activeElement===query,'read-only query keeps focus');
+  const scanCount=scans;pane['datedView'].toggle('2026-12-03');session.viewportChanged();await new Promise(r=>setTimeout(r,150));ensure(scans===scanCount,'collapse and viewport only request windows');pane['datedView'].toggle('2026-12-03');
+  pane['closeFind']();view.focus();pane['findSuppressSend']=false;
+  const select=(start:Node,from:number,end:Node,to:number)=>{const range=document.createRange();range.setStart(start,from);range.setEnd(end,to);const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);pane['selectionChanged']();return range;};
+  const partial=select(later.firstChild!,4,later.firstChild!,12);ensure(extractScratchVisibleSelection(view,partial,labels,[])?.text==='December','mapped partial label');
+  const copy=new DataTransfer(),event=new ClipboardEvent('copy',{bubbles:true,cancelable:true,clipboardData:copy});later.dispatchEvent(event);ensure(event.defaultPrevented&&copy.getData('text/plain')==='December','mapped copy exact displayed text');
+  ensure(!frames.some(m=>m.type==='send-selection'),'selection never automatically Sends');pane['send'].click();pane['send'].click();await wait(()=>frames.some(m=>m.type==='send-selection'),'explicit Send after exact native ack').catch(error=>{throw Error(String(error)+' '+JSON.stringify({hidden:pane['send'].hidden,selected:!!pane['selected'],failed:pane['failed'],pending:pane['state']?.hasPending,status:pane['status'].textContent,frames:frames.map(m=>m.type==='draft'?{type:m.type,apply:m.apply,seq:m.draftSeq}:m.type)}));});
+  const sends=frames.filter(m=>m.type==='send-selection');ensure(sends.length===1&&sends[0]!.selectedText==='December','one exact explicit Send');
+  await pane.receive({type:'selection-result',paneSessionId:id,requestId:sends[0]!.requestId,sent:true,message:'Sent'});
+  const second=[...view.dom.querySelectorAll('p')].find(p=>p.textContent==='Second paragraph.')!;
+  const mixed=select(later.firstChild!,4,second.firstChild!,6);ensure(extractScratchVisibleSelection(view,mixed,labels,[])?.text==='December 2026 14:50\n\nSecond','mapped mixed label and body');
+  ensure(!extractScratchVisibleSelection(view,mixed,labels,[{from:owner.sourceFrom,to:owner.sourceTo}]),'hidden ownership refused');
+  ensure(!extractScratchVisibleSelection({...view,state:{doc:view.state.doc.type.create(view.state.doc.attrs,view.state.doc.content)},dom:view.dom} as typeof view,mixed,labels,[]),'foreign Doc refused');
+  const savedOwner=later.dataset['scratchDateOwner'];later.dataset['scratchDateOwner']='date_999:entry:foreign';ensure(!extractScratchVisibleSelection(view,mixed,labels,[]),'foreign widget owner refused');later.dataset['scratchDateOwner']=savedOwner!;
+  const clone=later.cloneNode(true),detached=document.createRange();detached.selectNodeContents(clone);ensure(!extractScratchVisibleSelection(view,detached,labels,[]),'disconnected label refused');
+  select(later.firstChild!,4,later.firstChild!,12);const before=view.state.doc;window.getSelection()!.removeAllRanges();
+  const first=pane['dated'].state.shape!;ensure(first.kind==='dated','current dated shape');if(first.kind==='dated')view.dispatch(view.state.tr.insertText('newer ',first.days[0]!.entries[0]!.headerTo+1));
+  ensure(view.state.doc!==before&&pane['captureSelection']()===undefined,'stale selected source refused');
+  ensure(!extractScratchVisibleSelection(view,mixed,labels,[]),'old mapped table refused after another Doc');
+  ensure(pane['crepe']!.getMarkdown().includes('14:50:59.999+05:30'),'source timestamp unchanged');
+  const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({noTypingScans:true,noStalePaint:true,mappedCopy:true,explicitSend:true,mixed:true,foreignRefused:true,focus:true,windowsOnly:true,duplicateMinutes:2});document.body.append(pre);
+ }finally{await pane.dispose();root.remove();}
+})().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

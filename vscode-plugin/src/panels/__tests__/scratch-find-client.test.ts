@@ -14,11 +14,11 @@ import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
 const schema = new Schema({ nodes: {doc:{content:'paragraph+'},paragraph:{content:'text*',group:'block'},text:{group:'inline'}} });
 const doc = (text: string) => schema.node('doc',null,[schema.node('paragraph',null,text ? schema.text(text) : undefined)]);
 const settle = async () => { for(let i=0;i<12;i++) await Promise.resolve(); };
-function harness() {
+function harness(deferDocumentScan?:()=>boolean) {
   let document = doc('alpha alpha alpha');
   const ports: { sends: ScratchFindRequest[]; replies: ScratchFindReply[]; deliver(): void; receive(value: unknown): void; error(): void; terminated: number }[]=[];
   let changes = 0;
-  const session = new ScratchFindSession({ session:'pane',document:()=>document,caret:()=>1,viewport:()=>({from:0,to:document.content.size}),
+  const session = new ScratchFindSession({ session:'pane',document:()=>document,deferDocumentScan,caret:()=>1,viewport:()=>({from:0,to:document.content.size}),
     changed:()=>{changes++;}, createWorker:()=>{
       const sends: ScratchFindRequest[]=[],replies: ScratchFindReply[]=[];
       let receive=(v:unknown)=>{void v;}, error=()=>{};
@@ -64,6 +64,17 @@ test('Find session fences live Docs queries navigation worker lifetimes timeout 
   s.setQuery('x\n');assert.equal(s.state.phase,'unavailable');assert.match((s.state as {message:string}).message,/single-line/);
   s.setQuery('');assert.equal(s.state.phase,'empty');s.dispose();assert.equal(s.state.query,'');
   s.open();s.setQuery('alpha');context.mock.timers.tick(3000);await settle();assert.equal(s.state.phase,'closed');
+});
+
+test('ScratchMappedTypingPresentation: Find invalidates immediately and resumes only on shared idle or explicit query and navigation',async context=>{
+ context.mock.timers.enable({apis:['setTimeout']});const h=harness(()=>true),s=h.session;
+ s.open();s.setQuery('alpha');context.mock.timers.tick(75);await settle();const initial=h.ports[0]!;initial.deliver();initial.deliver();const old=s.current!;
+ for(let i=0;i<20;i++){h.setDocument('alpha latest '+i);s.documentChanged();s.dateLabelsChanged();s.viewportChanged();assert.equal(s.current,undefined);assert.equal(s.isCurrent(old),false);context.mock.timers.tick(500);await settle();}
+ assert.equal(h.ports.length,1,'no per-key timer or worker rebuild');assert.equal(initial.terminated,1);initial.receive(old.result);assert.equal(s.current,undefined,'retired worker cannot publish');
+ s.typingIdle();context.mock.timers.tick(0);await settle();const idle=h.ports[1]!;idle.deliver();idle.deliver();assert.equal(s.current!.reveal,false);
+ h.setDocument('alpha after idle alpha');s.documentChanged();s.move(1);context.mock.timers.tick(0);await settle();const navigation=h.ports[2]!;navigation.deliver();navigation.deliver();assert.equal(s.current!.reveal,true,'explicit navigation materializes latest Doc');assert.equal(s.current!.result.index,1,'captured navigation advances in the latest complete result');
+ h.setDocument('alpha explicit query');s.documentChanged();s.setQuery('alpha');context.mock.timers.tick(0);await settle();const query=h.ports[3]!;query.deliver();query.deliver();assert.equal(s.current!.projection.document.textContent,'alpha explicit query');
+ const scans=query.sends.filter(r=>r.kind==='scan').length;s.viewportChanged();query.deliver();assert.equal(query.sends.filter(r=>r.kind==='scan').length,scans);s.dispose();s.typingIdle();context.mock.timers.tick(3000);await settle();assert.equal(h.ports.length,4);
 });
 
 test('Find client rejects stale identities and creation failures with independent pane ownership', async context => {

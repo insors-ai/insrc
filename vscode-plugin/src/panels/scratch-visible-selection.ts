@@ -1,6 +1,6 @@
 /** Map selectable display widgets without treating their text as source offsets. */
 import type { EditorView } from '@milkdown/kit/prose/view';
-import { currentScratchDateLabels, scratchDateLabelAt, type ScratchDateLabel, type ScratchDateLabelProjection } from './scratch-date-labels.js';
+import { currentScratchDateLabels, scratchDateLabelAt, scratchDateLabelOwner, type ScratchDateLabel, type ScratchDateLabelProjection } from './scratch-date-labels.js';
 
 export interface ScratchVisibleSelection {
   readonly text: string;
@@ -19,6 +19,20 @@ export function scratchRangeTouchesDate(root: HTMLElement, range: Range): boolea
   return [...root.querySelectorAll('.scratch-date-label')].some(span => range.intersectsNode(span));
 }
 
+/** Resolve only a current source owner at its actual PM DOM node. Mapped
+ * widgets keep baseline position/generation attributes; their stable owner id
+ * is meaningful only together with this exact-Doc and current-node check. */
+export function scratchRenderedDateLabel(view:EditorView,labels:ScratchDateLabelProjection,label:ScratchDateLabel):HTMLElement|undefined{
+  if(!view.dom.isConnected||!currentScratchDateLabels(view.state.doc,labels)||scratchDateLabelOwner(labels,label.ownerId)!==label)return;
+  const owner=view.nodeDOM(label.nodePosition);
+  if(!(owner instanceof HTMLElement)||!view.dom.contains(owner))return;
+  const spans=owner.querySelectorAll<HTMLElement>('.scratch-date-label'),span=spans.length===1?spans[0]:undefined;
+  if(!span||!span.isConnected||span.hidden||span.textContent!==label.text||span.childNodes.length!==1||span.firstChild?.nodeType!==Node.TEXT_NODE)return;
+  const id=span.getAttribute('data-scratch-date-owner');
+  if(id!==null? id!==label.ownerId : span.getAttribute('data-scratch-date-label')!==String(label.nodePosition)||span.getAttribute('data-scratch-date-generation')!==String(labels.generation))return;
+  return span;
+}
+
 /** Refuses stale/hidden/foreign DOM. The caller retains existing code-view handling. */
 export function extractScratchVisibleSelection(view: EditorView, range: Range, labels: ScratchDateLabelProjection | undefined,
   hidden: readonly { from: number; to: number }[]): ScratchVisibleSelection | undefined {
@@ -28,13 +42,7 @@ export function extractScratchVisibleSelection(view: EditorView, range: Range, l
   if (!labels && scratchRangeTouchesDate(view.dom, range)) return;
   const rendered = (label: ScratchDateLabel): Element | undefined => {
     if (!labels) return;
-    const owner = view.nodeDOM(label.nodePosition);
-    if (!(owner instanceof Element)) return;
-    const spans = owner.querySelectorAll('.scratch-date-label');
-    const span = spans.length === 1 ? spans[0] : undefined;
-    return span && span.getAttribute('data-scratch-date-label') === String(label.nodePosition) &&
-      span.getAttribute('data-scratch-date-generation') === String(labels.generation) &&
-      span.textContent === label.text && span.childNodes.length === 1 && span.firstChild?.nodeType === Node.TEXT_NODE ? span : undefined;
+    return scratchRenderedDateLabel(view,labels,label);
   };
   const endpoint = (node: Node, offset: number, end: boolean): { position: number; label?: ScratchDateLabel; offset?: number } | undefined => {
     const element = elementAt(node);
@@ -42,7 +50,8 @@ export function extractScratchVisibleSelection(view: EditorView, range: Range, l
     const span = element?.closest('.scratch-date-label');
     if (!span) return { position: view.posAtDOM(node, offset) };
     if (!labels) return;
-    const label = scratchDateLabelAt(labels, Number(span.getAttribute('data-scratch-date-label')));
+    const ownerId=span.getAttribute('data-scratch-date-owner');
+    const label = ownerId!==null?scratchDateLabelOwner(labels,ownerId):scratchDateLabelAt(labels, Number(span.getAttribute('data-scratch-date-label')));
     if (!label || rendered(label) !== span) return;
     const at = node === span ? offset === 0 ? 0 : offset === 1 ? label.text.length : -1 : node === span.firstChild ? offset : -1;
     if (!Number.isInteger(at) || at < 0 || at > label.text.length) return;

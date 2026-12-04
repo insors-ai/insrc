@@ -38,6 +38,8 @@ interface FindDependencies {
   session: string;
   document(): ProseNode | undefined;
   dateLabels?: (() => ScratchDateLabelProjection | undefined) | undefined;
+  /** The typing scheduler owns resumption; this starts no independent timer. */
+  deferDocumentScan?: (()=>boolean) | undefined;
   caret(): number;
   viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] | undefined };
   createWorker(): ScratchFindPort;
@@ -62,6 +64,8 @@ export class ScratchFindSession {
   private inflight: ScratchFindRequest | undefined;
   private preparing = false;
   private desired = false;
+  private deferred = false;
+  private deferredMove: -1|1|undefined;
   private needsScan = true;
   private projection: ScratchFindProjection | undefined;
   private observedLabels: ScratchDateLabelProjection | undefined;
@@ -97,7 +101,7 @@ export class ScratchFindSession {
     this.docGeneration++;
     // A display-only fallback may occur during an authorized reveal. Keep
     // that unfinished intent; stopReveal/document changes already revoke it.
-    this.schedule(SCRATCH_FIND.documentDelayMs, this.reveal);
+    this.schedule(this.deps.deferDocumentScan?.()?undefined:SCRATCH_FIND.documentDelayMs, this.deps.deferDocumentScan?.()?false:this.reveal);
   }
   private publish(state = this.value, presentation = this.presentation): void {
     this.value = state; this.presentation = presentation; this.deps.changed(state, presentation);
@@ -130,7 +134,8 @@ export class ScratchFindSession {
     this.captionAnchor = undefined; this.anchor = this.deps.caret(); this.schedule(SCRATCH_FIND.queryDelayMs);
   }
   setQuery(query: string): void {
-    if (!this.active() || query === this.value.query) return;
+    if (!this.active()) return;
+    if(query===this.value.query){if(this.deferred)this.schedule(0);return;}
     this.queryGeneration++; this.captionAnchor = undefined; this.anchor = this.deps.caret();
     this.value = { phase: 'searching', query }; this.schedule(SCRATCH_FIND.queryDelayMs);
   }
@@ -151,25 +156,33 @@ export class ScratchFindSession {
       if (!mapped.deleted && owner?.eq(caption.owner)) this.captionAnchor = { ...caption, position: mapped.position, owner };
       else { this.captionAnchor = undefined; this.anchor = Math.max(0, Math.min(document?.content.size ?? 0, mapped.position)); }
     }
-    this.docGeneration++; this.schedule(SCRATCH_FIND.documentDelayMs, false, true);
+    this.docGeneration++; this.schedule(this.deps.deferDocumentScan?.()?undefined:SCRATCH_FIND.documentDelayMs, false, !this.deps.deferDocumentScan?.());
   }
+  /** Called by the shared typing-idle owner, after current labels publish. */
+  typingIdle():void{if(this.active()&&this.deferred)this.schedule(0,false);}
   /** Source interaction owns scrolling until another explicit Find action. */
   stopReveal(): void { this.reveal = false; this.observe('cancel'); }
-  private schedule(delay: number, reveal = true, retainPainted = false): void {
+  private schedule(delay: number|undefined, reveal = true, retainPainted = false): void {
     const previous = retainPainted ? (this.value.phase === 'ready' || this.value.phase === 'no-match'
       ? { total: this.value.total, index: this.value.index } : this.value.phase === 'searching' ? this.value.previous : undefined) : undefined;
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
     if (reveal) this.navigation++;
     this.desired = false; this.needsScan = true; this.projection = undefined; this.presentation = undefined; this.reveal = reveal;
+    this.deferred=delay===undefined;
+    this.deferredMove=undefined;
+    if(this.deferred&&this.port)this.stopWorker();
     const query = this.value.query, error = scratchFindQueryError(query);
-    if (!query) { this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
+    if (!query) { this.deferred=false;this.stopWorker(); this.publish({ phase: 'empty', query }); return; }
     if (error) { this.fail(error); return; }
     this.publish({ phase: 'searching', query, previous });
+    if(delay===undefined)return;
     this.observe('scheduled', undefined, performance.now() + delay);
     this.timer = setTimeout(() => { this.timer = undefined; this.observe('debounce-fired'); this.desired = true; void this.pump(); }, delay);
   }
   move(delta: -1 | 1): void {
-    if (!this.active() || this.value.phase !== 'ready') return;
+    if (!this.active()) return;
+    if(this.deferred){this.schedule(0,true);this.deferredMove=delta;return;}
+    if(this.value.phase!=='ready')return;
     this.target = (this.target + delta + this.value.total) % this.value.total;
     this.navigation++; this.reveal = true; this.presentation = undefined;
     // Keep the last painted count/window together until the latest worker
@@ -195,13 +208,13 @@ export class ScratchFindSession {
   private fail(message = 'Find is unavailable. Retry Find.'): void {
     this.observe('failure');
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
-    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
+    this.stopWorker(); this.desired = false; this.deferred=false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
     this.publish({ phase: 'unavailable', query: this.value.query, message });
   }
   close(): void {
     if (this.disposed) return;
     this.revision++; clearTimeout(this.timer); this.timer = undefined;
-    this.stopWorker(); this.desired = false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
+    this.stopWorker(); this.desired = false; this.deferred=false; this.projection = undefined; this.presentation = undefined; this.captionAnchor = undefined; this.needsScan = true;
     this.publish({ phase: 'closed', query: this.value.query });
   }
   dispose(): void { if (!this.disposed) { this.close(); this.disposed = true; this.labels = this.observedLabels = this.announcedLabels = undefined; this.publish({ phase: 'closed', query: '' }); } }
@@ -287,6 +300,8 @@ export class ScratchFindSession {
     }
     if (pending.kind === 'scan') {
       this.needsScan = false; this.target = reply.index;
+      if(reply.total&&this.deferredMove!==undefined)this.target=(this.target+this.deferredMove+reply.total)%reply.total;
+      this.deferredMove=undefined;
       // The initial scan's window is not necessarily the visible viewport.
       if (reply.total) { this.desired = true; void this.pump(); return; }
     }

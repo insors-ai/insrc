@@ -16,12 +16,14 @@ import type { LanguageUnit } from './unit.js';
 const ORDERS: readonly unknown[] = ['less', 'equal', 'greater', 'uncomparable'] satisfies readonly VersionOrder[];
 
 const NUMERIC = /^[0-9]+$/;
+const IDENTIFIER = /^[0-9A-Za-z-]+$/;
+const LEADING_ZERO = /^0[0-9]+$/;
 
 /** One pre-release identifier against another, numbers by value at any length. */
 function identifierOrder(a: string, b: string): number {
 	const numeric = NUMERIC.test(a);
 	if (numeric !== NUMERIC.test(b)) return numeric ? -1 : 1;
-	// valid() refuses a leading zero, so the longer of two numbers is the larger
+	// a number with a leading zero is not read, so the longer of two numbers is the larger
 	if (numeric && a.length !== b.length) return a.length - b.length;
 	return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -36,18 +38,32 @@ function prereleaseOrder(a: readonly string[], b: readonly string[]): number {
 	return a.length - b.length;
 }
 
-/** The release and the pre-release identifiers of a version as valid() writes it. */
-function parts(version: string): { readonly release: string; readonly prerelease: readonly string[] } {
-	const dash = version.indexOf('-');
-	return dash === -1 ? { release: version, prerelease: [] } : { release: version.slice(0, dash), prerelease: version.slice(dash + 1).split('.') };
+interface Parsed {
+	readonly release: string;
+	readonly prerelease: readonly string[];
 }
 
-/** Also orders Go module versions: semver accepts their leading 'v' and ignores '+incompatible'.
- *  The library compares only the releases, which it bounds; it rounds long pre-release numbers. */
+/** A semantic version of any length, or null. The library judges the release, whose numbers it
+ *  bounds. It refuses a long version and rounds long pre-release numbers, so the rest is read here. */
+function parsed(version: string): Parsed | null {
+	if (typeof version !== 'string') return null;
+	const text = version.trim();
+	const plus = text.indexOf('+');
+	const ordered = plus === -1 ? text : text.slice(0, plus);
+	const dash = ordered.indexOf('-');
+	const head = dash === -1 ? ordered : ordered.slice(0, dash);
+	const release = head === head.trim() ? valid(head) : null;
+	const prerelease = dash === -1 ? [] : ordered.slice(dash + 1).split('.');
+	const build = plus === -1 ? [] : text.slice(plus + 1).split('.');
+	const sound = [...prerelease, ...build].every(id => IDENTIFIER.test(id)) && !prerelease.some(id => LEADING_ZERO.test(id));
+	return release !== null && sound ? { release, prerelease } : null;
+}
+
+/** Also orders Go module versions: the library accepts their leading 'v', and '+incompatible' is
+ *  build metadata, which does not order. */
 function semantic(a: string, b: string): VersionOrder {
-	const [first, second] = [valid(a), valid(b)];
-	if (first === null || second === null) return 'uncomparable';
-	const [x, y] = [parts(first), parts(second)];
+	const [x, y] = [parsed(a), parsed(b)];
+	if (x === null || y === null) return 'uncomparable';
 	const order = compare(x.release, y.release) || prereleaseOrder(x.prerelease, y.prerelease);
 	return order < 0 ? 'less' : order > 0 ? 'greater' : 'equal';
 }

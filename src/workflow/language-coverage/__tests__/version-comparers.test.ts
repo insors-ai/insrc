@@ -5,7 +5,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compare } from 'semver';
+import { compare, valid } from 'semver';
 
 import type { VersionOrder, VersionSchemeId } from '../graph.js';
 import type { LanguageHooks } from '../unit.js';
@@ -51,6 +51,29 @@ test('numeric pre-release identifiers are ordered by value at any length', () =>
 	];
 	assertOrders('semver', table);
 	assertOrders('go-module', table.map(([a, b, order]) => [`v${a}`, `v${b}`, order] as const));
+});
+
+test('a version longer than the library reads is still ordered', () => {
+	const [ones, twos] = ['1'.repeat(300), '2'.repeat(300)];
+	const table: ReadonlyArray<readonly [string, string, VersionOrder]> = [
+		[`1.2.3-${ones}`, `1.2.3-${twos}`, 'less'],
+		[`1.2.3-${ones}`, `1.2.3-${ones}`, 'equal'],
+		[`1.2.3-${'a'.repeat(300)}`, '1.2.3', 'less'],
+		[`1.2.3+${'a'.repeat(300)}`, '1.2.3', 'equal'],
+	];
+	assertOrders('semver', table);
+	assertOrders('go-module', table.map(([a, b, order]) => [`v${a}`, `v${b}`, order] as const));
+	assertOrders('semver', [[`1.2.3-0${ones}`, '1.2.3', 'uncomparable'], [`${ones}.0.0`, '1.0.0', 'uncomparable']]);
+});
+
+test('a version is read exactly when the semver library reads it', () => {
+	const versions = [
+		'1.2.3', 'v1.2.3', ' 1.2.3 ', ' v1.2.3-a ', '1.2.3-a+b', '1.2.3+b-c', '1.2.3+001', '1.2.3-0', '1.2.3-0a', '1.2.3--', '1.2.3-a-.b',
+		'', 'v', '1.2', '1.2.3.4', '01.2.3', '1.2.3-', '1.2.3+', '1.2.3-01', '1.2.3-a..b', '1.2.3-a.', '1.2.3-a b', '1.2.3 -a', '1.2.3- a',
+		'1.2.3+a+b', '1.2.3+a..b', '1.2.3-a_b', 'V1.2.3', 'vv1.2.3', '=1.2.3', '-1.2.3', '+1.2.3',
+	];
+	const order = comparer('semver');
+	for (const version of versions) assert.equal(order(version, version) !== 'uncomparable', valid(version) !== null, JSON.stringify(version));
 });
 
 test('ordinary versions are ordered as the semver library orders them', () => {

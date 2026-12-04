@@ -132,7 +132,8 @@ export async function runInstallerQualificationPhase(spec) {
           evidence.push(await describeQualificationEvidence(proof.evidenceDirectory, name));
         }
       }
-      const report = { schemaVersion: 1, admission: proof, candidate: expectedCandidate, hostSentinel: { before: hostBefore, after: hostAfter },
+      const scope = environment.virtualization === 'host' ? 'host-smoke' : 'guest-phase';
+      const report = { schemaVersion: 1, scope, admission: proof, candidate: expectedCandidate, hostSentinel: { before: hostBefore, after: hostAfter },
         runId: run?.runId, copyFrom: run?.workspace, resultCode: status?.code ?? 1, cleanup, evidence };
       await writeFile(join(proof.evidenceDirectory, 'phase.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
       if (hostBefore !== hostAfter || cleanup?.confirmedClosed !== true || cleanup.closureMode !== 'owned-groups'

@@ -24,3 +24,9 @@ real manager/worker/private npm profile case and the detached wrapper case
 under `slow-vm`. Each file reported one passing case and the coordinator
 confirmed actor closure. The normal-profile scoped deadline and protocol
 tests passed in `e68f86fa-c51a-496b-9658-7e50bc2552b4`.
+
+After the plan revision, host-smoke run `3428551a-014f-4cbe-9afd-d936bc9a65aa`
+passed both preflight and production-deadline files again. Its phase report
+labels the scope `host-smoke`, links four hashed coordinator records, and
+confirms matching host sentinels and owned cleanup. The record is at
+`/tmp/insrc-s8-t2-integrated.A2CLm1yR/evidence-revised/phase.json`.

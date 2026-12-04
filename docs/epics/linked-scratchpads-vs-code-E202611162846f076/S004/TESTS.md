@@ -245,7 +245,7 @@ Run at 2026-12-02T05:56:08.516Z on commit `fe418fd0f`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-03T06:40:37.214Z on commit `5f8e52d48`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-04T06:56:14.348Z on commit `298c6c0f6`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 **live: NativeDatedAuthoringLifecycle**
 
@@ -270,6 +270,6 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/lin
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` | 0 | 1 | 1 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 0 | 1 | 0.9 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.5 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 6.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 0 | 1 | 1.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts` | 0 | 3 | 7 s |  |

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 33,
-        "contentHash": "8c03c178a5ac37c8afacfd10e44bf42e4c6d2c2e34cd85ea57a1b26917e996c3",
-        "at": "2026-12-03T06:40:37.500Z",
+        "number": 34,
+        "contentHash": "c82fa8ee3f33b51761fcc24f8d942c50d6a7cb3aa70200f05cb714561bf16588",
+        "at": "2026-12-04T06:56:15.158Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "2846f076fd5f785f",
     "storyId": "s4",
     "createdAt": "2026-12-01T14:57:43.873Z",
-    "updatedAt": "2026-12-03T06:40:37.214Z",
+    "updatedAt": "2026-12-04T06:56:14.348Z",
     "epicCreatedAt": "2026-11-16T07:56:36.838Z",
     "epicSlug": "linked-scratchpads-vs-code",
-    "revision": 33
+    "revision": 34
   },
   "body": {
     "tasks": [
@@ -1084,8 +1084,8 @@
       },
       {
         "taskId": "t10",
-        "commit": "5f8e52d48",
-        "ranAt": "2026-12-03T06:40:37.214Z",
+        "commit": "298c6c0f6",
+        "ranAt": "2026-12-04T06:56:14.348Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1138,7 +1138,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1040,
+            "durationMs": 969,
             "titles": [
               {
                 "title": "dated creation native evidence binds current source and raw worker bytes to separate native history",
@@ -1151,7 +1151,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 923,
+            "durationMs": 1067,
             "titles": [
               {
                 "title": "dated guard native evidence binds current product and driver source to trusted independent history proof",
@@ -1164,7 +1164,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 496,
+            "durationMs": 650,
             "titles": [
               {
                 "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation",
@@ -1177,7 +1177,7 @@
             "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 6837,
+            "durationMs": 6957,
             "titles": [
               {
                 "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",

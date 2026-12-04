@@ -7,6 +7,7 @@
 **Epic:** `shared-language-coverage-foundation-reviews`
 **HLD base run:** `wf-1796377855989-yy439x`
 **HLD effective hash:** `e32310a47b37...`
+**Tracker:** [insors-ai/insrc#507](https://github.com/insors-ai/insrc/issues/507)
 
 This Story adds the shared language of the foundation: the types every later Story uses, a registry that accepts a language only when its description is complete and consistent, the shipped list of languages (empty at first), version ordering for semver, Go module and custom schemes, the catalogue of files that show an ecosystem is present, and a tooling provider that refuses everything. Nothing in a review calls any of it yet.
 
@@ -406,6 +407,19 @@ The first shape plus four more version ordering rule sets, so no later language 
 **Rejected because:** Writes four intricate ordering rule sets with no language fixtures, where a mistake misreports whether a version is affected, against the decision that each language adds its own ordering.
 
 ## 11. References
+
+- **[[c1]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+- **[[c2]]** `code` `src/workflow/security-review/dependency-advisories.ts:57` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+- **[[c3]]** `code` `src/daemon/steps/build-step/command-setting.ts:29` — "export class BuildSettingUnreadable extends Error {"
+- **[[c4]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c5]]** `code` `src/daemon/steps/build-step/validation-checks.ts:77` — "const PROJECT_MARKERS: ReadonlyArray<readonly [Exclude<ProjectType, 'unknown'>, readonly string[]]> = ["
+- **[[c6]]** `code` `src/analyze/explore/test-locate.ts:48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+- **[[c7]]** `code` `package.json:76` — ""semver": "^7.8.6","
+- **[[c8]]** `code` `src/workflow/review-round/__tests__/evidence-provider.test.ts:6` — "import { describe, it } from 'node:test';"
+- **[[c9]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c10]]** `doc` `docs/plans/language-coverage-decisions.md:45` — "9. **Version ordering.** The shared core builds semver, Go module and custom ordering only."
+
+## Citations
 
 - **[[c1]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
 - **[[c2]]** `code` `src/workflow/security-review/dependency-advisories.ts:57` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["

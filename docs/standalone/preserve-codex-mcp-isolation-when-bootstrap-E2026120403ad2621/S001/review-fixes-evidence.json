@@ -1,0 +1,54 @@
+{
+  "story": "03ad2621402b6e23/s1",
+  "status": "cleanup-repaired-http-contract-awaiting-approval",
+  "recordedAt": "2026-12-04T11:34:12.054501+00:00",
+  "cleanupFix": {
+    "ownedGroup": true,
+    "sweepOn": [
+      "exit",
+      "error",
+      "stdin-error",
+      "abort",
+      "dispose"
+    ],
+    "boundedCloseMs": 5000,
+    "unconfirmedDisposal": "explicit failure; no successful qualification claim",
+    "runId": "7beb1e0a-a22f-47f0-b5b7-2f75d1df5503",
+    "tests": 91,
+    "pass": 91,
+    "fail": 0,
+    "skipped": 0,
+    "nativeCanaryAndThreadCatalog": "passed",
+    "ownedCoordinatorClosure": "confirmed",
+    "finalTestSignalWiring": "4 source tests rerun after binding test AbortSignal; all passed"
+  },
+  "httpFix": {
+    "productionCodeChanged": false,
+    "confirmedDefect": "HTTP plugin discovery succeeds; top-level enabled=false-only override fails invalid transport in mcp_servers.sample",
+    "proposedOverride": "enabled=false, url=http://127.0.0.1:9/insrc-disabled",
+    "proposalConfigurationProbe": {
+      "cli": "codex-cli 0.172.0",
+      "ownedCredentialFreeHome": true,
+      "topLevelHTTPDisabled": true,
+      "pluginHTTPDisabled": true,
+      "exitCode": 0
+    },
+    "requiredNext": [
+      "Approve revised LLD",
+      "Align and approve existing PLAN t1 acceptance",
+      "Implement production HTTP branch and plugin regression",
+      "Requalify final bytes and refresh build validation",
+      "Human BUILD approval before activation"
+    ]
+  },
+  "sourceHashes": {
+    "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts": "08fe5a29d39f0355351c91a53aca872444cf207b3d14c79803887a7139056acb",
+    "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts": "364519d6cc7f3ecace8f172758852643e27ce7361269876059bbc9f04eb45d22",
+    "src/agent/providers/__tests__/helpers/native-codex-rpc.ts": "3aed6d24eb25483603d5a5cebf097efdcd38e594ffaeccd21ca927f65ce9fba7"
+  },
+  "limits": [
+    "91-pass native run verifies cleanup repair on unchanged production HTTP code, not the proposed HTTP repair.",
+    "No global config/auth mutation or daemon restart.",
+    "Registered task build validation will be refreshed after approved HTTP contract implementation."
+  ]
+}

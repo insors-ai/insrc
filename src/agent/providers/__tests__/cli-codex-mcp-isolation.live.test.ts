@@ -5,9 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createServer } from 'node:http';
-import { createInterface } from 'node:readline';
 import { parse as parseToml } from 'smol-toml';
 import { createHash, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,6 +13,7 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { runInProcessGroup } from '../../../shared/process-group.js';
+import { NativeRpc } from './helpers/native-codex-rpc.js';
 import { CliProvider, codexReadOnlySessionArgs, discoverCodexMcpServers } from '../cli-provider.js';
 
 const enabled = process.env['INSRC_LIVE_TESTS'] === '1';
@@ -210,39 +209,9 @@ c.on('error',()=>process.exitCode=1);c.on('close',code=>process.exitCode=code??1
  } finally { await f.close(); assert.equal(configHash(), before); }
 });
 
-class NativeRpc {
- readonly child: ChildProcessWithoutNullStreams;
- private serial = 0;
- private pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
- readonly notifications: any[] = [];
- private stderr = '';
- readonly closed: Promise<void>;
- constructor(args: string[]) {
-  this.child = spawn(codex, args, { cwd: repo, stdio: 'pipe' });
-  this.child.stderr.on('data', b => { this.stderr = (this.stderr + b.toString()).slice(-10_000); });
-  this.closed = new Promise(resolve => { this.child.once('close', () => { for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(new Error('Native app-server closed: ' + this.stderr)); } this.pending.clear(); resolve(); }); });
-  this.child.on('error', err => { for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(err); } this.pending.clear(); });
-  createInterface({ input: this.child.stdout }).on('line', line => {
-   let m: any; try { m = JSON.parse(line); } catch { return; }
-   if (m.method === undefined && typeof m.id === 'number' && this.pending.has(m.id)) { const p = this.pending.get(m.id)!; clearTimeout(p.timer); this.pending.delete(m.id); m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result); }
-   else this.notifications.push(m);
-  });
- }
- notify(method: string) { this.child.stdin.write(JSON.stringify({ method, params: {} }) + '\n'); }
- call(method: string, params: unknown): Promise<any> {
-  const id = ++this.serial;
-  return new Promise((resolve, reject) => {
-   const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`Native RPC ${method} timed out`)); }, 30_000);
-   this.pending.set(id, { resolve, reject, timer });
-   this.child.stdin.write(JSON.stringify({ id, method, params }) + '\n');
-  });
- }
- async close() { this.child.stdin.end(); const timer = setTimeout(() => this.child.kill('SIGKILL'), 5000); await this.closed; clearTimeout(timer); }
-}
-
-test('NativeCodexThreadCatalog', { skip: !enabled, timeout: 180_000 }, async () => {
+test('NativeCodexThreadCatalog', { skip: !enabled, timeout: 180_000 }, async t => {
  const before = configHash(); const f = await canaries();
- const rpc = new NativeRpc(['app-server', '--stdio', '-c', f.combinedOverride, ...f.hostedFlags]);
+ const rpc = new NativeRpc(codex, ['app-server', '--stdio', '-c', f.combinedOverride, ...f.hostedFlags], repo, t.signal);
  try {
   await rpc.call('initialize', { clientInfo: { name: 'insrc-native-proof', version: '1', title: null }, capabilities: { experimentalApi: true } });
   rpc.notify('initialized');

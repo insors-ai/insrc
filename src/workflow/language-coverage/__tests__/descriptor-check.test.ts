@@ -54,6 +54,7 @@ test('every missing required part is named in one refusal', () => {
 test('every inconsistent part is named in one refusal', () => {
 	assertBreaks(broken({ schemaVersion: 2 }), /schema version 2 is not known; this release knows version 1/);
 	assertBreaks(broken({ languageId: 'Sample' }), /languageId 'Sample' is not lower-case/);
+	for (const languageId of ['sample\n', 'sample\r', '\nsample', 'sam ple', 'sam_ple']) assertBreaks(broken({ languageId }), /is not lower-case letters, digits and hyphens/);
 	assertBreaks(broken({ claims: [claim({ projectKind: 'other' })] }), /names project kind 'other', which is not declared/);
 	assertBreaks(broken({ claims: [claim({ kind: 'config' })] }), /has kind 'config'/);
 	assertBreaks(broken({ claims: [claim({}), claim({ kind: 'lockfile' })] }), /is repeated for project kind 'plain'/);

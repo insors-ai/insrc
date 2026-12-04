@@ -165,3 +165,26 @@ packages only, git and tarball sources not checked) are unchanged.
   existed in the working tree and was added as a submodule keeps its own `.git` folder there, with
   nothing under the enclosing `.git/modules`; in a linked working tree a submodule's store lies
   under that tree's own git folder (`worktrees/<name>/modules/<submodule>`).
+
+## Version drift (2026-12-04)
+
+26. **Unknown file format versions are refused:** each language lists the lockfile and manifest
+    format versions it can read. The shared framework treats any other version as not checked and
+    names it. Where a file states no format version, the language's reader refuses anything it does
+    not understand. Accepted: a new tool release leaves affected projects not checked, and stops
+    their security reviews once the stop rule runs, until the language support is updated and
+    shipped. Not yet in the approved designs or in the built `s1` code.
+27. **Default commands depend on the tool version:** each language lists its default typecheck and
+    test commands for each tool version it supports. The framework asks the installed tool for its
+    version, and a version that is not listed gets no default. A command set for the repository
+    still wins. Accepted: more work for every language, tools have to be run to find their version,
+    and a new release leaves repositories without a default until an update ships. Chosen over one
+    default per language. Not yet in the approved designs.
+28. **Where a tool is asked its version:** inside the repository, by the build gate, where it will
+    run the commands. Accepted: when a build starts, which today runs nothing from the repository,
+    asking may run the repository's own code or download a tool. Only the build gate asks.
+29. **Unfamiliar lock-like files:** when a file that no language reads and the shared list does not
+    know, whose name looks like a lockfile, sits in a project's folder, that project is not checked
+    and the file is named. Accepted: an unrelated file with such a name leaves the project not
+    checked, and stops its reviews once the stop rule runs, until it is removed or listed; a new
+    name that does not look like a lockfile still gets through. Not yet in the approved designs.

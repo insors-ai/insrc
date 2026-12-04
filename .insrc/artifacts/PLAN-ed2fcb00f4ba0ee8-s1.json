@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796370836822-ukgoxy",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T07:55:05.159Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 55565,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "epicSlug": "close-managed-temp-cleanup-containment-progress",
+    "storyId": "s1",
+    "lldRunId": "wf-1796369289471-zyo5ja",
+    "lldEffectiveHash": "86a3cb37a3169efd9a1231414d176f6040004a0fdc3684929212cee7a6414a1f",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "1f6447709987ec8364c6d83fa8bbfa165701bb6416aa031deca6281bc8f70e16",
+        "at": "2026-12-04T07:55:09.712Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:03.937Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "82347d2e38af4214fee6c2982fb72d8e296347cd"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Deliver the cleanup corrections and qualify dedicated ext4 on Linux first. Extend the same authority model to macOS APFS once a Darwin actor is qualified, then to NTFS after native Windows daemon support exists. Each phase proves its own containment and recovery before enabling removal."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Require a qualified native mutation boundary",
+        "summary": "Disable legacy destructive authorization on shared roots while retaining observations and unresolved fences. Require a live, kernel-enforced namespace and writer boundary for all payload mutations, including recovery. Establish the actor protocol and qualify the boundary in isolated fixtures before admitting any target.",
+        "size": "L",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "An ordinary shared mount or mount substitution cannot reach rename or unlink.",
+          "Retained handles, an interrupted actor and a conflicting writer cannot cause deletion outside the admitted scope or of a substituted entry.",
+          "An unverified or revoked mutation boundary preserves pending claims and reports why destruction is disabled."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Held-handle namespace move and substitution are blocked by a qualified mutation domain",
+            "level": "integration"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Admit explicitly provisioned dedicated ext4 scopes",
+        "summary": "Extend S1 binding and S2 discovery with explicit per-scope ext4 admission. Bind the verified mount root, backing filesystem identity and scope key to trusted persistent control state. Keep quarantine inside the dedicated filesystem and sample pressure separately. A local provisioner may supply the mount, but a mount entry alone never grants deletion.",
+        "size": "L",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "The authority accepts a positively bound, independently mounted ext4 scope and rejects shared, missing, rebound, aliased or unapproved volumes.",
+          "Legacy scope records remain readable. Lease, launch, pin and registry semantics are preserved.",
+          "End-to-end qualification on the exact ext4 deployment verifies writer exclusion, real mount boundaries and retained handles before any positive activation. tmpfs is limited to isolated fixtures.",
+          "On reboot or replacement, reverify the backing volume independently of transient mount IDs. A missing or mismatched volume cannot settle old claims. Rollback must refuse incompatible pending progress."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Dedicated ext4 binding survives restart and rejects a substituted volume",
+            "level": "integration"
+          },
+          {
+            "name": "Native runtime qualification for exact filesystem and mandatory mutation boundary",
+            "level": "live"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Resume large registered cleanup under one claim",
+        "summary": "Add bounded native batches and durable intent/progress for large expired registered entries on qualified scopes. Verify each batch and settle the original claim once, after exact completion. Keep unregistered time proofs separate.",
+        "size": "L",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "An expired registered tree above the original scan bound is reclaimed across bounded batches under one claim and survives a restart between verified batches.",
+          "Ambiguous partial work, conflicting writers, pins and mount changes retain the claim.",
+          "No registered age shortcut is available to unregistered payloads."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Large registered tree resumes bounded cleanup under one authority claim",
+            "level": "integration"
+          },
+          {
+            "name": "Legacy claims, lease and pin races, unchanged age and pressure boundaries",
+            "level": "integration"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Persist fair discovery per scope",
+        "summary": "Rotate scope priority after a full pass and persist bounded, generation-bound enumeration progress for each admitted scope. Resume wide roots across restarts and keep registered discovery moving when the pressure checkpoint pool is full.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Fixed scope lists rotate first priority across completed sweeps.",
+          "Eligible entries past the first 4,096 names are discovered across bounded passes and restart.",
+          "Invalid or replaced cursors restart discovery without granting eligibility.",
+          "A page advances only after it is acknowledged against the same verified generation. Partial coverage remains explicit."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Full passes alternate first scope and wide roots resume after restart",
+            "level": "integration"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Retire settled recovery records",
+        "summary": "Reconcile journals, manifests, receipts and progress records after durable authority settlement. Retry interrupted retirement in bounded work after positive absence under the scope guard. Retirement uses a bounded cursor independent of payload discovery.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Settled records are reclaimed and remain reclaimable after interruption.",
+          "A live, ambiguous or foreign record remains untouched.",
+          "Recovery under quota or control-write faults preserves settlement evidence until positive retirement eligibility is established."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Durable settlement retires only its own records and restart retries interrupted retirement",
+            "level": "integration"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Add and qualify macOS APFS dedicated scopes",
+        "summary": "Use the existing Darwin daemon lifecycle with a native APFS volume backend. Verify backing volume identity, quota and shared-container pressure. Enable only after a real mutation and interruption qualification.",
+        "order": 6,
+        "size": "L",
+        "dependsOn": [
+          "t3",
+          "t4",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "A scope reports verified pressure when its quota or its shared container prevents growth.",
+          "Mount replacement, a nested foreign mount, a retained descriptor and an interrupted actor cannot bypass the authority fence.",
+          "No destructive capability is exposed before recorded Darwin qualification."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "APFS scope verifies volume identity and accounts for quota and container pressure"
+          },
+          {
+            "level": "live",
+            "name": "macOS APFS qualification with quota and shared-container pressure"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Add and qualify Windows NTFS dedicated scopes",
+        "summary": "Begin only when native Windows daemon lifecycle, IPC and packaging support is delivered. Add NTFS volume identity and containment and optionally qualify VHDX provisioning, keeping host backing pressure distinct.",
+        "order": 7,
+        "size": "L",
+        "dependsOn": [
+          "t6"
+        ],
+        "acceptanceChecks": [
+          "The separately tracked native Windows daemon prerequisite is verified before build admission.",
+          "Same- and cross-volume reparse points and mount substitutions cannot escape the admitted scope.",
+          "Writer exclusion and restart-safe recovery pass on the NTFS deployment before activation."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "NTFS scope rejects reparse escapes and preserves claims across worker replacement"
+          },
+          {
+            "level": "live",
+            "name": "Windows NTFS qualification after native daemon support"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Held-handle namespace move and substitution are blocked by a qualified mutation domain",
+        "coveredByTaskIds": [
+          "t1",
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Large registered tree resumes bounded cleanup under one authority claim",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Full passes alternate first scope and wide roots resume after restart",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Durable settlement retires only its own records and restart retries interrupted retirement",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Legacy claims, lease and pin races, unchanged age and pressure boundaries",
+        "coveredByTaskIds": [
+          "t2",
+          "t3",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Native runtime qualification for exact filesystem and mandatory mutation boundary",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "macOS APFS qualification with quota and shared-container pressure",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Windows NTFS qualification after native daemon support",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone correction. The originating S1 and S2 implementation are dependencies, not sibling Stories of this work item.",
+      "storiesCovered": [],
+      "findings": "Reuse S1 scope and claim ownership and S2 cleanup policy. Add explicit dedicated scope admission and qualify each platform's mutation and recovery path separately.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/QUALIFICATION.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md#3-contract-details"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md#6-error-paths"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md#4-data-model-changes"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md#8-migration"
+    }
+  ]
+}

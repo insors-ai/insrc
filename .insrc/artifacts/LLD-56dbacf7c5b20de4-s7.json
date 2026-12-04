@@ -1,0 +1,734 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796370203877-eu32lq",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T07:47:58.017Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 264018,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-03T05:29:09.014Z",
+    "epicHash": "56dbacf7c5b20de4",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s7",
+    "hldBaseRunId": "wf-1796365658678-tibrqm",
+    "hldEffectiveHash": "a299926f9605fc80456e8081163ea7e1a3c772eb68ee8bf68d1ba75d7b333439",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Reviewers and maintainers get one answer about which languages a repository contains",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "e9254a3fb2af44ffc58d7083171b0dc4aac9717c4f922a41142dac2f7df61b16",
+        "at": "2026-12-04T07:48:02.106Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story gives the build gate, the package tool and the analyzer one question about the registered languages: which projects a repository holds and how their tests are named and run, answered by the same claiming the security review uses and without running any hook. Each tool uses the answer only where a registered language claims what it is asking about and otherwise behaves as it does today. While no language is registered, nothing changes."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated data descriptor plus typed behaviour hooks. A shared core, not any language, owns the catalogue of known ecosystem markers, gathering (one walk of the whole repository in which every claiming unit runs, with no precedence), the coverage ledger whose every non-audited entry records its cause and what would resolve it, the coverage report, the stop decision, the public-only advisory client and the per-repo permission for running project tooling. One audit runner joins gathering, advisory lookup, the ledger, the report and the stop decision, and the security review step handler calls it as the review's only dependency audit: the previous collector is not called or wrapped, so an ecosystem with no unit, npm, pip-family and cargo included, stops the review. From its first release a stop returns no findings and no clean verdict, with no flag to turn that off. The build gate, the package tool and the analyzer read the descriptor data through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc10",
+          "name": "Repository contents query",
+          "purpose": "The one question the package tool, the build gate and the analyzer ask about described languages: which languages and projects a repository holds and what their test naming and commands are, answered by claiming only, without running any hook. The security review gets the same claims through gathering.",
+          "ownedByStory": "s7",
+          "consumedByStories": [
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface RepositoryContents {\n  readonly projects: readonly ClaimedProject[];\n  readonly testFilePatterns: readonly { readonly languageId: string; readonly pattern: string }[];\n  readonly commands: readonly { readonly languageId: string; readonly directory: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }[];\n}\ninterface RepositoryContentsQuery { contentsOf(repoPath: string, scope: 'root-only' | 'whole-repository'): Promise<RepositoryContents> }"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language and the base types later Stories share: the claimed project, the read-only file view, the tooling session types and the unreadable-setting marker. The descriptor declares skip directory names and, per project kind, how its graph is established and how long that may take.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];\n  readonly skipDirectoryNames: readonly string[];   // directory NAMES, never paths\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];       // regular-expression sources\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;          // sc3, same owner\n}\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor {\n  readonly projectKind: string;\n  readonly graphSource: 'files' | 'tooling';\n  readonly auditable: boolean;                     // false = recognised but not audited\n  readonly graphTimeoutMs: number;                 // how long establishing the graph may take\n}\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // repository-relative, read-only\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;   // GraphOutcome: sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;\n  compareVersions?(a: string, b: string): VersionOrder;   // only when versionScheme is 'custom'\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject): Promise<ToolingSession | ToolingRefusal> }\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }   // never treated as empty or as a default"
+        },
+        {
+          "id": "sc5",
+          "name": "Gathering contract",
+          "purpose": "How the whole repository is claimed and run: every claiming unit runs, no order decides anything, a failed or over-time unit is recorded against its language, the files read are reported, and claiming can be asked for without running any hook. Gathering takes no review targets: coverage always spans the whole repository.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5"
+          ],
+          "interfaceSketch": "interface ProjectGraph { readonly project: ClaimedProject; readonly dependencies: readonly ResolvedDependency[] }\ninterface UnitRun { readonly languageId: string; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface ClaimResult { readonly projects: readonly ClaimedProject[]; readonly ledger: CoverageLedger }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger; readonly filesRead: readonly string[] }   // units sorted by languageId\ninterface Gatherer { claim(repoPath: string): Promise<ClaimResult>; gather(repoPath: string): Promise<GatherResult> }\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }): Gatherer }"
+        }
+      ],
+      "boundary": {
+        "storyId": "s7",
+        "owns": [
+          "sc10"
+        ],
+        "depends": [
+          "sc1",
+          "sc5"
+        ],
+        "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo until each is migrated, characterization tests that pin those paths, and tests that show the contents query and gathering give the same claims for a described language."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The descriptor schema and its checker, the registry's storage and refusal messages, the schema-version rule, the default tooling session provider that refuses everything, the named version schemes behind VersionComparers, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests to check the schema before it is frozen."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits the repository (skip directory names, links not followed, depth bound, unreadable folders recorded), how claims are attributed, how a hook is guarded and abandoned at its declared time limit and its session closed, how a changed checkout is recorded as a failure, how files read are tracked, and the sort that makes registration order irrelevant."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the explicit all-audited line and the rendered text. It reads only the ledger."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "The definition of which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored in the repository's entry, validated and read, and the refusal to treat an unreadable setting as empty. It only decides: it calls no gatherer or service and is wired into no review."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service choice and batching, the provenance-to-outcome rules, how mirror declarations are stored and read, matching a version against an affected range with the unit's comparer, and the retry and timeout behaviour that makes a lookup unavailable."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the isolated runner behind a session (private workspace, read-only checkout, environment), the check that the checkout is unchanged on close, and the guidance that tells the user how to enable permission."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome becomes a ledger entry; how the content identity is computed with the existing content-identity function before and after the audit and over which files; changing the review rounds and report to take a complete audit where they take the previous collector's evidence today (identity re-verification and receipt identity, matched advisories as findings, the coverage section and limits where the unverified list is); the stopped response of the security review step; removing the handler's call to the previous collector, with no flag. The previous collector and its helpers are left in the repository unused by the review, for the TypeScript, Python and Rust epics to reuse or delete."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout, how a missing real tool makes a case skipped, the rule that a language is not declared complete from skipped cases alone, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase C — the report and one answer about a repository",
+      "nonFunctional": {
+        "performance": "Target, to be confirmed by measurement in the s2 and s5 designs and adjusted there if it does not hold: the repository is walked once per audit, and a walk of a 50,000-file repository completes within 10 seconds on a developer machine. Advisory lookups are batched at most 100 coordinates per request, run one at a time, and a lookup that has not answered within 60 seconds is unavailable. Each project's graph hook is bounded by the time limit its descriptor declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine. Project code runs only through a tooling session from the permission gate, which is off by default; reading lockfiles without running project code stays the default. Git-URL and tarball sources are never fetched. The repository walk follows no links. An unreadable settings file stops the review. A stopped audit returns no findings and no clean verdict.",
+        "observability": "Every non-audited outcome is a ledger entry with a cause, a detail and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The descriptor carries a schema version and the catalogue a version from their first release; an unknown descriptor version is refused by name. Per-repo settings live in the repository's own entry in the daemon's repo-config file, written only by the daemon."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "RepositoryContentsQuery.contentsOf",
+          "signature": "contentsOf(repoPath: string, scope: 'root-only' | 'whole-repository'): Promise<RepositoryContents>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Absolute path of the directory asked about.",
+              "optional": false
+            },
+            {
+              "name": "scope",
+              "type": "'root-only' | 'whole-repository'",
+              "purpose": "Whether only projects at that directory count, or all beneath it.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<RepositoryContents>",
+            "meaning": "The claimed projects in the scope; the test naming patterns of each language with such a project; and one commands record per language and directory, from the description."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "A directory that cannot be walked answers with whatever was claimed, possibly nothing; the gaps are logged."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "No hook is called and no tooling session is asked for.",
+            "The projects are exactly those gathering's claim reports for the same state, filtered by scope.",
+            "With no registered unit the answer is empty and nothing is read.",
+            "Results are sorted and do not depend on registration order."
+          ]
+        },
+        {
+          "name": "resolveCommandProfile",
+          "signature": "resolveCommandProfile(phase: 'implement' | 'validate', repoPath: string, configPath?: string): Promise<{ readonly ok: true; readonly profile: CommandProfile } | { readonly ok: false; readonly error: BuildStepError }>",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "'implement' | 'validate'",
+              "purpose": "The build phase, as today.",
+              "optional": false
+            },
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The repository.",
+              "optional": false
+            },
+            {
+              "name": "configPath",
+              "type": "string",
+              "purpose": "The settings file, as today.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ readonly ok: true; readonly profile: CommandProfile } | { readonly ok: false; readonly error: BuildStepError }>",
+            "meaning": "The profile the phase is gated by, now resolved with the repository's described contents."
+          },
+          "errors": [
+            {
+              "type": "BuildStepError",
+              "condition": "An invalid or unreadable command setting, as today."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A repository command setting still wins over any default.",
+            "When any root marker of the present rule is claimed by no registered language, or no registered language claims the root, the profile is exactly today's.",
+            "When exactly one registered language claims the root and every present root marker is among its claimed files, its description gives the test file naming, and, without a setting, the commands and result format with source 'language-description'; if it states only one of the two commands the source is 'none' with that reason.",
+            "When two or more registered languages claim the root and no marker is unclaimed, there are no default commands and the reason names them."
+          ]
+        },
+        {
+          "name": "detectManager",
+          "signature": "detectManager(cwd: string): Promise<Manager | undefined>",
+          "parameters": [
+            {
+              "name": "cwd",
+              "type": "string",
+              "purpose": "The package tool's working directory.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<Manager | undefined>",
+            "meaning": "The manager to use, or undefined."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "When registered languages claim files at cwd that the present rule looks for, their project kinds that are manager names decide: exactly one is used, several give undefined, none falls back to the present rule.",
+            "Otherwise the present precedence decides, unchanged.",
+            "When nothing is detected and registered languages claim projects at cwd, the tool's failure names each language and project kind and says it has no commands for it.",
+            "A manager passed explicitly is used as today."
+          ]
+        },
+        {
+          "name": "runTestLocate",
+          "signature": "runTestLocate(exp: Exploration, ctx: ExplorationRunnerContext): Promise<TestLocateOutput>",
+          "parameters": [
+            {
+              "name": "exp",
+              "type": "Exploration",
+              "purpose": "The exploration, as today.",
+              "optional": false
+            },
+            {
+              "name": "ctx",
+              "type": "ExplorationRunnerContext",
+              "purpose": "The runner context, as today.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<TestLocateOutput>",
+            "meaning": "The same output, with described test files included."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Every file counted as a test today is still counted.",
+            "A file is also counted when it lies under a registered language's project and matches one of that language's naming patterns against its repository-relative path."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "RepositoryContents, RepositoryContentsQuery",
+        "change": "new",
+        "details": "The sc10 types exactly as sketched, in the language-coverage module, implemented over gathering's claim with the shipped registry, the marker catalogue and the refusing tooling provider.",
+        "callSites": [
+          "src/daemon/steps/build-step/validation-checks.ts:77-124",
+          "src/daemon/tools/builtins/pkg/index.ts:58-88",
+          "src/analyze/explore/test-locate.ts:95-115"
+        ]
+      },
+      {
+        "entity": "CommandProfile",
+        "change": "field-modify",
+        "details": "It gains an optional languageId and optional testFilePatterns, and its commandsSource gains 'language-description'. The rule that commands are empty exactly when the source is 'none' is kept. Where testFilePatterns are present they decide which touched files are tests, wherever the build gate asks today whether a project names its own test files, and the implement and validate prompts name the description's commands.",
+        "callSites": [
+          "src/daemon/steps/build-step/validation-checks.ts:77-124",
+          "src/daemon/steps/build-step/validation-checks.ts:352-362"
+        ]
+      },
+      {
+        "entity": "command profile resolution",
+        "change": "invariant-change",
+        "details": "commandProfileOf and resolveCommandProfile are synchronous today and become asynchronous, and the check-plan and prompt functions that default to resolving a profile themselves take it from their caller, so every part of a phase uses the one resolved at its start. detectProjectType itself is unchanged.",
+        "callSites": [
+          "src/daemon/steps/build-step/validation-checks.ts:894-904",
+          "src/daemon/steps/build-step/validation-checks.ts:352-362"
+        ]
+      },
+      {
+        "entity": "build setup shown in repository settings",
+        "change": "field-modify",
+        "details": "For a repository whose root a registered language claims under the same rule, the setup reports source 'language-description' and offers no typical commands, and adding the repository stores no defaults over it. Otherwise it is as today.",
+        "callSites": [
+          "src/daemon/repo-settings.ts:194",
+          "src/daemon/repo-settings.ts:226"
+        ]
+      },
+      {
+        "entity": "package tool detection",
+        "change": "invariant-change",
+        "details": "The fixed lockfile precedence applies only to files no registered language claims; claimed ones are decided by the claiming descriptions without precedence.",
+        "callSites": [
+          "src/daemon/tools/builtins/pkg/index.ts:41-52",
+          "src/daemon/tools/builtins/pkg/index.ts:58-88"
+        ]
+      },
+      {
+        "entity": "analyzer test-file rule",
+        "change": "invariant-change",
+        "details": "The generic path and stem patterns stay for every file; described naming patterns add to them under that language's projects.",
+        "callSites": [
+          "src/analyze/explore/test-locate.ts:47-48",
+          "src/analyze/explore/test-locate.ts:95-115"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc10",
+        "role": "implements",
+        "howDetails": "Implements RepositoryContentsQuery and switches the build gate, the package tool and the analyzer to it for what registered languages claim."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Calls Gatherer.claim only; it never gathers."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads descriptions through the registry. It needs two statements from the s1 design: one shipped registry, built from the repository's list of language units and empty today, that every consumer reads; and that a testFileNaming pattern is matched against a repository-relative path written with '/'."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The directory asked about is missing or cannot be walked in whole or part.",
+          "detection": "Gathering's claim answers with walk-incomplete entries, which the query counts.",
+          "response": "The answer holds whatever was claimed and the gaps are logged; each tool then behaves as it does for what is not claimed.",
+          "userImpact": "A tool may fall back to its present behaviour for an unreadable part; the security review, which reads the entries, still stops on it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The contents query fails unexpectedly while a tool is asking.",
+          "detection": "The call is awaited inside the tool's existing error handling.",
+          "response": "The build phase returns its error and does not gate on a guessed profile; the package tool and the analyzer report the failure in their existing result.",
+          "userImpact": "A fault is visible and no wrong commands are run.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A registered language's description gives a test command but no typecheck command, or the reverse.",
+          "detection": "Resolution checks both commands of the claiming description before using them.",
+          "response": "The source is 'none' with the reason naming the language and the missing command.",
+          "userImpact": "The gate says why it has nothing to run instead of running half a check; setting both commands in the repository resolves it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Two or more registered languages claim the root and no marker is left unclaimed.",
+          "detection": "Resolution counts the distinct languages among root projects.",
+          "response": "No default commands, project source 'none', with the languages named.",
+          "userImpact": "The owner states the commands in the repository settings; neither language is preferred.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Registered languages claim a package-tool directory with several manager project kinds.",
+          "detection": "detectManager collects the distinct claimed kinds that are manager names.",
+          "response": "No manager is detected and the failure asks for an explicit one, naming the claims.",
+          "userImpact": "The user chooses rather than having one chosen by order.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A registered language the package tool has no commands for claims the directory.",
+          "detection": "detectManager finds nothing and the described projects at cwd are non-empty.",
+          "response": "The failure names the language and project kind and says the package tool cannot operate on it.",
+          "userImpact": "The same languages are reported as elsewhere, with an honest limit.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No language is registered.",
+          "expected": "Every tool behaves byte for byte as today, and the query reads nothing."
+        },
+        {
+          "input": "A Node repository with no registered language claiming its files.",
+          "expected": "Exactly today's gate, package detection and test rule, whatever other languages are registered."
+        },
+        {
+          "input": "A root holding package.json, claimed by nothing, and a registered language's file.",
+          "expected": "Today's profile, because a root marker is unclaimed."
+        },
+        {
+          "input": "A root claimed by one registered language whose markers the present rule lists, such as a Gradle build file.",
+          "expected": "Its description's commands and test naming."
+        },
+        {
+          "input": "A repository command setting on a repository a registered language claims at the root.",
+          "expected": "The setting's commands, with the description's test file naming."
+        },
+        {
+          "input": "A registered language claiming only a subdirectory.",
+          "expected": "The build gate's root profile is today's; the analyzer counts its test files under that subdirectory."
+        },
+        {
+          "input": "A file matching both the analyzer's generic rule and a described pattern.",
+          "expected": "Counted once."
+        },
+        {
+          "input": "A described pattern matching a file outside that language's projects.",
+          "expected": "Not counted because of that pattern."
+        },
+        {
+          "input": "The package tool run in a directory that is not a registered repository.",
+          "expected": "The query answers for that directory all the same."
+        },
+        {
+          "input": "Adding a repository whose root a registered language claims.",
+          "expected": "No typical commands are stored over its description."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A root with markers of two types gets no guessed type or default commands.",
+          "source": "c1"
+        },
+        {
+          "text": "A repository command setting wins over any default, and an invalid or unreadable one is an error before anything runs.",
+          "source": "c1"
+        },
+        {
+          "text": "The package tool's lockfile precedence and bare-manifest rules are unchanged for files no registered language claims.",
+          "source": "c2"
+        },
+        {
+          "text": "Every file the analyzer counts as a test today is still counted, and ignored files stay left out.",
+          "source": "c3"
+        },
+        {
+          "text": "A project's default commands come from its type or description, never from guessing at a subdirectory.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through npm test; fixture repositories are built in temporary directories",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Pin today's behaviour of the three tools before changing them, then prove the described cases.",
+          "subjects": [
+            "characterization: detectProjectType, command profiles, trivial-route test files, detectManager and the analyzer's test matching for npm, pip-family and cargo fixtures, run with no unit and with an unrelated unit registered",
+            "contentsOf: empty registry reads nothing, root-only and whole-repository scope, patterns and commands per language and directory, no hook called, order independence",
+            "profile resolution: setting wins, one claiming language, unclaimed marker, two languages, one command only",
+            "package detection: claimed manager kinds, several, none, and the failure naming an unsupported language",
+            "analyzer: described patterns add under that language's projects only",
+            "repository settings setup and add for a described root"
+          ],
+          "fixturesNeeded": [
+            "temporary repositories for each layout",
+            "stub units built from the s1 draft descriptors plus one that claims package.json",
+            "the existing indexed-entity fixtures of the analyzer tests"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove one described language gets the same answer from all four askers.",
+          "subjects": [
+            "for a stub language added by description alone: gathering's claim, the build gate profile, the package tool's detection message and the analyzer's test files agree on the project, its commands and its test naming, with no tool-specific code for it"
+          ],
+          "fixturesNeeded": [
+            "a stub description of an invented language registered only in the test",
+            "a fixture repository in that language"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof of the sc10 shapes and that every caller of profile resolution awaits it.",
+          "subjects": [
+            "RepositoryContents and RepositoryContentsQuery shapes; the asynchronous profile signature at every caller"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac22",
+          "provingTests": [
+            "one-answer.test.ts: a described language gives the same projects to gathering and the contents query, and the same commands and test naming to the build gate and the analyzer",
+            "contents-query.test.ts: the contents query's projects equal claim's for the same fixture"
+          ]
+        },
+        {
+          "criterionId": "ac23",
+          "provingTests": [
+            "legacy-behaviour.test.ts: build gate, package tool and analyzer answers for npm, pip-family and cargo fixtures are unchanged with no unit and with an unrelated unit registered"
+          ]
+        },
+        {
+          "criterionId": "ac24",
+          "provingTests": [
+            "one-answer.test.ts: an invented language registered by description alone is answered by all four with no code naming it"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The build gate tells a project's type from root markers and gives default commands to Node alone, resolving its profile synchronously; the package tool picks one of eight managers by a fixed lockfile precedence; the analyzer applies one generic test-file pattern to every language; the repository settings suggest typical commands by type (s1 analyze bundles).",
+      "stateAfter": "A contents query over gathering's claim exists, and the build gate, repository settings, package tool and analyzer use it for what registered languages claim. While no language is registered each behaves as before. Profile resolution is asynchronous.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add characterization tests that pin the present answers of the build gate, repository settings, package tool and analyzer for npm, pip-family and cargo fixtures.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the contents query over gathering's claim with its tests; this needs gathering and the shipped registry in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Make profile resolution asynchronous at every caller with no change of behaviour, keeping the characterization tests passing.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Switch the build gate and repository settings, then the package tool, then the analyzer, to the query for claimed cases, each with its tests, and add the one-answer tests.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "With no registered language every answer is unchanged. The profile resolution functions change from synchronous to asynchronous inside the daemon. The repository settings payload can carry the source 'language-description', which only appears once a language is registered; the JetBrains settings model treats any source other than 'none' as having commands.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Answer from gathering's claim, and switch a tool only where a described language claims what it asks about",
+        "oneLineSummary": "contentsOf is a thin view over sc5's claim, and each tool keeps its present path unless a registered language claims the thing in question.",
+        "approach": "contentsOf calls the gatherer's claim, which runs no hook, keeps the projects in the asked scope, and adds each claiming language's test naming and commands from its description; with no registered unit it answers empty without walking. The build gate uses a language's description only for a root claimed by exactly one described language with no legacy marker left unclaimed; the package tool uses a described project kind only where it is one of its known managers and otherwise names the described project it cannot operate on; the analyzer additionally counts files matching a described language's test naming under that language's projects.",
+        "pros": [
+          "The tools and the security review claim by the same code, so they cannot disagree about projects.",
+          "Behaviour for anything no unit claims is the present code path, unchanged.",
+          "Costs nothing while no unit is registered."
+        ],
+        "cons": [
+          "A root-only question still walks the whole repository.",
+          "Without source suffixes the analyzer can only add described test files, not replace its general rule."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Give contentsOf its own light scanner",
+        "oneLineSummary": "contentsOf reads only the directories it needs and applies the claim rules itself.",
+        "approach": "contentsOf lists the root, or walks the repository for the whole scope, with its own small scanner that applies each descriptor's claim rules and skip names. The tools switch as in the first shape.",
+        "pros": [
+          "A root-only question costs one directory listing."
+        ],
+        "cons": [
+          "A second implementation of claiming that can drift from gathering, which is the inconsistency this Story is meant to remove.",
+          "Link, skip and project-forming rules would have to be repeated."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A second implementation of claiming can drift from gathering, and the Story is given gathering's claim to consume."
+      },
+      {
+        "id": "a3",
+        "name": "Merge described markers into each tool's existing tables",
+        "oneLineSummary": "At start-up each tool's own marker and pattern tables are extended with the descriptors' file names and patterns.",
+        "approach": "No query is built. The build gate's marker table, the package tool's manager detection and the analyzer's test pattern each read the registered descriptors and add their claimed file names and test naming to their existing tables; the commands come from the descriptor.",
+        "pros": [
+          "The smallest change to each tool and no walking."
+        ],
+        "cons": [
+          "Each tool still decides claims its own way, so a nested or suffix-claimed project is answered differently from the security review.",
+          "sc10, the one query the HLD gives these tools, would not exist."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Each tool would keep claiming its own way, so a described language could get different answers, and the one query the HLD asks for would not exist."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "s1 design change needed: one shipped registry, built from the repository's list of language units and empty today, must exist for every consumer to read, and a testFileNaming pattern must be stated as matched against a repository-relative path.",
+      "Source files of a language: without declared source file suffixes the analyzer can only add described test files to its general rule, so it can count more test files than the build gate. Adding sourceSuffixes to the language description (an HLD amendment) would close this, and would also let the coverage report and required coverage leave out the source files of described languages. Decide.",
+      "A root-only question walks the whole directory once any language is registered, including a large directory the package tool is run in. Confirm, or give claim a way to limit its depth (an HLD amendment to the gathering contract).",
+      "The package tool has no commands for a newly described language and says so; adding package operations per language is not part of this Epic."
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic has an approved BUILD yet, so there is nothing already built to analyse.",
+      "storiesCovered": [],
+      "findings": "Nothing built yet in this Epic to analyse.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts:353",
+      "quotedText": "export function commandProfileOf(repoPath: string, configPath?: string): CommandProfile {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/tools/builtins/pkg/index.ts:58",
+      "quotedText": "async function detectManager(cwd: string): Promise<Manager | undefined> {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/analyze/explore/test-locate.ts:47",
+      "quotedText": "const TEST_PATH_RX = /(^|\\/)(tests?|__tests__|test|spec|specs)\\/|(^|\\/)(test_|spec_)/i;"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-56dbacf7c5b20de4.json"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-56dbacf7c5b20de4.json"
+    }
+  ]
+}

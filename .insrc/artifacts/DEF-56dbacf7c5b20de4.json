@@ -53,6 +53,22 @@
       "description": "",
       "references": [],
       "attachments": []
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open",
+        "s2": "open",
+        "s3": "open",
+        "s4": "open",
+        "s5": "open",
+        "s6": "open",
+        "s7": "open",
+        "s9": "open",
+        "s8": "open"
+      },
+      "lastSyncedAt": "2026-12-04T14:12:58.222Z"
     }
   },
   "body": {

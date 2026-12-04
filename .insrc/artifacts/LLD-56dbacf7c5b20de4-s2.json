@@ -1,0 +1,1022 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796368468516-08yrvb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T07:21:13.914Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 394046,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-03T05:29:09.014Z",
+    "epicHash": "56dbacf7c5b20de4",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1796365658678-tibrqm",
+    "hldEffectiveHash": "a299926f9605fc80456e8081163ea7e1a3c772eb68ee8bf68d1ba75d7b333439",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Review every language a repository contains",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "eae371f4ea5a564624b8f9a9a4131cbee10481a0ff4fd42a44e223d024af32de",
+        "at": "2026-12-04T07:21:17.943Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story builds gathering: one pass over the whole repository that finds every project any registered language claims, runs each language's graph reading one project at a time under its declared time limit, and records every gap in the coverage ledger. It can also answer who claims what without running anything. Nothing in a review calls it yet."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated data descriptor plus typed behaviour hooks. A shared core, not any language, owns the catalogue of known ecosystem markers, gathering (one walk of the whole repository in which every claiming unit runs, with no precedence), the coverage ledger whose every non-audited entry records its cause and what would resolve it, the coverage report, the stop decision, the public-only advisory client and the per-repo permission for running project tooling. One audit runner joins gathering, advisory lookup, the ledger, the report and the stop decision, and the security review step handler calls it as the review's only dependency audit: the previous collector is not called or wrapped, so an ecosystem with no unit, npm, pip-family and cargo included, stops the review. From its first release a stop returns no findings and no clean verdict, with no flag to turn that off. The build gate, the package tool and the analyzer read the descriptor data through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc5",
+          "name": "Gathering contract",
+          "purpose": "How the whole repository is claimed and run: every claiming unit runs, no order decides anything, a failed or over-time unit is recorded against its language, the files read are reported, and claiming can be asked for without running any hook. Gathering takes no review targets: coverage always spans the whole repository.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5"
+          ],
+          "interfaceSketch": "interface ProjectGraph { readonly project: ClaimedProject; readonly dependencies: readonly ResolvedDependency[] }\ninterface UnitRun { readonly languageId: string; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface ClaimResult { readonly projects: readonly ClaimedProject[]; readonly ledger: CoverageLedger }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger; readonly filesRead: readonly string[] }   // units sorted by languageId\ninterface Gatherer { claim(repoPath: string): Promise<ClaimResult>; gather(repoPath: string): Promise<GatherResult> }\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }): Gatherer }"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language and the base types later Stories share: the claimed project, the read-only file view, the tooling session types and the unreadable-setting marker. The descriptor declares skip directory names and, per project kind, how its graph is established and how long that may take.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];\n  readonly skipDirectoryNames: readonly string[];   // directory NAMES, never paths\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];       // regular-expression sources\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;          // sc3, same owner\n}\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor {\n  readonly projectKind: string;\n  readonly graphSource: 'files' | 'tooling';\n  readonly auditable: boolean;                     // false = recognised but not audited\n  readonly graphTimeoutMs: number;                 // how long establishing the graph may take\n}\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // repository-relative, read-only\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;   // GraphOutcome: sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;\n  compareVersions?(a: string, b: string): VersionOrder;   // only when versionScheme is 'custom'\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject): Promise<ToolingSession | ToolingRefusal> }\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }   // never treated as empty or as a default"
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in. Every entry that is not audited records its cause and what would resolve it, so the report and the stop decision read the same facts and nothing has to be inferred from text.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ],
+          "interfaceSketch": "type CoverageCause =\n  | 'ecosystem-unrecognised' | 'ecosystem-not-audited'\n  | 'graph-not-established' | 'unit-failed' | 'walk-incomplete' | 'tooling-refused'\n  | 'advisory-unavailable' | 'version-uncomparable'\n  | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }   // subject: project, ecosystem or coordinate\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed'; readonly cause: CoverageCause; readonly notCheckedReason?: NotCheckedReason; readonly detail: string; readonly toResolve: string });\ninterface CoverageLedger {\n  readonly entries: readonly CoverageEntry[];\n  readonly unclaimedFiles: readonly string[];      // files no unit claims and no catalogue marker names\n}"
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, provenance, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph hook returns, and how versions are compared for a unit, including the answer 'uncomparable'.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly reason?: string }   // reason required when not established\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }   // LanguageUnit: sc1, same owner"
+        },
+        {
+          "id": "sc4",
+          "name": "Known-ecosystem marker catalogue",
+          "purpose": "The maintained list of files that show an ecosystem is present, so one that no unit claims is named with its location and what would make it supported, and an unclaimed file that is not a marker is not mistaken for an ecosystem. An ecosystem missing from the list goes undetected, and the catalogue states that limit.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "interface EcosystemMarker { readonly ecosystem: string; readonly fileNamePattern: string; readonly toSupport: string }\ninterface MarkerCatalogue { readonly version: number; readonly knownLimit: string; match(fileName: string): readonly EcosystemMarker[] }"
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc5"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "internal": "How the walk visits the repository (skip directory names, links not followed, depth bound, unreadable folders recorded), how claims are attributed, how a hook is guarded and abandoned at its declared time limit and its session closed, how a changed checkout is recorded as a failure, how files read are tracked, and the sort that makes registration order irrelevant."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The descriptor schema and its checker, the registry's storage and refusal messages, the schema-version rule, the default tooling session provider that refuses everything, the named version schemes behind VersionComparers, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests to check the schema before it is frozen."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the explicit all-audited line and the rendered text. It reads only the ledger."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "The definition of which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored in the repository's entry, validated and read, and the refusal to treat an unreadable setting as empty. It only decides: it calls no gatherer or service and is wired into no review."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service choice and batching, the provenance-to-outcome rules, how mirror declarations are stored and read, matching a version against an affected range with the unit's comparer, and the retry and timeout behaviour that makes a lookup unavailable."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the isolated runner behind a session (private workspace, read-only checkout, environment), the check that the checkout is unchanged on close, and the guidance that tells the user how to enable permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo until each is migrated, characterization tests that pin those paths, and tests that show the contents query and gathering give the same claims for a described language."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome becomes a ledger entry; how the content identity is computed with the existing content-identity function before and after the audit and over which files; changing the review rounds and report to take a complete audit where they take the previous collector's evidence today (identity re-verification and receipt identity, matched advisories as findings, the coverage section and limits where the unverified list is); the stopped response of the security review step; removing the handler's call to the previous collector, with no flag. The previous collector and its helpers are left in the repository unused by the review, for the TypeScript, Python and Rust epics to reuse or delete."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout, how a missing real tool makes a case skipped, the rule that a language is not declared complete from skipped cases alone, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase B — gathering, advisories and the permission gate",
+      "nonFunctional": {
+        "performance": "Target, to be confirmed by measurement in the s2 and s5 designs and adjusted there if it does not hold: the repository is walked once per audit, and a walk of a 50,000-file repository completes within 10 seconds on a developer machine. Advisory lookups are batched at most 100 coordinates per request, run one at a time, and a lookup that has not answered within 60 seconds is unavailable. Each project's graph hook is bounded by the time limit its descriptor declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine. Project code runs only through a tooling session from the permission gate, which is off by default; reading lockfiles without running project code stays the default. Git-URL and tarball sources are never fetched. The repository walk follows no links. An unreadable settings file stops the review. A stopped audit returns no findings and no clean verdict.",
+        "observability": "Every non-audited outcome is a ledger entry with a cause, a detail and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The descriptor carries a schema version and the catalogue a version from their first release; an unknown descriptor version is refused by name. Per-repo settings live in the repository's own entry in the daemon's repo-config file, written only by the daemon."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "GathererFactory.create",
+          "signature": "create(parts: { readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }): Gatherer",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "{ readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }",
+              "purpose": "The registered units, the ecosystem marker catalogue and the provider of tooling sessions.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Gatherer",
+            "meaning": "A gatherer that holds the three parts and no state between calls."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The registry is read at each call of the gatherer, so a unit registered after creation is included."
+          ]
+        },
+        {
+          "name": "Gatherer.claim",
+          "signature": "claim(repoPath: string): Promise<ClaimResult>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Absolute path of the repository's root.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ClaimResult>",
+            "meaning": "Every project claimed by any registered unit, sorted by directory, languageId and projectKind, and a ledger holding the walk gaps, the unrecognised ecosystem markers, the recognised but not audited projects and the list of unclaimed files."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "A root that is missing, not a directory or unreadable is answered with no projects and one walk-incomplete entry for the path '.'."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "No hook is called and no tooling session is asked for.",
+            "No link is followed.",
+            "The result does not depend on the order in which units were registered."
+          ]
+        },
+        {
+          "name": "Gatherer.gather",
+          "signature": "gather(repoPath: string): Promise<GatherResult>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Absolute path of the repository's root.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GatherResult>",
+            "meaning": "One UnitRun per unit that claimed at least one project, sorted by languageId, with the graph of every project whose graph was established; the ledger of claim plus an entry for every project whose graph was not established, was refused or failed; and filesRead: the repository-relative paths of every claimed manifest and lockfile and every file a hook read, sorted and without repeats."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "A hook that throws, overruns its limit or returns a malformed outcome, a refused tooling session, a session that cannot be closed and a changed checkout are all recorded in the UnitRun and the ledger."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "It takes no review targets; the whole repository is covered.",
+            "Projects and ledger entries other than run results are exactly those claim would report for the same repository state.",
+            "Hooks run one at a time, ordered by languageId, directory and projectKind.",
+            "Each auditable project is run exactly once; a project kind that is not auditable is never run.",
+            "A UnitRun outcome is 'failed' if any of its projects failed, otherwise 'could-not-run' if any was refused a tooling session, otherwise 'completed'.",
+            "A successful project adds no ledger entry; the audit records what became of its dependencies."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ProjectGraph, UnitRun, ClaimResult, GatherResult, Gatherer, GathererFactory",
+        "change": "new",
+        "details": "The sc5 types exactly as sketched, in the language-coverage module. ProjectGraph exists only for a project whose hook answered established with well-formed dependencies. UnitRun.failure is present when the outcome is not 'completed' and names each affected project and why.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "repository snapshot (internal)",
+        "change": "new",
+        "details": "One walk per call lists every regular file and link without following any link, using asynchronous directory reads so the process stays responsive. A directory is not entered when its name is .git, .hg, .svn, node_modules, .venv or __pycache__, or when at least one unit is registered and every registered unit lists the name in skipDirectoryNames. Directories nested deeper than 64 levels are not entered. Nested checkouts are walked like any other directory. A walk-incomplete entry with state 'unavailable' is recorded for each directory that cannot be read, for the depth limit, for a linked directory whose target is outside the repository, unresolvable or not itself walked, and for any link whose name a unit claims or the catalogue names.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148",
+          "src/workflow/security-review/content-identity.ts:61-156"
+        ]
+      },
+      {
+        "entity": "claim attribution (internal)",
+        "change": "new",
+        "details": "A unit sees a file only when no directory above it, inside the repository, has one of that unit's skipDirectoryNames. Projects are formed per unit and directory. Each matching lockfile rule makes its project kind a candidate and puts the lockfile in that project. A matching manifest joins every candidate kind that also lists it as a manifest; if it lists none of them it forms the project of the first manifest rule, in the descriptor's order, that matches it. Units are never compared with one another, so two units claiming one directory each get their projects. ClaimedProject.directory is repository-relative with '.' for the root; its manifests and lockfiles are repository-relative paths.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "unrecognised markers and unclaimed files",
+        "change": "new",
+        "details": "A file whose name the catalogue marks gets one entry per marker, state 'not-recognised', cause 'ecosystem-unrecognised', languageId null, only when no registered unit has a claim rule matching that name; a name some unit claims but ignores under its own skip names is not reported. unclaimedFiles lists, sorted, every walked file and file link that matches no unit's claim rule and no marker, including ordinary source files.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "guarded hook run (internal)",
+        "change": "new",
+        "details": "A 'files' project calls readGraph with a file view; a 'tooling' project asks the provider for a session, calls resolveWithTooling and always closes the session. The project's graphTimeoutMs covers obtaining the session and running the hook; a run that finishes after the limit counts as over time even if it blocked the process. On expiry the view stops answering, the session is closed and any later result or rejection is discarded. Closing a session is itself limited to 30 seconds. Entries: a refusal is state 'refused', cause 'tooling-refused'; a throw, overrun, malformed outcome, failed or over-time close or changed checkout is state 'failed', cause 'unit-failed', and discards the graph; established false is state 'unavailable', cause 'graph-not-established' with the hook's reason.",
+        "callSites": [
+          "src/daemon/db/drivers/rdbms-common.ts:2278",
+          "src/indexer/embedder.ts:78"
+        ]
+      },
+      {
+        "entity": "file view over the snapshot",
+        "change": "new",
+        "details": "The RepositoryFiles given to a files hook. list answers the immediate entries of a walked directory, sorted, with a trailing '/' on directory names, and an empty list for any other path. read answers only a walked regular file, resolves it and refuses it if it no longer resolves to that same path inside the repository, reads it as text in the same operation, and records the path in filesRead.",
+        "callSites": [
+          "src/workflow/security-review/content-identity.ts:61-156"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc5",
+        "role": "implements",
+        "howDetails": "Implements Gatherer and GathererFactory in the language-coverage module with the walk, attribution, guarded runs and file view described above. Ledger entries and lists are sorted so equal repositories give equal results."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads descriptors and hooks through the registry and the tooling provider. It relies on two readings of sc1 that the s1 design must state: a descriptor may list one fileName in several claim rules and their order decides the default kind, and RepositoryFiles.list marks directory names with a trailing '/'."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Builds entries with the sc2 states and causes. It produces no 'audited', 'in-repository', 'not-checked', advisory or version entries; those follow from the graphs it returns."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Checks each GraphOutcome against the sc3 shape and passes established dependencies through unchanged."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Calls match for each walked file name and uses each marker's ecosystem and toSupport in the entry."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The repository root is missing, is not a directory or cannot be read.",
+          "detection": "The walk's first directory read fails or the root's type check says it is not a directory.",
+          "response": "claim and gather answer with no projects, no unit runs, an empty unclaimed list and one entry for path '.', state 'unavailable', cause 'walk-incomplete'.",
+          "userImpact": "The repository is never reported as covered; the entry names the root and the system's reason.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A directory below the root cannot be read.",
+          "detection": "The asynchronous directory read rejects.",
+          "response": "One walk-incomplete entry for that directory with the reason; the walk continues elsewhere.",
+          "userImpact": "The reviewer sees which directory was not looked at instead of losing it silently, as the existing walk does.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A link is met that coverage depends on: a linked directory leading outside the repository, nowhere or into a directory that is not walked, or a link named like a claimed file or marker.",
+          "detection": "The directory entry's type says it is a link; its target is resolved only to compare it with the root and the walked directories, and its name is matched against claim rules and the catalogue.",
+          "response": "Nothing behind it is read or descended into; one walk-incomplete entry names the link.",
+          "userImpact": "Linked content is visibly uncovered, and the entry says to replace the link or bring the target into the repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The walk reaches a directory more than 64 levels below the root.",
+          "detection": "The walk carries each directory's depth and compares it before reading.",
+          "response": "That directory is not entered and gets one walk-incomplete entry.",
+          "userImpact": "An extreme or hostile tree cannot run without bound, and what was left out is named.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook or the tooling provider throws or rejects.",
+          "detection": "The guarded run awaits the call inside a handler that catches both a synchronous throw and a rejection.",
+          "response": "The project gets an entry, state 'failed', cause 'unit-failed', with the message; its UnitRun is 'failed'; the next project runs.",
+          "userImpact": "One broken language cannot stop the others, and the repository is not reported as covered.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A run takes longer than the project kind's graphTimeoutMs.",
+          "detection": "A timer is raced against the run, and the elapsed time is compared with the limit when the run finishes.",
+          "response": "The view stops answering, any session is closed, later results and rejections are discarded, and the project is recorded as failed with the limit named.",
+          "userImpact": "A stuck language is abandoned and named; the other languages complete. A hook that blocks the process synchronously is only recorded once it returns, because it cannot be interrupted.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook returns something that is not a well-formed GraphOutcome.",
+          "detection": "The outcome is checked field by field: established is a boolean, dependencies is an array whose items have a full coordinate, a boolean direct and a known source, and a false established carries a non-empty reason.",
+          "response": "Recorded as failed with cause 'unit-failed' naming the first bad field; nothing from the outcome is passed on.",
+          "userImpact": "A faulty unit cannot feed half-formed coordinates into the advisory lookup.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook answers that the graph was not established.",
+          "detection": "The outcome's established field is false.",
+          "response": "An entry with state 'unavailable', cause 'graph-not-established', carrying the hook's reason; the unit's outcome is not changed by it.",
+          "userImpact": "The reviewer sees which project could not be resolved and why.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The tooling provider refuses a session.",
+          "detection": "The answer of sessionFor carries a reason and no run method.",
+          "response": "The hook is not called; an entry with state 'refused', cause 'tooling-refused', carries the provider's detail; the UnitRun is 'could-not-run' unless another project failed.",
+          "userImpact": "The reviewer learns that permission or the tool is missing rather than seeing an empty result.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Closing a session fails, does not finish within 30 seconds, or reports that the checkout changed.",
+          "detection": "close is awaited with its own limit inside a handler, and its checkoutUnchanged field is read.",
+          "response": "The project is recorded as failed with cause 'unit-failed', saying what happened, and any graph the run produced is discarded.",
+          "userImpact": "Results from a run that may have altered the user's files are never used, and the user is told the checkout needs checking.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A hook reads a path that is outside the repository, was not walked, is a link, or no longer resolves to the walked file.",
+          "detection": "The view looks the normalised path up in the snapshot and compares the resolved path with the expected one immediately before reading.",
+          "response": "The read rejects with a message naming the path and nothing is added to filesRead; if the hook lets it pass, the project is recorded as failed.",
+          "userImpact": "A hostile repository or a faulty hook cannot read files outside what was walked.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No unit is registered.",
+          "expected": "No projects; every catalogue marker found outside the fixed skipped directories is 'not-recognised'; all other walked files are unclaimed."
+        },
+        {
+          "input": "A directory holds package.json and pnpm-lock.yaml, claimed by one unit whose rules list package.json for the npm kind first and also for the pnpm kind.",
+          "expected": "One pnpm project holding both files; no npm project."
+        },
+        {
+          "input": "A directory holds package-lock.json, pnpm-lock.yaml and package.json.",
+          "expected": "Two projects, npm and pnpm, each holding package.json and its own lockfile; neither is preferred."
+        },
+        {
+          "input": "A directory holds pom.xml and a Gradle lockfile claimed by one unit, where pom.xml is listed only for the maven kind.",
+          "expected": "A Gradle project from the lockfile and a separate maven project from pom.xml."
+        },
+        {
+          "input": "TypeScript at the root, a second npm project in a subdirectory and a Gradle project, with units for both languages.",
+          "expected": "Three projects reported by directory and kind, two UnitRuns."
+        },
+        {
+          "input": "Two units claim the same files in one directory, registered in either order.",
+          "expected": "Both run, and the results are identical for both orders."
+        },
+        {
+          "input": "A unit skips 'build' and another unit's project lives under a directory of that name.",
+          "expected": "The second unit claims and runs it; the first does not see anything there."
+        },
+        {
+          "input": "A file a unit claims lies only under a directory that unit skips, and no other unit claims its name.",
+          "expected": "No project, no unrecognised entry and not listed as unclaimed."
+        },
+        {
+          "input": "A claimed project kind is not auditable.",
+          "expected": "It is listed as claimed, gets a 'recognised-not-audited' entry with cause 'ecosystem-not-audited', and no hook runs for it."
+        },
+        {
+          "input": "An established graph with no dependencies.",
+          "expected": "A ProjectGraph with an empty list and no ledger entry."
+        },
+        {
+          "input": "A directory is named like a claimed file, or a file name differs only in case.",
+          "expected": "Neither is claimed: only files are claimed and matching is case-sensitive."
+        },
+        {
+          "input": "A nested checkout or worktree lies inside the repository.",
+          "expected": "It is walked and its projects are claimed under its own directories."
+        },
+        {
+          "input": "A hook keeps reading through the view after its run was abandoned.",
+          "expected": "The reads reject and filesRead does not change."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The existing dependency audit and its walk are not edited; gathering is new code that no production path calls in this Story.",
+          "source": "c1"
+        },
+        {
+          "text": "A path is checked against the repository and read in one operation, as content identity does, so a swapped link cannot be read between check and use.",
+          "source": "c2"
+        },
+        {
+          "text": "Two ecosystems found in one directory are never settled by preferring one, as the existing walk already refuses to do for one family.",
+          "source": "c1"
+        },
+        {
+          "text": "Tests build their repositories in temporary directories with node:test, as the existing walk's tests do.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through npm test; fixture repositories are built in temporary directories",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the walk, the attribution rules, the guarded hook run and the file view one rule at a time.",
+          "subjects": [
+            "the repository snapshot: fixed and unanimous skipped directories, unreadable directory, links of each kind, depth limit, unusable root",
+            "claim attribution: lockfile candidates, shared manifest, default kind by rule order, unlisted manifest forming its own project, per-unit skip names, suffix claims, case sensitivity",
+            "unrecognised markers and unclaimed files",
+            "the guarded run: throw, rejection, overrun including a blocking hook, malformed outcome, not established, refusal, close failure, close overrun, changed checkout, late result discarded",
+            "the file view: list entries with '/' on directories, refusal of outside, unwalked and linked paths, no answers after abandonment, filesRead recording"
+          ],
+          "fixturesNeeded": [
+            "temporary directory repositories with nested directories, links and an unreadable directory",
+            "stub units whose hooks resolve, throw, hang or block on demand, with short declared limits",
+            "a stub tooling provider returning sessions and refusals"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove gathering over a mixed repository with several units registered together.",
+          "subjects": [
+            "a repository with a root npm project, a second npm project in a subdirectory and a Gradle project, gathered with stub npm and Gradle units in both registration orders",
+            "claim and gather on the same repository agreeing on projects and non-run entries, with claim calling no hook"
+          ],
+          "fixturesNeeded": [
+            "a fixture repository builder for the mixed layout",
+            "stub units carrying the s1 draft descriptors' claim rules"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Measure the walk against the performance target on a large generated repository; gated behind INSRC_LIVE_TESTS=1 and reported as skipped otherwise.",
+          "subjects": [
+            "claim over a generated repository of 50,000 files completing within 10 seconds, with the measured time recorded"
+          ],
+          "fixturesNeeded": [
+            "a generator that writes 50,000 small files into a temporary directory"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof that the sc5 types keep the sketched shapes for the Stories that consume them.",
+          "subjects": [
+            "ProjectGraph, UnitRun, ClaimResult, GatherResult, Gatherer and GathererFactory field shapes, and that Gatherer.gather accepts no review targets"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "gather-mixed.test.ts: every claiming unit runs over the root, subdirectory and Gradle projects and each is reported by directory and kind",
+            "claim-attribution.test.ts: projects in separate directories are claimed separately"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "gather-mixed.test.ts: two units claiming one directory both run with identical results in either registration order",
+            "claim-attribution.test.ts: one unit's skip names do not hide another unit's project"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "guarded-run.test.ts: a throwing hook records a failed entry against its language and the other languages complete",
+            "guarded-run.test.ts: a refused session records a refused entry and the run is could-not-run",
+            "guarded-run.test.ts: a malformed outcome and a changed checkout discard the graph (that the repository is then not reported as covered is proven by the stop decision and audit Stories)"
+          ]
+        },
+        {
+          "criterionId": "ac40",
+          "provingTests": [
+            "guarded-run.test.ts: a hook that never resolves is abandoned at its declared limit, its session is closed and the next project runs",
+            "guarded-run.test.ts: a hook that blocks past its limit is recorded as failed",
+            "file-view.test.ts: reads after abandonment are refused"
+          ]
+        },
+        {
+          "criterionId": "ac41",
+          "provingTests": [
+            "gather-mixed.test.ts: gathering reports projects in every directory of the repository",
+            "a compile-time check that gather takes only the repository path (that a narrowed review still covers the repository is proven by the audit Story)"
+          ]
+        },
+        {
+          "criterionId": "ac42",
+          "provingTests": [
+            "claim-attribution.test.ts: a marker no unit claims is not-recognised with its path, and other unclaimed files are listed without an ecosystem entry",
+            "claim-attribution.test.ts: a marker a unit claims but skips is not reported as unrecognised",
+            "snapshot.test.ts: a linked marker is recorded as walk-incomplete"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The only repository walk used for dependency auditing is enumerateManagers in dependency-advisories.ts: synchronous, with one fixed skip list, passing over links and unreadable directories without a record, and treating two managers of one family in a directory as an ambiguity. Reading a repository file with a containment check exists in content-identity.ts for review targets only. Nothing bounds a language handler's run, and the shared language types exist only in the drafted s1 design (s1 analyze bundles).",
+      "stateAfter": "The language-coverage module also holds gathering: a single asynchronous walk with its own record of everything it did not look at, claim attribution per registered unit, guarded hook runs with declared time limits, a read-only file view that records what was read, and claiming that can be asked for without running anything. The existing audit walk is unchanged and no production path calls gathering.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the sc5 types, the repository snapshot walk and claim attribution with claim, and their tests; this needs the s1 module in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the file view, the guarded hook run and gather, with their tests and the mixed-repository tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the gated walk measurement on a generated repository and record the measured time; if the target does not hold, adjust it in this design and the HLD.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing public API, setting or behaviour changes: everything is new code in the language-coverage module, and neither the existing dependency audit nor any other caller is edited.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Own one-pass snapshot; each unit's skip names hide only the files that unit's rules name",
+        "oneLineSummary": "The gatherer walks the repository once into a file list, attributes claims from that list, and runs hooks one at a time over it; a unit's skip names never hide another unit's files.",
+        "approach": "claim walks the repository itself, without following links, into a snapshot of files, then forms projects per unit and directory from that snapshot and records gaps. gather does the same and then runs each project's hook in a fixed order under its declared time limit, reading files through a view over the snapshot. A directory is pruned only when it is in a small fixed set of version-control and installed-dependency directories or every registered unit skips it. A file under a directory a unit skips is not claimed by that unit, and a catalogue marker is reported as unrecognised only when no registered unit has a claim rule for its name.",
+        "pros": [
+          "No unit can hide another unit's project, so registering one language never narrows what another covers.",
+          "A file a unit deliberately ignores is not turned into a false unrecognised ecosystem.",
+          "claim and gather share one walk and one attribution, so they cannot disagree."
+        ],
+        "cons": [
+          "A language that leaves an output directory out of its skip names will claim projects inside it.",
+          "Directories only some units skip are walked, so a mixed repository costs more than the sum of the strictest skip lists."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "List files with the indexer's existing file filter",
+        "oneLineSummary": "The gatherer asks the indexer's gitignore-aware file filter for the repository's files and attributes claims over that list.",
+        "approach": "claim and gather build the existing file filter for the repository and take its included files as the snapshot, so ignored output directories drop out without unit skip names doing the work. Attribution and hook running are as in the first shape. The filter's own rules decide what is covered: ignore files, git's tracked list, its built-in exclusions, nested repositories left out, and links to files treated as files.",
+        "pros": [
+          "Reuses a tested walk that already understands nested ignore files.",
+          "Build and dependency output is left out without each language listing it."
+        ],
+        "cons": [
+          "A lockfile or project that an ignore file excludes disappears from coverage with no entry, and so do nested repositories and unreadable folders.",
+          "The filter treats a link to a file as a file, while the HLD requires that links are not followed.",
+          "It ties what a security review covers to what the index chooses to leave out."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "What an ignore file or a nested repository excludes would leave coverage with no entry, and the filter treats links to files as files against the HLD; it violates ac42, k1 and k13."
+      },
+      {
+        "id": "a3",
+        "name": "Own walk that prunes any directory name any unit skips",
+        "oneLineSummary": "All registered units' skip names are merged and the walk never enters a directory with one of those names.",
+        "approach": "The walk merges every unit's skip names with the fixed set into one list and prunes on it while attributing claims and markers as it goes. Hook running is as in the first shape. Every unit and the unrecognised-ecosystem check see exactly the same files.",
+        "pros": [
+          "The simplest rule to state and the cheapest walk.",
+          "All units and the marker check see the same files."
+        ],
+        "cons": [
+          "One unit's skip name hides another unit's real project, and an unrecognised ecosystem under it, with nothing recorded.",
+          "Registering a new language can silently reduce what an already registered one covers."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Merged skip names let one language hide another's project or an unrecognised ecosystem with nothing recorded; it violates k1 and k5."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "s1 design change needed: the s1 LLD must state that a descriptor may list one fileName in several claim rules and that their order decides the default project kind, and that RepositoryFiles.list marks directory names with a trailing '/'.",
+      "Links stop the review: a linked directory leading outside the repository, or a link named like a claimed file or marker, is recorded as walk-incomplete, so it stops a review until the link is removed or its target brought inside. Confirm that this is wanted.",
+      "Obligations on later designs: the permission gate's session close must stop anything still running and be safe to call while a run is in progress; the audit must record an 'audited' entry for a project whose graph is established with no dependencies, or it vanishes from the report; and the file view cannot read installed packages under skipped directories."
+    ],
+    "erDefinition": {
+      "id": "gather-result-model",
+      "narrative": "Shows what one gathering returns: a run per claiming language, its projects and established graphs, and the single ledger of gaps.",
+      "classes": {
+        "GatherResult": {
+          "description": "Everything one gathering of a repository returns.",
+          "attributes": {
+            "units": {
+              "description": "One per claiming language.",
+              "range": "UnitRun",
+              "multivalued": true
+            },
+            "ledger": {
+              "description": "The gaps and unclaimed files.",
+              "range": "CoverageLedger",
+              "required": true
+            },
+            "filesRead": {
+              "description": "Claimed files and files hooks read.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "UnitRun": {
+          "description": "What happened for one language.",
+          "attributes": {
+            "languageId": {
+              "description": "The language.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "projects": {
+              "description": "Every project it claimed.",
+              "range": "ClaimedProject",
+              "multivalued": true,
+              "required": true
+            },
+            "graphs": {
+              "description": "Graphs of the projects that were established.",
+              "range": "ProjectGraph",
+              "multivalued": true
+            },
+            "outcome": {
+              "description": "completed, failed or could-not-run.",
+              "range": "string",
+              "required": true
+            },
+            "failure": {
+              "description": "Why, when not completed.",
+              "range": "string"
+            }
+          }
+        },
+        "ProjectGraph": {
+          "description": "The dependencies of one project.",
+          "attributes": {
+            "project": {
+              "description": "The project.",
+              "range": "ClaimedProject",
+              "required": true
+            },
+            "dependencies": {
+              "description": "Resolved dependencies, possibly none.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "ClaimedProject": {
+          "description": "One project kind of one language in one directory.",
+          "attributes": {
+            "projectKind": {
+              "description": "The kind.",
+              "range": "string",
+              "required": true
+            },
+            "directory": {
+              "description": "Repository-relative directory.",
+              "range": "string",
+              "required": true
+            },
+            "manifests": {
+              "description": "Claimed manifests.",
+              "range": "string",
+              "multivalued": true
+            },
+            "lockfiles": {
+              "description": "Claimed lockfiles.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "CoverageLedger": {
+          "description": "The sc2 ledger.",
+          "attributes": {
+            "entries": {
+              "description": "One per gap.",
+              "range": "string",
+              "multivalued": true
+            },
+            "unclaimedFiles": {
+              "description": "Files no unit claims and no marker names.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        }
+      }
+    },
+    "sequenceDefinition": {
+      "id": "guarded-tooling-run",
+      "narrative": "Shows the order of one guarded run of a tooling project: the session is obtained, the hook runs under the declared limit and the session is always closed before the result is used.",
+      "participants": [
+        {
+          "id": "gatherer",
+          "label": "Gatherer",
+          "description": "Runs projects one at a time."
+        },
+        {
+          "id": "provider",
+          "label": "ToolingSessionProvider",
+          "description": "Grants or refuses a session."
+        },
+        {
+          "id": "hook",
+          "label": "resolveWithTooling",
+          "description": "The language's tooling hook."
+        },
+        {
+          "id": "session",
+          "label": "ToolingSession",
+          "description": "Runs tooling and checks the checkout on close."
+        }
+      ],
+      "messages": [
+        {
+          "from": "gatherer",
+          "to": "provider",
+          "label": "sessionFor(project)",
+          "kind": "call",
+          "description": "Counts against the project's time limit."
+        },
+        {
+          "from": "provider",
+          "to": "gatherer",
+          "label": "session or refusal",
+          "kind": "return",
+          "description": "A refusal is recorded and the run ends."
+        },
+        {
+          "from": "gatherer",
+          "to": "hook",
+          "label": "resolveWithTooling(project, session)",
+          "kind": "call",
+          "description": "Raced against graphTimeoutMs."
+        },
+        {
+          "from": "hook",
+          "to": "session",
+          "label": "run(request)",
+          "kind": "call",
+          "description": "Zero or more tool runs."
+        },
+        {
+          "from": "hook",
+          "to": "gatherer",
+          "label": "GraphOutcome",
+          "kind": "return",
+          "description": "Discarded if late or malformed."
+        },
+        {
+          "from": "gatherer",
+          "to": "session",
+          "label": "close()",
+          "kind": "call",
+          "description": "Always called, itself limited to 30 seconds."
+        },
+        {
+          "from": "session",
+          "to": "gatherer",
+          "label": "checkoutUnchanged",
+          "kind": "return",
+          "description": "False discards the graph and records a failure."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic has an approved BUILD yet, so there is nothing already built to analyse.",
+      "storiesCovered": [],
+      "findings": "Nothing built yet in this Epic to analyse.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E2026120356dbacf7/S002/er-model.html",
+        "title": "ER model"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E2026120356dbacf7/S002/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts:113",
+      "quotedText": "export function enumerateManagers(repoPath: string, _targets: ReviewTargets): ManagerEnumeration {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/content-identity.ts:100",
+      "quotedText": "export async function computeContentIdentity(repoPath: string, targets: ReviewTargets): Promise<string> {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/security-review/__tests__/dependency-advisories.test.ts:11",
+      "quotedText": "import test from 'node:test';"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/db/drivers/rdbms-common.ts:2278",
+      "quotedText": "export async function withTimeout<T>("
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/indexer/embedder.ts:78",
+      "quotedText": "async function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts:79",
+      "quotedText": "const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'target', '__pycache__', '.venv', 'venv']);"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-56dbacf7c5b20de4.json"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-56dbacf7c5b20de4.json"
+    }
+  ]
+}

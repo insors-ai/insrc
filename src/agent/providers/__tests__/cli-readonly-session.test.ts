@@ -116,7 +116,7 @@ test('codex reviewer-session arguments use a read-only sandbox and ONE combined 
 	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'alpha', enabled: true, transport: { type: 'streamable_http' } }, { name: 'beta', enabled: false }]);
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
-		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "alpha" = { enabled = false } }',
+		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "alpha" = { enabled = false, url = "http://127.0.0.1:9/insrc-disabled" } }',
 		'--disable', 'apps',
 	]);
 	assert.ok(!args.includes('--full-auto'));
@@ -140,7 +140,7 @@ test('codex reviewer-session arguments quote a dotted (or otherwise special) ser
 	const args = codexReadOnlySessionArgs('/tmp/s.json', '/repo', [], [{ name: 'insrc', enabled: true }, { name: 'review.server', enabled: true, transport: { type: 'streamable_http' } }, { name: 'has"quote', enabled: true, transport: { type: 'streamable_http' } }]);
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
-		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "review.server" = { enabled = false }, "has\\"quote" = { enabled = false } }',
+		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "review.server" = { enabled = false, url = "http://127.0.0.1:9/insrc-disabled" }, "has\\"quote" = { enabled = false, url = "http://127.0.0.1:9/insrc-disabled" } }',
 		'--disable', 'apps',
 	]);
 });
@@ -167,7 +167,9 @@ test('TransportProjectionAndArguments: discovery retains only required transport
 		assert.ok(!JSON.stringify(servers).includes(secret));
 		const args = codexReadOnlySessionArgs('/tmp/schema.json', f.dir, [], servers);
 		assert.ok(!JSON.stringify(args).includes(secret));
-		assert.ok(!args[args.indexOf('-c') + 1]!.includes('disabled'));
+		const table = parseToml(args[args.indexOf('-c') + 1]!)['mcp_servers'] as Record<string, unknown>;
+		assert.deepEqual(JSON.parse(JSON.stringify(table['http'])), { enabled: false, url: 'http://127.0.0.1:9/insrc-disabled' });
+		assert.ok(!Object.hasOwn(table, 'disabled'), 'already-disabled peers get no override');
 	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
 });
 
@@ -242,7 +244,7 @@ test('TransportProjectionAndArguments: combined overrides round-trip literal nam
 	const table = parseToml(args[args.indexOf('-c') + 1]!)['mcp_servers'];
 	assert.deepEqual(JSON.parse(JSON.stringify(table)), {
 		insrc: { enabled_tools: ['insrc_analyze', 'insrc_analyze_step'] },
-		[name]: { enabled: false, command }, remote: { enabled: false },
+		[name]: { enabled: false, command }, remote: { enabled: false, url: 'http://127.0.0.1:9/insrc-disabled' },
 	});
 	assert.equal(JSON.stringify(servers), before);
 	assert.deepEqual(modelArgs, ['--model', 'test-model']);

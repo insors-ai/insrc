@@ -56,17 +56,33 @@ test('NativeCodexConfigurationIsolation', async t => {
  const fixture = mkdtempSync(join(tmpdir(), 'insrc-codex-config-proof-'));
  try {
   const name = 'review.server"quoted';
-  writeFileSync(join(fixture, 'config.toml'), `mcp_servers={ insrc={command="node"}, ${JSON.stringify(name)}={command="node"}, remote={url="http://127.0.0.1:9/mcp"} }\n`, { mode: 0o600 });
-  const args = codexReadOnlySessionArgs('/unused-schema.json', repo, [], [{ name: 'insrc', enabled: true }, { name, enabled: true, transport: { type: 'stdio', command: 'node' } }, { name: 'remote', enabled: true, transport: { type: 'streamable_http' } }]);
+  const pluginRoot = join(fixture, 'plugins/cache/test/http-proof/local');
+  mkdirSync(join(pluginRoot, '.codex-plugin'), { recursive: true });
+  writeFileSync(join(pluginRoot, '.codex-plugin/plugin.json'), JSON.stringify({ name: 'http-proof' }));
+  writeFileSync(join(pluginRoot, '.mcp.json'), JSON.stringify({ mcpServers: { plugin_http: { type: 'http', url: 'http://127.0.0.1:9/configured-plugin-endpoint' } } }));
+  writeFileSync(join(fixture, 'config.toml'), `mcp_servers={ insrc={command="node"}, ${JSON.stringify(name)}={command="node"}, remote={url="http://127.0.0.1:9/mcp"} }\n[features]\nplugins=true\n[plugins."http-proof@test"]\nenabled=true\n`, { mode: 0o600 });
+  // The wrapper supplies only the owned home to the child. Discovery must use
+  // the production parser without changing this process's CODEX_HOME/auth.
+  const wrapper = join(fixture, 'codex-discovery');
+  writeFileSync(wrapper, `#!${process.execPath}\nconst {spawnSync}=require('node:child_process');const r=spawnSync(${JSON.stringify(codex)},process.argv.slice(2),{env:{...process.env,CODEX_HOME:${JSON.stringify(fixture)}},stdio:'inherit'});process.exit(r.status??1);\n`, { mode: 0o700 });
+  const discovered = await discoverCodexMcpServers(wrapper, repo, 20_000, t.signal);
+  assert.deepEqual(discovered.find(s => s.name === 'plugin_http'), { name: 'plugin_http', enabled: true, transport: { type: 'streamable_http' } });
+  const args = codexReadOnlySessionArgs('/unused-schema.json', repo, [], discovered);
   const controls = args.flatMap((arg, index) => arg === '--disable' ? [arg, args[index + 1]!] : []);
   assert.deepEqual(controls, ['--disable', 'apps']);
   const env = { ...process.env, CODEX_HOME: fixture };
   const check = await runInProcessGroup(codex, ['-C', repo, ...controls, '-c', args[args.indexOf('-c') + 1]!, 'mcp', 'list', '--json'], { timeoutMs: 20_000, cwd: repo, env });
   assert.equal(check.exitCode, 0, 'native HTTP and quoted-name override parses');
-  const states = JSON.parse(check.stdout) as { name: string; enabled: boolean }[];
+  const states = JSON.parse(check.stdout) as { name: string; enabled: boolean; transport: { type: string; url?: string } }[];
   assert.equal(states.find(s => s.name === name)?.enabled, false);
   assert.equal(states.find(s => s.name === 'remote')?.enabled, false);
   assert.equal(states.find(s => s.name === 'insrc')?.enabled, true);
+  for (const peer of ['remote', 'plugin_http']) {
+   assert.equal(states.find(s => s.name === peer)?.enabled, false);
+   assert.equal(states.find(s => s.name === peer)?.transport.url, 'http://127.0.0.1:9/insrc-disabled');
+  }
+  const override = args[args.indexOf('-c') + 1]!;
+  assert.ok(!override.includes('configured-plugin-endpoint'));
   const features = await runInProcessGroup(codex, [...controls, 'features', 'list'], { timeoutMs: 20_000, cwd: repo, env });
   assert.equal(features.exitCode, 0);
   assert.match(features.stdout, /^apps\s+\S+\s+false$/m);
@@ -211,8 +227,10 @@ c.on('error',()=>process.exitCode=1);c.on('close',code=>process.exitCode=code??1
 
 test('NativeCodexThreadCatalog', { skip: !enabled, timeout: 180_000 }, async t => {
  const before = configHash(); const f = await canaries();
- const rpc = new NativeRpc(codex, ['app-server', '--stdio', '-c', f.combinedOverride, ...f.hostedFlags], repo, t.signal);
+ let ownedRpc: NativeRpc | undefined;
  try {
+  const rpc = new NativeRpc(codex, ['app-server', '--stdio', '-c', f.combinedOverride, ...f.hostedFlags], repo, t.signal);
+  ownedRpc = rpc;
   await rpc.call('initialize', { clientInfo: { name: 'insrc-native-proof', version: '1', title: null }, capabilities: { experimentalApi: true } });
   rpc.notify('initialized');
   const started = await rpc.call('thread/start', { cwd: repo, approvalPolicy: 'never', sandbox: 'read-only', ephemeral: true });
@@ -244,5 +262,5 @@ test('NativeCodexThreadCatalog', { skip: !enabled, timeout: 180_000 }, async t =
   assert.ok(final.every(s => s.name === 'insrc' || s.tools.length === 0));
   assert.ok(events.some(e => e.role === 'insrc' && e.event === 'call' && e.tool === 'insrc_analyze'));
   assert.ok(!events.some(e => e.role === 'peer' || e.role === 'http' || e.tool === f.forbidden));
- } finally { try { await rpc.close(); } finally { await f.close(); } assert.equal(configHash(), before); }
+ } finally { try { await ownedRpc?.close(); } finally { await f.close(); } assert.equal(configHash(), before); }
 });

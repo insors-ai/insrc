@@ -363,7 +363,10 @@ export function codexReadOnlySessionArgs(schemaPath: string, cwd: string, modelA
 			try { command = tomlQuotedString(server.transport.command); } catch { throw new CodexMcpServerOverrideUnsafeError(server.name); }
 			entries.push(`${key} = { enabled = false, command = ${command} }`);
 		} else if (server.transport?.type === 'streamable_http') {
-			entries.push(`${key} = { enabled = false }`);
+			// Plugin manifests do not supply transport fields to this new top-level
+			// entry. Give the disabled HTTP entry a parser-valid, credential-free
+			// transport; never copy the configured endpoint or execute this URL.
+			entries.push(`${key} = { enabled = false, url = "http://127.0.0.1:9/insrc-disabled" }`);
 		} else {
 			throw new CodexMcpServerOverrideUnsafeError(server.name);
 		}

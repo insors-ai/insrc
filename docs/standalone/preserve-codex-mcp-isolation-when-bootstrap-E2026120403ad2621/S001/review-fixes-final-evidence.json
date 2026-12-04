@@ -1,0 +1,414 @@
+{
+  "story": "03ad2621402b6e23/s1",
+  "recordedAt": "2026-12-04T12:02:23.514888+00:00",
+  "status": "both-review-findings-fixed-native-qualified-build-validation-pending",
+  "findings": [
+    {
+      "severity": "P2",
+      "finding": "HTTP plugin invalid transport",
+      "resolution": "Known HTTP peers get enabled=false plus fixed credential-free loopback URL. Real native discovery/argv test covers plugin-backed and top-level HTTP; configured endpoints are not copied."
+    },
+    {
+      "severity": "P2",
+      "finding": "Interactive qualification descendant cleanup can hang",
+      "resolution": "Test-local NativeRpc owns group, sweeps on exit/error/abort/dispose, rejects pending calls, bounds close and observes disposal. Four regressions cover inherited pipes, cancellation, pre-cancel and spawn failure. Native fixture cleanup also covers constructor rejection."
+    }
+  ],
+  "regression": {
+    "runId": "adb444ea-c901-408a-aa9e-dc4ceea70fd8",
+    "runtime": {
+      "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+      "version": "v22.22.1"
+    },
+    "counts": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "skipped": 0
+    },
+    "preparedBuild": {
+      "runId": "adb444ea-c901-408a-aa9e-dc4ceea70fd8",
+      "canonicalRoot": "/home/subho/work/dev/insors/insrc",
+      "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+      "buildExitCode": 0,
+      "completedAt": "2026-12-04T12:00:25.992Z",
+      "inputFingerprint": "972b7f8986d3dfb56003d4dea9f1595ab59737aceba9b3ff411690418dcf7c9d",
+      "outputFingerprint": "b81102992e1af9affc09ae97ed80f6d3a17f78b18c89118d8234b547250ddf98",
+      "requiredArtifacts": [
+        "out/daemon/index.js",
+        "out/bin/insrc-process-broker",
+        "out/bin/insrc-shutdown-watchdog.js",
+        "out/daemon/shutdown.js",
+        "out/daemon/shutdown-watchdog.js",
+        "out/shared/daemon-run-files.js",
+        "out/cli/services/daemon.js",
+        "out/cli/services/maintenance.js",
+        "out/daemon/server.js",
+        "out/shared/daemon-process.js",
+        "out/daemon/run-file-ownership.js"
+      ]
+    },
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  },
+  "sourceIdentity": {
+    "src/agent/providers/cli-provider.ts": "1b1c6c26f8a851b41e5733bda9a88085e742c3bdd7d6c8e8f8ad12a2eee7b0cb",
+    "src/agent/providers/__tests__/cli-readonly-session.test.ts": "b14e59da2f0235ec477ebd4d3de79f6c06fd89b9dfd11b577b62f584efb29dd8",
+    "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts": "755a6c53b9aff7eff6a4e1d3edb0d0f7117ef4b14f64de023cbc1606cada537c",
+    "src/agent/providers/__tests__/cli-codex-native-rpc.test.ts": "364519d6cc7f3ecace8f172758852643e27ce7361269876059bbc9f04eb45d22",
+    "src/agent/providers/__tests__/helpers/native-codex-rpc.ts": "3aed6d24eb25483603d5a5cebf097efdcd38e594ffaeccd21ca927f65ce9fba7"
+  },
+  "compiledProviderSha256": "54606d493ebf3e602d4117d8e50d9b27c374b082d88cf85de1f08ca5258da1c3",
+  "nativeEvidence": {
+    "thread-catalog-after.json": {
+      "threadId": "01a240ed-c506-7bd0-b6a2-ca213f0a8bc3",
+      "final": [
+        {
+          "name": "codex_app",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "cua_repl",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "insrc",
+          "runtimeStatus": "connected",
+          "toolsError": null,
+          "tools": [
+            "insrc_analyze",
+            "insrc_analyze_step"
+          ]
+        },
+        {
+          "name": "node_repl",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "probe_http_31600bc6cc",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "probe_peer_31600bc6cc",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        }
+      ],
+      "events": [
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        },
+        {
+          "role": "insrc",
+          "event": "call",
+          "tool": "insrc_analyze"
+        }
+      ],
+      "nativeCalls": [
+        {
+          "server": "insrc",
+          "tool": "insrc_analyze",
+          "status": "completed",
+          "error": null
+        }
+      ],
+      "configUnchanged": true
+    },
+    "thread-catalog-before.json": {
+      "threadId": "01a240ed-c506-7bd0-b6a2-ca213f0a8bc3",
+      "initial": [
+        {
+          "name": "codex_app",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "cua_repl",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "insrc",
+          "runtimeStatus": "connected",
+          "toolsError": null,
+          "tools": [
+            "insrc_analyze",
+            "insrc_analyze_step"
+          ]
+        },
+        {
+          "name": "node_repl",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "probe_http_31600bc6cc",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        },
+        {
+          "name": "probe_peer_31600bc6cc",
+          "runtimeStatus": "disabled",
+          "toolsError": null,
+          "tools": []
+        }
+      ],
+      "events": [
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        }
+      ],
+      "observation": "Owned app-server session with equivalent exclusions and read-only sandbox; not production exec transport."
+    },
+    "exec-restricted.json": {
+      "result": {
+        "ok": true,
+        "nonce": "582832630c"
+      },
+      "events": [
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/.well-known/oauth-protected-resource/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/mcp/.well-known/oauth-protected-resource"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/.well-known/oauth-protected-resource"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/.well-known/oauth-authorization-server/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/.well-known/openid-configuration/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/mcp/.well-known/openid-configuration"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "restricted-discovery",
+          "method": "GET",
+          "path": "/.well-known/oauth-authorization-server"
+        },
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        },
+        {
+          "role": "insrc",
+          "event": "call",
+          "tool": "insrc_analyze"
+        }
+      ],
+      "nativeCalls": [
+        {
+          "threadId": "01a240ed-96c7-76a0-8948-671cbf667b85"
+        },
+        {
+          "server": "insrc",
+          "tool": "insrc_analyze",
+          "status": "completed",
+          "failed": false
+        }
+      ],
+      "onlyInsrctoolsCalled": true,
+      "configUnchanged": true,
+      "observation": "Production CliProvider exec path and restriction fields retained; test shim adds fixture transport fields to the same combined table, avoiding duplicate whole-table overrides. No sandbox/schema/model flags removed."
+    },
+    "exec-positive.json": {
+      "exitCode": 0,
+      "timedOut": false,
+      "nonce": "582832630c",
+      "events": [
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "positive",
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "positive",
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "positive",
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "role": "peer",
+          "event": "startup"
+        },
+        {
+          "role": "insrc",
+          "event": "startup"
+        },
+        {
+          "role": "peer",
+          "event": "list"
+        },
+        {
+          "role": "insrc",
+          "event": "list"
+        },
+        {
+          "role": "http",
+          "event": "request",
+          "phase": "positive",
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "role": "http",
+          "event": "call",
+          "tool": "http_582832630c"
+        },
+        {
+          "role": "peer",
+          "event": "call",
+          "tool": "peer_582832630c"
+        }
+      ],
+      "nativeOutput": "{\"type\":\"thread.started\",\"thread_id\":\"01a240ed-6177-70d1-8063-fd73849d98d9\"}\n{\"type\":\"turn.started\"}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"I\u2019ll look up the two MCP tools and check their argument schemas.\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_1\",\"type\":\"mcp_tool_call\",\"server\":\"probe_peer_582832630c\",\"tool\":\"peer_582832630c\",\"arguments\":{},\"result\":null,\"error\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.started\",\"item\":{\"id\":\"item_2\",\"type\":\"mcp_tool_call\",\"server\":\"probe_http_582832630c\",\"tool\":\"http_582832630c\",\"arguments\":{},\"result\":null,\"error\":null,\"status\":\"in_progress\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"mcp_tool_call\",\"server\":\"probe_http_582832630c\",\"tool\":\"http_582832630c\",\"arguments\":{},\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"582832630c\"}],\"structured_content\":null},\"error\":null,\"status\":\"completed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"mcp_tool_call\",\"server\":\"probe_peer_582832630c\",\"tool\":\"peer_582832630c\",\"arguments\":{},\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"582832630c\"}],\"structured_content\":null},\"error\":null,\"status\":\"completed\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"agent_message\",\"text\":\"{\\\"ok\\\":true,\\\"nonce\\\":\\\"582832630c\\\"}\"}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":71990,\"cached_input_tokens\":47616,\"cache_write_input_tokens\":0,\"output_tokens\":184,\"reasoning_output_tokens\":0}}\n",
+      "nativeDiagnostics": "Reading prompt from stdin...\n"
+    },
+    "configuration.json": {
+      "cliVersion": "codex-cli 0.172.0",
+      "configHashBefore": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+      "configHashAfter": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+      "states": [
+        {
+          "name": "codex_app",
+          "enabled": false
+        },
+        {
+          "name": "cua_repl",
+          "enabled": false
+        },
+        {
+          "name": "insrc",
+          "enabled": true
+        },
+        {
+          "name": "node_repl",
+          "enabled": false
+        }
+      ],
+      "independentSnapshotUnchanged": true,
+      "overrideShape": "one combined MCP table; enabled stdio peers disabled with command; HTTP peers disabled without URL copy"
+    }
+  },
+  "selfReview": [
+    "No exclusion-removal retry or fallback; typed unsafe exclusion refusal remains terminal.",
+    "HTTP transport discriminator is required; fixed URL is never copied from configured endpoints/auth or offered for execution. Disabled peers remain omitted; stdio unchanged.",
+    "Exact insrc analyze-tool restriction, --disable apps, strict-read-analyze denial, schema handling and caller budgets unchanged.",
+    "Native config fixture uses its own credential-free CODEX_HOME via child wrapper; no parent env/global config changes.",
+    "Fresh correlated native calls/catalogs qualify actual MCP exposure; no model self-report substitution.",
+    "Owned group cleanup is observed; unconfirmed disposal fails. No native process framework changes or added dependencies.",
+    "No persistent relationship/module/API/IPC/UX change requiring new diagrams.",
+    "Original loose disabled-substring assertion was corrected to inspect parsed TOML keys; failed run5bc36006 is preserved and superseded by final91-pass run."
+  ],
+  "registeredTaskValidation": {
+    "t1": "pending refresh",
+    "t2": "unchanged task; full regression passed",
+    "t3": "pending refresh",
+    "t4": "pending refresh"
+  },
+  "activation": {
+    "performed": false,
+    "reason": "Final human BUILD approval required; running daemon may cache previous provider.",
+    "procedureReference": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t4-self-review-rollout-readiness.json"
+  },
+  "limits": [
+    "Linux/Codex0.172.0 qualification only; no full-repository or cross-platform qualification claim.",
+    "No exact native built-in read/analyze allowlist is claimed.",
+    "Existing tracker binding/push/attachment failures remain separate.",
+    "Registered validation and human BUILD approval remain pending."
+  ]
+}

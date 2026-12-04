@@ -5,8 +5,14 @@ export class ScratchDatedHiddenRanges {
   private projection: ScratchDatedProjectionState | undefined;
   private values: readonly { readonly from: number; readonly to: number }[] = [];
   get ranges(): readonly { readonly from: number; readonly to: number }[] { return this.values; }
-  update(value: ScratchDatedProjectionState): void { this.projection = value; this.values = []; }
+  update(value: ScratchDatedProjectionState): void {
+    if(value.mapped&&this.projection?.document===value.mapped.before){
+      this.values=this.values.map(range=>{let from=range.from,to=range.to;for(const map of value.mapped!.maps){from=map.map(from);to=map.map(to);}return{from,to};});
+    }else if(value.document!==this.projection?.document||!value.shape||value.shape.kind==='invalid')this.values=[];
+    this.projection=value;
+  }
   replace(keys: ReadonlySet<string>): void {
+    if(!keys.size){this.values=[];return;}
     const shape = this.projection?.shape;
     if (!shape || shape.kind === 'invalid') { this.values = []; return; }
     const ranges: { from: number; to: number }[] = [];

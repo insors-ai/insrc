@@ -3,6 +3,7 @@ import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { Plugin } from '@milkdown/kit/prose/state';
 import type { Transaction } from '@milkdown/kit/prose/state';
 import { ReplaceStep } from '@milkdown/kit/prose/transform';
+import { ScratchDatedMap, mappedScratchDatedShape, type ScratchDatedMappedChange, type ScratchDatedMapSnapshot } from './scratch-dated-map.js';
 import { scanScratchDated, type ScratchDatedShape, type ScratchDatedDay } from './scratch-dated-model.js';
 
 export interface ScratchDatedProjectionState {
@@ -10,6 +11,8 @@ export interface ScratchDatedProjectionState {
   readonly document: ProseNode | undefined;
   readonly shape: ScratchDatedShape | undefined;
   readonly error?: string | undefined;
+  readonly mapping?: ScratchDatedMapSnapshot | undefined;
+  readonly mapped?: ScratchDatedMappedChange | undefined;
 }
 /** Reuse only a single same-paragraph replacement in an already classified
  * entry body. Anything structural, ambiguous or superseded uses the full scan. */
@@ -55,6 +58,7 @@ function* mappedBody(base: ScratchDatedShape, tr: Transaction): Generator<void, 
 export class ScratchDatedProjection {
   private version = 0;
   private stopped = false;
+  private bodyMap: ScratchDatedMap | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private cancelWork: (() => void) | undefined;
   private value: ScratchDatedProjectionState = { generation: 0, document: undefined, shape: undefined };
@@ -66,13 +70,31 @@ export class ScratchDatedProjection {
     view: () => ({ destroy: () => this.clear() }),
   });
   constructor(private readonly changed: (state: ScratchDatedProjectionState) => void = () => {},
-    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined; slice?: ((milliseconds: number) => void) | undefined } = {}) {}
+    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined; mappedBody?: (()=>boolean)|undefined; slice?: ((milliseconds: number) => void) | undefined } = {}) {}
   get state(): ScratchDatedProjectionState { return this.value; }
+  get mappingReady():boolean{return this.bodyMap!==undefined;}
+  /** The single typing-idle owner calls this; mapping starts no second timer. */
+  compact():void{
+    const document=this.value.document;if(this.stopped||!document)return;
+    this.cancel();const generation=++this.version;
+    this.value={...this.value,generation};
+    void this.run(document,generation).catch(()=>{
+      if(!this.stopped&&this.version===generation){this.value={generation,document,shape:undefined,error:'Day sections could not be prepared. All content remains visible.'};this.changed(this.value);}
+    });
+  }
   /** Listeners must not dispatch from this synchronous invalidation. Consumers
    * of view decorations additionally check exact state.doc ownership. */
   update(document: ProseNode, transaction?: Transaction): void {
     if (this.stopped || this.value.document === document) return;
     const base = this.value.shape;
+    if(this.timing.mappedBody?.()&&transaction&&this.bodyMap){
+      const mapped=this.bodyMap.append(transaction);
+      if(mapped){
+        this.cancel();const generation=++this.version;
+        this.value={generation,document,shape:mappedScratchDatedShape(mapped.snapshot),mapping:mapped.snapshot,mapped};this.changed(this.value);return;
+      }
+    }
+    this.bodyMap=undefined;
     this.cancel();
     const generation = ++this.version;
     this.value = { generation, document, shape: undefined }; this.changed(this.value);
@@ -89,7 +111,7 @@ export class ScratchDatedProjection {
     }, this.timing.delayMs ?? 100);
   }
   clear(): void {
-    this.cancel(); this.value = { generation: ++this.version, document: undefined, shape: undefined }; this.changed(this.value);
+    this.cancel(); this.bodyMap=undefined; this.value = { generation: ++this.version, document: undefined, shape: undefined }; this.changed(this.value);
   }
   dispose(): void { this.stopped = true; this.clear(); }
   private cancel(): void { clearTimeout(this.timer); this.timer = undefined; this.cancelWork?.(); this.cancelWork = undefined; }
@@ -116,7 +138,9 @@ export class ScratchDatedProjection {
     try {
       let shape = base && transaction?.doc === document ? await consume(mappedBody(base, transaction)) : undefined;
       if (!shape && current()) shape = await consume(scanScratchDated(document));
-      if (shape && current()) { this.value = { generation, document, shape }; this.changed(this.value); }
+      let mapping:ScratchDatedMap|undefined;
+      if(shape&&shape.kind!=='invalid'&&current()&&this.timing.mappedBody?.())mapping=await consume(ScratchDatedMap.scan(shape));
+      if (shape && current()) { this.bodyMap=mapping;this.value = { generation, document, shape,...(mapping?{mapping:mapping.snapshot()}:{} ) }; this.changed(this.value); }
     } finally { this.timing.slice?.(now() - began); close(); if (this.cancelWork === close) this.cancelWork = undefined; }
   }
 }

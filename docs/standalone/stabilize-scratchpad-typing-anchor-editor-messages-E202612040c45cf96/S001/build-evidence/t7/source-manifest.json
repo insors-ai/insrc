@@ -1,0 +1,9 @@
+{
+  "vscode-plugin/src/panels/scratch-dated-map.ts": "c3431698353a0124e6a8d2b235c56d5848b7a947b5dcd3713bb16954bcdbdfb7",
+  "vscode-plugin/src/panels/scratch-date-labels.ts": "ceb891256c9069ed51f9432f62d69d23077d2a469bb960c3ea4fd04eead66eb4",
+  "vscode-plugin/src/panels/scratch-dated-projection.ts": "e42885ddc736f9de59513ec01722096fb41157f5a3a974f4198992ede6bbde95",
+  "vscode-plugin/src/panels/scratch-dated-view.ts": "63a9cd20e2641517da38d9308709027c3115790b2d2f08ae4fe1cbcef20433ef",
+  "vscode-plugin/src/panels/scratch-dated-hidden.ts": "37919119293047650d0a08ade09c85be1f57c5770333e0e61b8c3149a01cf7fa",
+  "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts": "05297d8848510678101c37cf7bb5efdb777605fb414ed98dcacf752ae8d28cc6",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-typing-browser.ts": "426e8ea5beb27feb6e44a40c8bf796be2549590eb1b071e54fb430847c5deea3"
+}

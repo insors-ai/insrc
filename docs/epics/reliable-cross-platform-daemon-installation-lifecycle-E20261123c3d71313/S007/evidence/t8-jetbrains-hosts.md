@@ -30,4 +30,12 @@ For a Linux IDE with a graphical display, set `INSRC_JETBRAINS_TEST_HOME` to the
 
 The scoped JetBrains installer sweep passed all 21 cases. It covers both archive formats, ordinary IPC with Terminal disabled, installer control, startup coordination, alternate-home client rebinding, terminal behavior, exact offers, and lifecycle operations.
 
-The first full JetBrains sweep ran 452 tests. Three lifecycle fixture tests required the Node executable that the focused bridge supplied. The fixture now resolves Node from the development PATH when the bridge override is absent. The corrected sweep recorded 448 passed, three failed, and one skipped. Two `ProjectOpenWiringTest` assertions expected `node` for the legacy registration even though the branch already used `/bin/bash` before S7. `ArtifactContentTest` used a design-review fixture path absent from the same pre-S7 tree. The full backend suite is in progress in run `eb115f6c-fe8d-4fa3-9e30-cd1399f81bee`.
+The first full JetBrains sweep ran 452 tests. Three lifecycle fixture tests required the Node executable that the focused bridge supplied. The fixture now resolves Node from the development PATH when the bridge override is absent. The corrected sweep recorded 448 passed, three failed, and one skipped. Two `ProjectOpenWiringTest` assertions expected `node` for the legacy registration even though the branch already used `/bin/bash` before S7. `ArtifactContentTest` used a design-review fixture path absent from the same pre-S7 tree.
+
+| Backend run | Coverage | Outcome |
+| --- | --- | --- |
+| `eb115f6c-fe8d-4fa3-9e30-cd1399f81bee` | 586 of 1,459 files recorded, 35 non-passing | `duckdb-pool.test.ts` timed out after its assertions had reported. A fixture import cleanup during the run also triggered the source-drift guard. |
+| `2cdc0985-654a-4b76-804d-f1f5f75f01cc` | One file recorded | `duckdb-pool.test.ts` passed the isolated recheck with a 30-second file budget. |
+| `043214c1-d3e1-4434-963a-70a90138986b` | 357 of 1,459 files recorded, 15 non-passing | On unchanged source, `feedback-wiring.test.ts` reported both cases passing but did not exit within its ten-minute file budget. The harness stopped admitting files and cancelled the remaining active reader. |
+
+The backend harness reported zero retained actors, cancellation errors, or evidence errors for all three runs. Each run's `results.json` and per-file logs are in `.insrc/tmp/test-harness/runs/<run-id>/`. The repository sweep is incomplete. T8 remains open for the Linux host and the full-suite evidence.

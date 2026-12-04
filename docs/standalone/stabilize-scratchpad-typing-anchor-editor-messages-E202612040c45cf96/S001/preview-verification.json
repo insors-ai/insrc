@@ -1,0 +1,16 @@
+{
+  "scope": "Design preview only; no production implementation or runtime qualification claimed.",
+  "browser": "Google Chrome 158.0.8127.88",
+  "checked": [
+    "Clean wide650px and narrow320px preview: visible caret, bottom48px rail and scrollable middle.",
+    "Preview self-check changes all message states and asserts identical footer height and title position.",
+    "Generated UX/ER/sequence definitions validated by the workflow; generated HTML and screenshots visually inspected.",
+    "Sequence screenshot zooms out using viewer controls to show all participants."
+  ],
+  "sources": {
+    "layout-preview.html": "27011d8e97af72df4e5249a6d869a81983f194680e89046d5dec99e5c61f5dc8",
+    "ux-mock.html": "35df11043b4096a6c7543de6cc78f7b7a44ea962e4e46ea112231bc8e4f29cf1",
+    "er-model.html": "e95574b78ad5f317dcb03ccb2a5704fe2fbd076083f9b15e6b4f2fc250bc4b3f",
+    "sequence-diagram.html": "4e59597c3fa220d47b92317f5b4d8e3abd84d39fafa1bd2cb2aa7c3792dbd466"
+  }
+}

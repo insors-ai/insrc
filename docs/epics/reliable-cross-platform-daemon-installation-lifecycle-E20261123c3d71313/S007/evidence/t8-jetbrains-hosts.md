@@ -55,3 +55,9 @@ The first full JetBrains sweep ran 452 tests. Three lifecycle fixture tests requ
 | `043214c1-d3e1-4434-963a-70a90138986b` | 357 of 1,459 files recorded, 15 non-passing | On unchanged source, `feedback-wiring.test.ts` reported both cases passing but did not exit within its ten-minute file budget. The harness stopped admitting files and cancelled the remaining active reader. |
 
 The backend harness reported zero retained actors, cancellation errors, or evidence errors for all three runs. Each run's `results.json` and per-file logs are in `.insrc/tmp/test-harness/runs/<run-id>/`. The macOS and Linux host scenarios passed. T8 remains open for the incomplete backend sweep and the three full JetBrains failures.
+
+## Checks after the critical review
+
+The Node 22.22.1 typecheck and all ten focused test entries passed. The regressions cover an open Connections panel reloading the registry across daemon restart, retirement of a stale MCP registration while preserving unrelated entries, a repeat presentation after an upgrade handoff fails, and capped diagnostics that remain readable after the observer closes. The diagnostic check verified that a new observer left the active spool in place and removed it after the manager streams closed. The committed sequence and component diagrams now describe the POSIX flow and their HTML rendered in Chromium.
+
+The packaged macOS ARM64 host rerun passed both modes in 8 minutes 22 seconds. Bundle restart `fd5b6b50-dc53-48ad-8d58-782f44d7cc80` and dev restart `4c4a819e-9a7a-4f97-9af9-037602085ee5` each completed across IDE exit and were reconciled after reopening with the capped writer in use. Both scenarios verified native Terminal handoff, the exact upgrade and migration retry, and final cleanup. The bundle scenario also verified the separately confirmed immediate override. The Linux host and full-suite results above are from before the review fixes.

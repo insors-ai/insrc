@@ -85,33 +85,44 @@ margin:0;box-sizing:border-box;min-height:100vh;padding-top:56px;background:var(
 <table class="ref">
 <tr><th>Work item</th><td>STORY-c3d71313f34bce71-s7</td></tr>
 <tr><th>Source doc</th><td><a href="./LLD.md">LLD-c3d71313f34bce71-s7</a></td></tr>
-<tr><th>Date</th><td>2026-11-23 23:05</td></tr>
+<tr><th>Date</th><td>2026-12-04 12:55</td></tr>
 <tr><th>User</th><td>Subho Ghosh</td></tr>
 </table>
 </header>
-<section class="blk narr"><h2>Narrative</h2><p class="context">Story S007 of Epic reliable-cross-platform-daemon-installation-lifecycle · Manage daemon installation and lifecycle in JetBrains — JetBrains users receive the same daemon setup, upgrade consent and lifecycle behavior as VS Code users.</p><p>JetBrains opens the same installer in its native terminal. Normal Unix RPC stays direct; Windows uses the private Node bridge to the user-scoped named pipe. Neither path owns daemon data or installer policy.</p></section>
+<section class="blk narr"><h2>Narrative</h2><p class="context">Story S007 of Epic reliable-cross-platform-daemon-installation-lifecycle · Manage daemon installation and lifecycle in JetBrains — JetBrains users receive the same daemon setup, upgrade consent and lifecycle behavior as VS Code users.</p><p>One verified application binding keeps the legacy daemon separate from the selected managed daemon. The JetBrains plugin delegates installation and lifecycle to the existing shared owner.</p></section>
 <section class="blk"><h2>View</h2><div class="vp-wrap">
 <div class="iv-bar"><span>Drag to pan · scroll to zoom · double-click to zoom in</span><span class="sp"></span><button id="zout" title="Zoom out" aria-label="zoom out">−</button><span class="zl" id="zl">100%</span><button id="zin" title="Zoom in" aria-label="zoom in">+</button><button id="zfit" title="Fit to view (overview)" aria-label="fit to view">Fit</button><button id="z100" title="Actual size" aria-label="actual size">1:1</button><button id="iv-export" title="Export SVG" aria-label="export svg">⇩</button><button id="iv-srcbtn" title="Show diagram source" aria-label="show diagram source">src</button></div>
 <div class="iv-err" id="iv-err" role="alert"></div>
 <div class="vp iv-vp" id="vp"><div class="stage iv-stage insrc-viewer-diagram" id="stage"><pre class="mermaid">flowchart LR
-  ui[&quot;JetBrains thin adapter&quot;]
-  terminal[&quot;Native Terminal widget&quot;]
-  manager[&quot;Shared manager/script&quot;]
-  unix[&quot;Existing Unix RPC&quot;]
-  bridge[&quot;Private Node stdio bridge&quot;]
-  daemon[&quot;Daemon local IPC&quot;]
-  ui --&gt;|Install: open/focus| terminal
-  terminal --&gt;|Same manual script → TUI| manager
-  ui --&gt;|Ordinary control/status| manager
-  ui --&gt;|Unix calls| unix
-  unix --&gt;|Existing wire contract| daemon
-  ui --&gt;|Windows only| bridge
-  bridge --&gt;|Same frames / named pipe| daemon</pre></div></div>
+  project[&quot;Project activation and daemon settings&lt;br/&gt;&lt;small&gt;InsrcProjectOpenActivity.kt&lt;/small&gt;&quot;]
+  coordinator[&quot;Application coordinator&quot;]
+  terminal[&quot;Optional Terminal adapter&quot;]
+  assets[&quot;Qualified POSIX resources&lt;br/&gt;&lt;small&gt;build.gradle.kts&lt;/small&gt;&quot;]
+  inspect[&quot;Canonical discovery&lt;br/&gt;&lt;small&gt;discovery-entry.ts&lt;/small&gt;&quot;]
+  manager[&quot;Installed manager&lt;br/&gt;&lt;small&gt;manager-entry.ts&lt;/small&gt;&quot;]
+  gateway[&quot;Unix application gateway&lt;br/&gt;&lt;small&gt;DaemonGatewayService.kt&lt;/small&gt;&quot;]
+  daemon[&quot;Selected daemon&quot;]
+  connections[&quot;Persistent Connections lanes&lt;br/&gt;&lt;small&gt;ConnectionsSessionService.kt&lt;/small&gt;&quot;]
+  mcp[&quot;Managed MCP registration&lt;br/&gt;&lt;small&gt;McpWiringLifecycle.kt&lt;/small&gt;&quot;]
+  project --&gt;|&quot;Startup and explicit actions&quot;| coordinator
+  coordinator --&gt;|&quot;Verified terminal handoff&quot;| terminal
+  terminal --&gt;|&quot;Same canonical install script&quot;| assets
+  terminal --&gt;|&quot;Script-controlled admission&quot;| manager
+  coordinator --&gt;|&quot;Read typed owner evidence&quot;| inspect
+  inspect --&gt;|&quot;Bind selected and active owner&quot;| manager
+  coordinator --&gt;|&quot;Verified ordinary control&quot;| manager
+  coordinator --&gt;|&quot;Rebind verified readiness&quot;| gateway
+  gateway --&gt;|&quot;Direct Unix application RPC&quot;| daemon
+  manager --&gt;|&quot;Owned lifecycle IPC&quot;| daemon
+  coordinator --&gt;|&quot;Bind endpoint and retire stale lanes&quot;| connections
+  connections --&gt;|&quot;Persistent Unix application RPC&quot;| daemon
+  coordinator --&gt;|&quot;Bind verified runtime and MCP entry&quot;| mcp
+  mcp --&gt;|&quot;MCP process uses selected installation IPC&quot;| daemon</pre></div></div>
 
 <pre class="iv-src" id="iv-src"></pre>
 </div></section>
-<section class="blk desc"><h2>Description</h2><h3>Components</h3><p class="lead">6 components, 7 dependencies. An arrow points from a component to what it depends on.</p><table class="dt"><thead><tr><th>Component</th><th>Path</th><th>Depends on</th><th>Description</th></tr></thead><tbody><tr><td>JetBrains thin adapter</td><td class="missing">—</td><td>Native Terminal widget, Shared manager/script, Existing Unix RPC, Private Node stdio bridge</td><td>Background status/control and native actions.</td></tr><tr><td>Native Terminal widget</td><td class="missing">—</td><td>Shared manager/script</td><td>Dedicated explicit-shell session; shared script and TUI use its direct I/O.</td></tr><tr><td>Shared manager/script</td><td class="missing">—</td><td class="missing">—</td><td>Foundation-owned install/control semantics.</td></tr><tr><td>Existing Unix RPC</td><td class="missing">—</td><td>Daemon local IPC</td><td>Current Unix transport remains direct.</td></tr><tr><td>Private Node stdio bridge</td><td class="missing">—</td><td>Daemon local IPC</td><td>Windows frame forwarding with existing cancellation/uncertainty semantics.</td></tr><tr><td>Daemon local IPC</td><td class="missing">—</td><td class="missing">—</td><td>Unix socket or authenticated Windows named pipe; daemon owns data.</td></tr></tbody></table></section>
-<footer class="ft"><span>Generated by insrc · companion of LLD-c3d71313f34bce71-s7</span><span>2026-11-23 23:05</span></footer>
+<section class="blk desc"><h2>Description</h2><h3>Components</h3><p class="lead">10 components, 14 dependencies. An arrow points from a component to what it depends on.</p><table class="dt"><thead><tr><th>Component</th><th>Path</th><th>Depends on</th><th>Description</th></tr></thead><tbody><tr><td>Project activation and daemon settings</td><td>jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/platform/InsrcProjectOpenActivity.kt</td><td>Application coordinator</td><td>Existing plugin entry points that subscribe to the application coordinator.</td></tr><tr><td>Application coordinator</td><td class="missing">—</td><td>Optional Terminal adapter, Canonical discovery, Installed manager, Unix application gateway, Persistent Connections lanes, Managed MCP registration</td><td>Proposed off-EDT owner observation and explicit user-action adapter.</td></tr><tr><td>Optional Terminal adapter</td><td class="missing">—</td><td>Qualified POSIX resources, Installed manager</td><td>Proposed EDT native widget binding using the packaged canonical script.</td></tr><tr><td>Qualified POSIX resources</td><td>jetbrains-plugin/build.gradle.kts</td><td class="missing">—</td><td>Gradle stages the target&#39;s script, installer metadata and release descriptor, then checks those files in the plugin archive.</td></tr><tr><td>Canonical discovery</td><td>src/installer/discovery-entry.ts</td><td>Installed manager</td><td>Shared target and operation verifier.</td></tr><tr><td>Installed manager</td><td>src/installer/manager-entry.ts</td><td>Selected daemon</td><td>Existing verified private-runtime launch and operation owner.</td></tr><tr><td>Unix application gateway</td><td>jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt</td><td>Selected daemon</td><td>One-shot Unix RPC, Debug status and onboarding use the verified daemon binding.</td></tr><tr><td>Selected daemon</td><td class="missing">—</td><td class="missing">—</td><td>Owns application state, readiness and IPC shutdown.</td></tr><tr><td>Persistent Connections lanes</td><td>jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt</td><td>Selected daemon</td><td>Open on the verified endpoint and retire previous authority and lanes when the binding changes.</td></tr><tr><td>Managed MCP registration</td><td>jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt</td><td>Selected daemon</td><td>Uses the verified Node and MCP entry with explicit installation identity and per-project working directory.</td></tr></tbody></table></section>
+<footer class="ft"><span>Generated by insrc · companion of LLD-c3d71313f34bce71-s7</span><span>2026-12-04 12:55</span></footer>
 </div>
 <script>(function(JM,Ag){typeof exports=="object"&&typeof module<"u"?module.exports=Ag():typeof define=="function"&&define.amd?define(Ag):(JM=typeof globalThis<"u"?globalThis:JM||self,JM.mermaid=Ag())})(this,function(){var FWe,RWe;"use strict";function JM(i){for(var s=[],u=1;u<arguments.length;u++)s[u-1]=arguments[u];var d=Array.from(typeof i=="string"?[i]:i);d[d.length-1]=d[d.length-1].replace(/\r?\n([\t ]*)$/,"");var p=d.reduce(function(y,T){var _=T.match(/\n([\t ]+|(?!\s).)/g);return _?y.concat(_.map(function(A){var P,R;return(R=(P=A.match(/[\t ]/g))===null||P===void 0?void 0:P.length)!==null&&R!==void 0?R:0})):y},[]);if(p.length){var v=new RegExp(`
 [	 ]{`+Math.min.apply(Math,p)+"}","g");d=d.map(function(y){return y.replace(v,`

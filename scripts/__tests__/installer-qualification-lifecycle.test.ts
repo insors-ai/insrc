@@ -16,7 +16,7 @@ test('lifecycle-exact-exit-and-target-immediate-eligibility', () => {
   assert.equal(linuxNative?.status, 'unavailable');
   assert.equal(linuxStore?.status, 'unavailable');
   assert.equal(linuxRefusal?.status, 'selected');
-  assert.match(linuxRefusal?.cases[0]?.title ?? '', /waits past a graceful acknowledgement/);
+  assert.equal(linuxRefusal?.cases[0]?.title, 'Linux immediate shutdown refusal preserves the graceful owner until exact exit');
   assert.throws(() => lifecycleQualificationArgs([linuxNative!]), /No runnable/);
   assert.ok(planLifecycleQualification(windows, 'dev').every(row => row.status === 'deferred' && row.cases.length === 0));
   assert.ok(planLifecycleQualification({ ...mac, translation: 'translated' }, 'bundle').every(row => row.status === 'unavailable'));
@@ -28,6 +28,7 @@ test('migration-retry-and-ordered-hook-receipt', () => {
     assert.equal(row?.mode, mode);
     assert.ok(row?.cases.some(({ title }) => title === `Installed ${mode} predecessor upgrades and explicitly retries with representative state`));
     assert.ok(row?.cases.some(({ title }) => title.includes('never repeats a validated prefix')));
+    assert.ok(row?.cases.some(({ title }) => title.includes('Repeated migration retries preserve the validated hook prefix')));
     assert.ok(row?.cases.some(({ title }) => title.includes('Atomic journal replacement')));
   }
 });

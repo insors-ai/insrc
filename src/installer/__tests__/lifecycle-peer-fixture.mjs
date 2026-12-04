@@ -55,6 +55,17 @@ if (process.argv[2] === 'wrapper') {
       writeFileSync(join(home, 'fixture-closed-' + admission.childInstanceId), 'closed');
     };
   }
+  let immediateExit = withNativeStores ? qualifiedImmediateExit() : undefined;
+  if (process.env.INSRC_FIXTURE_LINUX_IMMEDIATE_POLICY === '1') {
+    // Exercise the product target gate without loading a foreign native binary.
+    // In the Linux guest this uses the actual process platform unchanged.
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+    try {
+      if (process.platform !== 'linux') Object.defineProperty(process, 'platform', { ...platform, value: 'linux' });
+      immediateExit = qualifiedImmediateExit();
+    } finally { Object.defineProperty(process, 'platform', platform); }
+    assert.equal(immediateExit, undefined);
+  }
   const shutdown = applicationShutdownControl(boot, async () => {
     writeFileSync(join(home, 'fixture-draining'), 'draining');
     const deadline = Date.now() + (withNativeStores ? 30_000 : 8_000);
@@ -68,7 +79,7 @@ if (process.argv[2] === 'wrapper') {
       server.disconnectClients();
       await closing;
     });
-  }, undefined, withNativeStores ? qualifiedImmediateExit() : undefined);
+  }, undefined, immediateExit);
   const server = new IpcServer(() => () => {}, Date.now, location.daemonEndpoint.address, managedLifecycleControl(boot, shutdown));
   await server.listen();
   const ready = managedReadyEvidence(boot);

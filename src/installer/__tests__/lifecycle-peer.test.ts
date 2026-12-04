@@ -20,14 +20,16 @@ import { childLine, spawnFixture, stopOwnedChildren, waitFor } from '../../daemo
 const managerEntry = fileURLToPath(new URL('./live-admission-fixture.mjs', import.meta.url));
 const wrapperEntry = fileURLToPath(new URL('./lifecycle-peer-fixture.mjs', import.meta.url));
 
-async function startAdmitted(f: Awaited<ReturnType<typeof managerFixture>>, children: ChildProcess[], unarmedExit = false) {
+async function startAdmitted(f: Awaited<ReturnType<typeof managerFixture>>, children: ChildProcess[],
+  options: { unarmedExit?: boolean; linuxImmediatePolicy?: boolean } = {}) {
   const original = spawnFixture(process.execPath, ['--import', 'tsx/esm', managerEntry, 'owner', f.home], { stdio: ['pipe', 'pipe', 'pipe'] });
   children.push(original); f.capture?.trackChild(original);
   const session = JSON.parse(await childLine(original, 10_000)) as { admission: LaunchAdmission; reference: LiveAdmissionReference };
   f.capture?.allowFixtureSocket(session.reference.endpoint, original);
   const wrapper = spawnFixture(process.execPath, [wrapperEntry, 'wrapper'], {
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'], env: { ...process.env, INSRC_HOME: f.home, INSRC_MODE: 'probe-worker',
-      ...(unarmedExit ? { INSRC_FIXTURE_UNARMED_EXIT: '1' } : {}) },
+      ...(options.unarmedExit ? { INSRC_FIXTURE_UNARMED_EXIT: '1' } : {}),
+      ...(options.linuxImmediatePolicy ? { INSRC_FIXTURE_LINUX_IMMEDIATE_POLICY: '1' } : {}) },
   });
   children.push(wrapper); f.capture?.trackChild(wrapper);
   const events: LifetimeEvent[] = [];
@@ -59,7 +61,7 @@ async function startAdmitted(f: Awaited<ReturnType<typeof managerFixture>>, chil
 test('an absent endpoint and an actor-released data lease leave selected daemon observation uncertain', async () => {
   const f = await managerFixture(), children: ChildProcess[] = [];
   try {
-    const { closed } = await startAdmitted(f, children, true);
+    const { closed } = await startAdmitted(f, children, { unarmedExit: true });
     const endpoint = f.location.daemonEndpoint.address;
     const identity = readDaemonIdentity(f.location);
     assert.ok(identity);
@@ -72,6 +74,37 @@ test('an absent endpoint and an actor-released data lease leave selected daemon 
     const [error] = await once(refused, 'error') as [NodeJS.ErrnoException];
     assert.equal(error.code, 'ECONNREFUSED');
     assert.deepEqual(await lifecycleShutdownPeer().observe(f.location), { state: 'uncertain' });
+  } finally {
+    await stopOwnedChildren(children);
+    await f.cleanup();
+  }
+});
+
+test('Linux immediate shutdown refusal preserves the graceful owner until exact exit', { timeout: 30_000 }, async t => {
+  const f = await managerFixture(), children: ChildProcess[] = [];
+  try {
+    const { session, closed } = await startAdmitted(f, children, { linuxImmediatePolicy: true });
+    t.diagnostic(process.platform === 'linux' ? 'Native Linux process' : 'Controlled Linux capability policy on this host');
+    Object.assign(f.peers.lifecycle!, lifecycleShutdownPeer(9_000));
+    const manager = f.manager();
+    const request = { protocolVersion: 1, installationId: f.location.installationId, operationId: 'linux-stop', action: 'stop' };
+    const stopped = manager.execute(request);
+    void stopped.catch(() => {});
+    assert.ok(await waitFor(() => existsSync(join(f.home, 'fixture-draining'))));
+    const before = manager.inspect();
+    assert.equal(before.kind, 'present');
+    assert.ok(before.snapshot.operation);
+    assert.equal(before.snapshot.operation.operationId, request.operationId);
+    assert.equal(before.snapshot.operation.phase, 'quiescing');
+    assert.equal(probeDataLease(f.location), 'held');
+    await assert.rejects(forwardImmediate(f.location, { ...request, shutdownMode: 'immediate' }), { code: 'shutdown-immediate-unsupported' });
+    assert.deepEqual(manager.inspect(), before);
+    assert.equal(probeDataLease(f.location), 'held');
+    assert.equal(readDaemonIdentity(f.location)?.admission.childInstanceId, session.admission.childInstanceId);
+    writeFileSync(join(f.home, 'fixture-release-drain'), 'release');
+    assert.equal((await stopped).state.phase, 'stopped');
+    assert.deepEqual(await closed, [0, null]);
+    assert.equal(probeDataLease(f.location), 'released');
   } finally {
     await stopOwnedChildren(children);
     await f.cleanup();

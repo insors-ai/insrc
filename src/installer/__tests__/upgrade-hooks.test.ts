@@ -144,6 +144,44 @@ test('An interrupted run still requires a passing test when retry says not neede
   } finally { await f.cleanup(); }
 });
 
+test('Repeated migration retries preserve the validated hook prefix and completed attempt receipts', async () => {
+  const f = await setup([{ id: 'validated-first', check: needed }, { id: 'interrupted', check: `
+    return { needed: !existsSync(join(context.dataHome, 'mutated')), reason: 'inspect prior work' };
+  `, run: `writeFileSync(join(context.dataHome, 'mutated'), 'applied'); throw new Error('interrupted after mutation');`,
+  test: `return { passed: existsSync(join(context.dataHome, 'validated')), detail: 'external validation' };` }]);
+  try {
+    const first = await f.run('multi-first');
+    assert.equal(first.exitCode, 1, first.log);
+    const prefix = first.journal?.hooks[0];
+    assert.equal(prefix?.stage, 'passed');
+    assert.equal(prefix?.testPassed, true);
+    assert.equal(first.journal?.hooks[1]?.stage, 'run');
+    publishMigrationExit(f.location, first.admission, { exitCode: first.exitCode, signal: null });
+    const originalReceipt = readFileSync(first.admission.receiptPath);
+
+    const second = await f.run('multi-retry-one');
+    assert.equal(second.exitCode, 1, second.log);
+    assert.equal(second.admission.operationId, first.admission.operationId);
+    assert.deepEqual(second.journal?.hooks[0], prefix);
+    assert.equal(second.journal?.hooks[1]?.stage, 'test');
+    assert.equal(second.journal?.hooks[1]?.runStarted, true);
+    publishMigrationExit(f.location, second.admission, { exitCode: second.exitCode, signal: null });
+    const retryReceipt = readFileSync(second.admission.receiptPath);
+
+    writeFileSync(join(f.home, 'validated'), 'passed');
+    const third = await f.run('multi-retry-two');
+    assert.equal(third.exitCode, 0, third.log);
+    assert.equal(third.admission.operationId, first.admission.operationId);
+    assert.equal(third.journal?.status, 'validated');
+    assert.deepEqual(third.journal?.hooks[0], prefix);
+    assert.equal(third.journal?.hooks[1]?.testPassed, true);
+    assert.deepEqual(readFileSync(first.admission.receiptPath), originalReceipt);
+    assert.deepEqual(readFileSync(second.admission.receiptPath), retryReceipt);
+    assert.deepEqual(f.trace(), ['validated-first:check', 'validated-first:run', 'validated-first:test',
+      'interrupted:check', 'interrupted:run', 'interrupted:check', 'interrupted:test', 'interrupted:check', 'interrupted:test']);
+  } finally { await f.cleanup(); }
+});
+
 test('Managed migration dispatch requires exact admission and lease and closes only hook resources', async () => {
   const f = await setup([{ id: 'owned', check: needed, run: `
     registerUpgradeResource(() => trace(context, 'close-first'));

@@ -45,3 +45,20 @@ of the eight file logs and four coordinator records are indexed at
 Both runs used controlled host fixtures. Their captured phase reports and
 case results confirm scenario readiness. The guest baselines and exact
 release artifacts remain part of T6.
+
+## Target refusal and repeated recovery recheck
+
+The focused coordinator run `ed1c9898-f36e-4374-900c-f5fe6684aead` passed six
+cases across the scenario registry, lifecycle peer, and migration hook files.
+The dedicated refusal case exercised the production Linux capability gate
+inside the isolated daemon fixture on macOS. The manager's operation and
+daemon identity stayed unchanged with the data lease held after immediate
+refusal. The graceful owner completed that same operation and released the
+lease. The case uses the actual process platform when run on Linux in T6.
+
+The repeated-recovery case exercised check, run, and test in the migration
+process. An initial run was interrupted after mutation and a first retry
+failed validation. A second retry completed the original operation. The
+validated first hook ran once, its journal record stayed identical, and both
+earlier attempt receipts remained byte-for-byte unchanged. The case is mapped
+to both delivery modes for the combined run.

@@ -22,6 +22,7 @@ const scenarios = {
     testCase('lifecycle-peer', 'explicit restart recovery resumes the original drain and waits for exact exit before activating')],
   'migration-retry': mode => [installedUpgrade[mode],
     testCase('migration-recovery', 'Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix'),
+    testCase('upgrade-hooks', 'Repeated migration retries preserve the validated hook prefix and completed attempt receipts'),
     testCase('migration-journal', 'Atomic journal replacement preserves the validated prefix and run-started marker')],
   'dependency-consent': () => [
     testCase('dependencies', 'dependency-state-matrix-distinguishes-ready-stopped-missing-and-unavailable'),
@@ -38,7 +39,7 @@ const scenarios = {
   'native-immediate-exit': () => [testCase('native-immediate', 'explicit immediate reply exits the calling process past a pending drain and bypasses a real C atexit hook')],
   'native-immediate-store-reopen': () => [testCase('lifecycle-activation',
     'macOS restarts the exact release after graceful and native immediate exit and reopens both stores', activationTitle)],
-  'linux-immediate-refusal': () => [gracefulExit],
+  'linux-immediate-refusal': () => [testCase('lifecycle-peer', 'Linux immediate shutdown refusal preserves the graceful owner until exact exit')],
 };
 
 export const lifecycleQualificationScenarioIds = Object.freeze(Object.keys(scenarios));

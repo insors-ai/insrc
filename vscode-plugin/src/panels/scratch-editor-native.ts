@@ -106,6 +106,9 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       draftApplied: async draft => { await recovery.clearApplied(key, draft); },
       admit: (source, draft, base, identity) => validator.client.run({ source, draft, baseKey: `${base.version}:${base.digest}`, identity }),
       validation: validator.client,
+      journal: { documentUri:key, windowSessionId:recovery.windowSessionId,
+        begin:header=>recovery.beginJournal(header), append:frame=>recovery.appendJournal(frame),
+        release:header=>recovery.releaseJournal(header), clear:(header,checkpoint,owns)=>recovery.clearAppliedJournal(header,checkpoint,owns) },
       warn,
     });
     void validator.client.ready.catch(() => controller.validationUnavailable());
@@ -185,6 +188,12 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       if (pending?.requestId === message.requestId) pending.settle(message.focused && pending.version === message.docVersion && pending.sequence === message.draftSeq);
       return;
     }
+    if (message.type === 'journal-negotiate') {
+      await entry.validator.client.ready;
+      if(pane.disposed||stopped)throw new Error('Scratchpad closed during capability negotiation.');
+      await entry.controller.receive(pane.id,message);return;
+    }
+    if(message.type==='journal-open'||message.type==='journal-frame'||message.type==='journal-draft'){await entry.controller.receive(pane.id,message);return;}
     if (message.type === 'draft') { await entry.controller.receive(pane.id, message); return; }
     if (message.type === 'validate-draft') { await entry.controller.validate(pane.id, message.draftSeq, message.editId, message.baseVersion, message.baseDigest); return; }
     if (message.type === 'flush-ready') {

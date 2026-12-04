@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { parseScratchEditorMessage, parseScratchHostMessage, sameScratchDraft, type ScratchDraftProposal, type ScratchHostToEditor, type ScratchValidationIntent } from './scratch-editor-protocol.js';
 import type { ScratchValidationClient, ScratchValidationIdentity, ScratchValidationResult } from './scratch-validation-client.js';
+import { ScratchPendingJournal, sameScratchJournalIdentity, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalReceipt, type ScratchJournalCheckpoint, type ScratchJournalCapability } from './scratch-pending-journal.js';
 import type { ScratchSnapshot } from './scratch-editor-state.js';
 
 export interface ScratchTextEdit { readonly baseVersion: number; readonly start: number; readonly end: number; readonly text: string }
@@ -15,6 +16,13 @@ export interface ScratchDocumentControllerDeps {
   draftApplied(draft: ScratchDraftProposal): Promise<void>;
   admit(source: string, draft: string, base: ScratchSnapshot, identity: ScratchValidationIdentity): ScratchValidationResult | Promise<ScratchValidationResult>;
   validation?: Pick<ScratchValidationClient, 'acceptCandidate' | 'confirmCandidate' | 'discardCandidate' | 'invalidateBase'> & { readonly available?: boolean } | undefined;
+  journal?: {
+    readonly documentUri: string; readonly windowSessionId: string;
+    begin(header: ScratchJournalHeader): Promise<ScratchJournalReceipt>;
+    append(frame: ScratchJournalFrame): Promise<ScratchJournalReceipt>;
+    release(header: ScratchJournalHeader): Promise<void>;
+    clear(header: ScratchJournalHeader, checkpoint: ScratchJournalCheckpoint, owns: () => boolean): Promise<boolean>;
+  } | undefined;
   warn(message: string): void;
 }
 export const scratchDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -35,6 +43,12 @@ interface Pane {
   readonly post: (message: ScratchHostToEditor) => void | boolean | PromiseLike<void | boolean>;
   locked: boolean;
   attached: boolean;
+  capability?: ScratchJournalCapability | undefined;
+  journal?: ScratchPendingJournal | undefined;
+  journalWrites?: Promise<void> | undefined;
+  journalDurable?: number | undefined;
+  checkpoint?: ScratchJournalCheckpoint | undefined;
+  acknowledgedCheckpoint?: ScratchJournalCheckpoint | undefined;
   latest?: ScratchDraftProposal | undefined;
   durable?: ScratchDraftProposal | undefined;
   reportedBaseVersion?: number;
@@ -66,6 +80,10 @@ export class ScratchDocumentController {
   private frozen = false;
   private disposed = false;
   private readonly waiters = new Set<() => void>();
+  private journalJobs = 0;
+  private detachedPending = false;
+  private readonly releases = new Set<Promise<void>>();
+  private paneSequence(pane: Pane): number { return Math.max(pane.latest?.draftSeq ?? 0, pane.journal?.throughSeq ?? 0); }
 
   constructor(private readonly deps: ScratchDocumentControllerDeps) { this.known = this.read(); }
   private read(): ScratchSnapshot { const value = this.deps.read(); return { ...value, digest: scratchDigest(value.markdown) }; }
@@ -73,7 +91,7 @@ export class ScratchDocumentController {
     if (!pane.attached) return false;
     if (!parseScratchHostMessage(message)) {
       this.frozen = true; pane.failure = 'Document exceeds rich editor transport limits; original source is retained. Use the text editor.';
-      try { await pane.post({ type: 'conflict', paneSessionId: pane.id, draftSeq: pane.latest?.draftSeq ?? 0, message: pane.failure }); }
+      try { await pane.post({ type: 'conflict', paneSessionId: pane.id, draftSeq: this.paneSequence(pane), message: pane.failure }); }
       catch { this.deps.warn('Scratchpad limit notice could not be delivered.'); }
       this.notify(); return false;
     }
@@ -98,25 +116,100 @@ export class ScratchDocumentController {
     const pane = this.panes.get(id);
     if (!pane) return;
     this.cancelPreparations(pane);
+    this.detachedPending ||= this.paneSequence(pane)>pane.appliedSeq;
     pane.attached = false; // accepted jobs continue; never cancel them on tab disposal
     this.notify();
     // Durable recovery owns unapplied bytes. Accepted work retains its own pane
     // reference; the live-session map must not retain every closed editor.
     this.panes.delete(id);
+    this.releasePaneJournal(pane);
   }
   validationUnavailable(): void {
     if (this.disposed) return;
     this.frozen = true;
-    for (const pane of this.panes.values()) this.conflict(pane, pane.latest?.draftSeq ?? 0, 'Background Markdown validation is unavailable; source and recovery drafts are retained. Reopen or use the text editor.');
+    for (const pane of this.panes.values()) this.conflict(pane, this.paneSequence(pane), 'Background Markdown validation is unavailable; source and recovery drafts are retained. Reopen or use the text editor.');
   }
   setLocked(id: string, locked: boolean): void { const pane = this.panes.get(id); if (pane?.attached) pane.locked = locked; }
-  get hasPending(): boolean { return this.jobs.length > 0 || this.inFlight !== undefined || [...this.panes.values()].some(p => (p.latest?.draftSeq ?? 0) > p.appliedSeq); }
+  get hasPending(): boolean { return this.detachedPending || this.journalJobs > 0 || this.jobs.length > 0 || this.inFlight !== undefined || [...this.panes.values()].some(p => this.paneSequence(p) > p.appliedSeq); }
   get conflicted(): boolean { return this.frozen; }
   get snapshot(): ScratchSnapshot { return this.read(); }
 
+  private releasePaneJournal(pane: Pane): void {
+    const header=pane.journal?.header,store=this.deps.journal;if(!header||!store)return;
+    const release=(pane.journalWrites??Promise.resolve()).catch(()=>{}).then(()=>store.release(header)).catch(()=>this.deps.warn('Scratchpad journal memory could not be released; durable recovery retained.'));
+    this.releases.add(release);void release.finally(()=>this.releases.delete(release));
+  }
+  private async negotiateJournal(pane: Pane, fingerprint: string): Promise<void> {
+    const store=this.deps.journal;
+    if(!store||this.frozen||pane.failure||this.deps.validation?.available===false||this.paneSequence(pane)>0&&!pane.capability)throw new Error('Deferred capture is not ready for this pane');
+    if(pane.capability&&pane.capability.codecFingerprint!==fingerprint)throw new Error('Cannot change a negotiated codec');
+    pane.capability??={type:'journal-capability',schemaVersion:2,documentUri:store.documentUri,windowSessionId:store.windowSessionId,paneSessionId:pane.id,codecFingerprint:fingerprint};
+    if(!await this.post(pane,pane.capability))throw new Error('Journal capability could not be delivered');
+  }
+  private journalWrite(pane: Pane, job: () => Promise<ScratchJournalReceipt>): Promise<void> {
+    this.journalJobs++;this.notify();
+    const write=(pane.journalWrites??Promise.resolve()).then(job).then(async receipt=>{
+      if(!pane.journal||!sameScratchJournalIdentity(pane.journal.header,receipt)||receipt.durableThroughSeq>pane.journal.throughSeq||receipt.durableThroughSeq<(pane.journalDurable??0))throw new Error('Invalid durable journal receipt');
+      pane.journalDurable=receipt.durableThroughSeq;
+      if(pane.attached&&!await this.post(pane,receipt))throw new Error('Journal receipt could not be delivered');
+    }).catch(error=>{this.conflict(pane,this.paneSequence(pane),'Pending edits could not be confirmed durable; keep the pane open and copy its text.');throw error;}).finally(()=>{this.journalJobs--;this.notify();});
+    // Do not swallow the lane failure: later accepted frames cannot bridge a
+    // failed durable prefix. Ownership persists after detach.
+    pane.journalWrites=write;void write.catch(()=>{});
+    this.receipts=Promise.all([this.receipts,write.catch(()=>{})]).then(()=>{});return write;
+  }
+  private async openJournal(pane: Pane, header: ScratchJournalHeader): Promise<void> {
+    if(pane.journalWrites)await pane.journalWrites;
+    if(this.inFlight?.pane===pane&&this.worker)await this.worker;
+    if(!pane.attached||this.disposed)throw new Error('Journal pane closed before epoch admission');
+    const cap=pane.capability,store=this.deps.journal;
+    if(!cap||!store||this.frozen||pane.failure||header.documentUri!==cap.documentUri||header.windowSessionId!==cap.windowSessionId||header.codecFingerprint!==cap.codecFingerprint||header.baseVersion!==this.known.version||header.baseDigest!==this.known.digest||header.markdown!==this.known.markdown||scratchDigest(header.markdown)!==header.baseDigest||header.startSeq!==this.paneSequence(pane))return Promise.reject(new Error('Journal does not own the canonical base'));
+    const old=pane.journal;
+    if(old&&sameScratchJournalIdentity(old.header,header)){
+      if(old.header.startSeq!==header.startSeq||old.header.markdown!==header.markdown)return Promise.reject(new Error('Conflicting journal base'));
+      return this.journalWrite(pane,()=>store.begin(header));
+    }
+    if(old&&(old.throughSeq>pane.appliedSeq||this.inFlight?.pane===pane||old.throughSeq>old.header.startSeq&&(!pane.acknowledgedCheckpoint||pane.acknowledgedCheckpoint.draftSeq!==old.throughSeq)))return Promise.reject(new Error('Cannot replace an unapplied journal epoch'));
+    pane.journal=new ScratchPendingJournal(header);pane.journalDurable=header.startSeq;
+    const covered=pane.acknowledgedCheckpoint,ack=pane.ack;
+    return this.journalWrite(pane,async()=>{
+      const receipt=await store.begin(header);
+      if(old&&covered&&ack){
+        await store.clear(old.header,covered,()=>pane.journal!==old&&pane.appliedSeq>=old.throughSeq&&pane.ack===ack&&this.known.version===ack.snapshot.version&&this.known.digest===ack.snapshot.digest);
+      }
+      if(old)await store.release(old.header);
+      return receipt;
+    });
+  }
+  private appendJournal(pane: Pane, frame: ScratchJournalFrame): Promise<void> {
+    const journal=pane.journal,store=this.deps.journal;
+    if(!journal||!store||this.frozen||pane.locked||pane.failure)return Promise.reject(new Error('Pending journal is unavailable or locked'));
+    let status:'accepted'|'duplicate';
+    try{status=journal.admit(frame);}catch(error){return Promise.reject(error);} // reserves ownership synchronously
+    if(status==='accepted'){
+      this.cancelPreparations(pane);this.deps.validation?.discardCandidate(false,pane.id);
+      pane.reportedBaseVersion=this.known.version;this.notify();
+    }
+    return this.journalWrite(pane,()=>store.append(frame));
+  }
   receive(id: string, value: unknown): Promise<void> {
+    const message=parseScratchEditorMessage(value),pane=this.panes.get(id);
+    if(!pane?.attached||this.disposed||!message||message.paneSessionId!==id)return Promise.reject(new Error('Invalid scratchpad message/session'));
+    if(message.type==='journal-negotiate')return this.negotiateJournal(pane,message.codecFingerprint);
+    if(message.type==='journal-open')return this.openJournal(pane,message);
+    if(message.type==='journal-frame')return this.appendJournal(pane,message);
+    if(message.type==='journal-draft'){
+      const journal=pane.journal,checkpoint=message.checkpoint;
+      if(!journal||!sameScratchJournalIdentity(journal.header,checkpoint)||checkpoint.draftSeq!==journal.throughSeq||checkpoint.draftSeq!==(pane.journalDurable??-1)||checkpoint.admissionVersion!==this.known.version||checkpoint.admissionDigest!==this.known.digest)return Promise.reject(new Error('Compiled checkpoint is not the exact durable reserved generation'));
+      pane.checkpoint=checkpoint;
+      return this.receiveDraft(id,message.draft,checkpoint);
+    }
+    return this.receiveDraft(id,value);
+  }
+  private receiveDraft(id: string, value: unknown, checkpoint?: ScratchJournalCheckpoint): Promise<void> {
     const pane = this.panes.get(id), parsed = parseScratchEditorMessage(value);
     if (!pane?.attached || this.disposed || !parsed || parsed.type !== 'draft' || parsed.paneSessionId !== id) return Promise.reject(new Error('Invalid scratchpad draft/session'));
+    if(pane.capability && !checkpoint) return Promise.reject(new Error('Deferred pane requires an exact reserved checkpoint'));
     const draft = { ...parsed };
     if (pane.ack?.editId === draft.editId && pane.appliedSeq === draft.draftSeq) {
       if (!sameScratchDraft(pane.ack.request, draft)) return Promise.reject(new Error('Conflicting duplicate acknowledged draft'));
@@ -190,7 +283,7 @@ export class ScratchDocumentController {
   }
   private currentIntent(pane: Pane, intent: ScratchValidationIntent): boolean {
     return !this.disposed && !this.frozen && pane.attached && !pane.locked && !pane.failure &&
-      pane.latest?.draftSeq === intent.draftSeq && pane.latest.editId === intent.editId && pane.appliedSeq < intent.draftSeq;
+      this.paneSequence(pane) === intent.draftSeq && pane.latest?.draftSeq === intent.draftSeq && pane.latest.editId === intent.editId && pane.appliedSeq < intent.draftSeq;
   }
   private compatibleBase(pane: Pane, draft: ScratchDraftProposal, base: ScratchSnapshot): boolean {
     if (draft.baseVersion === base.version && draft.baseDigest === base.digest) return true;
@@ -251,14 +344,14 @@ export class ScratchDocumentController {
     if (!entry.settled) {
       const current = this.read();
       if (this.disposed || !entry.pane.attached || entry.pane.locked || entry.pane.failure ||
-        entry.pane.latest?.draftSeq !== entry.draft.draftSeq || current.version !== entry.base.version || current.digest !== entry.base.digest ||
+        this.paneSequence(entry.pane) !== entry.draft.draftSeq || current.version !== entry.base.version || current.digest !== entry.base.digest ||
         this.deps.validation?.available === false) this.cancelPreparation(entry);
     }
     if (!entry.settled) {
       entry.settled = true;
       if (error || !result) entry.reject(error instanceof Error ? error : new Error('Independent validation failed; draft retained.'));
       else entry.resolve(result);
-      if (!entry.required && this.preparation === entry && !entry.cancelled && !this.disposed && entry.pane.latest?.draftSeq === entry.draft.draftSeq &&
+      if (!entry.required && this.preparation === entry && !entry.cancelled && !this.disposed && this.paneSequence(entry.pane) === entry.draft.draftSeq &&
         (error || result?.allowed === false)) this.conflict(entry.pane, entry.draft.draftSeq, result?.reason ?? 'Independent validation failed; draft retained.');
     }
     if (this.activePreparation === entry) this.activePreparation = undefined;
@@ -284,6 +377,7 @@ export class ScratchDocumentController {
   private async run(): Promise<void> {
     while (this.jobs.length) {
       const { pane, draft } = this.jobs.shift()!;
+      const appliedCheckpoint=pane.checkpoint?.draftSeq===draft.draftSeq?pane.checkpoint:undefined;
       try {
         if (this.disposed || !pane.attached || pane.locked) { this.conflict(pane, draft.draftSeq, 'Draft cancelled before application; recovery retained.'); continue; }
         if (this.frozen || pane.failure) { this.conflict(pane, draft.draftSeq, 'Conflicting source; recovery draft retained.'); continue; }
@@ -296,12 +390,12 @@ export class ScratchDocumentController {
         catch (error) {
           // An obsolete failure cannot freeze newer typing. A dead executor
           // will reject the new generation visibly when it is submitted.
-          if (pane.latest?.draftSeq === draft.draftSeq) throw error;
+          if (this.paneSequence(pane) === draft.draftSeq) throw error;
           admission = { allowed: false };
         }
         const current = this.read();
         if (this.frozen || current.version !== base.version || current.digest !== base.digest) { this.conflict(pane, draft.draftSeq, 'Source changed during validation; draft retained.'); continue; }
-        if (pane.latest?.draftSeq !== draft.draftSeq) {
+        if (this.paneSequence(pane) !== draft.draftSeq) {
           this.deps.validation?.discardCandidate(true, pane.id);
           pane.cancelledParent = { editId: draft.editId, baseVersion: base.version, baseDigest: base.digest };
           if (!await this.post(pane, { type: 'admission-superseded', paneSessionId: pane.id, draftSeq: draft.draftSeq, editId: draft.editId, baseVersion: base.version, baseDigest: base.digest }) && pane.attached) this.conflict(pane, draft.draftSeq, 'Validation cancellation could not be confirmed; draft retained.');
@@ -332,6 +426,7 @@ export class ScratchDocumentController {
           await this.deps.retainDraft(pane.latest ?? draft);
           this.conflict(pane, draft.draftSeq, 'Edit applied but acknowledgement could not be delivered; draft retained.');
         } else {
+          if(appliedCheckpoint)pane.acknowledgedCheckpoint=appliedCheckpoint;
           await this.deps.draftApplied(draft);
           const afterClear = this.read();
           if (this.frozen || afterClear.version !== applied.version || afterClear.digest !== applied.digest) {
@@ -349,12 +444,12 @@ export class ScratchDocumentController {
         // Recovery persistence yields. A peer failure from an older generation
         // cannot acquire authority to freeze text staged during that await.
         const current = this.read();
-        if (!accepted && !this.frozen && pane.latest?.draftSeq !== draft.draftSeq && current.version === draft.baseVersion && current.digest === draft.baseDigest) {
+        if (!accepted && !this.frozen && this.paneSequence(pane) !== draft.draftSeq && current.version === draft.baseVersion && current.digest === draft.baseDigest) {
           pane.cancelledParent = { editId: draft.editId, baseVersion: current.version, baseDigest: current.digest };
           if (!await this.post(pane, { type: 'admission-superseded', paneSessionId: pane.id, draftSeq: draft.draftSeq, editId: draft.editId, baseVersion: current.version, baseDigest: current.digest }) && pane.attached) this.conflict(pane, pane.latest?.draftSeq ?? draft.draftSeq, 'Validation cancellation could not be confirmed; draft retained.');
         } else this.conflict(pane, draft.draftSeq, 'Edit could not be confirmed; source and recovery draft retained where storage is available.');
       }
-      finally { this.inFlight = undefined; if (!pane.attached && (pane.latest?.draftSeq ?? 0) <= pane.appliedSeq && !this.jobs.some(job => job.pane === pane)) this.panes.delete(pane.id); }
+      finally { this.inFlight = undefined; if (!pane.attached && (this.paneSequence(pane)) <= pane.appliedSeq && !this.jobs.some(job => job.pane === pane)) this.panes.delete(pane.id); }
     }
   }
 
@@ -370,7 +465,7 @@ export class ScratchDocumentController {
     if (this.hasPending) {
       this.frozen = true;
       for (const pane of this.panes.values()) {
-        if ((pane.latest?.draftSeq ?? 0) > pane.appliedSeq) this.conflict(pane, pane.latest?.draftSeq ?? 0, 'External change; competing draft retained.');
+        if ((this.paneSequence(pane)) > pane.appliedSeq) this.conflict(pane, this.paneSequence(pane), 'External change; competing draft retained.');
         else this.post(pane, { type: 'document-state', paneSessionId: pane.id, ...next, locked: pane.locked });
       }
       return;
@@ -387,7 +482,7 @@ export class ScratchDocumentController {
     }
   }
   appliedSequence(id: string): number { return this.panes.get(id)?.appliedSeq ?? 0; }
-  latestSequence(id: string): number { return this.panes.get(id)?.latest?.draftSeq ?? 0; }
+  latestSequence(id: string): number { const pane=this.panes.get(id);return pane?this.paneSequence(pane):0; }
   /** A selection may have been captured before our own acknowledgement reached
    * the renderer. Accept that base only for the latest draft, with either a
    * pending drain or proof that its own apply produced the current snapshot. */
@@ -403,7 +498,7 @@ export class ScratchDocumentController {
    * promotion arriving asynchronously after an acknowledgement was delivered. */
   waitForSequence(id: string, sequence: number, timeoutMs = 10_000, signal?: AbortSignal): Promise<ScratchSnapshot> {
     const pane = this.panes.get(id);
-    if (!pane || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > (pane.latest?.draftSeq ?? 0)) return Promise.reject(new Error('Unknown draft sequence'));
+    if (!pane || !Number.isSafeInteger(sequence) || sequence < 0 || sequence > (this.paneSequence(pane))) return Promise.reject(new Error('Unknown draft sequence'));
     return new Promise((resolve, reject) => {
       const finish = (error?: Error): void => { clearTimeout(timer); signal?.removeEventListener('abort', aborted); this.waiters.delete(check); if (error) reject(error); else resolve(this.read()); };
       const aborted = (): void => finish(new Error('Captured action cancelled; recovery is retained.'));
@@ -416,5 +511,5 @@ export class ScratchDocumentController {
       this.waiters.add(check); signal?.addEventListener('abort', aborted, {once:true}); check();
     });
   }
-  async dispose(): Promise<void> { this.disposed = true; this.cancelPreparations(); this.notify(); await this.flush(); this.panes.clear(); }
+  async dispose(): Promise<void> { this.disposed = true; this.cancelPreparations(); this.notify(); await this.flush(); for(const pane of this.panes.values())this.releasePaneJournal(pane); this.panes.clear(); await Promise.all(this.releases); }
 }

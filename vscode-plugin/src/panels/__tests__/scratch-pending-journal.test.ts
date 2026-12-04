@@ -21,7 +21,8 @@ test('ScratchPendingJournalIdentity: exact stream identity contiguous immutable 
  assert.ok(parseScratchJournalCapability({...cap,type:'journal-capability'}));
  assert.equal(parseScratchJournalCapability({...cap,type:'journal-capability',schemaVersion:3}),undefined);
  assert.equal(parseScratchJournalFrame({...frame(),apply:true}),undefined);
- assert.equal(parseScratchEditorMessage(frame()),undefined,'v1 parser never treats journal steps as apply authorization');
+ assert.equal(parseScratchEditorMessage(frame())?.type,'journal-frame','negotiated bridge recognizes recovery frames without treating them as drafts');
+ assert.equal(parseScratchEditorMessage({...frame(),apply:true}),undefined,'a journal frame never carries apply authority');
  assert.ok(parseScratchJournalCheckpoint(checkpoint(1)));assert.equal(parseScratchJournalCheckpoint({...checkpoint(1),editId:'foreign'}),undefined);
  assert.ok(parseScratchJournalReceipt({...identity(),type:'journal-receipt',durableThroughSeq:1}));
  assert.equal(parseScratchJournalReceipt({...identity(),type:'journal-receipt',durableThroughSeq:1,apply:true}),undefined);

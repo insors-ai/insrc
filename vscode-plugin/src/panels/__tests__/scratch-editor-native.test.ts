@@ -594,3 +594,20 @@ test('scratch open readiness ignores stale hidden text-editor state without gran
   assert.equal(h.commands.some(c=>c.name==='undo'),false);
   assert.equal(h.applies,0);assert.equal(h.saves,0);assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');
 }));
+
+test('native adapter negotiates journal capture only on explicit worker readiness and routes reserved checkpoints through native proof',async()=>fixture(async h=>{
+ const id=await h.open();assert.equal(h.messages.some(m=>m.type==='journal-capability'),false,'legacy panes do not get a new capture protocol');
+ h.send(id,{type:'journal-negotiate',schemaVersion:2,codecFingerprint:'f'.repeat(64)});
+ await until(()=>h.messages.some(m=>m.type==='journal-capability'));
+ const capability=h.messages.find(m=>m.type==='journal-capability')!;assert.equal(capability.type,'journal-capability');if(capability.type!=='journal-capability')throw Error('missing capability');
+ assert.equal(capability.documentUri,h.uri.toString());assert.equal(capability.windowSessionId,h.recovery.windowSessionId);
+ const {type:_,...cap}=capability,identity={...cap,epoch:'native_epoch',baseVersion:1,baseDigest:scratchDigest(h.doc.text)};
+ h.send(id,{...identity,type:'journal-open',startSeq:0,markdown:h.doc.text});
+ await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===0));
+ h.send(id,{...identity,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});
+ await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===1));assert.equal(h.doc.text,'# Before\n');assert.equal(h.applies,0);
+ const proposal={type:'draft',paneSessionId:id,draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:identity.baseDigest,markdown:'# xBefore\n',apply:false};
+ const checkpoint={...identity,type:'journal-checkpoint',draftSeq:1,editId:'edit_1',admissionVersion:1,admissionDigest:identity.baseDigest};
+ h.send(id,{type:'journal-draft',checkpoint,draft:proposal});await until(()=>h.messages.some(m=>m.type==='receipt'));assert.equal(h.applies,0);
+ h.send(id,{type:'journal-draft',checkpoint,draft:{...proposal,apply:true}});await until(()=>h.messages.some(m=>m.type==='apply-ack'));assert.equal(h.doc.text,'# xBefore\n');assert.equal(h.applies,1);
+}));

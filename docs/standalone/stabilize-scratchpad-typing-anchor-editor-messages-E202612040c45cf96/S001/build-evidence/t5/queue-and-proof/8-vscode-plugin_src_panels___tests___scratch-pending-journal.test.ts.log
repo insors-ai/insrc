@@ -1,0 +1,103 @@
+TAP version 13
+# Subtest: ScratchPendingJournalIdentity: exact stream identity contiguous immutable frames and capability versions stay recovery-only
+not ok 1 - ScratchPendingJournalIdentity: exact stream identity contiguous immutable frames and capability versions stay recovery-only
+  ---
+  duration_ms: 4.615884
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts:1:1706'
+  failureType: 'testCodeFailure'
+  error: |-
+    v1 parser never treats journal steps as apply authorization
+    + actual - expected
+    
+    + [Object: null prototype] {
+    +   baseDigest: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    +   baseVersion: 1,
+    +   codecFingerprint: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    +   documentUri: 'file:///tmp/note.md',
+    +   editId: 'edit_1',
+    +   epoch: 'epoch_1',
+    +   fromSeq: 0,
+    +   paneSessionId: 'pane_1',
+    +   schemaVersion: 2,
+    +   steps: [
+    +     [Object: null prototype] {
+    +       from: 1,
+    +       slice: [Object: null prototype] {
+    +         content: [
+    +           [Object: null prototype] {
+    +             text: 'text',
+    +             type: 'text'
+    +           }
+    +         ]
+    +       },
+    +       stepType: 'replace',
+    +       to: 1
+    +     }
+    +   ],
+    +   toSeq: 1,
+    +   type: 'journal-frame',
+    +   windowSessionId: 'window_1'
+    + }
+    - undefined
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+    baseDigest: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    baseVersion: 1
+    codecFingerprint: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    documentUri: 'file:///tmp/note.md'
+    editId: 'edit_1'
+    epoch: 'epoch_1'
+    fromSeq: 0
+    paneSessionId: 'pane_1'
+    schemaVersion: 2
+    steps:
+      0:
+        from: 1
+        slice:
+          content:
+            0:
+              text: 'text'
+              type: 'text'
+        stepType: 'replace'
+        to: 1
+    toSeq: 1
+    type: 'journal-frame'
+    windowSessionId: 'window_1'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts:24:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: ScratchPendingJournalIdentity: old proof receipt and apply ack cannot clean or overwrite an uncompiled reserved Doc
+ok 2 - ScratchPendingJournalIdentity: old proof receipt and apply ack cannot clean or overwrite an uncompiled reserved Doc
+  ---
+  duration_ms: 2.161345
+  type: 'test'
+  ...
+# Subtest: ScratchPendingJournalIdentity: reserved source conflict freezes local candidate and legacy staging remains supported
+ok 3 - ScratchPendingJournalIdentity: reserved source conflict freezes local candidate and legacy staging remains supported
+  ---
+  duration_ms: 0.672799
+  type: 'test'
+  ...
+# Subtest: ScratchPendingJournalBounds: note frame epoch step-count depth and malformed JSON refuse before admission
+ok 4 - ScratchPendingJournalBounds: note frame epoch step-count depth and malformed JSON refuse before admission
+  ---
+  duration_ms: 137.745689
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 265.128177

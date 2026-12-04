@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: ScratchNativePendingOwnership: reserved edits and detached durable writes remain pending without full source reads
+ok 1 - ScratchNativePendingOwnership: reserved edits and detached durable writes remain pending without full source reads
+  ---
+  duration_ms: 155.073645
+  type: 'test'
+  ...
+# Subtest: ScratchPendingJournalIdentity: native panes reject foreign identity gaps stale checkpoints and mixed capture protocols
+ok 2 - ScratchPendingJournalIdentity: native panes reject foreign identity gaps stale checkpoints and mixed capture protocols
+  ---
+  duration_ms: 93.623733
+  type: 'test'
+  ...
+# Subtest: native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch
+ok 3 - native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch
+  ---
+  duration_ms: 114.381781
+  type: 'test'
+  ...
+# Subtest: native source races and dropped durable receipts freeze uncompiled edits without source application
+ok 4 - native source races and dropped durable receipts freeze uncompiled edits without source application
+  ---
+  duration_ms: 179.903705
+  type: 'test'
+  ...
+# Subtest: new uncompiled reservation supersedes older independent native proof without freezing or applying obsolete text
+ok 5 - new uncompiled reservation supersedes older independent native proof without freezing or applying obsolete text
+  ---
+  duration_ms: 95.837635
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 779.767143

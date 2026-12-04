@@ -1,6 +1,6 @@
 /** Private, recovery-only v2 contracts. Production activation requires the native
  * capability handshake; neither a frame nor a durable receipt authorizes apply. */
-import { SCRATCH_MESSAGE_BYTES, SCRATCH_NOTE_BYTES, scratchEditId, scratchUtf8Bytes } from './scratch-editor-protocol.js';
+import { SCRATCH_MESSAGE_BYTES, SCRATCH_NOTE_BYTES, scratchEditId, scratchUtf8Bytes, parseScratchEditorMessage, type ScratchDraftProposal } from './scratch-editor-protocol.js';
 
 export const SCRATCH_JOURNAL_VERSION = 2;
 export const SCRATCH_JOURNAL_BYTES = 8 * 1_048_576;
@@ -171,4 +171,25 @@ export class ScratchPendingJournal {
     if (duplicate) return 'duplicate';
     this.frames.set(frame.toSeq, { frame, json }); this.bytes += bytes; this.sequence = frame.toSeq; return 'accepted';
   }
+}
+
+
+export interface ScratchJournalNegotiation {
+  readonly type: 'journal-negotiate'; readonly schemaVersion: 2;
+  readonly paneSessionId: string; readonly codecFingerprint: string;
+}
+export interface ScratchJournalDraft {
+  readonly type: 'journal-draft'; readonly paneSessionId: string;
+  readonly checkpoint: ScratchJournalCheckpoint; readonly draft: ScratchDraftProposal;
+}
+export function parseScratchJournalNegotiation(value: unknown): ScratchJournalNegotiation | undefined {
+  const m=boundedJson(value);
+  return record(m)&&keys(m,['type','schemaVersion','paneSessionId','codecFingerprint'])&&m.type==='journal-negotiate'&&m.schemaVersion===2&&token(m.paneSessionId)&&digest(m.codecFingerprint)?m as unknown as ScratchJournalNegotiation:undefined;
+}
+export function parseScratchJournalDraft(value: unknown): ScratchJournalDraft | undefined {
+  const m=boundedJson(value);
+  if(!record(m)||!keys(m,['type','paneSessionId','checkpoint','draft'])||m.type!=='journal-draft'||!token(m.paneSessionId)||!record(m.draft)||m.draft.type!=='draft')return;
+  const checkpoint=parseScratchJournalCheckpoint(m.checkpoint),draft=parseScratchEditorMessage(m.draft);
+  if(!checkpoint||!draft||draft.type!=='draft'||draft.paneSessionId!==m.paneSessionId||checkpoint.paneSessionId!==m.paneSessionId||checkpoint.draftSeq!==draft.draftSeq||checkpoint.editId!==draft.editId||checkpoint.admissionVersion!==draft.baseVersion||checkpoint.admissionDigest!==draft.baseDigest)return;
+  return Object.freeze({type:'journal-draft',paneSessionId:m.paneSessionId,checkpoint,draft:Object.freeze({...draft})});
 }

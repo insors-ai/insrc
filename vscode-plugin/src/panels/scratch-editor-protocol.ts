@@ -1,3 +1,4 @@
+import { parseScratchJournalNegotiation, parseScratchJournalHeader, parseScratchJournalFrame, parseScratchJournalDraft, parseScratchJournalCapability, parseScratchJournalReceipt, type ScratchJournalNegotiation, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalDraft, type ScratchJournalCapability, type ScratchJournalReceipt } from './scratch-pending-journal.js';
 /** Private rich-editor bridge. Independent of the chat and retired document channels.
  * Parsers check shape/bounds only; the controller must bind the session to its own URI
  * and validate sequence, version, digest and edit ancestry against live state. */
@@ -46,6 +47,7 @@ export interface ScratchValidationIntent extends Session {
   readonly baseVersion: number; readonly baseDigest: string;
 }
 export type ScratchEditorToHost =
+  | ScratchJournalNegotiation | ScratchJournalHeader | ScratchJournalFrame | ScratchJournalDraft
   | (Session & { readonly type: 'editor-ready'; readonly rendererSessionId?: string | undefined })
   | (Session & { readonly type: 'editor-initialized'; readonly success: boolean; readonly message: string })
   | (Session & { readonly type: 'delete-ready'; readonly requestId: string; readonly docVersion: number; readonly draftSeq: number; readonly clean: boolean })
@@ -63,6 +65,7 @@ export type ScratchEditorToHost =
   | (Session & { readonly type: 'asset-request'; readonly requestId: string; readonly action: 'upload-image'; readonly name: string; readonly mediaType: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp'; readonly dataBase64: string });
 
 export type ScratchHostToEditor =
+  | ScratchJournalCapability | ScratchJournalReceipt
   | (Session & { readonly type: 'flush-request'; readonly requestId: string })
   | (Session & { readonly type: 'lock-state'; readonly requestId: string; readonly locked: boolean; readonly success: boolean; readonly message: string })
   | (Session & { readonly type: 'delete-prepare' | 'delete-release'; readonly requestId: string })
@@ -112,6 +115,10 @@ const image = (m: Record<string, unknown>): boolean => {
 export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost | undefined {
   if (!record(value) || !token(value.paneSessionId)) return undefined;
   const m = value;
+  if(m.type==='journal-negotiate')return parseScratchJournalNegotiation(m);
+  if(m.type==='journal-open')return parseScratchJournalHeader(m);
+  if(m.type==='journal-frame')return parseScratchJournalFrame(m);
+  if(m.type==='journal-draft')return parseScratchJournalDraft(m);
   let valid = false;
   switch (m.type) {
     case 'validate-draft': valid = sessionKeys(m, ['draftSeq','editId','baseVersion','baseDigest']) && count(m.draftSeq) && m.draftSeq > 0 && m.editId === scratchEditId(m.draftSeq) && version(m.baseVersion) && digest(m.baseDigest); break;
@@ -152,6 +159,8 @@ export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost |
 export function parseScratchHostMessage(value: unknown): ScratchHostToEditor | undefined {
   if (!record(value) || !token(value.paneSessionId)) return undefined;
   const m = value;
+  if(m.type==='journal-capability')return parseScratchJournalCapability(m);
+  if(m.type==='journal-receipt')return parseScratchJournalReceipt(m);
   let valid = false;
   switch (m.type) {
     case 'flush-request': valid = sessionKeys(m, ['requestId']) && token(m.requestId); break;

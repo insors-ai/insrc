@@ -539,3 +539,17 @@ The folder is written as in the first shape. The session's insrc child passes th
 - **[[c9]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
 - **[[c10]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:665` — "const contentIdentity = await computeContentIdentity(repoPath, targets);"
 - **[[c11]]** `doc` `docs/plans/language-coverage-decisions.md:164` — "- Where git keeps a submodule's store (observed 2026-12-04, git 2.53.0): a repository that already"
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c2]]** `code` `src/workflow/security-review/run-security-review.ts:269` — "await verifyContentIdentityMatch(repoPath, targets, opts.advisoryEvidence);"
+- **[[c3]]** `code` `src/agent/providers/cli-provider.ts:148` — "export const READ_ONLY_SESSION_ANALYZE_TOOLS: readonly string[] = ['mcp__insrc__insrc_analyze', 'mcp__insrc__insrc_analyze_step'];"
+- **[[c4]]** `code` `src/mcp/server.ts:263` — "const refusal = tool === 'insrc_analyze' ? undefined : repoSchemaRefusalOfInput(rawArgs);"
+- **[[c5]]** `code` `src/daemon/tools/git-isolation.ts:11` — "export function gitEnvironment(): NodeJS.ProcessEnv {"
+- **[[c6]]** `doc` `docs/plans/language-coverage-decisions.md:20` — "**No indexing of snapshots.** The code on the working branch is already indexed."
+- **[[c7]]** `doc` `docs/plans/language-coverage-decisions.md:160` — "- The read-blocking rule given to the review session must be written `Read(//<absolute path>/**)`."
+- **[[c8]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c9]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c10]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:665` — "const contentIdentity = await computeContentIdentity(repoPath, targets);"
+- **[[c11]]** `doc` `docs/plans/language-coverage-decisions.md:164` — "- Where git keeps a submodule's store (observed 2026-12-04, git 2.53.0): a repository that already"

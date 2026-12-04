@@ -27,7 +27,7 @@
     "storyTitle": "Review a fixed copy of a stated scope",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 3,
         "contentHash": "549a19c1c4b0b48a39b40d55031fd0c5a225e78e20911b66b9c8c42640092b01",
@@ -38,9 +38,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T14:08:25.709Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). Approved by the user in chat on 2026-12-04 after two cross-design consistency checks and a controller check of the final fixes, accepting the four stated limits."
+        }
+      }
     },
-    "revision": 3
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

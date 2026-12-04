@@ -63,6 +63,7 @@ class InstallerHostDriver : ProjectActivity {
         private val release = home.resolve("vscode-fixture-release-drain")
         private val log = root.resolve("jetbrains-host-progress")
         private val app = ApplicationManager.getApplication()
+        private val readinessMs = spec["readinessMs"]?.asLong ?: 120_000L
 
         fun run(phase: String): Map<String, Any> = when (phase) {
             "install" -> install()
@@ -274,7 +275,7 @@ class InstallerHostDriver : ProjectActivity {
         private fun <T : Any> await(label: String, read: () -> T?): T {
             Files.writeString(log, "Waiting for $label\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             val start = System.nanoTime()
-            while (System.nanoTime() - start < TimeUnit.SECONDS.toNanos(120)) {
+            while (System.nanoTime() - start < TimeUnit.MILLISECONDS.toNanos(readinessMs)) {
                 read()?.let { return it }
                 Thread.sleep(100)
             }

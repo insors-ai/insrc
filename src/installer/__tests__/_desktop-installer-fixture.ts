@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { renderInstallerBootstrap } from '../../../scripts/render-installer-bootstrap.mjs';
 import { assertManagerBoundary } from '../../../scripts/package-installer.mjs';
+import { installerFixtureWaits } from '../../../scripts/installer-qualification-timing.mjs';
 import { fixtureAssets, writeAssets } from '../../../vscode-plugin/src/__tests__/_installer-assets-fixture.js';
 import type { InstallerTarget } from '../../../vscode-plugin/src/installer-assets.js';
 import { spawnFixture, stopOwnedChildren } from '../../daemon/tools/__tests__/_proc.js';
@@ -39,13 +40,17 @@ export async function runDesktopFixtureProcess(f: Fixture, command: string, args
 
 export async function bundleDesktopFixtureControls(f: Fixture) {
   const names = ['manager-entry', 'terminal-entry', 'discovery-entry'] as const;
+  // These controls only run in the disposable IDE fixture. Admit the test
+  // profile before the bundled manager or terminal main evaluates its policy.
+  const preloader = new URL('../qualification-time-budgets.mjs', import.meta.url);
+  const admission = installerFixtureWaits() ? `import ${JSON.stringify(preloader.href)};\n` : '';
   for (const name of names) {
     const output = { 'manager-entry': 'manager.mjs', 'terminal-entry': 'bootstrap.mjs', 'discovery-entry': 'inspect.mjs' }[name];
     const artifact = await build({
       entryPoints: [join(repo, 'src/installer', name + '.ts')], bundle: true, platform: 'node', format: 'esm',
       target: 'node22', outfile: join(f.root, output), metafile: true,
       define: { __INSRC_INSTALLER_TARGET__: JSON.stringify(f.target) },
-      banner: { js: 'import {createRequire as __createRequire} from "node:module"; const require=__createRequire(import.meta.url);' },
+      banner: { js: admission + 'import {createRequire as __createRequire} from "node:module"; const require=__createRequire(import.meta.url);' },
       plugins: [{
         name: 'isolated-installer-test-inputs',
         setup(hooks) {

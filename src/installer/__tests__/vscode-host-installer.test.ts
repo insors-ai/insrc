@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { bundle as bundleExtension } from '../../../vscode-plugin/esbuild.mjs';
 import { stageVsCodeInstallerAssets, verifyVsCodeInstallerVsix } from '../../../vscode-plugin/scripts/installer-package.js';
+import { installerFixtureWaits, installerHostModes } from '../../../scripts/installer-qualification-timing.mjs';
 import type { HostScenario } from '../../../vscode-plugin/src/__tests__/fixtures/installer-host-test.js';
 import type { Delivery } from '../contracts.js';
 import { probeDataLease } from '../daemon-data-lease.js';
@@ -19,6 +20,7 @@ import { bundleDesktopFixtureControls, runDesktopFixtureProcess, stageDesktopFix
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const plugin = join(repo, 'vscode-plugin');
 const native = readFileSync(join(repo, 'out/installer/native/control.node'));
+const slowTiming = installerFixtureWaits();
 type Fixture = Awaited<ReturnType<typeof ollamaFixture>>;
 
 function editor(): { main: string; cli: string } | undefined {
@@ -47,7 +49,7 @@ async function stage(f: Fixture, env: NodeJS.ProcessEnv) {
   stageVsCodeInstallerAssets(extension, assetsPath, target);
   const vsix = join(f.root, 'insrc-host-fixture.vsix');
   const packaged = await runDesktopFixtureProcess(f, 'npm', ['--offline', 'exec', '--yes', '--package=@vscode/vsce@3.2.1', '--',
-    'vsce', 'package', '--no-dependencies', '--target', target, '--out', vsix], extension, env, 40_000);
+    'vsce', 'package', '--no-dependencies', '--target', target, '--out', vsix], extension, env, slowTiming?.readinessMs ?? 40_000);
   assert.deepEqual(packaged.status, [0, null], packaged.log);
   await verifyVsCodeInstallerVsix(vsix, assetsPath, target);
   return vsix;
@@ -85,6 +87,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     const old = await prepareFixtureRelease(f, delivery, 'a', undefined, adapt);
     const next = await prepareFixtureRelease(f, delivery, 'b', old.candidate.releaseId, adapt);
     const scenario: HostScenario = { root, home, parked, installationId: location.installationId, delivery,
+      ...(slowTiming ? { readinessMs: slowTiming.readinessMs } : {}),
       previous: { releaseId: old.candidate.releaseId, offer: old.offer },
       next: { releaseId: next.candidate.releaseId, offer: next.offer } };
     writeFileSync(join(home, 'vscode-fixture-offer.json'), JSON.stringify(old.offer));
@@ -93,7 +96,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     writeFileSync(scenarioPath, JSON.stringify(scenario));
 
     const profile = [`--user-data-dir=${join(root, 'user-data')}`, `--extensions-dir=${join(root, 'extensions')}`];
-    const installed = await runDesktopFixtureProcess(f, code.cli, [...profile, '--install-extension', vsix], root, env, 45_000);
+    const installed = await runDesktopFixtureProcess(f, code.cli, [...profile, '--install-extension', vsix], root, env, slowTiming?.readinessMs ?? 45_000);
     assert.deepEqual(installed.status, [0, null], installed.log);
     const driver = join(root, 'driver');
     mkdirSync(driver);
@@ -108,7 +111,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     renameSync(home, parked);
     const editorRun = await runDesktopFixtureProcess(f, code.main, [...profile, `--extensionDevelopmentPath=${driver}`, `--extensionTestsPath=${suite}`,
       '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes'], root,
-    { ...env, INSRC_VSCODE_HOST_SCENARIO: scenarioPath }, 180_000);
+    { ...env, INSRC_VSCODE_HOST_SCENARIO: scenarioPath }, slowTiming ? 40 * 60_000 : 180_000);
     const resultPath = join(root, 'vscode-fixture-result.json');
     const result = existsSync(resultPath) ? readFileSync(resultPath, 'utf8') : '';
     assert.deepEqual(editorRun.status, [0, null], result || editorRun.log);
@@ -135,7 +138,20 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
 }
 
 const host = editor();
-test('VS Code installer host and packaged asset parity', { skip: !host && 'requires a local VS Code host' }, async t => {
+if (slowTiming) {
+  for (const mode of installerHostModes()) test(`packaged VS Code ${mode} host on slow macOS`, {
+    skip: !host && 'requires a local VS Code host', timeout: slowTiming.scenarioMs,
+  }, async t => {
+    assert.ok(host);
+    const result = await runScenario(mode, host);
+    assert.match(result.notes[0]!, /exact owner readiness, reconnect and TUI in the original native terminal/);
+    assert.match(result.notes[1]!, new RegExp(`verified ${mode} startup offer, dismissal, terminal revalidation and exact upgrade handoff`));
+    assert.match(result.notes[2]!, mode === 'bundle' && process.arch === 'arm64'
+      ? /native same-operation immediate shutdown/ : /graceful shutdown/);
+    if (mode === 'dev') assert.match(result.notes[0]!, /explicit first-install cleanup and a fresh owner operation/);
+    t.diagnostic(`Editor ${result.editor} on ${process.platform}-${process.arch}. Owned profile and daemon home closed.`);
+  });
+} else test('VS Code installer host and packaged asset parity', { skip: !host && 'requires a local VS Code host' }, async t => {
   assert.ok(host);
   const bundle = await runScenario('bundle', host);
   await t.test('composed-host-vsix-install-to-ready-to-original-terminal-tui', () => {

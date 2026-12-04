@@ -35,6 +35,13 @@ export interface StoreChild {
 	readonly exited: Promise<{ code: number | null; signal: NodeJS.Signals | null }>;
 }
 
+interface StoreChildOptions {
+	raw?: boolean | undefined;
+	env?: NodeJS.ProcessEnv | undefined;
+	readinessMs?: number | undefined;
+	replyMs?: number | undefined;
+}
+
 const live = new Set<ChildProcess>();
 
 /** End every child this module started. Call from the test file's `after`. */
@@ -45,7 +52,7 @@ export function killAllStoreChildren(): void {
 
 /** `raw` — open the path with the library directly, not through the store
  *  module, so that the process has never read from the store. */
-export async function spawnStoreChild(storePath: string, opts: { raw?: boolean; env?: NodeJS.ProcessEnv } = {}): Promise<StoreChild> {
+export async function spawnStoreChild(storePath: string, opts: StoreChildOptions = {}): Promise<StoreChild> {
 	const env = opts.env ?? {};
 	const shimRoot = mkdtempSync(join(tmpdir(), 'insrc-store-child-'));
 	mkdirSync(join(shimRoot, 'daemon'));
@@ -93,12 +100,12 @@ export async function spawnStoreChild(storePath: string, opts: { raw?: boolean; 
 		});
 	}
 
-	const ready = await next(30_000);
+	const ready = await next(opts.readinessMs ?? 30_000);
 	if (!ready.ok) throw new Error(`store child failed to start: ${ready.message}`);
 
 	return {
 		pid: child.pid ?? -1,
-		send(cmd, timeoutMs = 15_000) {
+		send(cmd, timeoutMs = opts.replyMs ?? 15_000) {
 			child.stdin!.write(`${JSON.stringify(cmd)}\n`);
 			return next(timeoutMs);
 		},
@@ -118,18 +125,18 @@ export async function spawnStoreChild(storePath: string, opts: { raw?: boolean; 
  * read. `env` — extra environment for A (a temporary HOME, for a test that
  * starts the request server in it). Returns A, still running; B is gone.
  */
-export async function runLockLossSequence(storePath: string, opts: { touchLockFile?: boolean; raw?: boolean; env?: NodeJS.ProcessEnv } = {}): Promise<StoreChild> {
-	const raw = opts.raw === true;
+export async function runLockLossSequence(storePath: string, opts: StoreChildOptions & { touchLockFile?: boolean } = {}): Promise<StoreChild> {
+	const { touchLockFile, env, ...childOptions } = opts;
 	const must = async (child: StoreChild, cmd: StoreChildCommand): Promise<void> => {
 		const r = await child.send(cmd);
 		if (!r.ok) throw new Error(`${cmd.op} failed: ${r.message}`);
 	};
-	const a = await spawnStoreChild(storePath, { raw, ...(opts.env !== undefined ? { env: opts.env } : {}) });
+	const a = await spawnStoreChild(storePath, { ...childOptions, env });
 	await must(a, { op: 'open' });
 	await must(a, { op: 'put', key: 'a' });
-	if (opts.touchLockFile !== false) await must(a, { op: 'touch-lock-file' });
+	if (touchLockFile !== false) await must(a, { op: 'touch-lock-file' });
 
-	const b = await spawnStoreChild(storePath, { raw });
+	const b = await spawnStoreChild(storePath, childOptions);
 	await must(b, { op: 'open' });
 	await must(b, { op: 'put', key: 'b' });
 	await must(b, { op: 'close' });

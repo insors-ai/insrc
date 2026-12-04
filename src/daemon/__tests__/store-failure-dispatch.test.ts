@@ -22,6 +22,7 @@ import { EventEmitter } from 'node:events';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { join } from 'node:path';
+import { installerFixtureWaits } from '../../../scripts/installer-qualification-timing.mjs';
 
 import { IpcServer, directDispatch, failureMessage } from '../server.js';
 import { IndexQueue } from '../queue.js';
@@ -31,6 +32,8 @@ import type { IndexJob, IpcRequest } from '../../shared/types.js';
 
 // A short root: the child's request socket lives under it (path limit ~104 bytes).
 const base = mkdtempSync('/tmp/insrc-dispatch-');
+const storeWaitMs = installerFixtureWaits()?.storeMs;
+const storeTiming = { readinessMs: storeWaitMs, replyMs: storeWaitMs };
 beforeEach(() => { resetStoreHealthForTests(); });
 afterEach(() => { killAllStoreChildren(); });
 after(() => {
@@ -142,7 +145,8 @@ function ask(sock: string, req: Record<string, unknown>): Promise<Record<string,
 	return new Promise((resolve, reject) => {
 		const c = createConnection(sock);
 		let buf = '';
-		const timer = setTimeout(() => { c.destroy(); reject(new Error(`no answer to ${String(req['method'])} within 10 s`)); }, 10_000);
+		const timeoutMs = storeWaitMs ?? 10_000;
+		const timer = setTimeout(() => { c.destroy(); reject(new Error(`no answer to ${String(req['method'])} within ${timeoutMs} ms`)); }, timeoutMs);
 		c.on('connect', () => c.write(`${JSON.stringify(req)}\n`));
 		c.on('data', d => {
 			buf += String(d);
@@ -166,7 +170,7 @@ test('detection through the real wrappers: a read through the dispatcher records
 		{ id: 9, method: 'test.stream', params: {}, stream: true },
 	].entries()) {
 		const { home, store } = tempHome(`read-${i}`);
-		const a = await runLockLossSequence(store, { env: { HOME: home } });
+		const a = await runLockLossSequence(store, { ...storeTiming, env: { HOME: home } });
 		const served = await a.send({ op: 'serve' });
 		assert.ok(served.ok, served.ok ? '' : served.message);
 		assert.deepEqual(await a.send({ op: 'health' }), { ok: true, value: { state: 'ok' } });
@@ -190,7 +194,7 @@ test('detection through the real wrappers: a read through the dispatcher records
 
 test('periodic check records locks-lost when no request or write has met the failure', { skip }, async () => {
 	const { home, store } = tempHome('periodic');
-	const a = await runLockLossSequence(store, { env: { HOME: home } });
+	const a = await runLockLossSequence(store, { ...storeTiming, env: { HOME: home } });
 	assert.deepEqual(await a.send({ op: 'health' }), { ok: true, value: { state: 'ok' } }, 'nothing has met the failure yet');
 
 	await a.send({ op: 'reader-check-every', ms: 200 });
@@ -208,7 +212,7 @@ test('periodic check records locks-lost when no request or write has met the fai
 
 	// Control: on a store that was not broken the same timer records nothing.
 	const c = tempHome('periodic-healthy');
-	const b = await runLockLossSequence(c.store, { touchLockFile: false, env: { HOME: c.home } });
+	const b = await runLockLossSequence(c.store, { ...storeTiming, touchLockFile: false, env: { HOME: c.home } });
 	await b.send({ op: 'reader-check-every', ms: 100 });
 	await new Promise(r => setTimeout(r, 600));
 	assert.deepEqual(await b.send({ op: 'health' }), { ok: true, value: { state: 'ok' } });

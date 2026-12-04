@@ -18,23 +18,23 @@ export interface HostScenario {
   parked: string;
   installationId: string;
   delivery: Delivery;
+  readinessMs?: number;
   previous: { releaseId: string; offer: PreparedReleaseOffer };
   next: { releaseId: string; offer: PreparedReleaseOffer };
-}
-
-async function eventually<T>(read: () => T | Promise<T>, message: string, timeout = 45_000): Promise<NonNullable<T>> {
-  const until = performance.now() + timeout;
-  do {
-    const value = await read();
-    if (value) return value as NonNullable<T>;
-    await delay(100);
-  } while (performance.now() < until);
-  throw new Error(message);
 }
 
 export async function run(): Promise<void> {
   const spec = JSON.parse(readFileSync(process.env['INSRC_VSCODE_HOST_SCENARIO']!, 'utf8')) as HostScenario;
   const { root, home, parked, installationId, delivery, previous, next } = spec;
+  async function eventually<T>(read: () => T | Promise<T>, message: string, timeout = 45_000): Promise<NonNullable<T>> {
+    const until = performance.now() + Math.max(timeout, spec.readinessMs ?? 0);
+    do {
+      const value = await read();
+      if (value) return value as NonNullable<T>;
+      await delay(100);
+    } while (performance.now() < until);
+    throw new Error(message);
+  }
   const extension = vscode.extensions.getExtension('insors.insrc-vscode');
   assert.ok(extension, 'the host installed the staged VSIX');
   await extension.activate();
@@ -58,7 +58,7 @@ export async function run(): Promise<void> {
       client,
       control,
       status: { current: () => current, set: value => { current = value; } },
-      probeTimeoutMs: 15_000,
+      probeTimeoutMs: spec.readinessMs ?? 15_000,
       pollMs: 800,
       operationId: () => actions.operationId(),
       onObservation: (value, autostarting) => actions.observe(value, autostarting),

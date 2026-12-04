@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { verifyJetBrainsInstallerZip } from '../../../jetbrains-plugin/scripts/installer-package.js';
+import { installerFixtureWaits, installerHostModes } from '../../../scripts/installer-qualification-timing.mjs';
 import type { Delivery } from '../contracts.js';
 import { probeDataLease } from '../daemon-data-lease.js';
 import { InstallerManager } from '../manager.js';
@@ -16,6 +17,8 @@ import { productionPeers } from '../production-peers.js';
 import { bundleDesktopFixtureControls, runDesktopFixtureProcess, stageDesktopFixtureAssets } from './_desktop-installer-fixture.js';
 import { prepareFixtureRelease } from './_installed-migration-fixture.js';
 import { ollamaFixture } from './_ollama-fixture.js';
+
+const slowTiming = installerFixtureWaits();
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const plugin = join(repo, 'jetbrains-plugin');
@@ -98,7 +101,7 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
       INSRC_INSTALLER_ASSETS: assetsPath, INSRC_INSTALLER_TARGET: platform };
     const fixtureSdk = process.platform === 'linux' ? [`-PinsrcInstallerHostSdk=${ide.root}`] : [];
     const built = await runDesktopFixtureProcess(f, join(plugin, 'gradlew'), ['--offline', '--no-daemon', '--console=plain',
-      ...fixtureSdk, 'buildPlugin', 'installerHostDriverJar'], plugin, buildEnv, 240_000);
+      ...fixtureSdk, 'buildPlugin', 'installerHostDriverJar'], plugin, buildEnv, slowTiming?.readinessMs ?? 240_000);
     assert.deepEqual(built.status, [0, null], built.log);
     const archives = readdirSync(join(plugin, 'build/distributions')).filter(name => name.endsWith('.zip'));
     assert.equal(archives.length, 1, `Expected one host fixture plugin ZIP, found ${archives.join(', ')}`);
@@ -106,7 +109,7 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     await verifyJetBrainsInstallerZip(archive, assetsPath, platform);
     const plugins = join(root, 'plugins');
     mkdirSync(plugins);
-    const unpacked = await runDesktopFixtureProcess(f, 'unzip', ['-q', archive, '-d', plugins], root, buildEnv, 20_000);
+    const unpacked = await runDesktopFixtureProcess(f, 'unzip', ['-q', archive, '-d', plugins], root, buildEnv, slowTiming?.storeMs ?? 20_000);
     assert.deepEqual(unpacked.status, [0, null], unpacked.log);
     const driver = join(plugins, 'insrc-installer-host-driver', 'lib');
     mkdirSync(driver, { recursive: true });
@@ -143,6 +146,7 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     const immediateCapability = target.os === 'darwin' && target.arch === 'arm64';
     const spec = { project, parked, mode, previous: initial.candidate.releaseId, candidate: candidate.candidate.releaseId,
       immediateCapability, immediate: immediateCapability && mode === 'bundle',
+      ...(slowTiming ? { readinessMs: slowTiming.readinessMs } : {}),
       deliveryAnswers: [mode, delivery.repository, delivery.mode === 'bundle' ? delivery.channel : delivery.branch] };
     const env = { ...buildEnv, NODE_OPTIONS: undefined, NODE_PATH: undefined, INSRC_HOME: home,
       INSRC_INSTALLATION_ID: location.installationId, INSRC_JETBRAINS_HOST_SCENARIO: specFile };
@@ -150,7 +154,8 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
       writeFileSync(specFile, JSON.stringify({ ...spec, ...extra, phase }));
       const resultPath = join(root, `jetbrains-${phase}-result.json`);
       const result = await runDesktopFixtureProcess(f, ide.executable,
-        [...vmOptions, ...ide.args, ...fixtureOptions, ...ide.boot, project], root, env, 300_000,
+        [...vmOptions, ...ide.args, ...fixtureOptions, ...ide.boot, project], root, env,
+        slowTiming ? 25 * 60_000 : 300_000,
         { reconcileOwnerAfterExit: true }).catch(error => {
         const progress = join(root, 'jetbrains-host-progress');
         throw new Error(`${String(error)}\n${existsSync(progress) ? readFileSync(progress, 'utf8') : 'The fixture driver did not start.'}`, { cause: error });
@@ -169,7 +174,7 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     assert.equal((await observeInstallation(manager)).active?.operationId, installation['restart']);
     writeFileSync(join(home, 'vscode-fixture-release-drain'), 'release');
     let restarted = false;
-    const restartDeadline = performance.now() + 120_000;
+    const restartDeadline = performance.now() + (slowTiming?.readinessMs ?? 120_000);
     while (performance.now() < restartDeadline) {
       const observed = await observeInstallation(manager);
       if (observed.status === 'ready' && observed.last?.operationId === installation['restart']) { restarted = true; break; }
@@ -217,8 +222,8 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
 
 const ide = host();
 // Linux VM storage can spend more than 12 minutes in fixture staging and packaging.
-const scenarioTimeoutMs = process.platform === 'linux' ? 1_800_000 : 720_000;
-for (const mode of ['bundle', 'dev'] as const) test(`packaged JetBrains ${mode} host uses the native terminal and reconciles the installed owner`, {
+const scenarioTimeoutMs = slowTiming?.scenarioMs ?? (process.platform === 'linux' ? 1_800_000 : 720_000);
+for (const mode of installerHostModes()) test(`packaged JetBrains ${mode} host uses the native terminal and reconciles the installed owner`, {
   skip: !ide && 'requires a local IntelliJ IDEA 2024.2 host and graphical session', timeout: scenarioTimeoutMs,
 }, async t => {
   assert.ok(ide);

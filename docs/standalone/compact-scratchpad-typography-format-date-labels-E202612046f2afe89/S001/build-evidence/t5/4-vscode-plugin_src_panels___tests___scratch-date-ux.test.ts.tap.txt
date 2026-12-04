@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+ok 1 - ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+  ---
+  duration_ms: 3739.934717
+  type: 'test'
+  ...
+# Subtest: ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+ok 2 - ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+  ---
+  duration_ms: 0.144969
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3880.750055

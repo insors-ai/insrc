@@ -168,7 +168,7 @@ export class ScratchDatedView {
             const span = document.createElement('span'); span.className = 'scratch-date-label'; span.contentEditable = 'false';
             span.dataset['scratchDateLabel'] = String(label.nodePosition); span.dataset['scratchDateGeneration'] = String(generation);
             span.textContent = label.text; return span;
-          }, { key: `scratch-date:${generation}:${label.nodePosition}`, scratchDate: true, side: 1, ignoreSelection: true }));
+          }, { key: `scratch-date:${generation}:${label.nodePosition}`, scratchDate: true, side: 1, ignoreSelection: true, stopEvent: event => event.type === 'mousedown' }));
           await pause();
         }
       }

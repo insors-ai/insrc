@@ -1,0 +1,354 @@
+[
+  {
+    "name": "ScratchDatedRegression",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts",
+        "title": "ScratchDateLabelFormat: exact English labels preserve original wall time across host timezones"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts",
+        "title": "ScratchDateLabelFormat: reuse canonical grammar and reject invalid calendar precision and offsets"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts",
+        "title": "ScratchDateLabelProjection: exact immutable header ownership leaves configured source unchanged"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts",
+        "title": "ScratchDateLabelProjection: duplicate visible minutes stay distinct and literal examples stay literal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts",
+        "title": "ScratchDateLabelProjection: cancellation stale shapes and invalid ownership never publish labels"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+        "title": "toolbar entry button creates a verified empty body and fences source history IME and refusal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+        "title": "dated creation refuses a header only draft when intended document includes an empty body paragraph"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+        "title": "canonical root empty bodies preserve exact intent and closed independent admission"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts",
+        "title": "empty body exception never admits HTML aliases or nested and inline markers"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "title": "explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "title": "creation inserts into correct original day with stable ties and backward clock ordering"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "title": "creation refuses stale anchors and final source expansion never publishes an oversize proposal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "title": "unsupported BOM source retains exact bytes and is never exempted from admission"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts",
+        "title": "creation refuses encoded message overflow independently while final note still fits one MiB"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+        "title": "dated empty paragraphs retain source authority and rendered Find excludes their raw marker"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts",
+        "title": "saved dated Markdown keeps H1 title three physical preview lines and complete raw marker search text"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+        "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+        "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts",
+        "title": "production dated guards reject marker hidden and forged edits while canonical history and recovery retain exact source"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "dated grammar validates exact Gregorian dates times offsets and four digit years without normalization"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "dated grammar recognizes real configured top level plain headings and preserves exact source ranges"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "dated grammar opts in only with a complete pair and leaves marker examples inside Undated literal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "dated grammar refuses complete opted in malformed orphan duplicate empty or out of order sections"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "original creation day and offset remain immutable through body edits timezone changes and DST folds"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts",
+        "title": "explicit creation captures one coherent instant and offset including backward clocks without restamping old entries"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "day entry ranges bind the complete current configured document and count empty entries legacy and title"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "projection maps paragraph body edits and ignores selection transactions while structural changes rebuild"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "projection cancels stale generations replacement and disposal independently for separate panes"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "projection yields dense full bound scans with complete counts and no arbitrary entry cap"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "dense full bound scans and late body mapping measure real synchronous slices within four milliseconds"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts",
+        "title": "projection failure publishes an actionable current generation status and a later edit recovers"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts",
+        "title": "dated public view compatibility preserves configured source selection history and real code mounts"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+        "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts",
+        "title": "scratch actual Crepe upload display picker and URL paste callbacks preserve portable Markdown without failed references"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts",
+        "title": "scratch migration removes every legacy document channel consumer and retains six chat intents with rich default"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+        "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+        "title": "scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+        "title": "scratch refused draft stays recovery-only after the older edit acknowledgement"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+        "title": "scratch lock preference preserves its committed default when persistence and restoration fail"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts",
+        "title": "scratch editor protocol accepts every declared variant and rejects extra keys across channels"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts",
+        "title": "scratch editor protocol rejects invalid sessions, ancestry, versions and malformed payloads"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts",
+        "title": "scratch editor protocol enforces UTF-8 note and encoded message bounds without truncation"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts",
+        "title": "scratch editor assets have a separate decoded image bound and reject malformed upload actions"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery persists durably before receipt and coalesces waiting drafts without false receipts"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery isolates origins and exact clearing never removes a newer revision"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery storage and transport failures never acknowledge unpersisted or falsely applied drafts"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery disposal finishes accepted edits and retains unapplied text after failure"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery reload discovers pending text without modifying canonical source or replaying edits"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery rejects symlinks, corrupt and oversized records without deleting evidence"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery preserves the unscheduled parent needed to apply a coalesced descendant"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery serializes concurrent revision publication across store instances"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts",
+        "title": "scratch recovery remains durable throughout a delayed acknowledgement and survives pane disposal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+        "title": "scratch renderer preserves newer real Milkdown typing across older and duplicate acknowledgements"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts",
+        "title": "scratch synchronization modules pass host and browser production typechecks"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts",
+        "title": "scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "Find session fences live Docs queries navigation worker lifetimes timeout Retry and close"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "Find client rejects stale identities and creation failures with independent pane ownership"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "fixed packaged Find worker boots under production CSP and releases its own resources"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts",
+        "title": "source edits and note interaction retain complete Find counts without stealing scrolling"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+        "title": "live projection maps Unicode inline marks prose tables literal code and owned captions exactly"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+        "title": "projection refuses structural and surrogate-crossing ranges without losing adjacent inline matches"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+        "title": "full-bound projection yields cooperatively without serialization or truncating Unicode content"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+        "title": "projection cancels superseded immutable documents and refuses over-bound projection explicitly"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts",
+        "title": "real projection work slices include final assembly for full-bound long and fragmented documents"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+        "title": "prose and owned-caption Find presentation is precise bounded and view-only in the actual pane"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts",
+        "title": "caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts",
+        "title": "Actual Milkdown immediate render and resumed typing during delayed validation"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-input-contract.test.ts",
+        "title": "trusted input rejects occluded and unfocused targets before altering source"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+        "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+        "title": "rollback qualification runs from a Git-free source snapshot"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts",
+        "title": "scratch rejected-size staging leaves recoverable state and generation unchanged"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts",
+        "title": "scratch bounds reject local and CodeMirror edits safely and link field paste waits for confirmation"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+        "title": "ScratchToolbarLayout: persistent leading search trailing actions compact gutter and active-theme icons"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+        "title": "ScratchSearchInteractions: first character retained query clear and keyboard focus"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+        "title": "ScratchLockAndDatedActions: acknowledged lock state and busy toolbar action admission"
+      }
+    ]
+  },
+  {
+    "name": "ScratchDateLabelFind",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts",
+        "title": "ScratchDateLabelFind: visible text maps exact label offsets and excludes hidden ISO aliases"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts",
+        "title": "ScratchDateLabelFind: equivalent tables and viewport changes never rescan while changed display fences replies"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts",
+        "title": "ScratchDateLabelFind: actual date widgets highlight reveal and restore without source or selection actions"
+      }
+    ]
+  },
+  {
+    "name": "ScratchDateLabelSelection",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-selection.test.ts",
+        "title": "ScratchDateLabelSelection: partial mixed copy explicit Send and metadata safety preserve source"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts",
+        "title": "ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes"
+      }
+    ]
+  },
+  {
+    "name": "ScratchCompactDateLayout",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-compact-date.test.ts",
+        "title": "ScratchDateLabelEditor: production labels Find copy Send source history and failure recovery agree"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-compact-date.test.ts",
+        "title": "ScratchCompactDateLayout: actual locked and editable headings insets wrapping and gutters match"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts",
+        "title": "ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo
+ok 1 - scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo
+  ---
+  duration_ms: 2418.662705
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2560.799777

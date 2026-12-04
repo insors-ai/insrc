@@ -100,7 +100,7 @@ export class ScratchEditorPane {
   private readonly isCanonicalEdit = (tr: Transaction): boolean => this.canonicalEdit?.transaction === tr && this.canonicalEdit.before === tr.before && this.canonicalEdit.document === tr.doc && this.canonicalEdit.steps === tr.steps.length;
   private readonly datedView: ScratchDatedView;
   private readonly datedHidden = new ScratchDatedHiddenRanges();
-  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
+  private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, displaySelection: () => this.dateSelectionActive(), hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
   private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape && !value.error); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); });
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
@@ -205,6 +205,7 @@ export class ScratchEditorPane {
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
     this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
+    this.editorRoot.addEventListener('mouseup', this.datePointerSelection);
     this.editorRoot.addEventListener('wheel', this.findScrollIntent, { passive: true, capture: true });
     this.editorRoot.addEventListener('touchstart', this.findScrollIntent, { passive: true, capture: true });
     root.addEventListener('scroll', this.hideSend, true);
@@ -563,6 +564,7 @@ export class ScratchEditorPane {
     } catch (error) { this.assetError(error); throw error; }
   }
   private async pickAsset(action: 'pick-link' | 'pick-image'): Promise<void> {
+    if (this.dateSelectionActive()) throw new Error('Use the text editor to change dated section boundaries.');
     if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc, selection = view.state.selection;
     const result = await this.assetRequest(action);
@@ -705,6 +707,13 @@ export class ScratchEditorPane {
     this.send.style.top = `${Math.max(4, Math.min(rect.bottom + 4, window.innerHeight - 40))}px`;
     this.send.hidden = false;
   };
+  private readonly datePointerSelection = (): void => {
+    const selection = window.getSelection();
+    // A repeated native drag can end at the same offsets, so the browser need
+    // not emit selectionchange after Send dismissed the previous snapshot.
+    if (scratchSelectionInDate(selection?.anchorNode ?? null) || scratchSelectionInDate(selection?.focusNode ?? null))
+      queueMicrotask(() => { if (!this.disposed) this.selectionChanged(); });
+  };
   private readonly copyDateSelection = (event: ClipboardEvent): void => {
     if (!this.crepe || !(event.target instanceof Node) || !this.editorRoot.contains(event.target)) return;
     const selection = window.getSelection(); if (!selection?.rangeCount || selection.isCollapsed) return;
@@ -713,16 +722,16 @@ export class ScratchEditorPane {
     event.preventDefault(); event.stopImmediatePropagation();
     if (mapped?.dateLabels && event.clipboardData) { event.clipboardData.clearData(); event.clipboardData.setData('text/plain', mapped.text); }
   };
+  private dateSelectionActive(): boolean {
+    const selection = window.getSelection(); if (!selection?.rangeCount || !selection.anchorNode || !selection.focusNode ||
+      !this.editorRoot.contains(selection.anchorNode) || !this.editorRoot.contains(selection.focusNode)) return false;
+    if (scratchSelectionInDate(selection.anchorNode) || scratchSelectionInDate(selection.focusNode)) return true;
+    // Ordinary collapsed body typing does no document or label-table walk.
+    return !selection.isCollapsed && scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0));
+  }
   private readonly protectDateSelection = (event: Event): void => {
     if (!this.crepe || !(event.target instanceof Node) || !this.editorRoot.contains(event.target)) return;
-    const selection = window.getSelection(); if (!selection?.rangeCount) return;
-    let touches = scratchSelectionInDate(selection.anchorNode) || scratchSelectionInDate(selection.focusNode);
-    // Ordinary collapsed body typing does no projection/selection traversal.
-    if (!touches && !selection.isCollapsed) {
-      const mapped = this.crepe.editor.action(ctx => extractScratchVisibleSelection(ctx.get(editorViewCtx), selection.getRangeAt(0), this.dateLabels, this.datedHidden.ranges));
-      touches = !!mapped?.dateLabels || !mapped && scratchRangeTouchesDate(this.editorRoot, selection.getRangeAt(0));
-    }
-    if (!touches) return;
+    if (!this.dateSelectionActive()) return;
     event.preventDefault(); event.stopImmediatePropagation();
     this.dayStatus.textContent = 'Use the text editor to change dated section boundaries.'; this.dayStatus.hidden = false;
   };
@@ -780,7 +789,8 @@ export class ScratchEditorPane {
     this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose();
-    this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
+    this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin);
+    this.editorRoot.removeEventListener('mouseup', this.datePointerSelection); this.findOrigin = undefined;
     this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
     this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);

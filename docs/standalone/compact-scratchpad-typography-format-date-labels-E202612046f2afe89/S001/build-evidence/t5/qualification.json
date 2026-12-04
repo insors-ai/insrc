@@ -1,0 +1,43 @@
+{
+  "task": "6f2afe894cbc8550/s1/t5",
+  "runId": "3ae97c63-926a-4ef5-b538-2be518e2acfb",
+  "qualificationCheckout": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f",
+  "baseline": "80205ffc9a88d301b0d33bd404022ca986a7a9fa",
+  "counts": {
+    "tests": 83,
+    "pass": 83,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "files": 30,
+  "confirmedClosed": true,
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "browser": "Google Chrome 158.0.8127.88",
+  "typechecks": [
+    "Backend tsc --noEmit pass",
+    "Extension tsconfig noEmit pass",
+    "Webview tsconfig noEmit pass"
+  ],
+  "sourceSha256": {
+    "vscode-plugin/src/panels/scratch-date-labels.ts": "7912bce4a73500f41b8ee191c873ac0f672b2dccbf09959919b64071a85d8b51",
+    "vscode-plugin/src/panels/scratch-visible-selection.ts": "3fa592332047a43ebae91b790f1e88ba745bb02018e4a1cf834e19cb9bbece6b",
+    "vscode-plugin/src/panels/scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "742577f94584b09375f1ed995039305be668a389634925feca083bffe96fc5d7",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "8cc394d70ce65d6c444d75b74e0582ab5c6d535ddee872cc0a900065e23fc1be",
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "706b980155af768892c4ec2cf242a6122297d3224af9d67a47922c73fd1964ad",
+    "vscode-plugin/src/panels/scratch-dated-guard.ts": "fff174beaeb2c910c5e82725f7bf7a65d9890c4c108413c84791b02179556f39",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "8a70f352204501999cf9bb99d9b5cf13f31749fcd28c858f588999bba5361bf4",
+    "vscode-plugin/src/panels/scratch-editor.css": "185f753217ffb85b68678eb8cafb824bcf1b55177301f2e88a1debd74990039e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-ux-browser.ts": "a91ca6b656010d83ab01876517fe3bde28cfb3eb2a513de7bf73d99e2529e745",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compact-date-browser.ts": "054e15741b0bdb68cfbba92610342310a2500df36dba943b301aaf982a630bd1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "40983991b31b5fcb1cd1a3011380cb6c18669238cfbc650ac5dd91bf0dd6b2c7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts": "748f20549ac2f2ecfe26ffc2b043a101d030a35e8fff5f9428b5414d1455ee6b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-find-browser.ts": "fc4f930928aa558e2d04d83c4db90be5e932eb6f5bd7f5cab617b3f6270035ba"
+  },
+  "evidenceScope": "Actual Crepe/ProseMirror + packaged Find Worker in an owned headless Chromium process. Trusted CDP pointer and keyboard input; theme-token palettes and CSS zoom. Canonical source owns build workflow; isolated stable baseline qualifies exact copied frontend sources while unrelated backend/native work continues. No native VS Code extension-host qualification or new 1MiB performance claim."
+}

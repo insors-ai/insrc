@@ -7,6 +7,7 @@
 **Epic:** `shared-language-coverage-foundation-reviews`
 **HLD base run:** `wf-1796377855989-yy439x`
 **HLD effective hash:** `e32310a47b37...`
+**Tracker:** [insors-ai/insrc#509](https://github.com/insors-ai/insrc/issues/509)
 
 This Story builds the coverage section a review shows: every project, dependency, unrecognised ecosystem and left-out folder or link under exactly one heading, each thing not audited with why and what would resolve it, a count of unchecked packages for each registry the repository has not declared, and a plain statement when every ecosystem found was audited. It reads only the coverage ledger. Nothing in a review shows it yet.
 
@@ -307,6 +308,14 @@ build combines the entries of one language, path and subject into one entry whos
 **Rejected because:** Replaces the ledger's own entries with combined ones that can name only one cause, so it only partly meets ac43, ac48 and sc6.
 
 ## 10. References
+
+- **[[c1]]** `code` `src/workflow/security-review/run-security-review.ts:124` — "function renderSupplementalMarkdown(advisoryEvidence: SecurityAdvisoryEvidence): string {"
+- **[[c2]]** `code` `src/workflow/artifacts/lld.ts:482` — "function escapePipes(s: string): string { return s.replace(/\|/g, '\\|'); }"
+- **[[c3]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+- **[[c4]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c5]]** `doc` `docs/plans/language-coverage-decisions.md:65` — "15. **Undeclared registries** keep the two not-checked reasons. Each such entry names the"
+
+## Citations
 
 - **[[c1]]** `code` `src/workflow/security-review/run-security-review.ts:124` — "function renderSupplementalMarkdown(advisoryEvidence: SecurityAdvisoryEvidence): string {"
 - **[[c2]]** `code` `src/workflow/artifacts/lld.ts:482` — "function escapePipes(s: string): string { return s.replace(/\|/g, '\\|'); }"

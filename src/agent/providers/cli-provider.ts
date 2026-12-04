@@ -337,8 +337,10 @@ function tomlQuotedString(value: string): string {
  * `--full-auto`, plus a native per-server allowlist built from the globally-
  * registered `servers` (discoverCodexMcpServers) -- the insrc server's own
  * enabled_tools override, and a transport-valid `enabled=false` override per
- * enabled peer. Already-disabled peers need no override. The whole
- * allowlist is ONE combined `-c mcp_servers={...}` inline-table assignment
+ * enabled peer. Already-disabled peers need no override. The
+ * hosted-app bridge is separately disabled: it is not enumerated by MCP
+ * discovery, so peer overrides alone do not close that tool surface.
+ * The peer allowlist is ONE combined `-c mcp_servers={...}` inline-table assignment
  * (never separate per-server `-c mcp_servers.<name>.<field>=...` dotted-path
  * flags, which break on a dotted server name and which a later whole-table
  * `-c` assignment would clobber anyway -- confirmed live).
@@ -367,7 +369,7 @@ export function codexReadOnlySessionArgs(schemaPath: string, cwd: string, modelA
 		}
 	}
 	const overrides = ['-c', `mcp_servers={ ${entries.join(', ')} }`];
-	return ['exec', '--output-schema', schemaPath, '--json', '--sandbox', 'read-only', '-C', cwd, ...overrides, ...modelArgs];
+	return ['exec', '--output-schema', schemaPath, '--json', '--sandbox', 'read-only', '-C', cwd, ...overrides, '--disable', 'apps', ...modelArgs];
 }
 
 /**

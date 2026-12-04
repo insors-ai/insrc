@@ -296,5 +296,15 @@
     },
     "scope": "Configuration isolation only; does not establish the actual runtime MCP tool surface."
   },
-  "configurationTestSha256": "0b5aa0963d2a840bda3a974372671eb39404dba16264d2f605454d10a0e494cd"
+  "configurationTestSha256": "0b5aa0963d2a840bda3a974372671eb39404dba16264d2f605454d10a0e494cd",
+  "followup": {
+    "status": "failed-insrc-only-MCP-guarantee",
+    "evidence": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t3-runtime-canary-evidence.json",
+    "summary": "Runtime observation is now available. Native exec and app-server both completed a hosted codex_apps read-only tool call despite registered-peer exclusion."
+  },
+  "resolution": {
+    "status": "passed-native-qualification",
+    "evidence": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/t3-hosted-app-fix-evidence.json",
+    "sameTaskFix": true
+  }
 }

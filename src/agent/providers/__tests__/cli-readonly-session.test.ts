@@ -117,6 +117,7 @@ test('codex reviewer-session arguments use a read-only sandbox and ONE combined 
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
 		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "alpha" = { enabled = false } }',
+		'--disable', 'apps',
 	]);
 	assert.ok(!args.includes('--full-auto'));
 });
@@ -140,6 +141,7 @@ test('codex reviewer-session arguments quote a dotted (or otherwise special) ser
 	assert.deepEqual(args, [
 		'exec', '--output-schema', '/tmp/s.json', '--json', '--sandbox', 'read-only', '-C', '/repo',
 		'-c', 'mcp_servers={ "insrc" = { enabled_tools = ["insrc_analyze","insrc_analyze_step"] }, "review.server" = { enabled = false }, "has\\"quote" = { enabled = false } }',
+		'--disable', 'apps',
 	]);
 });
 
@@ -236,6 +238,7 @@ test('TransportProjectionAndArguments: combined overrides round-trip literal nam
 	const modelArgs = Object.freeze(['--model', 'test-model']);
 	const args = codexReadOnlySessionArgs('/tmp/schema.json', '/repo', modelArgs, servers);
 	assert.equal(args.filter(a => a === '-c').length, 1);
+	assert.equal(args[args.indexOf('--disable') + 1], 'apps', 'hosted MCP bridge is disabled independently of registered peers');
 	const table = parseToml(args[args.indexOf('-c') + 1]!)['mcp_servers'];
 	assert.deepEqual(JSON.parse(JSON.stringify(table)), {
 		insrc: { enabled_tools: ['insrc_analyze', 'insrc_analyze_step'] },
@@ -451,6 +454,18 @@ test('NoRelaxedExclusionRecovery: unsupported metadata is terminal even with tra
 	}
 });
 
+test('NoRelaxedExclusionRecovery: unsupported hosted-app control never retries without it', async () => {
+ for (const internalRetry of [false, true]) {
+  const f = fakeCli([{ fail: 'Error: Unknown feature flag: apps' }, { out: codexOk('{"ok":true}') }]);
+  try {
+   await assert.rejects(new CliProvider({ kind: 'codex', binPath: f.bin }).runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 10_000, internalRetry }), /Unknown feature flag: apps/);
+   assert.equal(f.calls().length, 1);
+   const args = f.calls()[0]!.argv;
+   assert.equal(args[args.indexOf('--disable') + 1], 'apps');
+  } finally { f.cleanup(); }
+ }
+});
+
 test('ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget', async () => {
 	const f = fakeCli([{ sleepMs: 700, fail: 'service unavailable' }, { sleepMs: 10_000, out: codexOk('{"ok":true}') }]);
 	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'peer', enabled: true, transport: { type: 'stdio', command: 'node' } }]);
@@ -461,6 +476,7 @@ test('ReadOnlyProviderRegression: normal transient retries preserve every exclus
 		const calls = f.calls();
 		assert.equal(calls.length, 2);
 		for (const call of calls) {
+			assert.equal(call.argv[call.argv.indexOf('--disable') + 1], 'apps', 'ordinary retries keep hosted apps disabled');
 			const config = parseToml(call.argv[call.argv.indexOf('-c') + 1]!)['mcp_servers'];
 			assert.deepEqual(JSON.parse(JSON.stringify(config)), { insrc: { enabled_tools: ['insrc_analyze', 'insrc_analyze_step'] }, peer: { enabled: false, command: 'node' } });
 			assert.ok(!existsSync(call.argv[call.argv.indexOf('--output-schema') + 1]!), 'owned schema cleaned after retry/timeout');

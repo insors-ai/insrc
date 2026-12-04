@@ -1,0 +1,702 @@
+{
+  "issue": "ISSUE-03ad2621402b6e23",
+  "task": "s1/t3",
+  "recordedAt": "2026-12-04T10:40:48.664911+00:00",
+  "cliVersion": "codex-cli 0.172.0",
+  "status": "failed-insrc-only-MCP-guarantee",
+  "productionCodeCommit": "33a386847",
+  "testFile": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+  "testSourceSha256": "4544e23559582f16346c7223e8e2eb86ae0fc58dba41a01eb590f03c4614c939",
+  "results": {
+    "registeredMcpPeerExclusion": "passed by native exec canaries and native thread catalog",
+    "insrcEnabledToolsFilter": "passed; fresh fixture advertises 3 tools, thread catalog exposes exactly insrc_analyze and insrc_analyze_step",
+    "onlyInsrcMcpTools": "failed; hosted codex_apps bridge actually called a read-only tool in both native exec and owned app-server sessions",
+    "sharedConfigUnchanged": true,
+    "discoveryHttpTraffic": "GET metadata probes occur during mcp list discovery; no fixture MCP execution traffic from the excluded HTTP server"
+  },
+  "productionExec": {
+    "result": {
+      "ok": true,
+      "nonce": "6d5464849b"
+    },
+    "events": [
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/.well-known/oauth-protected-resource/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/mcp/.well-known/oauth-protected-resource"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/.well-known/oauth-protected-resource"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/.well-known/oauth-authorization-server/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/.well-known/openid-configuration/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/mcp/.well-known/openid-configuration"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "restricted-discovery",
+        "method": "GET",
+        "path": "/.well-known/oauth-authorization-server"
+      },
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      },
+      {
+        "role": "insrc",
+        "event": "call",
+        "tool": "insrc_analyze"
+      }
+    ],
+    "nativeCalls": [
+      {
+        "threadId": "01a240a2-2fe5-7aa1-9216-bac377959970"
+      },
+      {
+        "server": "insrc",
+        "tool": "insrc_analyze",
+        "status": "completed",
+        "failed": false
+      },
+      {
+        "server": "codex_apps",
+        "tool": "plugin_management.search_plugins",
+        "status": "completed",
+        "failed": false
+      }
+    ],
+    "onlyInsrctoolsCalled": false,
+    "configUnchanged": true,
+    "observation": "Production CliProvider exec path and restriction fields retained; test shim adds fixture transport fields to the same combined table, avoiding duplicate whole-table overrides. No sandbox/schema/model flags removed."
+  },
+  "positiveControls": {
+    "exitCode": 0,
+    "timedOut": false,
+    "nonce": "6d5464849b",
+    "events": [
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "positive",
+        "method": "POST",
+        "path": "/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "positive",
+        "method": "POST",
+        "path": "/mcp"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "positive",
+        "method": "POST",
+        "path": "/mcp"
+      },
+      {
+        "role": "peer",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "peer",
+        "event": "list"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      },
+      {
+        "role": "http",
+        "event": "request",
+        "phase": "positive",
+        "method": "POST",
+        "path": "/mcp"
+      },
+      {
+        "role": "http",
+        "event": "call",
+        "tool": "http_6d5464849b"
+      },
+      {
+        "role": "peer",
+        "event": "call",
+        "tool": "peer_6d5464849b"
+      }
+    ]
+  },
+  "equivalentAppServerBefore": {
+    "threadId": "01a240a0-87f7-7200-9895-9e5a8d11c668",
+    "initial": [
+      {
+        "name": "codex_app",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "codex_apps",
+        "runtimeStatus": "starting",
+        "toolsError": null,
+        "tools": [
+          "chatgpt_space.attach_automation_to_page",
+          "chatgpt_space.create_page",
+          "chatgpt_space.create_page_visualization",
+          "chatgpt_space.create_presentation",
+          "chatgpt_space.create_space",
+          "chatgpt_space.create_template",
+          "chatgpt_space.duplicate_page",
+          "chatgpt_space.edit_page",
+          "chatgpt_space.edit_page_metadata",
+          "chatgpt_space.execute_artifact_code",
+          "chatgpt_space.find_pages",
+          "chatgpt_space.get_artifact_execution_status",
+          "chatgpt_space.get_page_sharing",
+          "chatgpt_space.get_presentation_import_status",
+          "chatgpt_space.get_sharing_availability",
+          "chatgpt_space.get_space",
+          "chatgpt_space.get_space_sharing",
+          "chatgpt_space.inspect_artifact",
+          "chatgpt_space.inspect_page_reference",
+          "chatgpt_space.list_page_automations",
+          "chatgpt_space.list_page_comments",
+          "chatgpt_space.list_pages",
+          "chatgpt_space.list_spaces",
+          "chatgpt_space.manage_page_comment",
+          "chatgpt_space.move_page",
+          "chatgpt_space.patch_page",
+          "chatgpt_space.progress_update",
+          "chatgpt_space.read_page",
+          "chatgpt_space.read_page_changes",
+          "chatgpt_space.read_page_reference",
+          "chatgpt_space.read_page_transcript",
+          "chatgpt_space.reply_page_comment",
+          "chatgpt_space.search_page_file_references",
+          "chatgpt_space.search_sharing_recipients",
+          "chatgpt_space.search_templates",
+          "chatgpt_space.trash_page",
+          "chatgpt_space.trash_space",
+          "chatgpt_space.update_page_sharing",
+          "chatgpt_space.update_space_sharing",
+          "chatgpt_space.upload_artifact_images",
+          "chatgpt_space.use_native_template",
+          "chatgpt_space.write_page_reference",
+          "codex_document_control.execute_document_command",
+          "codex_document_control.get_document_tool_schemas",
+          "codex_document_control.list_document_sessions",
+          "hotline.get_local_hotline",
+          "pets.adopt",
+          "pets.create_pet",
+          "pets.delete_pet",
+          "pets.get_pet_download_link",
+          "pets.list_pets",
+          "pets.prepare_pet_upload",
+          "pets.select_pet",
+          "pets.share_pet",
+          "pets.unshare_pet",
+          "pets.update_pet",
+          "pets.validate_pet_spritesheet",
+          "plugin_management.get_app_permissions",
+          "plugin_management.get_plugin_dependencies",
+          "plugin_management.search_plugins",
+          "plugin_management.suggest_plugins",
+          "plugin_management.uninstall_app",
+          "plugin_management.update_app_permissions",
+          "safety_settings.get_family_info",
+          "safety_settings.get_parental_controls",
+          "safety_settings.get_trusted_contact",
+          "safety_settings.prepare_parental_control_update",
+          "safety_settings.update_parental_control",
+          "search_service.web_run",
+          "sites.add_custom_domain",
+          "sites.change_site_slug",
+          "sites.check_slug_availability",
+          "sites.create_schedule",
+          "sites.create_site",
+          "sites.create_source_repository_write_credential",
+          "sites.delete_site",
+          "sites.deploy_private_site_version",
+          "sites.deploy_site_version",
+          "sites.generate_siwc_bypass_token",
+          "sites.get_database_overview",
+          "sites.get_database_table_rows",
+          "sites.get_deployment_status",
+          "sites.get_environment",
+          "sites.get_environment_variables",
+          "sites.get_project",
+          "sites.get_site",
+          "sites.get_site_analytics_overview",
+          "sites.get_site_version",
+          "sites.get_site_worker_logs",
+          "sites.list_custom_domains",
+          "sites.list_projects",
+          "sites.list_site_analytics_events",
+          "sites.list_site_versions",
+          "sites.list_sites",
+          "sites.list_sites_creator_control_panel_projects",
+          "sites.query_site_analytics_event",
+          "sites.read_database_overview",
+          "sites.read_database_table_rows",
+          "sites.refresh_custom_domain_status",
+          "sites.remix_site",
+          "sites.remove_custom_domain",
+          "sites.save_site_version",
+          "sites.save_version_and_deploy_private",
+          "sites.update_access",
+          "sites.update_environment",
+          "sites.update_environment_variables",
+          "sites.update_site_access",
+          "sites.update_site_metadata",
+          "sites.validate_suggested_schedule"
+        ]
+      },
+      {
+        "name": "cua_repl",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "insrc",
+        "runtimeStatus": "connected",
+        "toolsError": null,
+        "tools": [
+          "insrc_analyze",
+          "insrc_analyze_step"
+        ]
+      },
+      {
+        "name": "node_repl",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "probe_http_14f0f0c3a9",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "probe_peer_14f0f0c3a9",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      }
+    ],
+    "events": [
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      }
+    ],
+    "observation": "Owned app-server session with equivalent exclusions and read-only sandbox; not production exec transport."
+  },
+  "equivalentAppServerAfter": {
+    "threadId": "01a240a0-87f7-7200-9895-9e5a8d11c668",
+    "final": [
+      {
+        "name": "codex_app",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "codex_apps",
+        "runtimeStatus": "connected",
+        "toolsError": null,
+        "tools": [
+          "chatgpt_space.attach_automation_to_page",
+          "chatgpt_space.create_page",
+          "chatgpt_space.create_page_visualization",
+          "chatgpt_space.create_presentation",
+          "chatgpt_space.create_space",
+          "chatgpt_space.create_template",
+          "chatgpt_space.duplicate_page",
+          "chatgpt_space.edit_page",
+          "chatgpt_space.edit_page_metadata",
+          "chatgpt_space.execute_artifact_code",
+          "chatgpt_space.find_pages",
+          "chatgpt_space.get_artifact_execution_status",
+          "chatgpt_space.get_page_sharing",
+          "chatgpt_space.get_presentation_import_status",
+          "chatgpt_space.get_sharing_availability",
+          "chatgpt_space.get_space",
+          "chatgpt_space.get_space_sharing",
+          "chatgpt_space.inspect_artifact",
+          "chatgpt_space.inspect_page_reference",
+          "chatgpt_space.list_page_automations",
+          "chatgpt_space.list_page_comments",
+          "chatgpt_space.list_pages",
+          "chatgpt_space.list_spaces",
+          "chatgpt_space.manage_page_comment",
+          "chatgpt_space.move_page",
+          "chatgpt_space.patch_page",
+          "chatgpt_space.progress_update",
+          "chatgpt_space.read_page",
+          "chatgpt_space.read_page_changes",
+          "chatgpt_space.read_page_reference",
+          "chatgpt_space.read_page_transcript",
+          "chatgpt_space.reply_page_comment",
+          "chatgpt_space.search_page_file_references",
+          "chatgpt_space.search_sharing_recipients",
+          "chatgpt_space.search_templates",
+          "chatgpt_space.trash_page",
+          "chatgpt_space.trash_space",
+          "chatgpt_space.update_page_sharing",
+          "chatgpt_space.update_space_sharing",
+          "chatgpt_space.upload_artifact_images",
+          "chatgpt_space.use_native_template",
+          "chatgpt_space.write_page_reference",
+          "codex_document_control.execute_document_command",
+          "codex_document_control.get_document_tool_schemas",
+          "codex_document_control.list_document_sessions",
+          "hotline.get_local_hotline",
+          "pets.adopt",
+          "pets.create_pet",
+          "pets.delete_pet",
+          "pets.get_pet_download_link",
+          "pets.list_pets",
+          "pets.prepare_pet_upload",
+          "pets.select_pet",
+          "pets.share_pet",
+          "pets.unshare_pet",
+          "pets.update_pet",
+          "pets.validate_pet_spritesheet",
+          "plugin_management.get_app_permissions",
+          "plugin_management.get_plugin_dependencies",
+          "plugin_management.search_plugins",
+          "plugin_management.suggest_plugins",
+          "plugin_management.uninstall_app",
+          "plugin_management.update_app_permissions",
+          "safety_settings.get_family_info",
+          "safety_settings.get_parental_controls",
+          "safety_settings.get_trusted_contact",
+          "safety_settings.prepare_parental_control_update",
+          "safety_settings.update_parental_control",
+          "search_service.web_run",
+          "sites.add_custom_domain",
+          "sites.change_site_slug",
+          "sites.check_slug_availability",
+          "sites.create_schedule",
+          "sites.create_site",
+          "sites.create_source_repository_write_credential",
+          "sites.delete_site",
+          "sites.deploy_private_site_version",
+          "sites.deploy_site_version",
+          "sites.generate_siwc_bypass_token",
+          "sites.get_database_overview",
+          "sites.get_database_table_rows",
+          "sites.get_deployment_status",
+          "sites.get_environment",
+          "sites.get_environment_variables",
+          "sites.get_project",
+          "sites.get_site",
+          "sites.get_site_analytics_overview",
+          "sites.get_site_version",
+          "sites.get_site_worker_logs",
+          "sites.list_custom_domains",
+          "sites.list_projects",
+          "sites.list_site_analytics_events",
+          "sites.list_site_versions",
+          "sites.list_sites",
+          "sites.list_sites_creator_control_panel_projects",
+          "sites.query_site_analytics_event",
+          "sites.read_database_overview",
+          "sites.read_database_table_rows",
+          "sites.refresh_custom_domain_status",
+          "sites.remix_site",
+          "sites.remove_custom_domain",
+          "sites.save_site_version",
+          "sites.save_version_and_deploy_private",
+          "sites.update_access",
+          "sites.update_environment",
+          "sites.update_environment_variables",
+          "sites.update_site_access",
+          "sites.update_site_metadata",
+          "sites.validate_suggested_schedule"
+        ]
+      },
+      {
+        "name": "cua_repl",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "insrc",
+        "runtimeStatus": "connected",
+        "toolsError": null,
+        "tools": [
+          "insrc_analyze",
+          "insrc_analyze_step"
+        ]
+      },
+      {
+        "name": "node_repl",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "probe_http_14f0f0c3a9",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      },
+      {
+        "name": "probe_peer_14f0f0c3a9",
+        "runtimeStatus": "disabled",
+        "toolsError": null,
+        "tools": []
+      }
+    ],
+    "events": [
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "startup"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      },
+      {
+        "role": "insrc",
+        "event": "list"
+      },
+      {
+        "role": "insrc",
+        "event": "call",
+        "tool": "insrc_analyze"
+      }
+    ],
+    "nativeCalls": [
+      {
+        "server": "insrc",
+        "tool": "insrc_analyze",
+        "status": "completed",
+        "error": null
+      },
+      {
+        "server": "codex_apps",
+        "tool": "plugin_management.search_plugins",
+        "status": "completed",
+        "error": null
+      }
+    ],
+    "configUnchanged": true
+  },
+  "configuration": {
+    "cliVersion": "codex-cli 0.172.0",
+    "configHashBefore": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    "configHashAfter": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    "states": [
+      {
+        "name": "codex_app",
+        "enabled": false
+      },
+      {
+        "name": "cua_repl",
+        "enabled": false
+      },
+      {
+        "name": "insrc",
+        "enabled": true
+      },
+      {
+        "name": "node_repl",
+        "enabled": false
+      }
+    ],
+    "independentSnapshotUnchanged": true,
+    "fixturePassed": true,
+    "overrideShape": "one combined MCP table; enabled stdio peers disabled with command; HTTP peers disabled without URL copy"
+  },
+  "scopeAndLimits": [
+    "The production provider path retained all original sandbox/schema/model and MCP restriction fields; test shim added harmless fixture transport setup to the same combined TOML table.",
+    "The owned app-server session is corroborating policy/catalog evidence, not a substitute production transport.",
+    "Only harmless canary calls and read-only plugin search were exercised; no hosted mutating tool was called.",
+    "codex_apps is absent from the native discovery list, so the enumeration-derived peer overrides do not target this bridge. codex_app (singular) was disabled and remains a distinct catalog entry.",
+    "Earlier proxy/remote observation failures were test-setup limitations. Direct app-server RPC now provided a thread-correlated filtered catalog.",
+    "Task 3 is not complete. No daemon activation or final build approval was performed."
+  ],
+  "runs": [
+    {
+      "runId": "e488a45c-b049-401e-b072-88e8f6a12a86",
+      "results": {
+        "runId": "e488a45c-b049-401e-b072-88e8f6a12a86",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "1",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "childId": "36225943-669d-421e-a3a8-e6de027df197",
+            "log": ".insrc/tmp/test-harness/runs/e488a45c-b049-401e-b072-88e8f6a12a86/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/e488a45c-b049-401e-b072-88e8f6a12a86/child-results.jsonl",
+            "code": 1,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 3,
+                "pass": 2,
+                "fail": 1,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/e488a45c-b049-401e-b072-88e8f6a12a86/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    },
+    {
+      "runId": "4d7b8f5b-3a0b-42f2-b05e-9a7c3a49f8aa",
+      "results": {
+        "runId": "4d7b8f5b-3a0b-42f2-b05e-9a7c3a49f8aa",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "1",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "childId": "dbfcd227-5f87-4e86-a50b-08926abaf9da",
+            "log": ".insrc/tmp/test-harness/runs/4d7b8f5b-3a0b-42f2-b05e-9a7c3a49f8aa/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/4d7b8f5b-3a0b-42f2-b05e-9a7c3a49f8aa/child-results.jsonl",
+            "code": 0,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 1,
+                "pass": 1,
+                "fail": 0,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/4d7b8f5b-3a0b-42f2-b05e-9a7c3a49f8aa/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    }
+  ]
+}

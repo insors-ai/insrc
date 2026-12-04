@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { ZipFile } from 'yazl';
 import { fixtureAssets, writeAssets } from '../../vscode-plugin/src/__tests__/_installer-assets-fixture.js';
-import { verifyJetBrainsInstallerZip } from '../scripts/installer-package.js';
-import { jetbrainsPluginRoot } from '../test-bridge/run-focused-junit.js';
+import { stageJetBrainsInstallerAssets, verifyJetBrainsInstallerZip } from '../scripts/installer-package.js';
+import { jetbrainsPluginRoot, runFocusedJUnit } from '../test-bridge/run-focused-junit.js';
 
 async function zip(entries: Array<[string, Buffer]>): Promise<Buffer> {
   const archive = new ZipFile();
@@ -47,8 +48,25 @@ test('JetBrains archive verifies both targets and rejects incomplete and mismatc
     await writeAssets(source, { 'release.json': Buffer.from(JSON.stringify(badControl)) });
     await assert.rejects(verifyJetBrainsInstallerZip(bundle, source, target), /script control digest differs/);
   }
+  const mac = { os: 'darwin', arch: 'arm64', baseline: 'package-test' } as const;
+  await writeAssets(source, fixtureAssets(mac, 'qualified', script => script.replace('--expected-offer-id)', '--legacy-offer-id)')));
+  assert.throws(() => stageJetBrainsInstallerAssets(join(root, 'staged'), source, 'darwin-arm64'), /must support exact upgrade offers/);
+  await assert.rejects(verifyJetBrainsInstallerZip(bundle, source, 'darwin-arm64'), /must support exact upgrade offers/);
   await writeBundle([['insrc/install.sh', Buffer.from('left over from legacy staging')]]);
   await assert.rejects(verifyJetBrainsInstallerZip(bundle), /Stale installer resource/);
+});
+
+test('the ordinary JetBrains gateway works with the Terminal plugin disabled', { timeout: 300_000 }, () => {
+  const name = 'ai.insors.insrc.jetbrains.daemon.TerminalDisabledGatewayTest';
+  const env = { ...process.env, JAVA_TOOL_OPTIONS: [process.env['JAVA_TOOL_OPTIONS'],
+    '-Didea.load.plugins.id=ai.insors.insrc', '-Dinsrc.test.disableTerminal=true'].filter(Boolean).join(' ') };
+  runFocusedJUnit([name], env, directory => {
+    const report = readFileSync(join(directory, `TEST-${name}.xml`), 'utf8');
+    assert.match(report, /tests="1"/);
+    assert.match(report, /failures="0"/);
+    assert.match(report, /errors="0"/);
+    assert.match(report, /skipped="0"/);
+  });
 });
 
 test('Gradle replaces changed JetBrains installer assets and removes them from the development ZIP', { timeout: 330_000 }, async t => {

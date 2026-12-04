@@ -6,18 +6,18 @@ import { parseReleaseDescriptor } from '../../src/installer/release-descriptor.j
 import type { Target } from '../../src/installer/contracts.js';
 import { syncClientRuntimeAssets } from '../../scripts/sync-client-runtime-assets.mjs';
 import { installerAssetLimit, installerAssetNames, isInstallerTarget, readInstallerAssets, verifyInstallerAssets } from '../src/installer-assets.js';
-import type { InstallerAssetBytes, InstallerTarget } from '../src/installer-assets.js';
+import type { InstallerTarget } from '../src/installer-assets.js';
 
 const extensionRoot = fileURLToPath(new URL('../', import.meta.url));
 const packagePrefix = 'extension/assets/installer/';
 const vsixManifest = 'extension.vsixmanifest';
 
-export function readQualifiedInstallerAssets(directory: string, target: InstallerTarget): InstallerAssetBytes {
+export function readQualifiedInstallerAssets(directory: string, target: InstallerTarget) {
   const files = readInstallerAssets(directory);
-  verifyInstallerAssets(files, target);
+  const verification = verifyInstallerAssets(files, target);
   const descriptor = JSON.parse(files['release.json'].toString('utf8')) as { manifest: { target: Target } };
   parseReleaseDescriptor(descriptor, { target: descriptor.manifest.target });
-  return files;
+  return { files, verification };
 }
 
 export function stageVsCodeInstallerAssets(extension: string, source?: string, target?: string) {
@@ -26,7 +26,7 @@ export function stageVsCodeInstallerAssets(extension: string, source?: string, t
     return;
   }
   if (!source || !target || !isInstallerTarget(target)) throw new Error('A qualified installer directory and its supported VSIX target are required');
-  const files = readQualifiedInstallerAssets(source, target);
+  const { files } = readQualifiedInstallerAssets(source, target);
   const destination = join(extension, 'assets', 'installer');
   rmSync(destination, { force: true, recursive: true });
   mkdirSync(destination, { recursive: true });
@@ -77,7 +77,7 @@ async function readVsixAssets(path: string): Promise<Map<string, Buffer>> {
 }
 
 export async function verifyVsCodeInstallerVsix(path: string, source: string, target: InstallerTarget): Promise<void> {
-  const expected = readQualifiedInstallerAssets(source, target);
+  const { files: expected } = readQualifiedInstallerAssets(source, target);
   const packaged = await readVsixAssets(path);
   const manifest = packaged.get(vsixManifest)?.toString('utf8') ?? '';
   const identity = /<Identity\b[^>]*\bTargetPlatform="([^"]+)"[^>]*\/>/.exec(manifest)?.[1];

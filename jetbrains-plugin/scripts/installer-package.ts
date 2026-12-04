@@ -6,14 +6,20 @@ import type { Entry, ZipFile } from 'yauzl';
 import { syncClientRuntimeAssets } from '../../scripts/sync-client-runtime-assets.mjs';
 import { readQualifiedInstallerAssets } from '../../vscode-plugin/scripts/installer-package.js';
 import { installerAssetLimit, installerAssetNames, isInstallerTarget } from '../../vscode-plugin/src/installer-assets.js';
-import type { InstallerAssetBytes } from '../../vscode-plugin/src/installer-assets.js';
+import type { InstallerAssetBytes, InstallerTarget } from '../../vscode-plugin/src/installer-assets.js';
 
 const resourcePrefix = 'insrc/installer/';
 const legacyResources = new Set(['install.sh', 'install.ps1', 'installer-assets.json', 'release.json', 'insrc-daemon-install.sh', 'node-runtime-policy.json'].map(name => `insrc/${name}`));
 
+function readJetBrainsInstallerAssets(source: string, target: InstallerTarget): InstallerAssetBytes {
+  const { files, verification } = readQualifiedInstallerAssets(source, target);
+  if (!verification.supportsExpectedOffer) throw new Error('The JetBrains installer script must support exact upgrade offers');
+  return files;
+}
+
 export function stageJetBrainsInstallerAssets(destination: string, source: string, target: string): void {
   if (!isInstallerTarget(target)) throw new Error('A supported JetBrains installer target is required');
-  const files = readQualifiedInstallerAssets(source, target);
+  const files = readJetBrainsInstallerAssets(source, target);
   syncClientRuntimeAssets('jetbrains', undefined, destination);
   const directory = join(destination, 'installer');
   mkdirSync(directory);
@@ -42,7 +48,7 @@ export async function verifyJetBrainsInstallerZip(path: string, source?: string,
   let expected: InstallerAssetBytes | undefined;
   if (source || target) {
     if (!source || !target || !isInstallerTarget(target)) throw new Error('A qualified installer directory and its supported JetBrains target are required');
-    expected = readQualifiedInstallerAssets(source, target);
+    expected = readJetBrainsInstallerAssets(source, target);
   }
   const seen = new Set<string>();
   const jars = new Set<string>();

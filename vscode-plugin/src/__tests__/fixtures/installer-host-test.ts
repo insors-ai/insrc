@@ -20,12 +20,13 @@ export interface HostScenario {
   installationId: string;
   delivery: Delivery;
   readinessMs?: number;
-  phase: 'install' | 'updated';
+  phase: 'install' | 'updated' | 'reopened';
   packageVersion: string;
   scriptSha256: string;
   endpoint: string;
   restartId: string;
   previousInstance?: string;
+  blockedUpgradeId?: string;
   previous: { releaseId: string; offer: PreparedReleaseOffer };
   next: { releaseId: string; offer: PreparedReleaseOffer };
 }
@@ -57,6 +58,12 @@ export async function run(): Promise<void> {
     scriptSha256: asset.scriptSha256, endpoint: spec.endpoint };
   const { client } = createDaemonConnection(control.location.daemonEndpoint.address);
   const opened: vscode.Terminal[] = [], offers: UpgradeOffer[] = [], failures: string[] = [], notes: string[] = [];
+  const terminalOutput = new Map<vscode.Terminal, string>();
+  const terminalEvents = (vscode.window as typeof vscode.window & {
+    onDidWriteTerminalData: vscode.Event<{ terminal: vscode.Terminal; data: string }>;
+  }).onDidWriteTerminalData(({ terminal, data }) => {
+    terminalOutput.set(terminal, ((terminalOutput.get(terminal) ?? '') + data).slice(-16_384));
+  });
   let current: StatusSnapshot = { state: 'unknown' };
   let consent: 'decline' | 'stale' | 'accept' = 'decline';
   let connections = 0;
@@ -168,6 +175,8 @@ export async function run(): Promise<void> {
       assert.equal(tui.tty, true);
       assert.equal(tui.device, Number(optionalText('vscode-fixture-terminal-device')));
       assert.ok(tui.device > 0);
+      const visibleTui = `Insrc fixture TUI ready for ${previous.releaseId}`;
+      await eventually(() => terminalOutput.get(install)?.includes(visibleTui), 'The original VS Code terminal did not display the TUI output');
       install.sendText('printf open > ' + JSON.stringify(file('vscode-fixture-original-terminal')), true);
       await eventually(() => optionalText('vscode-fixture-original-terminal') === 'open', 'The original terminal did not remain open');
       await eventually(() => connections === 1, 'The adapter did not reconnect to the selected endpoint');
@@ -183,53 +192,71 @@ export async function run(): Promise<void> {
       assert.ok(initial.daemon?.instanceId);
       writeFileSync(join(root, 'vscode-fixture-install-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
         ...packageEvidence, installId: firstLaunch, previousInstance: initial.daemon.instanceId,
-        restartAtClose: closing.active, terminalDevice: tui.device }));
+        restartAtClose: closing.active, terminalDevice: tui.device, visibleTui }));
       return;
     }
-    const initial = await selected('ready', previous.releaseId);
-    assert.equal(initial.last?.operationId, spec.restartId);
-    assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
-    supply(next.offer);
-    scope = activateFixture();
-    await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
-    await eventually(() => offers.length === 1, 'The updated extension did not request explicit upgrade consent');
-    assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
-    assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
-    const declined = await selected('ready', previous.releaseId);
-    assert.deepEqual(declined.selected, initial.selected);
-    assert.deepEqual(declined.last, initial.last);
-    assert.deepEqual(declined.daemon, initial.daemon);
-    consent = 'stale';
-    const before = prompts().length;
-    await execution('insrc.daemon.upgrade');
-    const stale = opened.at(-1)!;
-    assert.ok(stale);
-    await eventually(() => optionalText('vscode-fixture-terminal-result').includes('offer-stale'), 'The terminal accepted a stale offer');
-    assert.equal(prompts().length, before, 'a stale offer did not reach terminal consent');
-    assert.equal((await selected('ready', previous.releaseId)).last?.operationId, spec.restartId);
-    await closeTerminal(stale);
+    if (spec.phase === 'updated') {
+      const initial = await selected('ready', previous.releaseId);
+      assert.equal(initial.last?.operationId, spec.restartId);
+      assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
+      supply(next.offer);
+      scope = activateFixture();
+      await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
+      await eventually(() => offers.length === 1, 'The updated extension did not request explicit upgrade consent');
+      assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
+      assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
+      const declined = await selected('ready', previous.releaseId);
+      assert.deepEqual(declined.selected, initial.selected);
+      assert.deepEqual(declined.last, initial.last);
+      assert.deepEqual(declined.daemon, initial.daemon);
+      consent = 'stale';
+      const before = prompts().length;
+      await execution('insrc.daemon.upgrade');
+      const stale = opened.at(-1)!;
+      assert.ok(stale);
+      await eventually(() => optionalText('vscode-fixture-terminal-result').includes('offer-stale'), 'The terminal accepted a stale offer');
+      assert.equal(prompts().length, before, 'a stale offer did not reach terminal consent');
+      assert.equal((await selected('ready', previous.releaseId)).last?.operationId, spec.restartId);
+      await closeTerminal(stale);
 
-    consent = 'accept';
-    supply(next.offer);
-    await execution('insrc.daemon.upgrade');
-    const upgrade = opened.at(-1)!;
-    assert.notEqual(upgrade, stale);
-    const upgradeId = scope.actions.operationId();
-    assert.ok(upgradeId);
-    assert.equal(offers.at(-1)?.offerId, offers[0]?.offerId);
-    await answer(upgrade, ['yes', 'yes'], before);
+      consent = 'accept';
+      supply(next.offer);
+      await execution('insrc.daemon.upgrade');
+      const upgrade = opened.at(-1)!;
+      assert.notEqual(upgrade, stale);
+      const upgradeId = scope.actions.operationId();
+      assert.ok(upgradeId);
+      assert.equal(offers.at(-1)?.offerId, offers[0]?.offerId);
+      await answer(upgrade, ['yes', 'yes'], before);
+      const blocked = await selected('blocked', previous.releaseId);
+      assert.equal(blocked.active?.operationId, upgradeId);
+      assert.deepEqual(blocked.active?.hook, { id: 'graph-format', version: '1', stage: 'run' });
+      assert.deepEqual(blocked.retry, { kind: 'upgrade', operationId: upgradeId });
+      await closeTerminal(upgrade);
+      notes.push(`verified ${delivery.mode} startup offer, dismissal, terminal revalidation and exact upgrade handoff`);
+      writeFileSync(join(root, 'vscode-fixture-updated-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
+        ...packageEvidence, recoveredRestart: initial.last, declinedSelection: declined.selected,
+        staleOffer: 'offer-stale', blockedMigration: blocked.active, upgradeId, restartedInstance: initial.daemon.instanceId }));
+      return;
+    }
+
     const blocked = await selected('blocked', previous.releaseId);
+    const upgradeId = spec.blockedUpgradeId;
+    assert.ok(upgradeId);
     assert.equal(blocked.active?.operationId, upgradeId);
+    assert.equal(blocked.active?.errorCode, 'migration-hook-failed');
     assert.deepEqual(blocked.active?.hook, { id: 'graph-format', version: '1', stage: 'run' });
     assert.deepEqual(blocked.retry, { kind: 'upgrade', operationId: upgradeId });
-    await closeTerminal(upgrade);
-    notes.push(`verified ${delivery.mode} startup offer, dismissal, terminal revalidation and exact upgrade handoff`);
-
+    scope = activateFixture();
+    const diagnostic = await eventually(() => {
+      const detail = current.detail;
+      return detail?.includes(upgradeId) && detail.includes('migration-hook-failed') && detail.includes('graph-format v1 (run)') ? detail : undefined;
+    }, 'The reopened VS Code state did not display the original owned migration diagnostic');
     await execution('insrc.daemon.retryMigration');
     const recovered = await selected('ready', next.releaseId);
     assert.equal(recovered.last?.operationId, upgradeId);
-    assert.notEqual(recovered.daemon?.instanceId, initial.daemon?.instanceId);
-    await eventually(() => connections >= 2, 'The adapter did not reconnect to the migrated daemon');
+    assert.ok(recovered.daemon?.instanceId && recovered.daemon.instanceId !== spec.previousInstance);
+    await eventually(() => connections === 1, 'The adapter did not reconnect to the migrated daemon');
 
     const mayEscalate = delivery.mode === 'bundle' && process.platform === 'darwin' && process.arch === 'arm64';
     if (mayEscalate) writeFileSync(file('vscode-fixture-hold-drain'), 'hold');
@@ -247,14 +274,14 @@ export async function run(): Promise<void> {
     assert.deepEqual(failures, []);
     notes.push(mayEscalate ? 'verified exact migration retry and native same-operation immediate shutdown'
       : 'verified exact migration retry and graceful shutdown');
-    writeFileSync(join(root, 'vscode-fixture-updated-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
-      ...packageEvidence, recoveredRestart: initial.last, declinedSelection: declined.selected,
-      staleOffer: 'offer-stale', blockedMigration: blocked.active, upgradeId, finalState: finished.last }));
+    writeFileSync(join(root, 'vscode-fixture-reopened-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
+      ...packageEvidence, diagnostic, retryId: recovered.last?.operationId, finalState: finished.last }));
   } catch (error) {
     writeFileSync(join(root, `vscode-fixture-${spec.phase}-result.json`), JSON.stringify({ ok: false,
       error: error instanceof Error ? error.stack : String(error), notes, failures, status: current, prompts: prompts() }));
     throw error;
   } finally {
+    terminalEvents.dispose();
     scope?.dispose();
     opened.forEach(terminal => terminal.dispose());
   }

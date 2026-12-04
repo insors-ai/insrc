@@ -35,3 +35,22 @@ and hook diagnostics, and the selected release evidence. It is at
 with SHA-256 `ea088eca4fee887054af226c61ccf71ed8dc228ff56f3858faea4cfdc8fc5a85`.
 These VSIX builds contain controlled fixture assets. T6 owns exact candidate
 packages and guest qualification.
+
+## Visible output and diagnostic reopening recheck
+
+Owned run `3d6e315d-5ab3-4196-998c-a9d32a693d24` passed all six cases again.
+The disposable VS Code driver captured the TUI output from the actual native
+terminal output event for the original `Terminal` object in each mode. The
+fixture printed `Insrc fixture TUI ready for <exact selected release>` after
+readiness and independently verified the same device as the original shell.
+
+The updated editor then exited with a blocked migration. A third editor
+process reused the same updated package and same profile. Its activation
+status displayed the original operation ID, `migration-hook-failed`, and
+`graph-format v1 (run)` for bundle operation
+`c6f8f8b2-f77b-4181-a669-e7c7b3cf047f` and dev operation
+`49f7c2da-ee95-4e3a-8211-eab2eb0dca5b`. Both reopened editors retried the
+same operation, observed a new exact daemon instance, and reconnected before
+the final stop. The replay confirmed owned-group closure. Its TAP log records
+the package digests and the rendered diagnostic with SHA-256
+`7ba8abb9e19996843f15c2d03364506ba3e8fcc1fd963b189a7eb6902de0e117`.

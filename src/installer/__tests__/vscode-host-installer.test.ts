@@ -94,6 +94,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
             await lease.closeResources(async () => {`)
         .replace('  }));', '    });\n  }, undefined, qualifiedImmediateExit());'),
       tui: (source: string) => source.replace("import { writeFileSync }", "import { fstatSync, writeFileSync }")
+        .replace("  writeFileSync(join(home, 'tui-started'),", "  process.stdout.write('Insrc fixture TUI ready for ' + state.snapshot.installation.activeReleaseId + '\\n');\n  writeFileSync(join(home, 'tui-started'),")
         .replace('node: process.execPath,', 'node: process.execPath, tty: process.stdin.isTTY, device: fstatSync(0).rdev,'),
     };
     const old = await prepareFixtureRelease(f, delivery, 'a', undefined, adapt);
@@ -115,7 +116,7 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     const driver = join(root, 'driver');
     mkdirSync(driver);
     writeFileSync(join(driver, 'package.json'), JSON.stringify({ name: 'installer-host-test', publisher: 'insrc-fixture',
-      version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs' }));
+      version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs', enabledApiProposals: ['terminalDataWriteEvent'] }));
     writeFileSync(join(driver, 'main.cjs'), 'exports.activate = () => {};\n');
     const suite = join(driver, 'run.cjs');
     await build({ entryPoints: [join(plugin, 'src/__tests__/fixtures/installer-host-test.ts')], bundle: true,
@@ -126,17 +127,18 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     async function runEditor(spec: HostScenario) {
       writeFileSync(scenarioPath, JSON.stringify(spec));
       const editorRun = await runDesktopFixtureProcess(f, code.main, [...profile, `--extensionDevelopmentPath=${driver}`, `--extensionTestsPath=${suite}`,
-        '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes'], root,
-      { ...env, INSRC_VSCODE_HOST_SCENARIO: scenarioPath }, slowTiming ? 25 * 60_000 : 180_000,
+        '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes'], root,
+      { ...env, INSRC_VSCODE_HOST_SCENARIO: scenarioPath }, slowTiming ? 20 * 60_000 : 180_000,
       { reconcileOwnerAfterExit: true });
       const resultPath = join(root, `vscode-fixture-${spec.phase}-result.json`);
       const result = existsSync(resultPath) ? readFileSync(resultPath, 'utf8') : '';
       assert.deepEqual(editorRun.status, [0, null], result || editorRun.log);
       assert.ok(result, editorRun.log);
       const observed = JSON.parse(result) as { ok: boolean; editor: string; notes: string[]; previousInstance?: string;
-        packageVersion: string; scriptPath: string; scriptSha256: string; endpoint: string; terminalDevice?: number;
+        packageVersion: string; scriptPath: string; scriptSha256: string; endpoint: string; terminalDevice?: number; visibleTui?: string;
         restartAtClose?: { operationId: string; phase: string }; recoveredRestart?: { operationId: string; phase: string };
-        declinedSelection?: { releaseId: string }; blockedMigration?: { operationId: string; errorCode: string }; upgradeId?: string };
+        declinedSelection?: { releaseId: string }; blockedMigration?: { operationId: string; errorCode: string };
+        upgradeId?: string; diagnostic?: string; retryId?: string; restartedInstance?: string };
       assert.equal(observed.ok, true, result);
       assert.equal(observed.endpoint, location.daemonEndpoint.address);
       assert.equal(observed.packageVersion, spec.packageVersion);
@@ -172,9 +174,13 @@ async function runScenario(mode: Delivery['mode'], code: NonNullable<ReturnType<
     assert.ok(first.previousInstance);
     const updated = await runEditor({ ...scenario, phase: 'updated', packageVersion: packages.updated.version, previousInstance: first.previousInstance });
     assert.equal(updated.recoveredRestart?.operationId, scenario.restartId);
+    assert.ok(updated.upgradeId && updated.restartedInstance);
+    const reopened = await runEditor({ ...scenario, phase: 'reopened', packageVersion: packages.updated.version,
+      blockedUpgradeId: updated.upgradeId, previousInstance: updated.restartedInstance });
+    assert.equal(reopened.retryId, updated.upgradeId);
     assert.ok(['absent', 'released'].includes(probeDataLease(location)));
-    return { editor: updated.editor, notes: [...first.notes, ...updated.notes],
-      package: { original: packages.original.sha256, updated: packages.updated.sha256 }, first, updated };
+    return { editor: updated.editor, notes: [...first.notes, ...updated.notes, ...reopened.notes],
+      package: { original: packages.original.sha256, updated: packages.updated.sha256 }, first, updated, reopened };
   } finally {
     try {
       if (existsSync(parked) && !existsSync(home)) renameSync(parked, home);
@@ -233,10 +239,11 @@ if (slowTiming) {
       assert.equal(first.scriptSha256, updated.scriptSha256);
       assert.equal(first.endpoint, updated.endpoint);
       assert.ok(first.terminalDevice && first.terminalDevice > 0);
+      assert.match(first.visibleTui ?? '', /^Insrc fixture TUI ready for /);
     }
   });
   await t.test('vscode-packaged-terminal-startup-consent-and-tui', () => {
-    for (const { first, updated, package: packages } of [bundle, dev]) {
+    for (const { first, updated, reopened, package: packages } of [bundle, dev]) {
       assert.notEqual(packages.original, packages.updated);
       assert.notEqual(first.packageVersion, updated.packageVersion);
       assert.equal(first.restartAtClose?.phase, 'quiescing');
@@ -246,6 +253,9 @@ if (slowTiming) {
       assert.ok(updated.declinedSelection?.releaseId);
       assert.equal(updated.blockedMigration?.operationId, updated.upgradeId);
       assert.equal(updated.blockedMigration?.errorCode, 'migration-hook-failed');
+      assert.equal(reopened.packageVersion, updated.packageVersion);
+      assert.equal(reopened.retryId, updated.upgradeId);
+      assert.match(reopened.diagnostic ?? '', /migration-hook-failed.*graph-format v1 \(run\)/);
     }
   });
   t.diagnostic(`Editor ${bundle.editor} on ${process.platform}-${process.arch}. Both owned profiles and daemon homes closed. ${JSON.stringify({ bundle, dev })}`);

@@ -39,9 +39,9 @@ test('discoverCodexMcpServers places -C cwd before mcp list --json', async () =>
 });
 
 test('discoverCodexMcpServers reports a server as enabled unless explicitly marked otherwise', async () => {
-	const f = fakeCodex({ out: JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'other', enabled: false }, { name: 'bare' }]) });
+	const f = fakeCodex({ out: JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'other', enabled: false }, { name: 'bare', transport: { type: 'stdio', command: 'node' } }]) });
 	const servers = await discoverCodexMcpServers(f.bin, f.dir, 20_000);
-	assert.deepEqual(servers, [{ name: 'insrc', enabled: true }, { name: 'other', enabled: false }, { name: 'bare', enabled: true }]);
+	assert.deepEqual(servers, [{ name: 'insrc', enabled: true }, { name: 'other', enabled: false }, { name: 'bare', enabled: true, transport: { type: 'stdio', command: 'node' } }]);
 });
 
 test('discoverCodexMcpServers propagates a plain Error on a non-zero exit', async () => {

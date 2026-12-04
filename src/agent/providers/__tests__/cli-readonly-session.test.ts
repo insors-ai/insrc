@@ -175,6 +175,8 @@ test('TransportProjectionAndArguments: malformed discovery refuses without leaki
 	const reports: unknown[] = [
 		{ secret }, [null], [false], [[]], [{ command: secret }], [{ name: '' }], [{ name: ' ' }],
 		[{ name: 'insrc' }, { name: 'insrc' }], [{ name: `invalid\n${secret}` }],
+	];
+	const invalidTransports = [
 		[{ name: 'peer', enabled: true, transport: { type: 'stdio', command: '', env: secret } }],
 		[{ name: 'peer', transport: { type: 'stdio', command: 42, env: secret } }],
 		[{ name: 'peer', transport: { type: 'stdio', command: `bad\n${secret}` } }],
@@ -188,6 +190,15 @@ test('TransportProjectionAndArguments: malformed discovery refuses without leaki
 			await assert.rejects(discoverCodexMcpServers(f.bin, f.dir, 10_000), (err: unknown) => {
 				assert.ok(err instanceof Error);
 				assert.ok(!err.message.includes(secret), 'no raw report/config values');
+				return true;
+			});
+		}
+		for (const report of invalidTransports) {
+			process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify(report);
+			await assert.rejects(discoverCodexMcpServers(f.bin, f.dir, 10_000), (err: unknown) => {
+				assert.ok(err instanceof CodexMcpServerOverrideUnsafeError);
+				assert.equal(err.serverName, 'peer');
+				assert.ok(!err.message.includes(secret));
 				return true;
 			});
 		}

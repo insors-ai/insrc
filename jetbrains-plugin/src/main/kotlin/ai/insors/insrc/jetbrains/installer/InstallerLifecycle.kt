@@ -47,6 +47,18 @@ internal fun prepareLifecycle(
     return LifecycleInvocation(action, id, selected, seen.status, seen.daemon?.instanceId, immediate)
 }
 
+/** Returns whether the owner made an immediate action available, independently of the user's decision. */
+internal fun offerImmediateStop(
+    state: DaemonInstallationState,
+    proof: ImmediateStopProof,
+    confirm: () -> Boolean,
+    dispatch: (LifecycleInvocation) -> Unit,
+): Boolean {
+    val invocation = prepareLifecycle(state, ManagerAction.STOP, proof) ?: return false
+    if (confirm()) dispatch(invocation)
+    return true
+}
+
 internal fun lifecycleVerified(invocation: LifecycleInvocation, result: InstallerManagerEvent?, observed: InstallerInspection): Boolean {
     if (invocation.immediate != null) return false
     val phase = if (invocation.action == ManagerAction.STOP) "stopped" else "ready"

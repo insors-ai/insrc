@@ -56,17 +56,20 @@ internal class InstallerLifecycleService : Disposable {
 
     fun requestImmediate(project: Project, proof: ImmediateStopProof) {
         application.assertIsDispatchThread()
-        val invocation = prepareLifecycle(daemon.state(), ManagerAction.STOP, proof)
         val control = daemon.control
-        if (invocation == null || control == null) {
+        val available = control != null && offerImmediateStop(daemon.state(), proof, confirm = {
+            Messages.showYesNoDialog(project,
+                "Stop the daemon immediately for operation ${proof.operationId}? Pending work may be interrupted.",
+                "Stop insrc Daemon Immediately", "Stop Immediately", "Continue Graceful Shutdown", Messages.getWarningIcon()) == Messages.YES
+        }) { invocation -> dispatchImmediate(project, control, proof, invocation) }
+        if (!available) {
             notify(project, "The daemon drain changed. Graceful shutdown remains in progress.", NotificationType.WARNING)
             daemon.requestRefresh()
-            return
         }
-        val confirm = Messages.showYesNoDialog(project,
-            "Stop the daemon immediately for operation ${proof.operationId}? Pending work may be interrupted.",
-            "Stop insrc Daemon Immediately", "Stop Immediately", "Continue Graceful Shutdown", Messages.getWarningIcon())
-        if (confirm != Messages.YES || project.isDisposed || disposed || !escalation.compareAndSet(null, proof)) return
+    }
+
+    private fun dispatchImmediate(project: Project, control: InstallerControl, proof: ImmediateStopProof, invocation: LifecycleInvocation) {
+        if (project.isDisposed || disposed || !escalation.compareAndSet(null, proof)) return
         worker.execute {
             try {
                 // InstallerControl compares the original proof to a fresh live owner view before dispatch.

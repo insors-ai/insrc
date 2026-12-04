@@ -77,22 +77,35 @@ class InstallerLifecycleTest {
                 assertFalse(operation.isDone)
                 assertEquals("graceful", fixture.requests().single()["shutdownMode"].asString)
                 val proof = ImmediateStopProof("drain", "old", "incumbent")
-                val immediate = prepareLifecycle(DaemonInstallationState(null, draining), ManagerAction.STOP, proof)
+                val visible = DaemonInstallationState(null, draining)
                 if (exposeProof) {
-                    assertNotNull(immediate)
-                    val captured = requireNotNull(immediate)
-                    fixture.publish(draining.copy(daemon = draining.daemon!!.copy(instanceId = "different"), immediateStop = proof.copy(instanceId = "different")))
-                    assertEquals("selection-changed", assertThrows(InstallerControlException::class.java) { captured.execute(fixture.control) }.code)
+                    var asked = 0
+                    assertTrue(offerImmediateStop(visible, proof, confirm = { asked++; false }) { fail<Unit>("Cancelled confirmation dispatched a request") })
+                    assertEquals(1, asked)
+                    assertEquals(1, fixture.requests().size)
+                    val stale = assertThrows(InstallerControlException::class.java) {
+                        offerImmediateStop(visible, proof, confirm = {
+                            fixture.publish(draining.copy(daemon = draining.daemon!!.copy(instanceId = "different"),
+                                immediateStop = proof.copy(instanceId = "different")))
+                            true
+                        }) { it.execute(fixture.control) }
+                    }
+                    assertEquals("selection-changed", stale.code)
                     assertEquals(1, fixture.requests().size)
                     fixture.publish(draining)
-                    val ack = captured.execute(fixture.control)
-                    assertEquals("progress", ack.kind)
-                    assertEquals("quiescing", ack.state.phase)
+                    assertTrue(offerImmediateStop(visible, proof, confirm = { asked++; true }) { confirmed ->
+                        val ack = confirmed.execute(fixture.control)
+                        assertEquals("progress", ack.kind)
+                        assertEquals("quiescing", ack.state.phase)
+                        assertFalse(lifecycleVerified(confirmed, ack, fixture.control.inspect()))
+                    })
+                    assertEquals(2, asked)
                     assertEquals(listOf("drain", "drain"), fixture.requests().map { it["operationId"].asString })
                     assertEquals(listOf("graceful", "immediate"), fixture.requests().map { it["shutdownMode"].asString })
-                    assertFalse(lifecycleVerified(captured, ack, fixture.control.inspect()))
                 } else {
-                    assertNull(immediate)
+                    assertFalse(offerImmediateStop(visible, proof, confirm = { fail("Absent proof offered a confirmation") }) {
+                        fail<Unit>("Absent proof sent an immediate request")
+                    })
                     assertEquals(1, fixture.requests().size)
                 }
                 assertFalse(lifecycleVerified(graceful, null, fixture.control.inspect()))

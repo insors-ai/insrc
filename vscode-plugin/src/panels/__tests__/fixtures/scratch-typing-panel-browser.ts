@@ -2,20 +2,32 @@ import { ScratchEditorPane } from '../../scratch-editor-webview.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
 const delay = (ms = 20) => new Promise<void>(r => setTimeout(r, ms));
-async function wait(check: () => boolean, label: string) { const end = performance.now() + 15000; while (!check()) {
-    if (performance.now() > end)
+async function wait(check: () => boolean, label: string) {
+    const end = performance.now() + 15000;
+    while (!check()) {
+        if (performance.now() > end)
+            throw Error(label);
+        await delay();
+    }
+}
+const ensure = (value: unknown, label: string) => {
+    if (!value)
         throw Error(label);
-    await delay();
-} }
-const ensure = (value: unknown, label: string) => { if (!value)
-    throw Error(label); };
+};
 void (async () => {
+    const compositions: {
+        type: string;
+        trusted: boolean;
+        target: string;
+    }[] = [];
+    for (const type of ['compositionstart', 'compositionupdate', 'compositionend'])
+        document.addEventListener(type, event => compositions.push({ type, trusted: event.isTrusted, target: (event.target as HTMLElement).className }));
     const root = document.createElement('main');
     root.id = 'typing-panel';
     document.body.append(root);
     let version = 1, pane: ScratchEditorPane;
     const frames: any[] = [];
-    const source = '# Typing panel\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\nEditable body starts here.\n\n' + Array.from({ length: 50 }, (_, i) => `Padding paragraph ${i}.`).join('\n\n') + '\n\n```text\nconst innercodeneedle = 1;\n```\n\nfooterneedle last line.\n';
+    const source = '# Typing panel\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\nEditable body starts here.\n\n' + Array.from({ length: 50 }, (_, i) => `Padding paragraph ${i}.`).join('\n\n') + '\n\n```text\n' + Array.from({ length: 60 }, (_, i) => `const code_line_${i} = ${i};`).join('\n') + '\nconst innercodeneedle = 1;\n```\n\nfooterneedle last line.\n';
     pane = new ScratchEditorPane(root, { paneSessionId: 'typing_panel', post: message => {
             frames.push(message);
             if (message.type === 'draft' && message.apply)
@@ -33,7 +45,7 @@ void (async () => {
         const geometry: any[] = [];
         for (const width of [280, 320, 900])
             for (const zoom of [1, 2]) {
-                root.style.width = Math.min(width, innerWidth / zoom) + 'px';
+                root.style.width = width + 'px';
                 root.style.height = innerHeight / zoom + 'px';
                 root.style.zoom = String(zoom);
                 scroll.scrollTop = 40;
@@ -51,6 +63,7 @@ void (async () => {
                     ensure(Math.abs(scroll.getBoundingClientRect().bottom - footer.getBoundingClientRect().top) < 1, 'reserved footer, no overlay');
                 }
                 ensure(footer.scrollHeight > footer.clientHeight, 'long error has scrollable content');
+                ensure(Math.abs(root.getBoundingClientRect().width - width * zoom) < 1, 'actual requested width');
                 geometry.push({ width, zoom, footer: footer.getBoundingClientRect().height / zoom, stable: true });
             }
         root.style.width = 'min(900px,100%)';
@@ -61,7 +74,7 @@ void (async () => {
         const retainedError = 'Asset error retained while typing. ' + 'Long diagnostic detail. '.repeat(100);
         pane['assetError'](new Error(retainedError));
         footer.scrollTop = 0;
-        Object.assign(globalThis, { typingPanelReady: true, typingPanelDone: false, typingPanelState: () => ({ pending: pane['state']?.hasPending, locked: pane['locked'], error: pane['status'].textContent }), typingPanelLock: (locked: boolean) => pane['setLocked'](locked) });
+        Object.assign(globalThis, { typingPanelCompositions: compositions, typingPanelReady: true, typingPanelDone: false, typingPanelState: () => ({ pending: pane['state']?.hasPending, locked: pane['locked'], error: pane['status'].textContent }), typingPanelLock: (locked: boolean) => pane['setLocked'](locked) });
         await wait(() => !!(globalThis as any).typingPanelDone, 'trusted caret and footer checks');
         ensure(pane['status'].textContent === retainedError && pane['status'].getAttribute('role') === 'alert', 'progress cannot clear active error');
         pane['clearActionFailure']();
@@ -70,7 +83,7 @@ void (async () => {
         const searches: any[] = [];
         for (const width of [280, 320, 900])
             for (const zoom of [1, 2]) {
-                root.style.width = Math.min(width, innerWidth / zoom) + 'px';
+                root.style.width = width + 'px';
                 root.style.height = innerHeight / zoom + 'px';
                 root.style.zoom = String(zoom);
                 await delay(40);
@@ -93,7 +106,7 @@ void (async () => {
         ensure(!frames.some(m => m.type === 'send-selection' || m.type === 'save'), 'no automatic Send/save');
         const pre = document.createElement('pre');
         pre.id = 'scratch-result';
-        pre.textContent = JSON.stringify({ caret: (globalThis as any).typingPanelCaret, footer: true, geometry, searches, sourceAuthority: true });
+        pre.textContent = JSON.stringify({ caret: (globalThis as any).typingPanelCaret, footer: true, geometry, bottoms: (globalThis as any).typingPanelBottoms, searches, sourceAuthority: true });
         document.body.append(pre);
     }
     finally {

@@ -1,0 +1,9 @@
+# Task 1 follow-up qualification
+
+Fixed the validation finding in CodeMirror reveal: its target coordinates and source-owner visibility now use the same scrollport bounds as outer Find, and scrolling delegates to the owned scrollport. Existing standalone test fixtures retain their window fallback.
+
+The expanded test exposed Crepe virtual-cursor screen coordinates being written as unscaled CSS lengths at CSS zoom 2. A browser-only presentation plugin corrects the existing cursor from the exact native DOM selection and current editor scale, coalesced with requestAnimationFrame. It does not change PM/CM state, selection, source, focus or history, scan the document or start Markdown work. Its listeners/observer/frame are cleaned up on destroy.
+
+Owned run 5a5d085e-6c23-44d6-838b-dcd478ec0ab2 passes all seven focused regression files with confirmed child closure, including existing code Find and trusted date-selection/toolbar/assets/recovery checks. Strict production browser/host typechecks pass. The expanded fixture checks all painted indicators, hides native cursors, inspects prose and code during/after real CDP IME composition, and verifies exactly committed text. Chromium emits trusted composition start/update and an untrusted composition end for this CDP commit path; native OS IME qualification remains task11. No synthetic composition events are authored by the test.
+
+A 1800x1200 browser supports actual 280/320/900 CSS-pixel panes at zoom 1 and 2, without clamping the 900 case. Prose and code bottom-caret rectangles are recorded at all six sizes. A 60-line real CodeMirror block tests Find on its final line. Screenshots for all six sizes plus three palettes are retained; wide/theme and narrow 200-percent images were inspected. The runtime JSON records composition indicator counts/colors/text and bottom-caret geometry. This remains browser evidence, with no package install or native full-bound timing/recovery claim.

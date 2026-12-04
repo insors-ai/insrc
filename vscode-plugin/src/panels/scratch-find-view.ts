@@ -56,7 +56,7 @@ export class ScratchFindView {
     });
   };
   constructor(private readonly deps: FindViewDependencies) {
-    this.code = new ScratchFindCode({ view: () => this.view, current: p => this.valid(p), canReveal: p => deps.canReveal(p), unavailable: () => this.refuse(), revealed: p => deps.revealed(p), painted: p => deps.painted?.(p) });
+    this.code = new ScratchFindCode({ view: () => this.view, scrollBounds: () => this.scrollBounds(), scrollRect: rect => this.scrollRect(rect), current: p => this.valid(p), canReveal: p => deps.canReveal(p), unavailable: () => this.refuse(), revealed: p => deps.revealed(p), painted: p => deps.painted?.(p) });
     this.overlay = document.createElement('div');
     this.overlay.className = 'scratch-find-overlay'; this.overlay.setAttribute('aria-hidden', 'true');
     deps.root.append(this.overlay);

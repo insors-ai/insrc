@@ -1,0 +1,17 @@
+{
+  "qualificationRun": "5a5d085e-6c23-44d6-838b-dcd478ec0ab2",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-caret.ts": "0f070e35cdc98c846d3f74550660e65577c68e69e414c24aec7c971efe831239",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "021735161f24f2eb29d5b6cc9cc075443ccac1983f8664cd6b6879cc30ee893c",
+    "vscode-plugin/src/panels/scratch-editor.css": "91b34c0cd1207a25799767a7a1eda8781aa0bf23ff557e2f3227b39fd0bfb44b",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "cc9b83f854e40509be56228394c630563b8c577074dc4898938ebd4f598ecc51",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
+    "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts": "c88e301d0742c8eda75ed9c93c1bd63fa0b82a364f92f128002db721f04da790",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-panel-browser.ts": "c44a66089c30fa6d50eb30deeaf3eff61f2237e1dc0a18435a433e91e48bfe33",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts": "92aba7977d41ab8411954f617ffdacd86b7188799d3b3e161a51bff515b02016",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "69d590ce7ab0c95dc6a55ef6adc2a9c6eacb86fb45604638a527c4070826b699",
+    "vscode-plugin/tsconfig.json": "0a6c520fe82b2b8084d42491d2e271d921f66b98ec6c1206e36bdb32e00e2f98"
+  },
+  "note": "Test source received TypeScript-printer formatting after this run; registered validation reruns the committed formatting. No deferred capture/state activation.",
+  "qualificationBaseline": "a65e85be2796c25cc07c5c513d87c504e425fab3"
+}

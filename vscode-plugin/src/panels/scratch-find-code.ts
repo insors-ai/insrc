@@ -36,6 +36,8 @@ export class ScratchFindCode {
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
   constructor(private readonly deps: {
     view(): ProseView | undefined;
+    scrollBounds?(): { top: number; bottom: number };
+    scrollRect?(rect: { top: number; bottom: number }): void;
     current(p: ScratchFindPresentation): boolean;
     canReveal(p: ScratchFindPresentation): boolean;
     unavailable(): void;
@@ -162,7 +164,8 @@ export class ScratchFindCode {
       const owner = this.owner(position), rect = owner.getBoundingClientRect();
       // A viewport-window reply may replace a pending reveal. Do not recenter
       // an already visible owner on every reply and fight CM's target scroll.
-      if ((!this.locate(position) || rect.bottom < 0 || rect.top > innerHeight) && current()) owner.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const bounds = this.deps.scrollBounds?.() ?? { top: 0, bottom: innerHeight };
+      if ((!this.locate(position) || rect.bottom < bounds.top || rect.top > bounds.bottom) && current()) owner.scrollIntoView({ block: 'center', behavior: 'instant' });
       let requested = false;
       while (current() && performance.now() < until) {
         const owner = this.owner(position), cm = this.locate(position);
@@ -184,14 +187,16 @@ export class ScratchFindCode {
           } else {
             const rect = cm.coordsAtPos(from);
             if (rect) {
-              let top = 8;
+              const bounds = this.deps.scrollBounds?.() ?? { top: 0, bottom: innerHeight };
+              let top = bounds.top + 8;
               const pane = this.deps.view()!.dom.closest('.scratch-pane');
               for (const control of pane?.querySelectorAll<HTMLElement>(':scope > nav, :scope > .scratch-find-bar') ?? []) {
                 if (!control.hidden) top = Math.max(top, control.getBoundingClientRect().bottom + 8);
               }
-              if (rect.top >= top && rect.bottom <= innerHeight - 8) { if (current()) this.deps.revealed(p); return; }
+              if (rect.top >= top && rect.bottom <= bounds.bottom - 8) { if (current()) this.deps.revealed(p); return; }
               if (!current()) return;
-              window.scrollBy({ top: rect.top - (top + innerHeight) / 2, behavior: 'instant' });
+              if (this.deps.scrollRect) this.deps.scrollRect(rect);
+              else window.scrollBy({ top: rect.top - (top + innerHeight) / 2, behavior: 'instant' });
             }
           }
         }

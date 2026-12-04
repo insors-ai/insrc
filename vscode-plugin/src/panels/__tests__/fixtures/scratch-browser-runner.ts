@@ -8,7 +8,7 @@ import { runInProcessGroup } from '../../../../../src/shared/process-group.js';
 
 /** Real wall time, real packaged Blob worker. Virtual-time DOM dumps can race
  * worker completion and are deliberately not used for async codec evidence. */
-export async function runScratchBrowser(chrome: string, dir: string, resultId = 'scratch-result', nonce = '', drive?: (port: number) => Promise<void>): Promise<string> {
+export async function runScratchBrowser(chrome: string, dir: string, resultId = 'scratch-result', nonce = '', drive?: (port: number) => Promise<void>, viewport?: { width: number; height: number }): Promise<string> {
   const { bundleScratchEditor } = await import('../../../../esbuild.mjs');
   await bundleScratchEditor(dir);
   let html = readFileSync(resolve(dir, 'index.html'), 'utf8');
@@ -34,7 +34,7 @@ export async function runScratchBrowser(chrome: string, dir: string, resultId = 
   html = html.replaceAll(pathToFileURL(dir).href, origin).replaceAll('vscode-webview://fixture', origin);
   writeFileSync(resolve(dir, 'served.html'), html);
   const debugPort = drive ? await new Promise<number>((resolvePort, reject) => { const listener = createTcpServer(); listener.once('error', reject); listener.listen(0, '127.0.0.1', () => { const address = listener.address(); if (!address || typeof address === 'string') { listener.close(); reject(new Error('No private browser port')); return; } listener.close(() => resolvePort(address.port)); }); }) : undefined;
-  const processRun = runInProcessGroup(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-background-networking', '--no-first-run', ...(debugPort ? [`--remote-debugging-port=${debugPort}`] : []), `--user-data-dir=${resolve(dir, 'profile')}`, origin], { timeoutMs: 90_000, signal: abort.signal });
+  const processRun = runInProcessGroup(chrome, ['--headless=new', ...(viewport ? [`--window-size=${viewport.width},${viewport.height}`] : []), '--no-sandbox', '--disable-gpu', '--disable-background-networking', '--no-first-run', ...(debugPort ? [`--remote-debugging-port=${debugPort}`] : []), `--user-data-dir=${resolve(dir, 'profile')}`, origin], { timeoutMs: 90_000, signal: abort.signal });
   const driving = (async () => {
     if (!drive || !debugPort) return;
     const deadline = Date.now() + 10000;

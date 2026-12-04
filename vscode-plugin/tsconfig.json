@@ -23,6 +23,7 @@
     "**/*.test.ts",
     "src/panels/scratch-editor-webview.ts",
     "src/panels/scratch-code-focus.ts",
+    "src/panels/scratch-caret.ts",
     "src/panels/scratch-code-mode.ts",
     "src/panels/scratch-markdown-milkdown.ts",
     "src/panels/scratch-markdown-codec.ts",

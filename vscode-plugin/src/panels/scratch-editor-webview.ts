@@ -3,6 +3,7 @@ import { Crepe, CrepeFeature, type CrepeConfig } from '@milkdown/crepe';
 import '@milkdown/crepe/theme/common/style.css';
 import '@milkdown/crepe/theme/classic.css';
 import './scratch-editor.css';
+import { scratchCaret } from './scratch-caret.js';
 import { configureScratchCodeMode } from './scratch-code-mode.js';
 import { attachScratchCodeFocus, focusScratchCode } from './scratch-code-focus.js';
 
@@ -11,7 +12,7 @@ import { attachScratchCodeFocus, focusScratchCode } from './scratch-code-focus.j
 export function createScratchCrepe(config: CrepeConfig): Crepe {
   const mode = configureScratchCodeMode(config);
   const crepe = new Crepe({ ...mode.config, features: { ...config.features, [CrepeFeature.AI]: false } });
-  crepe.editor.use(mode.plugin);
+  crepe.editor.use(mode.plugin).use(scratchCaret);
   crepe.editor.config(configureScratchSchema);
   attachScratchCodeFocus(crepe);
   return crepe;

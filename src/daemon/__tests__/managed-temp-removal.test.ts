@@ -210,6 +210,38 @@ test('a replaced recovery file prevents retirement of the entire settled set', l
   assert.ok(await lstat(files.journal));
 });
 
+test('unchanged settlement retires either verified half of an interrupted native handoff', linux, async t => {
+  const f = await fixture(t);
+  const foreign = claimPaths(f.state, `${f.scope.projectKey}.${randomUUID()}`);
+  await writeFile(foreign.manifest, 'unbound inventory', { mode: 0o600 });
+  for (const half of ['manifest', 'journal'] as const) {
+    const { observation, proof } = await f.observe();
+    const result = await f.removal.storage.compareAndClaim(observation);
+    assert.equal(result.kind, 'granted');
+    const [claim] = await f.removal.storage.listCleanupClaims(f.scope);
+    assert.ok(claim);
+    const paths = claimPaths(f.state, claim.claimId);
+    const manifest = proof.entries.map(row => [
+      row.device, row.inode, row.changeNs, row.modifiedNs, row.size, row.mode, row.links,
+      row.path === '' ? '-' : Buffer.from(row.path).toString('hex'),
+    ].join(' ')).join('\n') + '\n';
+    if (half === 'manifest') await writeFile(paths.manifest, manifest, { mode: 0o600 });
+    else {
+      await writeFile(paths.journal, JSON.stringify({
+        version: 1, claim, mount: proof.mount, fingerprint: proof.fingerprint, manifestHash: recoveryDigest(manifest),
+      }), { mode: 0o600 });
+    }
+
+    const restarted = await f.reopen();
+    assert.equal((await restarted.recover(claim, true)).kind, 'unchanged');
+    assert.deepEqual(await restarted.storage.listCleanupClaims(f.scope), []);
+    assert.equal(await readFile(f.child, 'utf8'), 'protected data');
+    assert.equal((await restarted.retireSettled()).retired, 1);
+    await assert.rejects(lstat(paths[half]), { code: 'ENOENT' });
+  }
+  assert.equal(await readFile(foreign.manifest, 'utf8'), 'unbound inventory');
+});
+
 test('the native handoff rejects descendant mutation and scope replacement', linux, async t => {
   const f = await fixture(t);
   const { observation, proof } = await f.observe();

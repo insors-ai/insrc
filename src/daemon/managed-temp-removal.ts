@@ -65,8 +65,8 @@ export class ManagedTempRemoval {
         const receipt = await readPrivate(paths.receipt);
         return record?.hash === hash && receipt?.equals(Buffer.from(`REMOVED ${hash}\n`, 'ascii')) === true;
       },
-      prepareCleanupRetirement: (claim, revision, result) =>
-        prepareManagedTempRetirement(this.#directory, claim, revision, result, options.retirementBoundary),
+      prepareCleanupRetirement: (claim, revision, result, ext4Uuid) =>
+        prepareManagedTempRetirement(this.#directory, claim, revision, result, ext4Uuid, options.retirementBoundary),
     });
   }
 
@@ -121,7 +121,11 @@ export class ManagedTempRemoval {
           ];
         } else {
           const manifest = await readPrivate(paths.manifest);
-          if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
+          // Journal publication precedes native input. Without a manifest and
+          // receipt, the actor could not have run; authority still verifies
+          // the unchanged original and absent quarantine before settlement.
+          if (manifest === undefined) return 'unchanged';
+          if (digest(manifest) !== record.journal.manifestHash) {
             throw new Error('Managed temp removal manifest cannot be verified');
           }
           command = ext4 === undefined ? [
@@ -190,12 +194,12 @@ export class ManagedTempRemoval {
       const paths = claimPaths(this.#directory, claim.claimId);
       if (proof !== undefined) {
         const manifest = renderManifest(proof);
-        await writeRecord(paths.manifest, manifest, paths.directory);
         const record = manifestSchema.parse({
           version: 1, claim, mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
           ...(ext4 === undefined ? {} : { ext4Uuid: ext4.uuid }),
         });
         await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
+        await writeRecord(paths.manifest, manifest, paths.directory);
       } else {
         const record = batchSchema.parse({ version: 2, claim, mount, ext4Uuid: ext4?.uuid });
         await writeRecord(paths.journal, JSON.stringify(record), paths.directory);

@@ -219,6 +219,7 @@ interface OwnershipOptions {
   readonly verifyRemovalReceipt?: (claim: ManagedTempCleanupClaim, receipt: string) => Promise<boolean>;
   readonly prepareCleanupRetirement?: (
     claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
+    ext4Uuid: string | undefined,
   ) => Promise<void>;
   readonly beforeClaimCommit?: () => void;
 }
@@ -964,7 +965,8 @@ export class ManagedTempOwnership {
       if (quarantine !== undefined || (removed ? current !== undefined : !isDeepStrictEqual(current, claim.identity))) {
         throw new TempOwnershipError('Managed cleanup result does not match the verified target');
       }
-      await this.options.prepareCleanupRetirement?.(recovery, registry.revision + 1, result);
+      await this.options.prepareCleanupRetirement?.(recovery, registry.revision + 1, result,
+        registry.version === 4 ? registry.ext4Uuid : undefined);
       if (removed) registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
       registry.claims = registry.claims.filter(item => item.id !== id);
       await commitRegistry(directory, registry, guard);

@@ -20,7 +20,8 @@ const markerSchema = z.object({
   settledRevision: z.number().int().positive().safe(),
   claim: managedTempCleanupClaimSchema,
   ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
-  files: z.object({ journal: identity, manifest: identity.optional(), progress: identity.optional(), receipt: identity.optional() }).strict(),
+  files: z.object({ journal: identity.optional(), manifest: identity.optional(), progress: identity.optional(), receipt: identity.optional() })
+    .strict().refine(files => Object.values(files).some(value => value !== undefined)),
 }).strict();
 type Marker = z.infer<typeof markerSchema>;
 const members = ['manifest', 'progress', 'receipt', 'journal'] as const;
@@ -75,7 +76,7 @@ async function buildMarker(
     readRecoveryFile(files.manifest), readRecoveryFile(files.progress), readRecoveryFile(files.receipt, 256),
   ]);
   if (journal.version === 1) {
-    if (!manifest || recoveryDigest(manifest.contents) !== journal.manifestHash || progress !== undefined) {
+    if ((manifest ? recoveryDigest(manifest.contents) !== journal.manifestHash : removed) || progress !== undefined) {
       throw new Error('Managed temp retirement manifest or progress does not match its journal');
     }
   } else if (manifest !== undefined || !progress || !progress.contents.subarray(0, 96).toString('ascii').startsWith(`INTENT unlink ${digest}\n`)) {
@@ -94,6 +95,23 @@ async function buildMarker(
       ...(receipt === undefined ? {} : { receipt: receipt.identity }),
     },
   });
+}
+
+function verifyStagedManifest(file: RecoveryFile, claim: ManagedTempCleanupClaim): void {
+  const text = file.contents.toString('utf8');
+  const rows = text.split('\n');
+  const first = rows.shift();
+  const fields = first?.split(' ');
+  const id = claim.identity;
+  const format = /^\d+ \d+ -?\d+ -?\d+ \d+ \d+ \d+ (?:-|(?:[0-9a-f]{2})+)$/;
+  if (!id || !first || !fields || !format.test(first) || fields[0] !== id.device || fields[1] !== id.inode
+    || fields[2] !== id.changeNs || fields[7] !== '-' || rows.pop() !== '' || rows.length > 4095
+    || rows.some(row => !format.test(row) || row.endsWith(' -'))) {
+    throw new Error('Managed temp retirement cannot bind the staged manifest to its claim');
+  }
+  if ((BigInt(fields[5] ?? 0) & 0o170000n) !== (id.type === 'directory' ? 0o040000n : 0o100000n)) {
+    throw new Error('Managed temp retirement staged manifest target type changed');
+  }
 }
 
 function readMarker(file: RecoveryFile, id: string): Marker {
@@ -130,15 +148,34 @@ async function publishMarker(queue: HeldDirectory, path: string, marker: Marker,
 
 export async function prepareManagedTempRetirement(
   directory: string, claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
-  boundary?: RetirementBoundary,
+  ext4Uuid: string | undefined, boundary?: RetirementBoundary,
 ): Promise<void> {
   const control = await openControl(directory);
   try {
     const files = claimPaths(control.anchored, claim.claimId);
     const journal = await readRecoveryFile(files.journal);
-    if (!journal) return;
-    const marker = await buildMarker(files, journal, settledRevision, result !== 'unchanged');
-    if (!isDeepStrictEqual(marker.claim, claim)) throw new Error('Managed temp retirement claim differs from its journal');
+    let marker: Marker;
+    if (journal) {
+      marker = await buildMarker(files, journal, settledRevision, result !== 'unchanged');
+      if (!isDeepStrictEqual(marker.claim, claim) || marker.ext4Uuid !== ext4Uuid) {
+        throw new Error('Managed temp retirement claim or volume differs from its journal');
+      }
+    } else {
+      const [manifest, receipt, progress] = await Promise.all([
+        readRecoveryFile(files.manifest), readRecoveryFile(files.receipt, 256), readRecoveryFile(files.progress),
+      ]);
+      if (result !== 'unchanged' || receipt !== undefined || progress !== undefined) {
+        throw new Error('Managed temp retirement cannot verify recovery evidence without a journal');
+      }
+      if (!manifest) return;
+      // Older daemons wrote the manifest before publishing its journal.
+      // Authority has already verified that the original is unchanged.
+      verifyStagedManifest(manifest, claim);
+      marker = markerSchema.parse({
+        version: 1, claim, settledRevision, files: { manifest: manifest.identity },
+        ...(ext4Uuid === undefined ? {} : { ext4Uuid }),
+      });
+    }
     const queue = await openQueue(control);
     try { await publishMarker(queue, claimPaths(queue.anchored, claim.claimId).retirement, marker, boundary); }
     finally { await queue.handle.close(); }

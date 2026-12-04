@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1795455319975-xjxsh9",
+    "runId": "wf-1796407891961-3dbewt",
     "repoPath": "/Users/subhagho/work/projects/insors/insrc",
-    "createdAt": "2026-11-23T17:35:21.288Z",
+    "createdAt": "2026-12-04T18:15:37.900Z",
     "attribution": {
       "outputs": [
         {
@@ -14,15 +14,15 @@
         }
       ]
     },
-    "elapsedMs": 1053,
+    "elapsedMs": 245625,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicHash": "c3d71313f34bce71",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
     "storyId": "s8",
-    "hldBaseRunId": "wf-1795445383474-itgkv3",
-    "hldEffectiveHash": "acb12724c31638094f715440e8d7679ed70268700c5e10e1d06197fb93ace475",
+    "hldBaseRunId": "wf-1795612799378-x1xqpi",
+    "hldEffectiveHash": "ca69fcdcd2b019a9f896c3de33519f2abd2ac93ed18efe96c628ba08dee66d48",
     "hldAmendmentsApplied": [
       "AMD-c3d71313f34bce71-1",
       "AMD-c3d71313f34bce71-2",
@@ -32,30 +32,48 @@
     "storyTitle": "Qualify installation, upgrades and lifecycle across platforms",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
-        "number": 4,
-        "contentHash": "452ac50b03426eaf45efa100aef4c94b3907753a968968bd4431be4beea8a889",
-        "at": "2026-11-23T17:35:21.382Z",
+        "number": 5,
+        "contentHash": "0b8ff7288699e98d660444fabb7062b5d876388fd2b3a88a5681c8e3b7141dfb",
+        "at": "2026-12-04T18:15:37.994Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T18:16:25.273Z"
+      }
     },
-    "revision": 4
+    "revision": 5,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
+    "summary": {
+      "prose": "S8 runs a single coordinated qualification cycle for both installer delivery modes and both IDE integrations, prioritizing isolated macOS and Linux guests. It ties each result to the exact candidate, private runtime, target, and evidence. Existing failures and missing target capabilities remain visible, including Linux immediate shutdown and deferred Windows qualification.",
+      "audience": "technical"
+    },
     "hldContextSlice": {
-      "frameworkSummary": "Choose a1: one shared user-level installer/manager with bundle and dev delivery adapters. Install launched from either IDE runs the same public platform installer script interactively in a visible terminal; the script owns prompts and output. IDE-specific installation wizards and hidden background installs are excluded. Lifecycle, migration, runtime and privilege constraints remain shared and unchanged. Successful interactive installation hands the same terminal directly to the installed insrc TUI after daemon readiness; it does not finish at an idle shell.",
+      "frameworkSummary": "Choose a1: one shared user-level installer/manager with bundle and dev delivery adapters. Install launched from either IDE runs the same public platform installer script interactively in a visible terminal; the script owns prompts and output. IDE-specific installation wizards and hidden background installs are excluded. Lifecycle, migration, runtime and privilege constraints remain shared and unchanged. Successful interactive installation hands the same terminal directly to the installed insrc TUI after daemon readiness; it does not finish at an idle shell. Dependency delivery is separate from application delivery: live, verified private Node 22 acquisition and consented live Ollama acquisition apply to both bundle and dev modes.",
       "ownedContracts": [],
       "consumedContracts": [
         {
           "id": "sc1",
           "name": "Installation and release identity",
-          "purpose": "One installation owns one selected delivery mode, zero or one active release and zero or one unresolved operation. Release identities are immutable; the controller metadata never stores application DB contents.",
+          "purpose": "One installation owns one selected delivery mode, zero or one active release and zero or one unresolved operation. Release identities are immutable; the controller metadata never stores application DB contents. A release references one pinned runtime identity; runtime bytes live in an independently verified private runtime store and may be shared by multiple releases. relativeExecutable is relative to that distribution root, not a release payload. Node and Ollama bytes are excluded from application/IDE payloads.",
           "interfaceSketch": "type Delivery = { mode: 'bundle'; repository: string; channel: string } | { mode: 'dev'; repository: string; branch: string };\ninterface Target { os: 'darwin' | 'linux' | 'win32'; arch: 'arm64' | 'x64'; baseline: string }\ninterface RuntimeIdentity { version: string; target: Target; sha256: string; relativeExecutable: string }\ninterface ReleaseManifest { schemaVersion: 1; releaseId: string; sourceCommit: string; target: Target; runtime: RuntimeIdentity; payloadSha256: string; daemonEntry: string; managerEntry: string; tuiEntry: string; protocolVersion: 1; compatiblePredecessors: string[]; migrations: HookReference[] }\ninterface Installation { schemaVersion: 1; installationId: string; dataHome: string; delivery: Delivery; activeReleaseId?: string; operationId?: string }",
           "ownedByStory": "s1",
           "consumedByStories": [
@@ -89,7 +107,7 @@
         {
           "id": "sc3",
           "name": "Dependency report and consent",
-          "purpose": "Foundation contract separates required private Node, Ollama availability and advisory agent CLI detection from their platform implementations in s3; IDEs cannot infer consent from plugin updates.",
+          "purpose": "Foundation contract separates required private Node, Ollama availability and advisory agent CLI detection from their platform implementations in s3; IDEs cannot infer consent from plugin updates. Node 22 is acquired live from the pinned official source by the bootstrap/runtime foundation. Ollama is acquired live from its pinned official source only after explicit install consent; neither is bundled with insrc. Verified matching private-runtime reuse is permitted.",
           "interfaceSketch": "interface DependencyReport { runtimeReady: boolean; ollama: 'ready' | 'installed-not-running' | 'missing' | 'unavailable'; ollamaInstallOffer?: { id: string; destination: string; version: string }; agents: { claude: boolean; codex: boolean; vibe: boolean }; recommendations: string[]; blockers: string[] }\ninterface DependencyDecision { offerId: string; choice: 'install' | 'decline' }",
           "ownedByStory": "s1",
           "consumedByStories": [
@@ -176,7 +194,7 @@
           "sc6",
           "sc7"
         ],
-        "internal": "Private isolated VM/runner fixtures, target matrix evidence and release qualification results, including real Windows named-pipe behavior and preservation of host v2 daemon. Terminal-install parity checks cover each IDE and manual invocation, paths with spaces/Unicode, missing terminal support, declined Ollama, Ctrl+C/close, duplicate windows, retained output and readiness-confirmed completion. Verify successful install enters TUI in the original terminal, install lock is released before TUI use, TUI exit leaves daemon running, and failure/cancellation never opens TUI. DEF traceability: E20261123c3d71313:S008:FR001 and this story's DEF acceptance criteria apply unchanged."
+        "internal": "Private isolated VM/runner fixtures, target matrix evidence and release qualification results, including real Windows named-pipe behavior and preservation of host v2 daemon. Terminal-install parity checks cover each IDE and manual invocation, paths with spaces/Unicode, missing terminal support, declined Ollama, Ctrl+C/close, duplicate windows, retained output and readiness-confirmed completion. Verify successful install enters TUI in the original terminal, install lock is released before TUI use, TUI exit leaves daemon running, and failure/cancellation never opens TUI. DEF traceability: E20261123c3d71313:S008:FR001 and this story's DEF acceptance criteria apply unchanged. Verify fresh live dependency acquisition and verified runtime reuse in both modes, application/IDE archives excluding Node/Ollama, decline/offline/digest failure behavior and resolved-runtime launch on each enabled target."
       },
       "adjacentBoundaries": [
         {
@@ -190,7 +208,7 @@
             "sc7"
           ],
           "depends": [],
-          "internal": "Own the foundational manifest, controller/operation/consent/hook/transport contracts because every branch already depends on s1. Private implementation covers bootstrap, runtime/payload integrity, bundle preparation/publication, platform lock adapter and atomic install records. Later stories implement lifecycle, checks and hooks behind these contracts. The canonical scripts and interactive installer mode are shared with manual invocation and both IDEs; terminal prompts and durable results are part of this foundation. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. The s1 LLD must explicitly reserve ManagerAction.install to the shared terminal bootstrap script and forbid IDE-adapter invocation. DEF traceability: E20261123c3d71313:S001:FR001 and this story's DEF acceptance criteria apply unchanged."
+          "internal": "Own the foundational manifest, controller/operation/consent/hook/transport contracts because every branch already depends on s1. Private implementation covers bootstrap, runtime/payload integrity, bundle preparation/publication, platform lock adapter and atomic install records. Later stories implement lifecycle, checks and hooks behind these contracts. The canonical scripts and interactive installer mode are shared with manual invocation and both IDEs; terminal prompts and durable results are part of this foundation. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. The s1 LLD must explicitly reserve ManagerAction.install to the shared terminal bootstrap script and forbid IDE-adapter invocation. DEF traceability: E20261123c3d71313:S001:FR001 and this story's DEF acceptance criteria apply unchanged. Resolve manifest runtime identity through the private live-downloaded runtime store; remove publisher duplication of tools/node and runtime archives, update probes/launchers/inventory validation and preserve digest/target checks."
         },
         {
           "storyId": "s2",
@@ -202,7 +220,7 @@
             "sc5",
             "sc6"
           ],
-          "internal": "Private dev checkout/branch sync, lockfile installation and native build preparation; returns the same immutable prepared candidate. It does not define a second lifecycle or migration engine. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. DEF traceability: E20261123c3d71313:S002:FR001 and this story's DEF acceptance criteria apply unchanged."
+          "internal": "Private dev checkout/branch sync, lockfile installation and native build preparation; returns the same immutable prepared candidate. It does not define a second lifecycle or migration engine. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. DEF traceability: E20261123c3d71313:S002:FR001 and this story's DEF acceptance criteria apply unchanged. Build with the identity-bound separately installed Node/npm; omit runtime archives/distributions from prepared dev payloads and share s1 runtime resolution."
         },
         {
           "storyId": "s3",
@@ -213,7 +231,7 @@
             "sc3",
             "sc6"
           ],
-          "internal": "Private platform dependency detection, user-level Ollama installation and agent CLI recommendations. It implements foundational reports/consent and never auto-installs agent CLIs. DEF traceability: E20261123c3d71313:S003:FR001 and this story's DEF acceptance criteria apply unchanged."
+          "internal": "Private platform dependency detection, user-level Ollama installation and agent CLI recommendations. It implements foundational reports/consent and never auto-installs agent CLIs. DEF traceability: E20261123c3d71313:S003:FR001 and this story's DEF acceptance criteria apply unchanged. Download the official pinned Ollama asset live only after consent; do not package Ollama or models. Preserve independent Node foundation ownership and disclose downloaded versus installed size."
         },
         {
           "storyId": "s4",
@@ -274,14 +292,10 @@
       "rolloutPhase": "F — platform qualification",
       "nonFunctional": {
         "performance": "Targets: local read-only inspection/reachability <=3 seconds; activation never blocks IDE UI. Progress/phase changes emit within 1 second after state changes. Ready startup target <=15 seconds excluding dependency/model initialization; startup probe deadline 30 seconds. Default graceful wait 60 seconds with configurable user deadline; timeout reports uncertainty and never silently escalates. Downloads/builds/hooks have per-operation budgets and progress, not an arbitrary task retry loop.",
-        "security": "No elevated commands, global PATH edits, user credential capture, LLM calls for dependency detection or shell-interpolated actions. Verify payload/runtime digests and targets, reject archive traversal/symlink escapes and module paths outside candidate payload. Local endpoints are user-scoped, capability-protected where needed; bind operation/instance/release identity. Signing deferred and no cryptographic authenticity claim from unsigned digest metadata. No IDE prompt automation or credential/input capture; terminal launch preserves argument boundaries. User-visible script identity matches manual release assets.",
+        "security": "No elevated commands, global PATH edits, user credential capture, LLM calls for dependency detection or shell-interpolated actions. Verify payload/runtime digests and targets, reject archive traversal/symlink escapes and module paths outside candidate payload. Local endpoints are user-scoped, capability-protected where needed; bind operation/instance/release identity. Signing deferred and no cryptographic authenticity claim from unsigned digest metadata. No IDE prompt automation or credential/input capture; terminal launch preserves argument boundaries. User-visible script identity matches manual release assets. Dependency acquisition uses pinned official HTTPS sources and verified digests; no Node/Ollama executable bytes or dependency archives are shipped in insrc/IDE payloads. Matching private runtime reuse must verify identity/integrity; no host PATH fallback.",
         "observability": "Structured operationId/installationId/from-to identity, platform/runtime/digest, phase/hook/stage, duration and actionable error code. Bounded NDJSON to IDE, logs in installation home with rotation; no credentials/tokens or full migration data. Report explicitly which platform/native checks passed and which were unavailable. Interactive installation prints human-readable phases and errors directly in the terminal. The terminal is retained after completion/failure; its output is not scraped or treated as success evidence.",
         "durability": "OS-backed mutation exclusivity plus atomic versioned controller records. Prepared payloads immutable; candidate data mutation is daemon-owned only. Record hook run-started before execution and require test before completion; failures/interruption retain blocked startup. Retry never substitutes a different candidate or starts the predecessor after data changes automatically. Installation completion and lock release precede the interactive TUI session. TUI exit/launch failure cannot roll back the completed installation or keep an installation lock held."
       }
-    },
-    "summary": {
-      "prose": "Qualification proves both delivery modes and both IDE integrations on isolated real platforms. Each result names the exact release/runtime, environment and scenario, with unavailable coverage kept separate from passes. This story supplies evidence and release gates, not another implementation of the installer.",
-      "audience": "technical"
     },
     "contractDetails": {
       "surfaceLevel": "internal",
@@ -289,164 +303,196 @@
     },
     "dataModelChanges": [
       {
-        "entity": "Qualification profile and result",
+        "entity": "Qualification run and scenario evidence",
         "change": "new",
-        "details": "New private test record contains profileId, scenarioId, OS/version/kernel, process and kernel architectures, virtualization/translation mode, filesystem, CPU/GPU context where relevant, IDE product/version/terminal engine, runtime version/ABI, source commit, script/manifest/archive/native-binding digests, timestamps, expected/observed behavior, result(pass/fail/unavailable), diagnostics/log refs and cleanup outcome. One profile has many scenario results; one result binds exactly one candidate identity and environment. No new public daemon API or DB entity is introduced. Proposed test/evidence boundaries: src/installer/__tests__/qualification.test.ts and this story's evidence directory.",
-        "callSites": []
+        "details": "A run owns one target environment and one exact candidate set. It has one or more scenario records keyed by delivery mode, IDE or manual surface, and named scenario. Each scenario belongs to exactly one run and links zero or more immutable evidence files with size and SHA-256. The run records OS version, process/kernel architecture, virtualization or translation, filesystem, baseline, IDE versions/artifact digests, private Node/npm version and runtime digest, source commit or release archive/manifest digest, timestamps, time profile and host-isolation sentinel. A result records passed, failed, unavailable or deferred, with observed behavior, reason, cleanup and relevant sanitized identity. Missing or unchecked evidence defaults to unavailable. Keep the format private, versioned and independent of daemon IPC and database schemas.",
+        "callSites": [
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:47",
+          "src/installer/contracts.ts:9-52"
+        ]
       },
       {
-        "entity": "Selected environment matrix",
+        "entity": "Target matrix",
         "change": "new",
-        "details": "Linux primary: isolated Ubuntu 24.04 OrbStack arm64 and x64 guests, recreating previously deleted test VMs when execution is authorized. Record x64 translation; native x64 Linux runner supplies architecture-sensitive gaps. macOS arm64 primary: existing insrc-macos-arm64 UTM VM on external storage; current guest success does not prove the declared minimum OS baseline. Use an isolated macOS x64 runner/host and baseline-matching environment for Intel/minimum-version coverage. Windows: Windows 11 ARM64 UTM guest for native ARM64/explicit x64-emulation cases plus actual Windows x64 runner for native x64 modules/pipe behavior. These are selected execution environments, not claims they exist or tests have passed. Missing environment/package support marks target unavailable and prevents advertising that target.",
-        "callSites": []
+        "details": "Prioritize the existing external-storage macOS ARM64 UTM guest and the existing Ubuntu 22.04 ARM64 OrbStack guest. Capture observed guest OS/build/arch and filesystem independently from the declared release baseline. Use the supported storage and bounded slow-VM profile, recording scratch placement and evidence capacity before admission. Ubuntu 24.04 and native x64 or older baselines still need separate evidence wherever required. Translated x64 and host smoke evidence are distinct target rows. Keep Windows native ARM64/x64 and bridge rows deferred/unqualified for this cycle. Do not advertise a target whose required native or baseline evidence is missing.",
+        "callSites": [
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md:151",
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:52"
+        ]
       },
       {
-        "entity": "Scenario matrix",
+        "entity": "Scenario coverage",
         "change": "new",
-        "details": "For both bundle and dev delivery: clean install with no/wrong host Node; exact successor upgrade; unchanged delivery/ref selection; shared terminal/manual script parity; readiness-confirmed same-terminal TUI; start/no-build; graceful stop; explicit immediate override; restart/actual exit proof; migration skip/success/check-run-test failure/interruption/retry; dependency existing/missing/decline/install; zero/one/many agent recommendations; concurrent windows; Unicode/space/metacharacter paths; download/digest/target/archive corruption; source dirty/build failure; stale offers; and corrupt controller/journal recovery. Each IDE separately proves native terminal visibility/focus, ordinary control, startup autostart, explicit upgrade accept/dismiss including plugin updates, blocked migration UI and close/cancel behavior. Cross-review regression matrix explicitly includes: two clients escalate immediate while graceful operation lock remains held; first migration admission versus ordinary startup; manager death with live candidate at every journal boundary, no second runner, exact journal/exit reconciliation; correlated Windows per-request pre-write cancel, first-write race, helper death and protocol mismatch. Record full owner/session/operation identities with secrets redacted. The sc2/sc4/sc6 amendments are approved; consumer designs must carry current effective-HLD metadata before this matrix executes. Require migration-wrapper durable receipts on natural success, hook failure and manager death, including crash before/after receipt fsync/publication and mismatched session/nonce/digest. Require protocol-2 hello/ready success, 3-second timeout, malformed/duplicate/wrong version/nonce/early outcome and unsupported-helper cases with zero pre-ready application sends.",
-        "callSites": []
+        "details": "For each delivery mode verify clean install with no or unsuitable host Node, installed private runtime, exact upgrade and no fallback, ordinary startup without rebuild/sync, graceful stop/restart with exact readiness and exit proof, migration check/run/test, interruption and explicit same-operation retry, and existing/missing/declined/accepted Ollama states with coding CLI advice only. Exercise both IDEs' autostart, exact upgrade accept/decline, manual actions and visible shared terminal with same-terminal TUI, including close/reopen and failure diagnostics. Include corrupt payload, journal and stale-offer negatives, owner/lease and launch receipt races, and interpreter/path/native module checks. On macOS ARM64 test escalation after the matching graceful drain and prove exit and real store reopen. On Linux verify unsupported immediate refusal and unchanged owner/operation; keep the required immediate-exit case unavailable. Keep Windows Protocol 2 and named-pipe cases documented for deferred qualification.",
+        "callSites": [
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md:181",
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md",
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md:65",
+          "src/installer/native.ts:18-25",
+          "src/installer/__tests__/vscode-host-installer.test.ts:138",
+          "src/installer/__tests__/jetbrains-host-installer.test.ts:218"
+        ]
       },
       {
-        "entity": "Isolation and native probes",
+        "entity": "Isolation and acceptance",
         "change": "new",
-        "details": "Every fixture uses explicit isolated home, endpoint, operation identity and test repository registration. Record/assert resolved home/socket/pipe before mutation and refuse the host default home or active host v2 endpoint. Native module imports and representative LMDB/Lance/DuckDB/parser paths run only in owned disposable test/daemon processes; graph fixtures register repositories through the daemon contract before inserts. No model downloads or cloud LLM requests are needed for installer qualification. Run CPU-only dependency smoke when GPU drivers are absent; never install drivers or elevated packages.",
-        "callSites": []
-      },
-      {
-        "entity": "Evidence and acceptance gate",
-        "change": "new",
-        "details": "Use bounded canonical Node coordinator, existing JetBrains JUnit and native IDE harnesses. Test timeouts are failures/unavailable—not successful shutdown—and generic test-child cleanup is recorded separately from product IPC-only lifecycle proof. Preserve exact logs/artifact identities and host fingerprint; redact auth/capabilities. A target passes only when all required target/mode/IDE scenarios and native probes match exact candidate bytes. Missing/failed/translated-only baseline evidence blocks that target's qualification; signing is not introduced. A later changed source/archive/runtime invalidates prior evidence. All sibling implementation issues remain owned by their stories.",
-        "callSites": []
+        "details": "Allocate a disposable fixture root with explicit installation home, daemon endpoint, operation ownership, repository and IDE profiles. Reject the host v2 home and endpoint before mutation, and capture before/after host sentinels. Use the existing Node coordinator, packaged IDE host drivers and target-native runtime probe; validate real-store LMDB and Lance reopen and representative DuckDB/parser imports in owned processes. Keep positive product IPC exit proof distinct from test process disposal. A target qualifies only when every required exact row passes and owned cleanup is positively confirmed. Reuse historical evidence only when target baseline, candidate/runtime/IDE digests, test subject and execution scope match; otherwise cite it as historical. Keep release acceptance gated by required missing rows and preserve S4 and S7 failures in the evidence trail.",
+        "callSites": [
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md:62",
+          "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md:83",
+          "src/daemon/application.ts:560-563"
+        ]
       }
     ],
     "interactionWithShared": [
       {
         "contractId": "sc1",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Record candidate manifest, archive or dev source identity, selected installation and independently verified private Node/npm."
       },
       {
         "contractId": "sc2",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Exercise real manager inspect, exact upgrade offer and operation lifecycle. Observe install only via the shared terminal bootstrap."
       },
       {
         "contractId": "sc3",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Cover actual dependency consent and preparation with isolated endpoints. Preserve no automatic coding CLI installation."
       },
       {
         "contractId": "sc4",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Bind readiness, shutdown acceptance, exact exit proof, released ownership and successor identity. Record platform immediate availability independently."
       },
       {
         "contractId": "sc5",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Observe ordered hooks and durable receipts, same-operation retry and no rerun of already tested hook stages."
       },
       {
         "contractId": "sc6",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Resolve the exact private installation home and Unix endpoint and refuse host-owned paths. Keep deferred Windows transport coverage identified."
       },
       {
         "contractId": "sc7",
         "role": "consumes",
-        "howDetails": "Exercise the actual owner implementation and capture observable evidence; test fixtures never replace an owner with synthetic success for final acceptance."
+        "howDetails": "Drive both existing packaged IDEs through their native terminal adapters and prove use of the same installer script and readiness-to-TUI handoff."
       }
     ],
     "errorPaths": {
       "errorCases": [
         {
-          "scenario": "Missing real platform or native dependency",
-          "detection": "Profile setup/native probe cannot execute on declared target/baseline.",
-          "response": "Record unavailable with concrete blocker; do not mark passed or publish support.",
-          "userImpact": "Qualification remains honest.",
+          "scenario": "Host-managed home or endpoint resolves into the sentinel scope",
+          "detection": "Compare canonical home, endpoint, and test ownership marker to host sentinel and fixture root before launching any process.",
+          "response": "Refuse the row before mutation and retain sanitized diagnostics.",
+          "userImpact": "Target receives no qualification from the unsafe setup.",
           "recoverable": true
         },
         {
-          "scenario": "Evidence identity mismatch",
-          "detection": "Candidate/runtime/script/native digests or environment do not match profile.",
-          "response": "Reject evidence for acceptance and rerun the exact candidate.",
-          "userImpact": "Old success cannot authorize new bytes.",
+          "scenario": "Missing target, qualified capability, or native baseline",
+          "detection": "Compare captured OS, architecture, filesystem and installed capability to the exact target manifest and required row.",
+          "response": "Record unavailable or deferred with the missing prerequisite. Verify a safe unsupported response separately when the row can run.",
+          "userImpact": "The affected release target or capability stays unqualified.",
           "recoverable": true
         },
         {
-          "scenario": "Isolation check fails",
-          "detection": "Resolved home/endpoint equals host v2/default or another profile's ownership.",
-          "response": "Abort before any mutation.",
-          "userImpact": "Host daemon/data remain untouched.",
+          "scenario": "Wrong or drifting candidate, runtime, IDE package or evidence",
+          "detection": "Validate exact artifact digests and source IDs before and after the scenario, including the evidence manifest.",
+          "response": "Reject the mismatched run from any release acceptance. Preserve its logs as invalidated evidence and rerun in a fresh owned fixture.",
+          "userImpact": "Candidate drift cannot cause release of an unverified build.",
           "recoverable": true
         },
         {
-          "scenario": "Scenario times out or cleanup fails",
-          "detection": "Coordinator budget expires or owned resources remain unresolved.",
-          "response": "Failed/unavailable scenario plus cleanup diagnostics; no silent background loop.",
-          "userImpact": "Test suite does not claim lifecycle success from forced cleanup.",
+          "scenario": "Case timeout, interrupted output or uncertain cleanup",
+          "detection": "The canonical coordinator deadline expires, final records are missing, or owned process and endpoint closure cannot be proven.",
+          "response": "Keep the observed failure and logs and stop conflicting admissions. Requeue unstarted rows only after confirmed cleanup.",
+          "userImpact": "A timed out or unfinished scenario remains visible with no pass credit.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Ordinary IDE IPC or explicit shutdown loses its bound identity",
+          "detection": "Compare selected release, owner, operation, session and successor readiness or exit records.",
+          "response": "Record the actual refusal or uncertain outcome and check exactly owned cleanup. Do not count socket loss as successful exit.",
+          "userImpact": "The affected start, restart or stop row fails.",
           "recoverable": true
         }
       ],
       "edgeCases": [
         {
-          "input": "x64 user-space translated on ARM kernel",
-          "expected": "Record both architectures and translation; require native evidence for remaining architecture-sensitive gaps."
+          "input": "A Linux daemon is draining and the qualifying immediate primitive is unavailable.",
+          "expected": "Graceful operation continues under its original identity, the unsupported request is safely refused, and native immediate exit remains unavailable."
         },
         {
-          "input": "Existing UTM guest is newer than minimum OS",
-          "expected": "Functional evidence applies to that guest, not the untested minimum baseline."
+          "input": "A previously passed fixture used a different source, target, IDE or runtime artifact.",
+          "expected": "Render it as historical evidence without filling the required current row."
         },
         {
-          "input": "One target passes while another is unavailable",
-          "expected": "Report per-target status; do not collapse into all-platform green."
+          "input": "The UTM USB path is slower than a fixture deadline and alternate scratch is available.",
+          "expected": "Record the original timeout, verify approved profile and owned scratch, and preserve distinct environment provenance for the recheck."
+        },
+        {
+          "input": "Windows execution is explicitly deferred.",
+          "expected": "Render native and transport rows as deferred/unqualified without inventing pass or fail observations."
+        },
+        {
+          "input": "IDE process closes while the existing manager owns an upgrade or shutdown.",
+          "expected": "Observe that the existing owner holds the operation; reopened IDE reconnects to the same operation and consumption of durable diagnostics."
         }
       ],
-      "invariantsToPreserve": [
-        {
-          "text": "Remain inside s8 boundary; no elevated commands, PID/kill daemon fallback, direct cloud LLM REST, or host v2 daemon mutation.",
-          "source": "c1"
-        },
-        {
-          "text": "Approved HLD shared contracts, terminal-only install and success-to-TUI handoff remain unchanged.",
-          "source": "c2"
-        },
-        {
-          "text": "DEF E20261123c3d71313:S008:FR001 and this story acceptance criteria apply unchanged.",
-          "source": "c3"
-        }
-      ]
+      "invariantsToPreserve": []
     },
     "testStrategy": {
-      "testFramework": "Canonical node:test coordinator plus existing JetBrains JUnit/native IDE harnesses; per-target live evidence is mandatory and not substituted by mocks.",
       "testLevels": [
         {
-          "level": "contract",
-          "purpose": "Validate matrix/evidence completeness and identity binding.",
+          "level": "unit",
+          "purpose": "Prove exact-match evidence admission, per-scenario accounting, and explicit unavailable and deferred disposition.",
           "subjects": [
-            "no missing AC/scenario entries",
-            "unavailable distinct from pass",
-            "digest/environment mismatch rejected"
+            "exact-evidence-identity-and-provenance",
+            "matrix-required-row-and-status-accounting",
+            "owned-cleanup-and-host-sentinel-gate"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Verify the S8 recording rules against observable installer, lifecycle and IDE contracts without changing the shipped APIs.",
+          "subjects": [
+            "lifecycle-exact-exit-and-target-immediate-eligibility",
+            "shared-terminal-and-selected-endpoint",
+            "migration-retry-and-ordered-hook-receipt"
+          ],
+          "fixturesNeeded": [
+            "Existing installer manager and operation evidence fixtures",
+            "Published control and native runtime probes"
           ]
         },
         {
           "level": "integration",
-          "purpose": "Bounded isolated orchestration with actual owner components.",
+          "purpose": "Exercise real packaged installer and IDE consumers for both delivery modes with isolated resources.",
           "subjects": [
-            "all mode/scenario combinations",
-            "fault injection and cleanup evidence",
-            "host-home/endpoint sentinel",
-            "All four cross-design regression scenarios use actual owner components and exact candidate/platform evidence.",
-            "Real target migration receipt persistence/recovery and Node/Kotlin handshake failures, independent of fixture-only evidence.",
-            "Actual Windows outer protocol-2 negotiation with unchanged inner protocol-1 RPC frames."
+            "bundle-and-dev-private-runtime-and-exact-upgrade",
+            "vscode-packaged-terminal-startup-consent-and-tui",
+            "jetbrains-packaged-terminal-startup-consent-and-tui",
+            "live-lifecycle-restart-migration-and-dependency-faults"
+          ],
+          "fixturesNeeded": [
+            "Verified target runtime and distinct candidate/predecessor payloads",
+            "Existing VS Code and JetBrains packaged host tests with disposable profiles"
           ]
         },
         {
-          "level": "live",
-          "purpose": "Native platform and real IDE acceptance.",
+          "level": "smoke",
+          "purpose": "Complete one coordinated native qualification cycle and preserve precise environment provenance and outstanding rows.",
           "subjects": [
-            "OrbStack Linux, UTM macOS, actual Windows",
-            "native/translated/minimum-baseline distinctions",
-            "terminal/manual/TUI and IPC/migration behavior"
+            "macos-utm-combined-qualification-with-native-immediate-and-store-reopen",
+            "linux-orbstack-combined-qualification-with-explicit-immediate-refusal",
+            "deferred-windows-and-unavailable-native-baselines",
+            "s4-and-s7-regression-and-full-suite-evidence"
+          ],
+          "fixturesNeeded": [
+            "Existing macOS ARM64 UTM guest on external storage",
+            "Existing Linux ARM64 OrbStack guest, plus any available exact release baseline"
           ]
         }
       ],
@@ -454,134 +500,168 @@
         {
           "criterionId": "ac1",
           "provingTests": [
-            "both-mode-clean-install-upgrade-runtime-isolation-matrix",
-            "native-start-graceful-immediate-restart-matrix",
-            "migration-skip-success-failure-interruption-retry-matrix",
-            "exact-target-native-provenance",
-            "held-lock-cross-window-immediate",
-            "first-migration-and-owner-death-journal-recovery",
-            "migration-durable-exit-receipt-platform-matrix"
+            "exact-evidence-identity-and-provenance",
+            "bundle-and-dev-private-runtime-and-exact-upgrade",
+            "lifecycle-exact-exit-and-target-immediate-eligibility",
+            "migration-retry-and-ordered-hook-receipt",
+            "macos-utm-combined-qualification-with-native-immediate-and-store-reopen",
+            "linux-orbstack-combined-qualification-with-explicit-immediate-refusal",
+            "deferred-windows-and-unavailable-native-baselines"
           ]
         },
         {
           "criterionId": "ac2",
           "provingTests": [
-            "both-IDE-real-terminal-tui-and-startup-matrix",
-            "upgrade-accept-dismiss-plugin-update-consent",
-            "dependency-prompt-and-migration-diagnostics-parity",
-            "missing-Windows-never-counts-as-pass",
-            "Windows-correlated-bridge-cancellation-parity",
-            "bridge-hello-ready-target-matrix"
+            "shared-terminal-and-selected-endpoint",
+            "vscode-packaged-terminal-startup-consent-and-tui",
+            "jetbrains-packaged-terminal-startup-consent-and-tui",
+            "deferred-windows-and-unavailable-native-baselines"
           ]
         },
         {
           "criterionId": "ac3",
           "provingTests": [
-            "host-v2-home-endpoint-mutation-sentinel",
-            "no-elevation-no-daemon-kill-control-sentinel",
-            "bounded-owned-fixture-cleanup-and-diagnostics"
+            "owned-cleanup-and-host-sentinel-gate",
+            "matrix-required-row-and-status-accounting",
+            "live-lifecycle-restart-migration-and-dependency-faults",
+            "s4-and-s7-regression-and-full-suite-evidence"
           ]
         }
-      ]
+      ],
+      "testFramework": "The repository's Node 22 node:test coordinator with TAP and confirmed scope cleanup, existing packaged VS Code and JetBrains host fixtures, focused JetBrains JUnit, and existing target-native runtime qualification probes."
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Explicit matrix with immutable evidence records",
-        "oneLineSummary": "Each target/scenario records exact candidate, environment and observed result.",
-        "approach": "Run bounded test scenarios against disposable installations and record pass/fail/unavailable per exact OS/architecture/runtime/source/archive identity. Reuse the canonical test coordinator and native IDE sandboxes.\n\nPublication/readiness is gated by complete matching evidence for the advertised target; unit/fixture results and translated-host results are never silently promoted to native coverage.",
+        "name": "Per-target qualification manifest",
+        "oneLineSummary": "One immutable target-run manifest links the existing evidence for each exact scenario and records the resulting release qualification.",
+        "approach": "Bind a target-run manifest to the candidate, runtimes, platform, IDE artifacts, and profile. Each named scenario declares result and immutable evidence references. Existing harness logs remain authoritative for execution. Render the release matrix from validated manifests and retain outstanding coverage.",
         "pros": [
-          "Makes unavailable Windows/baseline/native coverage visible.",
-          "Evidence remains tied to exact bytes and declared target."
+          "Reuses current test and host fixture artifacts without new daemon APIs.",
+          "Tracks exact target, candidate, mode, IDE, and cleanup outcomes.",
+          "Makes missing and deferred target coverage distinguishable from pass."
         ],
         "cons": [
-          "Needs actual provisioned OS/IDE environments; fake-only CI cannot finish acceptance."
+          "Requires normalization from the current harnesses' evidence formats.",
+          "The reader must retain the manifest and its referenced evidence together."
         ],
         "costEstimate": "M"
       },
       {
         "id": "a2",
-        "name": "One aggregate cross-platform smoke result",
-        "oneLineSummary": "Run a common smoke script and publish one consolidated status.",
-        "approach": "Use the same isolated scenarios but aggregate all outcomes into one report after runners finish. Detailed logs can still be retained per runner.\n\nTo meet the HLD, this design still needs explicit target/provenance fields and unavailable statuses, so the aggregate adds no simplification to the underlying evidence model.",
+        "name": "Independent scenario attestations with a derived index",
+        "oneLineSummary": "Write an independently immutable record and evidence digest for every scenario, then derive target readiness from those records.",
+        "approach": "Reuse the same owner implementations and harnesses, with immutable scenario attestations each repeating exact candidate and platform identity. Derive target qualification only after checking completeness, matching provenance, retained files, and cleanup across all required records.",
         "pros": [
-          "One top-level result is easy to display."
+          "Supports independent re-execution of single scenarios.",
+          "Every record can be moved or reviewed independently."
         ],
         "cons": [
-          "A single green summary can obscure target and translated/native gaps unless it duplicates the explicit matrix."
+          "Duplicates candidate and environment data for many scenarios.",
+          "Needs an extra reconciliation rule for overlapping runs and stale combinations."
         ],
-        "costEstimate": "M",
-        "reasonRejected": "An aggregate smoke result does not remove the required target/provenance matrix and risks hiding missing native coverage."
+        "costEstimate": "L",
+        "reasonRejected": "It can satisfy the same isolation, IDE and shared-contract requirements, but repeated provenance and a separate reconciliation layer increase the chance of combining the wrong runs."
       }
     ],
     "chosenAlternative": "a1",
-    "openQuestions": []
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "findings": "S1 delivers immutable bundle/control provenance, independently pinned private Node, and interactive script-to-TUI; new evidence must name installed candidate and private runtime and verify no elevated path. S2 delivers exact repo, branch, and commit selection, prepared dev receipts, and no build/fetch on normal start; verify exact selected candidate and never silently fall back to bundle. S3 delivers live consent-driven Ollama preparation and first-install-only cleanup and retry; dependency advice and install retry must remain distinct from update and never auto-install a coding CLI. S4 supplies the authenticated IPC lifecycle, selected readiness and data lease, exact shutdown exit proof, bounded reconnect/recovery, and trusted VM time profile. Its retained T12 remains failed. The production native primitive is enabled only on macOS ARM64 and qualified binding presence, so Linux immediate refusal and Linux immediate exit are distinct subjects and the latter remains unqualified. S5 delivers committed ordered hook check/run/test, durable exit receipts, one owner and same-operation retry after migration failure; verify both delivery modes and recovery without repeating validated hooks. S6 delivers real VS Code terminal launch, selected endpoint, exact upgrade offers, diagnostics, UI startup/reconnect and install-ready TUI. S7 delivers corresponding JetBrains terminal behavior, scoped reconnect and retained diagnostics across project exit; both ARM64 host scenarios passed, while the S7 approval over T8 does not change backend and JetBrains full-suite failures. The qualification story consumes shared sc1–sc7 and owns the isolated profile/evidence/matrix only. The available ARM64 guest identities are distinct from native x64 and minimum-OS baselines; Windows is deferred and unqualified. Use earlier evidence only for its recorded candidate, target, IDE and scenario.",
+      "sources": [
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md",
+        "src/installer/native.ts:18-25",
+        "src/daemon/application.ts:560-563",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/LLD.md"
+      ]
+    }
   },
   "citations": [
     {
       "id": "c1",
-      "kind": "doc",
-      "ref": "AGENTS.md"
+      "kind": "prior-artifact",
+      "ref": "HLD-c3d71313f34bce71"
     },
     {
       "id": "c2",
-      "kind": "prior-artifact",
-      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md:207-221"
     },
     {
       "id": "c3",
-      "kind": "prior-artifact",
-      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md"
+      "kind": "code",
+      "ref": "src/installer/contracts.ts:9-52"
     },
     {
       "id": "c4",
-      "kind": "analyze-bundle",
-      "ref": "scripts/test-harness/run.mjs"
+      "kind": "code",
+      "ref": "src/installer/native.ts:18-25"
     },
     {
       "id": "c5",
-      "kind": "analyze-bundle",
-      "ref": "scripts/test-harness/build.mjs"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md:145-227"
     },
     {
       "id": "c6",
-      "kind": "analyze-bundle",
-      "ref": "vscode-plugin/src/activation.ts"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/BUILD.md"
     },
     {
       "id": "c7",
-      "kind": "analyze-bundle",
-      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md"
     },
     {
       "id": "c8",
       "kind": "doc",
-      "ref": "docs/testing.md"
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md:65-104"
     },
     {
       "id": "c9",
-      "kind": "stakeholder",
-      "ref": "User-selected Linux OrbStack and existing macOS UTM validation; Windows remains required and not inferred from Linux/macOS."
+      "kind": "code",
+      "ref": "src/installer/__tests__/vscode-host-installer.test.ts:138"
     },
     {
       "id": "c10",
-      "kind": "prior-artifact",
-      "ref": ".insrc/artifacts/AMD-c3d71313f34bce71-1.json"
+      "kind": "code",
+      "ref": "src/installer/__tests__/jetbrains-host-installer.test.ts:218-222"
     },
     {
       "id": "c11",
-      "kind": "prior-artifact",
-      "ref": ".insrc/artifacts/AMD-c3d71313f34bce71-2.json"
+      "kind": "doc",
+      "ref": "docs/testing.md"
     },
     {
       "id": "c12",
-      "kind": "prior-artifact",
-      "ref": ".insrc/artifacts/AMD-c3d71313f34bce71-3.json"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md"
     },
     {
       "id": "c13",
-      "kind": "prior-artifact",
-      "ref": ".insrc/artifacts/AMD-c3d71313f34bce71-4.json"
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md"
+    },
+    {
+      "id": "c14",
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md"
     }
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "qualificationRun": "48ef5ebd-5672-4fe8-ab6f-b63adb0c151c",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-pending-journal.ts": "2b4e25cd6d9f5c3c3e00eef4a93c5fa9f70c2411385d67b70f78cbc7c8b03210",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "6a176568402516b785bb00cd8de5a9bfa9f8ce519af8f88fd928bc501749314d",
+    "vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts": "cd9d9ef05bc0d2682e35eebb78d2f37b163c3b9dcfa189d43a277dd2cfab8d98"
+  }
+}

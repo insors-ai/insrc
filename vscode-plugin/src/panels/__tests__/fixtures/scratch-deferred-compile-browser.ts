@@ -56,7 +56,7 @@ void(async()=>{
    view.dispatch(view.state.tr.addMark(space,space+1,view.state.schema.marks['strong']!.create({marker:'*'})));await pending.at(-1);
    const negativeCheckpoint={...checkpoint,draftSeq:sequence,editId:`edit_${sequence}`},negative=await compiler.compile(negativeCheckpoint);ensure(negative.allowed,'negative compiles but cannot authorize');
    if(negative.allowed){const refused=await validator.run({source:item.source,draft:negative.markdown,baseKey:`1:${header.baseDigest}`,expectedIntent:negative.expectedIntent,identity:{...proofIdentity,draftSeq:sequence,editId:`edit_${sequence}`}});ensure(!refused.allowed&&!refused.ticket,'nonrepresentable intent refuses without ticket');}
-   rows.push({name:item.name,source:item.source,markdown:compiled.markdown,actualIntent,expectedIntent:compiled.expectedIntent,fingerprint,frames:compiled.checkpoint.draftSeq,before,nonrepresentableRefused:true,proof:proof.proof,recovery:true,packaged:true});
+   rows.push({name:item.name,source:item.source,markdown:compiled.markdown,actualIntent,expectedIntent:compiled.expectedIntent,fingerprint,header,durableFrames:frames.filter(frame=>frame.toSeq<=compiled.checkpoint.draftSeq),unpersistedTail:frames.at(-1),frames:compiled.checkpoint.draftSeq,before,nonrepresentableRefused:true,proof:proof.proof,recovery:true,packaged:true});
   }finally{active=false;compiler.dispose();production.dispose();validator.dispose();await pane.dispose();root.remove();}
  }
  const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({rows});document.body.append(pre);

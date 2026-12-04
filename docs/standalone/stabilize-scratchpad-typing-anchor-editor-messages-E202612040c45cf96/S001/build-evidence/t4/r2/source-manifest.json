@@ -1,0 +1,7 @@
+{
+  "vscode-plugin/src/panels/scratch-compile-client.ts": "0ad96ae732ad4053bebca2079e8c456b364d7f17d0853bebd4b9a236955d73cf",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "027db63c4331c39f3cac60863722b865aa95f61e40a91253d940a9be7f441638",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts": "a68f5e43992b2d70f62b7d39f4d59b4d397299a0822aa59e5c1f1f3a3e8787c2",
+  "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "12dce8fb9cc51a763555822a08a3d31f175cded85a45bd9fd985982d0c14f553",
+  "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts": "adc7aec0d4f8474c9b4b51aa18d3915a9fb63e049ebc306b40fbf03ef8adb861"
+}

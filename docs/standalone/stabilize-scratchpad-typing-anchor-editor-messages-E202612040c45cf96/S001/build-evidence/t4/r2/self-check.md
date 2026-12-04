@@ -1,0 +1,7 @@
+# Task4 durable-prefix correction
+
+The initial build validation correctly rejected in-memory-only recovery evidence. Added recoverScratchDurableJournal as the explicit discovered-record replay boundary. It validates contiguous immutable frames against the exact declared durableThroughSeq, rejects unacknowledged tails/duplicates/gaps before starting worker replay, initializes a fresh configured base, and obtains a bounded explicit copy at the exact durable checkpoint. It never writes source.
+
+Integration now writes actual rich LF/CRLF/dated frames to ScratchRecoveryStore, releases the journal, reopens via a new store instance and listJournals, then passes discovered records into a separate browser with fresh packaged configured workers. A newer real live edit is deliberately not persisted; exact copy comparison and checkpoint assertions prove its exclusion. This connects actual storage discovery to worker recovery. Negative client tests verify missing/duplicate/unacknowledged prefixes refuse before begin.
+
+Owned run2dbc738d-ce31-4356-8f3e-ab4a35784f0e passes configured integration plus previous client cases. Final client runfeab8103-59b9-4c28-873f-f486d278de9f passes all6cases, including new durable-prefix negatives. Cleanup confirms child closure. Strict webview typecheck passes after helper addition. Earlier8-file regression batch remains applicable to unchanged worker/codec/observer behavior. Native recovery UI remains task6, native crash qualification task11; production deferred observer remains inactive.

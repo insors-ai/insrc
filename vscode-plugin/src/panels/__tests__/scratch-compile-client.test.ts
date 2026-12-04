@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Schema } from '@milkdown/kit/prose/model';
-import { ScratchCompileClient } from '../scratch-compile-client.js';
+import { ScratchCompileClient, recoverScratchDurableJournal } from '../scratch-compile-client.js';
 import { scratchCompileEngine } from '../scratch-compile-engine.js';
 import { type ScratchJournalHeader } from '../scratch-pending-journal.js';
 import { SCRATCH_MESSAGE_BYTES, scratchEditId } from '../scratch-editor-protocol.js';
@@ -50,4 +50,20 @@ test('compiler disposal during an awaiting epoch open does not leave a control p
 
 test('compiler recovers an exact maximum-size journal frame without enlarging its payload bound',async()=>{
  const f=fixture();try{const h=await f.makeHeader();await f.client.begin(h);const overhead=Buffer.byteLength(JSON.stringify(frame(h,1,''))),text='x'.repeat(SCRATCH_MESSAGE_BYTES-overhead);await f.client.mirror(frame(h,1,text));const compiled=await f.client.compile(checkpoint(h,1));assert.equal(compiled.allowed,false);const copy=await f.client.recover(checkpoint(h,1),'plain-text');assert.equal(copy.text,text+'A');}finally{f.client.dispose();}
+});
+
+
+test('durable recovery refuses missing duplicate and unacknowledged tails before starting replay',async()=>{
+ const f=fixture();try{
+  const header=await f.makeHeader(),one=frame(header,1),two=frame(header,2);
+  for(const record of [
+   {header,frames:[one,two],durableThroughSeq:1},
+   {header,frames:[one],durableThroughSeq:2},
+   {header,frames:[one,one],durableThroughSeq:1},
+   {header,frames:[two],durableThroughSeq:2},
+  ])await assert.rejects(recoverScratchDurableJournal(f.client,record));
+  assert.equal(f.requests.some(r=>r.type==='begin'),false);
+  const recovered=await recoverScratchDurableJournal(f.client,{header,frames:[one],durableThroughSeq:1});
+  assert.equal(recovered.text,'xA');assert.equal(recovered.checkpoint.draftSeq,1);
+ }finally{f.client.dispose();}
 });

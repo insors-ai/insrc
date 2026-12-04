@@ -44,9 +44,33 @@ async function qualify(){
    const pane=`host_${index}`,draft={type:'draft' as const,paneSessionId:pane,draftSeq:row.frames,editId:`edit_${row.frames}`,baseVersion:1,baseDigest:scratchDigest(row.source),markdown:row.markdown,apply:false};
    try{await host.client.ready;controller.addPane(pane,message=>{messages.push(message);},false);await controller.receive(pane,draft);assert.equal(native.markdown,row.source);assert.equal(applies,0,'compiled text alone cannot apply');await controller.receive(pane,{...draft,apply:true});await controller.flush();assert.equal(native.markdown,row.markdown,JSON.stringify({name:row.name,messages,warnings}));assert.equal(applies,1);assert.ok(messages.some(m=>m.type==='apply-ack'));assert.equal(messages.some(m=>m.type==='conflict'),false);row.hostProof=true;}finally{await controller.dispose();await host.dispose();}
   }
+  // Persist only the positive prefix. A newer accepted live edit exists in
+  // unpersistedTail but receives no durable receipt and must not be recovered.
+  const records=[];
+  for(const [index,row]of data.rows.entries()){
+   const path=join(dir,`durable-${index}`),storage=new ScratchRecoveryStore(path,{windowSessionId:row.header.windowSessionId});
+   await storage.beginJournal(row.header);
+   for(const frame of row.durableFrames)await storage.appendJournal(frame);
+   assert.equal(row.unpersistedTail.fromSeq,row.frames);
+   await storage.releaseJournal(row.header);
+   const reopened=await new ScratchRecoveryStore(path).listJournals(row.header.documentUri,row.fingerprint);
+   assert.equal(reopened.problems.length,0);assert.equal(reopened.records.length,1);
+   const record=reopened.records[0]!;assert.equal(record.durableThroughSeq,row.frames);assert.equal(record.frames.length,row.frames);
+   records.push(record);
+  }
+  const replay=join(dir,'durable-browser');await import('node:fs/promises').then(fs=>fs.mkdir(replay));
+  await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-durable-recovery-browser.ts',import.meta.url))],outfile:join(replay,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',logLevel:'silent'});
+  await writeFile(join(replay,'index.html'),'<!doctype html><script type="application/json" id="durable-records">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
+  const recoveredOutput=await runScratchBrowser(chrome,replay),recoveredMatch=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(recoveredOutput);assert.ok(recoveredMatch,recoveredOutput);
+  const copies=JSON.parse(recoveredMatch[1]!.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+  for(const [index,row]of data.rows.entries()){
+   assert.equal(copies[index].text,row.markdown,'fresh worker recovers exactly the reopened durable prefix, excluding newer live edits');
+   assert.equal(copies[index].checkpoint.draftSeq,row.frames);row.durableRecovery=true;
+   delete row.header;delete row.durableFrames;delete row.unpersistedTail;
+  }
   const evidence=process.env['INSRC_COMPILE_EVIDENCE'];if(evidence)await writeFile(evidence,JSON.stringify(data,null,2));return data;
  }finally{await rm(dir,{recursive:true,force:true});}
 }
 const get=()=>result??=qualify();
 test('ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation',async()=>{const data=await get();assert.equal(data.rows.length,3);for(const row of data.rows){assert.ok(row.frames>=22);assert.equal(row.before.parse,1);assert.equal(row.before.serialize,0);assert.equal(row.before.intent,0);assert.equal(row.actualIntent,row.expectedIntent);assert.equal(row.hostProof,true);assert.equal(row.packaged,true);assert.equal(row.nonrepresentableRefused,true);}});
-test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});
+test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.equal(row.durableRecovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});

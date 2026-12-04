@@ -1,6 +1,6 @@
 /** Private compiler lifetime. One active immutable job plus one latest desired
  * job; changed-step mirroring never schedules a compilation by itself. */
-import { parseScratchJournalHeader, parseScratchJournalFrame, parseScratchJournalCheckpoint, sameScratchJournalIdentity, SCRATCH_JOURNAL_BYTES, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalCheckpoint } from './scratch-pending-journal.js';
+import { ScratchPendingJournal, parseScratchJournalHeader, parseScratchJournalFrame, parseScratchJournalCheckpoint, sameScratchJournalIdentity, SCRATCH_JOURNAL_BYTES, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalCheckpoint } from './scratch-pending-journal.js';
 import { SCRATCH_COMPILE_CHANNEL, SCRATCH_RECOVERY_COPY_BYTES, scratchCompileMessageFits, sameScratchCompileCheckpoint, type ScratchCompileResult, type ScratchRecoveryCopy } from './scratch-compile-protocol.js';
 import { SCRATCH_CODEC_VERSION, type ScratchValidationPort } from './scratch-validation-client.js';
 import { SCRATCH_NOTE_BYTES, scratchUtf8Bytes } from './scratch-editor-protocol.js';
@@ -173,4 +173,24 @@ export function createScratchBrowserCompiler(trustedBundle:string):ScratchCompil
       return()=>{owned.removeEventListener('message',receive);owned.removeEventListener('error',failed);owned.removeEventListener('messageerror',failed);};
     },terminate:()=>{if(closed)return;closed=true;try{owned.terminate();}finally{URL.revokeObjectURL(url);}}});
   }catch(error){try{worker?.terminate();}finally{URL.revokeObjectURL(url);}throw error;}
+}
+
+/** Explicit replay of a reopened recovery store's acknowledged prefix. This
+ * runs in a fresh owned compiler; the caller supplies discovered durable
+ * records, never the current editor's unreceived tail. No source is applied. */
+export async function recoverScratchDurableJournal(client: ScratchCompileClient, record: {
+  readonly header: ScratchJournalHeader; readonly frames: readonly ScratchJournalFrame[]; readonly durableThroughSeq: number;
+}, format: ScratchRecoveryCopy['format'] = 'markdown'): Promise<ScratchRecoveryCopy> {
+  const ledger = new ScratchPendingJournal(record.header);
+  if (!Number.isSafeInteger(record.durableThroughSeq) || record.durableThroughSeq <= ledger.header.startSeq) throw new Error('Recovery has no acknowledged edit prefix');
+  for (const frame of record.frames) {
+    if (frame.toSeq > record.durableThroughSeq) throw new Error('Recovery record includes an unacknowledged tail');
+    if (ledger.admit(frame) !== 'accepted') throw new Error('Recovery record contains duplicate frames');
+  }
+  if (ledger.throughSeq !== record.durableThroughSeq) throw new Error('Recovery durable prefix is incomplete');
+  await client.begin(ledger.header);
+  for (const frame of record.frames) await client.mirror(frame);
+  const { type: _type, markdown: _markdown, startSeq: _startSeq, ...identity } = ledger.header;
+  return client.recover({ ...identity, type: 'journal-checkpoint', draftSeq: ledger.throughSeq,
+    editId: `edit_${ledger.throughSeq}`, admissionVersion: ledger.header.baseVersion, admissionDigest: ledger.header.baseDigest }, format);
 }

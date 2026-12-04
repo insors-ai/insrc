@@ -1,0 +1,88 @@
+{
+  "rows": [
+    {
+      "name": "LF-rich",
+      "source": "# Compile fixture\n\nBody **bold** and [link](https://example.test).\n\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\n\n```text\nconst codeValue = 1;\n```\n\n| Name | Value |\n| --- | --- |\n| row | cellValue |\n\nTail.\n",
+      "markdown": "# Compile fixture\n\nBody **bold** and [link](https://example.test). **boldTyped**zzzzzzzzzzzzzzzzzzzz\n\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\n\n```text\nconst codeValue = 1; codeTyped\n```\n\n| Name          | Value     |\n| ------------- | --------- |\n| rowtableTyped | cellValue |\n\nTail.\n",
+      "actualIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+      "expectedIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+      "fingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+      "frames": 24,
+      "before": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      },
+      "nonrepresentableRefused": true,
+      "proof": {
+        "schema": "03ccd81d528fce6ef04ffb566c35f0bc46689ec9fa9565619d2154f31b7b7888",
+        "sourceIntent": "1171d155f760431bb306b7a2cbb93d7d83923e23de7d3dfb61d520cc77376f6b",
+        "sourceSerialized": "f2f91682ed794101e92c3541fb1e17a3b7abe1b9c8b71fe20717e97c5279fd4e",
+        "draftIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+        "draftSerialized": "dbe94fb723079c02eb559b4316d8f593d23743a484c35c20a96db5394d6e45ac"
+      },
+      "recovery": true,
+      "packaged": true,
+      "hostProof": true,
+      "durableRecovery": true
+    },
+    {
+      "name": "CRLF-rich",
+      "source": "# Compile fixture\r\n\r\nBody **bold** and [link](https://example.test).\r\n\r\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\r\n\r\n```text\r\nconst codeValue = 1;\r\n```\r\n\r\n| Name | Value |\r\n| --- | --- |\r\n| row | cellValue |\r\n\r\nTail.\r\n",
+      "markdown": "# Compile fixture\r\n\r\nBody **bold** and [link](https://example.test). **boldTyped**zzzzzzzzzzzzzzzzzzzz\r\n\r\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\r\n\r\n```text\r\nconst codeValue = 1; codeTyped\r\n```\r\n\r\n| Name          | Value     |\r\n| ------------- | --------- |\r\n| rowtableTyped | cellValue |\r\n\r\nTail.\r\n",
+      "actualIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+      "expectedIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+      "fingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+      "frames": 24,
+      "before": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      },
+      "nonrepresentableRefused": true,
+      "proof": {
+        "schema": "03ccd81d528fce6ef04ffb566c35f0bc46689ec9fa9565619d2154f31b7b7888",
+        "sourceIntent": "1171d155f760431bb306b7a2cbb93d7d83923e23de7d3dfb61d520cc77376f6b",
+        "sourceSerialized": "f2f91682ed794101e92c3541fb1e17a3b7abe1b9c8b71fe20717e97c5279fd4e",
+        "draftIntent": "88909bfb1ac521a0969ef58f3e6ab56da184d74b9f0ac09a3ae682f5fe2a1ead",
+        "draftSerialized": "dbe94fb723079c02eb559b4316d8f593d23743a484c35c20a96db5394d6e45ac"
+      },
+      "recovery": true,
+      "packaged": true,
+      "hostProof": true,
+      "durableRecovery": true
+    },
+    {
+      "name": "dated-empty",
+      "source": "# Compile fixture\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\n<br />\n\nBody **bold** and [link](https://example.test).\n\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\n\n```text\nconst codeValue = 1;\n```\n\n| Name | Value |\n| --- | --- |\n| row | cellValue |\n\nTail.\n",
+      "markdown": "# Compile fixture\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\n&#x20;**boldTyped**zzzzzzzzzzzzzzzzzzzz\n\nBody **bold** and [link](https://example.test).\n\n![kept alt](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII= \"caption\")\n\n```text\nconst codeValue = 1; codeTyped\n```\n\n| Name          | Value     |\n| ------------- | --------- |\n| rowtableTyped | cellValue |\n\nTail.\n",
+      "actualIntent": "dd4a3f83b04a324c9b1e8a760c73fe0d10aab2b6f186229b44d03c2f651b9d11",
+      "expectedIntent": "dd4a3f83b04a324c9b1e8a760c73fe0d10aab2b6f186229b44d03c2f651b9d11",
+      "fingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+      "frames": 24,
+      "before": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      },
+      "nonrepresentableRefused": true,
+      "proof": {
+        "schema": "03ccd81d528fce6ef04ffb566c35f0bc46689ec9fa9565619d2154f31b7b7888",
+        "sourceIntent": "414b78d30c7a9c1056ccb669595e8a027d03bfa1640b876773a780b627dfe46a",
+        "sourceSerialized": "8d157942c3bd116cbe9b607296d05dac35a296d552f04581a15d9ad340d256a2",
+        "draftIntent": "dd4a3f83b04a324c9b1e8a760c73fe0d10aab2b6f186229b44d03c2f651b9d11",
+        "draftSerialized": "1136bfadbc6f1c5d187be61ba58abd5572332b764be4a08356bac1d316dea781"
+      },
+      "recovery": true,
+      "packaged": true,
+      "hostProof": true,
+      "durableRecovery": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as wait } from 'node:timers/promises';
 import { EditorState } from '@milkdown/kit/prose/state';
-import { findWrapping, ReplaceAroundStep } from '@milkdown/kit/prose/transform';
+import { findWrapping, liftTarget, ReplaceAroundStep } from '@milkdown/kit/prose/transform';
 import { createScratchBackgroundCodec } from '../scratch-markdown-codec.js';
 import { ScratchDatedProjection } from '../scratch-dated-projection.js';
 import { mapScratchDateLabels,scanScratchDateLabels,scratchDateLabelAt,scratchDateLabelOwner,currentScratchDateLabels } from '../scratch-date-labels.js';
@@ -63,6 +63,22 @@ test('mapped owners refuse metadata deletion foreign Docs and inserted headings 
  const localRange=document.resolve(header.headerTo).blockRange(document.resolve(header.to));assert.ok(localRange);
  const localWrapping=findWrapping(localRange,state.schema.nodes['blockquote']!);assert.ok(localWrapping);
  assert.ok(consume(ScratchDatedMap.scan(shape)).append(state.tr.wrap(localRange,localWrapping)),'one-body wrapping remains valid');
+ const literal=source.replace('Body.','#### 2026-02-30\n\nBody.');
+ const literalDoc=codec.parse(literal),literalShape=consume(scanScratchDated(literalDoc));assert.equal(literalShape.kind,'dated');if(literalShape.kind!=='dated')return;
+ const literalState=EditorState.create({doc:literalDoc}),literalAt=literalShape.days[0]!.entries[0]!.headerTo;
+ const attr=literalState.tr.setNodeAttribute(literalAt,'level',2);
+ assert.equal(consume(scanScratchDated(attr.doc)).kind,'invalid');
+ assert.equal(consume(ScratchDatedMap.scan(literalShape)).append(attr),undefined);
+ assert.equal(consume(ScratchDatedMap.scan(literalShape)).append(literalState.tr.insertText('x',literalAt+1)),undefined,'literal heading text is reclassified');
+ const strong=literalState.schema.marks['strong']!;
+ assert.equal(consume(ScratchDatedMap.scan(literalShape)).append(literalState.tr.addMark(literalAt+1,literalAt+4,strong.create())),undefined,'literal heading marks are reclassified');
+ const nestedDoc=codec.parse(source.replace('Body.','> ## 2026-02-30'));
+ const nestedShape=consume(scanScratchDated(nestedDoc));assert.equal(nestedShape.kind,'dated');if(nestedShape.kind!=='dated')return;
+ const nestedState=EditorState.create({doc:nestedDoc}),nestedAt=nestedShape.days[0]!.entries[0]!.headerTo+2;
+ const liftRange=nestedDoc.resolve(nestedAt).blockRange();assert.ok(liftRange);const liftDepth=liftTarget(liftRange);assert.equal(liftDepth,0);
+ const lifted=nestedState.tr.lift(liftRange,liftDepth!);assert.ok(lifted.steps[0] instanceof ReplaceAroundStep);
+ assert.equal(consume(scanScratchDated(lifted.doc)).kind,'invalid');
+ assert.equal(consume(ScratchDatedMap.scan(nestedShape)).append(lifted),undefined,'lifting preserved headings must reclassify');
 });
 
 test('mapped body boundaries include newly inserted paragraphs and preserve exact metadata ends',async()=>{

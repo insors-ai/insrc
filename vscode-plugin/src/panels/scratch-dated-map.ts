@@ -59,7 +59,7 @@ export class ScratchDatedMap {
       else{start=point(body.from,-1);end=point(body.to);}
       return from>=start&&to<=end;
     };
-    for(const step of tr.steps){
+    for(const [stepIndex,step] of tr.steps.entries()){
       if(!presentation){
         const ranges:{from:number;to:number}[]=[];
         step.getMap().forEach((from,to)=>ranges.push({from,to}));
@@ -70,8 +70,24 @@ export class ScratchDatedMap {
         else if(step instanceof AttrStep)ranges.push({from:step.pos,to:step.pos+1});
         else if(!(step instanceof ReplaceStep)&&!(step instanceof ReplaceAroundStep))return;
         if(!ranges.length)return;
+        // Literal headings inside a body can become (even malformed) metadata
+        // through text, marks or attributes. Endpoint ancestry is local PM
+        // resolution, not a heading-table scan. Mark ranges spanning multiple
+        // textblocks are conservatively classified by the yielded fallback.
+        const document=tr.docs[stepIndex]!;
+        for(const range of ranges){
+          const from=document.resolve(range.from),to=document.resolve(range.to);
+          const inHeading=(position:typeof from)=>{for(let depth=position.depth;depth>0;depth--)if(position.node(depth).type.name==='heading')return true;return false;};
+          if(inHeading(from)||inHeading(to))return;
+          if((step instanceof AddMarkStep||step instanceof RemoveMarkStep)&&!from.sameParent(to))return;
+          if(step instanceof AttrStep&&from.nodeAfter?.type.name==='heading')return;
+        }
         if(step instanceof ReplaceStep||step instanceof ReplaceAroundStep){
           let heading=false;step.slice.content.descendants(node=>{if(node.type.name==='heading')heading=true;return !heading;});if(heading)return;
+          // Lifting a wrapper can promote a literal nested heading to root
+          // metadata. Inspect only the structurally preserved gap, never the
+          // baseline header table or ordinary inline typing transactions.
+          if(step instanceof ReplaceAroundStep){document.nodesBetween(step.gapFrom,step.gapTo,node=>{if(node.type.name==='heading')heading=true;return !heading;});if(heading)return;}
         }
         for(const range of ranges){
           if(!contains(last,range.from,range.to)){

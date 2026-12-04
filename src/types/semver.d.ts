@@ -9,4 +9,6 @@ declare module 'semver' {
 	export function valid(version: string): string | null;
 	export function validRange(range: string): string | null;
 	export function satisfies(version: string, range: string, optionsOrLoose?: boolean | { includePrerelease?: boolean; loose?: boolean }): boolean;
+	/** Orders two versions, ignoring build metadata; used by workflow/language-coverage. */
+	export function compare(a: string, b: string): -1 | 0 | 1;
 }

@@ -8,6 +8,7 @@ import { currentManagedTempOwner, ManagedTempOwnership } from '../../../shared/m
 import { acknowledgeManagedRootPage, readManagedRootPage } from '../../managed-temp-discovery.js';
 import { managedTempSweepPolicy, sampleManagedTempVolume } from '../../managed-temp-policy.js';
 import { ManagedTempRemoval } from '../../managed-temp-removal.js';
+import { claimPaths } from '../../managed-temp-recovery-records.js';
 import { runManagedTempSweep } from '../../managed-temp-sweep.js';
 import { scanManagedTempSubtree } from '../../managed-temp-stability.js';
 
@@ -143,6 +144,12 @@ if (stage === 'prepare') {
   await writeFile(unregistered, 'unregistered');
   console.log('PASS: the pressure sweep preserves unregistered payloads during registered cleanup');
 } else if (stage === 'large-ambiguous') {
+  const settled = JSON.parse(await readFile('/work/large', 'utf8'));
+  const retired = await removal.retireSettled();
+  assert.ok(retired.retired >= 1, JSON.stringify(retired));
+  const records = claimPaths(state, settled.claimId);
+  for (const path of [records.progress, records.receipt, records.journal]) await assert.rejects(readFile(path), { code: 'ENOENT' });
+  console.log('PASS: durable ext4 settlement authorizes retirement of its batch recovery records');
   const lease = await largeEntry();
   await sweepLarge();
   const claims = await storage.listCleanupClaims(scope);

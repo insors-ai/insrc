@@ -1,23 +1,18 @@
 import { execFile } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { constants } from 'node:fs';
-import { open } from 'node:fs/promises';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
-import { z } from 'zod';
 import type { ManagedTempAuthority, ManagedTempScope } from '../shared/managed-temp-authority.js';
-import { managedExt4Uuid, readManagedExt4Root } from '../shared/managed-temp-ext4.js';
+import { readManagedExt4Root } from '../shared/managed-temp-ext4.js';
 import { currentManagedTempOwner, ManagedTempOwnership, observeManagedTempOwner } from '../shared/managed-temp-ownership.js';
 import type { ClaimResult, ManagedTempCleanupClaim, ProvenAbsentObservation, RegisteredObservation } from '../shared/managed-temp-ownership.js';
 import type { TempSubtreeProof } from './managed-temp-stability.js';
 import { sampleManagedTempVolume } from './managed-temp-policy.js';
+import { batchSchema, claimPaths, manifestSchema, readJournal, readPrivate, recoveryDigest as digest, writeRecord }
+  from './managed-temp-recovery-records.js';
+import { prepareManagedTempRetirement, reconcileManagedTempRetirement } from './managed-temp-retirement.js';
+import type { ManagedTempRetirementReport, RetirementBoundary } from './managed-temp-retirement.js';
 
 const execute = promisify(execFile);
-const idPattern = /^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})\.[a-f0-9-]{36}$/;
-const limit = 8 * 1024 * 1024;
-const digest = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
-const hex = z.string().regex(/^[a-f0-9]{64}$/);
 // Historical removal/recovery integration fixtures use a separate build of the
 // native actor. A release actor cannot advertise this protocol.
 const legacyFixturePaths = new Set([
@@ -25,20 +20,6 @@ const legacyFixturePaths = new Set([
   'insrc-managed-temp-removal-fixture-v1 Linux x86_64 7.0.0-44-generic tmpfs\n',
 ]);
 const mutationDisabled = 'Managed temp native removal is disabled without a qualified namespace and writer boundary';
-const manifestSchema = z.object({
-  version: z.literal(1),
-  claim: z.unknown(),
-  mount: z.string().regex(/^[1-9][0-9]*$/),
-  fingerprint: hex,
-  manifestHash: hex,
-  ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
-}).strict();
-const batchSchema = manifestSchema.omit({ fingerprint: true, manifestHash: true }).extend({
-  version: z.literal(2),
-  ext4Uuid: z.string().regex(managedExt4Uuid),
-});
-const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema]);
-
 type Candidate = RegisteredObservation | ProvenAbsentObservation;
 
 export type TempRemovalResult =
@@ -53,38 +34,7 @@ export interface TempRemovalOptions {
   readonly bindNativeToDaemon?: boolean;
   /** Allows the separately compiled actor inside an isolated test fixture. */
   readonly legacyFixture?: boolean;
-}
-
-function claimPaths(directory: string, id: string) {
-  if (!idPattern.test(id)) throw new Error('Invalid managed temp removal claim identifier');
-  const root = join(directory, `sweep-removal-${id}`);
-  return { directory, journal: `${root}.json`, manifest: `${root}.manifest`, receipt: `${root}.receipt` };
-}
-
-async function readPrivate(path: string): Promise<Buffer | undefined> {
-  const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
-    .catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
-  if (file === undefined) return undefined;
-  try {
-    const info = await file.stat();
-    if (!info.isFile() || info.uid !== process.getuid?.() || (info.mode & 0o077) !== 0 || info.nlink !== 1 || info.size > limit) {
-      throw new Error('Managed temp removal record is not a bounded private file');
-    }
-    const bytes = Buffer.alloc(info.size + 1);
-    const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
-    if (bytesRead !== info.size) throw new Error('Managed temp removal record changed while reading');
-    return bytes.subarray(0, bytesRead);
-  } finally {
-    await file.close();
-  }
-}
-
-async function writeRecord(path: string, contents: string, directory: string): Promise<void> {
-  if (Buffer.byteLength(contents) > limit) throw new Error('Managed temp removal record exceeds its limit');
-  const file = await open(path, 'wx', 0o600);
-  try { await file.writeFile(contents); await file.sync(); } finally { await file.close(); }
-  const parent = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-  try { await parent.sync(); } finally { await parent.close(); }
+  readonly retirementBoundary?: RetirementBoundary;
 }
 
 function renderManifest(proof: TempSubtreeProof): string {
@@ -92,14 +42,6 @@ function renderManifest(proof: TempSubtreeProof): string {
     row.device, row.inode, row.changeNs, row.modifiedNs, row.size, row.mode, row.links,
     row.path === '' ? '-' : Buffer.from(row.path).toString('hex'),
   ].join(' ')).join('\n') + '\n';
-}
-
-async function readJournal(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>) {
-  const bytes = await readPrivate(paths.journal);
-  if (bytes === undefined) return undefined;
-  const journal = journalSchema.parse(JSON.parse(bytes.toString('utf8')));
-  if (!isDeepStrictEqual(journal.claim, claim)) throw new Error('Managed temp removal journal belongs to a different claim');
-  return { journal, hash: digest(bytes) };
 }
 
 export class ManagedTempRemoval {
@@ -110,7 +52,7 @@ export class ManagedTempRemoval {
   readonly #bindNativeToDaemon: boolean;
   readonly #legacyFixture: boolean;
 
-  constructor(authority: ManagedTempAuthority, options: TempRemovalOptions = {}) {
+  constructor(private readonly authority: ManagedTempAuthority, private readonly options: TempRemovalOptions = {}) {
     this.#directory = authority.stateDirectory;
     this.#binary = options.binary ?? fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal', import.meta.url));
     this.#bindNativeToDaemon = options.bindNativeToDaemon ?? false;
@@ -123,7 +65,13 @@ export class ManagedTempRemoval {
         const receipt = await readPrivate(paths.receipt);
         return record?.hash === hash && receipt?.equals(Buffer.from(`REMOVED ${hash}\n`, 'ascii')) === true;
       },
+      prepareCleanupRetirement: (claim, revision, result) =>
+        prepareManagedTempRetirement(this.#directory, claim, revision, result, options.retirementBoundary),
     });
+  }
+
+  retireSettled(): Promise<ManagedTempRetirementReport> {
+    return reconcileManagedTempRetirement(this.authority, this.storage, this.#binary, this.options.retirementBoundary);
   }
 
   async available(scope: ManagedTempScope, identity: Candidate['rootIdentity'], mount: string): Promise<boolean> {

@@ -1,0 +1,248 @@
+import { randomUUID } from 'node:crypto';
+import { constants } from 'node:fs';
+import { link, lstat, mkdir, open, unlink } from 'node:fs/promises';
+import { basename, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { z } from 'zod';
+import type { ManagedTempAuthority } from '../shared/managed-temp-authority.js';
+import { managedExt4Uuid } from '../shared/managed-temp-ext4.js';
+import { managedTempCleanupClaimSchema } from '../shared/managed-temp-ownership.js';
+import type { ManagedTempCleanupClaim, ManagedTempOwnership, RemovalOutcome } from '../shared/managed-temp-ownership.js';
+import { acknowledgeManagedRootPage, readManagedRootPage } from './managed-temp-discovery.js';
+import { managedTempMountId } from './managed-temp-policy.js';
+import { claimPaths, cleanupIdPattern, journalSchema, readRecoveryFile, recoveryDigest } from './managed-temp-recovery-records.js';
+
+const pageSize = 64;
+const markerLimit = 32 * 1024;
+const identity = z.string().regex(/^\d+:\d+:-?\d+:[a-f0-9]{64}$/);
+const markerSchema = z.object({
+  version: z.literal(1),
+  settledRevision: z.number().int().positive().safe(),
+  claim: managedTempCleanupClaimSchema,
+  ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
+  files: z.object({ journal: identity, manifest: identity.optional(), progress: identity.optional(), receipt: identity.optional() }).strict(),
+}).strict();
+type Marker = z.infer<typeof markerSchema>;
+const members = ['manifest', 'progress', 'receipt', 'journal'] as const;
+type Member = typeof members[number];
+type RecoveryFile = NonNullable<Awaited<ReturnType<typeof readRecoveryFile>>>;
+type HeldDirectory = Awaited<ReturnType<typeof openControl>>;
+export type RetirementBoundary = (stage: 'prepare' | 'prepared' | 'unlink' | 'sync', path: string) => void;
+
+async function openControl(path: string) {
+  const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  const verify = async () => {
+    const pinned = await handle.stat({ bigint: true });
+    const named = await lstat(path, { bigint: true });
+    if (!named.isDirectory() || named.dev !== pinned.dev || named.ino !== pinned.ino
+      || named.uid !== BigInt(process.getuid?.() ?? -1) || (named.mode & 0o077n) !== 0n) {
+      throw new Error('Managed temp retirement control directory changed');
+    }
+  };
+  try { await verify(); }
+  catch (error) { await handle.close(); throw error; }
+  return { handle, verify, anchored: `/proc/self/fd/${handle.fd}` };
+}
+
+async function openQueue(control: HeldDirectory) {
+  const path = join(control.anchored, 'sweep-retirement');
+  try { await mkdir(path, { mode: 0o700 }); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+  const queue = await openControl(path);
+  try {
+    // Make the queue name durable before a settlement can rely on a marker in it.
+    await control.handle.sync();
+    return queue;
+  } catch (error) {
+    await queue.handle.close();
+    throw error;
+  }
+}
+
+function journalFrom(file: RecoveryFile, id: string) {
+  const journal = journalSchema.parse(JSON.parse(file.contents.toString('utf8')));
+  if (journal.claim.claimId !== id) throw new Error('Managed temp retirement journal belongs to another claim');
+  return journal;
+}
+
+async function buildMarker(
+  files: ReturnType<typeof claimPaths>, journalFile: RecoveryFile, revision: number, removed: boolean,
+) {
+  const id = basename(files.journal, '.json').slice('sweep-removal-'.length);
+  const journal = journalFrom(journalFile, id);
+  const digest = recoveryDigest(journalFile.contents);
+  const [manifest, progress, receipt] = await Promise.all([
+    readRecoveryFile(files.manifest), readRecoveryFile(files.progress), readRecoveryFile(files.receipt, 256),
+  ]);
+  if (journal.version === 1) {
+    if (!manifest || recoveryDigest(manifest.contents) !== journal.manifestHash || progress !== undefined) {
+      throw new Error('Managed temp retirement manifest or progress does not match its journal');
+    }
+  } else if (manifest !== undefined || !progress || !progress.contents.subarray(0, 96).toString('ascii').startsWith(`INTENT unlink ${digest}\n`)) {
+    throw new Error('Managed temp retirement batch progress does not match its journal');
+  }
+  if (removed ? !receipt?.contents.equals(Buffer.from(`REMOVED ${digest}\n`, 'ascii')) : receipt !== undefined) {
+    throw new Error('Managed temp retirement receipt does not match durable settlement');
+  }
+  return markerSchema.parse({
+    version: 1, claim: journal.claim, settledRevision: revision,
+    ...(journal.ext4Uuid === undefined ? {} : { ext4Uuid: journal.ext4Uuid }),
+    files: {
+      journal: journalFile.identity,
+      ...(manifest === undefined ? {} : { manifest: manifest.identity }),
+      ...(progress === undefined ? {} : { progress: progress.identity }),
+      ...(receipt === undefined ? {} : { receipt: receipt.identity }),
+    },
+  });
+}
+
+function readMarker(file: RecoveryFile, id: string): Marker {
+  const marker = markerSchema.parse(JSON.parse(file.contents.toString('utf8')));
+  if (marker.claim.claimId !== id) throw new Error('Managed temp retirement marker belongs to another claim');
+  return marker;
+}
+
+async function publishMarker(queue: HeldDirectory, path: string, marker: Marker, boundary?: RetirementBoundary) {
+  await queue.verify();
+  const prior = await readRecoveryFile(path, markerLimit);
+  if (prior === undefined) {
+    const contents = JSON.stringify(marker);
+    if (Buffer.byteLength(contents) > markerLimit) throw new Error('Managed temp retirement marker exceeds its limit');
+    boundary?.('prepare', path);
+    const temporary = join(queue.anchored, `.settlement-${randomUUID()}`);
+    const file = await open(temporary, 'wx', 0o600);
+    try {
+      try { await file.writeFile(contents); await file.sync(); } finally { await file.close(); }
+      await link(temporary, path);
+    } finally {
+      await unlink(temporary).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
+    }
+  } else {
+    const saved = readMarker(prior, marker.claim.claimId);
+    if (saved.settledRevision > marker.settledRevision
+      || !isDeepStrictEqual({ ...saved, settledRevision: marker.settledRevision }, marker)) {
+      throw new Error('Managed temp retirement marker differs from the settlement being retried');
+    }
+  }
+  await queue.handle.sync();
+  boundary?.('prepared', path);
+}
+
+export async function prepareManagedTempRetirement(
+  directory: string, claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
+  boundary?: RetirementBoundary,
+): Promise<void> {
+  const control = await openControl(directory);
+  try {
+    const files = claimPaths(control.anchored, claim.claimId);
+    const journal = await readRecoveryFile(files.journal);
+    if (!journal) return;
+    const marker = await buildMarker(files, journal, settledRevision, result !== 'unchanged');
+    if (!isDeepStrictEqual(marker.claim, claim)) throw new Error('Managed temp retirement claim differs from its journal');
+    const queue = await openQueue(control);
+    try { await publishMarker(queue, claimPaths(queue.anchored, claim.claimId).retirement, marker, boundary); }
+    finally { await queue.handle.close(); }
+  } finally {
+    await control.handle.close();
+  }
+}
+
+async function retireRecords(
+  control: HeldDirectory, queue: HeldDirectory, files: ReturnType<typeof claimPaths>, marker: Marker, boundary?: RetirementBoundary,
+) {
+  const markerPath = claimPaths(queue.anchored, marker.claim.claimId).retirement;
+  const saved = await readRecoveryFile(markerPath, markerLimit);
+  if (!saved || !isDeepStrictEqual(readMarker(saved, marker.claim.claimId), marker)) {
+    throw new Error('Managed temp retirement marker changed before removal');
+  }
+  const check = async (member: Member) => {
+    const file = await readRecoveryFile(files[member]);
+    if (file && file.identity !== marker.files[member]) throw new Error(`Managed temp retirement ${member} was replaced`);
+    return file !== undefined;
+  };
+  // Validate the full set before consuming any part of it, and keep the marker through the data fsync.
+  for (const member of members) await check(member);
+  for (const member of members) {
+    await control.verify();
+    await queue.verify();
+    boundary?.('unlink', files[member]);
+    if (await check(member)) await unlink(files[member]);
+  }
+  boundary?.('sync', files.directory);
+  await control.handle.sync();
+  await control.verify();
+  await queue.verify();
+  const current = await readRecoveryFile(markerPath, markerLimit);
+  if (!current || current.identity !== saved.identity) throw new Error('Managed temp retirement marker was replaced');
+  await unlink(markerPath);
+  await queue.handle.sync();
+}
+
+export interface ManagedTempRetirementReport {
+  readonly retired: number;
+  readonly faults: readonly { readonly scopeKey: string; readonly reason: string }[];
+}
+
+export async function reconcileManagedTempRetirement(
+  authority: ManagedTempAuthority, storage: ManagedTempOwnership, binary: string, boundary?: RetirementBoundary,
+): Promise<ManagedTempRetirementReport> {
+  const directory = authority.stateDirectory;
+  const daemon = await authority.daemonScope();
+  const control = await openControl(directory);
+  const faults: { scopeKey: string; reason: string }[] = [];
+  let retired = 0;
+  try {
+    const queue = await openQueue(control);
+    try {
+      const visited = new Set<string>();
+      const sweep = async (legacy: boolean) => {
+        const source = legacy ? control : queue;
+        const scope = { ...daemon, root: legacy ? directory : join(directory, 'sweep-retirement') };
+        const volume = {
+          device: String((await source.handle.stat({ bigint: true })).dev),
+          mount: await managedTempMountId(source.handle.fd),
+        };
+        const page = await readManagedRootPage(directory, scope, volume, binary, pageSize,
+          legacy ? 'retirement-legacy' : 'retirement-queue');
+        for (const name of page.names) {
+          const suffix = legacy ? '.json' : '.retire';
+          if (!name.startsWith('sweep-removal-') || !name.endsWith(suffix)) continue;
+          const id = name.slice('sweep-removal-'.length, -suffix.length);
+          if (!cleanupIdPattern.test(id) || visited.has(id)) continue;
+          visited.add(id);
+          try {
+            const files = claimPaths(control.anchored, id);
+            const markerPath = claimPaths(queue.anchored, id).retirement;
+            const markerFile = await readRecoveryFile(markerPath, markerLimit);
+            if (markerFile) {
+              if (legacy) continue; // Its independent queue cursor owns the retry.
+              const marker = readMarker(markerFile, id);
+              if (await storage.withVacatedCleanupClaim(marker.claim, marker.ext4Uuid, marker.settledRevision,
+                () => retireRecords(control, queue, files, marker, boundary))) retired++;
+            } else if (legacy) {
+              const journalFile = await readRecoveryFile(files.journal);
+              if (!journalFile || !await readRecoveryFile(files.receipt, 256)) continue;
+              const journal = journalFrom(journalFile, id);
+              if (await storage.withVacatedCleanupClaim(journal.claim, journal.ext4Uuid, undefined, async revision => {
+                const marker = await buildMarker(files, journalFile, revision, true);
+                await publishMarker(queue, markerPath, marker, boundary);
+                await retireRecords(control, queue, files, marker, boundary);
+              })) retired++;
+            }
+          } catch (error) {
+            faults.push({ scopeKey: id.split('.')[0] ?? daemon.scopeKey, reason: error instanceof Error ? error.message : String(error) });
+          }
+        }
+        await source.verify();
+        await acknowledgeManagedRootPage(directory, scope, volume, page, binary);
+      };
+      await sweep(false);
+      await sweep(true);
+    } finally {
+      await queue.handle.close();
+    }
+  } finally {
+    await control.handle.close();
+  }
+  return { retired, faults };
+}

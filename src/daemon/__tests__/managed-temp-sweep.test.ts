@@ -247,6 +247,7 @@ test('wide scope pages replay after invalid or unacknowledged cursors and find r
       remove: (observation, proof) => f.removal.remove(observation, proof),
       removeRegisteredBatch: (observation, mount) => f.removal.removeRegisteredBatch(observation, mount),
       recover: (claim, drained) => f.removal.recover(claim, drained),
+      retireSettled: () => f.removal.retireSettled(),
     },
   });
   const changed = await sweep();
@@ -321,6 +322,7 @@ test('a full pressure checkpoint does not stop registered discovery later in the
       remove: (observation, proof) => f.removal.remove(observation, proof),
       removeRegisteredBatch: (observation, mount) => f.removal.removeRegisteredBatch(observation, mount),
       recover: (claim, drained) => f.removal.recover(claim, drained),
+      retireSettled: () => f.removal.retireSettled(),
     },
   });
   assert.ok(report.faults.some(fault => /checkpoint budget exhausted/.test(fault.reason)));

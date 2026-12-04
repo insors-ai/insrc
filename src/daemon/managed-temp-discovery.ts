@@ -24,6 +24,7 @@ const stateLimit = 2048;
 const pageLimit = 4096;
 type Cursor = z.infer<typeof cursor>;
 type Volume = Pick<ManagedTempVolumeSample, 'device' | 'mount'>;
+type CursorMode = 'payload' | 'retirement-queue' | 'retirement-legacy';
 
 export interface ManagedRootPage {
   readonly names: string[];
@@ -35,11 +36,12 @@ export interface ManagedRootPage {
   readonly priorPartial: boolean;
   readonly unsupportedCursor: boolean;
   readonly skippedNames: number;
+  readonly mode: CursorMode;
 }
 
-function recordPath(directory: string, scope: ManagedTempScope): string {
+function recordPath(directory: string, scope: ManagedTempScope, mode: CursorMode): string {
   const key = scopeKey.parse(scope.kind === 'project' ? scope.projectKey : scope.scopeKey);
-  return join(directory, `sweep-discovery-${key}.json`);
+  return join(directory, mode === 'payload' ? `sweep-discovery-${key}.json` : `sweep-${mode}-${key}.json`);
 }
 
 async function readCursor(path: string): Promise<Cursor | 'invalid' | undefined> {
@@ -64,15 +66,18 @@ async function readCursor(path: string): Promise<Cursor | 'invalid' | undefined>
 
 /** The cursor and its look-ahead entry are routing hints. Authority still evaluates every candidate. */
 export async function readManagedRootPage(
-  directory: string, scope: ManagedTempScope, volume: Volume, binary = defaultBinary,
+  directory: string, scope: ManagedTempScope, volume: Volume, binary = defaultBinary, pageSize = pageLimit,
+  mode: CursorMode = 'payload',
 ): Promise<ManagedRootPage> {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > pageLimit) throw new RangeError('Invalid managed temp page size');
   const boot = currentManagedTempClock().boot;
-  const saved = await readCursor(recordPath(directory, scope));
+  const saved = await readCursor(recordPath(directory, scope, mode));
   const prior = saved !== 'invalid' && saved?.boot === boot ? saved : undefined;
   let discarded = saved !== undefined && prior === undefined;
   const read = (position?: Cursor) => execute(binary, [
-    'root-page', scope.root, volume.device, volume.mount,
+    mode === 'payload' ? 'root-page' : 'retirement-page', scope.root, volume.device, volume.mount,
     position?.generation ?? '-', position?.position ?? '-', position?.witness ?? '-',
+    ...(pageSize === pageLimit ? [] : [String(pageSize)]),
   ], { env: {}, timeout: 10_000, maxBuffer: 3 * 1024 * 1024 });
   const { stdout } = await read(prior).catch((error: { code?: number | string }) => {
     if (prior === undefined || error.code !== 22) throw error;
@@ -82,7 +87,7 @@ export async function readManagedRootPage(
   const lines = stdout.trimEnd().split('\n');
   const verified = generation.parse(lines.shift());
   const end = lines.pop();
-  if (lines.length > pageLimit || end === undefined) throw new Error('Managed temp discovery exceeded its page bound');
+  if (lines.length > pageSize || end === undefined) throw new Error('Managed temp discovery exceeded its page bound');
   const names: string[] = [];
   let skippedNames = 0;
   for (const line of lines) {
@@ -95,14 +100,14 @@ export async function readManagedRootPage(
   let next: Cursor | undefined;
   if (end !== 'END' && end !== 'LIMIT') {
     const [tag, position, witness, extra] = end.split(' ');
-    if (tag !== 'NEXT' || extra !== undefined || lines.length !== pageLimit) {
+    if (tag !== 'NEXT' || extra !== undefined || lines.length !== pageSize) {
       throw new Error('Invalid managed temp discovery continuation');
     }
     next = cursor.parse({ version: 1, boot, generation: verified, position, witness });
   }
   return {
     names, generation: verified, boot, next, complete: end === 'END', discarded,
-    priorPartial: !discarded && prior?.partial === true, unsupportedCursor: end === 'LIMIT', skippedNames,
+    priorPartial: !discarded && prior?.partial === true, unsupportedCursor: end === 'LIMIT', skippedNames, mode,
   };
 }
 
@@ -110,8 +115,8 @@ export async function readManagedRootPage(
 export async function acknowledgeManagedRootPage(
   directory: string, scope: ManagedTempScope, volume: Volume, page: ManagedRootPage, binary = defaultBinary, partial = false,
 ): Promise<boolean> {
-  const target = recordPath(directory, scope);
-  const result = await execute(binary, ['root-generation', scope.root, volume.device, volume.mount],
+  const target = recordPath(directory, scope, page.mode);
+  const result = await execute(binary, [page.mode === 'payload' ? 'root-generation' : 'root-identity', scope.root, volume.device, volume.mount],
     { env: {}, timeout: 1000, maxBuffer: 1024 }).catch((error: { code?: number | string }) => {
     if (error.code === 4) return undefined;
     throw error;

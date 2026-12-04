@@ -41,6 +41,7 @@ try {
       remove: (observation, proof) => ask({ op: 'remove', observation, proof }),
       removeRegisteredBatch: (observation, mount) => ask({ op: 'removeRegisteredBatch', observation, mount }),
       recover: claim => ask({ op: 'recover', claim }),
+      retireSettled: () => ask({ op: 'retire' }),
     },
     admitted: scope => ask({ op: 'admit', scope }),
     priorNativeDrained: () => ask({ op: 'drain' }),

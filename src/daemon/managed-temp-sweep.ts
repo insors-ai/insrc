@@ -47,7 +47,7 @@ export interface TempSweepAttempt {
   readonly blockedReason?: string;
 }
 
-export interface ManagedTempSweepBackend extends Pick<ManagedTempRemoval, 'remove' | 'removeRegisteredBatch' | 'recover'> {
+export interface ManagedTempSweepBackend extends Pick<ManagedTempRemoval, 'remove' | 'removeRegisteredBatch' | 'recover' | 'retireSettled'> {
   readonly storage: Pick<ManagedTempRemoval['storage'], 'observe' | 'observeInactivity' | 'listCleanupClaims'>;
 }
 
@@ -105,6 +105,12 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     filesystemId = before.device;
     const priorDrained = await deps.priorNativeDrained();
     if (!priorDrained) throw new Error('Prior managed-temp removal actor has yet to drain');
+    try {
+      const retirement = await removal.retireSettled();
+      for (const problem of retirement.faults) fault(problem.scopeKey, problem.reason);
+    } catch (error) {
+      fault('retirement', errorText(error));
+    }
     const checkpoint = await readManagedTempStability(authority.stateDirectory, before);
     const scopes = new Map(discovered.scopes.map(scope => [keyOf(scope), scope]));
     const dedicated = new Map(discovered.dedicatedExt4?.map(binding => [binding.scopeKey, binding]));

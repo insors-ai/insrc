@@ -178,6 +178,13 @@ export interface ManagedTempCleanupClaim {
   readonly quarantineTarget: RelativeTarget;
 }
 
+export const managedTempCleanupClaimSchema = z.object({
+  claimId: z.string().regex(leaseToken), scope: scopeSchema,
+  rootIdentity: targetIdentitySchema.pick({ device: true, inode: true }),
+  target: claimTargetSchema, identity: targetIdentitySchema.nullable(), claimant: ownerSchema.nullable(),
+  quarantineTarget: claimTargetSchema,
+}).strict();
+
 function cleanupClaim(registry: Registry, claim: Registry['claims'][number]): ManagedTempCleanupClaim {
   return {
     claimId: `${keyOf(registry.scope)}.${claim.id}`,
@@ -210,6 +217,9 @@ interface OwnershipOptions {
   readonly readMounts?: () => string;
   /** Internal verifier supplied by the qualified contained removal implementation. */
   readonly verifyRemovalReceipt?: (claim: ManagedTempCleanupClaim, receipt: string) => Promise<boolean>;
+  readonly prepareCleanupRetirement?: (
+    claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
+  ) => Promise<void>;
   readonly beforeClaimCommit?: () => void;
 }
 
@@ -883,6 +893,38 @@ export class ManagedTempOwnership {
     });
   }
 
+  /** Only a verified registry under its scope guard can prove that the claim is absent. */
+  async withVacatedCleanupClaim(
+    expected: ManagedTempCleanupClaim, ext4Uuid: string | undefined, settledRevision: number | undefined,
+    retire: (revision: number) => Promise<void>,
+  ): Promise<boolean> {
+    const key = keyOf(expected.scope);
+    const token = leaseToken.exec(expected.claimId);
+    if (token?.[1] !== key || !token[2] || !uuid.test(token[2]) || expected.quarantineTarget !== quarantinePrefix + token[2]
+      || expected.claimant === null || expected.identity === null) return false;
+    await this.#verifyScope(expected.scope);
+    const directory = await this.#scopeStorage(key, false);
+    return this.#withGuard(directory, async guard => {
+      const registry = await this.#loadScope(directory, key, guard);
+      if (!isDeepStrictEqual(registry.scope, expected.scope) || registry.rootDevice !== expected.rootIdentity.device
+        || registry.rootInode !== expected.rootIdentity.inode || (registry.version === 4 ? registry.ext4Uuid : undefined) !== ext4Uuid
+        || registry.claims.some(claim => claim.id === token[2])) return false;
+      if (settledRevision === undefined) {
+        // A legacy receipt also needs positive proof of the original and quarantine paths' absence.
+        if (registry.entries.some(entry => overlaps(entry.id, expected.target))
+          || registry.claims.some(claim => overlaps(claim.target, expected.target))
+          || await this.#targetIdentity(registry, expected.target) !== undefined
+          || await this.#targetIdentity(registry, expected.quarantineTarget) !== undefined) return false;
+      } else if (registry.revision < settledRevision) return false;
+      guard.assertOwned();
+      // A previous settlement may have renamed its registry just before a failed directory sync.
+      await syncDirectory(directory);
+      guard.assertOwned();
+      await retire(registry.revision);
+      return true;
+    });
+  }
+
   #verifyRemovalOutcome(result: RemovalOutcome): void {
     if (result !== 'unchanged' && result !== 'unresolved'
       && (result?.kind !== 'removed' || typeof result.receipt !== 'string' || result.receipt.length === 0)) {
@@ -920,6 +962,7 @@ export class ManagedTempOwnership {
       if (quarantine !== undefined || (removed ? current !== undefined : !isDeepStrictEqual(current, claim.identity))) {
         throw new TempOwnershipError('Managed cleanup result does not match the verified target');
       }
+      await this.options.prepareCleanupRetirement?.(recovery, registry.revision + 1, result);
       if (removed) registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
       registry.claims = registry.claims.filter(item => item.id !== id);
       await commitRegistry(directory, registry, guard);

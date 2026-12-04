@@ -494,7 +494,8 @@ static int broker_remove(int argc, char **argv) {
 #include "discovery.h"
 
 int main(int argc, char **argv) {
- if ((argc == 5 && !strcmp(argv[1], "root-generation")) || (argc == 8 && !strcmp(argv[1], "root-page")))
+ if ((argc == 5 && (!strcmp(argv[1], "root-generation") || !strcmp(argv[1], "root-identity")))
+  || ((argc == 8 || argc == 9) && (!strcmp(argv[1], "root-page") || !strcmp(argv[1], "retirement-page"))))
   return discover_scope(argc, argv);
  if (argc == 7 && !strcmp(argv[1], "serve-ext4")) return serve_ext4(argv[2], argv[3], argv[4], argv[5], argv[6]);
  if ((argc == 4 && (!strcmp(argv[1], "probe-ext4") || !strcmp(argv[1], "probe-ext4-batch")))

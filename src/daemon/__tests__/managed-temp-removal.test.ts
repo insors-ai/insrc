@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { copyFile, lstat, mkdir, mkdtemp, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { release, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,9 @@ import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../
 import { currentManagedTempOwner } from '../../shared/managed-temp-ownership.js';
 import { sampleManagedTempVolume } from '../managed-temp-policy.js';
 import { ManagedTempRemoval } from '../managed-temp-removal.js';
+import type { TempRemovalOptions } from '../managed-temp-removal.js';
+import { claimPaths, recoveryDigest } from '../managed-temp-recovery-records.js';
+import { acknowledgeManagedRootPage, readManagedRootPage } from '../managed-temp-discovery.js';
 import { scanManagedTempSubtree } from '../managed-temp-stability.js';
 
 const execute = promisify(execFile);
@@ -52,10 +56,10 @@ async function fixture(t: TestContext, parent = tmpdir(), variant: 'legacy' | 'g
     assert.equal(scan.kind, 'complete');
     return { observation, proof: scan.proof };
   };
-  const reopen = async (helper = binary) => new ManagedTempRemoval(
-    await openManagedTempAuthority(state), { binary: helper, legacyFixture },
+  const reopen = async (helper = binary, options: Pick<TempRemovalOptions, 'retirementBoundary'> = {}) => new ManagedTempRemoval(
+    await openManagedTempAuthority(state), { binary: helper, legacyFixture, ...options },
   );
-  return { root, scope, state, binary, removal, owner, target, child, observe, reopen, lease };
+  return { root, scope, state, binary, removal, owner, target, child, observe, reopen, lease, authority };
 }
 
 async function actor(f: Awaited<ReturnType<typeof fixture>>, script: string, body: string) {
@@ -74,6 +78,136 @@ test('a new evidence pin prevents native removal of the older observation', linu
   await assert.rejects(lstat(helper + '.started'), { code: 'ENOENT' });
   assert.equal(await readFile(f.child, 'utf8'), 'protected data');
   assert.deepEqual(await removal.storage.listCleanupClaims(f.scope), []);
+});
+
+test('settlement and interrupted retirement preserve evidence until a restart can retire exactly that claim', linux, async t => {
+  const f = await fixture(t);
+  const budgetFailure = await f.reopen(f.binary, {
+    retirementBoundary(stage) {
+      if (stage === 'prepare') throw Object.assign(new Error('control record quota exhausted'), { code: 'ENOSPC' });
+    },
+  });
+  const { observation, proof } = await f.observe();
+  const interrupted = await budgetFailure.remove(observation, proof);
+  assert.equal(interrupted.kind, 'unresolved');
+  assert.match(interrupted.reason, /quota exhausted/);
+  const files = claimPaths(f.state, interrupted.claimId);
+  const journal = await readFile(files.journal);
+  const manifest = await readFile(files.manifest);
+  const receipt = await readFile(files.receipt);
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), [JSON.parse(journal.toString()).claim]);
+  assert.equal((await f.removal.retireSettled()).retired, 0, 'a receipt with a live claim cannot retire');
+  assert.deepEqual(await readFile(files.manifest), manifest);
+  assert.deepEqual(await readFile(files.receipt), receipt);
+
+  const [claim] = await f.removal.storage.listCleanupClaims(f.scope);
+  assert.ok(claim);
+  const commitFailure = await f.reopen(f.binary, {
+    retirementBoundary(stage) {
+      if (stage === 'prepared') throw Object.assign(new Error('interrupted before authority commit'), { code: 'EIO' });
+    },
+  });
+  const stillLive = await commitFailure.recover(claim, true);
+  assert.equal(stillLive.kind, 'unresolved');
+  assert.match(stillLive.reason, /before authority commit/);
+  assert.ok(await lstat(claimPaths(join(f.state, 'sweep-retirement'), claim.claimId).retirement));
+  assert.equal((await f.removal.retireSettled()).retired, 0, 'a durable marker cannot retire a live claim');
+  assert.deepEqual(await readFile(files.receipt), receipt);
+  assert.equal((await f.removal.recover(claim, true)).kind, 'removed');
+  assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), []);
+  const wrong = claimPaths(f.state, `${f.scope.projectKey}.${randomUUID()}`);
+  await writeFile(wrong.receipt, receipt, { mode: 0o600 });
+
+  const unlinkFailure = await f.reopen(f.binary, {
+    retirementBoundary(stage, path) {
+      if (stage === 'unlink' && path.endsWith('.receipt')) throw Object.assign(new Error('control unlink interrupted'), { code: 'EIO' });
+    },
+  });
+  const partial = await unlinkFailure.retireSettled();
+  assert.equal(partial.retired, 0);
+  assert.match(partial.faults[0]?.reason ?? '', /unlink interrupted/);
+  await assert.rejects(lstat(files.manifest), { code: 'ENOENT' });
+  assert.deepEqual(await readFile(files.journal), journal);
+  assert.deepEqual(await readFile(files.receipt), receipt);
+
+  assert.equal((await (await f.reopen()).retireSettled()).retired, 1);
+  for (const path of [files.journal, files.manifest, files.receipt, files.progress]) {
+    await assert.rejects(lstat(path), { code: 'ENOENT' });
+  }
+  assert.deepEqual(await readdir(join(f.state, 'sweep-retirement')), []);
+  assert.deepEqual(await readFile(wrong.receipt), receipt);
+});
+
+test('bounded retirement pages survive restart and preserve foreign legacy records', linux, async t => {
+  const f = await fixture(t);
+  const queue = join(f.state, 'sweep-retirement');
+  await mkdir(queue, { mode: 0o700 });
+  for (let i = 0; i < 135; ++i) await writeFile(join(queue, `padding-${i}`), 'other', { mode: 0o600 });
+  const { observation, proof } = await f.observe();
+  const result = await f.removal.remove(observation, proof);
+  assert.equal(result.kind, 'removed');
+  const files = claimPaths(f.state, result.claimId);
+  const marker = claimPaths(queue, result.claimId).retirement;
+  const scope = { ...await f.authority.daemonScope(), root: queue };
+  const volume = await sampleManagedTempVolume(scope);
+  const first = await readManagedRootPage(f.state, scope, volume, f.binary, 64, 'retirement-queue');
+  assert.ok(first.next);
+  if (first.names.includes(marker.split('/').at(-1) ?? '')) {
+    // Model a previous pass that deferred this marker and acknowledged the rest of its page.
+    assert.equal(await acknowledgeManagedRootPage(f.state, scope, volume, first, f.binary), true);
+  }
+  assert.equal((await f.removal.retireSettled()).retired, 0);
+  // Mutating payload discovery cannot invalidate the independent control directory position.
+  await writeFile(join(f.scope.root, 'new-payload'), 'unrelated', { mode: 0o600 });
+  let retired = 0;
+  for (let pass = 0; pass < 3 && retired === 0; ++pass) retired += (await (await f.reopen()).retireSettled()).retired;
+  assert.equal(retired, 1);
+  await assert.rejects(lstat(files.receipt), { code: 'ENOENT' });
+  assert.equal(await readFile(join(f.scope.root, 'new-payload'), 'utf8'), 'unrelated');
+
+  const lease = await f.removal.storage.allocate(f.scope, 'evidence', f.owner);
+  await f.removal.storage.release(lease.leaseId, f.owner);
+  const legacy = await f.removal.storage.observe(f.scope, lease.entry.id);
+  assert.equal(legacy.kind, 'registered');
+  const scan = await scanManagedTempSubtree(legacy, await sampleManagedTempVolume(f.scope));
+  assert.equal(scan.kind, 'complete');
+  const removed = await f.removal.remove(legacy, scan.proof);
+  assert.equal(removed.kind, 'removed');
+  const old = claimPaths(f.state, removed.claimId);
+  await rm(claimPaths(queue, removed.claimId).retirement);
+  const oldJournal = JSON.parse(await readFile(old.journal, 'utf8'));
+  const foreignId = `${f.scope.projectKey}.${randomUUID()}`;
+  const foreign = claimPaths(f.state, foreignId);
+  const foreignJournal = JSON.stringify({
+    ...oldJournal, claim: { ...oldJournal.claim, claimId: foreignId, rootIdentity: { device: '0', inode: '1' },
+      quarantineTarget: `.insrc-quarantine-${foreignId.split('.')[1]}` },
+  });
+  await writeFile(foreign.journal, foreignJournal, { mode: 0o600 });
+  await writeFile(foreign.receipt, `REMOVED ${recoveryDigest(foreignJournal)}\n`, { mode: 0o600 });
+  await copyFile(old.manifest, foreign.manifest);
+  for (let pass = 0; pass < 4 && await lstat(old.receipt).catch(() => undefined); ++pass) await (await f.reopen()).retireSettled();
+  await assert.rejects(lstat(old.receipt), { code: 'ENOENT' });
+  assert.equal(await readFile(foreign.journal, 'utf8'), foreignJournal);
+  assert.equal(await readFile(foreign.receipt, 'utf8'), `REMOVED ${recoveryDigest(foreignJournal)}\n`);
+});
+
+test('a replaced recovery file prevents retirement of the entire settled set', linux, async t => {
+  const f = await fixture(t);
+  const { observation, proof } = await f.observe();
+  const result = await f.removal.remove(observation, proof);
+  assert.equal(result.kind, 'removed');
+  const files = claimPaths(f.state, result.claimId);
+  const original = await readFile(files.manifest);
+  const receipt = await readFile(files.receipt);
+  await rename(files.manifest, files.manifest + '.original');
+  await writeFile(files.manifest, original, { mode: 0o600 });
+
+  const retirement = await f.removal.retireSettled();
+  assert.equal(retirement.retired, 0);
+  assert.match(retirement.faults[0]?.reason ?? '', /manifest was replaced/);
+  assert.deepEqual(await readFile(files.manifest), original);
+  assert.deepEqual(await readFile(files.receipt), receipt);
+  assert.ok(await lstat(files.journal));
 });
 
 test('the native handoff rejects descendant mutation and scope replacement', linux, async t => {

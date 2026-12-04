@@ -22,7 +22,7 @@ export type SweepOperation =
   | { readonly op: 'remove'; readonly observation: RegisteredObservation | ProvenAbsentObservation; readonly proof: TempSubtreeProof }
   | { readonly op: 'removeRegisteredBatch'; readonly observation: RegisteredObservation; readonly mount: string }
   | { readonly op: 'recover'; readonly claim: ManagedTempCleanupClaim }
-  | { readonly op: 'drain' };
+  | { readonly op: 'drain' | 'retire' };
 
 export type SweepRequest = SweepOperation & { readonly id: number };
 
@@ -98,6 +98,9 @@ export class ManagedTempSweepService {
         case 'claims': return removal.storage.listCleanupClaims(request.scope);
         case 'observe': return removal.storage.observe(request.scope, request.target);
         case 'drain': drained = await removal.priorActorDrained(); return drained;
+        case 'retire':
+          if (!drained) throw new Error('Prior managed temp actor has not drained');
+          return removal.retireSettled();
         case 'recover': return removal.recover(request.claim, drained);
         case 'remove':
           if (!drained) throw new Error('Prior managed temp actor has not drained');

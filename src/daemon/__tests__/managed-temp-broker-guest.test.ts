@@ -138,6 +138,7 @@ test('the ext4 sweep resumes large registered cleanup under one claim across bro
     'PASS: a substitute volume cannot resume or settle a pending batch',
     'PASS: the original claim survives broker restart and settles after bounded batches',
     'PASS: the pressure sweep preserves unregistered payloads during registered cleanup',
+    'PASS: durable ext4 settlement authorizes retirement of its batch recovery records',
     'PASS: ambiguous intent preserves the quarantined tree, claim, and writer seal',
   ]);
 });

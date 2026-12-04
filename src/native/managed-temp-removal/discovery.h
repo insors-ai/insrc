@@ -44,18 +44,33 @@ static struct dirent *next_discovery_entry(DIR *stream) {
  }
 }
 
+/* Recovery-record discovery visits mutable control files. Its continuation
+ * still requires the same directory and next-name witness, but a change to
+ * another record does not invalidate the entire page sequence. */
+static void discovery_identity(const char *generation, char out[DISCOVERY_GENERATION]) {
+ const char *end = generation;
+ for (int i = 0; i < 4; ++i) end = strchr(end, ':') + 1;
+ snprintf(out, DISCOVERY_GENERATION, "%.*s0:0:0:0:0:0", (int)(end - generation), generation);
+}
+
 static int discover_scope(int argc, char **argv) {
  uint64_t device;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &expected_mount)) return 2;
+ uint64_t page_size = DISCOVERY_PAGE;
+ if (argc == 9 && (!parse_id(argv[8], &page_size) || !page_size || page_size > DISCOVERY_PAGE)) return 2;
  int fd = open(argv[2], O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
  char generation[DISCOVERY_GENERATION], checked[DISCOVERY_GENERATION];
+ char continuation[DISCOVERY_GENERATION];
+ int retirement = !strcmp(argv[1], "retirement-page") || !strcmp(argv[1], "root-identity");
  int seekable = 0;
  if (fd < 0) return 4;
- if (!directory_generation(fd, device, generation, argc == 8 ? &seekable : NULL)) { close(fd); return 4; }
+ if (!directory_generation(fd, device, generation, argc == 5 ? NULL : &seekable)) { close(fd); return 4; }
+ if (retirement) discovery_identity(generation, continuation);
+ else strcpy(continuation, generation);
  if (argc == 5) {
   int ok = still_named(fd, -1, argv[2]);
   close(fd);
-  return ok && puts(generation) >= 0 ? 0 : 4;
+  return ok && puts(continuation) >= 0 ? 0 : 4;
  }
  DIR *stream = fdopendir(fd);
  if (!stream) { close(fd); return 4; }
@@ -63,7 +78,7 @@ static int discover_scope(int argc, char **argv) {
  struct dirent *entry;
  if (strcmp(argv[5], "-")) {
   uint64_t position;
-  if (!seekable || strcmp(argv[5], generation) || !parse_id(argv[6], &position) || !position || position > LONG_MAX) {
+  if (!seekable || strcmp(argv[5], continuation) || !parse_id(argv[6], &position) || !position || position > LONG_MAX) {
    closedir(stream);
    return DISCOVERY_STALE;
   }
@@ -75,11 +90,11 @@ static int discover_scope(int argc, char **argv) {
   }
  } else entry = next_discovery_entry(stream);
 
- int ok = puts(generation) >= 0;
+ int ok = puts(continuation) >= 0;
  long position = 0;
- for (int count = 0; ok && entry && count < DISCOVERY_PAGE; ++count) {
+ for (uint64_t count = 0; ok && entry && count < page_size; ++count) {
   ok = discovery_name(entry->d_name, encoded) && puts(encoded) >= 0;
-  if (seekable && count == DISCOVERY_PAGE - 1) position = telldir(stream);
+  if (seekable && count == page_size - 1) position = telldir(stream);
   entry = next_discovery_entry(stream);
  }
  ok = ok && (entry || errno == 0);

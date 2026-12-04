@@ -31,7 +31,7 @@ import javax.swing.ListSelectionModel
  */
 class DebugConfigurable : InsrcOpsConfigurable(), DebugPageHost {
 
-    private val statusReader = DebugStatusCardReader()
+    private val statusReader = DebugStatusCardReader.production()
 
     override fun pageTitle(): String = "Debug"
 

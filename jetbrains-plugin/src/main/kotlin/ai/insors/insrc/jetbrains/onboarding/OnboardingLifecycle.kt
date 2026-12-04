@@ -3,10 +3,15 @@ package ai.insors.insrc.jetbrains.onboarding
 import ai.insors.insrc.jetbrains.PluginLifecycle
 import ai.insors.insrc.jetbrains.ProjectContext
 import ai.insors.insrc.jetbrains.daemon.DaemonGateway
+import ai.insors.insrc.jetbrains.daemon.DaemonGatewayImpl
 import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.DaemonUnavailableException
+import ai.insors.insrc.jetbrains.daemon.SelectedDaemonRpc
 import ai.insors.insrc.jetbrains.host.AiHostAdapter
 import ai.insors.insrc.jetbrains.host.AiHostAdapterImpl
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 
 /**
@@ -39,30 +44,44 @@ class OnboardingLifecycle(
 ) : PluginLifecycle {
 
     private val log = logger<OnboardingLifecycle>()
+    private var bindingProvider: (() -> DaemonBinding?)? = null
+    private var gatewayForBinding: ((DaemonBinding) -> DaemonGateway)? = null
+
+    internal fun bind(binding: () -> DaemonBinding?, scopedGateway: (DaemonBinding) -> DaemonGateway = { observed ->
+        DaemonGatewayImpl(SelectedDaemonRpc({ binding()?.takeIf { it == observed } }))
+    }) = apply {
+        bindingProvider = binding
+        gatewayForBinding = scopedGateway
+    }
 
     override fun onProjectOpened(ctx: ProjectContext) {
+        val provider = bindingProvider
+        val binding = provider?.invoke()
+        if (provider != null && binding == null) return
+        val selectedGateway = if (binding == null) gateway else requireNotNull(gatewayForBinding)(binding)
+        val stillSelected = { provider == null || provider() == binding }
         // Detection + the registration probe run off the EDT so project opening is never blocked.
         execute {
             try {
-                evaluate(ctx)
+                if (stillSelected()) evaluate(ctx, selectedGateway, stillSelected)
             } catch (t: Throwable) {
                 log.warn("insrc: onboarding evaluation failed for ${ctx.projectRootPath}", t)
             }
         }
     }
 
-    private fun evaluate(ctx: ProjectContext) {
+    private fun evaluate(ctx: ProjectContext, selectedGateway: DaemonGateway, stillSelected: () -> Boolean) {
         val hosts = adapter.detectPresent()
         if (hosts.isEmpty()) return // no AI host present -> no visible action, re-checked on later opens (ac3)
 
         val registered = try {
-            gateway.isProjectRegistered(ctx.projectRootPath)
+            selectedGateway.isProjectRegistered(ctx.projectRootPath)
         } catch (e: DaemonUnavailableException) {
             // Daemon unreachable -> show no offer this session; the lifecycle re-checks on a later open.
             log.warn("insrc: could not check registration state for ${ctx.projectRootPath}", e)
             return
         }
-        if (registered) return // already enabled -> nothing to offer (ac2)
+        if (registered || !stillSelected()) return
 
         // Nothing is registered until the developer clicks Enable (ac1/ac2/lc1); the accept-callback
         // runs the strict repo.add off the EDT. A catch-all guards the executor runnable (mirroring
@@ -71,24 +90,25 @@ class OnboardingLifecycle(
         offer.offerEnable(ctx.projectRootPath) {
             execute {
                 try {
-                    register(ctx.projectRootPath)
+                    if (stillSelected()) register(ctx.projectRootPath, selectedGateway, stillSelected)
                 } catch (t: Throwable) {
                     log.warn("insrc: enabling project ${ctx.projectRootPath} failed", t)
-                    runCatching { notify("insrc could not enable this project.") }
+                    if (stillSelected()) runCatching { notify("insrc could not enable this project.") }
                 }
             }
         }
     }
 
     /** The offer accept-callback: register via sc2's strict repo.add and report the outcome. */
-    private fun register(projectRootPath: String) {
+    private fun register(projectRootPath: String, selectedGateway: DaemonGateway, stillSelected: () -> Boolean) {
         val result = try {
-            gateway.registerProject(projectRootPath)
+            selectedGateway.registerProject(projectRootPath)
         } catch (e: DaemonUnavailableException) {
             log.warn("insrc: could not reach the daemon to enable $projectRootPath", e)
-            notify("insrc could not reach the daemon to enable this project.")
+            if (stillSelected()) notify("insrc could not reach the daemon to enable this project.")
             return
         }
+        if (!stillSelected()) return
         if (result.registered) {
             notify("insrc enabled for this project.")
         } else {
@@ -118,13 +138,14 @@ class OnboardingLifecycle(
          * real sc3 [AiHostAdapterImpl], the IDE notification offer, and IDE info notifications.
          */
         fun production(): OnboardingLifecycle {
-            val gateway = com.intellij.openapi.components.service<DaemonGatewayService>()
+            val gateway = service<DaemonGatewayService>()
+            val daemon = service<ManagedDaemonService>()
             return OnboardingLifecycle(
                 gateway = gateway,
                 adapter = AiHostAdapterImpl(),
                 offer = NotificationOnboardingOffer,
                 notify = ::showInfoNotification,
-            )
+            ).bind({ daemon.state().binding })
         }
 
         private fun showInfoNotification(message: String) {

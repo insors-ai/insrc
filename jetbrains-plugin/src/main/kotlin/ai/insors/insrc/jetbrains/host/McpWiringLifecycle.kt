@@ -2,6 +2,7 @@ package ai.insors.insrc.jetbrains.host
 
 import ai.insors.insrc.jetbrains.PluginLifecycle
 import ai.insors.insrc.jetbrains.ProjectContext
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
 import com.intellij.openapi.diagnostic.logger
 
 /**
@@ -25,20 +26,29 @@ class McpWiringLifecycle(
 ) : PluginLifecycle {
 
     private val log = logger<McpWiringLifecycle>()
+    private var bindingProvider: (() -> DaemonBinding?)? = null
 
-    override fun onProjectOpened(ctx: ProjectContext) {
+    @Synchronized override fun onProjectOpened(ctx: ProjectContext) {
+        val provider = bindingProvider
+        val binding = provider?.invoke()
+        if (provider != null && binding == null) return
         val hosts = adapter.detectPresent()
-        if (hosts.isEmpty()) return // no AI host present -> no-op (re-check on later opens is S005)
-
-        val launchTarget = launchTargetProvider()
-        val entry = InsrcMcpRegistration.composeServerEntry(ctx.projectRootPath, launchTarget) ?: return
+        if (hosts.isEmpty()) return
+        val entry = when (binding) {
+            is DaemonBinding.Managed -> InsrcMcpRegistration.composeManagedServerEntry(ctx.projectRootPath, binding)
+            is DaemonBinding.Legacy -> InsrcMcpRegistration.composeServerEntry(ctx.projectRootPath, InsrcMcpLaunchTarget.resolve(binding.endpoint.parent))
+            null -> InsrcMcpRegistration.composeServerEntry(ctx.projectRootPath, launchTargetProvider())
+        } ?: return
         for (host in hosts) {
+            if (provider != null && provider() != binding) return
             runCatching { adapter.writeMcpRegistration(host, entry) }
                 .onFailure { e ->
                     log.warn("insrc: failed to wire mcp registration for ${host.kind} at ${host.mcpConfigPath}", e)
                 }
         }
     }
+
+    internal fun bind(binding: () -> DaemonBinding?) = apply { bindingProvider = binding }
 
     /** Uninstall cleanup is S005's concern; S002 does nothing here. */
     override fun onPluginUninstalled() {

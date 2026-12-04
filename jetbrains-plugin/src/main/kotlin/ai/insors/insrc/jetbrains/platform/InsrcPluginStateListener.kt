@@ -3,6 +3,7 @@ package ai.insors.insrc.jetbrains.platform
 import ai.insors.insrc.jetbrains.InsrcPlugin
 import ai.insors.insrc.jetbrains.LifecycleBroadcaster
 import ai.insors.insrc.jetbrains.PluginStateEvent
+import ai.insors.insrc.jetbrains.ProjectContexts
 import ai.insors.insrc.jetbrains.UninstallPolicy
 import ai.insors.insrc.jetbrains.host.McpWiringLifecycle
 import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
@@ -12,7 +13,10 @@ import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.ide.plugins.PluginInstaller
 import com.intellij.ide.plugins.PluginStateListener
 import com.intellij.openapi.components.service
+import com.intellij.openapi.application.ApplicationInfo
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.project.ProjectManager
+import com.intellij.util.concurrency.AppExecutorUtil
 import org.jetbrains.annotations.TestOnly
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -99,10 +103,26 @@ internal object AppScopedConsumers {
     /** Idempotent: registers the five consumers on the first call, no-ops after. */
     fun ensureRegistered() = guard.run {
         PluginInstaller.addStateListener(InsrcPluginStateListener())
-        service<ManagedDaemonService>().activate()
-        LifecycleBroadcaster.register(McpWiringLifecycle())
+        val daemon = service<ManagedDaemonService>()
+        val mcp = McpWiringLifecycle().bind { daemon.state().binding }
+        val onboarding = OnboardingLifecycle.production()
+        LifecycleBroadcaster.register(mcp)
         LifecycleBroadcaster.register(SteeringInjectionLifecycle())
-        LifecycleBroadcaster.register(OnboardingLifecycle.production())
+        LifecycleBroadcaster.register(onboarding)
+        daemon.onBindingChange {
+            val binding = daemon.state().binding
+            if (binding != null) AppExecutorUtil.getAppExecutorService().execute {
+                val product = ApplicationInfo.getInstance().build.productCode
+                for (project in ProjectManager.getInstance().openProjects) {
+                    if (daemon.state().binding != binding) break
+                    if (project.isDisposed) continue
+                    val context = ProjectContexts.of(project.basePath, product) ?: continue
+                    mcp.onProjectOpened(context)
+                    onboarding.onProjectOpened(context)
+                }
+            }
+        }
+        daemon.activate()
     }
 
     /**

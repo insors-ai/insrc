@@ -5,6 +5,8 @@ import ai.insors.insrc.jetbrains.daemon.ConnectionLaneException
 import ai.insors.insrc.jetbrains.daemon.PersistentDaemonLane
 import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.RegisteredReposResult
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.intellij.openapi.Disposable
@@ -20,7 +22,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Actual Project identity is supplied by the platform container, never a JSON owner hint. */
 @Service(Service.Level.PROJECT)
 class ConnectionsSessionService(@Transient private val project: Project) : Disposable {
-    @Transient private var owner = ConnectionsSessionOwner(alive = { !project.isDisposed && !serviceDisposed })
+    @Transient private val daemon = service<ManagedDaemonService>()
+    @Transient private var owner = ConnectionsSessionOwner(ConnectionOwnerPorts(daemonBinding = { daemon.state().binding }),
+        alive = { !project.isDisposed && !serviceDisposed })
+    @Transient private val bindingChanges = daemon.onBindingChange { owner.refreshDaemonBinding() }
     @Transient private var mutationOwner: ProjectMutationOwner? = null
     @Transient private var removalOwner: ConnectionRemovals? = null
     @Transient private var managerOwner: ConnectionsManagerGateway? = null
@@ -100,6 +105,7 @@ class ConnectionsSessionService(@Transient private val project: Project) : Dispo
     fun onTemporaryInvalidated(listener: () -> Unit): AutoCloseable = owner.onTemporaryInvalidated(listener)
     override fun dispose() {
         synchronized(this){if(serviceDisposed)return;serviceDisposed=true;managerOwner?.close();testRevocation?.close();draftTests?.close();removalOwner?.close();mutationOwner?.revocation?.close();mutationOwner?.controller?.close()}
+        bindingChanges.close()
         owner.close()
     }
     fun whenDisposed(): CompletionStage<Void> = CompletableFuture.allOf(owner.whenDisposed().toCompletableFuture(),mutationOwner?.controller?.whenDisposed()?.toCompletableFuture()?:CompletableFuture.completedFuture(null),managerOwner?.whenDisposed()?.toCompletableFuture()?:CompletableFuture.completedFuture(null))
@@ -116,6 +122,7 @@ internal data class ConnectionOwnerPorts(
     val openLane: () -> PersistentDaemonLane = { PersistentDaemonLane.open() },
     val now: () -> Long = { System.nanoTime() / 1_000_000 },
     val timer: ((() -> Unit, Long) -> AutoCloseable)? = null,
+    val daemonBinding: (() -> DaemonBinding?)? = null,
 )
 private data class SessionAuthority(val sessionHandle: String, val capability: String, val daemonEpoch: String) {
     fun payload() = JsonObject().apply { addProperty("sessionHandle",sessionHandle);addProperty("capability",capability);addProperty("daemonEpoch",daemonEpoch) }
@@ -150,12 +157,57 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
     private var heartbeat:AutoCloseable?=null
     private var expiry:AutoCloseable?=null
     @Volatile private var disposal=CompletableFuture.completedFuture<Void>(null)
+    private var daemonBinding = ports.daemonBinding?.invoke()
+    private val bindingRevision = AtomicLong()
+    @Volatile private var retiringBinding = false
     val view:ConnectionOwnerView get()=ConnectionOwnerView(status,root,epoch,generation.get())
-    private fun admit(root:String?=null) {if(disposed||!alive())throw ConnectionOwnerException("disposed");if(root!=null&&root !in roots)throw ConnectionOwnerException("invalid-request")}
+    private fun admit(root:String?=null) {
+        if(disposed||!alive())throw ConnectionOwnerException("disposed")
+        refreshDaemonBinding()
+        if (retiringBinding) throw ConnectionOwnerException("offline")
+        if(root!=null&&root !in roots)throw ConnectionOwnerException("invalid-request")
+    }
+
+    fun refreshDaemonBinding() {
+        val current = ports.daemonBinding ?: return
+        synchronized(lock) {
+            val next = current()
+            if (disposed || retiringBinding || next == daemonBinding) return
+            // Retire the old socket lanes and authority before the replacement can admit work.
+            val previousEndpoint = daemonBinding?.endpoint
+            daemonBinding = next
+            bindingRevision.incrementAndGet()
+            generation.incrementAndGet()
+            cancelTimers()
+            control = null
+            authority = null
+            deadline = 0
+            epoch = null
+            featureSnapshots.clear()
+            if (previousEndpoint != next?.endpoint) {
+                roots = emptySet()
+                root = null
+            }
+            status = if (next == null) "offline" else "idle"
+            data.clear()
+            saved.clear()
+            retiringBinding = true
+            try {
+                owned.forEach { it.close() }
+            } finally {
+                retiringBinding = false
+            }
+        }
+        invalidations.forEach { runCatching { it() } }
+        emit()
+    }
+
     private fun openLane():PersistentDaemonLane = synchronized(lock) {
         admit();owned.removeIf{it.isClosed&&it.awaitClosed(0)}
         if(owned.size>=256)throw ConnectionOwnerException("offline")
-        ports.openLane().also{owned.add(it)}
+        val lane = if (ports.daemonBinding == null) ports.openLane()
+            else PersistentDaemonLane.open(daemonBinding?.endpoint ?: throw ConnectionOwnerException("offline"))
+        lane.also { owned.add(it) }
     }
     fun onChange(listener:(ConnectionOwnerView)->Unit):AutoCloseable {admit();listeners.add(listener);return AutoCloseable{listeners.remove(listener)}}
     fun onTemporaryInvalidated(listener:()->Unit):AutoCloseable {admit();invalidations.add(listener);return AutoCloseable{invalidations.remove(listener)}}
@@ -221,7 +273,22 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
     }
     private fun <T> submit(block:()->T):CompletableFuture<T> {
         val result=CompletableFuture<T>()
-        try {admit();pending.add(result);worker.execute {try{admit();result.complete(block())}catch(e:Throwable){result.completeExceptionally(e)}finally{pending.remove(result)}}}
+        try {
+            admit()
+            val revision = bindingRevision.get()
+            pending.add(result)
+            worker.execute {
+                try {
+                    admit()
+                    if (bindingRevision.get() != revision) throw ConnectionOwnerException("stale-view")
+                    result.complete(block())
+                } catch (e: Throwable) {
+                    result.completeExceptionally(e)
+                } finally {
+                    pending.remove(result)
+                }
+            }
+        }
         catch(e:Exception){pending.remove(result);result.completeExceptionally(if(e is RejectedExecutionException)ConnectionOwnerException("offline")else e)}
         return result
     }
@@ -287,6 +354,7 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
     private fun request(root:String,identity:ConnectionOwnerView?,method:String,value:JsonElement,temporary:Boolean):ConnectionLaneCall {
         val result=CompletableFuture<JsonElement>();val callLock=Any();var actual:ConnectionLaneCall?=null;var canceled=false
         val copy=try{params(root,method,value,temporary)}catch(e:Exception){result.completeExceptionally(e);return ConnectionLaneCall(result.minimalCompletionStage()){false}}
+        val revision = bindingRevision.get()
         submit {
             admit(root)
             val lane=if(temporary) {
@@ -295,12 +363,22 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
                 if(status!="ready"||authority==null)throw ConnectionOwnerException("expired")
                 data[root]?.takeUnless{it.isClosed}?:throw ConnectionOwnerException("offline")
             }else synchronized(lock){admit(root);saved[root]?.takeUnless{it.isClosed}?:run{if(!saved.containsKey(root)&&saved.size>=64)throw ConnectionOwnerException("offline");openLane().also{saved[root]=it}}}
-            synchronized(callLock){if(canceled)throw ConnectionLaneException("canceled",false);lane.request(method,copy).also{actual=it}}
+            synchronized(lock) {
+                admit(root)
+                if (bindingRevision.get() != revision) throw ConnectionLaneException("stale-view", false)
+                synchronized(callLock){if(canceled)throw ConnectionLaneException("canceled",false);lane.request(method,copy).also{actual=it}}
+            }
         }.whenComplete{_,error->
             // Disposal can race between lane.request() and admission-future completion.
             // Once created, only the lane's own outcome can classify whether bytes were written.
             val created=synchronized(callLock){actual}
-            if(created!=null)created.result.whenComplete{answer,failure->if(failure!=null)result.completeExceptionally(failure)else result.complete(answer)}
+            if (created != null) created.result.whenComplete { answer, failure ->
+                when {
+                    failure != null -> result.completeExceptionally(failure)
+                    bindingRevision.get() != revision -> result.completeExceptionally(ConnectionLaneException("stale-view", true))
+                    else -> result.complete(answer)
+                }
+            }
             else if(error!=null)result.completeExceptionally(error)
         }
         return ConnectionLaneCall(result.minimalCompletionStage()) {synchronized(callLock){if(result.isDone)false else actual?.cancel()?:run{canceled=true;result.completeExceptionally(ConnectionLaneException("canceled",false));true}}}

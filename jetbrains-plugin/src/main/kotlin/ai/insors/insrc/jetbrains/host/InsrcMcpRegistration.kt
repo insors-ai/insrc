@@ -1,5 +1,6 @@
 package ai.insors.insrc.jetbrains.host
 
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
@@ -12,8 +13,8 @@ import java.nio.file.Path
  * of sc3: consumers see only [AiHostAdapter]; this is the private content S002
  * installs under the `mcpServers.insrc` key of each host's mcp config.
  *
- * The registration launches ONLY the existing stdio insrc-mcp server
- * (`/bin/bash <scripts/insrc-mcp>`), never a cloud/REST endpoint (k1, ac4). It
+ * Registration launches the local stdio server with the verified private runtime
+ * for managed installations or the existing shell wrapper for legacy installations. It
  * scopes to the active project by setting the server's working directory
  * (`cwd`) to the project root: resolve-repo (src/mcp/resolve-repo.ts) resolves
  * the session repo by matching the process CWD against the daemon's live repo
@@ -50,11 +51,23 @@ object InsrcMcpRegistration {
             log.warn("insrc: insrc-mcp launch target not resolved — skipping mcp registration for $projectRootPath")
             return null
         }
-        val args = com.google.gson.JsonArray().apply { add(launchTargetPath) }
+        return compose(projectRootPath, "/bin/bash", listOf(launchTargetPath))
+    }
+
+    internal fun composeManagedServerEntry(projectRootPath: String, binding: DaemonBinding.Managed): String? {
+        val entry = binding.selected.mcpEntry ?: return null
+        return compose(projectRootPath, "/usr/bin/env", listOf(
+            "-u", "NODE_OPTIONS", "-u", "NODE_PATH", "-u", "NODE_COMPILE_CACHE",
+            "INSRC_HOME=${binding.location.home}", "INSRC_INSTALLATION_ID=${binding.location.installationId}",
+            binding.selected.node.toString(), entry.toString(),
+        ))
+    }
+
+    private fun compose(projectRootPath: String, command: String, arguments: List<String>): String {
+        val args = com.google.gson.JsonArray().apply { arguments.forEach { add(it) } }
         val entry = JsonObject().apply {
-            // Local stdio server only — shell launching the verified owned-runtime wrapper.
-            // No "url"/http(s) endpoint: reasoning stays on the host's CLI-OAuth path (k1).
-            add("command", JsonPrimitive("/bin/bash"))
+            // Local stdio server. Reasoning stays on the host's CLI-OAuth path.
+            add("command", JsonPrimitive(command))
             add("args", args)
             // Per-project scoping via CWD (resolve-repo session-cwd match), NOT a
             // baked INSRC_REPO env default and NOT an inert --repo argv (k3, ac2).
@@ -72,12 +85,11 @@ object InsrcMcpRegistration {
  * (S003) provisions the backend, and a later project-open re-composes.
  */
 object InsrcMcpLaunchTarget {
-    private fun daemonHome(): Path =
-        Path.of(System.getProperty("user.home")).resolve(".insrc").resolve("daemon")
-
     /** Absolute path to `scripts/insrc-mcp`, or `null` when absent. */
-    fun resolve(): String? {
-        val target = daemonHome().resolve("scripts/insrc-mcp")
+    fun resolve(): String? = resolve(Path.of(System.getProperty("user.home"), ".insrc"))
+
+    internal fun resolve(home: Path): String? {
+        val target = home.resolve("daemon/scripts/insrc-mcp")
         return if (Files.exists(target)) target.toAbsolutePath().toString() else null
     }
 }

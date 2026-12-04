@@ -5,6 +5,7 @@ import com.intellij.openapi.components.Service
 import com.intellij.util.concurrency.AppExecutorUtil
 import java.nio.file.Path
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -39,6 +40,7 @@ internal class InstallerStartup(
 ) : AutoCloseable {
     private val observing = AtomicBoolean()
     private val starting = AtomicBoolean()
+    private val bindingListeners = CopyOnWriteArrayList<() -> Unit>()
     private var startupChecked = false
     @Volatile private var closed = false
     private var poll: ScheduledFuture<*>? = null
@@ -51,6 +53,11 @@ internal class InstallerStartup(
 
     fun requestRefresh() {
         if (!closed) scheduler.execute(::observe)
+    }
+
+    @Synchronized fun onBindingChange(listener: () -> Unit): AutoCloseable {
+        if (!closed) bindingListeners.add(listener)
+        return AutoCloseable { bindingListeners.remove(listener) }
     }
 
     private fun observe() {
@@ -102,14 +109,19 @@ internal class InstallerStartup(
         }
     }
 
-    @Synchronized private fun publish(next: DaemonInstallationState) {
-        if (!closed) state = next
+    private fun publish(next: DaemonInstallationState) {
+        val changed = synchronized(this) {
+            if (closed) return
+            (state.binding != next.binding).also { state = next }
+        }
+        if (changed) bindingListeners.forEach { listener -> runCatching(listener) }
     }
 
     @Synchronized override fun close() {
         closed = true
         poll?.cancel(true)
         state = DaemonInstallationState(null)
+        bindingListeners.clear()
     }
 }
 
@@ -128,6 +140,7 @@ internal class ManagedDaemonService : Disposable {
 
     fun activate() { startup?.activate() }
     fun requestRefresh() { startup?.requestRefresh() }
+    fun onBindingChange(listener: () -> Unit): AutoCloseable = startup?.onBindingChange(listener) ?: AutoCloseable { }
     fun state(): DaemonInstallationState = startup?.state ?: DaemonInstallationState(null, diagnostic = "installation-selection-invalid")
     override fun dispose() { startup?.close() }
 }

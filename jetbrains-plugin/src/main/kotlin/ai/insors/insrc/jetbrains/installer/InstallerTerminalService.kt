@@ -66,7 +66,7 @@ internal class InstallerTerminalService : Disposable {
         prepare(project, "The insrc installation no longer admits this action.") { prepareInstallTerminal(request, control) }
     }
 
-    fun upgrade(project: Project, selection: UpgradeSelection): Boolean {
+    fun upgrade(project: Project, selection: UpgradeSelection, handoffFailed: () -> Unit): Boolean {
         application.assertIsDispatchThread()
         if (terminal.focusActive() || preparing) {
             notify(project, "Finish the current installer command before upgrading.", NotificationType.INFORMATION)
@@ -80,40 +80,44 @@ internal class InstallerTerminalService : Disposable {
             service<InstallerUpgradeService>().requestRefresh()
             return false
         }
-        prepare(project, "The selected installation changed. Review a fresh upgrade offer.", selection.offer.candidateReleaseId) {
+        prepare(project, "The selected installation changed. Review a fresh upgrade offer.", selection.offer.candidateReleaseId, handoffFailed) {
             prepareUpgradeTerminal(selection, control)
         }
         return true
     }
 
-    private fun prepare(project: Project, rejected: String, candidate: String? = null, commandFor: () -> VerifiedTerminalCommand?) {
+    private fun prepare(project: Project, rejected: String, candidate: String? = null, handoffFailed: () -> Unit = {},
+        commandFor: () -> VerifiedTerminalCommand?) {
         preparing = true
         worker.execute {
             val result = runCatching(commandFor)
             onEdt {
                 preparing = false
-                if (project.isDisposed) return@onEdt
+                if (project.isDisposed) {
+                    handoffFailed()
+                    return@onEdt
+                }
                 val command = result.getOrElse {
                     val reason = (it as? InstallerControlException)?.message ?: "The installer could not verify this action."
                     notify(project, reason, NotificationType.WARNING)
-                    if (candidate != null) service<InstallerUpgradeService>().requestRefresh()
+                    handoffFailed()
                     return@onEdt
                 }
                 if (command == null) {
                     notify(project, rejected, NotificationType.WARNING)
                     daemon.requestRefresh()
-                    if (candidate != null) service<InstallerUpgradeService>().requestRefresh()
+                    handoffFailed()
                     return@onEdt
                 }
-                submit(project, command, candidate)
+                if (!submit(project, command, candidate)) handoffFailed()
             }
         }
     }
 
-    private fun submit(project: Project, command: VerifiedTerminalCommand, candidate: String?) {
+    private fun submit(project: Project, command: VerifiedTerminalCommand, candidate: String?): Boolean {
         val host = project.getService(InstallerTerminalHost::class.java)
         when (terminal.submit(command, host)) {
-            TerminalSubmission.FOCUSED -> return
+            TerminalSubmission.FOCUSED -> return false
             TerminalSubmission.UNAVAILABLE -> showManual(project, command.literal)
             TerminalSubmission.DELIVERY_UNCERTAIN -> {
                 launches[command.id] = Launch(project, candidate)
@@ -122,6 +126,7 @@ internal class InstallerTerminalService : Disposable {
             TerminalSubmission.OPENED -> launches[command.id] = Launch(project, candidate)
         }
         daemon.requestRefresh()
+        return true
     }
 
     private fun observe() {

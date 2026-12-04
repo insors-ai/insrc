@@ -88,6 +88,7 @@ internal class StartupUpgradeChecks(
 /** Remembers presentations by exact offer during this IDE activation, including dismissed offers. */
 internal class StartupUpgradePrompts {
     private val shown = mutableSetOf<String>()
+    private val dismissed = mutableSetOf<String>()
     private var active: UpgradeSelection? = null
 
     fun show(selection: UpgradeSelection): Boolean {
@@ -103,6 +104,13 @@ internal class StartupUpgradePrompts {
     }
 
     fun dismiss(selection: UpgradeSelection) {
+        if (active != selection) return
+        dismissed.add(selection.offer.offerId)
+        active = null
+    }
+
+    fun release(selection: UpgradeSelection) {
         if (active == selection) active = null
+        if (selection.offer.offerId !in dismissed) shown.remove(selection.offer.offerId)
     }
 }

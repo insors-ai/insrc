@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 @Service(Service.Level.APP)
 internal class InstallerUpgradeService : Disposable {
+    private data class OpenOffer(val selection: UpgradeSelection, val notification: Notification, val project: Project)
     private val daemon = service<ManagedDaemonService>()
     private val prompts = StartupUpgradePrompts()
     private val application = ApplicationManager.getApplication()
@@ -26,7 +27,7 @@ internal class InstallerUpgradeService : Disposable {
     }
     private var latest: StartupUpgradeResult? = null // Scheduled poll lane only.
     private var warning: StartupUpgradeResult.Unavailable? = null
-    private var openOffer: Pair<UpgradeSelection, Notification>? = null
+    private var openOffer: OpenOffer? = null
     private val refresh = AtomicBoolean()
     @Volatile private var disposed = false
     private val pollTask = checks?.let { AppExecutorUtil.getAppScheduledExecutorService().scheduleWithFixedDelay(::poll, 0, 15, TimeUnit.SECONDS) }
@@ -46,8 +47,11 @@ internal class InstallerUpgradeService : Disposable {
 
     private fun present(result: StartupUpgradeResult?) {
         val state = daemon.state()
-        openOffer?.let { (selection, notification) ->
-            if (state.inspection?.selected?.let { it != selection.selected } == true) dismiss(selection, notification)
+        openOffer?.let { (selection, notification, project) ->
+            if (project.isDisposed || state.inspection?.selected?.let { it != selection.selected } == true) {
+                prompts.release(selection)
+                expire(notification)
+            }
         }
         if (result == null || state.upgradeSelection() != result.selected) return
         val project = ProjectManager.getInstance().openProjects.firstOrNull { !it.isDisposed } ?: return
@@ -66,7 +70,10 @@ internal class InstallerUpgradeService : Disposable {
 
     private fun showOffer(project: Project, selection: UpgradeSelection) {
         if (!prompts.show(selection)) return
-        openOffer?.second?.expire()
+        openOffer?.let {
+            prompts.release(it.selection)
+            expire(it.notification)
+        }
         val offer = selection.offer
         val source = StringUtil.escapeXmlEntities("${offer.repository} @ ${offer.ref}")
         val notification = NotificationGroupManager.getInstance().getNotificationGroup("insrc").createNotification(
@@ -74,12 +81,16 @@ internal class InstallerUpgradeService : Disposable {
             "${offer.currentReleaseId} → ${offer.candidateReleaseId} (${offer.deliveryMode}, $source)",
             NotificationType.INFORMATION,
         )
-        openOffer = selection to notification
+        openOffer = OpenOffer(selection, notification, project)
         notification.addAction(NotificationAction.createSimple("Open Installer") {
             if (disposed || project.isDisposed) return@createSimple
-            if (prompts.accept(selection) { service<InstallerTerminalService>().upgrade(project, selection) }) {
-                openOffer = null
-                notification.expire()
+            if (prompts.accept(selection) {
+                service<InstallerTerminalService>().upgrade(project, selection) {
+                    prompts.release(selection)
+                    requestRefresh()
+                }
+            }) {
+                expire(notification)
             }
         })
         notification.addAction(NotificationAction.createSimple("Dismiss") { dismiss(selection, notification) })
@@ -88,13 +99,17 @@ internal class InstallerUpgradeService : Disposable {
 
     private fun dismiss(selection: UpgradeSelection, notification: Notification) {
         prompts.dismiss(selection)
-        if (openOffer?.second === notification) openOffer = null
+        expire(notification)
+    }
+
+    private fun expire(notification: Notification) {
+        if (openOffer?.notification === notification) openOffer = null
         notification.expire()
     }
 
     override fun dispose() {
         disposed = true
         pollTask?.cancel(true)
-        application.invokeLater { openOffer?.second?.expire() }
+        application.invokeLater { openOffer?.notification?.expire() }
     }
 }

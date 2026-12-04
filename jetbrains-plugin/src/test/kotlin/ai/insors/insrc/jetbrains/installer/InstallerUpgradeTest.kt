@@ -46,6 +46,7 @@ class InstallerUpgradeTest {
         val prompts = StartupUpgradePrompts()
         assertTrue(prompts.show(ready.selection))
         prompts.dismiss(ready.selection)
+        prompts.release(ready.selection)
         assertFalse(prompts.accept(ready.selection) { fail("A dismissed offer opened a terminal") })
         assertFalse(prompts.show(ready.selection))
         time += TimeUnit.MINUTES.toNanos(10)
@@ -88,6 +89,11 @@ class InstallerUpgradeTest {
                 true
             })
             assertFalse(prompts.accept(selection) { fail("The accepted offer replayed") })
+            assertFalse(prompts.show(selection))
+            // A scheduled acceptance failed before any command reached a terminal.
+            prompts.release(selection)
+            assertTrue(prompts.show(selection))
+            assertTrue(prompts.accept(selection) { true })
         }
     }
 

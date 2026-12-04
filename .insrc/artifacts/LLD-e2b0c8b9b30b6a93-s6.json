@@ -48,6 +48,13 @@
         "choice": "Accept that on Linux and WSL2 the shared network also exposes the machine's abstract local sockets and loopback services to permitted project tools, as designed. No separate network or forwarding tool.",
         "rationale": "User chose option A on 2026-12-04, after being told that 47 abstract sockets (including the display server and an IDE service) and 13 loopback listeners were observed on this machine, and that a hostile build script could reach a local service and, if that service reads files or runs commands on request, get around the sandbox. Keeps recorded decision 12 (network stays shared) and the high-level design unchanged; nothing extra to install.",
         "resolvedAt": "2026-12-04T11:14:53.279Z"
+      },
+      "q687191b4": {
+        "question": "macOS and detached processes: the design ends a request's process group, its descendants and anything still working inside the private copy, but a program that deliberately detaches and leaves the copy may survive, still inside the sandbox. As designed, macOS stays refused if the proof shows that can happen. Accept that limit and switch macOS on anyway, or keep it refused in that case.",
+        "status": "resolved",
+        "choice": "Enable macOS with the limit: switch macOS on once its other protections are proven, even if the proof shows that a program which deliberately detaches and leaves the private copy survives cleanup. State the limit.",
+        "rationale": "User chose option B on 2026-12-04, after being told that such a program stays inside the sandbox with the same read limits, can still use the network, and could keep running after a finished or cancelled review until the machine is restarted or the user ends it. This is an accepted exception on macOS only to the rule that ending or cancelling an audit ends a running project tool.",
+        "resolvedAt": "2026-12-04T11:16:37.867Z"
       }
     }
   },

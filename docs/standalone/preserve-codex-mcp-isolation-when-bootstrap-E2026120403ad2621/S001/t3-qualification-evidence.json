@@ -1,0 +1,300 @@
+{
+  "issue": "ISSUE-03ad2621402b6e23",
+  "task": "s1/t3",
+  "status": "incomplete",
+  "recordedAt": "2026-12-04T10:17:26.579763+00:00",
+  "cliVersion": "codex-cli 0.172.0",
+  "productionCommits": [
+    "551701b67",
+    "8f1161ab7",
+    "33a386847"
+  ],
+  "configuration": {
+    "cliVersion": "codex-cli 0.172.0",
+    "configHashBefore": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    "configHashAfter": "d627542a1397f07578da5bc090f5f715f7b0652599e7c649d576c1043399bfe5",
+    "states": [
+      {
+        "name": "codex_app",
+        "enabled": false
+      },
+      {
+        "name": "cua_repl",
+        "enabled": false
+      },
+      {
+        "name": "insrc",
+        "enabled": true
+      },
+      {
+        "name": "node_repl",
+        "enabled": false
+      }
+    ],
+    "independentSnapshotUnchanged": true,
+    "fixturePassed": true,
+    "overrideShape": "one combined MCP table; enabled stdio peers disabled with command; HTTP peers disabled without URL copy"
+  },
+  "defaultNativeRuntime": {
+    "replyOk": true,
+    "threadId": "01a24089-53ea-77b0-9291-27b79cdf27aa",
+    "configUnchanged": true,
+    "nativeDiagnosticsPath": "/tmp/insrc-codex-runtime-proof-eOFezz/stderr.log",
+    "nativeCatalog": {
+      "unavailable": "No native catalog reply",
+      "timedOut": true
+    },
+    "runtimeToolSurface": "unverified",
+    "reason": "Catalog evidence requires inspection against the exact thread and exclusions."
+  },
+  "ownedObservationAttempt": {
+    "result": "unavailable",
+    "error": "--remote currently supports only prompt, resume by UUID, and output options; configure the agent on the server",
+    "conclusion": "Cannot retain the exact provider agent-configuration flags when using this observation route. No flags were removed and no production execution/configuration was changed."
+  },
+  "runs": [
+    {
+      "runId": "02ec8e5d-6ebe-435a-8ed7-79335a75098b",
+      "results": {
+        "runId": "02ec8e5d-6ebe-435a-8ed7-79335a75098b",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "1",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "childId": "aa5c3b90-b28c-41f4-8589-47731d082a92",
+            "log": ".insrc/tmp/test-harness/runs/02ec8e5d-6ebe-435a-8ed7-79335a75098b/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/02ec8e5d-6ebe-435a-8ed7-79335a75098b/child-results.jsonl",
+            "code": 1,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 2,
+                "pass": 1,
+                "fail": 1,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/02ec8e5d-6ebe-435a-8ed7-79335a75098b/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    },
+    {
+      "runId": "2d9efd86-b6ab-4a2d-b66e-cd5b7411325a",
+      "results": {
+        "runId": "2d9efd86-b6ab-4a2d-b66e-cd5b7411325a",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "1",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "childId": "ba62e0b6-232d-47be-b9c6-6b01c691a740",
+            "log": ".insrc/tmp/test-harness/runs/2d9efd86-b6ab-4a2d-b66e-cd5b7411325a/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/2d9efd86-b6ab-4a2d-b66e-cd5b7411325a/child-results.jsonl",
+            "code": 1,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 2,
+                "pass": 1,
+                "fail": 1,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/2d9efd86-b6ab-4a2d-b66e-cd5b7411325a/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    },
+    {
+      "runId": "117fe49c-aaaa-410c-8810-5770ef50e88d",
+      "results": {
+        "runId": "117fe49c-aaaa-410c-8810-5770ef50e88d",
+        "runtime": {
+          "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+          "version": "v22.22.1"
+        },
+        "budgets": {
+          "buildMs": 600000,
+          "fileMs": 600000,
+          "runMs": 5400000,
+          "cleanupMs": 5000
+        },
+        "selectedFiles": [
+          "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+        ],
+        "requestedConcurrency": 1,
+        "effectiveConcurrency": 1,
+        "diagnosticFlags": [
+          "DEBUG"
+        ],
+        "liveTests": "1",
+        "results": [
+          {
+            "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+            "childId": "a4fdc8d2-e116-458f-81f6-1d9484163e75",
+            "log": ".insrc/tmp/test-harness/runs/117fe49c-aaaa-410c-8810-5770ef50e88d/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+            "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/117fe49c-aaaa-410c-8810-5770ef50e88d/child-results.jsonl",
+            "code": 1,
+            "signal": null,
+            "timedOut": false,
+            "coverageIncomplete": false,
+            "coverage": {
+              "status": "reported",
+              "counts": {
+                "tests": 2,
+                "pass": 1,
+                "fail": 1,
+                "cancelled": 0,
+                "skipped": 0,
+                "todo": 0
+              }
+            }
+          }
+        ],
+        "cleanupPath": ".insrc/tmp/test-harness/runs/117fe49c-aaaa-410c-8810-5770ef50e88d/cleanup.json",
+        "incomplete": false
+      },
+      "cleanup": {
+        "confirmedClosed": true,
+        "interrupted": false,
+        "cancellationErrors": [],
+        "evidenceErrors": [],
+        "childCloseJournal": "child-results.jsonl"
+      }
+    }
+  ],
+  "acceptance": {
+    "nativeConfiguration": "passed",
+    "schemaValidNativeAnswer": "passed",
+    "actualModelVisibleMcpCatalog": "unverified",
+    "runtimeQualification": "not-passed",
+    "rollout": "not-performed"
+  },
+  "limitations": [
+    "A config report and schema-valid answer do not establish actual model-visible MCP tools.",
+    "Default CLI diagnostics did not provide an authoritative thread catalog; the native proxy read timed out.",
+    "The observed cached codex_apps catalog message does not establish exposed tools and is not classified as an exclusion breach.",
+    "Task 4 depends on qualified task 3. No daemon restart or completion approval is justified."
+  ],
+  "finalConfigurationRegression": {
+    "runId": "a1db4455-54a1-4f54-bc40-442904967593",
+    "results": {
+      "runId": "a1db4455-54a1-4f54-bc40-442904967593",
+      "runtime": {
+        "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+        "version": "v22.22.1"
+      },
+      "budgets": {
+        "buildMs": 600000,
+        "fileMs": 600000,
+        "runMs": 5400000,
+        "cleanupMs": 5000
+      },
+      "selectedFiles": [
+        "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts"
+      ],
+      "requestedConcurrency": 1,
+      "effectiveConcurrency": 1,
+      "diagnosticFlags": [
+        "DEBUG"
+      ],
+      "liveTests": "1",
+      "results": [
+        {
+          "file": "src/agent/providers/__tests__/cli-codex-mcp-isolation.live.test.ts",
+          "childId": "7a076a7d-51d8-4624-b2da-6ebf7a9bdf45",
+          "log": ".insrc/tmp/test-harness/runs/a1db4455-54a1-4f54-bc40-442904967593/0-src_agent_providers___tests___cli-codex-mcp-isolation.live.test.ts.log",
+          "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/a1db4455-54a1-4f54-bc40-442904967593/child-results.jsonl",
+          "code": 0,
+          "signal": null,
+          "timedOut": false,
+          "coverageIncomplete": false,
+          "coverage": {
+            "status": "reported",
+            "counts": {
+              "tests": 1,
+              "pass": 1,
+              "fail": 0,
+              "cancelled": 0,
+              "skipped": 0,
+              "todo": 0
+            }
+          }
+        }
+      ],
+      "cleanupPath": ".insrc/tmp/test-harness/runs/a1db4455-54a1-4f54-bc40-442904967593/cleanup.json",
+      "incomplete": false
+    },
+    "cleanup": {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    },
+    "scope": "Configuration isolation only; does not establish the actual runtime MCP tool surface."
+  },
+  "configurationTestSha256": "0b5aa0963d2a840bda3a974372671eb39404dba16264d2f605454d10a0e494cd"
+}

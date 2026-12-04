@@ -118,6 +118,9 @@ test('the release actor preserves a durable claim and refuses mutation before an
   const args = [f.scope.root, observation.rootIdentity.device, observation.rootIdentity.inode, proof.mount];
   const probe = await execute(f.binary, ['probe', ...args]);
   assert.match(probe.stdout, /^insrc-managed-temp-removal-v2 observe-only Linux /);
+  await assert.rejects(execute(f.binary, [
+    'seal-writer', f.scope.root, proof.mount, f.scope.root, proof.mount,
+  ]), { code: 7 });
   assert.equal((await f.removal.remove(observation, proof)).kind, 'blocked');
   assert.deepEqual(await f.removal.storage.listCleanupClaims(f.scope), []);
   assert.equal((await f.removal.storage.compareAndClaim(observation)).kind, 'granted');

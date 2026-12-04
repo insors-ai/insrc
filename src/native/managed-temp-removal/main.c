@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
+#include <linux/mount.h>
 #include <linux/openat2.h>
 #include <poll.h>
 #include <signal.h>
@@ -15,6 +16,7 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
+#include <sys/statvfs.h>
 #include <sys/syscall.h>
 #include <sys/utsname.h>
 #include <sys/un.h>
@@ -31,7 +33,7 @@
 #endif
 
 enum { MAX_ENTRIES = 4096, MAX_REL = 4096, MAX_DEPTH = 32, MAX_MANIFEST = 8 * 1024 * 1024 };
-enum { MUTATION_DISABLED = 7 };
+enum { MUTATION_DISABLED = 7, WRITER_BUSY = 8 };
 struct row {
  char path[MAX_REL];
  uint64_t device, inode, size, mode, links;
@@ -253,6 +255,47 @@ static int parse_id(const char *text, uint64_t *id) {
  char extra;
  return *text >= '0' && *text <= '9' && sscanf(text, "%" SCNu64 "%c", id, &extra) == 1;
 }
+static int open_scope_mount(const char *path, uint64_t mount, struct stat *identity) {
+ if (*path != '/' || mount == 0) return -1;
+ int fd = open(path, O_PATH | O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC);
+ if (fd < 0) return -1;
+ expected_mount = mount;
+ if (same_mount(fd) && fstat(fd, identity) == 0 && supported_mount(path)
+  && dedicated_backing_device(path, (uint64_t)identity->st_dev)) return fd;
+ close(fd);
+ return -1;
+}
+/* Seal the specific mount exported to writers. Linux will refuse a read-only
+ * transition while one of its writable references is open. Other mount
+ * aliases are the provisioning broker's responsibility. This operation does
+ * not grant removal or restore a writer's access. */
+static int seal_writer_mount(const char *actor_path, const char *actor_id,
+ const char *writer_path, const char *writer_id) {
+ uint64_t actor_mount, writer_mount;
+ if (geteuid() != 0 || !parse_id(actor_id, &actor_mount) || !parse_id(writer_id, &writer_mount)
+  || actor_mount == writer_mount) return MUTATION_DISABLED;
+ struct stat actor_identity, writer_identity;
+ int actor = open_scope_mount(actor_path, actor_mount, &actor_identity);
+ if (actor < 0) return MUTATION_DISABLED;
+ int writer = open_scope_mount(writer_path, writer_mount, &writer_identity);
+ int result = MUTATION_DISABLED;
+ struct statvfs view;
+ if (writer >= 0 && actor_identity.st_dev == writer_identity.st_dev
+  && actor_identity.st_ino == writer_identity.st_ino
+  && fstatvfs(actor, &view) == 0 && !(view.f_flag & ST_RDONLY)) {
+  struct mount_attr attrs = { .attr_set = MOUNT_ATTR_RDONLY };
+  if (syscall(SYS_mount_setattr, writer, "", AT_EMPTY_PATH, &attrs, sizeof(attrs)) == 0) {
+   expected_mount = writer_mount;
+   int sealed = still_named(writer, -1, writer_path) && fstatvfs(writer, &view) == 0 && (view.f_flag & ST_RDONLY);
+   expected_mount = actor_mount;
+   if (sealed && still_named(actor, -1, actor_path)
+    && fstatvfs(actor, &view) == 0 && !(view.f_flag & ST_RDONLY)) result = 0;
+  } else if (errno == EBUSY) result = WRITER_BUSY;
+ }
+ if (writer >= 0) close(writer);
+ close(actor);
+ return result;
+}
 static int lock_actor(const char *state) {
  if (*state != '/') return -1;
  int root = open(state, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_DIRECTORY);
@@ -303,6 +346,9 @@ static int publish_receipt(const char *path, const char *digest) {
  return ok;
 }
 int main(int argc, char **argv) {
+ if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
+  return seal_writer_mount(argv[2], argv[3], argv[4], argv[5]);
+ }
  if (argc == 3 && !strcmp(argv[1], "drain")) {
   int lock = lock_actor(argv[2]);
   if (lock < 0) return 6;

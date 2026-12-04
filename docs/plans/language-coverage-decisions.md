@@ -11,7 +11,7 @@ Epic definition, high-level design and Story designs.
 
 1. **Snapshot.** A security review runs on a private snapshot of a defined scope: the latest
    commit plus the current content of the files the request names, committed or not. It is
-   built under insrc's managed temporary area and removed when the review ends. It is not a
+   built under the daemon's own temporary folder and removed when the review ends. It is not a
    `git worktree`. Reason: a review needs a defined scope, and several agents may change the
    same repository in parallel.
 2. **Only the snapshot is read** by the dependency audit, the languages' reading, the build
@@ -122,3 +122,13 @@ Epic `56dbacf7c5b20de4`: definition and high-level design approved, nine Story d
 pending. They stay until the replacements are approved and their removal is confirmed.
 Decisions taken before these (no legacy support in the security review, the stop rule, public
 packages only, git and tarball sources not checked) are unchanged.
+
+## Added with the replacement high-level design (2026-12-04)
+
+- The private copy uses the daemon's own temporary folder, not the newer managed temporary
+  area first recorded in decision 1: that area's removal is disabled until a platform is
+  qualified, so a copy there could not be removed.
+- Performance targets, to be confirmed by measurement: a snapshot of a 50,000-file
+  repository is written within 5 minutes, and a gather of it completes within 60 seconds.
+- Submodule and large-file content is taken from what is on the machine; what is missing
+  stops the review and says how to fetch it.

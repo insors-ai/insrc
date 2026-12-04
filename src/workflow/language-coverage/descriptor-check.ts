@@ -27,17 +27,27 @@ export type Fields = Record<string, unknown>;
 export const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isWord = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const isAbsent = (value: unknown): boolean => value === undefined || value === null || value === '';
-const hasSeparator = (value: string): boolean => value.includes('/') || value.includes('\\');
-const shown = (value: unknown): string => typeof value === 'string' ? `'${value}'` : String(value);
+/** A path separator, or the NUL no file or folder name can hold. */
+const unnameable = (value: string): boolean => value.includes('/') || value.includes('\\') || value.includes('\0');
+
+/** Never throws: a value of the wrong type may have no text form. */
+function shown(value: unknown): string {
+	if (typeof value === 'string') return `'${value}'`;
+	try {
+		return String(value);
+	} catch {
+		return 'a value that cannot be written out';
+	}
+}
 
 /** An exact file name, or one leading '*' followed by a suffix. */
 function isClaimName(name: string): boolean {
 	const rest = name.startsWith('*') ? name.slice(1) : name;
-	return rest.length > 0 && !rest.includes('*') && !hasSeparator(rest) && name !== '.' && name !== '..';
+	return rest.length > 0 && !rest.includes('*') && !unnameable(rest) && name !== '.' && name !== '..';
 }
 
-const isSuffix = (suffix: string): boolean => suffix.length > 1 && suffix.startsWith('.') && !suffix.includes('*') && !hasSeparator(suffix);
-const isDirectoryName = (name: string): boolean => name !== '.' && name !== '..' && !hasSeparator(name);
+const isSuffix = (suffix: string): boolean => suffix.length > 1 && suffix.startsWith('.') && !suffix.includes('*') && !unnameable(suffix);
+const isDirectoryName = (name: string): boolean => name !== '.' && name !== '..' && !unnameable(name);
 
 function compiles(source: string): boolean {
 	try {
@@ -110,6 +120,7 @@ export function checkUnit(candidate: unknown): RegistrationRefusal {
 		if (!isWord(fileName) || !isClaimName(fileName)) inconsistent.push(`${label} is neither a plain file name nor one leading '*' and a suffix`);
 		if (kind !== 'manifest' && kind !== 'lockfile') inconsistent.push(`${label} has kind ${shown(kind)}, not 'manifest' or 'lockfile'`);
 		if (typeof projectKind !== 'string' || !declared.has(projectKind)) inconsistent.push(`${label} names project kind ${shown(projectKind)}, which is not declared`);
+		if (typeof fileName !== 'string' || typeof projectKind !== 'string') continue;
 		const pair = JSON.stringify([fileName, projectKind]);
 		if (claimed.has(pair)) inconsistent.push(`${label} is repeated for project kind ${shown(projectKind)}`);
 		claimed.add(pair);

@@ -93,7 +93,7 @@ test('every inconsistent part is named in one refusal', () => {
 });
 
 test('a claim fileName that is not a plain name or a leading-star suffix is refused', () => {
-	for (const fileName of ['', '.', '..', '*', 'go.*', '**.csproj', 'a*b', 'src/go.mod', 'src\\go.mod', '*/go.mod']) {
+	for (const fileName of ['', '.', '..', '*', 'go.*', '**.csproj', 'a*b', 'src/go.mod', 'src\\go.mod', '*/go.mod', 'go\0.mod', '*.s\0']) {
 		assertBreaks(broken({ claims: [claim({ fileName })] }), /neither a plain file name nor one leading '\*'/);
 	}
 	for (const fileName of ['go.mod', 'Gemfile', '.npmrc', '*.csproj']) assert.deepEqual(checkUnit(broken({ claims: [claim({ fileName })] })).inconsistent, [], fileName);
@@ -135,7 +135,11 @@ test('an invalid or empty test-file pattern, an empty command and an absent comm
 test('an absent or empty suffix list and a malformed suffix are refused', () => {
 	assert.deepEqual(checkUnit(without('sourceSuffixes')), { languageId: 'sample', missing: ['sourceSuffixes'], inconsistent: [] });
 	assert.deepEqual(checkUnit(broken({ sourceSuffixes: [] })), { languageId: 'sample', missing: ['sourceSuffixes'], inconsistent: [] });
-	for (const suffix of ['', 'ts', '.', './ts', '.a\\b', '.*', '*.ts']) assertBreaks(broken({ sourceSuffixes: [suffix] }), /source suffix .* is not a '\.' followed/);
+	for (const suffix of ['', 'ts', '.', './ts', '.a\\b', '.*', '*.ts', '.s\0']) assertBreaks(broken({ sourceSuffixes: [suffix] }), /source suffix .* is not a '\.' followed/);
+});
+
+test('a skipped folder name that no folder can have is refused', () => {
+	for (const name of ['', '.', '..', 'a/b', 'a\\b', 'vendor\0']) assertBreaks(broken({ skipDirectoryNames: [name] }), /skip directory .* is not a directory name/);
 });
 
 test('the allowed repeats, suffixes, extra hooks and hook-free non-auditable kinds are accepted', () => {

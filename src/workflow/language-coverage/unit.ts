@@ -99,7 +99,9 @@ export interface SettingUnreadable {
 	readonly detail: string;
 }
 
-/** The behaviour half of a unit; each hook is optional. */
+/** The behaviour half of a unit; each hook is optional. Registration fixes the description and which
+ *  methods are the hooks, not what the object they are bound to holds. A hook's answer depends only
+ *  on what it is given, and anything it remembers between calls must not change that answer. */
 export interface LanguageHooks {
 	readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;
 	/** A hook that reads a file its tool wrote must not follow links. */

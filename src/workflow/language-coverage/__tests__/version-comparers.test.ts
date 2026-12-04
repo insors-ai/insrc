@@ -5,6 +5,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { compare } from 'semver';
 
 import type { VersionOrder, VersionSchemeId } from '../graph.js';
 import type { LanguageHooks } from '../unit.js';
@@ -35,6 +36,35 @@ test('semver and go-module versions are ordered, including build metadata and ps
 		['v0.0.0-20240101000000-abcdef123456', 'v0.0.0-20240201000000-000000000000', 'less'],
 		['v1.2.4-0.20240101000000-abcdef123456', 'v1.2.3', 'greater'], ['v1.2.4-0.20240101000000-abcdef123456', 'v1.2.4', 'less'],
 	]);
+});
+
+test('numeric pre-release identifiers are ordered by value at any length', () => {
+	const table: ReadonlyArray<readonly [string, string, VersionOrder]> = [
+		['1.2.3-9007199254740992', '1.2.3-9007199254740993', 'less'],
+		['1.2.3-a.100000000000000000001', '1.2.3-a.100000000000000000002', 'less'],
+		['1.2.3-99999999999999999999', '1.2.3-100000000000000000000', 'less'],
+		['1.2.3-100000000000000000001', '1.2.3-100000000000000000001', 'equal'],
+		['1.2.3-100000000000000000001', '1.2.3-alpha', 'less'],
+		['1.2.3-100000000000000000001', '1.2.3-100000000000000000001.0', 'less'],
+		['1.2.3-100000000000000000001', '1.2.3', 'less'],
+		['1.2.3-100000000000000000001', '1.2.4-1', 'less'],
+	];
+	assertOrders('semver', table);
+	assertOrders('go-module', table.map(([a, b, order]) => [`v${a}`, `v${b}`, order] as const));
+});
+
+test('ordinary versions are ordered as the semver library orders them', () => {
+	const versions = [
+		'0.0.0', '0.0.1', '0.1.0', '1.0.0-0', '1.0.0-1', '1.0.0-2', '1.0.0-10', '1.0.0-1a', '1.0.0-A', '1.0.0-a', '1.0.0-a-b', '1.0.0-a.0', '1.0.0-a.b',
+		'1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.0+build', 'v1.0.1', '2.0.0', '10.0.0',
+	];
+	const order = comparer('semver');
+	for (const a of versions) {
+		for (const b of versions) {
+			const expected = (['less', 'equal', 'greater'] as const)[compare(a, b) + 1];
+			assert.equal(order(a, b), expected, `${a} against ${b}`);
+		}
+	}
 });
 
 test('a version the scheme cannot parse is uncomparable', () => {

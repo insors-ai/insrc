@@ -132,6 +132,55 @@ test('the stored unit is a deep-frozen copy with hooks bound at registration', a
 	assert.equal(Object.isFrozen(descriptor), false, 'the caller\'s own object is left alone');
 });
 
+test('a value of the wrong type is reported without hiding the other problems', () => {
+	const wrong: ReadonlyArray<readonly [unknown, string]> = [[1n, '1'], [{ toString: 1 }, 'a value that cannot be written out']];
+	for (const [fileName, written] of wrong) {
+		const claims = [{ fileName, kind: 'manifest', projectKind: 'plain' }, { fileName: 'sample.toml', kind: 'other', projectKind: 'plain' }];
+		const refusal = refusalOf(empty(), { descriptor: { ...validDescriptor(), claims, sourceSuffixes: [] }, hooks: stubHooks() });
+		assert.deepEqual(refusal, {
+			languageId: 'sample',
+			missing: ['sourceSuffixes'],
+			inconsistent: [`claim rule ${written} is neither a plain file name nor one leading '*' and a suffix`, 'claim rule \'sample.toml\' has kind \'other\', not \'manifest\' or \'lockfile\''],
+		});
+	}
+});
+
+test('what a descriptor answers from a getter or its prototype is checked and stored', () => {
+	const plain = validDescriptor();
+	class Claim {
+		get fileName() { return 'sample.toml'; }
+		get kind() { return 'manifest' as const; }
+		get projectKind() { return 'plain'; }
+	}
+	const project = Object.create(plain.projects[0]!) as object;
+	const { languageId, claims: _claims, projects: _projects, ...rest } = plain;
+	class Descriptor {
+		get languageId() { return languageId; }
+		get claims() { return [new Claim()]; }
+		get projects() { return [project]; }
+	}
+	const descriptor = Object.assign(new Descriptor(), rest);
+	const registry = empty();
+	assert.deepEqual(registry.register({ descriptor: descriptor as never, hooks: stubHooks() }), { registered: true, languageId });
+	assert.deepEqual(registry.units()[0]!.descriptor, plain);
+
+	class Wrong { get fileName() { return 'a/b'; } get kind() { return 'manifest'; } get projectKind() { return 'plain'; } }
+	const refusal = refusalOf(empty(), { descriptor: { ...plain, claims: [new Wrong()] }, hooks: stubHooks() });
+	assert.deepEqual(refusal.inconsistent, ['claim rule \'a/b\' is neither a plain file name nor one leading \'*\' and a suffix']);
+});
+
+test('registration fixes which methods are the hooks, not what the object they are bound to holds', () => {
+	const given = { ...stubHooks(), answer: 'less' as 'less' | 'greater', compareVersions() { return this.answer; } };
+	const registry = empty();
+	assert.equal(registry.register(validUnit({ versionScheme: 'custom' }, given)).registered, true);
+	const ask = () => registry.units()[0]!.hooks.compareVersions!('1', '2');
+	assert.equal(ask(), 'less');
+	given.compareVersions = () => 'less';
+	given.answer = 'greater';
+	// the method registered is still the one called, and it reads the object as it is now
+	assert.equal(ask(), 'greater');
+});
+
 test('units() is a new list sorted by languageId whatever the registration order', () => {
 	const ids = ['rust', 'go', 'c-sharp', 'java'];
 	for (const order of [ids, [...ids].reverse()]) {

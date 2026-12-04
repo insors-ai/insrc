@@ -6,20 +6,31 @@
 /**
  * The registry of language units (sc1), the one list of units this release ships and the factory
  * over it. A registry stores a copy of a unit and checks that copy, so what it holds is what
- * passed: the descriptor's own fields, copied deep and frozen, and the hooks bound to the object
- * they were given on.
+ * passed: the descriptor's fields, copied deep and frozen, and the hooks bound to the object
+ * they were given on. What a hook reads through that object is not copied.
  */
 
 import { checkUnit, HOOK_NAMES, isFields } from './descriptor-check.js';
-import type { LanguageRegistry, LanguageRegistryFactory, LanguageUnit, RegistrationRefusal } from './unit.js';
+import type {
+	ClaimRule, LanguageDescriptor, LanguageRegistry, LanguageRegistryFactory, LanguageUnit, ProjectKindDescriptor, RegistrationRefusal,
+} from './unit.js';
 
 /** The units this release ships. A language epic adds its unit here. */
 export const SHIPPED_LANGUAGE_UNITS: readonly LanguageUnit[] = Object.freeze([]);
 
+/** Every field a descriptor or one of its entries declares. */
+const DECLARED_FIELDS = Object.keys({
+	languageId: true, schemaVersion: true, claims: true, sourceSuffixes: true, skipDirectoryNames: true, projects: true,
+	testFileNaming: true, typecheckCommand: true, testCommand: true, resultFormat: true, versionScheme: true,
+	fileName: true, kind: true, projectKind: true, graphSource: true, auditable: true, graphTimeoutMs: true,
+} satisfies Record<keyof LanguageDescriptor | keyof ClaimRule | keyof ProjectKindDescriptor, true>);
+
 function frozenCopy(value: unknown): unknown {
 	if (Array.isArray(value)) return Object.freeze(value.map(frozenCopy));
 	if (!isFields(value)) return value;
-	return Object.freeze(Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, frozenCopy(entry)])));
+	// a declared field may be answered by a getter or a prototype, which the object's own keys leave out
+	const names = new Set([...Object.keys(value), ...DECLARED_FIELDS.filter(name => name in value)]);
+	return Object.freeze(Object.fromEntries([...names].map(name => [name, frozenCopy(value[name])])));
 }
 
 /** The hooks that are there, each bound; one that is not a function stays as it is, to be refused. */

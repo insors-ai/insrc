@@ -10,9 +10,25 @@ The dev host run passed. The owner recorded an interrupted first install, and th
 
 The refreshed bundle host run passed. Restart `ee7d903b-0fe4-468d-b24f-8491148ce556` completed after the original IDE exited. Startup retried a transient offer error, and the accepted offer named `fixture-b`. Retry Migration completed original operation `e221f98b-4862-4921-8ae4-8be2732435a7`. The separately confirmed immediate override joined graceful drain `f14495f1-8456-4025-8ce2-900326b5715e`. The driver declined the first confirmation, verified that the same drain remained active, accepted the second, observed the owner record the stopped result, and then verified a fresh start and final stop. The test runner confirmed fixture cleanup and no ordinary gateway calls to the listening legacy fixture.
 
-## Linux host
+## Linux ARM64 host
 
-OrbStack reports `Stopped`. Its existing data directory is `/Volumes/VM DISK/OrbStack`. The mount is absent and macOS reports no attached external physical disk. Packaged Linux asset parity has tracked test evidence. The actual Linux IDE host run requires the drive to be reconnected.
+After the USB disk was reconnected, OrbStack booted `insrc-s3-ollama-arm64` from `/Volumes/VM DISK/OrbStack`. The guest ran Ubuntu 22.04.5 LTS on ARM64. The backend built with Node 22.22.1 and npm 10.9.4. The test used the checksum-verified Linux ARM64 IntelliJ IDEA Community 2024.2 distribution, build 242.20224.300, with its bundled JetBrains Runtime. It compiled the plugin offline against that SDK and ran as the unprivileged guest account on a private Xvfb display.
+
+The first launch failed during fixture creation because the guest mounted `/tmp` as tmpfs and the installer rejected it as a control filesystem. The retry used a private `TMPDIR` on the guest's Btrfs root volume. The fixture kept the shipped filesystem checks and lifecycle deadlines.
+
+Runtime staging took about 11½ minutes on the USB-backed volume. The initial Linux bundle run reached its 12-minute test wrapper deadline during plugin packaging. The package was built and verified, but the minimal guest also lacked `unzip`. The repeat used a private copy of `unzip` from Ubuntu's package archive and a 30-minute outer scenario deadline on Linux. The packaging and IDE process bounds and the shipped installer operation limits stayed at their original values.
+
+The next bundle run loaded both plugins and stopped at IntelliJ's first-run agreement dialog before the project driver could start. A JVM thread dump identified the dialog in the IDE bootstrap. The Linux fixture now supplies a synthetic test document to its disposable JVM. No agreement state is recorded in the guest's normal IDE settings.
+
+Concurrent bundle and dev retries each reached the 10-minute runtime acquisition limit before opening IntelliJ. The serial retry admitted the existing `slow-vm` profile in the Node test process for runtime staging. IntelliJ cleared the agreement screen and then stalled in first-run settings import because the isolated user's `.config/JetBrains` directory was absent. The fixture now creates that empty directory before startup.
+
+The repeat copied the sealed, already staged Node runtime into each new fixture home. The test verified the seed and resolved each copy through the normal pinned runtime verifier. The packaged IDE and its Terminal-launched installer and daemon used the normal production policy.
+
+The bundle scenario passed in 5 minutes 29 seconds. Ctrl+C cancelled the first install with no TUI. A fresh installation then started `fixture-a`, opened the TUI on the same terminal device, and left the shell usable. The ordinary gateway reconnected to the managed home while the legacy socket was listening. Restart `843800d3-1d90-45f7-b4ca-6f4eac4c99fc` completed after the first IDE exited and was observed after reopening. A transient startup lookup failure preceded the exact `fixture-b` offer. Retry Migration completed the same blocked operation, `b801068a-2816-4800-b964-f4181661e64d`, and the driver verified graceful stop, fresh start, and a final stop. The owner exposed no immediate-stop proof on this target, and the runner confirmed cleanup.
+
+The dev scenario passed in 6 minutes 7 seconds. The interrupted first install opened no TUI. Retry Install cleaned up and completed a fresh operation, `3d31798c-094b-4e5d-9750-ce69086123b2`, with the TUI on the original terminal and the shell usable afterward. Restart `0e0c5c5e-40a6-48c8-92d7-8496a09bd787` completed across project close and IDE exit. Startup retried a transient lookup before offering the exact dev candidate `dev-2e750a2320aa599b68659859aa0fda76aa2750aff2814dc4`. Retry Migration recovered operation `8551cbdc-79b7-4bb6-a06f-c126d15fca8b`. The driver verified graceful stop, fresh start, final stop, and no immediate-stop proof. Both successful runs confirmed closure of the disposable IDE profiles and daemon leases, with zero ordinary gateway reads at the legacy fixture. The raw TAP logs are in the guest's `~/s7-linux-host/evidence/jetbrains-linux-{bundle,dev}.log`.
+
+After both runs, the guest had no fixture daemon, IDE, display, or test runner processes. OrbStack confirmed the guest was stopped. Earlier failed fixture homes were retained on the USB disk for diagnosis.
 
 ## Fixture recovery and cleanup
 
@@ -24,7 +40,7 @@ Launching the Gradle-transformed macOS native IDE executable failed signature va
 node --import tsx --test src/installer/__tests__/jetbrains-host-installer.test.ts
 ```
 
-For a Linux IDE with a graphical display, set `INSRC_JETBRAINS_TEST_HOME` to the local IntelliJ IDEA distribution root. The controller, application homes, project, and IDE settings all belong to the disposable fixture.
+For a Linux IDE with a graphical display, set `INSRC_JETBRAINS_TEST_HOME` to the local IntelliJ IDEA distribution root. Use a `TMPDIR` on an installer-supported local filesystem and put `unzip` on `PATH`. To reuse a sealed runtime from a prior Linux ARM64 fixture, set `INSRC_JETBRAINS_TEST_RUNTIME_HOME` to that fixture's installation home. The controller, application homes, project, and IDE settings all belong to the disposable fixture.
 
 ## Full-suite findings
 
@@ -38,4 +54,4 @@ The first full JetBrains sweep ran 452 tests. Three lifecycle fixture tests requ
 | `2cdc0985-654a-4b76-804d-f1f5f75f01cc` | One file recorded | `duckdb-pool.test.ts` passed the isolated recheck with a 30-second file budget. |
 | `043214c1-d3e1-4434-963a-70a90138986b` | 357 of 1,459 files recorded, 15 non-passing | On unchanged source, `feedback-wiring.test.ts` reported both cases passing but did not exit within its ten-minute file budget. The harness stopped admitting files and cancelled the remaining active reader. |
 
-The backend harness reported zero retained actors, cancellation errors, or evidence errors for all three runs. Each run's `results.json` and per-file logs are in `.insrc/tmp/test-harness/runs/<run-id>/`. The repository sweep is incomplete. T8 remains open for the Linux host and the full-suite evidence.
+The backend harness reported zero retained actors, cancellation errors, or evidence errors for all three runs. Each run's `results.json` and per-file logs are in `.insrc/tmp/test-harness/runs/<run-id>/`. The macOS and Linux host scenarios passed. T8 remains open for the incomplete backend sweep and the three full JetBrains failures.

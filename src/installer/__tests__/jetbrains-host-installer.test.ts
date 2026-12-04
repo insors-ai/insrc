@@ -35,7 +35,8 @@ function host() {
     if (!launch) continue;
     const executable = resolve(dirname(product), launch.javaExecutablePath);
     const config = resolve(dirname(product), launch.vmOptionsFilePath);
-    const args = launch.additionalJvmArguments.map(value => value.replaceAll('$APP_PACKAGE/Contents', root).replaceAll('$APP_PACKAGE', root));
+    const args = launch.additionalJvmArguments.map(value =>
+      value.replaceAll('$APP_PACKAGE/Contents', root).replaceAll('$APP_PACKAGE', root).replaceAll('$IDE_HOME', root));
     const boot = ['-classpath', launch.bootClassPathJarNames.map(name => join(root, 'lib', name)).join(delimiter), launch.mainClass];
     if (existsSync(executable) && existsSync(config)) return { executable, config, args, boot, root, version: metadata.version, build: metadata.buildNumber };
   }
@@ -62,7 +63,8 @@ const adapt = {
 const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
 
 async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Delivery['mode']) {
-  const f = await ollamaFixture('jetbrains-fixture', { prefix: 'ijh-' });
+  const runtimeSeedHome = process.platform === 'linux' ? process.env['INSRC_JETBRAINS_TEST_RUNTIME_HOME'] : undefined;
+  const f = await ollamaFixture('jetbrains-fixture', { prefix: 'ijh-', runtimeSeedHome });
   const { root, home, target, location } = f;
   const parked = join(root, 'parked-home');
   const disposableUser = join(root, 'user');
@@ -94,8 +96,9 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     });
     const buildEnv = { ...process.env, PATH: [dirname(process.execPath), process.env['PATH']].filter(Boolean).join(delimiter),
       INSRC_INSTALLER_ASSETS: assetsPath, INSRC_INSTALLER_TARGET: platform };
+    const fixtureSdk = process.platform === 'linux' ? [`-PinsrcInstallerHostSdk=${ide.root}`] : [];
     const built = await runDesktopFixtureProcess(f, join(plugin, 'gradlew'), ['--offline', '--no-daemon', '--console=plain',
-      'buildPlugin', 'installerHostDriverJar'], plugin, buildEnv, 240_000);
+      ...fixtureSdk, 'buildPlugin', 'installerHostDriverJar'], plugin, buildEnv, 240_000);
     assert.deepEqual(built.status, [0, null], built.log);
     const archives = readdirSync(join(plugin, 'build/distributions')).filter(name => name.endsWith('.zip'));
     assert.equal(archives.length, 1, `Expected one host fixture plugin ZIP, found ${archives.join(', ')}`);
@@ -130,6 +133,11 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
       '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
       '-Dide.mac.message.dialogs.as.sheets=false',
     ];
+    if (process.platform === 'linux') {
+      mkdirSync(join(disposableUser, '.config', 'JetBrains'), { recursive: true });
+      // The SDK recognizes version 999.999 as a synthetic, preaccepted test document.
+      fixtureOptions.push('-Djb.privacy.policy.text=<!--999.999-->Disposable installer test profile');
+    }
     const vmOptions = readFileSync(ide.config, 'utf8').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
     const specFile = join(root, 'scenario.json');
     const immediateCapability = target.os === 'darwin' && target.arch === 'arm64';
@@ -208,8 +216,10 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
 }
 
 const ide = host();
+// Linux VM storage can spend more than 12 minutes in fixture staging and packaging.
+const scenarioTimeoutMs = process.platform === 'linux' ? 1_800_000 : 720_000;
 for (const mode of ['bundle', 'dev'] as const) test(`packaged JetBrains ${mode} host uses the native terminal and reconciles the installed owner`, {
-  skip: !ide && 'requires a local IntelliJ IDEA 2024.2 host and graphical session', timeout: 720_000,
+  skip: !ide && 'requires a local IntelliJ IDEA 2024.2 host and graphical session', timeout: scenarioTimeoutMs,
 }, async t => {
   assert.ok(ide);
   const evidence = await scenario(ide, mode);

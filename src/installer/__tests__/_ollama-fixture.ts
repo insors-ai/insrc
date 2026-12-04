@@ -31,7 +31,7 @@ export function qualifyFixturePolicy(policy: OllamaPolicy): OllamaPolicy {
   const copy = structuredClone(policy); copy.qualification = { policySha256: ollamaPolicySha256(copy), native: true, evidence: 'fixtures/not-native-evidence.json', checks: { version: true, readiness: true, reuse: true, decline: true, userOnly: true } }; return copy;
 }
 /** No native Ollama executable is run here. Real native qualification is t9. */
-export async function ollamaFixture(installationId = 'ollama-preparation', contents: { executable?: Buffer; files?: Array<{ path: string; bytes: Buffer; mode: number }>; prefix?: string; parent?: string | undefined } = {}) {
+export async function ollamaFixture(installationId = 'ollama-preparation', contents: { executable?: Buffer; files?: Array<{ path: string; bytes: Buffer; mode: number }>; prefix?: string; parent?: string | undefined; runtimeSeedHome?: string | undefined } = {}) {
   const capture = await ownedRuntimeHome(contents.prefix ?? 'iop-', { parent: contents.parent }), root = capture.root, home = join(root, 'home'), bin = join(root, 'bin');
   let server: ReturnType<typeof createServer> | undefined, cleaning: Promise<void> | undefined;
   function closeServer(): void {
@@ -67,7 +67,7 @@ export async function ollamaFixture(installationId = 'ollama-preparation', conte
       asset: { url: `https://github.com/ollama/ollama/releases/download/v0.0.1-fixture/ollama.${target.os === 'linux' ? 'tar.zst' : 'zip'}`, sha256: digest(bytes), bytes: bytes.length, format: target.os === 'linux' ? 'tar.zst' : 'zip' },
       limits: { expandedBytes: Math.max(1024 * 1024, files.reduce((n, file) => n + file.bytes.length, 0) * 2), fileBytes: Math.max(512 * 1024, ...files.map(file => file.bytes.length)), files: 128, windowBytes: 2 ** 25 }, layout: { executable, requiredFiles: [executable, 'lib/data.dat'], aliases: [] },
       endpoint, modelsRelativePath: 'deps/ollama/data/models', logsRelativePath: 'deps/ollama/logs/server', start: true });
-    const { runtime } = await devRuntimeFixture(home, target, installationId, capture);
+    const { runtime } = await devRuntimeFixture(home, target, installationId, capture, contents.runtimeSeedHome);
     const options: DependencyOptions = { runtime,
       userHome: root, environment: { PATH: bin }, policies: [policy], io: { ...dependencyReadIo, async stat(file) {
         const path = relative(root, file); if (path === '..' || path.startsWith('../') || path.startsWith('..\\')) throw Object.assign(new Error('fixture absence'), { code: 'ENOENT' }); return dependencyReadIo.stat(file);

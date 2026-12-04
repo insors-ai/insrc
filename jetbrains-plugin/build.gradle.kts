@@ -27,14 +27,18 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        // Compile against the COMMON platform via IntelliJ IDEA Community. The
-        // descriptor's `depends` (plugin.xml) — not this compile dependency —
-        // is what gates which IDEs load the artifact; it names only
-        // com.intellij.modules.platform, so one artifact serves all four IDEs.
-        create(
-            IntelliJPlatformType.IntellijIdeaCommunity,
-            providers.gradleProperty("platformVersion").get(),
-        )
+        val fixtureSdk = providers.gradleProperty("insrcInstallerHostSdk").orNull
+        // The offline host fixture can compile against the same verified SDK it launches.
+        if (fixtureSdk != null) {
+            local(file(fixtureSdk))
+        } else {
+            // Compile against the common platform. The plugin descriptor's
+            // com.intellij.modules.platform dependency governs IDE compatibility.
+            create(
+                IntelliJPlatformType.IntellijIdeaCommunity,
+                providers.gradleProperty("platformVersion").get(),
+            )
+        }
         bundledPlugin("org.jetbrains.plugins.terminal")
         instrumentationTools()
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)

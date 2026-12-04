@@ -39,6 +39,7 @@ try {
         listCleanupClaims: scope => ask({ op: 'claims', scope }),
       },
       remove: (observation, proof) => ask({ op: 'remove', observation, proof }),
+      removeRegisteredBatch: (observation, mount) => ask({ op: 'removeRegisteredBatch', observation, mount }),
       recover: claim => ask({ op: 'recover', claim }),
     },
     admitted: scope => ask({ op: 'admit', scope }),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { open, readFile, writeFile } from 'node:fs/promises';
+import { open, readFile, readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../../shared/managed-temp-authority.js';
 import { currentManagedTempOwner, ManagedTempOwnership } from '../../../shared/managed-temp-ownership.js';
@@ -21,8 +21,103 @@ const removal = new ManagedTempRemoval(authority);
 const storage = new ManagedTempOwnership(authority, { leaseMs: 60_000 });
 const registryPath = `${state}/scopes/${scope.projectKey}/entries.json`;
 
+async function largeEntry() {
+  const owner = currentManagedTempOwner();
+  const lease = await storage.allocate(scope, 'evidence', owner);
+  for (let i = 0; i < 320; i++) writeFileSync(join(lease.entry.path, String(i)), 'registered');
+  await storage.release(lease.leaseId, owner);
+  return lease;
+}
+
+async function sweepLarge(pressure = false) {
+  return runManagedTempSweep({
+    authority, removal, policy: managedTempSweepPolicy({ INSRC_MANAGED_TEMP_EVIDENCE_RETENTION_MS: '1' }),
+    admitted: async () => true, priorNativeDrained: () => removal.priorActorDrained(), stopped: () => false,
+    sample: async target => {
+      const sample = await sampleManagedTempVolume(target);
+      return pressure && target.root === scope.root ? { ...sample, mode: 'pressure', usedPct: 95 } : sample;
+    },
+  });
+}
+
+const unregistered = join(scope.root, 'caller-created');
+
 if (stage === 'prepare') {
   process.stdout.write(scope.root);
+} else if (stage === 'large-prepare') {
+  await storage.provisionDedicatedExt4(scope, expected);
+  await writeFile(unregistered, 'unregistered');
+  await utimes(unregistered, 0, 0);
+  const lease = await largeEntry();
+  const writer = await open(join(lease.entry.path, '0'), 'r+');
+  try {
+    const attempt = await sweepLarge();
+    assert.ok(attempt.faults.some(fault => /writer is busy/.test(fault.reason)), JSON.stringify(attempt));
+    assert.equal((await readdir(lease.entry.path)).length, 320);
+    const claims = await storage.listCleanupClaims(scope);
+    assert.equal(claims.length, 1);
+    assert.equal(claims[0]?.target, lease.entry.id);
+    await writeFile('/work/large', JSON.stringify(claims[0]));
+  } finally {
+    await writer.close();
+  }
+  console.log('PASS: a busy writer defers the large registered claim before quarantine');
+} else if (stage === 'large-first') {
+  const original = JSON.parse(await readFile('/work/large', 'utf8'));
+  const attempt = await sweepLarge();
+  assert.ok(attempt.faults.some(fault => /verified.*batch/i.test(fault.reason)), JSON.stringify(attempt));
+  assert.deepEqual(await storage.listCleanupClaims(scope), [original]);
+  assert.equal((await readdir(join(scope.root, original.quarantineTarget))).length, 192);
+  await assert.rejects(storage.pin(scope, original.target, currentManagedTempOwner()), /cleanup claim holds/);
+  const registry = await readFile(registryPath);
+  await assert.rejects(storage.allocate(scope, 'cache', currentManagedTempOwner()), /cannot currently admit writers/);
+  assert.deepEqual(await readFile(registryPath), registry);
+  await assert.rejects(writeFile(unregistered, 'overwrite'), { code: 'EROFS' });
+  await writeFile('/work/large-mount', (await sampleManagedTempVolume(scope)).mount);
+  console.log('PASS: one verified batch preserves the claim and excludes pins and writers');
+} else if (stage === 'large-substitute') {
+  const original = JSON.parse(await readFile('/work/large', 'utf8'));
+  const before = await readFile(registryPath);
+  assert.equal((await removal.recover(original, true)).kind, 'unresolved');
+  assert.deepEqual(await readFile(registryPath), before);
+  console.log('PASS: a substitute volume cannot resume or settle a pending batch');
+} else if (stage === 'large-resume') {
+  const original = JSON.parse(await readFile('/work/large', 'utf8'));
+  assert.notEqual((await sampleManagedTempVolume(scope)).mount, await readFile('/work/large-mount', 'utf8'));
+  assert.deepEqual(await storage.listCleanupClaims(scope), [original]);
+  await assert.rejects(writeFile(unregistered, 'overwrite'), { code: 'EROFS' });
+  await sweepLarge(true);
+  assert.deepEqual(await storage.listCleanupClaims(scope), [original]);
+  assert.equal((await readdir(join(scope.root, original.quarantineTarget))).length, 64);
+  await sweepLarge(true);
+  assert.deepEqual(await storage.listCleanupClaims(scope), []);
+  await assert.rejects(readdir(join(scope.root, original.quarantineTarget)), { code: 'ENOENT' });
+  await assert.rejects(readdir(join(scope.root, original.target)), { code: 'ENOENT' });
+  const receipt = await readFile(`${state}/sweep-removal-${original.claimId}.receipt`, 'ascii');
+  assert.match(receipt, /^REMOVED [a-f0-9]{64}\n$/);
+  console.log('PASS: the original claim survives broker restart and settles after bounded batches');
+  assert.equal(await readFile(unregistered, 'utf8'), 'unregistered');
+  await writeFile(unregistered, 'unregistered');
+  console.log('PASS: the pressure sweep preserves unregistered payloads during registered cleanup');
+} else if (stage === 'large-ambiguous') {
+  const lease = await largeEntry();
+  await sweepLarge();
+  const claims = await storage.listCleanupClaims(scope);
+  assert.equal(claims.length, 1);
+  const claim = claims[0];
+  assert.ok(claim);
+  assert.equal(claim.target, lease.entry.id);
+  const path = `${state}/sweep-removal-${claim.claimId}.progress`;
+  const verified = await readFile(path, 'ascii');
+  assert.match(verified, /^READY /);
+  await writeFile(path, verified.replace('READY ', 'INTENT unlink '));
+  const remaining = await readdir(join(scope.root, claim.quarantineTarget));
+  const result = await removal.recover(claim, true);
+  assert.equal(result.kind, 'unresolved');
+  assert.deepEqual(await readdir(join(scope.root, claim.quarantineTarget)), remaining);
+  assert.deepEqual(await storage.listCleanupClaims(scope), [claim]);
+  await assert.rejects(writeFile(unregistered, 'overwrite'), { code: 'EROFS' });
+  console.log('PASS: ambiguous intent preserves the quarantined tree, claim, and writer seal');
 } else if (stage === 'provision') {
   const owner = currentManagedTempOwner();
   await assert.rejects(storage.allocate(scope, 'cache', owner), /filesystem boundary/);

@@ -48,7 +48,7 @@ export interface TempSweepAttempt {
   readonly blockedReason?: string;
 }
 
-export interface ManagedTempSweepBackend extends Pick<ManagedTempRemoval, 'remove' | 'recover'> {
+export interface ManagedTempSweepBackend extends Pick<ManagedTempRemoval, 'remove' | 'removeRegisteredBatch' | 'recover'> {
   readonly storage: Pick<ManagedTempRemoval['storage'], 'observe' | 'observeInactivity' | 'listCleanupClaims'>;
 }
 
@@ -126,17 +126,23 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
         const volume = await sample(scope);
         if (!sameManagedTempVolume(dedicated.get(key) ?? before, volume)) throw new Error('Managed scope is on another mount');
         await storage.observeInactivity(scope);
+        let batchPending = false;
         // Read every eligible scope's durable fences before the first fresh claim.
         for (const claim of await storage.listCleanupClaims(scope)) {
           if (stopped()) throw new Error('Managed temp sweep interrupted during claim recovery');
           if (!await admitted(scope)) break;
           const outcome = await removal.recover(claim, priorDrained);
+          if (outcome.kind === 'pending' || (outcome.kind === 'unresolved' && outcome.batch)) {
+            batchPending = true;
+            fault(key, outcome.reason);
+            break;
+          }
           if (outcome.kind !== 'removed' && outcome.kind !== 'unchanged') {
             skippedEntries++;
             fault(key, outcome.reason);
           }
         }
-        eligible.set(key, { scope, volume: dedicated.has(key) ? volume : before });
+        if (!batchPending) eligible.set(key, { scope, volume: dedicated.has(key) ? volume : before });
       } catch (error) {
         fault(key, errorText(error));
       }
@@ -164,6 +170,13 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
         return true;
       }
       const scan = await scanManagedTempSubtree(observation, volume);
+      if (scan.kind === 'bounded' && observation.kind === 'registered' && dedicated.has(key)) {
+        if (stopped() || !await admitted(scope)) return false;
+        const outcome = await removal.removeRegisteredBatch(observation, volume.mount);
+        if (outcome.kind === 'removed' || outcome.kind === 'unchanged') return true;
+        fault(key, outcome.reason);
+        return false;
+      }
       if (observation.kind === 'proven-absent') {
         const decision = trackManagedTempStability(checkpoint, key, target, scan);
         if (scan.kind === 'bounded' && allowSplit) {

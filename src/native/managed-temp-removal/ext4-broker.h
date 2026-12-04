@@ -1,14 +1,15 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 
 #define BROKER_DIRECTORY "/run/insrc-managed-temp"
+#define BROKER_STATE "/var/lib/insrc-managed-temp"
 enum { BROKER_MESSAGE = 4 * MAX_REL + 512 };
 
 struct ext4_scope {
  const char *writer_path, *state;
  uid_t uid;
  gid_t gid;
- int actor, writer, control;
- char actor_path[MAX_REL], uuid[33];
+ int actor, writer, control, batch_control;
+ char actor_path[MAX_REL], uuid[33], batch_marker[80];
  uint64_t actor_mount, writer_mount, device, inode;
 };
 
@@ -192,7 +193,7 @@ static int read_packet(int fd, char *message) {
 }
 
 static int broker_client(int argc, char **argv) {
- if (argc == 10) {
+ if (argc != 4) {
   const char *parent = getenv("INSRC_MANAGED_TEMP_PARENT");
   uint64_t pid;
   if (!parent || !parse_id(parent, &pid) || pid <= 1 || (uint64_t)getppid() != pid
@@ -220,7 +221,7 @@ static int broker_client(int argc, char **argv) {
  char *response = message;
  char *status = strsep(&response, "\n");
  uint64_t result;
- if (!parse_id(status, &result) || result > WRITER_BUSY) return MUTATION_DISABLED;
+ if (!parse_id(status, &result) || result > BATCH_REFUSED) return MUTATION_DISABLED;
  if (response && *response && fputs(response, stdout) < 0) return MUTATION_DISABLED;
  return (int)result;
 }
@@ -239,7 +240,20 @@ static int actor_status(pid_t child, int client) {
  return done && waited == child && WIFEXITED(status) ? WEXITSTATUS(status) : MUTATION_DISABLED;
 }
 
-static int broker_apply(const struct ext4_scope *scope, int client, char *const fields[], int listener) {
+static int writer_readonly(int fd) {
+ struct statvfs current;
+ return fstatvfs(fd, &current) == 0 && (current.f_flag & ST_RDONLY);
+}
+
+static int apply_seal(int fd, int seal) {
+ struct mount_attr attributes = {
+  .attr_set = seal ? MOUNT_ATTR_RDONLY : 0,
+  .attr_clr = seal ? 0 : MOUNT_ATTR_RDONLY,
+ };
+ return syscall(SYS_mount_setattr, fd, "", AT_EMPTY_PATH, &attributes, sizeof(attributes)) == 0;
+}
+
+static int broker_apply(const struct ext4_scope *scope, int client, char *const fields[], int listener, int batch) {
  char *uuid = fields[2], *device = fields[3], *inode = fields[4], *writer = fields[5];
  char *target = fields[6], *quarantine = fields[7], *digest = fields[8];
  uint64_t dev, ino, mount;
@@ -251,14 +265,27 @@ static int broker_apply(const struct ext4_scope *scope, int client, char *const 
   || !strcmp(target, "lost+found") || !strncmp(target, "lost+found/", 11)) return MUTATION_DISABLED;
  const char *claim = quarantine + 18;
  if (!exact_uuid(claim)) return MUTATION_DISABLED;
+ uint64_t target_inode = 0;
+ int64_t changed = 0;
+ char extra;
+ if (batch && (!exact_uuid(target) || !parse_id(fields[9], &target_inode)
+  || sscanf(fields[10], "%" SCNd64 "%c", &changed, &extra) != 1)) return MUTATION_DISABLED;
  char manifest[MAX_REL], receipt[MAX_REL], actor_id[32];
  int m = snprintf(manifest, sizeof(manifest), "%s/sweep-removal-%s.%s.manifest", scope->state, key, claim);
  int r = snprintf(receipt, sizeof(receipt), "%s/sweep-removal-%s.%s.receipt", scope->state, key, claim);
  if (m < 0 || r < 0 || m >= MAX_REL || r >= MAX_REL) return MUTATION_DISABLED;
  snprintf(actor_id, sizeof(actor_id), "%" PRIu64, scope->actor_mount);
- struct mount_attr attributes = { .attr_set = MOUNT_ATTR_RDONLY };
- if (syscall(SYS_mount_setattr, scope->writer, "", AT_EMPTY_PATH, &attributes, sizeof(attributes)) < 0)
-  return errno == EBUSY ? WRITER_BUSY : MUTATION_DISABLED;
+ char saved[256], marker[256], checkpoint[160];
+ if (batch) {
+  snprintf(marker, sizeof(marker), "%s %s %s %s %" PRIu64 " %" PRId64 "\n",
+   scope->uuid, digest, target, claim, target_inode, changed);
+ }
+ snprintf(checkpoint, sizeof(checkpoint), "sweep-removal-%s.%s.progress", key, claim);
+ int held = read_batch_record(scope->batch_control, scope->batch_marker, saved, sizeof(saved));
+ if (held < 0 || (held && (!batch || strcmp(saved, marker) || !writer_readonly(scope->writer)))) return WRITER_BUSY;
+ if (!apply_seal(scope->writer, 1)) return errno == EBUSY ? WRITER_BUSY : MUTATION_DISABLED;
+ if (batch && !held && !write_batch_record(scope->batch_control, scope->batch_marker, marker, NULL))
+  return MUTATION_DISABLED;
  int result = MUTATION_DISABLED;
  struct statvfs view;
  if (scope_live(scope) && fstatvfs(scope->writer, &view) == 0 && (view.f_flag & ST_RDONLY)) {
@@ -276,6 +303,11 @@ static int broker_apply(const struct ext4_scope *scope, int client, char *const 
    actor_connection = client;
    sealed_writer = scope->writer;
    actor_mount_pin = scope->actor;
+   if (batch) {
+    expected_mount = scope->actor_mount;
+    _exit(run_registered_batch(scope->actor, scope->state, checkpoint, target, quarantine,
+     receipt, digest, target_inode, changed));
+   }
    char *arguments[] = { NULL, "remove-guarded", (char *)scope->actor_path, device, inode, actor_id,
     target, quarantine, manifest, receipt, digest, NULL, NULL, NULL };
    _exit(run_actor(13, arguments));
@@ -285,9 +317,12 @@ static int broker_apply(const struct ext4_scope *scope, int client, char *const 
  /* An unverified topology stays sealed. Otherwise resume writers only once
   * the child has exited, including when the client disconnects. */
  if (!scope_live(scope)) return MUTATION_DISABLED;
- attributes = (struct mount_attr){ .attr_clr = MOUNT_ATTR_RDONLY };
- if (syscall(SYS_mount_setattr, scope->writer, "", AT_EMPTY_PATH, &attributes, sizeof(attributes)) < 0)
-  return MUTATION_DISABLED;
+ if (batch) {
+  if (result != 0 && (result != BATCH_REFUSED || held)) return result;
+  if (unlinkat(scope->batch_control, scope->batch_marker, 0) < 0 || fsync(scope->batch_control) < 0)
+   return MUTATION_DISABLED;
+ }
+ if (!apply_seal(scope->writer, 0)) return MUTATION_DISABLED;
  return result;
 }
 
@@ -295,18 +330,21 @@ static void handle_client(const struct ext4_scope *scope, int client, int listen
  char message[BROKER_MESSAGE], response[256];
  if (!socket_timeout(client, 2) || !socket_peer(client, scope->uid) || !read_packet(client, message)) return;
  char *next = message;
- char *fields[9];
+ char *fields[11];
  size_t count = 0;
  while (next && count < sizeof(fields) / sizeof(fields[0])) fields[count++] = strsep(&next, "\t");
  if (count < 2 || next || strcmp(fields[1], scope->writer_path) || !scope_live(scope)) {
   write_packet(client, "7\n");
   return;
  }
- if (count == 3 && !strcmp(fields[0], "probe-ext4") && !strcmp(fields[2], scope->state)) {
+ if (count == 3 && (!strcmp(fields[0], "probe-ext4") || !strcmp(fields[0], "probe-ext4-batch"))
+  && !strcmp(fields[2], scope->state)) {
   snprintf(response, sizeof(response), "0\n%s %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
    scope->uuid, scope->device, scope->inode, scope->writer_mount);
  } else {
-  int result = count == 9 && !strcmp(fields[0], "remove-ext4") ? broker_apply(scope, client, fields, listener) : MUTATION_DISABLED;
+  int result = MUTATION_DISABLED;
+  if (count == 9 && !strcmp(fields[0], "remove-ext4")) result = broker_apply(scope, client, fields, listener, 0);
+  if (count == 11 && !strcmp(fields[0], "batch-ext4")) result = broker_apply(scope, client, fields, listener, 1);
   snprintf(response, sizeof(response), "%d\n", result);
  }
  write_packet(client, response);
@@ -325,6 +363,15 @@ static int serve_ext4(const char *source, const char *writer_path, const char *s
  if (scope.control < 0 || fstat(scope.control, &control) < 0 || control.st_uid != scope.uid
   || (control.st_mode & 077)) return MUTATION_DISABLED;
  umask(0);
+ if ((mkdir(BROKER_STATE, 0700) < 0 && errno != EEXIST) || !secure_directory(BROKER_STATE, 0700)) return MUTATION_DISABLED;
+ int state_parent = open("/var/lib", O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW);
+ if (state_parent < 0) return MUTATION_DISABLED;
+ int state_durable = fsync(state_parent) == 0;
+ close(state_parent);
+ if (!state_durable) return MUTATION_DISABLED;
+ scope.batch_control = open(BROKER_STATE, O_RDONLY | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW);
+ if (scope.batch_control < 0) return MUTATION_DISABLED;
+ snprintf(scope.batch_marker, sizeof(scope.batch_marker), "%s.batch", key);
  if (mkdir(BROKER_DIRECTORY, 0755) < 0 && errno != EEXIST) return MUTATION_DISABLED;
  if (mkdir(BROKER_DIRECTORY "/private", 0700) < 0 && errno != EEXIST) return MUTATION_DISABLED;
  if (!secure_directory(BROKER_DIRECTORY, 0755) || !secure_directory(BROKER_DIRECTORY "/private", 0700)) return MUTATION_DISABLED;
@@ -336,6 +383,9 @@ static int serve_ext4(const char *source, const char *writer_path, const char *s
  struct stat lock_info;
  if (lock < 0 || fstat(lock, &lock_info) < 0 || !S_ISREG(lock_info.st_mode) || lock_info.st_uid != 0
   || (lock_info.st_mode & 077) || lock_info.st_nlink != 1 || flock(lock, LOCK_EX | LOCK_NB) < 0) return MUTATION_DISABLED;
+ char pending[256];
+ int held = read_batch_record(scope.batch_control, scope.batch_marker, pending, sizeof(pending));
+ if (held < 0) return MUTATION_DISABLED;
  if (path_size < 0 || (size_t)path_size >= sizeof(scope.actor_path)
   || (mkdir(scope.actor_path, 0700) < 0 && errno != EEXIST) || !secure_directory(scope.actor_path, 0700)) return MUTATION_DISABLED;
  struct stat block;
@@ -354,15 +404,25 @@ static int serve_ext4(const char *source, const char *writer_path, const char *s
   || !dedicated_backing_device(scope.actor_path, (uint64_t)payload.st_dev)
   || !dedicated_backing_device(writer_path, (uint64_t)payload.st_dev)
   || !get_mount_id(scope.actor, &scope.actor_mount) || !ext4_uuid(scope.actor, scope.uuid)
-  || !private_scope_views(payload.st_dev, scope.actor_mount, 0)
-  || fchown(scope.actor, scope.uid, scope.gid) < 0 || fchmod(scope.actor, 0700) < 0
-  || mount(scope.actor_path, writer_path, NULL, MS_BIND, NULL) < 0) goto unmount_actor;
+  || !private_scope_views(payload.st_dev, scope.actor_mount, 0)) goto unmount_actor;
+ if (held) {
+  char uuid[33], digest[65], target[37], claim[37], extra;
+  uint64_t inode;
+  int64_t changed;
+  if (sscanf(pending, "%32s %64s %36s %36s %" SCNu64 " %" SCNd64 " %c",
+   uuid, digest, target, claim, &inode, &changed, &extra) != 6 || strcmp(uuid, scope.uuid)
+   || !exact_hex(digest, 64) || !exact_uuid(target) || !exact_uuid(claim) || inode == 0) goto unmount_actor;
+ }
+ if (fchown(scope.actor, scope.uid, scope.gid) < 0 || fchmod(scope.actor, 0700) < 0
+  || (held && !apply_seal(scope.actor, 1))) goto unmount_actor;
+ if (mount(scope.actor_path, writer_path, NULL, MS_BIND, NULL) < 0) goto unmount_actor;
  scope.device = (uint64_t)payload.st_dev;
  scope.inode = (uint64_t)payload.st_ino;
  scope.writer = open(writer_path, O_PATH | O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC);
  struct stat view;
  if (scope.writer < 0 || fstat(scope.writer, &view) < 0 || view.st_dev != payload.st_dev || view.st_ino != payload.st_ino
   || !get_mount_id(scope.writer, &scope.writer_mount) || !scope_live(&scope)) goto unmount_writer;
+ if (held && (!writer_readonly(scope.writer) || !apply_seal(scope.actor, 0))) goto unmount_writer;
  struct sockaddr_un address = {0};
  int listener = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
  if (listener < 0) goto unmount_writer;

@@ -33,13 +33,19 @@ const manifestSchema = z.object({
   manifestHash: hex,
   ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
 }).strict();
+const batchSchema = manifestSchema.omit({ fingerprint: true, manifestHash: true }).extend({
+  version: z.literal(2),
+  ext4Uuid: z.string().regex(managedExt4Uuid),
+});
+const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema]);
 
 type Candidate = RegisteredObservation | ProvenAbsentObservation;
 
 export type TempRemovalResult =
   | { readonly kind: 'removed'; readonly claimId: string }
   | { readonly kind: 'unchanged'; readonly claimId: string }
-  | { readonly kind: 'unresolved'; readonly claimId: string; readonly reason: string }
+  | { readonly kind: 'pending'; readonly claimId: string; readonly reason: string }
+  | { readonly kind: 'unresolved'; readonly claimId: string; readonly reason: string; readonly batch?: true }
   | Exclude<ClaimResult, { kind: 'granted' }>;
 
 export interface TempRemovalOptions {
@@ -91,7 +97,7 @@ function renderManifest(proof: TempSubtreeProof): string {
 async function readJournal(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>) {
   const bytes = await readPrivate(paths.journal);
   if (bytes === undefined) return undefined;
-  const journal = manifestSchema.parse(JSON.parse(bytes.toString('utf8')));
+  const journal = journalSchema.parse(JSON.parse(bytes.toString('utf8')));
   if (!isDeepStrictEqual(journal.claim, claim)) throw new Error('Managed temp removal journal belongs to a different claim');
   return { journal, hash: digest(bytes) };
 }
@@ -145,28 +151,38 @@ export class ManagedTempRemoval {
   }
 
   async #apply(claim: ManagedTempCleanupClaim, paths: ReturnType<typeof claimPaths>): Promise<TempRemovalResult> {
-    let kind: 'unchanged' | 'removed' = 'unchanged';
+    let result: TempRemovalResult = { kind: 'unchanged', claimId: claim.claimId };
     await this.storage.applyCleanupClaim(claim, async () => {
       const record = await readJournal(claim, paths);
       if (record === undefined) return 'unchanged';
-      const ext4 = this.#legacyFixture ? undefined : await readManagedExt4Root(claim.scope.root, this.#directory);
+      const ext4 = this.#legacyFixture ? undefined
+        : await readManagedExt4Root(claim.scope.root, this.#directory, record.journal.version === 2);
       if (ext4 !== undefined && (record.journal.ext4Uuid !== ext4.uuid
         || claim.rootIdentity.device !== ext4.device || claim.rootIdentity.inode !== ext4.inode)) {
         throw new Error('Managed temp removal journal cannot verify its brokered ext4 volume');
       }
       const receipt = await readPrivate(paths.receipt);
-      if (receipt === undefined) {
-        const manifest = await readPrivate(paths.manifest);
-        if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
-          throw new Error('Managed temp removal manifest cannot be verified');
+      if (receipt === undefined || record.journal.version === 2) {
+        let command: string[];
+        if (record.journal.version === 2) {
+          if (ext4 === undefined || claim.identity?.type !== 'directory') throw new Error('Managed batch claim lacks its ext4 grant');
+          command = [
+            'batch-ext4', claim.scope.root, ext4.uuid, ext4.device, ext4.inode, ext4.mount,
+            claim.target, claim.quarantineTarget, record.hash, claim.identity.inode, claim.identity.changeNs,
+          ];
+        } else {
+          const manifest = await readPrivate(paths.manifest);
+          if (manifest === undefined || digest(manifest) !== record.journal.manifestHash) {
+            throw new Error('Managed temp removal manifest cannot be verified');
+          }
+          command = ext4 === undefined ? [
+            'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
+            claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
+          ] : [
+            'remove-ext4', claim.scope.root, ext4.uuid, ext4.device, ext4.inode, ext4.mount,
+            claim.target, claim.quarantineTarget, record.hash,
+          ];
         }
-        const command = ext4 === undefined ? [
-          'remove', claim.scope.root, claim.rootIdentity.device, claim.rootIdentity.inode, record.journal.mount,
-          claim.target, claim.quarantineTarget, paths.manifest, paths.receipt, record.hash,
-        ] : [
-          'remove-ext4', claim.scope.root, ext4.uuid, ext4.device, ext4.inode, ext4.mount,
-          claim.target, claim.quarantineTarget, record.hash,
-        ];
         try {
           await execute(this.#binary, command, {
             env: this.#bindNativeToDaemon || ext4 !== undefined ? { INSRC_MANAGED_TEMP_PARENT: String(process.pid) } : {},
@@ -175,15 +191,22 @@ export class ManagedTempRemoval {
         } catch (error) {
           if (ext4 === undefined) throw error;
           const status = (error as { code?: number | string }).code;
+          if (status === 9 && record.journal.version === 2) {
+            result = { kind: 'pending', claimId: claim.claimId, reason: 'Verified managed temp cleanup batch is complete' };
+            return 'unresolved';
+          }
           if (status === 8) throw new Error('Managed temp ext4 writer is busy', { cause: error });
           if (status === 7) throw new Error(mutationDisabled, { cause: error });
+          if (record.journal.version === 2 && (status === 4 || status === 10)) {
+            throw new Error('Managed temp registered cleanup cannot verify its batch intent or target', { cause: error });
+          }
           throw error;
         }
       }
-      kind = 'removed';
-      return { kind, receipt: record.hash };
+      result = { kind: 'removed', claimId: claim.claimId };
+      return { kind: 'removed', receipt: record.hash };
     });
-    return { kind, claimId: claim.claimId };
+    return result;
   }
 
   async remove(observation: Candidate, proof: TempSubtreeProof): Promise<TempRemovalResult> {
@@ -192,10 +215,23 @@ export class ManagedTempRemoval {
       || !isDeepStrictEqual(proof.rootIdentity, observation.rootIdentity) || proof.entries.length === 0) {
       return { kind: 'stale', reason: 'Managed temp removal proof differs from authority observation' };
     }
-    if (!await this.available(observation.scope, observation.rootIdentity, proof.mount)) {
+    return this.#begin(observation, proof.mount, proof);
+  }
+
+  async removeRegisteredBatch(observation: RegisteredObservation, mount: string): Promise<TempRemovalResult> {
+    if (this.#legacyFixture || observation.kind !== 'registered' || observation.entryId !== observation.target
+      || observation.protectedEntry || observation.identity.type !== 'directory') {
+      return { kind: 'blocked', reason: 'Managed temp batches require a qualified, unprotected registered directory' };
+    }
+    return this.#begin(observation, mount);
+  }
+
+  async #begin(observation: Candidate, mount: string, proof?: TempSubtreeProof): Promise<TempRemovalResult> {
+    if (!await this.available(observation.scope, observation.rootIdentity, mount)) {
       return { kind: 'blocked', reason: mutationDisabled };
     }
-    const ext4 = this.#legacyFixture ? undefined : await readManagedExt4Root(observation.scope.root, this.#directory).catch(() => undefined);
+    const ext4 = this.#legacyFixture ? undefined
+      : await readManagedExt4Root(observation.scope.root, this.#directory, proof === undefined).catch(() => undefined);
     if (!this.#legacyFixture && ext4 === undefined) return { kind: 'blocked', reason: mutationDisabled };
     const grant = await this.storage.compareAndClaim(observation);
     if (grant.kind !== 'granted') return grant;
@@ -203,37 +239,47 @@ export class ManagedTempRemoval {
       const claim = (await this.storage.listCleanupClaims(observation.scope)).find(row => row.claimId === grant.claimId);
       if (claim === undefined || claim.quarantineTarget !== grant.quarantineTarget) throw new Error('Durable managed temp removal claim is missing');
       const paths = claimPaths(this.#directory, claim.claimId);
-      const manifest = renderManifest(proof);
-      await writeRecord(paths.manifest, manifest, paths.directory);
-      const record = manifestSchema.parse({
-        version: 1, claim, mount: proof.mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
-        ...(ext4 === undefined ? {} : { ext4Uuid: ext4.uuid }),
-      });
-      await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
+      if (proof !== undefined) {
+        const manifest = renderManifest(proof);
+        await writeRecord(paths.manifest, manifest, paths.directory);
+        const record = manifestSchema.parse({
+          version: 1, claim, mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
+          ...(ext4 === undefined ? {} : { ext4Uuid: ext4.uuid }),
+        });
+        await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
+      } else {
+        const record = batchSchema.parse({ version: 2, claim, mount, ext4Uuid: ext4?.uuid });
+        await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
+      }
       return await this.#apply(claim, paths);
     } catch (error) {
-      return { kind: 'unresolved', claimId: grant.claimId, reason: error instanceof Error ? error.message : String(error) };
+      return { kind: 'unresolved', claimId: grant.claimId, reason: error instanceof Error ? error.message : String(error),
+        ...(proof === undefined ? { batch: true } : {}) };
     }
   }
 
   async recover(claim: ManagedTempCleanupClaim, priorNativeDrained: boolean): Promise<TempRemovalResult> {
     if (process.platform !== 'linux') return { kind: 'blocked', reason: 'Managed temp native removal is disabled on this OS' };
-    const claimant = claim.claimant;
-    if (!priorNativeDrained || claimant === null) {
-      return { kind: 'unresolved', claimId: claim.claimId, reason: 'Prior managed temp removal actor is not proven drained' };
-    }
-    const alive = observeManagedTempOwner(claimant);
-    if (!isDeepStrictEqual(claimant, currentManagedTempOwner()) && alive !== 'absent' && alive !== 'replaced') {
-      return { kind: 'unresolved', claimId: claim.claimId, reason: 'Prior managed temp claimant is live or uncertain' };
-    }
+    let batch = false;
+    const unresolved = (reason: string): TempRemovalResult => ({
+      kind: 'unresolved', claimId: claim.claimId, reason, ...(batch ? { batch: true } : {}),
+    });
     try {
+      const paths = claimPaths(this.#directory, claim.claimId);
+      batch = (await readJournal(claim, paths))?.journal.version === 2;
+      const claimant = claim.claimant;
+      if (!priorNativeDrained || claimant === null) return unresolved('Prior managed temp removal actor is not proven drained');
+      const alive = observeManagedTempOwner(claimant);
+      if (!isDeepStrictEqual(claimant, currentManagedTempOwner()) && alive !== 'absent' && alive !== 'replaced') {
+        return unresolved('Prior managed temp claimant is live or uncertain');
+      }
       const { mount } = await sampleManagedTempVolume(claim.scope, claim.rootIdentity);
       if (!await this.available(claim.scope, claim.rootIdentity, mount)) {
-        return { kind: 'blocked', reason: mutationDisabled };
+        return batch ? unresolved(mutationDisabled) : { kind: 'blocked', reason: mutationDisabled };
       }
-      return await this.#apply(claim, claimPaths(this.#directory, claim.claimId));
+      return await this.#apply(claim, paths);
     } catch (error) {
-      return { kind: 'unresolved', claimId: claim.claimId, reason: error instanceof Error ? error.message : String(error) };
+      return unresolved(error instanceof Error ? error.message : String(error));
     }
   }
 }

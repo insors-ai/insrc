@@ -9,7 +9,7 @@ mount -t proc proc /proc
 mount -t devtmpfs devtmpfs /dev
 mount --make-rprivate /
 echo "Guest kernel: $(uname -r)"
-mkdir -p /state /projects/project /payload /alias /second-alias /run /etc
+mkdir -p /state /projects/project /payload /alias /second-alias /run /etc /var/lib
 chmod 755 /run /etc /
 printf 'root:x:0:0:root:/:/bin/sh\nwriter:x:1000:1000:writer:/:/bin/sh\n' >/etc/passwd
 printf 'root:x:0:\nwriter:x:1000:\n' >/etc/group
@@ -50,6 +50,25 @@ stop_broker() {
   rm "$socket"
 }
 start_broker /dev/vda
+if grep -qw insrc_batches=1 /proc/cmdline; then
+  as_writer 'node /work/entry.mjs large-prepare'
+  as_writer 'node /work/entry.mjs large-first'
+  stop_broker
+  rejected=0
+  "$broker" serve-ext4 /dev/vdb "$scope" /state/authority 1000 1000 || rejected=$?
+  test "$rejected" -eq 7
+  as_writer 'node /work/entry.mjs large-substitute'
+  mount -t tmpfs tmpfs /alias
+  mount -t tmpfs tmpfs /second-alias
+  start_broker /dev/vda
+  umount /alias
+  umount /second-alias
+  as_writer 'node /work/entry.mjs large-resume'
+  as_writer 'node /work/entry.mjs large-ambiguous'
+  stop_broker
+  trap - EXIT
+  poweroff -f
+fi
 as_writer 'node /work/entry.mjs provision'
 if as_writer 'unshare -r -m true' >/work/unshare.log 2>&1; then exit 1; fi
 grep -Eq 'Operation not permitted|No space left' /work/unshare.log

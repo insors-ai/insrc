@@ -38,7 +38,7 @@
 #endif
 
 enum { MAX_ENTRIES = 4096, MAX_REL = 4096, MAX_DEPTH = 32, MAX_MANIFEST = 8 * 1024 * 1024 };
-enum { MUTATION_DISABLED = 7, WRITER_BUSY = 8 };
+enum { MUTATION_DISABLED = 7, WRITER_BUSY = 8, BATCH_PENDING = 9, BATCH_REFUSED = 10 };
 struct row {
  char path[MAX_REL];
  uint64_t device, inode, size, mode, links;
@@ -488,11 +488,14 @@ static int broker_remove(int argc, char **argv) {
  return result;
 }
 
+#include "ext4-batch.h"
 #include "ext4-broker.h"
 
 int main(int argc, char **argv) {
  if (argc == 7 && !strcmp(argv[1], "serve-ext4")) return serve_ext4(argv[2], argv[3], argv[4], argv[5], argv[6]);
- if ((argc == 4 && !strcmp(argv[1], "probe-ext4")) || (argc == 10 && !strcmp(argv[1], "remove-ext4"))) return broker_client(argc, argv);
+ if ((argc == 4 && (!strcmp(argv[1], "probe-ext4") || !strcmp(argv[1], "probe-ext4-batch")))
+  || (argc == 10 && !strcmp(argv[1], "remove-ext4"))
+  || (argc == 12 && !strcmp(argv[1], "batch-ext4"))) return broker_client(argc, argv);
  if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
   return seal_writer_mount(argv[2], argv[3], argv[4], argv[5], NULL);
  }

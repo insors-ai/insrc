@@ -629,6 +629,18 @@ export class ManagedTempOwnership {
         ? { version: 3 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
         : await this.#loadScope(directory, key, guard);
       if (!isDeepStrictEqual(scope, registry.scope)) throw new TempOwnershipError('Managed temp registry belongs to a different checkout');
+      if (registry.version === 4) {
+        try {
+          const view = await readManagedExt4Root(scope.root, this.authority.stateDirectory);
+          const options = this.#readMounts().split('\n').find(line => line.startsWith(`${view.mount} `))?.split(' ')[5];
+          if (view.uuid !== registry.ext4Uuid || view.device !== registry.rootDevice || view.inode !== registry.rootInode
+            || !options?.split(',').includes('rw')) {
+            throw new TempOwnershipError('Managed temp writable ext4 identity is unavailable');
+          }
+        } catch (cause) {
+          throw new TempBusyError('Managed temp ext4 scope cannot currently admit writers', { cause });
+        }
+      }
       if (existing === undefined && (await readdir(scope.root)).length !== 0) {
         throw new TempOwnershipError('Managed temp scope has payload with no verified registry');
       }

@@ -34,7 +34,7 @@ const guestOptions = {
   timeout: 55_000,
 };
 
-async function runGuest(t: TestContext, initScript: string, binding = false) {
+async function runGuest(t: TestContext, initScript: string, binding = false, batches = false) {
   assert.ok(kernel);
   await mkdir(projectTemp, { recursive: true, mode: 0o700 });
   const dir = await mkdtemp(join(projectTemp, 'broker-guest-'));
@@ -91,7 +91,8 @@ async function runGuest(t: TestContext, initScript: string, binding = false) {
   const { stdout, stderr } = await execute('qemu-system-x86_64', [
     '-accel', 'tcg', '-nodefaults', '-nographic', '-serial', 'stdio', '-monitor', 'none', '-nic', 'none',
     '-no-reboot', '-m', binding ? '1024' : '256', '-kernel', kernel, '-initrd', archive,
-    '-append', 'quiet console=ttyS0 panic=-1 rootfstype=ramfs' + (binding ? ' sysctl.user.max_user_namespaces=0' : ''),
+    '-append', 'quiet console=ttyS0 panic=-1 rootfstype=ramfs' + (binding ? ' sysctl.user.max_user_namespaces=0' : '')
+      + (batches ? ' insrc_batches=1' : ''),
     ...devices,
   ], { timeout: 40_000, maxBuffer: 256 * 1024, killSignal: 'SIGKILL' });
   assert.doesNotMatch(stdout, /FAIL:|Kernel panic/, stdout + stderr);
@@ -125,5 +126,17 @@ test('the authority reopens the bound ext4 volume and refuses substituted volume
     'PASS: verified ext4 binding, leases, and claims survive remount and authority restart',
     'PASS: extra writable alias is refused',
     'PASS: a substituted ext4 volume cannot settle the original claim',
+  ]);
+});
+
+test('the ext4 sweep resumes large registered cleanup under one claim across broker restart', guestOptions, async t => {
+  const results = await runGuest(t, 'managed-temp-ext4-guest.sh', true, true);
+  assert.deepEqual(results, [
+    'PASS: a busy writer defers the large registered claim before quarantine',
+    'PASS: one verified batch preserves the claim and excludes pins and writers',
+    'PASS: a substitute volume cannot resume or settle a pending batch',
+    'PASS: the original claim survives broker restart and settles after bounded batches',
+    'PASS: the pressure sweep preserves unregistered payloads during registered cleanup',
+    'PASS: ambiguous intent preserves the quarantined tree, claim, and writer seal',
   ]);
 });

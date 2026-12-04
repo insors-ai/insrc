@@ -20,6 +20,7 @@ export type SweepOperation =
   | { readonly op: 'admit' | 'refresh' | 'claims'; readonly scope: ManagedTempScope }
   | { readonly op: 'observe'; readonly scope: ManagedTempScope; readonly target: string }
   | { readonly op: 'remove'; readonly observation: RegisteredObservation | ProvenAbsentObservation; readonly proof: TempSubtreeProof }
+  | { readonly op: 'removeRegisteredBatch'; readonly observation: RegisteredObservation; readonly mount: string }
   | { readonly op: 'recover'; readonly claim: ManagedTempCleanupClaim }
   | { readonly op: 'drain' };
 
@@ -100,6 +101,9 @@ export class ManagedTempSweepService {
         case 'remove':
           if (!drained) throw new Error('Prior managed temp actor has not drained');
           return removal.remove(request.observation, request.proof);
+        case 'removeRegisteredBatch':
+          if (!drained) throw new Error('Prior managed temp actor has not drained');
+          return removal.removeRegisteredBatch(request.observation, request.mount);
       }
     };
     const { port1, port2 } = new MessageChannel();

@@ -7,6 +7,7 @@
 **Epic:** `shared-language-coverage-foundation-reviews`
 **HLD base run:** `wf-1796377855989-yy439x`
 **HLD effective hash:** `e32310a47b37...`
+**Tracker:** [insors-ai/insrc#510](https://github.com/insors-ai/insrc/issues/510)
 
 This Story builds the one rule that decides whether a review's coverage is complete or must stop, naming each thing that is missing and what would resolve it; declared limits such as private packages and skipped folders are listed and do not stop. It adds the per-repository setting in which a user declares files that must be covered, empty by default, and a 'Review' settings group shown in the terminal interface, the VS Code page and the JetBrains section. Nothing in a review calls the rule yet.
 
@@ -306,6 +307,15 @@ The evaluator and Review group are as in the first shape, but the setting is a s
 - [UX mock](./ux-mock.html)
 
 ## 11. References
+
+- **[[c1]]** `code` `src/config/repo-fields.ts:49` — "readonly group: 'Tracker' | 'Build';"
+- **[[c2]]** `code` `src/daemon/steps/build-step/command-setting.ts:41` — "export function readBuildCommandSetting(repoPath: string, configPath: string = repoConfigPath()): BuildCommandSetting | undefined {"
+- **[[c3]]** `code` `vscode-plugin/src/panels/repo-config.ts:129` — "const fields = (await deps.repoFields()).filter(field => field.group === 'Tracker' || field.group === 'Build');"
+- **[[c4]]** `code` `src/indexer/file-filter.ts:41` — "import ignore from 'ignore';"
+- **[[c5]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c6]]** `prior-artifact` `.insrc/artifacts/HLD-e2b0c8b9b30b6a93.json`
+
+## Citations
 
 - **[[c1]]** `code` `src/config/repo-fields.ts:49` — "readonly group: 'Tracker' | 'Build';"
 - **[[c2]]** `code` `src/daemon/steps/build-step/command-setting.ts:41` — "export function readBuildCommandSetting(repoPath: string, configPath: string = repoConfigPath()): BuildCommandSetting | undefined {"

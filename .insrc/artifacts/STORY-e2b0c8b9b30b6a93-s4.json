@@ -26,7 +26,16 @@
           "relation": "tracked-by"
         },
         "createdAtRevision": 1,
-        "posted": []
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-04T13:38:05.988Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-04T13:38:08.672Z"
+          }
+        ]
       }
     },
     "lifecycle": {

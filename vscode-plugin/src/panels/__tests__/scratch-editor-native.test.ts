@@ -30,7 +30,7 @@ class Edit { readonly edits: { uri: Uri; range: Range; text: string }[] = []; re
 class TextTab { constructor(readonly uri: Uri) {} }
 class CustomTab { constructor(readonly uri: Uri, readonly viewType = SCRATCH_EDITOR_VIEW_TYPE) {} }
 async function fixture(run: (h: Awaited<ReturnType<typeof harness>>) => Promise<void>) {
-  const h = await harness(); try { await run(h); } finally { await h.host.dispose(); await rm(h.dir, { recursive: true, force: true }); }
+  const h = await harness(); try { await run(h); } finally { await h.host.dispose({abrupt:true}); await rm(h.dir, { recursive: true, force: true }); }
 }
 async function harness() {
   const dir = await mkdtemp(join(tmpdir(), 'insrc-native-unit-')), root = join(dir, 'scratches');
@@ -133,7 +133,7 @@ test('scratch native adapter rejects unrelated URIs and disposes listeners witho
   const refused = { ...h.doc, uri: Uri.file(join(h.dir, h.entry.id)) };
   await assert.rejects(h.provider().resolveCustomTextEditor(refused as unknown as VSCode.TextDocument, h.panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }), /outside/);
   const id = await h.open(), gate = h.block(); h.send(id, draft); await until(() => h.applies === 1);
-  h.panel.dispose(); const done = h.host.dispose(); gate.resolve(); await done;
+  h.panel.dispose(); const done = h.host.dispose({abrupt:true}); gate.resolve(); await done;
   assert.equal(h.doc.text, '# Draft\n'); assert.equal(h.changed.size, 0); assert.equal(h.willSave.size, 0); assert.equal(h.closed.size, 0); assert.equal(h.incoming.size, 0);
   assert.equal((await h.recovery.list(h.uri.toString()))[0]?.draft.markdown, '# Draft\n', 'Closed pane has no acknowledgement');
 }));
@@ -198,7 +198,7 @@ test('scratch native adapter rejects a waiting resolve when shutdown starts', as
   const resolving = h.provider().resolveCustomTextEditor(h.doc as unknown as VSCode.TextDocument, h.panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false });
   // Let URI validation finish so resolution is waiting on the closing entry.
   await new Promise(r => setTimeout(r, 25));
-  const shutdown = h.host.dispose();
+  const shutdown = h.host.dispose({abrupt:true});
   const rejected = assert.rejects(Promise.resolve(resolving), /cancelled/);
   gate.resolve(); await rejected; await shutdown;
   assert.equal(h.incoming.size, 0);
@@ -347,7 +347,7 @@ test('scratch native open awaits renderer initialization and reports failed or d
   });
   await fixture(async h => {
     h.setInitialization(true, true); const opening = h.host.openDocument(h.entry.id), refused = assert.rejects(opening, /disposed/);
-    await until(() => h.messages.some(m => m.type === 'document-state')); await h.host.dispose(); await refused;
+    await until(() => h.messages.some(m => m.type === 'document-state')); await h.host.dispose({abrupt:true}); await refused;
     assert.equal(h.incoming.size, 0);
   });
 });
@@ -414,7 +414,7 @@ test('scratch native Save flush is bounded and explicit Save never re-enters its
   const fresh=h.messages.filter(m=>m.type==='flush-request').at(-1)!;
   assert.notEqual(fresh.requestId,old.requestId,'A stale reply cannot satisfy a later native save');
   h.setFlushMode('hold');const closing=h.doc.save();await until(()=>h.flushRequests.length>0);
-  await h.host.dispose();await closing;assert.equal(h.saves,4,'Close cancels the native waiter without deadlock');
+  await h.host.dispose({abrupt:true});await closing;assert.equal(h.saves,4,'Close cancels the native waiter without deadlock');
 }));
 
 test('scratch native Save flush can promote the captured pending draft without entering the command queue',async()=>fixture(async h=>{
@@ -483,7 +483,7 @@ test('scratch lock preference rollback also covers source changes and close duri
   for(const outcome of ['external','close'])await fixture(async h=>{
     const id=await h.open(),gate=h.blockPreference();
     h.send(id,{type:'lock',requestId:'lock_1',locked:true,draftSeq:0,docVersion:1});await until(()=>h.preferenceWrites.length===1);
-    if(outcome==='external')h.external('# External during preference write\n');else await h.host.dispose();
+    if(outcome==='external')h.external('# External during preference write\n');else await h.host.dispose({abrupt:true});
     gate.resolve();await until(()=>h.preferenceWrites.length===2);
     assert.deepEqual(h.preferenceWrites,[true,false]);assert.equal(h.preference.initial(),false);assert.equal(h.persistedPreference,false);
     if(outcome==='external'){await until(()=>h.messages.some(m=>m.type==='lock-state'));assert.equal(h.doc.text,'# External during preference write\n');assert.equal(h.messages.some(m=>m.type==='lock-state'&&m.success),false);}
@@ -556,7 +556,7 @@ test('scratch disposing the physical panel during renderer restart cannot attach
   const old=await h.open('closed_first'),gate=h.block();h.send(old,draft);await until(()=>h.applies===1);
   h.send(old,{type:'editor-ready',rendererSessionId:'closed_restart'});
   await new Promise(resolve=>setTimeout(resolve,25));h.panel.dispose();gate.resolve();
-  await h.host.dispose();assert.equal(panelSession(h),old);assert.equal(h.incoming.size,0);assert.equal(h.doc.text,'# Draft\n');
+  await h.host.dispose({abrupt:true});assert.equal(panelSession(h),old);assert.equal(h.incoming.size,0);assert.equal(h.doc.text,'# Draft\n');
   assert.ok((await h.recovery.list(h.uri.toString())).some(r=>r.draft.markdown==='# Draft\n'));
 }));
 
@@ -639,4 +639,20 @@ test('native deletion remains blocked by durable uncompiled journal edits after 
  const {type:__,markdown:___,startSeq:____,...owner}=header;h.send(id,{...owner,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===1));
  h.panel.dispose();h.doc.isClosed=true;h.closed.fire(h.doc);await new Promise(r=>setTimeout(r,30));
  assert.equal(await h.host.deleteDocument(h.entry.id),'cancelled');assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');assert.equal((await h.recovery.listJournals(h.uri.toString())).records[0]?.frames.length,1);
+}));
+
+
+test('ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged',async()=>fixture(async h=>{
+ const id=await h.open();h.send(id,{type:'journal-negotiate',schemaVersion:2,codecFingerprint:'f'.repeat(64)});await until(()=>h.messages.some(m=>m.type==='journal-capability'));
+ const cap=h.messages.find(m=>m.type==='journal-capability')!;if(cap.type!=='journal-capability')throw Error('missing capability');const {type:_,...identity}=cap;
+ const header={...identity,type:'journal-open' as const,epoch:'orderly_epoch',baseVersion:1,baseDigest:scratchDigest(h.doc.text),startSeq:0,markdown:h.doc.text};h.send(id,header);await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===0));
+ const {type:__,markdown:___,startSeq:____,...owner}=header;h.send(id,{...owner,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===1));
+ h.setFlushMode('hold');let closed=false;const closing=h.host.dispose().then(()=>{closed=true;});await until(()=>h.messages.some(m=>m.type==='flush-request'&&m.closing===true));
+ const request=h.messages.find(m=>m.type==='flush-request'&&m.closing===true)!;assert.equal(request.type,'flush-request');if(request.type!=='flush-request')throw Error('missing lifecycle request');
+ assert.equal(closed,false);assert.equal(h.incoming.size,1,'bridge remains alive for compile/proof results');assert.equal(h.applies,0);
+ const checkpoint={...owner,type:'journal-checkpoint',draftSeq:1,editId:'edit_1',admissionVersion:1,admissionDigest:header.baseDigest};const proposal={type:'draft',paneSessionId:id,draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:header.baseDigest,markdown:'# xBefore\n',apply:false};
+ h.send(id,{type:'journal-draft',checkpoint,draft:proposal});await until(()=>h.messages.some(m=>m.type==='receipt'));assert.equal(closed,false);
+ h.send(id,{type:'journal-draft',checkpoint,draft:{...proposal,apply:true}});await until(()=>h.messages.some(m=>m.type==='apply-ack'));assert.equal(closed,false,'proof/application alone are not lifecycle acknowledgement');
+ h.send(id,{type:'flush-ready',requestId:request.requestId,draftSeq:1,docVersion:h.doc.version,confirmed:true});await closing;
+ assert.equal(closed,true);assert.equal(h.doc.text,'# xBefore\n');assert.equal(h.incoming.size,0);assert.equal(h.applies,1);assert.equal(h.warnings.some(m=>m.includes('Orderly close could not')),false);
 }));

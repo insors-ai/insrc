@@ -57,6 +57,13 @@ async function run():Promise<unknown>{
   for(const action of ['save','send']as const){const h=await make(`newer_${action}`);try{h.edit(' first');let selected='';if(action==='save')h.key('s');else{selected=h.select();h.root.querySelector<HTMLButtonElement>('.scratch-selection-send')!.click();}await until(()=>h.authorizations().length===1,'Initial captured validation missing');h.edit(' newer');await tick();await h.ack(1);await until(()=>h.authorizations().some(d=>d.draftSeq===2),'Latest typing did not receive its own fresh check');await h.pane.receive({type:'receipt',paneSessionId:`newer_${action}`,draftSeq:2,editId:'edit_2'});const retained=h.root.querySelector<HTMLTextAreaElement>('.scratch-retained-selection')!;newer.push({action,selected,requests:h.frames.filter(m=>m.type==='save'||m.type==='send-selection'),markdown:h.pane['crepe']!.getMarkdown(),status:h.root.querySelector('[role=alert]')?.textContent,retained:retained.value,retainedVisible:!retained.hidden});}finally{await h.dispose();}}
   const native=await make('native');let nativeSave;
   try{native.edit(' native');const waiting=native.pane.receive({type:'flush-request',paneSessionId:'native',requestId:'native_flush'});await until(()=>native.authorizations().length===1,'Native flush missing');const before=native.frames.filter(m=>m.type==='flush-ready').length;await native.ack(1);await waiting;nativeSave={before,messages:native.frames.filter(m=>m.type==='flush-ready'),events:native.events};}finally{await native.dispose();}
+  const orderly=await make('orderly');let orderlyClose;
+  try{orderly.edit(' close capture');const pending=orderly.pane.receive({type:'flush-request',paneSessionId:'orderly',requestId:'orderly_close',closing:true});
+    await until(()=>orderly.authorizations().length===1,'Orderly close did not expedite captured validation');
+    const before={readonly:orderly.pane['crepe']!.readonly,confirmed:orderly.frames.some(m=>m.type==='flush-ready')};
+    await orderly.ack(1);await pending;
+    orderlyClose={before,readonly:orderly.pane['crepe']!.readonly,replies:orderly.frames.filter(m=>m.type==='flush-ready'),events:orderly.events};
+  }finally{await orderly.dispose();}
   const failures=[];
   for(const kind of ['worker','dispose-validation','dispose-ack']as const){
     const suffix=kind==='worker'?`\n{const original=onmessage;onmessage=e=>{if(e.data?.type==='validate')throw new Error('qualification failure');return original(e);};}`:kind==='dispose-validation'?`\n{const original=onmessage;onmessage=e=>{if(e.data?.type==='validate'){const end=Date.now()+1000;while(Date.now()<end){}}return original(e);};}`:'';
@@ -64,6 +71,6 @@ async function run():Promise<unknown>{
   }
   const closingLock=await make('dispose_lock');
   try{closingLock.edit(' retained');closingLock.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click();await until(()=>closingLock.authorizations().length===1,'Lock disposal admission missing');await closingLock.pane.dispose();await closingLock.ack(1);failures.push({kind:'dispose-lock',requests:closingLock.frames.filter(m=>m.type==='save'),retained:closingLock.frames.filter(m=>m.type==='draft').at(-1),waiting:closingLock.pane['flusher'].waiting,actualLocked:closingLock.locked,cancelled:closingLock.frames.some(m=>m.type==='lock-cancel')});}finally{await closingLock.dispose();}
-  return{actions,sent,locking,confirmationFaults,newer,nativeSave,failures};
+  return{orderlyClose,actions,sent,locking,confirmationFaults,newer,nativeSave,failures};
 }
 void run().then(result=>{const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(result);document.body.append(pre);}).catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error)+'\n'+(error instanceof Error?error.stack:'');document.body.append(pre);});

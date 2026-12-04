@@ -92,6 +92,7 @@ export class ScratchEditorPane {
   private failed = false;
   private deleting: string | undefined;
   private disposed = false;
+  private closing = false;
   private initialization: Promise<void> | undefined;
   private dateLabels: ScratchDateLabelProjection | undefined;
   private selected: { readonly text: string; readonly doc: ProseNode; readonly dateLabels?: ScratchDateLabelProjection } | undefined;
@@ -154,7 +155,7 @@ export class ScratchEditorPane {
     this.retainedDraft.className = 'scratch-retained-draft';
     this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
     this.send = this.button('Send selection to chat', 'Send', () => {
-      if (this.creating || this.pendingSelection) return;
+      if (this.closing || this.creating || this.pendingSelection) return;
       const selectedLabels = this.selected?.dateLabels;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
       if (!captured) return;
@@ -247,7 +248,7 @@ export class ScratchEditorPane {
     this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:pending.requestId});
   }
   private async changeLock(): Promise<void> {
-    if (this.failed || this.disposed || this.deleting !== undefined || !this.state || this.lockTransition) return;
+    if (this.closing || this.failed || this.disposed || this.deleting !== undefined || !this.state || this.lockTransition) return;
     this.clearActionFailure();
     const target = !this.locked, sequence = this.state.draftSeq, version = this.state.snapshot.version;
     const requestId = `lock_${++this.lockSequence}`;
@@ -264,13 +265,13 @@ export class ScratchEditorPane {
   private updateEntryButton(): void {
     if (!this.newEntry) return;
     const shape = this.dated.state.shape;
-    this.newEntry.disabled = this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined ||
+    this.newEntry.disabled = this.closing || this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined ||
       !this.crepe || !this.state || this.state.conflicted || !shape || shape.kind === 'invalid';
     this.newEntry.setAttribute('aria-busy', String(this.creating));
   }
   private async createEntry(): Promise<void> {
     const state = this.state, crepe = this.crepe;
-    if (this.creating || !state || !crepe || this.failed || this.disposed || this.lockTransition || this.deleting !== undefined || state.conflicted || this.pendingSelection || this.assetWork || this.assetRequests.size) return;
+    if (this.closing || this.creating || !state || !crepe || this.failed || this.disposed || this.lockTransition || this.deleting !== undefined || state.conflicted || this.pendingSelection || this.assetWork || this.assetRequests.size) return;
     const view = crepe.editor.action(ctx => ctx.get(editorViewCtx));
     if (view.composing || this.dated.state.shape?.document !== view.state.doc || this.dated.state.shape.kind === 'invalid') return;
     const document = view.state.doc, sequence = state.draftSeq, source = state.markdown, epoch = this.sourceEpoch;
@@ -378,21 +379,31 @@ export class ScratchEditorPane {
     }catch(error){if(!owner.cancelled&&!this.disposed)this.post({type:'journal-recovery-output',paneSessionId:this.options.paneSessionId,requestId:owner.requestId,action:'error',message:(error instanceof Error?error.message:'Recovery failed; original records retained.').slice(0,1024)});owner.cancelled=true;}
     finally{if(owner.cancelled||packet.action==='end'||packet.action==='error'){owner.compiler?.dispose();clearTimeout(owner.timer);if(this.recoveryTransfer===owner)this.recoveryTransfer=undefined;}}
   }
+  /** Called while the pane is still available, before an owned shutdown.
+   * Physical pagehide/disposal is abrupt and cannot delay native closure. */
+  private async prepareClose():Promise<{draftSeq:number}>{
+    if(!this.state||this.disposed)throw new Error('Scratchpad is unavailable for orderly close.');
+    const sequence=this.state.draftSeq;
+    this.closing=true;this.setLocked(this.locked);this.hideSend();
+    const captured=await this.flusher.flush();
+    if(this.disposed||captured.draftSeq!==sequence||this.state.draftSeq!==sequence||this.state.hasPending||this.state.conflicted)throw new Error('Pending edits could not be confirmed before closing; recovery retained.');
+    return captured;
+  }
   private setLocked(value: boolean): void {
     this.locked = value;
     this.updateEntryButton(); this.datedView?.modeChanged();
-    this.root.dataset['locked'] = String(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
-    this.crepe?.setReadonly(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.root.dataset['locked'] = String(this.closing || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.crepe?.setReadonly(this.closing || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.findBar.setEnabled(this.findReady && !this.failed && !this.disposed && this.deleting === undefined);
     if (this.find.current) this.findView.show(this.find.current);
-    this.toggle.disabled = this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
+    this.toggle.disabled = this.closing || this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
     setScratchIcon(this.toggle, value ? 'lock' : 'unlock');
     this.toggle.title = value ? 'Unlock scratchpad' : 'Lock scratchpad';
     this.toggle.setAttribute('aria-description', value ? 'Locked, read-only' : 'Unlocked, editing enabled');
     this.toggle.setAttribute('aria-pressed', String(value));
     this.toggle.setAttribute('aria-busy', String(!!this.lockTransition));
     if (!value && !this.failed && this.deleting === undefined) this.observer?.refresh();
-    for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
+    for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = this.closing || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = this.closing || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
   }
   /** Host messages are ordered even while asynchronous Crepe creation is pending. */
   async receive(value: unknown): Promise<void> {
@@ -424,7 +435,7 @@ export class ScratchEditorPane {
     }
     if (msg.type === 'flush-request') {
       const sequence = this.state.draftSeq;
-      try { const capture = await this.flusher.flush(); this.post({type:'flush-ready',paneSessionId:this.options.paneSessionId,requestId:msg.requestId,draftSeq:capture.draftSeq,docVersion:this.state.snapshot.version,confirmed:capture.draftSeq === sequence && this.state.draftSeq === sequence && !this.state.hasPending}); }
+      try { const capture = await (msg.closing?this.prepareClose():this.flusher.flush()); this.post({type:'flush-ready',paneSessionId:this.options.paneSessionId,requestId:msg.requestId,draftSeq:capture.draftSeq,docVersion:this.state.snapshot.version,confirmed:capture.draftSeq === sequence && this.state.draftSeq === sequence && !this.state.hasPending}); }
       catch { this.post({type:'flush-ready',paneSessionId:this.options.paneSessionId,requestId:msg.requestId,draftSeq:sequence,docVersion:this.state.snapshot.version,confirmed:false}); }
       return;
     }
@@ -622,24 +633,24 @@ export class ScratchEditorPane {
     this.displayedImages.set(href, loading); return loading;
   }
   private async uploadImage(file: File): Promise<string> {
-    if (this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state || !this.crepe || file.size < 1 || file.size > 10_485_760 || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) throw new Error('Choose a PNG, JPEG, GIF or WebP image of at most 10 MiB while editing.');
+    if (this.closing || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state || !this.crepe || file.size < 1 || file.size > 10_485_760 || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) throw new Error('Choose a PNG, JPEG, GIF or WebP image of at most 10 MiB while editing.');
     const doc = this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc), sequence = this.state.draftSeq;
     try {
       const capture=await this.flusher.flush();
-      if(capture.draftSeq!==sequence||this.disposed||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||this.crepe.editor.action(ctx=>ctx.get(editorViewCtx).state.doc!==doc))throw new Error('Scratchpad changed while preparing the image; retry.');
+      if(capture.draftSeq!==sequence||this.disposed||this.closing||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||this.crepe.editor.action(ctx=>ctx.get(editorViewCtx).state.doc!==doc))throw new Error('Scratchpad changed while preparing the image; retry.');
       const bytes = new Uint8Array(await file.arrayBuffer());
       let binary = ''; for (let start = 0; start < bytes.length; start += 8192) binary += String.fromCharCode(...bytes.subarray(start, start + 8192));
       const result = await this.requestAsset({ type: 'asset-request', paneSessionId: this.options.paneSessionId, requestId: `asset_${++this.assetSequence}`, action: 'upload-image', name: file.name || 'pasted-image', mediaType: file.type as 'image/png', dataBase64: btoa(binary) });
-      if (!result.href || this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq !== sequence || this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc !== doc)) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
+      if (!result.href || this.disposed || this.closing || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq !== sequence || this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc !== doc)) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
       return result.href;
     } catch (error) { this.assetError(error); throw error; }
   }
   private async pickAsset(action: 'pick-link' | 'pick-image'): Promise<void> {
     if (this.dateSelectionActive()) throw new Error('Use the text editor to change dated section boundaries.');
-    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state) return;
+    if (this.closing || !this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc, selection = view.state.selection;
     const sequence=this.state.draftSeq,capture=await this.flusher.flush();
-    if(capture.draftSeq!==sequence||this.disposed||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||view.state.doc!==doc)throw new Error('Scratchpad changed while preparing the asset; retry.');
+    if(capture.draftSeq!==sequence||this.disposed||this.closing||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||view.state.doc!==doc)throw new Error('Scratchpad changed while preparing the asset; retry.');
     const result = await this.assetRequest(action);
     if (!result.href) return; // user cancelled
     if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq!==sequence || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
@@ -655,7 +666,7 @@ export class ScratchEditorPane {
     }
   }
   private async insertImageFiles(files: FileList, coordinates?: { left: number; top: number }): Promise<void> {
-    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.disposed) return;
+    if (this.closing || !this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.disposed) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc;
     const position = coordinates ? view.posAtCoords(coordinates)?.pos : undefined;
     const selection = position === undefined ? view.state.selection : TextSelection.near(doc.resolve(position));
@@ -685,7 +696,7 @@ export class ScratchEditorPane {
     void this.insertImageFiles(files, { left: event.clientX, top: event.clientY }).catch(error => this.assetError(error));
   };
   private readonly pasteUrl = (event: ClipboardEvent): void => {
-    if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || event.clipboardData?.files.length) return;
+    if (this.closing || !this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || event.clipboardData?.files.length) return;
     if (!this.authoringTarget(event.target)) return;
     const text = event.clipboardData?.getData('text/plain') ?? '';
     if (!/^https?:\/\/[^\s]+$/i.test(text)) return;
@@ -848,7 +859,7 @@ export class ScratchEditorPane {
     const action = key === 's' ? 'save' : key === 'z' ? event.shiftKey ? 'redo' : 'undo' : key === 'y' ? 'redo' : undefined;
     if (!action) return;
     event.preventDefault(); event.stopPropagation();
-    if (this.creating || this.deleting !== undefined || (action !== 'save' && (this.locked || this.state.conflicted))) return;
+    if (this.closing || this.creating || this.deleting !== undefined || (action !== 'save' && (this.locked || this.state.conflicted))) return;
     if (this.lockTransition) return;
     this.clearActionFailure();
     const sequence = this.state.draftSeq;

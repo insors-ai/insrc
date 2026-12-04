@@ -64,11 +64,12 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   openDocument(id: string): Promise<void>;
   deleteDocument(id: string): Promise<'deleted' | 'cancelled'>;
   accepts(uri: VSCode.Uri): Promise<boolean>;
-  dispose(): Promise<void>;
+  dispose(options?:{readonly abrupt?:boolean}): Promise<void>;
 } {
   const { api, recovery, preference, store, warn } = deps;
   const documents = new Map<string, DocumentEntry>();
-  let stopped = false;
+  let stopped = false,stopping=false;
+  let shutdown:Promise<void>|undefined;
   const deleting = new Set<string>();
   const opening = new Set<(error: Error) => void>();
   const deleteJobs = new Map<string, Promise<'deleted' | 'cancelled'>>();
@@ -118,16 +119,17 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     const entry: DocumentEntry = { document, controller, validator, panes: new Map(), commands: Promise.resolve(), skipSaveFlush: false };
     documents.set(key, entry); return entry;
   }
-  function requestRendererFlush(entry: DocumentEntry, pane: Pane): Promise<boolean> {
+  function requestRendererFlush(entry: DocumentEntry, pane: Pane, closing=false): Promise<boolean> {
     if (!pane.ready || pane.disposed || entry.closing) return Promise.resolve(false);
+    if(pane.flush&&closing){pane.flush.settle(false);pane.flush=undefined;}
     if (pane.flush) return pane.flush.promise;
     const requestId = randomUUID(); let settle!: (value: boolean) => void;
     const promise = new Promise<boolean>(resolve => { settle = resolve; });
     // Native onWillSaveTextDocument has a short VS Code listener budget.
     // Explicit pane Save uses the separate twenty-second captured barrier.
-    const timer = setTimeout(() => settle(false), 1000);
+    const timer = setTimeout(() => settle(false), closing?20_000:1000);
     pane.flush = {requestId,promise,settle};
-    void delivered(pane, {type:'flush-request',paneSessionId:pane.id,requestId}).then(sent => {if (!sent) settle(false);}, () => settle(false));
+    void delivered(pane, {type:'flush-request',paneSessionId:pane.id,requestId,...(closing?{closing:true}:{})}).then(sent => {if (!sent) settle(false);}, () => settle(false));
     void promise.finally(() => { clearTimeout(timer); if (pane.flush?.requestId === requestId) pane.flush = undefined; });
     return promise;
   }
@@ -216,6 +218,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       await recover(entry, pane); return;
     }
     if (!pane.ready) throw new Error('Scratchpad is not ready.');
+    if(stopping&&!['draft','journal-open','journal-frame','journal-draft','validate-draft','flush-ready','lock-cancel','editor-initialized','journal-recovery-output'].includes(message.type))throw new Error('Scratchpad is closing. Pending edits are being confirmed.');
     if(message.type==='journal-recovery-output'){
       const owner=pane.recovery;if(!owner||owner.requestId!==message.requestId)return;
       try{const copy=await owner.assembly.receive(message);if(copy&&pane.recovery===owner)owner.settle(copy);}catch(failure){owner.settle(undefined,failure instanceof Error?failure:new Error('Invalid recovery copy'));}return;
@@ -447,7 +450,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     const operation = async (): Promise<'deleted' | 'cancelled'> => {
       const cancel = (): 'cancelled' => { warn('Deletion cancelled. Save or revert the scratchpad and resolve pending or recovered drafts before retrying.'); return 'cancelled'; };
       try {
-        if (stopped) return cancel();
+        if (stopped||stopping) return cancel();
         if (entry?.closing) await entry.closing;
         else if (entry) { await entry.controller.flush(); if (entry.controller.hasPending || entry.controller.conflicted) return cancel(); }
         if (dirty(key) || (await recovery.list(key)).length || await hasJournalRecovery(key)) return cancel();
@@ -512,7 +515,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   }
   async function openDocument(id: string): Promise<void> {
     const resolved = await store.resolveScratch(id), uri = api.Uri.file(resolved.filePath);
-    if (stopped || deleting.has(uri.toString())) throw new Error('Scratchpad editor is disposed or the file is being deleted.');
+    if ((stopped||stopping) || deleting.has(uri.toString())) throw new Error('Scratchpad editor is disposed or the file is being deleted.');
     if (deps.richEditor?.() === false) {
       await openTextDocument(uri);
       warn('Rich scratchpad editing is disabled. Opened this file in the text editor.'); return;
@@ -525,7 +528,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       if (!stopped) {
         try {
           void Promise.resolve(api.window.showWarningMessage('The rich scratchpad editor could not open. The file is retained.', 'Open in text editor')).then(async choice => {
-            if (choice !== 'Open in text editor' || stopped || deleting.has(uri.toString())) return;
+            if (choice !== 'Open in text editor' || (stopped||stopping) || deleting.has(uri.toString())) return;
             await openTextDocument(uri);
           }).catch(failure => warn(failure instanceof Error ? failure.message : 'The scratchpad text fallback could not be opened.'));
         } catch { warn('The scratchpad fallback notice could not be shown.'); }
@@ -535,7 +538,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   }
   async function openTextDocument(uri: VSCode.Uri): Promise<void> {
     await validate(uri);
-    if (stopped || deleting.has(uri.toString())) throw new Error('Scratchpad is disposed or the file is being deleted.');
+    if ((stopped||stopping) || deleting.has(uri.toString())) throw new Error('Scratchpad is disposed or the file is being deleted.');
     const entry = documents.get(uri.toString());
     if (entry?.closing) throw new Error('Scratchpad is closing; retry after pending work finishes.');
     if (entry?.controller.hasPending || await hasJournalRecovery(uri.toString())) throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
@@ -543,14 +546,14 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   }
   async function resolveEditor(document: VSCode.TextDocument, panel: VSCode.WebviewPanel, cancelled: () => boolean): Promise<void> {
     await validate(document.uri);
-    if (stopped || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
+    if ((stopped||stopping) || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
     const previous = documents.get(document.uri.toString()); if (previous?.closing) await previous.closing;
     // Closing can yield while extension shutdown or cancellation begins.
     // Do not attach listeners or publish a new entry after that boundary.
-    if (stopped || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
+    if ((stopped||stopping) || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
     const workerSource = await readFile(join(deps.extensionPath, 'out', 'scratch-editor', 'validator.js'), 'utf8');
     const findWorkerSource = await readFile(join(deps.extensionPath, 'out', 'scratch-editor', 'find-worker.js'), 'utf8');
-    if (stopped || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
+    if ((stopped||stopping) || deleting.has(document.uri.toString()) || cancelled() || document.isClosed) throw new Error('Scratchpad opening was cancelled.');
     const entry = entryFor(document);
     const pane: Pane = { id: randomUUID(), panel, lockSequence: 0, locked: preference.initial(), ready: false, initialized: false, disposed: false, listeners: [] };
     entry.panes.set(pane.id, pane);
@@ -572,7 +575,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     api.workspace.onWillSaveTextDocument(event => {
       const entry = documents.get(event.document.uri.toString());
       if (entry?.skipSaveFlush) { entry.skipSaveFlush = false; return; }
-      if (entry && !entry.closing) event.waitUntil((async () => {
+      if (entry && !entry.closing && !stopping) event.waitUntil((async () => {
         const results = await Promise.all([...entry.panes.values()].map(pane => requestRendererFlush(entry,pane)));
         if (results.some(confirmed => !confirmed) || entry.controller.hasPending || entry.controller.conflicted) warn('Save may contain an earlier document version; pending draft remains recoverable.');
         return [];
@@ -583,6 +586,23 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   return {
     openDocument, deleteDocument,
     accepts: async uri => { try { await validate(uri); return true; } catch { return false; } },
-    dispose: async () => { stopped = true; for (const cancel of [...opening]) cancel(new Error('Scratchpad editor was disposed while opening.')); for (const listener of listeners) listener.dispose(); for (const entry of [...documents.values()]) await closeEntry(entry); },
+    dispose: options => shutdown??=(async()=>{
+      stopping=true;
+      for(const cancel of [...opening])cancel(new Error('Scratchpad editor was disposed while opening.'));
+      // Keep bridge, document and proof ownership alive until each available
+      // pane has expedited its exact capture. A lost/closed renderer can only
+      // retain recovery; it cannot be made to acknowledge an edit afterward.
+      if(!options?.abrupt)for(const entry of [...documents.values()]){
+        if(entry.closing||entry.document.isClosed)continue;
+        for(const pane of [...entry.panes.values()]){
+          if(pane.disposed||!pane.ready)continue;
+          const sequence=entry.controller.latestSequence(pane.id);
+          if(!await requestRendererFlush(entry,pane,true)||entry.controller.latestSequence(pane.id)!==sequence||entry.controller.hasPending||entry.controller.conflicted)warn('Orderly close could not confirm pending edits; recovery is retained.');
+        }
+      }
+      stopped=true;
+      for(const listener of listeners)listener.dispose();
+      for(const entry of [...documents.values()])await closeEntry(entry);
+    })(),
   };
 }

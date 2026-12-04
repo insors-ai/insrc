@@ -69,7 +69,7 @@ export type ScratchEditorToHost =
 export type ScratchHostToEditor =
   | Extract<ScratchRecoveryPacket,{type: 'journal-recovery-input'}>
   | ScratchJournalCapability | ScratchJournalReceipt
-  | (Session & { readonly type: 'flush-request'; readonly requestId: string })
+  | (Session & { readonly type: 'flush-request'; readonly requestId: string; readonly closing?:boolean|undefined })
   | (Session & { readonly type: 'lock-state'; readonly requestId: string; readonly locked: boolean; readonly success: boolean; readonly message: string })
   | (Session & { readonly type: 'delete-prepare' | 'delete-release'; readonly requestId: string })
   | (Session & { readonly type: 'selection-result'; readonly requestId: string; readonly sent: boolean; readonly message: string })
@@ -168,7 +168,7 @@ export function parseScratchHostMessage(value: unknown): ScratchHostToEditor | u
   if(m.type==='journal-receipt')return parseScratchJournalReceipt(m);
   let valid = false;
   switch (m.type) {
-    case 'flush-request': valid = sessionKeys(m, ['requestId']) && token(m.requestId); break;
+    case 'flush-request': valid = sessionKeys(m, ['requestId'],['closing']) && token(m.requestId) && (m.closing===undefined||typeof m.closing==='boolean'); break;
     case 'lock-state': valid = sessionKeys(m, ['requestId', 'locked', 'success', 'message']) && lockId(m.requestId) && typeof m.locked === 'boolean' && typeof m.success === 'boolean' && text(m.message, 4096); break;
     case 'delete-prepare': case 'delete-release': valid = sessionKeys(m, ['requestId']) && token(m.requestId); break;
     case 'selection-result': valid = sessionKeys(m, ['requestId', 'sent', 'message']) && token(m.requestId) && typeof m.sent === 'boolean' && text(m.message, 4096); break;

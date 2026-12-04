@@ -23,7 +23,7 @@
     "seededFromSpec": "ce5d954691441e27",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 1,
         "contentHash": "5279fc2f8271055fad346b16371dc45504d663b72e5db091023b13c54c923786",
@@ -34,7 +34,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:37:56.798Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved the replacement definition in chat after its open question was resolved."
+        }
+      }
     },
     "revision": 1,
     "questionResolutions": {
@@ -45,6 +57,11 @@
         "rationale": "The user said another machine has Windows and macOS virtual machines to test on.",
         "resolvedAt": "2026-12-04T09:31:11.310Z"
       }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
     }
   },
   "body": {

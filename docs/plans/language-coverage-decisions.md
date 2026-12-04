@@ -1,0 +1,124 @@
+# Shared language coverage foundation: design decisions
+
+Recorded 2026-12-04, after the nine Story designs of Epic `56dbacf7c5b20de4` were drafted
+(none approved) and their open points were settled one at a time. These decisions replace
+anything in those drafts that disagrees with them. They are the input to the replacement
+Epic definition, high-level design and Story designs.
+
+## Decisions
+
+### Review scope
+
+1. **Snapshot.** A security review runs on a private snapshot of a defined scope: the latest
+   commit plus the current content of the files the request names, committed or not. It is
+   built under insrc's managed temporary area and removed when the review ends. It is not a
+   `git worktree`. Reason: a review needs a defined scope, and several agents may change the
+   same repository in parallel.
+2. **Only the snapshot is read** by the dependency audit, the languages' reading, the build
+   tool sandbox and both code review rounds. The earlier change-detection of the live
+   checkout is not needed.
+3. **No indexing of snapshots.** The code on the working branch is already indexed. The code
+   rounds use that graph, with file paths translated between the checkout and the snapshot.
+   Findings are confirmed against snapshot files, graph answers must not hand a round a live
+   path, a file the snapshot does not hold is marked out of scope, and the stale-index pause
+   stays for the named files. Limit: the graph also holds other agents' uncommitted and later
+   edits.
+4. **Uncommitted lockfiles** are read only when the request names them. Otherwise a language
+   that needs one stops the review and names the file.
+5. Two agents editing the same named file: the snapshot takes it as it stands at the start.
+
+### What is walked
+
+6. **`.gitignore` decides what is skipped:** the repository's root and nested `.gitignore`
+   files (not per-machine exclude files). A folder holding committed files is not skipped.
+   The fixed skips (`.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `__pycache__`) stay. The
+   coverage report names skipped folders as not checked. An ignored folder with no committed
+   files is never audited. Under the snapshot, ignored uncommitted content is present only
+   when the request names it.
+7. **Links** leading outside the repository, unresolvable, into a folder the walk skips, or
+   named like a claimed file or marker, stop the review, except an uncommitted link that
+   `.gitignore` ignores, which is skipped and named in the report.
+
+### Languages
+
+8. **Source file suffixes.** Each language declares them (a high-level design change).
+9. **Version ordering.** The shared core builds semver, Go module and custom ordering only.
+   Each language's own work adds its scheme (JVM adds Maven).
+
+### Project tooling
+
+10. **Platforms:** Linux, macOS and WSL2. WSL1 and native Windows are refused. The macOS and
+    WSL2 proofs need real machines.
+11. **WSL2:** the Windows drives are hidden wherever they are mounted, and it is tested that
+    Windows programs cannot be started.
+12. **Reach:** the network stays shared; other mounted disks and network shares are hidden on
+    every platform (a tool on another disk has only its own folder readable); `.git` stays
+    out of the private copy.
+
+### Private packages and advisories
+
+13. A private package is a dependency whose source the review cannot access: not in the
+    repository and not available as a public-registry package.
+14. **Private name patterns.** Each repository may list name patterns (for example
+    `@mycompany/*`). A matching package is never sent, even from a declared mirror host, and
+    is reported as not checked: source not accessible.
+15. **Undeclared registries** keep the two not-checked reasons. Each such entry names the
+    host and says it can be declared if it mirrors the public registry, and the report counts
+    not-checked packages per host.
+
+### Audit behaviour
+
+16. **Cancellable.** Cancelling ends a running build tool and sends no further requests (a
+    high-level design change).
+17. **Stopped reviews** each keep their own record under `.insrc/artifacts/`.
+
+### Proving a language
+
+18. A language is declared complete only when every acceptance case passed and none was
+    skipped, so it needs a live run with its tools. One successful run on one platform is
+    enough.
+19. Every acceptance fixture holds all the required cases; there are no declared exceptions.
+
+### Other
+
+20. The Story that adds the "Review" settings group also updates the VS Code panel and the
+    JetBrains section; later settings in the group appear there.
+21. The repository contents query keeps its full walk. Newly described languages get no
+    package-tool commands in this Epic.
+
+## Fixes needed across the drafted designs
+
+- Language description (s1): one shipped list of language units, empty at first, readable by
+  the contents query and the audit; a claim file name is an exact case-sensitive name or a
+  single leading `*` suffix; a file name may appear in several claim rules, the first giving
+  the default project kind; directory listings mark folders with a trailing `/`; report
+  subjects are the project kind, `<ecosystem>:<name>@<version>`, the marker's ecosystem id,
+  or `directory` / `link`; a coordinate's ecosystem is the advisory service's name for it;
+  `declared-mirror` means the project's files replace the public registry, `other-registry`
+  any other registry; test-file patterns match the repository-relative path; a hook reads
+  files its tool wrote without following links, and tool requests run in the project folder.
+- Every Story names and exports what it builds, so the audit and the acceptance suite can
+  assemble the parts.
+- The coverage report exports its text escaping.
+- The advisory client's factory takes the transport; the permission gate's factory takes the
+  permission reader.
+- The sandbox design states that it records the bytes it copied.
+- The walk design should reconsider the repository's existing ignore-aware file filter, which
+  its first draft rejected before decision 6.
+- The sandbox draft left one rejected alternative without a reason.
+
+## Not yet verified
+
+- That the advisory service's batch query accepts a package name without a version.
+- The walk-time target on a large repository, and the cost of reading advisories one at a
+  time.
+- That bubblewrap with the drive protection works on WSL2, and that a macOS sandbox can meet
+  the same guarantees (Apple marks its command-line sandbox tool as deprecated).
+- How graph answers can be translated to snapshot paths for a read-only review session.
+
+## Earlier artifacts
+
+Epic `56dbacf7c5b20de4`: definition and high-level design approved, nine Story designs
+pending. They stay until the replacements are approved and their removal is confirmed.
+Decisions taken before these (no legacy support in the security review, the stop rule, public
+packages only, git and tarball sources not checked) are unchanged.

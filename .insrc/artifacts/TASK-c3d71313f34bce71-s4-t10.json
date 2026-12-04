@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b665fcbc-39b6-4d44-a708-1c43c4198d08",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.047Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement admitted activation and migration lifetime peers",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#305",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "55fb8039976502d2df8ba67162bbdbd3a65e7d27910529f740dbb841f6d1d737",
+        "at": "2026-11-26T05:42:50.488Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.051Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Implement admitted activation and migration lifetime peers",
+    "summary": "Complete LifecyclePort.activate/reconcileActivation/launchMigration/readMigrationExitReceipt/migrationOwnership, launching exact selected verified runtime/candidate through the wrapper and returning exact ReadyEvidence. Consume S5 runner and installed verification capability without supplying hook policy or a placeholder peer.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "All nine existing LifecyclePort methods are implemented; activate/reconcile validate admitted session/nonce/inventory/installation/release/instance/endpoint before success, with no sync/npm/build on start.",
+      "launchMigration uses the same live admission and data lease; absent S5 runner fails explicitly, and fixture runners cannot qualify production migration behavior.",
+      "Migration receipt lookup validates exact protected predeclared path and all identities/code/signal; ownership is released/held/unknown from qualified lease evidence, not PID. Hook tests/journal remain S5 and code0 is not success.",
+      "Normal/migration child surviving manager loss cannot write controller or self-activate; a replacement manager reconciles exact lifetime before another child."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "missing-runtime-store-resolver-fails-before-launch"
+      },
+      {
+        "level": "integration",
+        "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds."
+      },
+      {
+        "level": "integration",
+        "name": "Receipt fsync/publication crash points, wrong session/nonce/digest, wrapper death and missing receipt cannot authorize replacement."
+      },
+      {
+        "level": "integration",
+        "name": "receipt-selected-private-runtime-and-bound-ready-evidence-no-path-tools-node-or-sync-build"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/dev-manager.test.ts"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795710966703-967h8i",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T16:36:58.254Z",
+    "epicCreatedAt": "2026-11-26T16:36:58.254Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 51549,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "cab5701fbefab736",
+    "epicSlug": "prove-owned-windows-command-descendants-have",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "8f3c9ed5693eb7c471579ef5f61fd638d364d50c6eac97b5467d5dabcdd1d616",
+        "at": "2026-11-26T16:36:58.267Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove owned Windows command descendants have closed before build publication",
+    "reproduction": "On a genuine native Windows runner, use Node 22.22.1 and enable INSRC_BUILD_CONFIRM_CLOSURE=1. Run an otherwise successful command through processScope, then drain the scope. Expected: the scope can positively establish closure of the complete owned process tree and record matching admission/close/disposal evidence before publication. Actual code path: after the direct child's close event, disposal returns 'unknown' unconditionally on win32, so a successful command cannot yield a confirmed closed strict run. The installer dev-git, dev-delivery and dev-worker paths force strict closure themselves, so unsetting the caller environment cannot repair the route. Native runtime-foundation qualification cannot complete its real dev build or certify Windows this way. This reproduction is established by source-path inspection; no native Windows execution is claimed yet. [[c1]] [[c3]] [[c4]] [[c5]] The approved foundation plan requires genuine native Windows evidence; macOS tests or archive metadata do not satisfy it. [[c7]]",
+    "rootCause": "The shared coordinator creates retained POSIX process groups and checks their disposal, but its Windows branch has no equivalent retained descendant-ownership proof: disposal returns unknown even after the command child closes. Its Windows cancellation also addresses only the direct child. [[c1]] The separate application helper observeOwnedProcessDisposal explicitly returns group_state_unknown on Windows for the same limitation, so it is not a reusable proof-producing alternative. [[c2]] The analyzer identifies 29 coordinator importers, including source preparation, publisher/control packaging and the qualification harness; direct import/config searches confirm the strict production callers. Graph completeness is not established, so those counts are not a claim of exhaustive dynamic call coverage. [[c3]] [[c4]] [[c5]] [[c6]] This is a shared command-ownership prerequisite rather than a runtime asset checksum, Node version or Ollama failure.",
+    "fixIntent": "Provide one coherent native Windows owned-command mechanism that admits descendants under retained ownership before they can escape, supports bounded cancellation and owner death, and positively records complete closure or explicit uncertainty through the existing coordinator/observer contracts. Preserve POSIX behavior and admission/close/disposal journals; uncertainty must continue to block cleanup/publication. Qualify the change on an actual Windows runner with descendant/parent-exit/cancellation/uncertainty cases and the affected source build, publisher/control and fresh-runtime qualification paths. Do not substitute PID scans, taskkill, direct-child exit alone, a disabled closure flag, elevated commands, or foreign-platform tests. Keep S4 daemon lifecycle, S5 migrations, S7 IDE bridge and current host daemon/Ollama operations outside this correction. This issue supplies the missing prerequisite for 446ae69566d352dd/s1 T10 and does not waive its Windows acceptance. [[c1]] [[c2]] [[c3]] [[c4]] [[c5]] [[c6]] [[c7]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "scripts/test-harness/process.mjs:24-66",
+      "quotedText": "if (process.platform === 'win32') return 'unknown';"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/shared/process-group.ts:31-46",
+      "quotedText": "if (process.platform === 'win32' || child.pid === undefined) return { state: 'unknown', reason: 'group_state_unknown' };"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/dev-worker.ts:211",
+      "quotedText": "INSRC_BUILD_CONFIRM_CLOSURE: '1'"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/installer/dev-delivery.ts:39",
+      "quotedText": "INSRC_BUILD_CONFIRM_CLOSURE: '1'"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/installer/dev-git.ts:58",
+      "quotedText": "INSRC_BUILD_CONFIRM_CLOSURE: '1'"
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "Windows process ownership analysis, completed 2026-11-26: module.profile/import.graph/symbol.locate/config.trace",
+      "quotedText": "Coordinator import graph reports 29 importers including scripts/build-installer-control.mjs, scripts/package-installer.mjs and scripts/qualify-runtime-foundation.mjs. Import graph completeness is not established; direct rg/read supplements the graph."
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-shared-external-node-runtime-foundation-E20261126446ae695/S001/PLAN.md:127-135",
+      "quotedText": "An unavailable native subject remains unsatisfied; recording an availability diagnostic is not a passing native test or a waiver of required BUILD acceptance."
+    }
+  ]
+}

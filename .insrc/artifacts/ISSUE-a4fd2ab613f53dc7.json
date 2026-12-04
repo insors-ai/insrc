@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796226998353-u04ely",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T15:57:06.129Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 27773,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "a4fd2ab613f53dc7",
+    "epicSlug": "expose-immediate-shutdown-eligibility-exact-live",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4f1404aed94cbf8331019b4c7bc9feefdebee8abc83cd6f83e3fca13fd9b4bb5",
+        "at": "2026-12-02T15:57:06.140Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:21:40.111Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "a4fd2ab613f53dc7",
+      "slug": "EPIC-a4fd2ab613f53dc7"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-02T17:54:35.360Z"
+    }
+  },
+  "body": {
+    "title": "Expose immediate shutdown eligibility for the exact live drain",
+    "reproduction": "Start a graceful stop on a managed installation and inspect it while its active operation is quiescing. Read-only discovery identifies the operation phase. It cannot tell the caller whether the live owner has acknowledged the graceful drain or whether the selected daemon supports the immediate override. VS Code needs both facts before it can offer that action.",
+    "rootCause": "Installer discovery reduces the operation owner observation to a busy or blocked status. The manager checks the exact live operation and graceful acknowledgement when an override is requested. The running daemon checks native immediate-exit support while preparing that request. These proofs are not projected by read-only discovery.",
+    "fixIntent": "Expose read-only immediate override eligibility tied to the exact installation, daemon instance and live graceful operation. Preserve graceful shutdown and existing installed releases. Report older, unsupported, stale, unacknowledged and uncertain operations as ineligible. Keep credentials and lock ownership private. Leave final admission with the existing owner when the user explicitly requests override."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/manager-observation.ts:98-164"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/installer/operation-control.ts:105-159"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/installer/manager.ts:566-582"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/application-shutdown.ts:34-70"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/LLD.md"
+    }
+  ]
+}

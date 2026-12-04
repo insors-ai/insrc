@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "b6c829330037172067e061def4a1e426a537a55602bd0d6f8964825b6d54c73e",
+        "at": "2026-11-27T05:42:32.987Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "1b517fee7dfb9f1c",
+    "storyId": "s1",
+    "createdAt": "2026-11-27T05:40:03.577Z",
+    "updatedAt": "2026-11-27T05:42:32.951Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-27T05:27:44.957Z",
+    "epicSlug": "insrc-guide-insrc-schema-do-not",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "bf8f82b9e",
+        "ranAt": "2026-11-27T05:42:32.951Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/guide-sections.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/daemon/__tests__/guide-sections.test.ts"
+            ]
+          },
+          {
+            "name": "src/daemon/__tests__/guide-strip.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/daemon/__tests__/guide-strip.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/guide-sections.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 557,
+            "titles": [
+              {
+                "title": "guideMarkerStart/End produce the exact insrc:guide marker strings",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide returns the trimmed section for a known workflow (ac1)",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide keeps a decoy inner marker verbatim, not mis-sliced",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide returns null for an unknown key",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide returns null for a half-present pair (start, no end)",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide returns null for an inverted pair (end before start)",
+                "result": "pass"
+              },
+              {
+                "title": "listWorkflowGuides returns COMPLETE-pair keys only, in document order",
+                "result": "pass"
+              },
+              {
+                "title": "listWorkflowGuides returns [] for text with no pairs (Phase-A empty)",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult: known key -> Ok { workflow, guidance }",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult: omitted workflow -> Error { validWorkflows }",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult: unknown workflow -> Error { validWorkflows }",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult: read-seam throws -> Error { validWorkflows: [] }, never escapes",
+                "result": "pass"
+              },
+              {
+                "title": "guideListResult: returns { workflows } in document order",
+                "result": "pass"
+              },
+              {
+                "title": "guideListResult: read-seam throws -> { workflows: [] }, never escapes",
+                "result": "pass"
+              },
+              {
+                "title": "shipped steering-block.md enumerates bugfix without disturbing the existing keys/order",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult({workflow:\"amendment\"}) returns the amendment section from the shipped asset",
+                "result": "pass"
+              },
+              {
+                "title": "guideGetResult({workflow:\"bugfix\"}) returns the bugfix section from the shipped asset",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/guide-strip.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 536,
+            "titles": [
+              {
+                "title": "removes every complete guide section, retaining the skeleton",
+                "result": "pass"
+              },
+              {
+                "title": "leaves a half-present (start-only) marker intact",
+                "result": "pass"
+              },
+              {
+                "title": "collapses the blank run left where a section was removed",
+                "result": "pass"
+              },
+              {
+                "title": "is idempotent — stripping an already-stripped skeleton is a no-op",
+                "result": "pass"
+              },
+              {
+                "title": "is safe on text with no guide sections at all",
+                "result": "pass"
+              },
+              {
+                "title": "is safe on empty-ish text",
+                "result": "pass"
+              },
+              {
+                "title": "the shipped asset carries guide sections; readSteeringBlock returns it whole",
+                "result": "pass"
+              },
+              {
+                "title": "refreshSteeringAcrossRepos (default readBlock) stamps a guide-marker-free skeleton",
+                "result": "pass"
+              },
+              {
+                "title": "an injected readBlock (the daemon-update path) is ALSO stripped — the skeleton contract cannot be bypassed",
+                "result": "pass"
+              },
+              {
+                "title": "the inject-path strip is idempotent over the shipped asset",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

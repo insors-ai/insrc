@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a9eddc33-f5ce-48ae-bb4a-aa07d39a5474",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.857Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Wire native Terminal install and Retry Install",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#498",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "041a47d644d995d7f43eb4256c0f1e158366f6acbf658bb7b90dc68eab454c07",
+        "at": "2026-12-04T07:36:54.857Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.860Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire native Terminal install and Retry Install",
+    "summary": "Run the one verified canonical installer invocation in the optional project Terminal. Own the exact widget and foreground binding, leave the shell open after completion, and preserve installed TUI handoff and explicit first-install recovery.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "A successful first install opens the TUI in the original widget, with owner launch match verifying readiness. Failure or cancellation opens no TUI.",
+      "A duplicate active invocation focuses its widget. Command-scoped retirement keeps the idle shell open and permits a fresh eligible action. Uncertain delivery permits focus and a separate fresh action only after positive owner admission.",
+      "Retry Install rechecks the current cleanup identity before native launch, passes a fresh ID and lets the terminal independently confirm eligible cleanup.",
+      "Without Terminal, ordinary plugin functionality remains available. A verified manual command is offered only for a verified script and literal arguments."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "same-widget-duplicate-focus-and-idle-shell-allows-new-action"
+      },
+      {
+        "level": "unit",
+        "name": "operation-retry-launch-correlation-and-drain-proof-shape"
+      },
+      {
+        "level": "integration",
+        "name": "owner-correlated-install-cleanup-and-exact-migration-retry"
+      },
+      {
+        "level": "integration",
+        "name": "retry-install-rechecks-cleanup-id-and-launches-with-fresh-id"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

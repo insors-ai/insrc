@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d88a930a-644e-4374-91bd-bbb52a2fa00f",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.011Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Bind child launch to the live manager admission",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#297",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "d9e969b18559dfbbe493e047111a088c7ab78927209f72e717ac19d159dd93dc",
+        "at": "2026-11-26T05:42:50.436Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.012Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Bind child launch to the live manager admission",
+    "summary": "Add the S4-private protected bounded rendezvous used by LifecyclePort launch methods to call the existing in-process assertLiveOwner and compare the exact immutable admission. Keep sc2 controller and operation locking ownership unchanged.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Before spawn and pre-lease grant, require current live owner/operation/phase/revision/admission match; durable admission alone cannot authorize launch.",
+      "After lease acquisition, final current-owner grant precedes application/store imports; loss before grant denies startup and releases lease. Loss after grant permits only already-admitted lifetime work.",
+      "Capability/endpoint protection, cancellation, stale/replaced sessions and delayed child are cross-process tested; callback is never serialized and manager lock never inherited."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds."
+      },
+      {
+        "level": "integration",
+        "name": "delayed-child-revalidates-live-admission-before-spawn-lease-and-store-open"
+      },
+      {
+        "level": "integration",
+        "name": "owner-loss-before-final-grant-denies-start-owner-loss-after-grant-retains-single-owner"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/manager.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/operation-control.test.ts"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

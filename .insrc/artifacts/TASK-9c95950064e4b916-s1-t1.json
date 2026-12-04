@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-723d9fb3-80a8-48f3-9a73-539a74270c06",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-27T11:38:07.817Z",
+    "epicCreatedAt": "2026-11-27T10:37:28.792Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "9c95950064e4b916",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add noteKnownPath and wire openArtifactFrom's not-found branch to it",
+      "parent": {
+        "entityId": "STORY-9c95950064e4b916-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-9c95950064e4b916-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 4"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "b55ec8f8e5814f0fcbf64fe451babe14a0c301a5f60926cb350a4f13c80d8b20",
+        "at": "2026-11-27T15:57:55.949Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T11:38:07.819Z"
+      }
+    },
+    "revision": 4
+  },
+  "body": {
+    "title": "Add noteKnownPath and wire openArtifactFrom's not-found branch to it",
+    "summary": "Add noteKnownPath(artifactId, mdPath) to DocsReviewClient (vscode-plugin/src/chat/docs-review-client.ts), writing directly into the existing mdPathById/noDocIds maps. Change openArtifactFrom's 'not found in pending()' branch (docs-review-panel.ts) to call deps.client.noteKnownPath(target.artifactId, target.mdPath) then openDoc(ctx, target.artifactId, { readOnly: true, reveal: true }) with no path option, replacing the previous { path: target.mdPath, readOnly: true, reveal: true }.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "noteKnownPath seeds noDocIds for an empty mdPath, so content(id) takes the evidence-read branch without a prior pending() call",
+      "noteKnownPath seeds mdPathById for a real mdPath, so content(id) takes the markdown-read branch with that exact path without a prior pending() call",
+      "openArtifactFrom's 'not found in pending()' branch calls noteKnownPath then opens with no path option, and the resulting pane body loads for a document-less target (reproducing the reviewer's CR-less-BUILD-with-no-BUILD.md and approved-AMD cases)",
+      "openArtifactFrom's 'not found in pending()' branch opens correctly for a document-backed, not-pending target (reproducing the reviewer's CR-less-BUILD-with-valid-BUILD.md case)",
+      "openArtifactFrom's 'found in pending()' branch is unchanged: it still opens via { kind: summary.kind, reveal: true } with no call to noteKnownPath (reproducing the reviewer's pending-AMD control case)"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "noteKnownPath seeds noDocIds for an empty mdPath, so content(id) takes the evidence-read branch without a prior pending() call"
+      },
+      {
+        "level": "unit",
+        "name": "noteKnownPath seeds mdPathById for a real mdPath, so content(id) takes the markdown-read branch with that exact path without a prior pending() call"
+      },
+      {
+        "level": "integration",
+        "name": "openArtifactFrom's 'not found in pending()' branch calls noteKnownPath then opens with no path option, and the resulting pane body loads for a document-less target (reproducing the reviewer's CR-less-BUILD-with-no-BUILD.md and approved-AMD cases)"
+      },
+      {
+        "level": "integration",
+        "name": "openArtifactFrom's 'not found in pending()' branch opens correctly for a document-backed, not-pending target (reproducing the reviewer's CR-less-BUILD-with-valid-BUILD.md case)"
+      },
+      {
+        "level": "integration",
+        "name": "openArtifactFrom's 'found in pending()' branch is unchanged: it still opens via { kind: summary.kind, reveal: true } with no call to noteKnownPath (reproducing the reviewer's pending-AMD control case)"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

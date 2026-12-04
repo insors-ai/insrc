@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a61804b0-4518-4913-9337-2018a1e8852f",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.870Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Validate JetBrains installer flows in isolated hosts",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#501",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "88f9ec08cc52ae07fbd3499a52cb2ddc45ff59470bac8d41a6cf1444f68231b8",
+        "at": "2026-12-04T07:36:54.870Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.873Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Validate JetBrains installer flows in isolated hosts",
+    "summary": "Exercise the built plugin in disposable macOS and Linux JetBrains host fixtures under shipped polling and deadlines, with both delivery modes and the existing ordinary gateway. Record real host capability and any outstanding qualification evidence.",
+    "size": "L",
+    "order": 8,
+    "acceptanceChecks": [
+      "Verify packaged native terminal handoff, kept shell, eligible follow-on action, exact offer and retries, and selected-client reconnect on an isolated managed home alongside a legacy fixture.",
+      "Demonstrate project close and IDE reload across admitted lifecycle work, graceful completion, and exact immediate proof present or absent as supported by the fixture target.",
+      "Cover terminal failure and cancellation with no TUI, earlier lookup failure and subsequent offer, missing optional Terminal with ordinary IPC, and confirmed cleanup of disposable fixture processes and files.",
+      "Run scoped host checks while building this task. After all tasks are built, run combined story validation once, record failures and cleanup, and submit one story-level build approval. Full VM and release qualification remains in S8."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway"
+      },
+      {
+        "level": "integration",
+        "name": "native-terminal-shared-script-original-tui-then-idle-shell-retry-or-upgrade"
+      },
+      {
+        "level": "integration",
+        "name": "project-close-and-ide-reload-during-start-stop-restart-reconciles-without-replay"
+      },
+      {
+        "level": "integration",
+        "name": "owner-correlated-install-cleanup-and-exact-migration-retry"
+      },
+      {
+        "level": "integration",
+        "name": "graceful-default-and-confirmed-exact-immediate-with-shipped-timings"
+      },
+      {
+        "level": "integration",
+        "name": "alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections"
+      },
+      {
+        "level": "smoke",
+        "name": "scoped-jetbrains-and-installed-owner-host-regressions-with-cleanup"
+      },
+      {
+        "level": "smoke",
+        "name": "full-jetbrains-and-repository-suites-after-all-tasks-are-built"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

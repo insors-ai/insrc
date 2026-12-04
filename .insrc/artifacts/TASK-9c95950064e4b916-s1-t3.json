@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-95b277cf-2647-4dc7-8648-a31401d6bed0",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-27T11:38:07.824Z",
+    "epicCreatedAt": "2026-11-27T10:37:28.792Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "9c95950064e4b916",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Correct the insrc_present tool description's stale lifecycle-gated wording",
+      "parent": {
+        "entityId": "STORY-9c95950064e4b916-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-9c95950064e4b916-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 3"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "withdrawn",
+      "revision": {
+        "number": 3,
+        "contentHash": "f548c2be3e2916e54d3aeaade0121ec7a033dec11cc5cec19f7c4b545e8f38bd",
+        "at": "2026-11-27T15:18:29.838Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T11:38:07.825Z"
+      }
+    },
+    "revision": 3
+  },
+  "body": {
+    "title": "Correct the insrc_present tool description's stale lifecycle-gated wording",
+    "summary": "Reword the registered insrc_present tool description in src/mcp/server.ts to state presentation is independent of lifecycle status, removing the 'already approved' notPending example and the 'pending approval and openable' phrase.",
+    "size": "S",
+    "order": 3,
+    "acceptanceChecks": [
+      "the registered insrc_present description no longer contains the phrase 'pending approval and openable' or lists an approved artifact under notPending's examples, and instead states presentation is independent of lifecycle status"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "the registered insrc_present description no longer contains the phrase 'pending approval and openable' or lists an approved artifact under notPending's examples, and instead states presentation is independent of lifecycle status"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-665dc09a-a894-4d10-9113-6340ddf44816",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.008Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Validate lifecycle evidence and exclusive daemon ownership",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#296",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "ccddd7d4dc4110c2c7842ec2a6f09ef8935d6438dd16b8d857b0237bb2e1a6fe",
+        "at": "2026-11-26T05:42:50.430Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.010Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Validate lifecycle evidence and exclusive daemon ownership",
+    "summary": "Implement S4-private strict validators for existing sc4 identities, shutdown/completion, LaunchAdmission and migration receipt plus a daemon data-lease wrapper over the existing qualified native lock. Preserve shared wire types and existing native control semantics.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Exact installation/release/instance/session/nonce/inventory/purpose/path binding rejects malformed or mismatched evidence before use; no PID/age/endpoint-disappearance inference.",
+      "Separate processes cannot own one installation data lease concurrently; wrapper and manager never inherit/retain the daemon data lease or open application stores.",
+      "Lease remains held until store/DB-worker close is proven or actual process exit; unknown native close remains uncertain. This wrapper retains its strong native handle until actual process exit and closes application resources through closeResources without treating legacy close(void) as native release evidence."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "wrong-instance/stale/duplicate requests"
+      },
+      {
+        "level": "unit",
+        "name": "forged completion rejected"
+      },
+      {
+        "level": "unit",
+        "name": "receipt-decoder-rejects-extra-identity-mismatch-wrong-purpose-path-escape-and-replacement"
+      },
+      {
+        "level": "integration",
+        "name": "startup guard and exclusive data lease"
+      },
+      {
+        "level": "integration",
+        "name": "exclusive-data-lease-held-until-all-store-workers-close-or-actual-exit"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/controller-store.test.ts"
+      },
+      {
+        "level": "unit",
+        "name": "canonical Unix and Windows lifecycle endpoint and receipt identity validation"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-334c12eb-1599-4995-ae41-b1fd76b7e6f8",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.018Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Launch detached wrappers and observe exact child exit",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#299",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "8b86966ad282eea9e216d3cf7fb17bbbdeb7dcd2c8b57648d7c4ff3587601914",
+        "at": "2026-11-26T05:42:50.447Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.020Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Launch detached wrappers and observe exact child exit",
+    "summary": "Implement S4's detached single-child lifetime wrapper with log-bound streams, private child IPC, admission-bound readiness and exact actual-exit observation. Durable receipt publication is the next task; keep stores, controller and hook journal outside wrapper ownership.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Wrapper survives manager/terminal loss and tracks exactly one child per admitted session, never inherits/holds manager or daemon data locks, and never opens application stores/controller/journal.",
+      "Readiness handshake binds exact candidate/admission/child identity. Wrapper produces request-bound live ShutdownCompletion only after actual exit; acknowledgement or endpoint disappearance cannot authorize replacement.",
+      "Wrapper has no kill, watchdog, respawn or replacement policy. Child/stdio/channel faults produce bounded actionable uncertainty and owned actors close cleanly.",
+      "Cross-process fixtures prove manager self-exit leaves admitted child and wrapper alive, delayed unadmitted children are denied, and child actual exit is distinguished from live-channel loss."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ack cannot authorize restart"
+      },
+      {
+        "level": "integration",
+        "name": "wrapper receipt after child self-exit"
+      },
+      {
+        "level": "integration",
+        "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds."
+      },
+      {
+        "level": "integration",
+        "name": "Wrapper survives manager self-exit; natural/failed migration child exit persists exact receipt without shutdown IPC."
+      },
+      {
+        "level": "integration",
+        "name": "owner-loss-before-final-grant-denies-start-owner-loss-after-grant-retains-single-owner"
+      },
+      {
+        "level": "integration",
+        "name": "normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

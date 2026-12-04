@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-52760e3f-9f6e-40ae-ac7d-1b5cc9c7faf6",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.844Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Stage and verify JetBrains installer assets",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#493",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "f364a3266774bc2d48f9be6bb60ddc4b2ae52c36bbc76ec149d6a0b54e99d622",
+        "at": "2026-12-04T07:36:54.844Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.846Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Stage and verify JetBrains installer assets",
+    "summary": "At the Gradle resource boundary, stage the exact qualified POSIX script, installer manifest and release descriptor. Verify the selected target and script capability, track sources and target as inputs, and check the final ZIP/JAR. Keep development packages usable without managed assets.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Changing the input bytes or target refreshes all three installer resources without cleaning the build.",
+      "Removing qualified inputs removes generated and processed installer resources. The legacy IPC path remains loadable.",
+      "The final plugin archive rejects missing, duplicate, stale or mismatched installer entries, including wrong release or control digests."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway"
+      },
+      {
+        "level": "integration",
+        "name": "gradle-rebuild-replaces-verified-installer-resources-in-final-zip"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

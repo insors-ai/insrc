@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ea099077-9ddb-46d4-88b9-5257e7a75eea",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.061Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Run S4 regression and available native lifecycle qualification",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t11",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#307",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "70178f377dd2eb29dd702f57f7b33c24a01c1d71bb0060c0fba02dfd9eda1a4d",
+        "at": "2026-11-26T05:42:50.502Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.064Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Run S4 regression and available native lifecycle qualification",
+    "summary": "After all S4 implementation tasks, run one fixed-manifest installer/lifecycle scoped regression and bounded available isolated sc4 native smoke cases. Record owner prerequisite status and target-specific qualification honestly; S8 retains full release/IDE matrix and S5 retains real hook/journal end-to-end work. Maintain relevant sequence source and present the final human BUILD gate only after S4 task accounting/validation is complete. Actual native qualification subjects are assigned only to this final task; earlier helper fixture success cannot stand in for native results.",
+    "size": "M",
+    "order": 12,
+    "acceptanceChecks": [
+      "After implementation settles, final selected-file manifest covers installer plus changed daemon lifecycle/transport/ownership regressions, fingerprints match, and all owned actors close/dispose. Run only surrounding tests earlier; preserve intentional S2 budgets and S3 209/44 baseline as reference rather than frozen count.",
+      "On each available enabled test route, collect actual isolated Linux OrbStack/macOS UTM/Windows runner evidence for graceful drain, explicit immediate, wrapper-observed exit before selected-ready restart, lease release and real LMDB/Lance reopen. Atexit fixture evidence alone cannot qualify native stores or Windows DLL behavior.",
+      "Record every attempted target's OS/architecture/runtime/evidence/cleanup and passed, failed or unavailable status. Unavailable routes remain pending and disabled, with full matrix follow-up in S8; do not loop indefinitely or fake evidence. S3 dependency qualification does not qualify S4 lifecycle.",
+      "Report S4 contract validation separately from S1/S2 prerequisite production acceptance and S5 hook/journal/full manager flows. Missing prerequisites gate those production claims; do not manufacture success or create a dependency requiring S5 before S4.",
+      "No installed host v2 daemon/Ollama mutation, no daemon PID/signal/kill commands. Update structured sequence sources only if implementation changed described boundaries; inspect generated source and report actual visual verification limits.",
+      "After all S4 tasks and required enabled-target validations pass, present one final BUILD for human approval; do not invoke unavailable automated review or ask per-task human build approval."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "S3-install-retry-still-install-only-update-cannot-clean-admission-and-Ollama-is-never-stopped"
+      },
+      {
+        "level": "live",
+        "name": "Mac/Linux/Windows graceful and immediate exit"
+      },
+      {
+        "level": "live",
+        "name": "restart exact release ready"
+      },
+      {
+        "level": "live",
+        "name": "no PID/kill command execution"
+      },
+      {
+        "level": "live",
+        "name": "native DB reopen after immediate self-exit"
+      },
+      {
+        "level": "live",
+        "name": "qualified-_Exit-with-native-cleanup-hang-and-atexit-fixture-plus-real-LMDB-Lance-reopen"
+      },
+      {
+        "level": "live",
+        "name": "Unix-owner-protection-endpoint-length-stale-socket-safety-and-directory-durability"
+      },
+      {
+        "level": "live",
+        "name": "Windows-named-pipe-same-user-capability-protection-real-CRT-DLL-exit-and-lock-release"
+      },
+      {
+        "level": "live",
+        "name": "manager-terminal-loss-retains-wrapper-child-receipt-with-no-inherited-owner-lock"
+      },
+      {
+        "level": "live",
+        "name": "both-delivery-modes-use-verified-separate-runtime-store-and-no-host-fallback"
+      },
+      {
+        "level": "live",
+        "name": "leave-installed-host-v2-daemon-and-host-Ollama-untouched-use-only-isolated-test-homes"
+      },
+      {
+        "level": "smoke",
+        "name": "One final fixed-manifest installer/changed-daemon regression with matching fingerprints, bounded coordinator ownership and cleanup; preserve S2 long-file budgets."
+      }
+    ],
+    "planTaskId": "t12"
+  },
+  "citations": []
+}

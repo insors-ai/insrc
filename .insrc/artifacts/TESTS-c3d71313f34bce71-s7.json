@@ -1,0 +1,1067 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 17,
+        "contentHash": "a0f4aad596e8d9b099de722e2a335c1c7a7f869935d1ce1417305097d72ca7f1",
+        "at": "2026-12-04T13:05:49.276Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "createdAt": "2026-12-04T07:48:41.607Z",
+    "updatedAt": "2026-12-04T13:05:49.176Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
+    "revision": 17
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "426d12b87",
+        "ranAt": "2026-12-04T07:54:02.529Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+                "title": "JetBrains archive verifies both targets and rejects incomplete and mismatched installer sets",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+                "title": "the ordinary JetBrains gateway works with the Terminal plugin disabled",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "gradle-rebuild-replaces-verified-installer-resources-in-final-zip",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+                "title": "Gradle replaces changed JetBrains installer assets and removes them from the development ZIP",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 22817,
+            "titles": [
+              {
+                "title": "JetBrains archive verifies both targets and rejects incomplete and mismatched installer sets",
+                "result": "pass"
+              },
+              {
+                "title": "the ordinary JetBrains gateway works with the Terminal plugin disabled",
+                "result": "pass"
+              },
+              {
+                "title": "Gradle replaces changed JetBrains installer assets and removes them from the development ZIP",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "8440aab67",
+        "ranAt": "2026-12-04T12:16:48.287Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "busy-corrupt-unmanaged-and-cross-window-mutation-admission",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "fresh selected state gates requests and rejects invalid owner snapshots",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "packaged script is extracted only after verification of the target and embedded digests",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "operation-retry-launch-correlation-and-drain-proof-shape",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "installed-manager-remains-independent-of-disposed-or-timed-out-observer",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "manager diagnostics stay bounded without an observer and reopen reaps only retired spools",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 18373,
+            "titles": [
+              {
+                "title": "fresh selected state gates requests and rejects invalid owner snapshots",
+                "result": "pass"
+              },
+              {
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              },
+              {
+                "title": "packaged script is extracted only after verification of the target and embedded digests",
+                "result": "pass"
+              },
+              {
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              },
+              {
+                "title": "manager diagnostics stay bounded without an observer and reopen reaps only retired spools",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "3e3deb588",
+        "ranAt": "2026-12-04T08:19:56.352Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "startup-selects-autostarts-and-reconnects-one-verified-instance",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+                "title": "project startup starts a verified stopped daemon once and follows later ready instances",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+                "title": "a late RPC reply cannot replace a new verified daemon binding",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "busy-corrupt-unmanaged-and-cross-window-mutation-admission",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+                "title": "only explicitly legacy states permit ordinary fallback and active work receives no new start",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+                "title": "managed reads and writes use only the selected socket when the legacy fixture is also reachable",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+                "title": "competing project activations cannot start an installation before corrupt inspection recovers",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-startup.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4640,
+            "titles": [
+              {
+                "title": "project startup starts a verified stopped daemon once and follows later ready instances",
+                "result": "pass"
+              },
+              {
+                "title": "only explicitly legacy states permit ordinary fallback and active work receives no new start",
+                "result": "pass"
+              },
+              {
+                "title": "managed reads and writes use only the selected socket when the legacy fixture is also reachable",
+                "result": "pass"
+              },
+              {
+                "title": "competing project activations cannot start an installation before corrupt inspection recovers",
+                "result": "pass"
+              },
+              {
+                "title": "a late RPC reply cannot replace a new verified daemon binding",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "75230aa68",
+        "ranAt": "2026-12-04T12:19:04.117Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-client-rebinding.test.ts",
+                "title": "alternate home rebinding reaches Connections Debug onboarding and managed MCP",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/connection-manager-kotlin-render.test.ts",
+                "title": "CM-S5-RENDER-KT: native Swing manager event wiring, EDT/disposal guards, labels/password controls and immediate-action separation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-client-rebinding.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6930,
+            "titles": [
+              {
+                "title": "alternate home rebinding reaches Connections Debug onboarding and managed MCP",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/connection-manager-kotlin-render.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 46344,
+            "titles": [
+              {
+                "title": "CM-S5-RENDER-KT: native Swing manager event wiring, EDT/disposal guards, labels/password controls and immediate-action separation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "d4c078b3b",
+        "ranAt": "2026-12-04T08:47:38.906Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "same-widget-duplicate-focus-and-idle-shell-allows-new-action",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+                "title": "JetBrains terminal keeps one active widget with exact owner completion and explicit fresh retry",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+                "title": "JetBrains Terminal host is registered only through an optional dependency",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "operation-retry-launch-correlation-and-drain-proof-shape",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+                "title": "JetBrains terminal keeps one active widget with exact owner completion and explicit fresh retry",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owner-correlated-install-cleanup-and-exact-migration-retry",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+                "title": "JetBrains terminal keeps one active widget with exact owner completion and explicit fresh retry",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "retry-install-rechecks-cleanup-id-and-launches-with-fresh-id",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+                "title": "JetBrains terminal keeps one active widget with exact owner completion and explicit fresh retry",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9964,
+            "titles": [
+              {
+                "title": "fresh selected state gates requests and rejects invalid owner snapshots",
+                "result": "pass"
+              },
+              {
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              },
+              {
+                "title": "packaged script is extracted only after verification of the target and embedded digests",
+                "result": "pass"
+              },
+              {
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5273,
+            "titles": [
+              {
+                "title": "JetBrains terminal keeps one active widget with exact owner completion and explicit fresh retry",
+                "result": "pass"
+              },
+              {
+                "title": "JetBrains Terminal host is registered only through an optional dependency",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/install-retry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 64470,
+            "titles": [
+              {
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "title": "install-retry-requires-explicit-terminal-admission-and-original-install-intent",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              },
+              {
+                "title": "install-cleanup-rejects-every-other-owner-admission-before-writes",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect",
+                "result": "pass"
+              },
+              {
+                "title": "repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first",
+                "result": "pass"
+              },
+              {
+                "title": "decline-creates-no-dependency-context-record-or-process-and-remains-certain",
+                "result": "pass"
+              },
+              {
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/migration-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5068,
+            "titles": [
+              {
+                "title": "Manager death and activation admission replacement retain original validated journal and receipt",
+                "result": "pass"
+              },
+              {
+                "title": "A replacement manager resumes admissions interrupted before launch dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              },
+              {
+                "title": "A new cold start verifies the retained upgrade proof without invoking hooks",
+                "result": "pass"
+              },
+              {
+                "title": "Restart with missing migration proof leaves the healthy incumbent running",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "75230aa68",
+        "ranAt": "2026-12-04T12:21:36.715Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "startup-offer-transient-failure-retries-and-dismissal-opens-no-terminal",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-upgrade.test.ts",
+                "title": "upgrade check waits for startup retries transient errors and dismisses once without a launch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "exact-bundle-dev-offers-stale-consent-refuses-before-terminal-changes",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-upgrade.test.ts",
+                "title": "accepted bundle and dev offers pass only the original exact id after fresh selection",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "upgrade-owner-result-matches-exact-launch-and-accepted-candidate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-upgrade.test.ts",
+                "title": "upgrade completion joins the exact owner launch to the accepted ready candidate",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-upgrade.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 12571,
+            "titles": [
+              {
+                "title": "upgrade check waits for startup retries transient errors and dismisses once without a launch",
+                "result": "pass"
+              },
+              {
+                "title": "accepted bundle and dev offers pass only the original exact id after fresh selection",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade completion joins the exact owner launch to the accepted ready candidate",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/expected-upgrade-offer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 57946,
+            "titles": [
+              {
+                "title": "expected offer mismatch and ineligible installations stop before dependency prompts or shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "offer changed or disappeared after terminal consent is rejected under the owner lock",
+                "result": "pass"
+              },
+              {
+                "title": "two terminal launches keep the original manager admission and one mutation",
+                "result": "pass"
+              },
+              {
+                "title": "manual and matching expected upgrades keep terminal consent and the same TUI handoff",
+                "result": "pass"
+              },
+              {
+                "title": "canonical POSIX asset rejects invalid flag mixes and hands one exact offer through the native terminal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "d194782de",
+        "ranAt": "2026-12-04T09:08:22.757Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "operation-retry-launch-correlation-and-drain-proof-shape",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-lifecycle.test.ts",
+                "title": "lifecycle success joins the exact owner operation and a restart requires a new incarnation",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owner-correlated-install-cleanup-and-exact-migration-retry",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-lifecycle.test.ts",
+                "title": "retry migration sends the eligible operation and verifies the owner selected candidate",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/migration-recovery.test.ts",
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/install-retry.test.ts",
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "graceful-default-and-confirmed-exact-immediate-with-shipped-timings",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-lifecycle.test.ts",
+                "title": "graceful default remains active until verified exit and only exact confirmed drain reaches immediate dispatch",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/operation-control.test.ts",
+                "title": "cross window immediate forwards while owner lock remains held",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/operation-control.test.ts",
+                "title": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 11287,
+            "titles": [
+              {
+                "title": "fresh selected state gates requests and rejects invalid owner snapshots",
+                "result": "pass"
+              },
+              {
+                "title": "exact retry launch and immediate proof must link to the observed owner",
+                "result": "pass"
+              },
+              {
+                "title": "packaged script is extracted only after verification of the target and embedded digests",
+                "result": "pass"
+              },
+              {
+                "title": "private manager finishes after its observer times out or is interrupted",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "jetbrains-plugin/__tests__/installer-lifecycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9775,
+            "titles": [
+              {
+                "title": "lifecycle success joins the exact owner operation and a restart requires a new incarnation",
+                "result": "pass"
+              },
+              {
+                "title": "retry migration sends the eligible operation and verifies the owner selected candidate",
+                "result": "pass"
+              },
+              {
+                "title": "graceful default remains active until verified exit and only exact confirmed drain reaches immediate dispatch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/install-retry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 52160,
+            "titles": [
+              {
+                "title": "explicit-install-retry-completes-cleanup-before-fresh-install",
+                "result": "pass"
+              },
+              {
+                "title": "fresh install rejects the interrupted ID and previously occupied IDs",
+                "result": "pass"
+              },
+              {
+                "title": "install-retry-requires-explicit-terminal-admission-and-original-install-intent",
+                "result": "pass"
+              },
+              {
+                "title": "upgrade-retry-never-enters-install-cleanup-or-changes-selected-release",
+                "result": "pass"
+              },
+              {
+                "title": "install-cleanup-rejects-every-other-owner-admission-before-writes",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup-cancellation-or-partial-failure-prevents-every-new-install-side-effect",
+                "result": "pass"
+              },
+              {
+                "title": "repeated-retry-after-death-is-idempotent-and-finishes-cleanup-first",
+                "result": "pass"
+              },
+              {
+                "title": "decline-creates-no-dependency-context-record-or-process-and-remains-certain",
+                "result": "pass"
+              },
+              {
+                "title": "actual-cleanup-process-death-retries-missing-items-with-fresh-manager-and-delivery",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/migration-recovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4880,
+            "titles": [
+              {
+                "title": "Manager death and activation admission replacement retain original validated journal and receipt",
+                "result": "pass"
+              },
+              {
+                "title": "A replacement manager resumes admissions interrupted before launch dispatch",
+                "result": "pass"
+              },
+              {
+                "title": "Retry distinguishes exact pre-spawn failure from uncertain launch and never repeats a validated prefix",
+                "result": "pass"
+              },
+              {
+                "title": "A new cold start verifies the retained upgrade proof without invoking hooks",
+                "result": "pass"
+              },
+              {
+                "title": "Restart with missing migration proof leaves the healthy incumbent running",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/operation-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4476,
+            "titles": [
+              {
+                "title": "eligibility-probe-never-dispatches-a-shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+                "result": "pass"
+              },
+              {
+                "title": "inspection-cancellation-closes-only-the-proof-query",
+                "result": "pass"
+              },
+              {
+                "title": "cross window immediate forwards while owner lock remains held",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate stale wrong phase and dead owner escalation preserve exact completion nonce",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "75230aa68",
+        "ranAt": "2026-12-04T13:05:49.176Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+                "title": "JetBrains archive verifies both targets and rejects incomplete and mismatched installer sets",
+                "result": "pass"
+              },
+              {
+                "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+                "title": "the ordinary JetBrains gateway works with the Terminal plugin disabled",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "native-terminal-shared-script-original-tui-then-idle-shell-retry-or-upgrade",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "project-close-and-ide-reload-during-start-stop-restart-reconciles-without-replay",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "owner-correlated-install-cleanup-and-exact-migration-retry",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "graceful-default-and-confirmed-exact-immediate-with-shipped-timings",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/installer-client-rebinding.test.ts",
+                "title": "alternate home rebinding reaches Connections Debug onboarding and managed MCP",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "scoped-jetbrains-and-installed-owner-host-regressions-with-cleanup",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md (post-review macOS and Linux ARM64 bundle and dev results with confirmed cleanup, plus focused checks)"
+            }
+          },
+          {
+            "name": "full-jetbrains-and-repository-suites-after-all-tasks-are-built",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "fail",
+              "evidence": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md (JetBrains 450 passed, three repeated failures, one skip; backend full coordinator run 0cfc3ec2-feed-4665-bd98-295f5d63667a failed after pipeline-outcome timeout and was continued)"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/installer-client-rebinding.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9964,
+            "titles": [
+              {
+                "title": "alternate home rebinding reaches Connections Debug onboarding and managed MCP",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "jetbrains-plugin/__tests__/installer-package.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 31016,
+            "titles": [
+              {
+                "title": "JetBrains archive verifies both targets and rejects incomplete and mismatched installer sets",
+                "result": "pass"
+              },
+              {
+                "title": "the ordinary JetBrains gateway works with the Terminal plugin disabled",
+                "result": "pass"
+              },
+              {
+                "title": "Gradle replaces changed JetBrains installer assets and removes them from the development ZIP",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/jetbrains-host-installer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 484261,
+            "titles": [
+              {
+                "title": "packaged JetBrains bundle host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              },
+              {
+                "title": "packaged JetBrains dev host uses the native terminal and reconciles the installed owner",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ],
+        "note": "reported as failed by the builder: full-jetbrains-and-repository-suites-after-all-tasks-are-built"
+      }
+    ]
+  },
+  "citations": []
+}

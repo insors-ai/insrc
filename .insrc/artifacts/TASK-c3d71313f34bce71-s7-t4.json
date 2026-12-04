@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0e70d484-d037-455c-a027-75e7c0b9bdcc",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.853Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Rebind Connections, Debug, onboarding and MCP",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#496",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "c08b9e12e3c0f75063dc36e9afb6b2bf620285d180552d5db29d3321ca1c1c3b",
+        "at": "2026-12-04T07:36:54.853Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.855Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rebind Connections, Debug, onboarding and MCP",
+    "summary": "Make daemon-facing paths outside the main gateway consume the same application binding. Retire previous Connections lanes and authority, discard obsolete results, and refresh Debug, onboarding and managed MCP when a new verified identity becomes ready.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Changing the verified instance or endpoint closes obsolete persistent lanes before admitting replacement Connections operations.",
+      "Debug and onboarding observe the selected identity, and old asynchronous completions cannot replace newer state.",
+      "Managed MCP uses the verified Node and release entry, explicit home and installation ID, and project CWD. Missing entry leaves managed wiring unavailable and the legacy writer cannot overwrite the managed registration."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

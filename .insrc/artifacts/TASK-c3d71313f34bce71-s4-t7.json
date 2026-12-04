@@ -1,0 +1,131 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-733b1f44-2392-43f7-afcf-db142d626450",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.030Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Drain gracefully and preserve same-operation shutdown control",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#302",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "1daf6448d6cc91604678228b1af319612615dadf2121173b781334cb530a6c7e",
+        "at": "2026-11-26T05:42:50.467Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.032Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Drain gracefully and preserve same-operation shutdown control",
+    "summary": "Implement one daemon lifecycle state machine and application cleanup coordination: reject ordinary new work, drain already admitted work, close all owned resources, retain control through drain, and use existing operation-control forwarding for explicit same-operation escalation.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Graceful is default; accepted reply is ack only. Wrapper actual-exit completion plus ownership reconciliation precedes replacement; graceful timeout never chooses immediate.",
+      "Control listener stays available through queue/native/worker cleanup; late admitted work and store failure follow existing safety ordering. Close control only at final exit boundary.",
+      "Separate current/forwarding manager processes preserve held operation lock and original operation/instance/nonce during explicit immediate override; duplicates coalesce, stale/dead owner remains uncertain.",
+      "Until t7 qualified immediate exists, explicit immediate returns unsupported before acceptance; no external daemon PID/signal/kill command in any error path."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "wrong-instance/stale/duplicate requests"
+      },
+      {
+        "level": "integration",
+        "name": "pending work graceful drain and immediate supersession"
+      },
+      {
+        "level": "integration",
+        "name": "control remains available while draining"
+      },
+      {
+        "level": "integration",
+        "name": "Real separate manager/IDE client escalates while original operation lock is held; duplicate/stale/owner-loss cases and unchanged nonce."
+      },
+      {
+        "level": "integration",
+        "name": "exclusive-data-lease-held-until-all-store-workers-close-or-actual-exit"
+      },
+      {
+        "level": "integration",
+        "name": "lifecycle-control-bypasses-stalled-worker-maintenance-and-drain-queues"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/shutdown-store-failure.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/store-failure-dispatch.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/operation-control.test.ts"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

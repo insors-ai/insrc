@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d9c630c3-4934-4502-af67-f0826b5e2d74",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.861Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Wire startup upgrade offers and exact upgrade completion",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#499",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "0ef0c9afae88eadaf066760edd4acfa9208b529b3195fe56e9c9a19f537d9d6f",
+        "at": "2026-12-04T07:36:54.862Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.863Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire startup upgrade offers and exact upgrade completion",
+    "summary": "Check for upgrades after startup settles, validate the offer on the selected installation and run accepted offers through the verified terminal with the exact offer ID. Keep prompt, command and durable outcome state distinct.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Transient offer lookup retries in eligible state with bounded backoff. Successful no-offer and dismissal settle separately from error. Dismissal opens no terminal and does not repeat the same offer within the activation.",
+      "An explicit accepted bundle or dev offer is bound to the current selection and exact target; changes fail before terminal-side dependency changes or shutdown.",
+      "Verified upgrade completion requires a matching successful owner result and readiness on the accepted candidate, including when the install-specific launch match is uncorrelated. Other operations and releases cannot satisfy it."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "startup-offer-transient-failure-retries-and-dismissal-opens-no-terminal"
+      },
+      {
+        "level": "integration",
+        "name": "exact-bundle-dev-offers-stale-consent-refuses-before-terminal-changes"
+      },
+      {
+        "level": "integration",
+        "name": "upgrade-owner-result-matches-exact-launch-and-accepted-candidate"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

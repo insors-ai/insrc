@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1afef044-407d-47d6-a657-6582fcd9f85b",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.850Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Coordinate startup and one-shot daemon routing",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#495",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9092355100acd7d5631710b3d72ae134f5d54394bbb2a611fe9842696d9a3e19",
+        "at": "2026-12-04T07:36:54.851Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.852Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Coordinate startup and one-shot daemon routing",
+    "summary": "Use one application-scoped readiness stream. Admit startup once for a verified stopped installation, observe later readiness and route normal gateway RPC through the verified Unix endpoint. Preserve the explicit legacy compatibility route.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Duplicate projects share startup admission and one observed identity. A selected ready daemon connects without another start.",
+      "Busy, blocked, uncertain and unmanaged observations retain their designed action boundaries. A later verified daemon instance or endpoint replaces the old binding.",
+      "A managed binding coexists with an isolated default-home v2 fixture without routing managed gateway reads or mutations to the legacy socket."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "startup-selects-autostarts-and-reconnects-one-verified-instance"
+      },
+      {
+        "level": "unit",
+        "name": "busy-corrupt-unmanaged-and-cross-window-mutation-admission"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

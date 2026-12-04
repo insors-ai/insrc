@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-42f2fcdd-b431-42f9-863f-b26880d8aa50",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:53:55.975Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Expose the exact acknowledged drain through live manager control",
+      "parent": {
+        "entityId": "STORY-a4fd2ab613f53dc7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a4fd2ab613f53dc7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-a4fd2ab613f53dc7-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "622c80a97488ec3a0f3429bc027caf28c572490da35d9bcde397cef5cd7c79d3",
+        "at": "2026-12-02T17:53:55.975Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:53:55.977Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Expose the exact acknowledged drain through live manager control",
+    "summary": "Read the selected daemon's eligibility through the lifecycle peer and expose it through the live manager's existing private operation-control endpoint.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Both the full-lifetime owner and the shutdown-only fallback register the read-only callback. The private bounded query has its own strict frame, validates the current owner record and lease, and never calls the existing immediate mutation handler.",
+      "A positive reply requires the original matching graceful acknowledgement, the same selected operation and instance, a positive authenticated daemon reply, and a final owner and controller recheck. Pending, duplicate or accepted escalation, stale owners, unsupported peers, and changed state withhold fresh eligibility.",
+      "Preserve existing graceful progress and immediate forwarding. Apply the owner-side proof deadline and cancel the authenticated daemon query when it expires or the requesting inspection socket closes. Release only the probe’s connection."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "eligibility-probe-never-dispatches-a-shutdown"
+      },
+      {
+        "level": "integration",
+        "name": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof"
+      },
+      {
+        "level": "integration",
+        "name": "inspection-cancellation-closes-only-the-proof-query"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

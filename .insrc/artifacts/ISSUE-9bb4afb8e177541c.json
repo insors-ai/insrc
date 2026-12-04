@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795493240339-o4ecop",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-24T04:09:19.321Z",
+    "epicCreatedAt": "2026-11-24T04:09:19.321Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 118981,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "9bb4afb8e177541c",
+    "epicSlug": "eliminate-native-heap-corruption-macos-daemon",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a7258b1ad364c5937755105ac01f89d8c81ac7382802421884acdf95d2b3c0b2",
+        "at": "2026-11-24T04:09:19.333Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Eliminate native heap corruption in the macOS daemon",
+    "reproduction": "Observed twice on macOS ARM64 with installed v2 commit fc1522a9f. Run normal daemon indexing and IPC traffic: PID22556 under Homebrew Node26.5.1 failed at 2026-11-24 01:08:56 IST after approximately two hours; PID8817 under Homebrew Node22.23.2 failed at 01:46:04 IST after approximately 14 minutes. Both macOS reports state SIGTRAP and libmalloc memory corruption of free block. First detection was worker ValueSerializer/MessagePort realloc; second was main-thread PipeWrap::New allocation. Expected: daemon remains available with intact native resource ownership. Trigger is nondeterministic; no minimized reproducer yet. A short full-allocator-log run on official Node22.22.1 reached its 2 GiB budget before recurrence. A longer lite-logging run is in progress; record its final outcome before design.",
+    "rootCause": "Confirmed failure mechanism: the native allocator detects corruption of a freed heap block and aborts the entire daemon. The original invalid write/free, responsible component and minimum trigger remain undiagnosed. Neither serializer nor IPC allocation is established as the cause. Occurrence on Node22 and Node26 rules out an explanation limited to Node26. Analyzer grounding identifies existing daemon worker entry, graph/store guard, maintenance locks, watcher and Lance connection boundaries for investigation; it does not establish which boundary is faulty.",
+    "fixIntent": "Identify the corrupting component with bounded official-Node reproduction and native diagnostics, then correct its resource lifetime or dependency interaction while preserving daemon-only storage ownership and data integrity. Produce a root-cause-grounded design and regression validation before implementation. Retain both code-indexing and IPC coverage, including a sustained run beyond the observed 14-minute failure window. Treat watchdog broker-permission denial and forced shutdown as a separate defect; an IPC acknowledgement is not proof of a clean drain."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "/Users/subhagho/Library/Logs/DiagnosticReports/node-2026-11-24-010859.ips",
+      "quotedText": "BUG IN CLIENT OF LIBMALLOC: memory corruption of free block"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/Users/subhagho/Library/Logs/DiagnosticReports/node-2026-11-24-014606.ips",
+      "quotedText": "BUG IN CLIENT OF LIBMALLOC: memory corruption of free block"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/threads/worker-entry.ts:69-99"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/db/graph/store.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/db/store-guard.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/db/lance/conn.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "/private/tmp/insrc-native-diag-aoAbS7/FINDINGS.md"
+    }
+  ]
+}

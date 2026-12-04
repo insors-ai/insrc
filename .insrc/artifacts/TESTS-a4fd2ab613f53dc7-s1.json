@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "860c6da717f353812812ec9acd21645102d12d1802be8d99c99fd89254044200",
+        "at": "2026-12-02T18:14:45.344Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "a4fd2ab613f53dc7",
+    "storyId": "s1",
+    "createdAt": "2026-12-02T17:58:28.338Z",
+    "updatedAt": "2026-12-02T18:14:45.331Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "epicSlug": "expose-immediate-shutdown-eligibility-exact-live",
+    "revision": 3
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "76204c2c6",
+        "ranAt": "2026-12-02T17:58:28.338Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ordinary-lifecycle-status-keeps-identity-reply",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
+                "title": "ordinary-lifecycle-status-keeps-identity-reply",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "opt-in-status-proves-only-exact-supported-graceful-drain",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
+                "title": "opt-in-status-proves-only-exact-supported-graceful-drain",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/installation-lifecycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2423,
+            "titles": [
+              {
+                "title": "ordinary-lifecycle-status-keeps-identity-reply",
+                "result": "pass"
+              },
+              {
+                "title": "opt-in-status-proves-only-exact-supported-graceful-drain",
+                "result": "pass"
+              },
+              {
+                "title": "lifecycle control binds the current private installation, instance, durable operation and completion endpoint",
+                "result": "pass"
+              },
+              {
+                "title": "the lifecycle lane bypasses stalled ordinary work and only a successful exact reply write releases its action",
+                "result": "pass"
+              },
+              {
+                "title": "managed final teardown closes a client that keeps its writable half open",
+                "result": "pass"
+              },
+              {
+                "title": "a private lifecycle listener keeps the live Unix endpoint when a second listener fails",
+                "result": "pass"
+              },
+              {
+                "title": "graceful drain rejects new work and leaves lifecycle control live until admitted work is disposed",
+                "result": "pass"
+              },
+              {
+                "title": "the flushed graceful action coalesces and an explicit same-operation immediate action need not await the drain",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "d9477483e",
+        "ranAt": "2026-12-02T18:03:21.128Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "eligibility-probe-never-dispatches-a-shutdown",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/operation-control.test.ts",
+                "title": "eligibility-probe-never-dispatches-a-shutdown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/operation-control.test.ts",
+                "title": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "inspection-cancellation-closes-only-the-proof-query",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/operation-control.test.ts",
+                "title": "inspection-cancellation-closes-only-the-proof-query",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/operation-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5159,
+            "titles": [
+              {
+                "title": "eligibility-probe-never-dispatches-a-shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "live-manager-eligibility-requires-graceful-ack-and-daemon-proof",
+                "result": "pass"
+              },
+              {
+                "title": "inspection-cancellation-closes-only-the-proof-query",
+                "result": "pass"
+              },
+              {
+                "title": "cross window immediate forwards while owner lock remains held",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate stale wrong phase and dead owner escalation preserve exact completion nonce",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "f32bd8786",
+        "ranAt": "2026-12-02T18:14:45.331Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "canonical-discovery-publishes-exact-live-drain-only",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "canonical-discovery-publishes-exact-live-drain-only",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "older-and-unsupported-peers-preserve-graceful-progress",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "older-and-unsupported-peers-preserve-graceful-progress",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "stale-owner-or-instance-withholds-eligibility",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+                "title": "stale-owner-or-instance-withholds-eligibility",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/canonical-installer-discovery.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 200382,
+            "titles": [
+              {
+                "title": "fresh discovery is read-only without Node, network, daemon or publication tools",
+                "result": "pass"
+              },
+              {
+                "title": "canonical managed discovery binds bundle and dev selection to exact daemon evidence",
+                "result": "pass"
+              },
+              {
+                "title": "the canonical asset preserves verification and refuses malformed or cancelled inspector I/O",
+                "result": "pass"
+              },
+              {
+                "title": "canonical-discovery-publishes-exact-live-drain-only",
+                "result": "pass"
+              },
+              {
+                "title": "older-and-unsupported-peers-preserve-graceful-progress",
+                "result": "pass"
+              },
+              {
+                "title": "stale-owner-or-instance-withholds-eligibility",
+                "result": "pass"
+              },
+              {
+                "title": "canonical discovery verifies the live drain through the installed control path",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

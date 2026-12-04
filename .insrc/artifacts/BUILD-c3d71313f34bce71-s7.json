@@ -1,0 +1,492 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 16,
+        "contentHash": "4c3761f6d362388cd886a2bfb5c7ea766c250f2d88f731b7767dbd31e4820537",
+        "at": "2026-12-04T13:06:48.847Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 16,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:54:55.151Z",
+        "override": {
+          "reason": "User directed S7 closeout with an explicit override for the failed t8 full-suite check. The isolated macOS and Linux ARM64 JetBrains host scenarios passed. Preserve all validation results. The complete backend selection recorded 1,374 passing files, 78 failures, and seven timeouts. The full JetBrains suite recorded 450 passes, three failures, and one skip. See S007/TESTS.md and S007/evidence/t8-jetbrains-hosts.md."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-980a724a-ec9d-4a93-9b8a-b7eae136133f",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:48:41.607Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "revision": 16,
+    "updatedAt": "2026-12-04T13:05:49.176Z",
+    "authoredBy": "controller",
+    "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": false
+      }
+    ],
+    "summary": "Epic impact: S1 supplies verified runtime and release assets, S2 exact dev offers, S3 terminal dependency consent and first-install cleanup, S4 owner-driven lifecycle and readiness, S5 same-operation migration recovery, and S6 the selected-endpoint and terminal handoff contracts. S7's patched JetBrains bundle and dev scenarios passed on macOS and Linux ARM64 with disposal confirmed. The full validation remains failing because the JetBrains suite repeated three known failures and the backend coordinator recorded failures and file timeouts.",
+    "testRecord": {
+      "md": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-package.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/build.gradle.kts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/scripts/installer-package.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "scripts/sync-client-runtime-assets.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/scripts/installer-package.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/daemon/TerminalDisabledGatewayTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-control.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControl.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerProtocol.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/PackagedInstaller.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerControlTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-startup.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/ManagedDaemonService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/platform/InsrcPluginStateListener.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerStartupTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-client-rebinding.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusCardReader.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/InsrcMcpRegistration.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycle.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/ops/DebugConfigurable.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerClientRebindingTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusRefresh.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-terminal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerTerminal.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerTerminalService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/JetBrainsInstallerTerminal.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/resources/META-INF/insrc-terminal.xml"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/resources/META-INF/plugin.xml"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerTerminalTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-upgrade.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerUpgrade.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerUpgradeService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerUpgradeTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/installer-lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerLifecycle.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerLifecycleActions.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerLifecycleService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/ops/DaemonConfigurable.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerLifecycleTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/evidence/t8-jetbrains-hosts.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/installer-host/plugin.xml"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/installer/InstallerHostDriver.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/_desktop-installer-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/jetbrains-host-installer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/vscode-host-installer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/_dev-runtime-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/_ollama-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/installer/InstallerDiagnostics.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/resources/insrc/installer-diagnostics.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsManagerGateway.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsManagerPanelTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/connection-manager-kotlin-render.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/component-dependency.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/sequence-diagram.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T13:05:49.176Z"
+      }
+    ],
+    "commit": "75230aa68"
+  },
+  "citations": []
+}

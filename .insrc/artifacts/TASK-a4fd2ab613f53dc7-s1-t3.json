@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7ebad17a-2fbd-475e-b417-720cd7038563",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:53:55.979Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Project verified eligibility in canonical installer discovery",
+      "parent": {
+        "entityId": "STORY-a4fd2ab613f53dc7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a4fd2ab613f53dc7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-a4fd2ab613f53dc7-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "43e1cb13f84348f6d17c413d4cc0cdbac4bf32e96c10a1b6ca1284fafbbd0165",
+        "at": "2026-12-02T17:53:55.979Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:53:55.980Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Project verified eligibility in canonical installer discovery",
+    "summary": "Return optional immediateStop in the canonical snapshot after validating the bounded live-owner proof, then check the composed owner-to-discovery path with focused host tests.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Project only operation ID, selected release ID and daemon instance ID. Emit the field only for a busy quiescing operation with a matching live owner proof and unchanged selected snapshot. The shared schema admits the optional bounded record and rejects invalid fields.",
+      "Make at most one proof attempt of at most one second within inspection cancellation. Legacy, unsupported, malformed, late and uncertain proof cases leave eligibility absent while retaining valid selected endpoint, verified MCP entry and operation state. A changed selection uses the existing uncertain result.",
+      "Preserve raw installed-manager inspection and legacy shutdown behavior. Exercise the composed path on disposable host fixtures, including supported and unsupported peers, stale proof, absent capability and ordinary selected readiness."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "canonical-discovery-publishes-exact-live-drain-only"
+      },
+      {
+        "level": "integration",
+        "name": "older-and-unsupported-peers-preserve-graceful-progress"
+      },
+      {
+        "level": "integration",
+        "name": "stale-owner-or-instance-withholds-eligibility"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

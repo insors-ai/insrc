@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c13af422-11cd-40a2-ad5d-0a17627d0688",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.022Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Persist protected immutable child exit receipts",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#300",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "b358b64d160e2b27388aafcc6d1ecc6d7e688f6412eab2b97b08f5c2c98fcfc1",
+        "at": "2026-11-26T05:42:50.454Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.023Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Persist protected immutable child exit receipts",
+    "summary": "Implement S4-private receipt publication/read/reconciliation for wrapper-observed actual exit. Migration sessions always publish the predeclared durable receipt; normal shutdown may retain optional operation-bound evidence. Wrapper remains sole receipt writer.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "After exact migration child actual exit, publish only to <home>/install/receipts/<operationId>/<sessionId>.json using path-safe validated IDs, immutable exclusive publication, same-user protection and file/containing-directory durability where qualified.",
+      "Every migration exit, including natural completion/hook failure/self-exit without shutdown request, persists the complete unchanged MigrationExitReceipt and identity/nonce/digest before notification; receipt survives manager loss.",
+      "Read/recovery rejects missing, malformed, replaced, forged, wrong-purpose/session/nonce/digest/path evidence. Code0, free lease or completed hook journal is never migration success; S5 owns hook tests and journal decisions.",
+      "General shutdown receipt remains optional and bound to its known request. If no matching retained evidence exists after manager loss, recovery remains uncertain rather than inventing future request proof.",
+      "Crash-point, durability/protection failure and wrapper-loss fixtures prove missing/invalid receipt cannot authorize another child; receipt retention lasts through operation/recovery need, with no speculative cleanup."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "forged completion rejected"
+      },
+      {
+        "level": "unit",
+        "name": "receipt-decoder-rejects-extra-identity-mismatch-wrong-purpose-path-escape-and-replacement"
+      },
+      {
+        "level": "integration",
+        "name": "wrapper receipt after child self-exit"
+      },
+      {
+        "level": "integration",
+        "name": "Wrapper survives manager self-exit; natural/failed migration child exit persists exact receipt without shutdown IPC."
+      },
+      {
+        "level": "integration",
+        "name": "Receipt fsync/publication crash points, wrong session/nonce/digest, wrapper death and missing receipt cannot authorize replacement."
+      },
+      {
+        "level": "integration",
+        "name": "normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

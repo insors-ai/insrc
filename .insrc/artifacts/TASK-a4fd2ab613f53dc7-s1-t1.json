@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8e45b281-dd9c-45b2-9eb9-9441ba3b46fd",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:53:55.971Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify immediate shutdown eligibility in the selected daemon",
+      "parent": {
+        "entityId": "STORY-a4fd2ab613f53dc7-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a4fd2ab613f53dc7-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "8928a763e50704dff0353da5214116cf29cb93000f8893e9c0b30349a4a39121",
+        "at": "2026-12-02T17:53:55.971Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:53:55.973Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify immediate shutdown eligibility in the selected daemon",
+    "summary": "Add the opt-in read-only lifecycle status reply and bind it to the exact armed graceful request in the running daemon.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "The opt-in request authenticates with the existing lifecycle credentials and binds its operation to the selected quiescing controller state and the exact durable graceful request.",
+      "Positive eligibility requires the running selected daemon to be draining under the same armed request and to own its native immediate-exit callback. Unsupported targets and ineligible states never produce a positive result.",
+      "Ordinary status still returns the strict identity-only response. Eligibility checks do not arm a shutdown, call a shutdown action, change leases, or alter the normal shutdown response."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ordinary-lifecycle-status-keeps-identity-reply"
+      },
+      {
+        "level": "unit",
+        "name": "opt-in-status-proves-only-exact-supported-graceful-drain"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

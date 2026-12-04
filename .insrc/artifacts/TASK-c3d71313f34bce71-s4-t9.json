@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5353eb2b-ef0c-4c0d-bf00-08cf7cfa58e5",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.039Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement lifecycle observation and shutdown peer methods",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#304",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "568fc1aed1abee1c32dbdb40ae367a58a85ab0c00cd2c8b0c30f0c33b674e103",
+        "at": "2026-11-26T05:42:50.480Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.043Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Implement lifecycle observation and shutdown peer methods",
+    "summary": "Implement LifecyclePort.observe/shutdown/waitShutdownCompletion/reconcileShutdown in proposed src/installer/lifecycle-peer.ts using canonical location, protected control and exact wrapper evidence; consume existing manager serialization and forwarding.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "observe reuses only exact matching ready identity; never-started or exact observed exit plus ownership allows absent, while refusal/socket disappearance/free lease alone is uncertain.",
+      "shutdown validates exact acknowledgement; wait/reconcile require original operation/instance/completionNonce and positive resourceOwnershipReleased proof, rejecting stale/forged/lost evidence.",
+      "Wrong identity, IPC failure, unreachable owner and deadline leave diagnostics and no competing replacement; existing immediate forwarding works without acquiring/stealing a second mutation lock."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ack cannot authorize restart"
+      },
+      {
+        "level": "unit",
+        "name": "forged completion rejected"
+      },
+      {
+        "level": "unit",
+        "name": "observe-connection-refusal-and-free-lease-remain-uncertain"
+      },
+      {
+        "level": "integration",
+        "name": "Real separate manager/IDE client escalates while original operation lock is held; duplicate/stale/owner-loss cases and unchanged nonce."
+      },
+      {
+        "level": "integration",
+        "name": "Receipt fsync/publication crash points, wrong session/nonce/digest, wrapper death and missing receipt cannot authorize replacement."
+      },
+      {
+        "level": "integration",
+        "name": "normal-lifetime-optional-receipt-and-missing-evidence-recovery-remain-truthful"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/manager.test.ts"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "a23e790d4713ec7d69cb03087103e93cd05a6d171ffdf90ba5d93aad30e7db57",
+        "at": "2026-11-27T05:43:18.848Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T05:56:20.549Z",
+        "override": {
+          "reason": "User approved in-chat after a detailed self-review (code review confirmed unavailable: insrc_code_review_step returned 'Code review functionality is being rewritten'). Self-review re-verified every factual claim in the new amendment guide section against live source fresh (11 amendment kinds, s4/s5 hld.amendmentProposal shape, define's unconditional propose path, the two proposeAmendment call sites, the AMD-<epicHash>-<seq> id format, marker balance, vscode-plugin copy sync, test correctness) and caught/fixed two inaccuracies across two commits before this approval. Two same-root-cause findings (chain.ts's stale 'exact next command' strings; docs/workflow.md's stale CLI examples) were confirmed out of scope and will be filed as a separate tracked ISSUE per user instruction."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-6f86fc21-bfbe-4096-9367-435fbf70b04f",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-27T05:33:54.796Z",
+    "epicCreatedAt": "2026-11-27T05:27:44.957Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1b517fee7dfb9f1c",
+    "storyId": "s1",
+    "revision": 3,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Two isolated documentation-content fixes with no code-logic change: remove the dead CLI reference and add a dedicated amendment section to steering-block.md.",
+    "epicSlug": "insrc-guide-insrc-schema-do-not",
+    "updatedAt": "2026-11-27T05:42:32.951Z"
+  },
+  "body": {
+    "focus": "Correct/remove the dead 'insrc workflow amend <slug> --list' CLI reference from insrc_workflow_step's tool description, and add a dedicated amendment section to src/prompts/steering-block.md covering: what an amendment is, the 10 kinds, that a pending one is an emergent step-output side effect of define/design.story rather than a direct call, and that it is approved through the existing insrc_present + insrc_workflow_approve({artifactPath}) gate like any other artifact. Mirror into vscode-plugin/assets/steering-block.md if it is a synced copy.",
+    "producesLld": false,
+    "commit": "bf8f82b9e",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/insrc-guide-insrc-schema-do-not-E202611271b517fee/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/guide-sections.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-27T05:42:32.951Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/guide-strip.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-27T05:42:32.951Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-27T05:42:32.951Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-27T05:42:32.951Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-11-27T05:42:32.951Z"
+      }
+    ]
+  },
+  "citations": []
+}

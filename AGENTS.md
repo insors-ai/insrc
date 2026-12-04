@@ -240,7 +240,9 @@ a call from memory when the contract is one lookup away.
   just start editing. Route it: `brainstorm` (if the idea is rough) →
   `insrc_triage` (sizes + routes) → the routed workflow → present → approve →
   build → validate → human approval → complete. Every feature, big or small, is tracked. See
-  `insrc_guide({ workflow: 'triage' })` for the routing table.
+  `insrc_guide({ workflow: 'triage' })` for the routing table. For a later Story
+  of an Epic, the first activity of its design.story, plan and build is a
+  complete impact analysis of what the Epic has already built (see those guides).
 - **Fix a bug / defect** → same front door: `insrc_triage` classifies it
   `bugfix` (magnitude `small` or `sized`) and routes to the `issue` stage — a
   defect gets tracked exactly like a feature, never patched off-ledger. Small →
@@ -269,6 +271,7 @@ a multi-turn tool). Call `insrc_guide({ workflow })` for a workflow's procedure.
 | `insrc_build_step` | Drive the build stage (`implement` → `validate`) that turns an approved LLD/plan into code. |
 | `insrc_review_step` | Retained endpoint; fails immediately: design review is being rewritten. |
 | `insrc_code_review_step` | Retained endpoint; fails immediately: code review is being rewritten. |
+| `insrc_security_review_step` | Run a dedicated two-round, dependency-advisory-aware security review over given targets; pauses with `confirm_wait` on a stale index. |
 | `insrc_workflow_approve` | Approve a pending artifact by `artifactPath` (or `epicHash` to batch) — only on the user's explicit yes. |
 | `insrc_present` | Declare the documents (artifact ids or repo-relative paths) you are asking the user to review, so the chat opens them — call it before asking for approval. |
 | `insrc_schema` | Return any insrc_* tool's registered input shape + accepted phases. |

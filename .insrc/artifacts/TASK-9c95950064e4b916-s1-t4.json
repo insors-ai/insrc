@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-981ba3ce-fe47-4fa6-9c49-2b6a4533c988",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-27T12:48:53.131Z",
+    "epicCreatedAt": "2026-11-27T10:37:28.792Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "9c95950064e4b916",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add/extend tests for handleWorkflowOpenable and handleInsrcPresent, and confirm every completeness suite passes",
+      "parent": {
+        "entityId": "STORY-9c95950064e4b916-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-9c95950064e4b916-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-9c95950064e4b916-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-9c95950064e4b916-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-9c95950064e4b916-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "withdrawn",
+      "revision": {
+        "number": 1,
+        "contentHash": "7797c7d0c1d2a70eaa1301892288f71acbdde6e7fdedf408c3de8ce716281b46",
+        "at": "2026-11-27T12:48:53.131Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-27T12:48:53.133Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add/extend tests for handleWorkflowOpenable and handleInsrcPresent, and confirm every completeness suite passes",
+    "summary": "Extend src/workflow/__tests__/pending.test.ts with handleWorkflowOpenable unit tests. Update src/mcp/__tests__/present-dispatch.test.ts: every fakeDaemon() assertion of the called method name changes from 'workflow.pending' to 'workflow.openable', and every fixture object is trimmed to the minimal {artifactId, mdPath} shape. Run repo-call-audit.test.ts, method-class.test.ts, handler-runtime.test.ts and repo-call-table.test.ts to confirm their completeness checks pass with no further edits.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Every subject named in the LLD's testStrategy.testLevels has a corresponding real test case",
+      "Every criterionId in testStrategy.acceptanceMapping (ac1-ac4) has its provingTests present and passing",
+      "No existing test in pending.test.ts, present-dispatch.test.ts or the three completeness-test files needs to change beyond the planned method-name/fixture-shape updates"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "repo-call-table.test.ts: every registered method is a table row or on the reviewed read-only list -- workflow.openable satisfies this via its RPC_AUDIT kind:'read-only' entry with no separate edit"
+      },
+      {
+        "level": "smoke",
+        "name": "all t1/t2/t3 proving tests exist as real, passing test cases across pending.test.ts, present-dispatch.test.ts and the three completeness-test files"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

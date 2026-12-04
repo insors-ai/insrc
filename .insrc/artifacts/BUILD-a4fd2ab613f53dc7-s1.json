@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "9ba587a941474707b2fe07ce3d5886939a75d0631f63eb24f4fe960fcdd42214",
+        "at": "2026-12-02T18:15:41.982Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T18:26:13.917Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-e27a10b0-fd5e-4574-a46c-811c7e0fd599",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-02T17:58:28.338Z",
+    "epicCreatedAt": "2026-12-02T15:57:06.129Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a4fd2ab613f53dc7",
+    "storyId": "s1",
+    "revision": 3,
+    "updatedAt": "2026-12-02T18:14:45.331Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "expose-immediate-shutdown-eligibility-exact-live"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      }
+    ],
+    "summary": "Canonical discovery reports immediate shutdown eligibility for a verified live graceful drain. The original acknowledgement and authenticated daemon capability must match the selected operation, and absent or uncertain proof preserves ordinary installer progress.",
+    "testRecord": {
+      "md": "docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/installation-lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/application-shutdown.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/installation-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/peer-contracts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/operation-control.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/contracts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifecycle-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/operation-control.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/schemas.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/canonical-installer-discovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/discovery-entry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/manager-observation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T18:14:45.331Z"
+      }
+    ],
+    "commit": "f32bd8786"
+  },
+  "citations": []
+}

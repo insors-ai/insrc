@@ -32,7 +32,7 @@
     "storyTitle": "Manage daemon installation and lifecycle in JetBrains",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 6,
         "contentHash": "d894c64d05fdae1497541ec05a697e06d044265e639108b4afac86eed401f80c",

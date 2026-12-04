@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-830d2a5b-c642-4e3f-937e-0cb87719b641",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.866Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Wire daemon lifecycle actions and migration retry",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#500",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "dc5d01843054a5c460b73c5d6b7c7c85f357939365c6349ada5b2cdc8d6f4683",
+        "at": "2026-12-04T07:36:54.866Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.868Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Wire daemon lifecycle actions and migration retry",
+    "summary": "Surface start, graceful stop and restart in JetBrains, and reconcile owner results. Offer immediate override only with fresh exact drain proof and separate confirmation. Expose eligible same-operation migration retry with owner diagnostics.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Start, stop and restart report success only from matching owner evidence. Disposal leaves work running and reopening does not replay it.",
+      "Graceful IPC remains the default. An immediate acknowledgment is progress, and stale or absent proof leaves the graceful path. No PID or signal fallback is used.",
+      "Migration retry names the eligible blocked operation, preserves hook diagnostics and observes the owner-selected candidate becoming ready."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "operation-retry-launch-correlation-and-drain-proof-shape"
+      },
+      {
+        "level": "integration",
+        "name": "owner-correlated-install-cleanup-and-exact-migration-retry"
+      },
+      {
+        "level": "integration",
+        "name": "graceful-default-and-confirmed-exact-immediate-with-shipped-timings"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

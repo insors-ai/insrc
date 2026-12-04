@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-98ac0175-46a0-4fc0-88aa-b811f020a90e",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-04T07:36:54.848Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Add verified installer inspection and manager dispatch",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s7-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#494",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "59a693e37a8d848123f33e2cd752f474ac52948eb50fef5711cdb5dd41454eb8",
+        "at": "2026-12-04T07:36:54.848Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T07:36:54.849Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add verified installer inspection and manager dispatch",
+    "summary": "Use the canonical inspector and installed manager with validated selection, exact wire framing and bounded read-only observation. Keep dispatched mutating commands independent of project, plugin and IDE observer lifetime, with private diagnostics and no replay.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Shipped snapshots validate host, installation, release, endpoint, executable containment and request or proof identity.",
+      "The installed manager receives one bounded NDJSON request under verified private Node, and read-only upgrade replies decode the offer from state.message.",
+      "Disposing or timing out an observer leaves an admitted mutation running. Reopen reconciles owner evidence without a second dispatch."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "busy-corrupt-unmanaged-and-cross-window-mutation-admission"
+      },
+      {
+        "level": "unit",
+        "name": "operation-retry-launch-correlation-and-drain-proof-shape"
+      },
+      {
+        "level": "integration",
+        "name": "installed-manager-remains-independent-of-disposed-or-timed-out-observer"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

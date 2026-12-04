@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5fa0a6ee-b96a-4446-b0c5-abed00bbe76f",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.055Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Compose real lifecycle peer behind owner prerequisite gates",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#306",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "f4b34b3d00cfd61f75acacb826e72cb75f99c641af645462a21c6f27bc68f001",
+        "at": "2026-11-26T05:42:50.496Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.058Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Compose real lifecycle peer behind owner prerequisite gates",
+    "summary": "Publish real S4 lifecycle methods from src/installer/production-peers.ts while leaving S5 migrations unavailable. Exercise production manager integration only with linked passing S1/S2 runtime-store correction and S1 action-scoped capability admission evidence; these are external prerequisite corrections, not S4 implementation tasks.",
+    "size": "M",
+    "order": 11,
+    "acceptanceChecks": [
+      "productionPeers exposes real delivery/dependency/lifecycle ports and deliberately no fake migrations; all nine lifecycle methods are asserted at the factory boundary.",
+      "For each production acceptance claim, link the tracked S1/S2 verified runtime-store correction and S1 action-specific manager admission correction with approved revisions/commits and passing real owner-contract tests. If absent, assert/report the exact production path gated; no duplicate installer, tools/node/PATH fallback, no-op migrations or alternate manager. These corrections are external dependency work, not S4 tasks.",
+      "Validate S4 composition and contracts with explicit fixture providers while distinguishing that evidence from production. Use actual corrected selected runtime/receipt/manager flow for any claimed enabled path; full install/upgrade/start migration/hook verification remains for S5/S8. Do not require S5 completion before S4 or claim fixture runners qualify production.",
+      "S3 explicit Retry remains install-only, update cleanup cannot discard admission, and daemon lifecycle never stops/restarts independently installed Ollama."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "production-peers-exposes-nine-real-lifecycle-methods-and-no-placeholder-migrations"
+      },
+      {
+        "level": "unit",
+        "name": "missing-runtime-store-resolver-fails-before-launch"
+      },
+      {
+        "level": "integration",
+        "name": "receipt-selected-private-runtime-and-bound-ready-evidence-no-path-tools-node-or-sync-build"
+      },
+      {
+        "level": "integration",
+        "name": "S3-install-retry-still-install-only-update-cannot-clean-admission-and-Ollama-is-never-stopped"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/production-peers.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/installer/__tests__/install-retry.test.ts"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

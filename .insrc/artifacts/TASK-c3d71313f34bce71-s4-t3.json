@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-809eec48-dbee-4dc8-9bd5-ddf16332e114",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.014Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Guard the daemon before importing application stores",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#298",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "55f00a0d26b9ce2387e0dd3c2fca0346b714472047a29eb4b492700aa0d30c6d",
+        "at": "2026-11-26T05:42:50.442Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.016Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Guard the daemon before importing application stores",
+    "summary": "Keep src/daemon/index.ts as the out/daemon/index.js thin entry; move application startup into proposed src/daemon/application.ts with dependency-minimal managed-boot validation followed by dynamic import. Apply exact INSRC_HOME, selected runtime/admission and exclusive data lease before store side effects.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Instrumented fresh-process import ordering proves home validation before src/shared/paths.ts capture, DB/native-store imports and live-store declaration.",
+      "Guard rejects wrong home/runtime/receipt, missing verified foundation runtime resolution, stale admission or conflicting/unknown lease; no tools/node/PATH/source fallback.",
+      "Preserve existing application storage-health/ownership handling and deliberate explicit development/test entry behavior; no managed-production bypass or host daemon change."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "missing-runtime-store-resolver-fails-before-launch"
+      },
+      {
+        "level": "integration",
+        "name": "startup guard and exclusive data lease"
+      },
+      {
+        "level": "integration",
+        "name": "Candidate live after manager death denies competing store ownership; only admitted activating boot proceeds."
+      },
+      {
+        "level": "integration",
+        "name": "thin-entry-guard-runs-before-path-capture-db-imports-and-live-store-declaration"
+      },
+      {
+        "level": "integration",
+        "name": "exclusive-data-lease-held-until-all-store-workers-close-or-actual-exit"
+      },
+      {
+        "level": "integration",
+        "name": "delayed-child-revalidates-live-admission-before-spawn-lease-and-store-open"
+      },
+      {
+        "level": "integration",
+        "name": "owner-loss-before-final-grant-denies-start-owner-loss-after-grant-retains-single-owner"
+      },
+      {
+        "level": "integration",
+        "name": "receipt-selected-private-runtime-and-bound-ready-evidence-no-path-tools-node-or-sync-build"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/lifecycle-wiring.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/lifecycle-adopt-wiring.test.ts"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

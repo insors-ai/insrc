@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-154c0009-57e0-4b68-b5bf-27761c34e873",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.026Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Keep authenticated lifecycle IPC on the main thread",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#301",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "182b41b090e857db542cf640f6912308e17d385ee9c0ebe1bf2688eb20da8d98",
+        "at": "2026-11-26T05:42:50.460Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.028Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Keep authenticated lifecycle IPC on the main thread",
+    "summary": "Add proposed private daemon.lifecycleStatus and daemon.shutdown routing before normal workers, maintenance and work queues. Expose per-JSON-RPC-reply socket.write completion so accepted shutdown actions can await their exact reply flush.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Legacy daemon.status response and ordinary method routing remain compatible; method registry/classification/schema/parity tests include new lifecycle controls.",
+      "Protected Unix/named-pipe capability checks validate installation/current instance/operation and completion endpoint; arbitrary callback destinations or live endpoint unlink are rejected.",
+      "Stalled workers, maintenance or graceful drain do not block asynchronous lifecycle control. Exact write callback success, not global flush/microtask/timer, authorizes exit; failed/backpressured/closed reply stays uncertain."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "wrong-instance/stale/duplicate requests"
+      },
+      {
+        "level": "unit",
+        "name": "legacy-daemon-status-payload-preserved-and-lifecycle-control-registry-parity"
+      },
+      {
+        "level": "unit",
+        "name": "control-auth-validates-installation-instance-operation-and-endpoint"
+      },
+      {
+        "level": "integration",
+        "name": "control remains available while draining"
+      },
+      {
+        "level": "integration",
+        "name": "lifecycle-control-bypasses-stalled-worker-maintenance-and-drain-queues"
+      },
+      {
+        "level": "integration",
+        "name": "per-request-write-callback-success-authorizes-exit-not-global-flush"
+      },
+      {
+        "level": "integration",
+        "name": "failed-or-backpressured-ack-never-triggers-new-immediate-action"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/server-forward.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/server-registry.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/__tests__/server-utf8.test.ts"
+      },
+      {
+        "level": "integration",
+        "name": "Surrounding regression selector: src/daemon/threads/__tests__/method-class.test.ts"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>insrc · Native Ollama coding harness PRD</title>
+  <title>insrc · Codex-based coding harness for external models PRD</title>
   <style>
     :root { color-scheme: light dark; --ink: #19281f; --paper: #f6f9f4; --panel: #e9f1e5; --line: #bdcbbd; --accent: #2d612e; }
     @media (prefers-color-scheme: dark) {
@@ -35,9 +35,9 @@
 <body>
 <main>
   <header>
-    <p>insrc · Product requirements · Draft · 13 November 2026</p>
-    <h1>Native Ollama coding harness</h1>
-    <p>Run tracked coding tasks with an Ollama model in an insrc-controlled session. The session can inspect a repository, call MCP tools, make authorized edits, run tests, and return a validated workflow result.</p>
+    <p>insrc · Product requirements · Draft · 13 November 2026 · Updated 4 December 2026</p>
+    <h1>Codex-based coding harness for external models</h1>
+    <p>Run tracked coding tasks with local Ollama and hosted models such as Sarvam through one custom Codex harness. The session can inspect a repository, call MCP tools, make authorized edits, run tests, and return a validated workflow result.</p>
   </header>
   <nav aria-label="Contents">
     <ul>
@@ -55,14 +55,15 @@
   <section id="scope">
     <h2>Problem and scope</h2>
     <p>insrc already has a native <code>OllamaProvider</code> for inference, streaming, tool calls, and structured completions. It also has a daemon tool executor and MCP workflow tools. A coding session needs to connect these pieces through a supervised loop that retains task state, routes tool calls, and returns a result the workflow can trust.</p>
-    <p>In this PRD, <strong>native Ollama</strong> means the coding harness uses the Ollama chat protocol through insrc's provider boundary. insrc controls the session contract, repository scope, tool policy, and workflow result. An embedded library can implement the loop if it preserves those controls and supports the native transport.</p>
-    <p>The first release targets a single user, one registered repository, and one approved build task with a local Ollama model. Ollama Cloud is a later qualification target subject to insrc's existing cloud access policy and the selected model's capabilities. Multi-agent coordination, a new IDE interface, and automatic workflow approval are outside the first release.</p>
+    <p>Route by how the model is accessed. Claude Code, OpenAI Codex, and Mistral Vibe use their existing CLI integrations. Models accessed through local Ollama, Ollama Cloud, Sarvam, Groq, Fireworks AI, or another supported endpoint use the custom Codex harness. The selected endpoint and model determine the provider route.</p>
+    <p><strong>Native Ollama</strong> means the local route uses Ollama's <code>/api/chat</code> protocol through insrc's provider boundary. The harness owns agent execution and session recovery. insrc owns repository scope, tool policy, workflow state, and the validated result.</p>
+    <p>The first release targets a single user, one registered repository, and one approved build task with a local Ollama model. Hosted provider qualification follows under the existing cloud access policy. Multi-agent coordination, a new IDE interface, and automatic workflow approval are outside the first release.</p>
   </section>
 
   <section id="journey">
     <h2>User journey</h2>
     <ol>
-      <li>Select a registered repository, an approved coding task, and a configured Ollama model. See the effective model and whether the session has permission to edit files and run tests.</li>
+      <li>Select a registered repository, an approved coding task, and a configured provider and model. See the effective provider, model, and permissions for edits and tests.</li>
       <li>Start the session from insrc. The harness loads the task, repository steering, relevant indexed context, and scoped context from shared project memory. It exposes tools permitted for that task.</li>
       <li>Follow progress as the model requests context, proposes edits, and runs approved checks. Handle any existing human permission prompts and cancel the session if needed.</li>
       <li>Inspect the resulting diff, test results, and workflow output. A valid result goes back to the existing build and review flow. Failures show which actions completed and what remains to be done.</li>
@@ -76,42 +77,43 @@
         <thead><tr><th scope="col">ID</th><th scope="col">Capability</th><th scope="col">Required behavior</th></tr></thead>
         <tbody>
           <tr><th scope="row">FR-01</th><td>Start a scoped session</td><td>Bind the session to the registered repository, worktree, tracked task, starting revision, and configured model. Check provider readiness and required capabilities before authorizing tools. Surface an actionable blocker for unavailable or incompatible models.</td></tr>
-          <tr><th scope="row">FR-02</th><td>Native inference loop</td><td>Use the existing <code>LLMProvider</code> boundary and <code>OllamaProvider</code> for native Ollama calls. Stream progress, collect complete tool requests, execute them under host policy, and send corresponding results back to the model. Preserve the association between calls and results. Apply a finite limit to model turns, tool invocations, and output repairs.</td></tr>
+          <tr><th scope="row">FR-02</th><td>Agent execution and provider routing</td><td>Use the custom Codex harness for endpoint-backed coding sessions. Reuse the existing <code>LLMProvider</code> boundary and <code>OllamaProvider</code> for native local Ollama calls. Stream progress, collect complete tool requests, execute them under host policy, and return results to the model with their original call identifiers. Bound model turns, tool invocations, and output repairs.</td></tr>
           <tr><th scope="row">FR-03</th><td>MCP and built-in tools</td><td>Expose the approved subset of insrc MCP and daemon capabilities. Discover the available tool schemas and validate arguments before dispatch. Preserve workflow continuation tokens between calls. Return a clear result for denied, unavailable, or failed calls so the session can respond appropriately.</td></tr>
           <tr><th scope="row">FR-04</th><td>Edits and tests</td><td>Reuse daemon tool execution and approval. Authorize writes against the selected worktree and run only test commands permitted by the host. Capture affected paths, test exit status, and relevant output. Report success only for checks that actually completed successfully.</td></tr>
-          <tr><th scope="row">FR-05</th><td>Workflow output</td><td>Once tool work is complete, request a final result against the workflow schema. Require the same prompt-based JSON, host validation, and repair flow for local Ollama, Ollama Cloud, Groq, and Fireworks AI. Provider-native schema formatting is optional. Validate every final result on the host using the existing validation code. If a result fails validation, provide bounded corrective feedback and return a visible failure if retries are exhausted. Repair attempts must have no side-effecting tools.</td></tr>
+          <tr><th scope="row">FR-05</th><td>Workflow output</td><td>After tool work completes, use the shared JSON hook to request one final artifact. Embed the workflow schema in the prompt, parse the final assistant text, and validate it on the host. Require prompt-based finalization and bounded repair on every supported provider and model route. Disable action tools for finalization and repair.</td></tr>
           <tr><th scope="row">FR-06</th><td>Lifecycle and recovery</td><td>Show running, awaiting permission, completed, failed, and cancelled states. Persist the session and completed action receipts. On cancellation, stop scheduling new work and propagate cancellation to in-flight calls where supported. Show partial edits and uncertain tool outcomes. Require reconciliation before repeating any write or command whose outcome is unknown.</td></tr>
           <tr><th scope="row">FR-07</th><td>Workflow handoff</td><td>Return the validated result, diff reference, and test evidence to the tracked build stage. Preserve the existing code review, human approval, and presentation gates. Keep the daemon responsible for repository and index storage access.</td></tr>
-          <tr><th scope="row">FR-08</th><td>Cloud provider qualification</td><td>Qualify Ollama Cloud, Groq, and Fireworks AI independently. Route cloud requests and credentials through the local Vibe process under the existing cloud policy. Configure Groq and Fireworks AI as generic OpenAI-compatible providers and verify the selected provider and model through insrc's Vibe integration.</td></tr>
+          <tr><th scope="row">FR-08</th><td>Hosted provider qualification</td><td>Qualify Sarvam, Ollama Cloud, Groq, and Fireworks AI independently. The custom Codex process owns cloud inference and provider credentials under the existing cloud policy. Verify the effective route and model and qualify streaming, tool calls and their results, and final JSON validation and repair for each supported combination.</td></tr>
           <tr><th scope="row">FR-09</th><td>Shared project memory</td><td>Use the insrc managed memory adapter for persistent project context. At session start and cross-agent handoff, load current scoped instructions and relevant handoff context within the session's token budget. Submit eligible new context as a managed-session delta through the same adapter. Preserve project identity, provenance, privacy exclusions, and the configured persistence policy. Surface memory retrieval and submission outcomes, including unavailable context and submissions still awaiting processing.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>The shared memory service owns project memory across sessions and agents, including corrections and forgetting. The harness owns execution recovery records such as tool receipts and interrupted actions. The managed adapter owns capture and excludes context it previously delivered from new capture. Every framework candidate must use this adapter for project memory. <a href="../epics/share-project-memory-across-agents-applications-E2026110117123b6d/HLD.md">Shared project memory design</a></p>
+    <p>The shared memory service owns project memory across sessions and agents, including corrections and forgetting. The harness owns execution recovery records such as tool receipts and interrupted actions. The managed adapter owns capture and excludes context it previously delivered from new capture. The custom Codex harness uses this adapter for project memory. <a href="../epics/share-project-memory-across-agents-applications-E2026110117123b6d/HLD.md">Shared project memory design</a></p>
   </section>
 
   <section id="structured-output">
-    <h2>Structured output</h2>
+    <h2>Structured output and JSON repair</h2>
+    <p>Implement the JSON hook first. Share the existing CLI adapter's prompt-based finalization flow using <code>validateAgainstSchema</code> and <code>withStructuredRetry</code>. The Codex adapter supplies a callback that runs a finalization turn and returns its complete assistant text from app-server events. This follows the pattern tested in <code>insors-extraction</code> with Instructor's <code>Mode.JSON</code>. <a href="../../src/agent/providers/cli-provider.ts">Existing prompt-based CLI adapter</a> · <a href="../../src/agent/providers/structured-output.ts">Validation and retry helpers</a></p>
     <ol>
-      <li><strong>Use the workflow schema.</strong> The host supplies the exact JSON Schema for the current workflow phase and validates every final artifact against it with Ajv before handing it back to the workflow. Validate MCP tool arguments against their own schemas before dispatch.</li>
-      <li><strong>Finalize after tool work.</strong> Request one JSON artifact after edits and tests complete. Give the finalization and repair calls only the task context, recorded tool evidence, and the schema. Those calls have no access to action tools. Check claimed test outcomes and other reported actions against host receipts.</li>
-      <li><strong>Choose an output mode for the model and route.</strong> Support prompt-based JSON with provider-native enforcement disabled on every supported route. Qualified models may optionally use native schema formatting, JSON mode, or a dedicated response tool. Every result passes the same host-side validation and bounded repair flow. <a href="https://docs.ollama.com/capabilities/structured-outputs">Ollama structured outputs</a></li>
-      <li><strong>Repair invalid responses within a fixed budget.</strong> Treat missing output, invalid JSON, and schema violations as validation failures. Return concise validation feedback, including field paths when available, and request a replacement artifact. Keep one overall correction budget across the worker and host. If the budget runs out, report the failure, retain the diff and test evidence, and leave the workflow pending.</li>
-      <li><strong>Qualify finalization for each prototype.</strong> Start with insrc's <code>validateAgainstSchema</code> and <code>withStructuredRetry</code> using <code>OllamaProvider</code>. If a Python worker owns finalization, evaluate Python Instructor with a Pydantic response model. The <code>insors-extraction</code> precedent uses <code>instructor.from_openai</code> with <code>Mode.JSON</code> over Ollama's OpenAI-compatible <code>/v1</code> endpoint, with tests against local Ollama. Any such adapter must satisfy the PRD's native transport requirement. The original workflow schema remains authoritative at the insrc boundary. <a href="../../src/agent/providers/structured-output.ts">insrc validation and retry helpers</a> · <a href="https://python.useinstructor.com/integrations/ollama/">Instructor's Ollama integration</a></li>
+      <li><strong>Finalize after tool work.</strong> When edits and tests finish, run a turn with action tools disabled. Give it the task context, recorded tool receipts, diff reference, and test evidence. Append the exact JSON Schema for the current workflow phase at the end of the prompt and ask for one raw JSON artifact.</li>
+      <li><strong>Parse and validate on the host.</strong> Read the final assistant message and parse its text as JSON. Validate the parsed value against the original workflow schema with Ajv. Check reported edits and test outcomes against host receipts before workflow handoff. MCP tool arguments have their own schemas and are validated before dispatch.</li>
+      <li><strong>Retry with the specific error.</strong> Missing output, malformed or truncated JSON, and schema violations consume an attempt. Reissue the finalization prompt with the parse error or concise Ajv errors, including field paths where available. Ask for a complete replacement artifact. The same evidence is available on each attempt, and finalization never replays edits or tests.</li>
+      <li><strong>Bound the attempts.</strong> Start with three attempts total, one initial call and two repairs. The insrc host owns that budget across the entire finalization. Cancellation stops the loop. If the budget is exhausted, report why, retain the diff and test evidence, and leave the workflow pending.</li>
+      <li><strong>Qualify prompt-based JSON on each route.</strong> The baseline runs with provider-native schema formatting disabled. Qualified routes may also use native formatting or JSON mode and still pass through the same host validation and repair loop.</li>
     </ol>
   </section>
 
   <section id="framework">
     <h2>Framework decision</h2>
-    <p><strong>Prototype a Vibe fork with a native Ollama backend.</strong> Pin an Apache 2.0 release and verify that its Unified Harness provider code is available under terms that permit modification and redistribution. Build that release before changing it. Add native Ollama as a selectable provider in Vibe's existing model and provider configuration. Its endpoint setting selects the server and its API style selects the protocol. The new backend must speak Ollama's native <code>/api/chat</code> protocol. Use insrc's existing Vibe app-server integration for session verification and turn handling. <a href="../../src/agent/providers/cli-provider.ts">Existing Vibe integration</a> · <a href="https://docs.mistral.ai/vibe/code/cli/configuration-reference">Vibe configuration</a> · <a href="https://github.com/mistralai/mistral-vibe/blob/main/CONTRIBUTING.md">Vibe build guide</a></p>
+    <p><strong>Build the custom harness on the open-source Codex runtime and app-server.</strong> Pin and build an Apache 2.0 release before making changes. Use app-server for session lifecycle, turn events, interruption, and tool permission requests. Keep the JSON hook in insrc and verify that app-server delivers complete final assistant text for each qualified route. <a href="https://learn.chatgpt.com/docs/app-server">Codex app-server protocol</a> · <a href="https://github.com/openai/codex/blob/main/LICENSE">Codex license</a></p>
     <ul>
-      <li>Map messages, tool definitions, tool calls and their results across the native chat stream. Verify multiple tool calls, cancellation, partial responses, provider errors, and final token counts. Treat absent usage counts as unavailable.</li>
-      <li>Qualify model capabilities for tool use, thinking, context limits, and optional inputs. Check that compaction and other auxiliary inference use the intended model and provider. Verify that local sessions work with internet access disabled and without Mistral credentials.</li>
-      <li>Exercise final artifact generation independently of Vibe's coding turns. Keep insrc's workflow schema, bounded repairs, tool authorization, and shared project memory in force. Qualify finalization independently for the local Ollama, Ollama Cloud, Groq, and Fireworks AI routes.</li>
+      <li>Add a selectable local Ollama route through insrc's native provider boundary. Map model messages, tool definitions, calls, and results across the <code>/api/chat</code> stream. Verify multiple tool calls, cancellation, partial responses, provider errors, and final token counts. Report absent usage counts as unavailable.</li>
+      <li>Reuse the Codex Responses transport for compatible hosted endpoints. Add protocol adapters where needed for authentication, request fields, streamed tool calls and results, and usage reporting. Sarvam's stateless <code>/v2/responses</code> is a candidate for the first hosted route. Qualify the selected model on that endpoint before enabling it. <a href="https://docs.sarvam.ai/api/token-factory/responses-api">Sarvam Responses API</a></li>
+      <li>Qualify model capabilities for tool use, thinking, context limits, and optional inputs. Check that compaction and auxiliary inference use the selected provider and model. Verify local operation with internet access disabled and hosted credentials absent.</li>
     </ul>
-    <p>Measure how much code the native adapter would require and where that code would live. Record the Python and Rust build and runtime dependencies, release packaging, and maintenance cost of any changes to upstream Vibe. The prototype must cover authorized edits and tests, cancellation, and an interrupted action with an uncertain result. <a href="https://github.com/mistralai/mistral-vibe/blob/main/LICENSE">Vibe license</a></p>
-    <p>If Vibe cannot meet those requirements with a maintainable adapter, evaluate the MIT-licensed OpenHands Software Agent SDK or a small TypeScript runner built on the existing provider, executor, and workflow interfaces. OpenHands uses LiteLLM by default, so verify its native provider integration separately. Use the same task, model, tool policy, and schema for each candidate. Review the licenses of the exact components and plugins selected for redistribution. <a href="https://github.com/OpenHands/software-agent-sdk">OpenHands SDK and license</a> · <a href="https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/pyproject.toml">SDK dependencies</a></p>
+    <p>Record the provider adapter changes, Codex release packaging, and maintenance cost of the upstream patch. The prototype must cover authorized edits and tests, cancellation, and an interrupted action with an uncertain result.</p>
+    <p>If Codex cannot meet these requirements with a maintainable adapter, evaluate the MIT-licensed OpenHands Software Agent SDK or a small TypeScript runner using the existing provider, executor, and workflow interfaces. Qualify native provider integration separately for OpenHands, which uses LiteLLM by default. Use the same task, model, tool policy, and schema for each candidate. Review the licenses of the exact components and plugins selected for redistribution. <a href="https://github.com/OpenHands/software-agent-sdk">OpenHands SDK and license</a> · <a href="https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-sdk/pyproject.toml">SDK dependencies</a></p>
   </section>
 
   <section id="quality">
@@ -121,28 +123,29 @@
       <li><strong>Reliability.</strong> Use stable action identifiers and durable receipts for tool effects. Recovery must distinguish completed, failed, and unknown outcomes. Keep model requests serialized per the repository's existing provider policy.</li>
       <li><strong>Observability.</strong> Record the model, session and task identity, tool decisions, timings, validation failures, and terminal status. Redact secrets from persisted logs. Track completion rate, schema validation success, and time spent in inference and tools during the pilot.</li>
       <li><strong>Resource limits.</strong> Bound context growth, tool output, elapsed time, and repair attempts. Preserve the approved task and unresolved work when reducing context. Show when a configured limit ends the session.</li>
-      <li><strong>Compatibility.</strong> Keep a tested list of supported Ollama versions and model configurations. Document the operating systems and prerequisites for any bundled runtime or workspace isolation. Verify offline operation for local inference and local tools after setup.</li>
+      <li><strong>Compatibility.</strong> Keep a tested list of supported providers, endpoints, model configurations, and Ollama versions. Document the operating systems and prerequisites for any bundled runtime or workspace isolation. Verify offline operation for local inference and local tools after setup.</li>
     </ul>
   </section>
 
   <section id="acceptance">
     <h2>Acceptance and rollout</h2>
-    <h3>Phase 1 · Local vertical slice and framework evaluation</h3>
+    <h3>Phase 1 · JSON hook and local Codex session</h3>
     <ol>
-      <li>On a small approved task in a registered test repository, a local Ollama session calls an insrc MCP tool, makes an authorized edit, runs a permitted test, and returns a schema-valid artifact through the normal workflow handoff.</li>
+      <li>Exercise the JSON hook before enabling editing tools. Cover a valid first response, missing text, malformed or truncated JSON, and a schema-invalid response. Verify that a valid correction is accepted within the budget and that repeated failures leave the workflow pending.</li>
+      <li>On a small approved task in a registered test repository, the custom Codex harness uses local Ollama to call an insrc MCP tool, make an authorized edit, run a permitted test, and return a schema-valid artifact through the normal workflow handoff.</li>
       <li>A denied write and an out-of-scope path both produce a visible denial and leave the filesystem unchanged. Cancelling a session stops new tool calls and shows any changes already made.</li>
-      <li>Fixtures cover missing output, malformed JSON, and valid JSON that violates the workflow schema. A valid correction is accepted within the configured budget. Exhausting the budget leaves the workflow pending and preserves edit and test evidence. Verify that repair does not rerun edits or tests.</li>
+      <li>Verify that a repair after a tool-using session leaves the diff and test receipts intact and executes zero edit or test actions.</li>
     </ol>
     <h3>Phase 2 · Local pilot</h3>
     <p>Exercise restart recovery, permission prompts, missing model and MCP failures, failed tests, and local operation without internet access. Demonstrate that an interrupted tool call with an uncertain outcome does not trigger a duplicate write or command. Publish the tested model and platform combinations and the pilot metrics before widening availability.</p>
-    <p>Demonstrate a handoff in both directions between the Ollama harness and another supported managed agent. After the memory service applies an eligible submission, a new session in the same project receives the scoped handoff. A session in a different project receives only its own context. Verify that corrections and forgetting affect subsequent sessions, that replay avoids duplicate capture, and that memory outages are visible.</p>
-    <h3>Phase 3 · Cloud provider qualification</h3>
-    <p>Repeat the end-to-end acceptance case for each cloud provider. With provider-native schema enforcement disabled, verify prompt-based JSON against a representative workflow schema, successful correction of an invalid response, and explicit failure when retries are exhausted. Exercise a streamed tool call and result, usage reporting, and visible authentication and rate-limit errors. Record the provider, model, and output mode that passed.</p>
+    <p>Demonstrate a handoff in both directions between a local Ollama session in the custom Codex harness and another supported managed agent. After the memory service applies an eligible submission, a new session in the same project receives the scoped handoff. A session in a different project receives only its own context. Verify that corrections and forgetting affect subsequent sessions, that replay avoids duplicate capture, and that memory outages are visible.</p>
+    <h3>Phase 3 · Hosted provider qualification</h3>
+    <p>Start hosted qualification with Sarvam and repeat the end-to-end case for Ollama Cloud, Groq, Fireworks AI, and each subsequent supported provider. Stream a tool call, return its result to the model, and verify final JSON and repair with provider-native enforcement disabled. Check usage reporting and visible authentication and rate-limit errors. Record the endpoint, model, and output mode that passed.</p>
     <h3>Open decisions</h3>
     <ul>
       <li>Which local model and minimum Ollama version should the pilot support?</li>
-      <li>Can Vibe's Unified Harness use insrc's native Ollama provider and tool policy through a maintainable adapter, and which component should own durable session state?</li>
-      <li>Which approved cloud route, if any, can use the native Ollama protocol while honoring repository policy?</li>
+      <li>Which changes at the Codex provider and app-server boundaries are needed for native <code>/api/chat</code>, tool policy, and complete final assistant text?</li>
+      <li>Which models and hosted endpoints pass the shared qualification case through their supported protocols?</li>
     </ul>
   </section>
 

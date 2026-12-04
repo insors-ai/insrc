@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-053330c4-3aa4-463b-8f26-d23fffc99c83",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-11-26T05:20:59.034Z",
+    "epicCreatedAt": "2026-11-23T13:27:35.399Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c3d71313f34bce71",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement qualified immediate calling-process exit",
+      "parent": {
+        "entityId": "STORY-c3d71313f34bce71-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c3d71313f34bce71-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-c3d71313f34bce71-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#303",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "8bb7d5da240cf5344d94ae47278e83242ead5244a9b003555818b3be50f004ed",
+        "at": "2026-11-26T05:42:50.473Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-26T05:20:59.037Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Implement qualified immediate calling-process exit",
+    "summary": "Add S4's minimal _Exit(0) Node-API primitive in src/installer/native/control.c and src/installer/native.ts. Invoke only after explicit authenticated immediate admission and that request's successful reply flush; do not await graceful promises.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "Missing/unqualified primitive returns unsupported before accepting immediate; unavailable control or flush cannot report stopped.",
+      "Fixture proves bypass of pending graceful work/CRT atexit paths with actual exit observed by wrapper; no PID/handle/signal/external command, no timeout escalation or ExitProcess fallback.",
+      "OS/DLL/native-store effects and exit latency remain independently target-qualified; non-exit remains uncertain rather than a bounded-success assertion."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "pending work graceful drain and immediate supersession"
+      },
+      {
+        "level": "integration",
+        "name": "per-request-write-callback-success-authorizes-exit-not-global-flush"
+      },
+      {
+        "level": "integration",
+        "name": "failed-or-backpressured-ack-never-triggers-new-immediate-action"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

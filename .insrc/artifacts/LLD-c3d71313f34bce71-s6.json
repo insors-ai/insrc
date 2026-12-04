@@ -32,7 +32,7 @@
     "storyTitle": "Manage daemon installation and lifecycle in VS Code",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 4,
         "contentHash": "c6b393bab015a7a0839a87a1d27112720d33f112b83c74cccbd3fc78cd4d8b5d",

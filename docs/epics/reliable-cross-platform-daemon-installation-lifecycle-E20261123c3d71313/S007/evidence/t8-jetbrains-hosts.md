@@ -76,6 +76,29 @@ The full backend run `0cfc3ec2-feed-4665-bd98-295f5d63667a` selected 1,459 files
 | `3f217f75-cc0d-4c49-a1db-60c71b4f8bfb` | 50 | 44 passed, four failed, `draft-test-routes.test.ts` timed out after two passing assertions, and `driver-field-audit.test.ts` was interrupted. The search guard and filter fixtures failed to observe the full index in progress. Cleanup confirmed by the coordinator. |
 | `91a9924c-288d-4883-aef3-c3cb4d612967` | 29 | 27 passed and two failed in the recorded results, including the Oracle listener's missing `FREEPDB1` service. Stopping the relaunch supervisor also interrupted this coordinator. The Redis and MongoDB probe process then exited. The remaining driver-audit test group was confirmed from its open run log and stopped. The matching checkout lease was recovered after both groups had exited. |
 
-Across the three runs, the backend recorded 432 distinct file outcomes after excluding interrupted readers that had no final result. Of those, 411 passed, 19 failed, and two timed out. The other 1,027 files lack a final coordinator result. Per-file output is retained under `.insrc/tmp/test-harness/runs/<run-id>/`. The backend sweep remains incomplete and the overall validation failed.
+Across the three runs, the backend recorded 432 distinct file outcomes after excluding interrupted readers that had no final result. Of those, 411 passed, 19 failed, and two timed out. At that point, 1,027 files still lacked a final coordinator result. Per-file output is retained under `.insrc/tmp/test-harness/runs/<run-id>/`.
 
 The `s7/t8` gate recorded all six named integration subjects passing. Its own macOS bundle and dev host run exited successfully, along with archive parity, the Terminal-disabled gateway, and client rebinding. The MCP client's five-minute wait expired while the daemon continued to run the cases. The daemon wrote the completed record to [TESTS.md](../TESTS.md#t8), where the full-suite smoke result keeps T8 failed. The backend test lease was cleared and the gate's disposable IDE profiles were closed.
+
+## Batched backend completion on `8d9ce9169`
+
+The 1,027 outstanding files were run in 27 batches on the macOS ARM64 host using Node 22.22.1. Ordinary files used the coordinator's ten-minute limit. Installer files used the documented 40-minute limit. An installer timeout interrupted one reader and prevented 14 more files from starting. The final batch recovered all 15 file outcomes. Five Gradle bridge files that had been grouped with the shared tests were rechecked serially. The serial results are the recorded outcomes for those files.
+
+| Selection | Passed | Failed | Timed out | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Outstanding files | 963 | 59 | 5 | 1,027 |
+| Entire backend selection, including the earlier three runs | 1,374 | 78 | 7 | 1,459 |
+
+| Timed-out file from the batches | Last evidence | Coordinator run |
+| --- | --- | --- |
+| `driver-field-audit.test.ts` | The connection source inventory disagreed with its baseline. The file stayed open after its cases reported. | `34cce446-97e0-4b7e-96c6-9d9fe7942e87` |
+| `session-resources.test.ts` | Ten cases passed. The file stayed open without a final TAP summary. | `ea76c915-b160-493e-973e-7b00e72ccd6f` |
+| `worker-stores.test.ts` | The worker could not resolve `src/config/store.js`. The coordinator timed out while waiting for the file to close. | `75605dbc-f9eb-47ca-8980-aa4beb4a8687` |
+| `ollama-recovery.test.ts` | Seventeen cases reported passing before the 40-minute file limit. | `555ad417-ff03-4418-95b4-f36a2a97250c` |
+| `journal-recovery-durable.test.ts` | All five cases reported passing. The file stayed open without a final TAP summary. | `b771a255-ab17-4e7b-b3c9-75d8aed8d8f4` |
+
+The packaged macOS VS Code and JetBrains host tests passed. The serial Gradle recheck (`2b0ed69e-382b-4265-819b-e74a3cff0752`) recorded four passing files and one compatibility fixture failure. The fixture expected 13 `UnixSocketDaemonRpcParseTest` cases, and JUnit reported 14 with zero failures. The qualification budget fixture also failed because it omitted `lifecycle.shutdownMs`, and the production peers fixture failed because it omitted `inspectImmediate`.
+
+The batch ledger and consolidated failure list are in `/tmp/insrc-s7-remaining-batches.Ee4WJSa9/final-results.json` and `/tmp/insrc-s7-remaining-batches.Ee4WJSa9/non-passing.md`. The coordinator confirmed cleanup for each batch and the serial recheck. All selected files now have a recorded outcome. The backend sweep and T8 validation remain failed.
+
+The user approved closing S7 with an explicit override for the failed T8 full-suite result. On 2026-12-04 the workflow recorded the override on `BUILD-c3d71313f34bce71-s7` and completed `STORY-c3d71313f34bce71-s7`. T8's recorded test result remains failed.

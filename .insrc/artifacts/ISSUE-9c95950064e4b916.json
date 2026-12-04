@@ -56,6 +56,14 @@
     "parentRef": {
       "epicHash": "9c95950064e4b916",
       "slug": "EPIC-9c95950064e4b916"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "closed",
+      "storyStatus": {
+        "s1": "closed"
+      },
+      "lastSyncedAt": "2026-12-02T17:54:33.501Z"
     }
   },
   "body": {

@@ -6,11 +6,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 6,
-        "contentHash": "9a13e867647c93345639a7147f50ca39ab841d9b7b4aee511602a6b1e91a53db",
-        "at": "2026-12-02T15:55:25.700Z",
+        "number": 8,
+        "contentHash": "95debf15cc90d4a475c73f404b8e36c107a5b307941939cd930c61b743488767",
+        "at": "2026-12-02T19:07:59.903Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "c3d71313f34bce71",
     "storyId": "s6",
     "createdAt": "2026-12-02T06:13:30.886Z",
-    "updatedAt": "2026-12-02T15:55:25.683Z",
+    "updatedAt": "2026-12-02T19:07:59.865Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "epicSlug": "reliable-cross-platform-daemon-installation-lifecycle",
-    "revision": 6
+    "revision": 8
   },
   "body": {
     "tasks": [
@@ -453,6 +453,237 @@
               },
               {
                 "title": "vibe adapter wire() writes the [[mcp_servers]] insrc TOML entry + the steering block; unwire() reverses both",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "ac3449c2e",
+        "ranAt": "2026-12-02T18:36:09.090Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "startup-and-extension-update-prompt-exact-offer",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "startup-and-extension-update-prompt-exact-offer",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "dismiss-does-not-launch",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "dismiss-does-not-launch",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "terminal-tui-close-reload-and-fresh-operation-correlation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "terminal-tui-close-reload-and-fresh-operation-correlation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "migration-diagnostics-and-exact-owner-eligible-retry",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "migration-diagnostics-and-exact-owner-eligible-retry",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "graceful-stop-and-capability-gated-same-operation-immediate",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+                "title": "graceful-stop-and-capability-gated-same-operation-immediate",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+                "title": "confirmed immediate control rechecks the complete drain before spawning the manager",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/__tests__/installer-control.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1959,
+            "titles": [
+              {
+                "title": "selected-control-discovery-matrix-and-read-only-missing-home",
+                "result": "pass"
+              },
+              {
+                "title": "confirmed immediate control rechecks the complete drain before spawning the manager",
+                "result": "pass"
+              },
+              {
+                "title": "installed-manager-uses-verified-runtime-selected-home-and-bounded-identity-matched-frames",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/__tests__/installer-terminal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 641,
+            "titles": [
+              {
+                "title": "native-shell-canonical-asset-and-literal-arguments",
+                "result": "pass"
+              },
+              {
+                "title": "same-window-focus-and-cross-window-manager-admission",
+                "result": "pass"
+              },
+              {
+                "title": "terminal-revalidates-accepted-offer-before-dependencies-or-shutdown",
+                "result": "pass"
+              },
+              {
+                "title": "palette upgrade hands off only the accepted offer and reports command failure",
+                "result": "pass"
+              },
+              {
+                "title": "startup-and-extension-update-prompt-exact-offer",
+                "result": "pass"
+              },
+              {
+                "title": "dismiss-does-not-launch",
+                "result": "pass"
+              },
+              {
+                "title": "terminal-tui-close-reload-and-fresh-operation-correlation",
+                "result": "pass"
+              },
+              {
+                "title": "migration-diagnostics-and-exact-owner-eligible-retry",
+                "result": "pass"
+              },
+              {
+                "title": "graceful-stop-and-capability-gated-same-operation-immediate",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "643184e98",
+        "ranAt": "2026-12-02T19:07:59.865Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "composed-host-vsix-install-to-ready-to-original-terminal-tui",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/vscode-host-installer.test.ts",
+                "title": "composed-host-vsix-install-to-ready-to-original-terminal-tui",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "composed-host-bundle-dev-startup-and-exact-upgrade-handoff",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/vscode-host-installer.test.ts",
+                "title": "composed-host-bundle-dev-startup-and-exact-upgrade-handoff",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "composed-host-migration-retry-and-platform-appropriate-stop",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/vscode-host-installer.test.ts",
+                "title": "composed-host-migration-retry-and-platform-appropriate-stop",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "combined-scoped-vscode-and-surrounding-installer-host-regression-with-cleanup",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/evidence/t6-vscode-host.md"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/installer/__tests__/vscode-host-installer.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 349833,
+            "titles": [
+              {
+                "title": "composed-host-vsix-install-to-ready-to-original-terminal-tui",
+                "result": "pass"
+              },
+              {
+                "title": "composed-host-bundle-dev-startup-and-exact-upgrade-handoff",
+                "result": "pass"
+              },
+              {
+                "title": "composed-host-migration-retry-and-platform-appropriate-stop",
+                "result": "pass"
+              },
+              {
+                "title": "VS Code installer host and packaged asset parity",
                 "result": "pass"
               }
             ],

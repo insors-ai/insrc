@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796406135637-7t1mz2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:43:00.583Z",
+    "epicCreatedAt": "2026-12-04T17:43:00.583Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 44945,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "82635921969fa5c7",
+    "epicSlug": "language-registration-loses-errors-values-accepts",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4fdc79678d478d5ef678d66923c0be8bb3102fa3220243f413eca16838afd86d",
+        "at": "2026-12-04T17:43:00.655Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:11.439Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "82635921969fa5c7",
+      "slug": "EPIC-82635921969fa5c7"
+    }
+  },
+  "body": {
+    "title": "Language registration loses errors and values, accepts impossible names, and calls different versions equal",
+    "reproduction": "All five were reproduced with the module's own functions on Node 22.22.1.\n\n1. Version order. With either the semver or the Go module scheme, compare 1.2.3-9007199254740992 with 1.2.3-9007199254740993 (a leading v for Go). The answer is 'equal' in both directions; the first should be 'less'. The same happens for 1.2.3-a.100000000000000000001 and 1.2.3-a.100000000000000000002.\n\n2. Lost errors. Register a unit whose claim rule has the file name 1n (a bigint) and whose source suffix list is empty. Observed: nothing is listed as missing and the only problem is that the unit could not be read. Expected: the bad claim name and the missing suffix list are both named.\n\n3. Lost values. Give a descriptor its languageId through a class getter and keep the other fields as ordinary properties. The descriptor check accepts it; registration refuses it as having no languageId. A claim rule whose fileName is a getter is likewise refused with the name shown as undefined.\n\n4. Impossible names. Register a unit with a claim file name, a source suffix and a skipped folder name that each contain a NUL character. It is accepted, although no file or folder can have such a name, so the rules can never take effect.\n\n5. Overstated guarantee. Register a unit whose version comparison hook returns a field of its own object, then change that field. The registered unit's answer changes, although the design says a later change to the caller's object changes nothing.",
+    "rootCause": "1. The comparer passes both versions to the semver library once each is judged valid. The library turns two all-digit pre-release identifiers into JavaScript numbers before comparing them, so values beyond 2 to the 53rd round to the same number.\n\n2. After reporting a claim rule's bad file name, the descriptor check still builds a key for repeated rules by serialising the raw values. Serialising a bigint throws, and the registry's guard around the whole examination then replaces every finding with one general message.\n\n3. The registry copies the descriptor and everything nested in it by listing each object's own enumerable properties. A value supplied by a getter on a class is not among them, so the copy the check sees differs from what the caller's object answers.\n\n4. The three name rules refuse path separators and, where relevant, dot names and stars, but say nothing about the NUL character.\n\n5. The registry copies the descriptor, but binds each hook to the caller's original object so that a class-written language can use its own data. What a hook reads through that object is therefore live. The design's wording promised more than that.",
+    "fixIntent": "1. Versions of the semver and Go module schemes are ordered exactly whatever the length of their numeric pre-release identifiers; two different versions are never reported equal because of rounding.\n\n2. A value of the wrong type is reported as its own problem and the rest of the check carries on, so one refusal still names every missing and inconsistent part.\n\n3. Registration keeps every declared descriptor value that the caller's object answers, at every level, whether it is an ordinary property or a getter, and what is checked is what is stored.\n\n4. A claim file name, source suffix or skipped folder name containing a NUL character is refused.\n\n5. The guarantee is stated as it is, with no change of behaviour (decided by the user): registration fixes the description and which methods are the hooks; a hook's answer depends only on what it is given, and anything it remembers between calls must not change that answer. The unit contract's comments say so and a test shows the limit. The approved design of the earlier Story is not rewritten; this record corrects its sentence.\n\nEach correction comes with a test that fails before it. Not part of this defect: a very large time limit, which belongs with the code that runs hooks in the next Story; the data model diagram generator; and how language descriptions keep up with new versions of languages and their tools."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/version-comparers.ts:19-23"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/descriptor-check.ts:105-116"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/registry.ts:19-37"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/registry.ts:49-59"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/descriptor-check.ts:28-40"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/unit.ts:102-113"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/LLD.md:74",
+      "quotedText": "A stored unit is a deep-frozen copy with its hooks bound to the object they were given on, so a later change to the caller's object changes nothing."
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "node_modules/semver/internal/identifiers.js:4-22"
+    },
+    {
+      "id": "c9",
+      "kind": "stakeholder",
+      "ref": "User decision on 2026-12-04: state the limit of what registration guarantees about hooks as a rule, with no change of behaviour"
+    }
+  ]
+}

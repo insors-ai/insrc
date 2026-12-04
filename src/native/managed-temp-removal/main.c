@@ -5,16 +5,19 @@
 #include <fcntl.h>
 #include <inttypes.h>
 #include <linux/openat2.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/syscall.h>
 #include <sys/utsname.h>
+#include <sys/un.h>
 #include <unistd.h>
 
 /* The legacy mutable actor is built only for isolated regression fixtures.
@@ -35,6 +38,44 @@ struct row {
 static struct row *rows;
 static size_t count;
 static uint64_t expected_mount;
+static int mutation_guard = -1;
+
+/* The deployment broker owns the writer exclusion until this actor has
+ * drained, even if its control connection fails. A closed connection stops
+ * further mutation and prevents publishing a completion receipt. */
+static int mutation_permitted(void) {
+ if (mutation_guard < 0) return INSRC_MANAGED_TEMP_LEGACY_FIXTURE;
+ struct pollfd guard = { .fd = mutation_guard, .events = POLLIN };
+ return poll(&guard, 1, 0) == 0;
+}
+
+static int open_mutation_guard(const char *path, uint64_t device, uint64_t inode,
+ const char *target, const char *quarantine, const char *digest) {
+ struct sockaddr_un addr = { .sun_family = AF_UNIX };
+ if (!path || *path != '/' || strlen(path) >= sizeof(addr.sun_path)
+  || strpbrk(target, "\t\r\n") || strpbrk(quarantine, "\t\r\n")
+  || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return -1;
+ strcpy(addr.sun_path, path);
+ int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+ if (fd < 0) return -1;
+ struct timeval deadline = { .tv_sec = 2 };
+ struct ucred peer;
+ socklen_t len = sizeof(peer);
+ char request[2 * MAX_REL + 192], reply[8];
+ int size = snprintf(request, sizeof(request), "INSRC-MUTATION-1\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%s\t%s\t%s\n",
+  device, inode, expected_mount, target, quarantine, digest);
+ if (size > 0 && (size_t)size < sizeof(request)
+  && setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &deadline, sizeof(deadline)) == 0
+  && setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &deadline, sizeof(deadline)) == 0
+  && connect(fd, (struct sockaddr *)&addr, sizeof(addr)) == 0
+  && getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &len) == 0 && len == sizeof(peer)
+  && peer.uid == 0 && peer.pid > 0
+  && send(fd, request, (size_t)size, MSG_NOSIGNAL) == size
+  && recv(fd, reply, sizeof(reply), MSG_WAITALL) == sizeof(reply)
+  && !memcmp(reply, "GRANTED\n", sizeof(reply))) return fd;
+ close(fd);
+ return -1;
+}
 
 static int relative_path(const char *path) {
  if (!*path || *path == '/' || strlen(path) >= MAX_REL || strchr(path, '\\')) return 0;
@@ -58,7 +99,7 @@ static int same_mount(int fd) {
  return statx(fd, "", AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW, STATX_MNT_ID, &info) == 0
   && (info.stx_mask & STATX_MNT_ID) && info.stx_mnt_id == expected_mount;
 }
-static const char *supported_mount(void) {
+static const char *supported_mount(const char *dedicated_root) {
  FILE *mounts = fopen("/proc/self/mountinfo", "re");
  if (!mounts) return NULL;
  char *line = NULL;
@@ -67,6 +108,11 @@ static const char *supported_mount(void) {
  while (getline(&line, &capacity, mounts) >= 0) {
   uint64_t id;
   if (sscanf(line, "%" SCNu64, &id) != 1 || id != expected_mount) continue;
+  if (dedicated_root) {
+   char root[MAX_REL], mountpoint[MAX_REL];
+   if (sscanf(line, "%*s %*s %*s %4095s %4095s", root, mountpoint) != 2
+    || strcmp(root, "/") || strcmp(mountpoint, dedicated_root) || !strcmp(mountpoint, "/")) break;
+  }
   const char *filesystem = strstr(line, " - ");
   if (filesystem && !strncmp(filesystem + 3, "ext4 ", 5)) supported = "ext4";
   if (filesystem && !strncmp(filesystem + 3, "tmpfs ", 6)) supported = "tmpfs";
@@ -75,6 +121,17 @@ static const char *supported_mount(void) {
  free(line);
  fclose(mounts);
  return supported;
+}
+static int dedicated_backing_device(const char *path, uint64_t device) {
+ if (strlen(path) >= MAX_REL) return 0;
+ char parent[MAX_REL];
+ strcpy(parent, path);
+ char *slash = strrchr(parent, '/');
+ if (!slash) return 0;
+ if (slash == parent) slash[1] = 0;
+ else *slash = 0;
+ struct stat info;
+ return stat(parent, &info) == 0 && (uint64_t)info.st_dev != device;
 }
 static int hex_digit(char byte) {
  if (byte >= '0' && byte <= '9') return byte - '0';
@@ -164,7 +221,8 @@ static int walk(int parent, const char *name, const char *relative, int depth, i
   struct stat pinned, named;
   ok = ok && fstat(fd, &pinned) == 0 && fstatat(parent, name, &named, AT_SYMLINK_NOFOLLOW) == 0
    && pinned.st_dev == named.st_dev && pinned.st_ino == named.st_ino
-   && (!directory || fsync(fd) == 0) && unlinkat(parent, name, directory ? AT_REMOVEDIR : 0) == 0;
+   && (!directory || fsync(fd) == 0) && mutation_permitted()
+   && unlinkat(parent, name, directory ? AT_REMOVEDIR : 0) == 0;
  }
  close(fd);
  return ok;
@@ -251,8 +309,10 @@ int main(int argc, char **argv) {
  int checking = argc > 1 && !strcmp(argv[1], "check");
  int staging = argc > 1 && !strcmp(argv[1], "stage");
  int probing = argc > 1 && !strcmp(argv[1], "probe");
- if (probing ? argc != 6 : (checking || staging) ? argc != 9 : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
- if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing) return MUTATION_DISABLED;
+ int guarded = argc > 1 && !strcmp(argv[1], "remove-guarded");
+ if (guarded ? argc != 12 : probing ? argc != 6 : (checking || staging) ? argc != 9
+  : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
+ if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing && !guarded) return MUTATION_DISABLED;
  uint64_t device, inode;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)
   || !parse_id(argv[5], &expected_mount)) return 2;
@@ -262,8 +322,8 @@ int main(int argc, char **argv) {
  if (root < 0 || fstat(root, &s) < 0 || (uint64_t)s.st_dev != device || (uint64_t)s.st_ino != inode
   || !same_mount(root) || fstatfs(root, &volume) < 0 || (volume.f_type != 0xef53 && volume.f_type != 0x01021994)
   || s.st_uid != getuid() || (s.st_mode & 077)) return 3;
- const char *filesystem = supported_mount();
- if (!filesystem) return 3;
+ const char *filesystem = supported_mount(guarded ? argv[2] : NULL);
+ if (!filesystem || (guarded && !dedicated_backing_device(argv[2], device))) return 3;
  if (probing) {
   struct utsname kernel;
   int anchor = open_beneath(root, ".", O_PATH | O_DIRECTORY);
@@ -276,6 +336,10 @@ int main(int argc, char **argv) {
  const char *target = argv[6], *quarantine = argv[7];
  if (!relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')
   || strncmp(quarantine, ".insrc-quarantine-", 18) || strlen(quarantine) != 54 || !strcmp(target, quarantine)) return 2;
+ if (guarded) {
+  mutation_guard = open_mutation_guard(argv[11], device, inode, target, quarantine, argv[10]);
+  if (mutation_guard < 0 || !mutation_permitted()) return MUTATION_DISABLED;
+ }
  // The daemon's actor remains locked until exact native exit, including if
  // the daemon itself dies. The parent identity is checked on both sides of
  // installing the Linux parent-death signal.
@@ -297,7 +361,8 @@ int main(int argc, char **argv) {
   !walk(moved ? root : parent, moved ? quarantine : name, "", 0, 0, moved) || !all_seen()) return 4;
  if (checking) return 0;
  if (!still_named(root, -1, argv[2]) || (last && !still_named(parent, root, parent_path))) return 4;
- if (!moved && (syscall(SYS_renameat2, parent, name, root, quarantine, RENAME_NOREPLACE) < 0
+ if (!moved && (!mutation_permitted()
+  || syscall(SYS_renameat2, parent, name, root, quarantine, RENAME_NOREPLACE) < 0
   || fsync(root) < 0 || (parent != root && fsync(parent) < 0))) return 4;
  if (staging) return 0;
  for (size_t i = 0; i < count; i++) rows[i].seen = 0;
@@ -306,5 +371,5 @@ int main(int argc, char **argv) {
  if (!walk(root, quarantine, "", 0, 1, 1) || !all_seen() || fsync(root) < 0
   || !still_named(root, -1, argv[2]) || (last && !still_named(parent, root, parent_path))
   || !absent(parent, name) || !absent(root, quarantine)) return 4;
- return publish_receipt(argv[9], argv[10]) ? 0 : 5;
+ return mutation_permitted() && publish_receipt(argv[9], argv[10]) ? 0 : 5;
 }

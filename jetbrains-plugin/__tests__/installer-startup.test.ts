@@ -21,5 +21,6 @@ for (const title of [
   'project startup starts a verified stopped daemon once and follows later ready instances',
   'only explicitly legacy states permit ordinary fallback and active work receives no new start',
   'managed reads and writes use only the selected socket when the legacy fixture is also reachable',
+  'competing project activations cannot start an installation before corrupt inspection recovers',
   'a late RPC reply cannot replace a new verified daemon binding',
 ]) test(title, { timeout: 300_000 }, () => verifyKotlinCase(title));

@@ -14,6 +14,9 @@ import java.nio.channels.Channels
 import java.nio.channels.ServerSocketChannel
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
+import java.util.HexFormat
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -83,20 +86,96 @@ class InstallerStartupTest {
 
     @Test
     fun `managed reads and writes use only the selected socket when the legacy fixture is also reachable`() {
-        SocketFixture("legacy").use { legacy -> SocketFixture("selected").use { managed ->
-            val active = InstallerLocation(managed.path.parent, "fixture")
-            val binding = AtomicReference<DaemonBinding?>(DaemonBinding.Legacy(legacy.path))
-            val rpc = SelectedDaemonRpc(binding::get)
-            assertEquals("legacy", rpc.call("daemon.status", emptyMap()).data["fixture"])
-            binding.set(DaemonBinding.Managed(active, selected, InstallerDaemon(selected.releaseId, "instance", managed.path)))
-            assertEquals("selected", rpc.call("daemon.status", emptyMap()).data["fixture"])
-            assertEquals("selected", rpc.call("repo.settings.set", mapOf("value" to "test")).data["fixture"])
-            assertEquals(listOf("daemon.status"), legacy.calls.toList())
-            assertEquals(listOf("daemon.status", "repo.settings.set"), managed.calls.toList())
-            binding.set(null)
-            assertThrows(DaemonUnavailableException::class.java) { rpc.call("daemon.status", emptyMap()) }
-            assertEquals(1, legacy.calls.size)
-        } }
+        val home = Files.createTempDirectory(Path.of("/tmp"), "insrc-jb-homes-")
+        val default = configuredInstallerLocation(home) { null }
+        val explicit = mapOf("INSRC_HOME" to home.resolve("managed").toString(), "INSRC_INSTALLATION_ID" to "alternate")
+        val active = configuredInstallerLocation(home, explicit::get)
+        val release = selected.copy(node = active.home.resolve("runtimes/node"), managerEntry = active.home.resolve("releases/release-one/manager.mjs"))
+        val snapshot = AtomicReference(ready("managed-instance").copy(selected = release,
+            daemon = InstallerDaemon(release.releaseId, "managed-instance", active.endpoint)))
+        try {
+            assertEquals(home.resolve(".insrc/daemon.sock"), default.endpoint)
+            assertEquals("alternate", active.installationId)
+            SocketFixture("v2", default.endpoint).use { legacy -> SocketFixture("selected", active.endpoint).use { managed ->
+                Executors.newSingleThreadScheduledExecutor().use { scheduler ->
+                    InstallerStartup(active, snapshot::get, { throw AssertionError("A ready daemon cannot autostart") }, scheduler, scheduler, pollMs = 25).use { startup ->
+                        startup.activate()
+                        await { startup.state.binding is DaemonBinding.Managed }
+                        val rpc = SelectedDaemonRpc({ startup.state.binding })
+                        val legacyRpc = SelectedDaemonRpc({ DaemonBinding.Legacy(default.endpoint) })
+                        assertEquals("v2", legacyRpc.call("daemon.status", emptyMap()).data["fixture"])
+                        assertEquals("selected", rpc.call("daemon.status", emptyMap()).data["fixture"])
+                        assertEquals("selected", rpc.call("repo.settings.set", mapOf("value" to "test")).data["fixture"])
+                        snapshot.set(seen(InstallerStatus.UNCERTAIN, "controller-corrupt"))
+                        await { startup.state.binding == null }
+                        assertThrows(DaemonUnavailableException::class.java) { rpc.call("daemon.status", emptyMap()) }
+                        assertEquals(listOf("daemon.status"), legacy.calls.toList())
+                        assertEquals(listOf("daemon.status", "repo.settings.set"), managed.calls.toList())
+                    }
+                }
+            } }
+        } finally {
+            home.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `competing project activations cannot start an installation before corrupt inspection recovers`() {
+        val directory = Files.createTempDirectory("insrc-jb-admit-")
+        try {
+            val inspectFile = directory.resolve("inspect.sh")
+            val output = directory.resolve("observation")
+            val script = "#!/bin/sh\nexec /bin/cat '${output}'\n".toByteArray()
+            Files.write(inspectFile, script)
+            Files.writeString(output, "{malformed}\n")
+            val target = InstallerTarget("darwin", "arm64", "test-target")
+            val asset = InstallerScript(inspectFile, target, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(script)))
+            val control = InstallerControl(location, { asset })
+            val admissions = AtomicInteger()
+            val startAllowed = CountDownLatch(1)
+            val competingWindows = CountDownLatch(4)
+            Executors.newSingleThreadScheduledExecutor().use { observations ->
+                Executors.newSingleThreadExecutor().use { manager ->
+                    InstallerStartup(location, { control.inspect() }, {
+                        assertEquals(selected, it)
+                        admissions.incrementAndGet()
+                        startAllowed.await(3, TimeUnit.SECONDS)
+                    }, observations, manager, pollMs = 25).use { startup ->
+                        Executors.newFixedThreadPool(4).use { windows ->
+                            repeat(4) {
+                                windows.execute {
+                                    startup.activate()
+                                    competingWindows.countDown()
+                                }
+                            }
+                            assertTrue(competingWindows.await(2, TimeUnit.SECONDS))
+                            await { startup.state.diagnostic == "invalid-installer-frame" }
+                            assertNull(startup.state.binding)
+                            assertEquals(0, admissions.get())
+                            val stopped = InstallerProtocol.obj("""
+                                {"schemaVersion":1,"installationId":"fixture","target":{"os":"darwin","arch":"arm64","baseline":"test-target"},
+                                 "status":"stopped","selected":{"mode":"bundle","releaseId":"${selected.releaseId}",
+                                 "node":"${selected.node}","managerEntry":"${selected.managerEntry}",
+                                 "endpoint":{"kind":"unix","installationId":"fixture","address":"${location.endpoint}"}}}
+                            """.trimIndent())
+                            Files.writeString(output, "$stopped\n")
+                            await { admissions.get() == 1 && startup.state.starting }
+                            val busy = stopped.deepCopy().apply {
+                                addProperty("status", "busy")
+                                add("active", InstallerProtocol.obj("""{"operationId":"accepted","phase":"activating"}"""))
+                            }
+                            Files.writeString(output, "$busy\n")
+                            repeat(4) { windows.execute(startup::activate) }
+                            await { startup.state.inspection?.status == InstallerStatus.BUSY }
+                            assertEquals(1, admissions.get())
+                            startAllowed.countDown()
+                        }
+                    }
+                }
+            }
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
     }
 
     @Test
@@ -135,11 +214,12 @@ class InstallerStartupTest {
         }
     }
 
-    private class SocketFixture(private val id: String) : AutoCloseable {
-        private val directory = Files.createTempDirectory(Path.of("/tmp"), "insrc-jb-route-")
-        val path: Path = directory.resolve("daemon.sock")
+    private class SocketFixture(private val id: String, private val path: Path) : AutoCloseable {
         val calls = CopyOnWriteArrayList<String>()
-        private val listener = ServerSocketChannel.open(StandardProtocolFamily.UNIX).apply { bind(UnixDomainSocketAddress.of(path)) }
+        private val listener = ServerSocketChannel.open(StandardProtocolFamily.UNIX).apply {
+            Files.createDirectories(path.parent)
+            bind(UnixDomainSocketAddress.of(path))
+        }
         private val worker = Thread.ofPlatform().daemon().start {
             try {
                 while (listener.isOpen) listener.accept().use { channel ->
@@ -159,7 +239,6 @@ class InstallerStartupTest {
             listener.close()
             worker.join(2_000)
             Files.deleteIfExists(path)
-            Files.deleteIfExists(directory)
         }
     }
 }

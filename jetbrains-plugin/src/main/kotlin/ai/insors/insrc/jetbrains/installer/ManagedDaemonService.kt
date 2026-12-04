@@ -117,8 +117,7 @@ internal class InstallerStartup(
 internal class ManagedDaemonService : Disposable {
     private val assets = PackagedInstaller()
     val location: InstallerLocation? = runCatching {
-        InstallerLocation(Path.of(System.getenv("INSRC_HOME") ?: Path.of(System.getProperty("user.home"), ".insrc").toString()),
-            System.getenv("INSRC_INSTALLATION_ID") ?: "default")
+        configuredInstallerLocation(Path.of(System.getProperty("user.home")), System::getenv)
     }.getOrNull()
     val control: InstallerControl? = location?.let { InstallerControl(it, assets::script) }
     private val startup = control?.let { selected ->
@@ -131,4 +130,9 @@ internal class ManagedDaemonService : Disposable {
     fun requestRefresh() { startup?.requestRefresh() }
     fun state(): DaemonInstallationState = startup?.state ?: DaemonInstallationState(null, diagnostic = "installation-selection-invalid")
     override fun dispose() { startup?.close() }
+}
+
+internal fun configuredInstallerLocation(userHome: Path, environment: (String) -> String?): InstallerLocation {
+    val home = environment("INSRC_HOME")?.let(Path::of) ?: userHome.resolve(".insrc")
+    return InstallerLocation(home, environment("INSRC_INSTALLATION_ID") ?: "default")
 }

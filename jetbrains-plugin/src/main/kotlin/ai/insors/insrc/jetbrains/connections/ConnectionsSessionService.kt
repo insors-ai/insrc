@@ -25,7 +25,7 @@ class ConnectionsSessionService(@Transient private val project: Project) : Dispo
     @Transient private val daemon = service<ManagedDaemonService>()
     @Transient private var owner = ConnectionsSessionOwner(ConnectionOwnerPorts(daemonBinding = { daemon.state().binding }),
         alive = { !project.isDisposed && !serviceDisposed })
-    @Transient private val bindingChanges = daemon.onBindingChange { owner.refreshDaemonBinding() }
+    @Transient private val bindingChanges = daemon.onBindingChange(::refreshDaemonBinding)
     @Transient private var mutationOwner: ProjectMutationOwner? = null
     @Transient private var removalOwner: ConnectionRemovals? = null
     @Transient private var managerOwner: ConnectionsManagerGateway? = null
@@ -86,7 +86,10 @@ class ConnectionsSessionService(@Transient private val project: Project) : Dispo
         return AutoCloseable{active.set(false);subscription.close()}
     }
     val view: ConnectionOwnerView get() = owner.view
-    fun setRegisteredRoots(roots: List<String>) = owner.setRegisteredRoots(roots)
+    internal fun refreshDaemonBinding() = owner.refreshDaemonBinding()
+    fun setRegisteredRoots(roots: List<String>) { owner.setRegisteredRoots(roots) }
+    internal fun setRegisteredRoots(roots: List<String>, expectedBindingRevision: Long): Boolean =
+        owner.setRegisteredRoots(roots, expectedBindingRevision)
     fun features(root:String):List<String> = owner.features(root)
     fun selectRoot(root: String): CompletionStage<ConnectionOwnerView> = owner.selectRoot(root)
     fun requestTemporary(root: String, identity: ConnectionOwnerView, method: String, params: JsonElement): ConnectionLaneCall = owner.requestTemporary(root, identity, method, params)
@@ -116,7 +119,13 @@ class ConnectionsSessionService(@Transient private val project: Project) : Dispo
     }
 }
 
-data class ConnectionOwnerView(val status: String, val repoRoot: String?, val daemonEpoch: String?, val generation: Long)
+data class ConnectionOwnerView(
+    val status: String,
+    val repoRoot: String?,
+    val daemonEpoch: String?,
+    val generation: Long,
+    val bindingRevision: Long = 0,
+)
 class ConnectionOwnerException(val code: String) : IllegalStateException("The connection manager is unavailable.")
 internal data class ConnectionOwnerPorts(
     val openLane: () -> PersistentDaemonLane = { PersistentDaemonLane.open() },
@@ -160,7 +169,7 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
     private var daemonBinding = ports.daemonBinding?.invoke()
     private val bindingRevision = AtomicLong()
     @Volatile private var retiringBinding = false
-    val view:ConnectionOwnerView get()=ConnectionOwnerView(status,root,epoch,generation.get())
+    val view:ConnectionOwnerView get()=ConnectionOwnerView(status,root,epoch,generation.get(),bindingRevision.get())
     private fun admit(root:String?=null) {
         if(disposed||!alive())throw ConnectionOwnerException("disposed")
         refreshDaemonBinding()
@@ -213,11 +222,14 @@ internal class ConnectionsSessionOwner(private val ports: ConnectionOwnerPorts =
     fun onTemporaryInvalidated(listener:()->Unit):AutoCloseable {admit();invalidations.add(listener);return AutoCloseable{invalidations.remove(listener)}}
     private fun emit() {generation.incrementAndGet();val view=view;listeners.forEach{runCatching{it(view)}}}
     private fun timer(ms:Long,block:()->Unit):AutoCloseable = ports.timer?.invoke(block,maxOf(0,ms)) ?: scheduler.schedule(block,maxOf(0,ms),TimeUnit.MILLISECONDS).let{future->AutoCloseable{future.cancel(false)}}
-    fun setRegisteredRoots(values:List<String>) {
-        admit();require(values.size<=16384&&values.all{it.isNotEmpty()&&it.length<=16384&&it.none{c->c.code<32}})
+    fun setRegisteredRoots(values:List<String>, expectedBindingRevision: Long? = null): Boolean = synchronized(lock) {
+        admit()
+        if (expectedBindingRevision != null && bindingRevision.get() != expectedBindingRevision) return false
+        require(values.size<=16384&&values.all{it.isNotEmpty()&&it.length<=16384&&it.none{c->c.code<32}})
         roots=values.toSet();featureSnapshots.keys.removeIf{it !in roots}
         for(map in listOf(data,saved))for((r,lane)in map)if(r !in roots&&map.remove(r,lane))lane.close()
         if(root!=null&&root !in roots){root=null;emit()}
+        true
     }
     private fun dropData():List<PersistentDaemonLane> = synchronized(lock){val lanes=data.values.toList();data.clear();lanes}
     private fun cancelTimers() {heartbeat?.close();heartbeat=null;expiry?.close();expiry=null}

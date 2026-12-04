@@ -23,6 +23,7 @@ class ConnectionsManagerGateway internal constructor(
     @Transient private val uiGeneration=AtomicLong()
     @Transient private val views=AtomicInteger()
     @Transient private val registrySequence=AtomicLong()
+    @Transient private val bindingRevision=AtomicLong(session.view.bindingRevision)
     @Transient private val readSequence=AtomicLong()
     @Transient private val registryWorker=ThreadPoolExecutor(1,1,0,TimeUnit.MILLISECONDS,ArrayBlockingQueue(64),{task->Thread(task,"insrc-connections-registry").apply{isDaemon=true}})
     @Transient private var model=ConnectionsManagerModel.create(emptyList(),session.view.daemonEpoch?:"")
@@ -39,6 +40,10 @@ class ConnectionsManagerGateway internal constructor(
     init {
         subscriptions.add(session.onChange{owner->
             if(!live())return@onChange
+            if (bindingRevision.getAndSet(owner.bindingRevision) != owner.bindingRevision) {
+                registrySequence.incrementAndGet()
+                if (owner.status in setOf("idle", "ready") && views.get() > 0) open()
+            }
             if(owner.daemonEpoch!=null&&owner.daemonEpoch!=synchronized(lock){model.daemonEpoch}){synchronized(lock){descriptors=emptyList();descriptorEpoch=""};dispatch(ManagerEvent.Epoch(owner.daemonEpoch))}
             when(owner.status){"offline","expired","disposed"->dispatch(ManagerEvent.Unavailable("offline"));"upgrade-required"->dispatch(ManagerEvent.Unavailable("upgrade-required"))}
         })
@@ -88,12 +93,14 @@ class ConnectionsManagerGateway internal constructor(
     fun resumeView(){if(live()){bump();emit()}}
     fun open(){
         admit();val sequence=registrySequence.incrementAndGet()
+        val revision = session.view.bindingRevision
         try{registryWorker.execute{
             try{val roots=registeredRoots();if(!live()||registrySequence.get()!=sequence)return@execute
-                session.setRegisteredRoots(roots);dispatch(ManagerEvent.RegisteredRoots(roots))
+                if (!session.setRegisteredRoots(roots, revision) || registrySequence.get()!=sequence) return@execute
+                dispatch(ManagerEvent.RegisteredRoots(roots))
                 val current=synchronized(lock){draft};if(current!=null&&current.view.key.repoRoot !in roots){synchronized(lock){if(draft===current)draft=null};current.clear();bump()}
                 if(synchronized(lock){model.repoRoot}!=null)dispatch(ManagerEvent.Refresh)
-            }catch(_:Exception){if(live()&&registrySequence.get()==sequence){synchronized(lock){error="Registered repositories are unavailable. Reconnect the daemon and reopen Connections."};dispatch(ManagerEvent.Unavailable("offline"))}}
+            }catch(_:Exception){if(live()&&registrySequence.get()==sequence){synchronized(lock){error="Registered repositories are unavailable. Reconnect the daemon and refresh Connections."};dispatch(ManagerEvent.Unavailable("offline"))}}
         }}catch(_:RejectedExecutionException){synchronized(lock){error="The connection manager is busy. Retry after current work finishes."};emit()}
     }
     private fun dispatch(event:ManagerEvent){if(!live())return
@@ -138,7 +145,7 @@ class ConnectionsManagerGateway internal constructor(
     fun filter(value:String)=navigate(DraftNavigation("filter",value=value)){dispatch(ManagerEvent.Filter(value))}
     fun search(value:String)=navigate(DraftNavigation("search",value=value)){dispatch(ManagerEvent.Search(value))}
     fun clearFilter()=navigate(DraftNavigation("filter",value="all")){dispatch(ManagerEvent.Filter("all"));dispatch(ManagerEvent.Search(""))}
-    fun refresh(){dispatch(ManagerEvent.Refresh)}
+    fun refresh(){open()}
     private fun create(kind:String,scope:String,id:String=""){
         val descriptor=synchronized(lock){descriptors.firstOrNull{it.kind==kind}}?:throw MutationStateException("invalid-state")
         if(!connectionDriverChoices(listOf(descriptor))[0].enabled)throw MutationStateException("invalid-state")

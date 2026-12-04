@@ -11,6 +11,10 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.ui.components.JBPasswordField
 import com.intellij.util.ui.UIUtil
 import ai.insors.insrc.jetbrains.platform.AppScopedConsumers
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
+import ai.insors.insrc.jetbrains.installer.InstallerDaemon
+import ai.insors.insrc.jetbrains.installer.InstallerLocation
+import ai.insors.insrc.jetbrains.installer.SelectedInstallerRelease
 import java.awt.Component
 import java.awt.Container
 import java.nio.file.Files
@@ -90,6 +94,41 @@ class ConnectionsManagerPanelTest:BasePlatformTestCase() {
             val panel=ConnectionsManagerPanel(project);val gateway=s.manager()
             try{assertTrue(entered.await(5,TimeUnit.SECONDS));panel.dispose();release.countDown();until{gateway.snapshot().list.roots.isNotEmpty()};assertEquals(0,panel.componentCount);assertEquals("idle",s.view.status);assertEquals(0,b.stats()["tickets"].asInt)}
             finally{release.countDown();assertTrue(ProjectManager.getInstance().closeAndDispose(project));await(s.whenDisposed())}
+        }
+    }
+    fun testOpenPanelReloadsRegistryAfterTheSelectedDaemonRestarts() {
+        ConnectionMutationBackend().use { backend ->
+            val project = ProjectManager.getInstance().createProject(
+                "s7-rebind-open-panel", Files.createDirectory(backend.dir.resolve("project")).toString()
+            )!!
+            val service = project.service<ConnectionsSessionService>()
+            val location = InstallerLocation(backend.dir, "fixture")
+            val release = SelectedInstallerRelease("bundle", "fixture", backend.dir.resolve("node"), backend.dir.resolve("manager.mjs"), null)
+            fun running(instance: String) = DaemonBinding.Managed(location, release, InstallerDaemon(release.releaseId, instance, backend.socket))
+            val binding = java.util.concurrent.atomic.AtomicReference<DaemonBinding?>(running("first"))
+            val roots = java.util.concurrent.atomic.AtomicReference(listOf(backend.root))
+            service.installFixturePorts(backend.ports().copy(daemonBinding = binding::get))
+            service.installManagerFixtureRoots(roots::get)
+            val panel = ConnectionsManagerPanel(project)
+            val gateway = service.manager()
+            try {
+                until { gateway.snapshot().list.roots == listOf(backend.root) }
+                choose(panel, "root", backend.root)
+                until { gateway.snapshot().list.listState == "empty-registry" }
+
+                binding.set(null)
+                service.refreshDaemonBinding()
+                until { gateway.snapshot().list.listState == "offline" }
+                roots.set(listOf(backend.root, backend.otherRoot))
+                binding.set(running("second"))
+                service.refreshDaemonBinding()
+                until { gateway.snapshot().list.roots.toSet() == roots.get().toSet() && gateway.snapshot().list.listState == "empty-registry" }
+                assertEquals(backend.root, gateway.snapshot().list.repoRoot)
+            } finally {
+                panel.dispose()
+                assertTrue(ProjectManager.getInstance().closeAndDispose(project))
+                await(service.whenDisposed())
+            }
         }
     }
     fun testNativeManagerUpdatesInsideSettingsModalityWithoutWaitingForDialogClose()=fixture("s5-native-modal"){b,_,_,panel,gateway->

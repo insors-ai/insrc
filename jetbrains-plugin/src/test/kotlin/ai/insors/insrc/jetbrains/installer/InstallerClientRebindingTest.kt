@@ -169,18 +169,28 @@ class InstallerClientRebindingTest {
         val wiring = McpWiringLifecycle(host) { error("legacy launch target must not be used") }.bind { binding }
         wiring.onProjectOpened(context)
         val config = directory.resolve("mcp.json")
-        val previous = Files.readString(config)
-        val insrc = JsonParser.parseString(previous).asJsonObject.getAsJsonObject("mcpServers").getAsJsonObject("insrc")
+        val existing = JsonParser.parseString(Files.readString(config)).asJsonObject
+        val servers = existing.getAsJsonObject("mcpServers")
+        val insrc = servers.getAsJsonObject("insrc")
         assertEquals("/usr/bin/env", insrc.get("command").asString)
         assertEquals(context.projectRootPath, insrc.get("cwd").asString)
         assertEquals(listOf("-u", "NODE_OPTIONS", "-u", "NODE_PATH", "-u", "NODE_COMPILE_CACHE",
             "INSRC_HOME=${current.location.home}", "INSRC_INSTALLATION_ID=alternate", current.selected.node.toString(), current.selected.mcpEntry.toString()),
             insrc.getAsJsonArray("args").map { it.asString })
-        binding = current.copy(selected = current.selected.copy(mcpEntry = null))
+        servers.add("other", JsonObject().apply { addProperty("command", "other") })
+        Files.writeString(config, existing.toString())
+        val replacement = managed(directory.resolve("without-mcp"), "replacement")
+        binding = replacement.copy(selected = replacement.selected.copy(mcpEntry = null))
+        wiring.clearUnavailable(binding)
+        val cleared = JsonParser.parseString(Files.readString(config)).asJsonObject.getAsJsonObject("mcpServers")
+        assertFalse(cleared.has("insrc"))
+        assertEquals(servers["other"], cleared["other"])
+
+        binding = current
         wiring.onProjectOpened(context)
         binding = null
         wiring.onProjectOpened(context)
-        assertEquals(previous, Files.readString(config))
+        assertEquals(cleared, JsonParser.parseString(Files.readString(config)).asJsonObject.getAsJsonObject("mcpServers"))
     }
 
     private fun managed(home: Path, instance: String): DaemonBinding.Managed {
@@ -195,7 +205,7 @@ class InstallerClientRebindingTest {
         private val host = AiHost(AiHostKind.AI_ASSISTANT, directory.resolve("mcp.json").toString(), directory.resolve("rules.md").toString())
         override fun detectPresent() = listOf(host)
         override fun writeMcpRegistration(host: AiHost, serverEntryJson: String) = JsonMcpConfigWriter().writeInsrcServer(host.mcpConfigPath, serverEntryJson)
-        override fun removeMcpRegistration(host: AiHost) = error("unexpected registration removal")
+        override fun removeMcpRegistration(host: AiHost) = JsonMcpConfigWriter().removeInsrcServer(host.mcpConfigPath)
         override fun writeRulesBlock(host: AiHost, block: MarkerDelimitedBlock) = error("unexpected rules write")
         override fun removeRulesBlock(host: AiHost) = error("unexpected rules removal")
     }

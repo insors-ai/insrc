@@ -31,7 +31,10 @@ class McpWiringLifecycle(
     @Synchronized override fun onProjectOpened(ctx: ProjectContext) {
         val provider = bindingProvider
         val binding = provider?.invoke()
-        if (provider != null && binding == null) return
+        if (provider != null && (binding == null || binding is DaemonBinding.Managed && binding.selected.mcpEntry == null)) {
+            clearUnavailable(binding)
+            return
+        }
         val hosts = adapter.detectPresent()
         if (hosts.isEmpty()) return
         val entry = when (binding) {
@@ -45,6 +48,16 @@ class McpWiringLifecycle(
                 .onFailure { e ->
                     log.warn("insrc: failed to wire mcp registration for ${host.kind} at ${host.mcpConfigPath}", e)
                 }
+        }
+    }
+
+    @Synchronized internal fun clearUnavailable(expected: DaemonBinding?) {
+        val provider = bindingProvider ?: return
+        if (expected != null && (expected !is DaemonBinding.Managed || expected.selected.mcpEntry != null)) return
+        for (host in adapter.detectPresent()) {
+            if (provider() != expected) return
+            runCatching { adapter.removeMcpRegistration(host) }
+                .onFailure { log.warn("insrc: failed to clear unavailable mcp registration at ${host.mcpConfigPath}", it) }
         }
     }
 

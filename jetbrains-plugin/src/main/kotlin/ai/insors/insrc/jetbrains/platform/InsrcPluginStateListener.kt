@@ -113,7 +113,10 @@ internal object AppScopedConsumers {
         LifecycleBroadcaster.register(onboarding)
         daemon.onBindingChange {
             val binding = daemon.state().binding
-            if (binding != null) AppExecutorUtil.getAppExecutorService().execute {
+            AppExecutorUtil.getAppExecutorService().execute {
+                if (daemon.state().binding != binding) return@execute
+                mcp.clearUnavailable(binding)
+                if (binding == null) return@execute
                 val product = ApplicationInfo.getInstance().build.productCode
                 for (project in ProjectManager.getInstance().openProjects) {
                     if (daemon.state().binding != binding) break

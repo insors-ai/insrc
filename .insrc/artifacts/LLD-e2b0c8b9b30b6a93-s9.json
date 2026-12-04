@@ -27,7 +27,7 @@
     "storyTitle": "Run a complete audit in one step",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 3,
         "contentHash": "a53db282c64ec11aa845dc5df9724ac52ff821fc9520549aea9b0c975b2b8b4b",
@@ -38,9 +38,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T14:03:33.204Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). Approved by the user in chat on 2026-12-04 after two cross-design consistency checks and a controller check of the final fixes, accepting the four stated limits."
+        }
+      }
     },
-    "revision": 3
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

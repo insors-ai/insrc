@@ -423,3 +423,14 @@ The runner gathers and looks up as in the first shape, then renders its outcomes
 - **[[c6]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s9.json`
 - **[[c7]]** `doc` `docs/plans/language-coverage-decisions.md:73` — "**Stopped reviews** each keep their own record under `.insrc/artifacts/`."
 - **[[c8]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c2]]** `code` `src/workflow/security-review/run-security-review.ts:124` — "function renderSupplementalMarkdown(advisoryEvidence: SecurityAdvisoryEvidence): string {"
+- **[[c3]]** `code` `src/workflow/security-review/collect-dependency-advisories.ts:664` — "export async function collectDependencyAdvisories(repoPath: string, targets: ReviewTargets): Promise<SecurityAdvisoryEvidence> {"
+- **[[c4]]** `code` `src/workflow/review-round/checkpoint.ts:640` — "export async function finalizeAndCleanup(reviewId: string, finalOutput: unknown): Promise<void> {"
+- **[[c5]]** `doc` `docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S010/LLD.md`
+- **[[c6]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s9.json`
+- **[[c7]]** `doc` `docs/plans/language-coverage-decisions.md:73` — "**Stopped reviews** each keep their own record under `.insrc/artifacts/`."
+- **[[c8]]** `doc` `docs/plans/language-coverage-decisions.md:148` — "24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even"

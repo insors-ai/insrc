@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796409676008-qdy6cp",
+    "runId": "wf-1796412219455-ujcqi7",
     "repoPath": "/Users/subhagho/work/projects/insors/insrc",
-    "createdAt": "2026-12-04T18:43:27.101Z",
+    "createdAt": "2026-12-04T19:25:14.410Z",
     "epicCreatedAt": "2026-11-23T13:27:35.399Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 130721,
+    "elapsedMs": 94713,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "c3d71313f34bce71",
@@ -27,9 +27,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "eb855fe012716bab8a09a5b9450cdf24d4581f6166e8c5fa0a102d856dc9e90b",
-        "at": "2026-12-04T18:43:27.203Z",
+        "number": 3,
+        "contentHash": "1b74e5d0101b9a85144245ae1f915c98136d5a21cc47c1b154c5e58c193e9de3",
+        "at": "2026-12-04T19:25:14.504Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,27 +38,27 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-04T18:55:18.665Z"
+        "at": "2026-12-04T19:27:31.073Z"
       }
     },
-    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "e829acd91e1111fdd7188771ffb53cb4ccaa1f50"
+    "revision": 3,
+    "rangeBase": "0e3b741a1aa86d88cba4c6d74e492ff3816bfaed"
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Build S8 around verifiable target-run evidence and the existing installer and IDE qualification entry points. The macOS USB-backed UTM run uses the trusted slow VM profile, longer fixture and IDE readiness deadlines, and a retained guest-local supervisor. Run focused tests for each task, then one combined macOS and Linux qualification cycle and full-suite verification. Preserve existing failures and keep Linux native immediate exit, missing baselines, and deferred Windows unqualified."
+      "prose": "Build S8 around verifiable target-run evidence and the existing installer and IDE qualification entry points. Validate the runner, trusted timing, and fixture controls on the host before collecting real candidate and guest evidence in the final combined macOS UTM and Linux OrbStack cycle. Run focused tests before that final checkpoint. Preserve earlier failures and keep Windows, Linux native immediate exit, and missing baselines unqualified."
     },
     "tasks": [
       {
@@ -101,16 +101,15 @@
         "dependsOn": [
           "t1"
         ],
-        "summary": "Use the canonical coordinator, target-native probe and existing private fixtures to bind predecessor and successor packages, dev commits, IDE builds, private Node/npm, and the observed guest baseline. Verify scratch placement, disk headroom, timing profile and ownership before starting scenarios. For USB-backed macOS UTM, admit the fixed slow-vm qualification profile before any Node runner starts. Verify its trusted propagation through the coordinator, native runner, manager, wrapper and fixture daemon. Audit shorter positive-path fixture and IDE deadlines before allocating the long run.",
+        "summary": "Build and validate the preflight, timing and supervision path that the final combined VM run will use. The host and owned-fixture checks exercise candidate integrity and negative admission without certifying a release or guest. T6 supplies the actual guest and release-candidate observations after the preceding tasks prepare those scenarios.",
         "acceptanceChecks": [
-          "Reject the production host v2 home and endpoint and capture before/after isolation sentinels.",
-          "Distinguish the available ARM64 guests and storage profile from x64, translated, and minimum-OS targets.",
-          "Recognize unavailable target artifacts before mutation. Record cleanup and exact candidate identity without mixing setup paths.",
-          "Record host/guest filesystem headroom and trusted budgets, IDE/Java prerequisite identity, prior fixture ownership or closure, and a verifiable path to copy evidence. An unavailable or unsafe prerequisite is an explicit non-passing preflight outcome.",
-          "Select INSRC_QUALIFICATION_PROFILE=slow-vm through the trusted qualification preloader and record observed profile and time limits at each owned layer. Use a serial USB-backed guest coordinator with 40 minutes for build, 80 minutes per file, four hours per batch, and a separate 30-second drain. Reject conflicting profile or any outer/per-file override that undercuts these allowances.",
-          "Under the slow test profile, raise real-store fixture startup and command-response waits to at least 120 seconds, packaged IDE startup and restart readiness waits to at least 10 minutes, and the overall packaged host scenario timeout to 60 minutes. Check the actual nested real LMDB child/socket and VS Code/JetBrains timers. Split modes into separately scoped guest invocations when needed to keep each file within 80 minutes while leaving cleanup headroom. Preserve normal and intentional negative-test timers and avoid changes to production operation policy.",
-          "Check the effective supervisor, test case, coordinator, manager, shutdown and cleanup clocks before VM execution. Test timeout propagation, detect early nested deadlines and confirm a bounded scope closes or records uncertain cleanup.",
-          "Use these longer waits for positive qualification work on the admitted macOS guest. Verify normal, negative-test, and protocol-deadline assertions retain their existing values. Prefer an independently scoped mode or scenario when the sum of per-case bounds risks the outer budget. Record any specifically needed bounded increase before admission and keep a separate cleanup reserve."
+          "Expose a runnable retained qualification phase using the canonical coordinator. Refuse overlap with the protected host installation or an occupied endpoint and verify matching before/after host sentinels, positive actor closure and copied evidence digests in a controlled run.",
+          "Implement exact candidate preflight for separate bundle predecessor/successor, source commit and branch, private runtime archive and versions, bootstrap/native and both IDE artifact digests. Missing, mismatched or unavailable inputs must fail admission. Verify these paths with controlled artifacts and native host probes. T6 verifies usable guest artifacts.",
+          "Observe OS, kernel, process architecture and filesystem in the runner; keep the supplied target baseline separate from observations, reject translated or conflicting native evidence, and verify that fixture paths and evidence copies remain in the owned sandbox. Collect Java and npm versions and disk headroom. T6 proves the real guests' architecture, minimum-OS baseline and external storage.",
+          "Exercise trusted slow-vm admission and propagation in the coordinator, real manager/worker/private npm and detached wrapper fixtures. Assert 40 minutes to build, 80 minutes per file, four hours per batch and 30 seconds to drain with one reader; reject a conflicting profile, undersized caps or insufficient enclosing headroom.",
+          "Set positive test waits on admitted USB macOS to at least 120 seconds for LMDB child startup and replies, at least ten minutes for IDE readiness and restart, and 60 minutes per packaged scenario. Verify the real-store fixture on the host, compile the JetBrains fixture and control scenario splitting with one mode per invocation. Preserve existing normal, negative and protocol clocks and production behavior.",
+          "Enforce the six-hour planned slow phase ceiling and at least five hours fifteen minutes headroom before native admission, with separate work and cleanup bounds. Host/synthetic timing checks prove the guard and scoped cleanup, with actual guest timings and retained supervision checked in T6.",
+          "Tag host smoke and disposable fixture records with their actual scope. A passing preflight self-check establishes runner readiness while failing or unavailable target prerequisites still refuse the actual target phase."
         ],
         "derivedFrom": [
           "c2",
@@ -251,7 +250,7 @@
           "t4",
           "t5"
         ],
-        "summary": "After the preceding tasks are built and their surrounding tests pass, freeze the candidate and execute one coordinated S8 qualification cycle on the two isolated VM guests. Include outstanding S4 cases, both modes, both IDEs and the end-of-story full-suite verification. Store auditable results and native coverage gaps. On macOS UTM use guest-local retained supervision independent of SSH, under the tested slow-vm profile. Execute bounded, resumable qualification phases, preserving completed rows after confirmed cleanup.",
+        "summary": "After the preceding tasks are built and their surrounding tests pass, freeze the candidate and execute one coordinated S8 qualification cycle on the two isolated VM guests. Include outstanding S4 cases, both modes, both IDEs and the end-of-story full-suite verification. Store auditable results and native coverage gaps. On macOS UTM use guest-local retained supervision independent of SSH, under the tested slow-vm profile. Execute bounded, resumable qualification phases, preserving completed rows after confirmed cleanup. This task owns actual release-candidate and USB guest execution proof. Prepare exact usable local qualification inputs with the existing publisher and native owner tooling; qualifying a target and publishing it remain separate decisions.",
         "acceptanceChecks": [
           "Run the combined macOS UTM matrix including the S4 storage-sensitive case, real store reopen, and native immediate exit. Record both the old failure and the exact current outcome.",
           "Run the Linux OrbStack matrix including native baseline identity, both modes and IDEs, and safe immediate refusal. Keep Linux immediate exit, missing native baselines, and Windows unqualified.",
@@ -260,7 +259,11 @@
           "Journal per-target/mode/IDE phases under bounded scopes. Resume only unset rows after confirmed owned closure. Record separate prior/recheck outcomes and fail closed on incomplete native, target, or cleanup evidence.",
           "Use a six-hour retained supervisor ceiling for each slow native phase and reserve at least five hours fifteen minutes before admission. Native qualification allowances are two hours for build, three hours per command, five hours work, and a separate five-minute drain. Keep the coordinator limits distinct, and allow cooperative cancellation and complete diagnostic capture before the supervisor ceiling.",
           "Record the actual effective profile, per-scenario and per-file limits, elapsed times, storage path, and ownership/cleanup status for each macOS phase. Use evidenced temporary APFS scratch for eligible fixture work where available and identify the environment separately. Preserve every timeout and requeue unstarted rows only after positive closure.",
-          "Keep the supervisor independent of SSH and use the six-hour ceiling per long phase, not across the whole qualification cycle. Keep one coordinated cycle with persisted state per target, mode and IDE; drain owned children and record logs before replenishing another phase's time budget."
+          "Keep the supervisor independent of SSH and use the six-hour ceiling per long phase, not across the whole qualification cycle. Keep one coordinated cycle with persisted state per target, mode and IDE; drain owned children and record logs before replenishing another phase's time budget.",
+          "Before running expensive scenarios, record actual macOS UTM and Linux OrbStack OS/kernel, process and kernel architecture, physical or virtual machine provenance, actual disk/filesystem and host/guest headroom, minimum-OS baseline, Java and IDE package identity, private runtime archive/executable identity and previous actor closure. Missing or translated native prerequisites stay unavailable.",
+          "Prove exact usable predecessor and successor bundle and dev identities, private Node/npm and both packaged IDE artifacts against the selected candidate. Keep host or synthetic fixtures and the legacy shell release separate from real candidate evidence. If the provider cannot produce an artifact that meets the native publisher rules, retain that blocker for the exact target.",
+          "In the actual USB macOS guest, collect effective trusted profile, supervisor and nested LMDB/IDE timing and cleanup observations for the combined run. Confirm the six-hour phase ceiling, at least five hours fifteen minutes admission headroom, 40/80-minute coordinator build/file, four-hour batch and separate drain. Observe the actual manager, wrapper and selected daemon profile and preserve distinct owned cleanup and negative-protocol behavior.",
+          "Do not substitute the legacy published install script or disposable fixture bytes for release-candidate inputs. Preserve the publication guard and record exact missing target prerequisites in the final evidence."
         ],
         "derivedFrom": [
           "c1",
@@ -397,7 +400,7 @@
         "s6",
         "s7"
       ],
-      "findings": "S1 supplies immutable bundle and manifest admission, independently verified private Node and visible shared terminal/TUI. The qualification plan binds exact script, archive, manifest, target and runtime/tool versions and never assumes a fixture replaces real native evidence. S2 supplies exact development repo/branch/commit receipt and verified native payload; exercise both delivery modes, stale offers and no fetch/build on normal startup. S3 supplies consented live Ollama preparation, recommendation-only CLI detection and first-install-only cleanup; no new installer/dependency mechanism is needed. S4 supplies exact ready identity, authenticated IPC drain and stop/restart, owner/exit proof and trusted deadlines. Its completion override preserved failed T12; carry the unmodified macOS storage failure and incomplete Linux full matrix into one combined run. Native immediate exit is enabled only for macOS ARM64 when the qualified binding exports it. Linux refusal is a distinct safety test that does not qualify Linux immediate exit. S5 supplies ordered check/run/test hooks, durable migration receipts and same-operation retry without repeating tested stages; exercise both delivery modes and prove readiness-to-TUI after ownership releases. S6 supplies packaged VS Code terminal and selected-endpoint startup/control. S7 supplies equivalent packaged JetBrains coverage with reconnect and diagnostics across project exit. The isolated host cases passed on their recorded targets, and S7's T8 still records full-suite failures despite story completion. S8 reuses those consumers and evidence when exact candidate/target/scenario coverage matches, keeps host v2 unchanged, and leaves deferred Windows plus unavailable native baselines unqualified. S4 shipped the admitted slow profile, but its macOS T12 real-store fixture still failed on a short nested timeout with USB storage. T2 will verify the selected profile, effective deadlines and retained child propagation and raise only fixture-specific readiness/response limits for that slow UTM run. T6 will verify and record the same admission and an independently retained guest supervisor, with separate execution and cleanup budgets. S6 and S7's IDE host evidence remains useful for spotting nested test timers; normal policy and intentional negative-test clocks retain their current values.",
+      "findings": "S1 supplies immutable bundle and manifest admission, independently verified private Node and visible shared terminal/TUI. The qualification plan binds exact script, archive, manifest, target and runtime/tool versions and never assumes a fixture replaces real native evidence. S2 supplies exact development repo/branch/commit receipt and verified native payload; exercise both delivery modes, stale offers and no fetch/build on normal startup. S3 supplies consented live Ollama preparation, recommendation-only CLI detection and first-install-only cleanup; no new installer/dependency mechanism is needed. S4 supplies exact ready identity, authenticated IPC drain and stop/restart, owner/exit proof and trusted deadlines. Its completion override preserved failed T12; carry the unmodified macOS storage failure and incomplete Linux full matrix into one combined run. Native immediate exit is enabled only for macOS ARM64 when the qualified binding exports it. Linux refusal is a distinct safety test that does not qualify Linux immediate exit. S5 supplies ordered check/run/test hooks, durable migration receipts and same-operation retry without repeating tested stages; exercise both delivery modes and prove readiness-to-TUI after ownership releases. S6 supplies packaged VS Code terminal and selected-endpoint startup/control. S7 supplies equivalent packaged JetBrains coverage with reconnect and diagnostics across project exit. The isolated host cases passed on their recorded targets, and S7's T8 still records full-suite failures despite story completion. S8 reuses those consumers and evidence when exact candidate/target/scenario coverage matches, keeps host v2 unchanged, and leaves deferred Windows plus unavailable native baselines unqualified. S4 shipped the admitted slow profile, but its macOS T12 real-store fixture still failed on a short nested timeout with USB storage. T2 will verify the selected profile, effective deadlines and retained child propagation and raise only fixture-specific readiness/response limits for that slow UTM run. T6 will verify and record the same admission and an independently retained guest supervisor, with separate execution and cleanup budgets. S6 and S7's IDE host evidence remains useful for spotting nested test timers; normal policy and intentional negative-test clocks retain their current values. S8 T1's verifier now passed. The T2 integration and slow host smoke can verify preflight behavior before target inputs are available, but those runs cannot satisfy release or USB guest qualification. The release publisher requires exact target-native and live install/upgrade evidence; the currently published daemon-v0.2.0 asset is the legacy shell installer, not an S8 candidate ZIP or packaged IDE pair. Keep live guest and usable candidate proof as final T6 evidence after T3–T5 preparation. Preserve all prior failures and all approved timeout bounds.",
       "sources": [
         "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md",
         "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md",
@@ -413,7 +416,11 @@
         "src/installer/operation-time-budgets.mjs:7-59",
         "docs/testing.md:58-85",
         "src/daemon/__tests__/store-failure-dispatch.test.ts:132-161",
-        "src/installer/__tests__/jetbrains-host-installer.test.ts:170-177"
+        "src/installer/__tests__/jetbrains-host-installer.test.ts:170-177",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/BUILD.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/evidence/t2-preflight.md",
+        "src/installer/native-qualification.ts:14-23",
+        "https://github.com/insors-ai/insrc/releases/tag/daemon-v0.2.0"
       ]
     }
   },

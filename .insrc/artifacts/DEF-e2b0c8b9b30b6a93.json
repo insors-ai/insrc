@@ -25,9 +25,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "5279fc2f8271055fad346b16371dc45504d663b72e5db091023b13c54c923786",
-        "at": "2026-12-04T09:25:08.742Z",
+        "number": 2,
+        "contentHash": "2a64aaea428a3c967d3ecfbaeeea6661dd10342504bb3af12313ee66e3a8f681",
+        "at": "2026-12-04T19:02:45.591Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -36,19 +36,19 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-04T09:37:56.798Z",
+        "at": "2026-12-04T19:26:41.277Z",
         "override": {
-          "reason": "Automated design review is unavailable (being rewritten). The user approved the replacement definition in chat after its open question was resolved."
+          "reason": "Automated design review is unavailable (being rewritten). The user approved this updated definition in chat by choosing option A after it was presented, accepting that the page lacks the resolved-questions section until rewritten (ISSUE-fed7c7ab804fa445)."
         }
       }
     },
-    "revision": 1,
+    "revision": 2,
     "questionResolutions": {
       "q4cec4a42": {
         "question": "Item a2: whether the macOS and Windows Subsystem for Linux 2 sandboxes can meet the Linux guarantees is unproven until run on real machines; a platform that cannot meet them would need the supported platform list revisited.",
@@ -1126,6 +1126,62 @@
         "functionalRequirements": [
           {
             "statement": "Any language proves its support against one shared set of checks, with unavailable tools reported as skipped and completeness declared only when none is skipped."
+          }
+        ]
+      },
+      {
+        "id": "s11",
+        "title": "Say 'not checked' when a language's tools have moved on",
+        "userValue": "A maintainer whose tools write a newer lockfile or manifest format, or a lockfile under a new name, is told the project was not checked and why, and a build never runs default commands meant for a different tool version.",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "a project whose lockfile or manifest states a format version that its language does not list as readable",
+            "when": "what the repository contains is checked",
+            "then": "the project is reported as not checked, naming the file and the version it states, and never as clean",
+            "operationalizes": []
+          },
+          {
+            "id": "ac2",
+            "given": "a lockfile or manifest that states no format version and holds something the language's reader does not understand",
+            "when": "it is read",
+            "then": "the reader refuses it and the project is reported as not checked, naming the file",
+            "operationalizes": []
+          },
+          {
+            "id": "ac3",
+            "given": "a language that lists default typecheck and test commands for each tool version it supports, an installed tool of a listed version and no command set for the repository",
+            "when": "the build gate chooses the commands",
+            "then": "it asks the installed tool for its version inside the repository, where it will run the commands, and uses the defaults listed for that version",
+            "operationalizes": []
+          },
+          {
+            "id": "ac4",
+            "given": "an installed tool of a version the language does not list and no command set for the repository",
+            "when": "the build gate chooses the commands",
+            "then": "no default command is used",
+            "operationalizes": []
+          },
+          {
+            "id": "ac5",
+            "given": "a command set for the repository",
+            "when": "the build gate chooses the commands",
+            "then": "the repository's command is used whichever tool version is installed",
+            "operationalizes": []
+          },
+          {
+            "id": "ac6",
+            "given": "any part of the framework other than the build gate",
+            "when": "it needs to know about a project's language",
+            "then": "it does not ask a tool for its version",
+            "operationalizes": []
+          },
+          {
+            "id": "ac7",
+            "given": "a file in a project's folder that no language reads and the shared marker list does not know, whose name looks like a lockfile",
+            "when": "what the repository contains is checked",
+            "then": "that project is reported as not checked and the file is named",
+            "operationalizes": []
           }
         ]
       }

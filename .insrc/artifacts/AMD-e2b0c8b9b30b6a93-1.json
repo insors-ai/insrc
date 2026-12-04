@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-5302a424-dfb8-418d-a509-dce265705556",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T19:02:45.604Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9339fde7591079adb17a4a9dc4f53f88ca2b747471aa5f018d3c52b86c83d9c1",
+        "at": "2026-12-04T19:02:45.605Z",
+        "by": {
+          "id": "insrc:define",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T19:26:44.883Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved this design amendment adding Story s11 by choosing option A after it was presented."
+        }
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-e2b0c8b9b30b6a93-1",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "amendment": {
+      "type": "storyBoundary.addStory",
+      "storyId": "s11",
+      "internal": "Private implementation of s11: Say 'not checked' when a language's tools have moved on"
+    },
+    "rationale": "This builds on the existing Epic 'shared language coverage foundation for reviews' by adding one Story for version drift: unknown lockfile and manifest format versions, default commands that depend on the installed tool's version, and unfamiliar lock-like files. It touches what Story s1 (already built) lets a language describe, and what the approved designs of s2 (which projects are not checked) and s7 (which commands the build gate uses) say, so those need to be checked against it.",
+    "proposedBy": {
+      "workflow": "define",
+      "runId": "wf-1796410782187-vv8fms",
+      "storyId": "s11",
+      "stepId": "scope.assess"
+    },
+    "proposedAt": "2026-12-04T19:02:45.601Z"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md#version-drift-2026-12-04",
+      "quotedText": "each language lists the lockfile and manifest"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/unit.ts:44",
+      "quotedText": "readonly typecheckCommand: readonly string[] | null;"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/unit.ts:45",
+      "quotedText": "readonly testCommand: readonly string[] | null;"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/marker-catalogue.ts:35",
+      "quotedText": "marker('bun', 'JavaScript and TypeScript', 'bun.lock', 'bun.lockb'),"
+    }
+  ]
+}

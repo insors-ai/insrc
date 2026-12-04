@@ -1,0 +1,501 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796366012023-kutja2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T06:34:53.109Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 68856,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "epicSlug": "close-managed-temp-cleanup-containment-progress",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796366012023-kutja2",
+    "hldEffectiveHash": "ca74594f5a0600ee2fa1b85e9a010641394afa2a98f845f167a09351d16ece19",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Design the correction for the four approved managed temp cleanup defects in ISSUE-ed2fcb00f4ba0ee8, originating in managed temporary storage Story s2.",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "8b471890d310c4eb131eca3b339b0ec2460eb18a16fa5adc9348a862c62a18d3",
+        "at": "2026-12-04T06:34:58.109Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T06:59:05.864Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "298c6c0f6f0e0bef9acfdbca49f0f9a71024ccfe"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Design the correction for the four approved managed temp cleanup defects in ISSUE-ed2fcb00f4ba0ee8, originating in managed temporary storage Story s2."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "Correct four defects in the managed temp sweeper. Prove containment throughout native mutation, process large expired registered trees in bounded batches under one authority claim, retain scan progress between passes, and retire recovery records after durable settlement. Installations without a qualified mutation boundary continue to report observations and preserve payloads."
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "runManagedTempSweep",
+          "signature": "runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAttempt>",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "SweepDeps",
+              "purpose": "Authority, backend, policy, cancellation and live admission",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TempSweepAttempt",
+            "meaning": "Reports coverage, progress or the cause of a blocked attempt."
+          },
+          "errors": [
+            {
+              "type": "Blocked",
+              "condition": "Invalid binding or capacity sample"
+            }
+          ],
+          "preconditions": [
+            "Use current registered scope admission and the initial volume sample."
+          ],
+          "postconditions": [
+            "Rotate the first scope even after a full pass. Interleave bounded scope pages so a pressure backlog cannot monopolize the complete-endpoint budget.",
+            "Persist one acknowledged enumeration cursor per admitted scope with root identity and directory generation. Use a qualified seekable cursor within an unchanged generation. Reset on replacement or invalid cursor, report churn, and never convert discovery progress into eligibility. Prefer ready endpoints and let registered work proceed when the unregistered checkpoint pool is saturated."
+          ]
+        },
+        {
+          "name": "ManagedTempRemoval",
+          "signature": "ManagedTempRemoval.remove(observation: Candidate, proof: TempSubtreeProof): Promise<TempRemovalResult>",
+          "parameters": [
+            {
+              "name": "observation",
+              "type": "Candidate",
+              "purpose": "Exact S1 observation",
+              "optional": false
+            },
+            {
+              "name": "proof",
+              "type": "TempSubtreeProof",
+              "purpose": "Fresh complete evidence or an authority-authorized native page derived from a registered claim",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<TempRemovalResult>",
+            "meaning": "Reports removed, pending progress, protected, stale, or blocked."
+          },
+          "errors": [
+            {
+              "type": "Blocked",
+              "condition": "No verified mutation boundary"
+            },
+            {
+              "type": "Unresolved",
+              "condition": "Evidence or post-mutation durability is ambiguous"
+            }
+          ],
+          "preconditions": [
+            "A qualified backend must enforce containment for the entire mutation, including a retained descriptor after a namespace move. Use a dedicated managed filesystem rooted at the authority scope with no shared writable aliases and a kernel-enforced writer exclusion boundary during mutation. A mount ID, filesystem type, private mode under the same user, or an open-time path check alone provides insufficient evidence.",
+            "Verify live admission and claim, current mount and filesystem boundary, exact entries, and protected descendants. Recover only after prior worker and native actor drain."
+          ],
+          "postconditions": [
+            "Use the original registered claim across all pages. Preserve exact unregistered observation and 24-hour proof requirements.",
+            "Only the authority may settle the claim after exact final path and receipt verification. After durable settlement, retire matching records with bounded reconciliation on restart."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Stability checkpoint",
+        "change": "field-add",
+        "details": "One filesystem checkpoint owned by the sweep holds one rotating first-scope key and at most one bounded top-level continuation per admitted scope. Each continuation carries root identity, listing generation, and last durably acknowledged page position. On read of an existing checkpoint without these fields, keep comparable candidate observations, initialize enumeration safely, and resume fair service.",
+        "callSites": [
+          "src/daemon/managed-temp-stability.ts",
+          "src/daemon/managed-temp-sweep.ts"
+        ]
+      },
+      {
+        "entity": "Registered cleanup claim",
+        "change": "invariant-change",
+        "details": "One authority claim owns zero or one active quarantine and one bounded durable progress record across all batches of its original registered entry. A page is never a separate claim or proof of unregistered age. Record exact batch intent before mutation and accept durable progress only from the qualified actor once verified. If a crash leaves an ambiguous batch, preserve its fence. Bound work per pass, reject changed identities, and retain pin and lease exclusions throughout.",
+        "callSites": [
+          "src/shared/managed-temp-ownership.ts",
+          "src/daemon/managed-temp-removal.ts"
+        ]
+      },
+      {
+        "entity": "Claim recovery records",
+        "change": "invariant-change",
+        "details": "A claim owns at most one active journal, manifest and receipt set plus a bounded progress record where needed. The authority commits settlement first. The remover then retires positively settled records using verified control-directory handles. A bounded reconciler handles crash leftovers only after positive claim absence under the scope guard. Preserve records for unknown, live or unresolved claims. Apply the same conservative rule to legacy records.",
+        "callSites": [
+          "src/daemon/managed-temp-removal.ts",
+          "src/shared/managed-temp-ownership.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Namespace proof cannot be held through mutation",
+          "detection": "The runtime cannot establish or retain the scope's qualified mount and mandatory writer boundary.",
+          "response": "Return a disabled or protected result before rename or unlink. Retain any existing fence. Never substitute ordinary recursive removal.",
+          "userImpact": "Unqualified installations continue observing usage but cannot reclaim affected payloads.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A batch or claim is ambiguous after interruption",
+          "detection": "Recovery compares the durable intent, native evidence and current scope and quarantine identities after the prior actor drains.",
+          "response": "Resume an exactly verified batch once. Keep uncertain data and its claim fenced.",
+          "userImpact": "Later sweeps can reclaim confirmed work and report unresolved data.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Scope generation or listing cursor changed",
+          "detection": "Fingerprints or cursor validation differ when the next page reopens.",
+          "response": "Discard only the affected discovery cursor, invalidate uncertain proofs and continue independently with other scopes.",
+          "userImpact": "A changing directory may delay its own cleanup.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Control record retirement fails",
+          "detection": "An unlink or control-directory sync after authority settlement fails.",
+          "response": "Log a scoped fault and queue bounded retry using positive claim absence. Never consume a receipt for a different or pending claim.",
+          "userImpact": "Residual records are retained until safe retry.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Registered inactive cache with more than 256 children",
+          "expected": "On a qualified backend, eventually settle using bounded pages under the same claim, with no 24-hour delay added to registered retention."
+        },
+        {
+          "input": "Large stable root, full checkpoint pool, and a busy first project",
+          "expected": "Later admitted scopes and the suffix beyond the first 4,096 names receive service across sweeps, including after restart."
+        },
+        {
+          "input": "Exactly 85% usage",
+          "expected": "Normal policy still admits only eligible registered work."
+        },
+        {
+          "input": "Old native v1 claim with partial quarantine",
+          "expected": "Preserve the existing fence unless exact recovery through a qualified backend is proven."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Only S1 guards can grant, recover or settle exact claims. Pins, leases and launch ownership remain authoritative.",
+          "source": "c2"
+        },
+        {
+          "text": "Unregistered selection requires pressure and two complete comparable endpoints a full day apart.",
+          "source": "c3"
+        },
+        {
+          "text": "Recovery preserves ambiguous state and mount boundaries. Metrics and eligibility remain independent of notification delivery.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Repository test coordinator with Node test runner, isolated authority fixtures, and the native mount qualification suite",
+      "testLevels": [
+        {
+          "level": "integration",
+          "purpose": "Verify issue outcomes and inherited guards across actor and worker restart",
+          "subjects": [
+            "Held-handle namespace move and substitution are blocked by a qualified mutation domain",
+            "Large registered tree resumes bounded cleanup under one authority claim",
+            "Full passes alternate first scope and wide roots resume after restart",
+            "Durable settlement retires only its own records and restart retries interrupted retirement",
+            "Legacy claims, lease and pin races, unchanged age and pressure boundaries"
+          ],
+          "fixturesNeeded": [
+            "Isolated filesystem instrumented to attempt namespace changes during mutation",
+            "Expired registered tree with more than 256 children and multiple sweep scopes",
+            "Oversized root, full checkpoint and control-store failure fixtures",
+            "Controlled actor interruption before and after authority settlement"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Qualify the deployment boundary before enabling mutation",
+          "subjects": [
+            "Native runtime qualification for exact filesystem and mandatory mutation boundary"
+          ],
+          "fixturesNeeded": [
+            "Dedicated scope filesystem and a kernel-enforced writer boundary matching the target deployment"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Held-handle namespace move and substitution are blocked by a qualified mutation domain",
+            "Native runtime qualification for exact filesystem and mandatory mutation boundary"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Large registered tree resumes bounded cleanup under one authority claim",
+            "Legacy claims, lease and pin races, unchanged age and pressure boundaries"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Full passes alternate first scope and wide roots resume after restart"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Durable settlement retires only its own records and restart retries interrupted retirement",
+            "Legacy claims, lease and pin races, unchanged age and pressure boundaries"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The context bundle locates ManagedTempRemoval and the sweep service. The originating S2 build qualifies v1 by platform and mount, uses v2 stability checkpoints, and leaves recovery files after settlement. Existing live or ambiguous v1 claims may remain.",
+      "stateAfter": "A qualified actor verifies the runtime mutation boundary. Per-scope discovery cursors and bounded per-claim progress survive restart. Durable claim settlement is followed by verifiable recovery-record retirement.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Read the existing registry and checkpoint versions before attempting work. Initialize new cursor fields lazily and keep comparable completed observations.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Read existing claim recovery files conservatively. Retain pending or ambiguous state. Require recorded qualification for the exact mutation path before any destructive operation on a legacy or new claim.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Commit new progress durably under the original claim and retire records only after settlement. An older daemon may resume serving but must keep cleanup disabled if its actor cannot understand pending progress or the required isolation.",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "External lease, release, pin and temp-resolution APIs retain their request and response shapes. Upgrading requires no payload rewrite. Older cleanup actors must stay disabled until newer unresolved progress is settled or an explicitly supported recovery path is available.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Qualified mutation domain and resumable fenced claims",
+        "oneLineSummary": "Reuse authority fencing and require a kernel-enforced mutation boundary before destructive work.",
+        "approach": "Keep the existing owner and claim contracts. Admit mutation only where a qualified host binding proves a managed scope cannot be escaped and excludes conflicting writers during the actor's operation. Persist bounded traversal and retirement progress with the existing authority and checkpoint owners. An ordinary shared mount remains observable and reports why destructive capability is disabled.",
+        "pros": [
+          "Closes the containment gap without trusting repeated pathname checks.",
+          "Reuses claims and existing scan checkpoints.",
+          "Large registered entries can make verified progress where mutation is qualified."
+        ],
+        "cons": [
+          "An existing shared-mount installation needs positive containment qualification before automatic removal can run."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Isolated storage provisioned for each allocation",
+        "oneLineSummary": "Use a separately owned storage object for every payload allocation and retire it as a unit.",
+        "approach": "Have an authority-controlled provisioner allocate and isolate every payload in its own managed storage object. Use the provider's lifecycle to destroy the object after the normal claim. Existing shared directories would require explicit migration and producer adaptation.",
+        "pros": [
+          "Reduces application-level recursive mutation and simplifies exact ownership of new storage objects."
+        ],
+        "cons": [
+          "Changes allocation infrastructure and migration across all managed producers.",
+          "Requires a qualified storage provider and migration before existing caches can be reclaimed."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Requires a broader storage and producer migration to handle existing payloads."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "Which deployment can provide the required runtime mutation proof? The current S1 authority enforces a shared backing-device binding for scope roots. A dedicated-scope filesystem needs an explicit S1 compatibility decision and real qualification before it is admitted. The corrective build must keep the old destructive path disabled unless it proves an approved compatible boundary."
+    ],
+    "sequenceDefinition": {
+      "id": "cleanup-claim-recovery",
+      "narrative": "The sweep acquires one authority claim and uses it across bounded native batches. Authority settlement precedes retirement of the recovery records.",
+      "participants": [
+        {
+          "id": "sweep",
+          "label": "Sweep worker",
+          "description": "Measures the volume and schedules bounded candidate work."
+        },
+        {
+          "id": "authority",
+          "label": "Scope authority",
+          "description": "Owns claims and verifies proof of settlement."
+        },
+        {
+          "id": "native",
+          "label": "Native actor",
+          "description": "Mutates only inside the qualified boundary and returns exact progress."
+        },
+        {
+          "id": "records",
+          "label": "Control records",
+          "description": "Hold acknowledged batch intent, progress, and final receipt."
+        }
+      ],
+      "messages": [
+        {
+          "from": "sweep",
+          "to": "authority",
+          "label": "Check current scope and claim",
+          "description": "Verify admission, exact candidate ownership and the required isolation.",
+          "kind": "call"
+        },
+        {
+          "from": "authority",
+          "to": "records",
+          "label": "Persist claim and batch intent",
+          "description": "Record the exact authorized work before mutation.",
+          "kind": "call"
+        },
+        {
+          "from": "authority",
+          "to": "native",
+          "label": "Execute or resume a bounded batch",
+          "description": "Use the same claim across batches and reject uncertain state.",
+          "kind": "call"
+        },
+        {
+          "from": "native",
+          "to": "records",
+          "label": "Publish durable progress or final receipt",
+          "description": "Keep the claim protected through incomplete or ambiguous work.",
+          "kind": "call"
+        },
+        {
+          "from": "native",
+          "to": "authority",
+          "label": "Return verified progress",
+          "description": "Report progress or provide the exact final receipt.",
+          "kind": "return"
+        },
+        {
+          "from": "authority",
+          "to": "records",
+          "label": "Commit final settlement",
+          "description": "Verify final namespace condition and receipt before retiring the authority claim.",
+          "kind": "call"
+        },
+        {
+          "from": "sweep",
+          "to": "records",
+          "label": "Retire settled recovery evidence",
+          "description": "Retry bounded cleanup after restart using positive claim absence.",
+          "kind": "call"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone sized defect. The originating epic is documented as a dependency.",
+      "storiesCovered": [],
+      "findings": "S1 provides positive absence and fenced claims. S2 provides retention, checkpoints, the native actor and worker recovery.",
+      "sources": [
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md",
+        "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/BUILD.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/ISSUE.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/shared/managed-temp-ownership.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-sweep.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-stability.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-removal.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "https://man7.org/linux/man-pages/man2/rename.2.html"
+    }
+  ]
+}

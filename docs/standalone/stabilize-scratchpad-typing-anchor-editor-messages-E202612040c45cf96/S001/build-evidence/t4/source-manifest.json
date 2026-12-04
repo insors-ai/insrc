@@ -1,0 +1,12 @@
+{
+  "vscode-plugin/src/panels/scratch-compile-engine.ts": "0ccda2f5c71f340cac0b058c591d902ce86d4de1414d6ed2cfe4784191dae686",
+  "vscode-plugin/src/panels/scratch-compile-client.ts": "6cecaae323b2c985be87e536222f11c8f94a6e2618a641c0bb484262213dd159",
+  "vscode-plugin/src/panels/scratch-compile-protocol.ts": "baf07fdc3476cfe0d397a3f365264917b9ffd5897b05fef1766e105d83955314",
+  "vscode-plugin/src/panels/scratch-markdown-codec.ts": "312a30278d57d3d02f40076ac48fa52e36162398eb8bd6aadbb7af6e98a3f6c2",
+  "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "b83aa9008993477ef695875fc24655a5e4b9eb7a43e4f08a6c0eb46c820506a1",
+  "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts": "f78fc82649132050fcc1f197d91006ddb78f76f9baf33c3e1a1f286214216abd",
+  "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "0aa43effaaa69fd759bbdacbdd9e55e4c0184a8d3128316143373a20d861b076",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-compile-probe-worker.ts": "dcfff347c4e00776357fd116ddcd06ba7c6d375e57aa2fbaee5fff982d6ff7e6",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "73dbb4fe60cee0fd116552b4c28ea58c82b5a3c806d5f3044ff0f523c9c994bb",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts": "9b0732e82e4e92074edd9c0a92265d59d7a522756829288f21312742c08d429d"
+}

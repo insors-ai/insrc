@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+ok 1 - ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+  ---
+  duration_ms: 3268.772713
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+ok 2 - ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+  ---
+  duration_ms: 0.109062
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3421.743915

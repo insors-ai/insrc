@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp,readFile,writeFile,rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath,pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
+import { nativeBrowserAction } from './fixtures/scratch-native-cdp.js';
+import { scratchHostWorkerBytes } from './fixtures/scratch-host-worker-bundle.js';
+import { createScratchHostValidator } from '../scratch-validation-host.js';
+import { ScratchDocumentController,scratchDigest } from '../scratch-editor-provider.js';
+import { ScratchRecoveryStore } from '../scratch-editor-recovery.js';
+import type { ScratchHostToEditor } from '../scratch-editor-protocol.js';
+let result:Promise<any>|undefined;
+async function qualify(){
+ const chrome=process.env['INSRC_CHROME_BIN']??['/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);assert.ok(chrome,'Chrome required');
+ const dir=await mkdtemp(join(tmpdir(),'scratch-deferred-compile-'));
+ try{
+  await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-deferred-compile-browser.ts',import.meta.url))],outfile:join(dir,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
+  await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-compile-probe-worker.ts',import.meta.url))],outfile:join(dir,'compile-probe.js'),bundle:true,platform:'browser',conditions:['worker'],format:'iife',target:'chrome120',logLevel:'silent'});
+  const probe=await readFile(join(dir,'compile-probe.js'),'utf8');await writeFile(join(dir,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script type="application/json" id="scratch-compile-probe">'+JSON.stringify(probe).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
+  const output=await runScratchBrowser(chrome,dir,'scratch-result','',async port=>{
+   const act=(selector:string,options:Parameters<typeof nativeBrowserAction>[2])=>nativeBrowserAction(port,selector,options);
+   for(let index=0;index<3;index++){
+    const end=Date.now()+30000;while(!(await act('body',{mode:'observe',expression:`return globalThis.compileReady===${index};`})).value){assert.ok(Date.now()<end,'fixture ready '+index);await new Promise(r=>setTimeout(r,20));}
+    await act('.ProseMirror > p',{expression:"el.scrollIntoView({block:'center'});return true;"});
+    await act('.ProseMirror > p',{click:true,keys:[{key:'End'}],text:' '});
+    await act('.ProseMirror',{keys:[{key:'b',ctrl:true}],text:'boldTyped',afterTextKeys:[{key:'b',ctrl:true}]});
+    for(let edit=0;edit<20;edit++)await act('.ProseMirror',{text:'z'});
+    await act('.milkdown-code-block',{expression:"el.scrollIntoView({block:'center'});return true;"});
+    await act('.cm-content',{click:true,keys:[{key:'End'}],text:' codeTyped'});
+    await act('.ProseMirror td p',{expression:"el.scrollIntoView({block:'center'});return true;"});
+    await act('.ProseMirror td p',{click:true,keys:[{key:'End'}],text:'tableTyped'});
+    await act('body',{expression:`globalThis.compileDone=${index};return true;`});
+   }
+  });
+  const match=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(output);assert.ok(match,output);const data=JSON.parse(match[1]!.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+  const workerPath=join(dir,'host.cjs');await writeFile(workerPath,await scratchHostWorkerBytes());
+  for(const [index,row]of data.rows.entries()){
+   const host=createScratchHostValidator(workerPath),store=new ScratchRecoveryStore(join(dir,`recovery-${index}`));let native={version:1,markdown:row.source},applies=0;const messages:ScratchHostToEditor[]=[],warnings:string[]=[];const uri=pathToFileURL(join(dir,`note-${index}.md`)).href;
+   const controller=new ScratchDocumentController({read:()=>native,retainDraft:d=>store.retain(uri,d),draftApplied:async d=>{await store.clearApplied(uri,d);},validation:host.client,admit:(source,draft,base,identity)=>host.client.run({source,draft,baseKey:`${base.version}:${base.digest}`,identity}),warn:message=>warnings.push(message),applyEdit:async edit=>{applies++;native={version:native.version+1,markdown:native.markdown.slice(0,edit.start)+edit.text+native.markdown.slice(edit.end)};controller.documentChanged();return true;}});
+   const pane=`host_${index}`,draft={type:'draft' as const,paneSessionId:pane,draftSeq:row.frames,editId:`edit_${row.frames}`,baseVersion:1,baseDigest:scratchDigest(row.source),markdown:row.markdown,apply:false};
+   try{await host.client.ready;controller.addPane(pane,message=>{messages.push(message);},false);await controller.receive(pane,draft);assert.equal(native.markdown,row.source);assert.equal(applies,0,'compiled text alone cannot apply');await controller.receive(pane,{...draft,apply:true});await controller.flush();assert.equal(native.markdown,row.markdown,JSON.stringify({name:row.name,messages,warnings}));assert.equal(applies,1);assert.ok(messages.some(m=>m.type==='apply-ack'));assert.equal(messages.some(m=>m.type==='conflict'),false);row.hostProof=true;}finally{await controller.dispose();await host.dispose();}
+  }
+  const evidence=process.env['INSRC_COMPILE_EVIDENCE'];if(evidence)await writeFile(evidence,JSON.stringify(data,null,2));return data;
+ }finally{await rm(dir,{recursive:true,force:true});}
+}
+const get=()=>result??=qualify();
+test('ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation',async()=>{const data=await get();assert.equal(data.rows.length,3);for(const row of data.rows){assert.ok(row.frames>=22);assert.equal(row.before.parse,1);assert.equal(row.before.serialize,0);assert.equal(row.before.intent,0);assert.equal(row.actualIntent,row.expectedIntent);assert.equal(row.hostProof,true);assert.equal(row.packaged,true);assert.equal(row.nonrepresentableRefused,true);}});
+test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});

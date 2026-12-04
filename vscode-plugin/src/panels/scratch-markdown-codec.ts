@@ -1,7 +1,7 @@
 /** The parsing half of the pinned editor configuration. No EditorView/DOM is
  * created here; both the pane and its worker use these exact vendor schemas. */
 import { Clock, Container, Ctx, type MilkdownPlugin } from '@milkdown/kit/ctx';
-import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx, nodesCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core';
+import { Editor, config, init, schema, parser, serializer, parserCtx, serializerCtx, schemaCtx, nodesCtx, remarkStringifyOptionsCtx } from '@milkdown/kit/core';
 import { schema as commonmarkSchema, remarkAddOrderInListPlugin, remarkInlineLinkPlugin,
   remarkLineBreak, remarkHtmlTransformer, remarkMarker, remarkPreserveEmptyLinePlugin, paragraphSchema } from '@milkdown/kit/preset/commonmark';
 import { schema as gfmSchema, remarkGFMPlugin } from '@milkdown/kit/preset/gfm';
@@ -9,7 +9,7 @@ import { imageBlockSchema, remarkImageBlockPlugin } from '@milkdown/kit/componen
 import { latex } from '@milkdown/crepe/feature/latex';
 import type { Node as ProseNode, Schema } from '@milkdown/kit/prose/model';
 import type { ScratchMarkdownCodec } from './scratch-markdown.js';
-import type { ScratchCodecProof } from './scratch-validation-client.js';
+import { SCRATCH_CODEC_VERSION, type ScratchCodecProof } from './scratch-validation-client.js';
 
 /** Crepe exposes its LaTeX feature registration, but not its schema plugins.
  * Collect its declarative $nodeSchema/$remark groups through that public API.
@@ -118,23 +118,29 @@ function sameScratchDocument(left: ProseNode, right: ProseNode): boolean {
 
 /** Qualification hashes come from the actual executing codec, including for
  * refused sources. No document or serialized note is returned to the caller. */
-export async function scratchCodecProof(codec: ScratchMarkdownCodec<ProseNode>, source: string, actualDraft: ProseNode): Promise<ScratchCodecProof> {
-  // Include every declarative flag/default/DOM rule. Callback semantics are
-  // compared through the actual parsing and serialization corpus below.
+export async function scratchSchemaFingerprint(model: Schema): Promise<string> {
   const shape = (types: Record<string, { spec: object }>): unknown => Object.entries(types).map(([name, type]) => [name, JSON.stringify(type.spec, (_key, value: unknown) => typeof value === 'function' ? undefined : value)]);
-  const parsedSource = codec.parse(source);
-  const model = parsedSource.type.schema;
-  return { schema: await digestText(JSON.stringify([shape(model.nodes), shape(model.marks)])),
+  return digestText(JSON.stringify([shape(model.nodes), shape(model.marks)]));
+}
+/** Journal compatibility includes the configured-codec semantic revision as well
+ * as declarative schema flags. Bump SCRATCH_CODEC_VERSION for codec changes. */
+export async function scratchJournalCodecFingerprint(model: Schema): Promise<string> {
+  return digestText(`${SCRATCH_CODEC_VERSION}:${await scratchSchemaFingerprint(model)}`);
+}
+export async function scratchCodecProof(codec: ScratchMarkdownCodec<ProseNode>, source: string, actualDraft: ProseNode): Promise<ScratchCodecProof> {
+  const parsedSource = codec.parse(source), model = parsedSource.type.schema;
+  return { schema: await scratchSchemaFingerprint(model),
     sourceIntent: await scratchIntentDigest(parsedSource, model), sourceSerialized: await digestText(codec.serialize(parsedSource)),
     draftIntent: await scratchIntentDigest(actualDraft, model), draftSerialized: await digestText(codec.serialize(actualDraft)) };
 }
+export interface ScratchConfiguredMarkdownCodec extends ScratchMarkdownCodec<ProseNode> { readonly schema: Schema }
 
-export function scratchConfiguredCodec(ctx: Ctx): ScratchMarkdownCodec<ProseNode> {
-  return { parse: ctx.get(parserCtx), serialize: ctx.get(serializerCtx),
+export function scratchConfiguredCodec(ctx: Ctx): ScratchConfiguredMarkdownCodec {
+  return { schema: ctx.get(schemaCtx), parse: ctx.get(parserCtx), serialize: ctx.get(serializerCtx),
     equivalent: (left, right) => left.eq(right) || sameScratchDocument(left, right) };
 }
 
-export async function createScratchBackgroundCodec(): Promise<ScratchMarkdownCodec<ProseNode>> {
+export async function createScratchBackgroundCodec(): Promise<ScratchConfiguredMarkdownCodec> {
   const registration = new ParsingRegistration(); latex(registration, {});
   const ctx = new Ctx(new Container(), new Clock());
   const plugins: MilkdownPlugin[] = [schema, parser, serializer, init(Editor.make()), config(configureScratchSchema),

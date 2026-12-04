@@ -98,7 +98,15 @@ export async function nativeBrowserAction(port: number, selector: string, option
         const found=await call('Runtime.evaluate',{...identity,returnByValue:true,awaitPromise:true,expression:`(async()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;if(${Boolean(options.click||options.hover||options.dropFile)}){const before=el.getBoundingClientRect();if(before.top<0||before.bottom>innerHeight||before.left<0||before.right>innerWidth){el.scrollIntoView({block:'center',inline:'center'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}}const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`},context.sessionId).catch(error=>{if(observing&&options.contextFence)throw error;return undefined;});
         const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
         const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{...identity,returnByValue:true,awaitPromise:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
-        if(observing){const value=await evaluate(options.expression??'return {text:el.textContent,value:el.value,focused:document.activeElement===el};');return {value,contextFence:context.uniqueId};}
+        if(observing){
+          try{const value=await evaluate(options.expression??'return {text:el.textContent,value:el.value,focused:document.activeElement===el};');return {value,contextFence:context.uniqueId};}
+          catch(error){
+            // An unfenced observation may race initial navigation between its
+            // existence probe and evaluation. No input was delivered to retry.
+            if(!options.contextFence&&error instanceof Error&&/uniqueContextId not found|Cannot find context with specified id|Execution context was destroyed/.test(error.message))continue;
+            throw error;
+          }
+        }
         const point=options.click ? await evaluate(`
           const candidates=[];
           const add=r=>{if(r.width>0&&r.height>0){candidates.push({x:r.left+Math.min(8,r.width/2),y:r.top+r.height/2});candidates.push({x:r.left+r.width/2,y:r.top+r.height/2});}};

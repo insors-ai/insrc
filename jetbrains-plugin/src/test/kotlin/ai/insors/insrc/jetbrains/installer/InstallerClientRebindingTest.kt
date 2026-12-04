@@ -11,6 +11,7 @@ import ai.insors.insrc.jetbrains.daemon.DaemonRpc
 import ai.insors.insrc.jetbrains.daemon.DaemonStatusResult
 import ai.insors.insrc.jetbrains.daemon.RegistrationResult
 import ai.insors.insrc.jetbrains.debug.DebugStatusCardReader
+import ai.insors.insrc.jetbrains.debug.DebugStatusRefresh
 import ai.insors.insrc.jetbrains.host.AiHost
 import ai.insors.insrc.jetbrains.host.AiHostAdapter
 import ai.insors.insrc.jetbrains.host.AiHostKind
@@ -87,6 +88,28 @@ class InstallerClientRebindingTest {
         assertNull(retired.version)
         val newCard = DebugStatusCardReader(status = { DaemonStatusResult.Stopped }, pid = { error("must not read the legacy PID") }).bind { binding }.read()
         assertEquals(current.selected.releaseId, newCard.version)
+
+        val background = ArrayDeque<Runnable>()
+        val ui = ArrayDeque<Runnable>()
+        val versions = mutableListOf<String>()
+        var bindingChanged: (() -> Unit)? = null
+        val reader = DebugStatusCardReader(status = { DaemonStatusResult.Stopped }).bind { binding }
+        binding = previous
+        DebugStatusRefresh({ binding }, { listener ->
+            bindingChanged = listener
+            AutoCloseable { bindingChanged = null }
+        }, reader::read, { background.add(it) }, { ui.add(it) }) { model -> model?.version?.let(versions::add) }.use { refresh ->
+            refresh.attach()
+            background.removeFirst().run() // Old read is complete, but its render is still queued.
+            binding = current
+            requireNotNull(bindingChanged)()
+            while (ui.isNotEmpty()) ui.removeFirst().run()
+            assertTrue(versions.isEmpty())
+            background.removeFirst().run()
+            while (ui.isNotEmpty()) ui.removeFirst().run()
+            assertEquals(listOf(current.selected.releaseId), versions)
+        }
+        assertNull(bindingChanged)
 
         val host = fixtureHost()
         val queued = ArrayDeque<Runnable>()

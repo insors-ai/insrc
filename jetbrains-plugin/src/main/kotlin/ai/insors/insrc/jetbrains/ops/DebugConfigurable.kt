@@ -4,9 +4,14 @@ import ai.insors.insrc.jetbrains.debug.DebugPageHost
 import ai.insors.insrc.jetbrains.debug.DebugSection
 import ai.insors.insrc.jetbrains.debug.DebugStatusCardModel
 import ai.insors.insrc.jetbrains.debug.DebugStatusCardReader
+import ai.insors.insrc.jetbrains.debug.DebugStatusRefresh
 import ai.insors.insrc.jetbrains.debug.LogEditorSection
 import ai.insors.insrc.jetbrains.debug.McpDebugSection
 import ai.insors.insrc.jetbrains.ui.InsrcCollapsible
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.components.service
 import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.ui.Messages
 import com.intellij.ui.components.JBList
@@ -53,7 +58,35 @@ class DebugConfigurable : InsrcOpsConfigurable(), DebugPageHost {
 
     private fun statusSection(): DebugSection = object : DebugSection {
         override fun title(): String = "Daemon status"
-        override fun component(): JComponent = statusCard(statusReader.read())
+        override fun component(): JComponent {
+            val daemon = service<ManagedDaemonService>()
+            val app = ApplicationManager.getApplication()
+            return object : JPanel() {
+                init {
+                    layout = BoxLayout(this, BoxLayout.Y_AXIS)
+                    alignmentX = Component.LEFT_ALIGNMENT
+                    add(row("", "Reading daemon status…"))
+                }
+
+                private val refresh = DebugStatusRefresh({ daemon.state().binding }, daemon::onBindingChange, statusReader::read,
+                    { app.executeOnPooledThread(it) }, { app.invokeLater(it, ModalityState.any()) }) { model ->
+                    removeAll()
+                    add(if (model == null) row("", "Reading daemon status…") else statusCard(model))
+                    revalidate()
+                    repaint()
+                }
+
+                override fun addNotify() {
+                    super.addNotify()
+                    refresh.attach()
+                }
+
+                override fun removeNotify() {
+                    refresh.close()
+                    super.removeNotify()
+                }
+            }
+        }
     }
 
     private fun statusCard(model: DebugStatusCardModel): JComponent {

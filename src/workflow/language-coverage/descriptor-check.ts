@@ -19,12 +19,12 @@ const KNOWN_SCHEMA_VERSIONS: readonly unknown[] = [DESCRIPTOR_SCHEMA_VERSION];
 const PROVIDED_SCHEMES: readonly unknown[] = ['semver', 'go-module', 'custom'] satisfies readonly VersionSchemeId[];
 /** Each is added, with its tests, by the language epic that needs it. */
 const LATER_SCHEMES: readonly unknown[] = ['pep440', 'maven', 'nuget', 'gem'] satisfies readonly VersionSchemeId[];
-const HOOK_NAMES = ['readGraph', 'resolveWithTooling', 'compareVersions'] as const;
+export const HOOK_NAMES = ['readGraph', 'resolveWithTooling', 'compareVersions'] as const;
 const GRAPH_HOOKS: Readonly<Record<string, (typeof HOOK_NAMES)[number]>> = { files: 'readGraph', tooling: 'resolveWithTooling' };
 
-type Fields = Record<string, unknown>;
+export type Fields = Record<string, unknown>;
 
-const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value);
+export const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isWord = (value: unknown): value is string => typeof value === 'string' && value.length > 0;
 const isAbsent = (value: unknown): boolean => value === undefined || value === null || value === '';
 const hasSeparator = (value: string): boolean => value.includes('/') || value.includes('\\');

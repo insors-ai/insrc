@@ -23,13 +23,14 @@ void(async()=>{
   const audit:any[]=[],url=URL.createObjectURL(new Blob([probe],{type:'text/javascript'})),worker=new Worker(url);
   const compiler=new ScratchCompileClient({post:value=>worker.postMessage(value),listen:(message,error)=>{const receive=(event:MessageEvent)=>{if(event.data?.type==='compile-audit')audit.push(event.data);else message(event.data);};const failed=()=>error();worker.addEventListener('message',receive);worker.addEventListener('error',failed);worker.addEventListener('messageerror',failed);return()=>{worker.removeEventListener('message',receive);worker.removeEventListener('error',failed);worker.removeEventListener('messageerror',failed);};},terminate:()=>{worker.terminate();URL.revokeObjectURL(url);}});
   const production=createScratchBrowserCompiler(trusted),validator=createScratchBrowserValidator(trusted);
-  const pane=new ScratchEditorPane(root,{paneSessionId:`fixture_${index}`,post:message=>{if(message.type==='asset-request'&&message.action==='resolve-image')queueMicrotask(()=>{void pane.receive({type:'asset-result',paneSessionId:`fixture_${index}`,requestId:message.requestId,href:message.href,displayUrl:message.href});});}});
+  const posted:any[]=[];
+  const pane=new ScratchEditorPane(root,{paneSessionId:`fixture_${index}`,post:message=>{posted.push(message);if(message.type==='asset-request'&&message.action==='resolve-image')queueMicrotask(()=>{void pane.receive({type:'asset-result',paneSessionId:`fixture_${index}`,requestId:message.requestId,href:message.href,displayUrl:message.href});});}});
   let active=false,sequence=0;const frames:ScratchJournalFrame[]=[],pending:Promise<void>[]=[];
   const fingerprint=await compiler.ready;ensure(await production.ready===fingerprint,'packaged and instrumented fingerprint');
   const header:ScratchJournalHeader={type:'journal-open',schemaVersion:2,documentUri:`file:///fixture/${item.name}.md`,windowSessionId:'fixture_window',paneSessionId:`fixture_${index}`,epoch:`epoch_${index}`,codecFingerprint:fingerprint,baseVersion:1,baseDigest:await scratchBrowserDigest(item.source),startSeq:0,markdown:item.source};
   const{type:_,markdown:__,startSeq:___,...identity}=header;
   const mirror=(transaction:Transaction)=>{if(!active||!transaction.docChanged||scratchHeadingIdsOnly(transaction))return;
-   const frame:ScratchJournalFrame={...identity,type:'journal-frame',fromSeq:sequence,toSeq:++sequence,editId:`edit_${sequence}`,steps:transaction.steps.map(step=>step.toJSON())};frames.push(frame);const job=compiler.mirror(frame);void job.catch(()=>{});pending.push(job);
+   const frame:ScratchJournalFrame={...identity,type:'journal-frame',fromSeq:sequence,toSeq:++sequence,editId:`edit_${sequence}`,steps:transaction.steps.map(step=>step.toJSON())};frames.push(frame);pane['state']!.reserve(frame,pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx).state.doc));pane['flusher'].changed();const job=compiler.mirror(frame);void job.catch(()=>{});pending.push(job);
   };
   try{
    await pane.receive({type:'document-state',paneSessionId:`fixture_${index}`,version:1,digest:header.baseDigest,markdown:item.source,locked:false});
@@ -37,17 +38,31 @@ void(async()=>{
    pane['observer']!.deactivate(); // isolate the inactive compiler foundation from the legacy eager observer
    const view=crepe!.editor.action(ctx=>ctx.get(editorViewCtx)),dispatch=view.props.dispatchTransaction;
    view.setProps({dispatchTransaction:transaction=>{const before=view.state.doc;if(dispatch)dispatch.call(view,transaction);else view.updateState(view.state.applyTransaction(transaction).state);if(view.state.doc!==before)mirror(transaction);}});ensure(await scratchJournalCodecFingerprint(view.state.schema)===fingerprint,'live configured schema fingerprint');
-   await compiler.begin(header);await production.begin(header);await validator.ready;
+   await compiler.begin(header);await production.begin(header);await validator.ready;pane['state']!.beginPendingEpoch(header);
    active=true;Object.assign(globalThis,{compileReady:index,compileDone:-1});await wait(()=>(globalThis as any).compileDone===index,'trusted body code and table inputs');
    for(const job of pending)await job;await wait(()=>audit.some(a=>a.after==='mirrored'&&a.throughSeq===sequence),'all mirrors audited');
    const before=audit.filter(a=>a.after==='mirrored').at(-1).counts;ensure(before.parse===1&&before.serialize===0&&before.equivalent===0&&before.intent===0&&before.digest===3,'zero full-document work during mirrors '+JSON.stringify(before));
    const checkpoint={...identity,type:'journal-checkpoint' as const,draftSeq:sequence,editId:`edit_${sequence}`,admissionVersion:1,admissionDigest:header.baseDigest};
-   const compiled=await compiler.compile(checkpoint);ensure(compiled.allowed,'compiled candidate allowed');if(!compiled.allowed)throw Error(compiled.reason);
+   ensure(pane['state']!.compiledMarkdown===undefined,'reserved candidate has no old Markdown recovery snapshot');
+   let requested:ReturnType<typeof compiler.compile>|undefined;
+   pane['observer']={...pane['observer']!,expedite:captured=>{if(captured!==sequence)return false;requested=compiler.compile(checkpoint);return true;}};
+   view.dom.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,bubbles:true,cancelable:true}));
+   ensure(requested,'actual Save action expedites its captured reserved generation');
+   ensure(!posted.some(message=>message.type==='save'),'Save cannot post before compile/proof/ack');
+   const compiled=await requested!;ensure(compiled.allowed,'compiled candidate allowed');if(!compiled.allowed)throw Error(compiled.reason);
+   ensure(pane['state']!.checkpoint(checkpoint,view.state.doc,compiled.markdown),'fill reserved identity without creating another edit');
+   ensure(pane['state']!.validating(sequence,1,header.baseDigest),'independent proof admission');
    const actualIntent=await scratchIntentDigest(view.state.doc,view.state.schema);ensure(compiled.expectedIntent===actualIntent,'worker replay matches actual live document intent');
    if(item.name==='CRLF-rich')ensure(!/(?<!\r)\n/.test(compiled.markdown),'preserve CRLF');
    for(const frame of frames)await production.mirror(frame);const packaged=await production.compile(checkpoint);ensure(packaged.allowed&&packaged.markdown===compiled.markdown&&packaged.expectedIntent===actualIntent,'actual packaged compiler fidelity');
    const proofIdentity={paneSessionId:header.paneSessionId,draftSeq:sequence,editId:`edit_${sequence}`,baseVersion:1,baseDigest:header.baseDigest};
    const proof=await validator.run({source:item.source,draft:compiled.markdown,baseKey:`1:${header.baseDigest}`,expectedIntent:actualIntent,identity:proofIdentity,qualification:true});ensure(proof.allowed&&proof.ticket,'separate configured-codec proof required '+JSON.stringify({name:item.name,proof,source:item.source,draft:compiled.markdown,actual:view.state.doc.toJSON(),parsed:crepe!.editor.action(ctx=>scratchConfiguredCodec(ctx).parse(compiled.markdown).toJSON())}));
+   ensure(pane['flusher'].waiting&&!posted.some(message=>message.type==='save'),'completed proof does not finish Save');
+   pane['validator']=validator;pane['candidateProof']=proof.ticket;ensure(validator.acceptCandidate(proof.ticket),'browser proof acceptance');
+   ensure(pane['state']!.authorize(sequence,1,header.baseDigest,proof.ticket?.digest),'same reserved sequence authorizes only after proof');
+   ensure(!posted.some(message=>message.type==='save'),'authorization alone is not native acknowledgement');
+   await pane.receive({type:'apply-ack',paneSessionId:header.paneSessionId,draftSeq:sequence,editId:`edit_${sequence}`,version:2,digest:await scratchBrowserDigest(compiled.markdown),markdown:compiled.markdown});
+   await wait(()=>posted.filter(message=>message.type==='save').length===1,'captured Save waits for exact acknowledgement');
    const copy=await production.recover(checkpoint);ensure(copy.text===compiled.markdown&&copy.format==='markdown','explicit replay recovery copy');
    const recovery=createScratchBrowserCompiler(trusted);try{await recovery.ready;await recovery.begin(header);for(const frame of frames)await recovery.mirror(frame);const replay=await recovery.recover(checkpoint);ensure(replay.text===compiled.markdown,'fresh worker durable-prefix replay');}finally{recovery.dispose();}
    // Markdown cannot represent a mark applied to whitespace alone. Preserve
@@ -56,7 +71,13 @@ void(async()=>{
    view.dispatch(view.state.tr.addMark(space,space+1,view.state.schema.marks['strong']!.create({marker:'*'})));await pending.at(-1);
    const negativeCheckpoint={...checkpoint,draftSeq:sequence,editId:`edit_${sequence}`},negative=await compiler.compile(negativeCheckpoint);ensure(negative.allowed,'negative compiles but cannot authorize');
    if(negative.allowed){const refused=await validator.run({source:item.source,draft:negative.markdown,baseKey:`1:${header.baseDigest}`,expectedIntent:negative.expectedIntent,identity:{...proofIdentity,draftSeq:sequence,editId:`edit_${sequence}`}});ensure(!refused.allowed&&!refused.ticket,'nonrepresentable intent refuses without ticket');}
-   rows.push({name:item.name,source:item.source,markdown:compiled.markdown,actualIntent,expectedIntent:compiled.expectedIntent,fingerprint,header,durableFrames:frames.filter(frame=>frame.toSeq<=compiled.checkpoint.draftSeq),unpersistedTail:frames.at(-1),frames:compiled.checkpoint.draftSeq,before,nonrepresentableRefused:true,proof:proof.proof,recovery:true,packaged:true});
+   const localText=view.state.doc.textBetween(0,view.state.doc.content.size,'\n','\n');
+   pane['fail']('Explicit pending recovery qualification');
+   ensure(pane['retainedDraft'].hidden&&pane['retainedDraft'].value==='','uncompiled failure never exposes the older Markdown checkpoint');
+   ensure(!pane['recoveryPlain'].hidden,'explicit pending recovery action remains available');
+   pane['recoveryPlain'].click();await wait(()=>!pane['retainedDraft'].hidden,'current local plain text recovery');
+   ensure(pane['retainedDraft'].value===localText,'explicit replay reconstructs the latest reserved local Doc');
+   rows.push({name:item.name,source:item.source,markdown:compiled.markdown,actualIntent,expectedIntent:compiled.expectedIntent,fingerprint,header,durableFrames:frames.filter(frame=>frame.toSeq<=compiled.checkpoint.draftSeq),unpersistedTail:frames.at(-1),frames:compiled.checkpoint.draftSeq,before,explicitSave:true,localRecovery:true,nonrepresentableRefused:true,proof:proof.proof,recovery:true,packaged:true});
   }finally{active=false;compiler.dispose();production.dispose();validator.dispose();await pane.dispose();root.remove();}
  }
  const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify({rows});document.body.append(pre);

@@ -59,8 +59,8 @@ async function qualify(){
    records.push(record);
   }
   const replay=join(dir,'durable-browser');await import('node:fs/promises').then(fs=>fs.mkdir(replay));
-  await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-durable-recovery-browser.ts',import.meta.url))],outfile:join(replay,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',logLevel:'silent'});
-  await writeFile(join(replay,'index.html'),'<!doctype html><script type="application/json" id="durable-records">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
+  await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-durable-recovery-browser.ts',import.meta.url))],outfile:join(replay,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
+  await writeFile(join(replay,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script>window.addEventListener("error",e=>{const pre=document.createElement("pre");pre.id="scratch-error";pre.textContent=String(e.message);(document.body||document.documentElement).append(pre)});</script><script type="application/json" id="durable-records">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
   const recoveredOutput=await runScratchBrowser(chrome,replay),recoveredMatch=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(recoveredOutput);assert.ok(recoveredMatch,recoveredOutput);
   const copies=JSON.parse(recoveredMatch[1]!.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
   for(const [index,row]of data.rows.entries()){
@@ -73,4 +73,6 @@ async function qualify(){
 }
 const get=()=>result??=qualify();
 test('ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation',async()=>{const data=await get();assert.equal(data.rows.length,3);for(const row of data.rows){assert.ok(row.frames>=22);assert.equal(row.before.parse,1);assert.equal(row.before.serialize,0);assert.equal(row.before.intent,0);assert.equal(row.actualIntent,row.expectedIntent);assert.equal(row.hostProof,true);assert.equal(row.packaged,true);assert.equal(row.nonrepresentableRefused,true);}});
-test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.equal(row.durableRecovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});
+test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.equal(row.durableRecovery,true);assert.equal(row.localRecovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});
+
+test('ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement',async()=>{const data=await get();for(const row of data.rows)assert.equal(row.explicitSave,true);});

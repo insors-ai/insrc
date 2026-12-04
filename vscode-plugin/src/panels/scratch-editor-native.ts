@@ -7,6 +7,8 @@ import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import type { ScratchStore } from '../chat/scratch-store.js';
 import { ScratchDocumentController } from './scratch-editor-provider.js';
+import { ScratchRecoveryAssembly, scratchRecoveryPackets } from './scratch-recovery-transfer.js';
+import type { ScratchJournalRecoveryRecord } from './scratch-editor-recovery.js';
 import { ScratchRecoveryStore } from './scratch-editor-recovery.js';
 import { ScratchLockPreference } from './scratch-editor-lock.js';
 import { scratchEditorHtml } from './scratch-editor-html.js';
@@ -35,6 +37,7 @@ interface Pane {
   readonly panel: VSCode.WebviewPanel;
   locked: boolean;
   ready: boolean;
+  recovery?: { readonly requestId:string; readonly assembly:ScratchRecoveryAssembly; readonly settle:(copy?:{text:string;format:'markdown'|'plain-text'},error?:Error)=>void } | undefined;
   rendererSessionId?: string | undefined;
   initialized: boolean;
   initFailure?: string | undefined;
@@ -120,6 +123,8 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     if (pane.flush) return pane.flush.promise;
     const requestId = randomUUID(); let settle!: (value: boolean) => void;
     const promise = new Promise<boolean>(resolve => { settle = resolve; });
+    // Native onWillSaveTextDocument has a short VS Code listener budget.
+    // Explicit pane Save uses the separate twenty-second captured barrier.
     const timer = setTimeout(() => settle(false), 1000);
     pane.flush = {requestId,promise,settle};
     void delivered(pane, {type:'flush-request',paneSessionId:pane.id,requestId}).then(sent => {if (!sent) settle(false);}, () => settle(false));
@@ -143,9 +148,42 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       if (!targetActive(entry, pane) || entry.controller.snapshot.version !== version || entry.controller.latestSequence(pane.id) !== sequence) throw new Error('Document changed before undo/redo; retry.');
     } finally { clearTimeout(timer); delete pane.focus; }
   }
+  async function journalRecoveryCopy(entry:DocumentEntry,pane:Pane,record:ScratchJournalRecoveryRecord,format:'markdown'|'plain-text'):Promise<void>{
+    if(pane.disposed||pane.recovery||stopped)throw new Error('Recovery pane is unavailable. Original records retained.');
+    const requestId=randomUUID();let settle!:(copy?:{text:string;format:'markdown'|'plain-text'},error?:Error)=>void;
+    const completed=new Promise<{text:string;format:'markdown'|'plain-text'}>((resolve,reject)=>{settle=(copy,error)=>{if(error)reject(error);else if(copy)resolve(copy);else reject(new Error('Recovery cancelled; records retained.'));};});void completed.catch(()=>{});
+    const owner={requestId,assembly:new ScratchRecoveryAssembly('journal-recovery-output',pane.id,requestId),settle};pane.recovery=owner;
+    const timer=setTimeout(()=>settle(undefined,new Error('Recovery copy timed out; original records retained.')),20_000);
+    try{
+      for(const packet of await scratchRecoveryPackets('journal-recovery-input',pane.id,requestId,JSON.stringify(record),format)){
+        if(pane.disposed||stopped||pane.recovery!==owner||!await delivered(pane,packet as Extract<ScratchHostToEditor,{type:'journal-recovery-input'}>))throw new Error('Recovery delivery failed; original records retained.');
+      }
+      const copy=await completed;
+      if(pane.disposed||stopped||pane.recovery!==owner||copy.format!==format)throw new Error('Recovery owner changed; original records retained.');
+      const document=await api.workspace.openTextDocument({content:copy.text,language:format==='markdown'?'markdown':'plaintext'});
+      if(pane.disposed||stopped)throw new Error('Recovery pane closed. Original records retained.');
+      await api.window.showTextDocument(document,{preview:false}); // untitled copy only
+    }finally{clearTimeout(timer);if(pane.recovery===owner)pane.recovery=undefined;}
+  }
+  async function recoverJournals(entry:DocumentEntry,pane:Pane):Promise<void>{
+    const discovery=await recovery.listJournals(entry.document.uri.toString());
+    if(pane.disposed||stopped)return;
+    if(discovery.problems.length)await error(pane,'Some pending edit journals are incompatible or damaged and were retained.');
+    const records=discovery.records.filter(record=>record.durableThroughSeq>record.header.startSeq);
+    if(!records.length)return;
+    if(await api.window.showWarningMessage('Pending scratchpad edits are available. The source file will remain unchanged.','Open recovery copy','Keep recovery')!=='Open recovery copy')return;
+    let record=records[0]!;
+    if(records.length>1){const selected=await api.window.showQuickPick(records.map((value,index)=>({label:`Pending edits ${index+1}`,description:`${value.frames.length} recorded edits`,record:value})),{placeHolder:'Choose pending edits to recover'});if(!selected)return;record=selected.record;}
+    try{await journalRecoveryCopy(entry,pane,record,'markdown');}
+    catch(failure){
+      await error(pane,failure instanceof Error?failure.message:'Recovery failed; original records retained.');
+      if(!pane.disposed&&await api.window.showWarningMessage('A Markdown copy could not be reconstructed. The recorded formatting remains retained.','Open plain text copy','Keep recovery')==='Open plain text copy')await journalRecoveryCopy(entry,pane,record,'plain-text');
+    }
+  }
   async function recover(entry: DocumentEntry, pane: Pane): Promise<void> {
     const records = await recovery.list(entry.document.uri.toString());
-    if (!records.length || pane.disposed) return;
+    if(pane.disposed)return;
+    if(!records.length){await recoverJournals(entry,pane);return;}
     await delivered(pane, { type: 'recovery', paneSessionId: pane.id, draftSeq: records[0]!.draft.draftSeq, markdown: records[0]!.draft.markdown });
     const choice = await api.window.showWarningMessage('A scratchpad draft was not confirmed. The original file has not been overwritten.', 'Open recovery copy', 'Discard recovery', 'Keep recovery');
     if (choice !== 'Open recovery copy' && choice !== 'Discard recovery') return;
@@ -157,6 +195,11 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     if (choice === 'Discard recovery') { await recovery.discard(record); return; }
     const copy = await api.workspace.openTextDocument({ content: record.draft.markdown, language: 'markdown' });
     await api.window.showTextDocument(copy, { preview: false }); // explicit copy; never replay into source
+    await recoverJournals(entry,pane);
+  }
+  async function hasJournalRecovery(key:string):Promise<boolean>{
+    const discovery=await recovery.listJournals(key);
+    return discovery.problems.length>0||discovery.records.some(record=>record.durableThroughSeq>record.header.startSeq);
   }
   const panelResource = (pane: Pane, path: string): string => pane.panel.webview.asWebviewUri(api.Uri.file(path)).toString();
   async function handle(entry: DocumentEntry, pane: Pane, value: unknown): Promise<void> {
@@ -173,6 +216,10 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       await recover(entry, pane); return;
     }
     if (!pane.ready) throw new Error('Scratchpad is not ready.');
+    if(message.type==='journal-recovery-output'){
+      const owner=pane.recovery;if(!owner||owner.requestId!==message.requestId)return;
+      try{const copy=await owner.assembly.receive(message);if(copy&&pane.recovery===owner)owner.settle(copy);}catch(failure){owner.settle(undefined,failure instanceof Error?failure:new Error('Invalid recovery copy'));}return;
+    }
     if (message.type === 'editor-initialized') {
       pane.initialized = message.success;
       pane.initFailure = message.success ? undefined : message.message || 'Scratchpad initialization failed.';
@@ -224,7 +271,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
       try {
         const initial = entry.controller.snapshot;
         if (message.docVersion !== initial.version && message.draftSeq <= entry.controller.appliedSequence(pane.id)) throw new Error('Source changed before locking; retry.');
-        const confirmed = await entry.controller.waitForSequence(pane.id,message.draftSeq,10_000,abort.signal);
+        const confirmed = await entry.controller.waitForSequence(pane.id,message.draftSeq,20_000,abort.signal);
         await validate(entry.document.uri);
         const current = (): boolean => !abort.signal.aborted && !pane.disposed && !stopped && !entry.controller.conflicted && entry.controller.latestSequence(pane.id) === message.draftSeq && entry.controller.snapshot.version === confirmed.version && entry.controller.snapshot.digest === confirmed.digest;
         if (!current()) throw new Error('Source changed while locking; text retained.');
@@ -344,6 +391,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
   }
   function detachPane(entry: DocumentEntry, pane: Pane): void {
     pane.disposed = true; pane.initialized = false; entry.controller.removePane(pane.id);
+    pane.recovery?.settle(); pane.recovery=undefined;
     pane.focus?.settle(false); pane.deletion?.settle(false); pane.flush?.settle(false); pane.lock?.abort.abort();
     for (const listener of pane.listeners) listener.dispose();
     entry.panes.delete(pane.id);
@@ -402,7 +450,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
         if (stopped) return cancel();
         if (entry?.closing) await entry.closing;
         else if (entry) { await entry.controller.flush(); if (entry.controller.hasPending || entry.controller.conflicted) return cancel(); }
-        if (dirty(key) || (await recovery.list(key)).length) return cancel();
+        if (dirty(key) || (await recovery.list(key)).length || await hasJournalRecovery(key)) return cancel();
         if (entry && !entry.closing && !await freezeDeletion(entry, requestId)) return cancel();
         const version = entry?.controller.snapshot;
         const current = (): boolean => !stopped && !dirty(key) && (!entry || !entry.controller.hasPending && !entry.controller.conflicted && entry.controller.snapshot.version === version?.version && entry.controller.snapshot.digest === version.digest);
@@ -413,7 +461,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
         if (matchingTabs(key).length) return cancel();
         if (entry) await closeEntry(entry);
         await validate(uri);
-        if (!current() || matchingTabs(key).length || (await recovery.list(key)).length) return cancel();
+        if (!current() || matchingTabs(key).length || (await recovery.list(key)).length || await hasJournalRecovery(key)) return cancel();
         // Recheck after the last asynchronous recovery read. Exclusion is local
         // to this window; other windows retain normal external-delete behavior.
         if (!current() || matchingTabs(key).length) return cancel();
@@ -490,7 +538,7 @@ export function registerScratchEditor(deps: ScratchNativeDeps): {
     if (stopped || deleting.has(uri.toString())) throw new Error('Scratchpad is disposed or the file is being deleted.');
     const entry = documents.get(uri.toString());
     if (entry?.closing) throw new Error('Scratchpad is closing; retry after pending work finishes.');
-    if (entry?.controller.hasPending) throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
+    if (entry?.controller.hasPending || await hasJournalRecovery(uri.toString())) throw new Error('Unapplied scratchpad text is still in the rich pane. Keep it open and copy its draft before switching editors.');
     await api.commands.executeCommand('vscode.openWith', uri, 'default');
   }
   async function resolveEditor(document: VSCode.TextDocument, panel: VSCode.WebviewPanel, cancelled: () => boolean): Promise<void> {

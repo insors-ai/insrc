@@ -1,3 +1,4 @@
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { ScratchEditorPane } from '../../scratch-editor-webview.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { imageBlockConfig } from '@milkdown/kit/component/image-block';
@@ -10,8 +11,10 @@ async function until(predicate: () => boolean, label: string) { for (let i = 0; 
 async function run() {
   const root = document.createElement('main'); document.body.append(root);
   const sent: ScratchEditorToHost[] = []; let fail = false, cancel = false, uploads = 0;
+  let version=1,canonical='# Image test\n\n![Existing](assets/existing.png)\n\nInline ![Inline](assets/inline.png) image.\n';
   const pane = new ScratchEditorPane(root, { paneSessionId: 'assets', post: message => {
     sent.push(message);
+    if(message.type==='draft'&&message.apply===true)queueMicrotask(()=>{void(async()=>{if(canonical!==message.markdown)version++;canonical=message.markdown;await pane.receive({type:'apply-ack',paneSessionId:'assets',draftSeq:message.draftSeq,editId:message.editId,version,digest:await scratchBrowserDigest(canonical),markdown:canonical});})();});
     if (message.type === 'lock') queueMicrotask(() => {void pane.receive({type:'lock-state',paneSessionId:'assets',requestId:message.requestId,locked:message.locked,success:true,message:''});});
     if (message.type !== 'asset-request') return;
     queueMicrotask(() => { void pane.receive(fail ? { type: 'action-error', paneSessionId: 'assets', requestId: message.requestId, message: 'Storage unavailable; no reference inserted.' } : {
@@ -21,7 +24,7 @@ async function run() {
     }); });
   } });
   try {
-    await pane.receive({ type: 'document-state', paneSessionId: 'assets', version: 1, digest: 'a'.repeat(64), markdown: '# Image test\n\n![Existing](assets/existing.png)\n\nInline ![Inline](assets/inline.png) image.\n', locked: true });
+    await pane.receive({ type: 'document-state', paneSessionId: 'assets', version: 1, digest: await scratchBrowserDigest(canonical), markdown: canonical, locked: true });
     await tick(); await tick();
     const ownedViews = { rawImageInputs: root.querySelectorAll('.image-edit input').length, images: [...root.querySelectorAll<HTMLImageElement>('.scratch-owned-image img')].map(image => ({ src: image.getAttribute('src'), alt: image.alt })) };
     const initial = { ownedViews, drafts: sent.filter(m => m.type === 'draft'), source: pane['crepe']!.getMarkdown(), resolved: sent.filter(m => m.type === 'asset-request' && m.action === 'resolve-image') };
@@ -39,8 +42,10 @@ async function run() {
     root.querySelector<HTMLButtonElement>('[aria-label="Insert workspace image"]')!.click(); await tick(); await tick();
     const afterCancel = crepe.getMarkdown(); cancel = false;
     root.querySelector<HTMLButtonElement>('[aria-label="Insert workspace image"]')!.click(); await tick(); await tick();
+    await until(()=>crepe.getMarkdown().includes('assets/image_4.png'),'picked image applied');
     const pickedImage = crepe.getMarkdown();
     root.querySelector<HTMLButtonElement>('[aria-label="Insert workspace link"]')!.click(); await tick(); await tick();
+    await until(()=>crepe.getMarkdown().includes('../workspace/space%20name.md'),'picked link applied');
     const pickedLink = crepe.getMarkdown();
     const data = new DataTransfer(); data.setData('text/plain', 'https://example.test/page');
     const paste = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); root.querySelector('.ProseMirror')!.dispatchEvent(paste);
@@ -67,6 +72,7 @@ async function run() {
       Object.defineProperty(delayedFile, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>(resolve => { finishRead = resolve; }) });
       const delayedData = new DataTransfer(); delayedData.items.add(delayedFile);
       pendingRoot.querySelector('.ProseMirror')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: delayedData, bubbles: true, cancelable: true }));
+      await until(()=>typeof finishRead==='function','owned file read entered');
       await pendingPane.receive({ type: 'delete-prepare', paneSessionId: 'pending_asset', requestId: 'delete_pending_asset' });
       const pendingDelete = pendingMessages.find(message => message.type === 'delete-ready');
       await pendingPane.receive({ type: 'delete-release', paneSessionId: 'pending_asset', requestId: 'delete_pending_asset' });

@@ -1,3 +1,4 @@
+import { ScratchRecoveryAssembly,scratchRecoveryPackets } from '../scratch-recovery-transfer.js';
 import { scratchHostWorkerBytes } from './fixtures/scratch-host-worker-bundle.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,6 +47,7 @@ async function harness() {
   let rendererSequence = 0, flushMode: 'auto' | 'hold' | 'refuse' = 'auto';
   const flushRequests: {requestId:string;paneSessionId:string;sequence:number}[] = [];
   const answerFlush = (): void => { for (const request of [...flushRequests]) { const ack = messages.filter(m => m.type === 'apply-ack').at(-1)?.draftSeq ?? 0; if (flushMode === 'hold' || flushMode === 'auto' && ack < request.sequence) continue; flushRequests.splice(flushRequests.indexOf(request),1); incoming.fire({type:'flush-ready',paneSessionId:request.paneSessionId,requestId:request.requestId,draftSeq:request.sequence,docVersion:doc.version,confirmed:flushMode === 'auto'}); } };
+  const copies:{content:string;language:string}[]=[],shownCopies:unknown[]=[];
   const messages: ScratchHostToEditor[] = [], warnings: string[] = [], commands: { name: string; args: unknown[] }[] = [];
   const doc = { uri, version: 1, isDirty: false, isClosed: false, text: '# Before\n', getText() { return this.text; }, positionAt: (offset: number) => ({ line: 0, character: offset }),
     save: async () => { const waits: PromiseLike<unknown>[] = []; willSave.fire({ document: doc, waitUntil: p => { waits.push(p); } }); await Promise.all(waits); await writeFile(resolved.filePath, doc.text); doc.isDirty = false; saves++; return true; } };
@@ -64,14 +66,14 @@ async function harness() {
         for (const group of groups) group.tabs = group.tabs.filter(tab => { if (!tabs.includes(tab)) return true; closedTabs.push(tab.input.uri.toString()); return false; });
         if (!groups.some(group => group.tabs.some(tab => tab.input.uri.toString() === uri.toString()))) { panel.dispose(); doc.isClosed = true; closed.fire(doc); }
         return true;
-      } }, showOpenDialog: async () => undefined, showWarningMessage: async (message: string, ...choices: string[]) => { fallbackNotices.push([message, ...choices]); return fallbackChoice; } },
+      } }, showTextDocument:async(copy:unknown)=>{shownCopies.push(copy);return copy;}, showOpenDialog: async () => undefined, showWarningMessage: async (message: string, ...choices: string[]) => { fallbackNotices.push([message, ...choices]); return fallbackChoice; } },
     commands: { executeCommand: async (name: string, ...args: unknown[]) => { commands.push({ name, args }); if (name === 'vscode.openWith' && args[1] === SCRATCH_EDITOR_VIEW_TYPE && !paneAttached) {
       doc.isClosed = false; activeTab = { input: new CustomTab(uri) };
       if (!groups[0]!.tabs.some(tab => tab.input.uri.toString() === uri.toString())) groups[0]!.tabs.push({ input: activeTab.input, get isDirty() { return doc.isDirty; } });
       await provider.resolveCustomTextEditor(doc as unknown as VSCode.TextDocument, panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }); paneAttached = true;
       const session = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!; incoming.fire({ type: 'editor-ready', paneSessionId: session });
     } if (name === 'undo' || name === 'redo') { assert.equal(args.length, 0); doc.text = name === 'undo' ? '# Before\n' : '# Draft\n'; doc.version++; doc.isDirty = true; changed.fire({ document: doc }); } } },
-    workspace: { get textDocuments() { return doc.isClosed ? [] : [doc]; }, getWorkspaceFolder: () => undefined, onDidChangeTextDocument: changed.listen, onWillSaveTextDocument: willSave.listen, onDidCloseTextDocument: closed.listen,
+    workspace: { openTextDocument:async(options:{content:string;language:string})=>{copies.push(options);return options;}, get textDocuments() { return doc.isClosed ? [] : [doc]; }, getWorkspaceFolder: () => undefined, onDidChangeTextDocument: changed.listen, onWillSaveTextDocument: willSave.listen, onDidCloseTextDocument: closed.listen,
       applyEdit: async (edit: Edit) => { applies++; const pending = gate; gate = undefined; if (pending) await pending.promise; const change = edit.edits[0]!; assert.equal(change.uri, uri); doc.text = doc.text.slice(0, change.range.start.character) + change.text + doc.text.slice(change.range.end.character); doc.version++; doc.isDirty = true; changed.fire({ document: doc }); return true; } },
   } as unknown as typeof VSCode;
   let sendSelection: (text: string, assertCurrent: () => void) => Promise<void> = async () => { throw new Error('Chat unavailable'); };
@@ -84,7 +86,7 @@ async function harness() {
   const preference = new ScratchLockPreference({get:<T>()=>persistedPreference as T,update:async(_key,value)=>{preferenceWrites.push(value as boolean);persistedPreference=value as boolean;const pending=preferenceGate;preferenceGate=undefined;if(pending)await pending.promise;}});
   const host = registerScratchEditor({ richEditor: () => richEditor, refresh: async change => { refreshChanges.push(change); refreshed++; if (failRefresh) throw new Error('refresh unavailable'); }, api, store, extensionPath: dir, recovery, sendSelection: (text, assertCurrent) => sendSelection(text, assertCurrent), preference, warn: m => warnings.push(m) });
   const open = async (rendererSessionId?: string) => { await provider.resolveCustomTextEditor(doc as unknown as VSCode.TextDocument, panel as unknown as VSCode.WebviewPanel, { isCancellationRequested: false }); paneAttached = true; const id = panel.webview.html.match(/data-pane-session="([^"]+)"/)![1]!; incoming.fire({ type: 'editor-ready', paneSessionId: id, ...(rendererSessionId ? {rendererSessionId} : {}) }); await until(() => messages.some(m => m.type === 'document-state')); return id; };
-  return { dir, host, doc, panel, provider: () => provider, api, changed, willSave, closed, incoming, disposed, messages, warnings, commands, recovery, uri, entry, resolved, open,
+  return { dir, host, doc, panel, copies, shownCopies, provider: () => provider, api, changed, willSave, closed, incoming, disposed, messages, warnings, commands, recovery, uri, entry, resolved, open,
     send: (id: string, m: object) => { const draft = m as {type?:string;draftSeq?:number}; if (draft.type === 'draft') rendererSequence = Math.max(rendererSequence,draft.draftSeq ?? 0); incoming.fire({ ...m, paneSessionId: id }); },
     preference, get persistedPreference(){return persistedPreference;}, blockPreference:()=>{preferenceGate=deferred();return preferenceGate;}, preferenceWrites, flushRequests, setFlushMode: (mode: typeof flushMode) => { flushMode = mode; }, answerFlush,
     block: () => { gate = deferred(); return gate; },
@@ -610,4 +612,31 @@ test('native adapter negotiates journal capture only on explicit worker readines
  const checkpoint={...identity,type:'journal-checkpoint',draftSeq:1,editId:'edit_1',admissionVersion:1,admissionDigest:identity.baseDigest};
  h.send(id,{type:'journal-draft',checkpoint,draft:proposal});await until(()=>h.messages.some(m=>m.type==='receipt'));assert.equal(h.applies,0);
  h.send(id,{type:'journal-draft',checkpoint,draft:{...proposal,apply:true}});await until(()=>h.messages.some(m=>m.type==='apply-ack'));assert.equal(h.doc.text,'# xBefore\n');assert.equal(h.applies,1);
+}));
+
+
+test('ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records',async()=>fixture(async h=>{
+ const header={type:'journal-open' as const,schemaVersion:2 as const,documentUri:h.uri.toString(),windowSessionId:h.recovery.windowSessionId,paneSessionId:'prior_pane',epoch:'prior_epoch',codecFingerprint:'f'.repeat(64),baseVersion:1,baseDigest:scratchDigest(h.doc.text),startSeq:0,markdown:h.doc.text};
+ const {type:_,markdown:__,startSeq:___,...identity}=header;
+ await h.recovery.beginJournal(header);await h.recovery.appendJournal({...identity,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});await h.recovery.releaseJournal(header);
+ h.setFallbackChoice('Open recovery copy');const id=await h.open();
+ await until(()=>h.messages.some(m=>m.type==='journal-recovery-input'&&m.action==='end'));
+ const packets=h.messages.filter(m=>m.type==='journal-recovery-input'),first=packets[0]!;assert.equal(first.type,'journal-recovery-input');if(first.type!=='journal-recovery-input')throw Error('missing input');
+ const assembly=new ScratchRecoveryAssembly('journal-recovery-input',id,first.requestId);let recovered;
+ for(const packet of packets)recovered=await assembly.receive(packet);
+ assert.ok(recovered);const record=JSON.parse(recovered.text);assert.equal(record.header.documentUri,h.uri.toString());assert.equal(record.durableThroughSeq,1);assert.equal(h.copies.length,0);
+ // Configured replay itself is exercised by scratch-deferred-compile.test.ts
+ // through the actual pane/worker. This adapter test owns untitled-copy routing.
+ const output=await scratchRecoveryPackets('journal-recovery-output',id,first.requestId,'# xBefore\n','markdown');for(const packet of output)h.send(id,packet);
+ await until(()=>h.shownCopies.length===1);assert.deepEqual(h.copies,[{content:'# xBefore\n',language:'markdown'}]);assert.equal(h.doc.text,'# Before\n');assert.equal(h.applies,0);assert.equal((await h.recovery.listJournals(h.uri.toString())).records[0]?.durableThroughSeq,1);
+ for(const packet of output)h.send(id,packet);await new Promise(r=>setTimeout(r,20));assert.equal(h.copies.length,1,'late transfer cannot open another copy');
+}));
+
+test('native deletion remains blocked by durable uncompiled journal edits after pane disposal',async()=>fixture(async h=>{
+ const id=await h.open();h.send(id,{type:'journal-negotiate',schemaVersion:2,codecFingerprint:'f'.repeat(64)});await until(()=>h.messages.some(m=>m.type==='journal-capability'));
+ const cap=h.messages.find(m=>m.type==='journal-capability')!;if(cap.type!=='journal-capability')throw Error('missing capability');const {type:_,...identity}=cap;
+ const header={...identity,type:'journal-open' as const,epoch:'closed_epoch',baseVersion:1,baseDigest:scratchDigest(h.doc.text),startSeq:0,markdown:h.doc.text};h.send(id,header);await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===0));
+ const {type:__,markdown:___,startSeq:____,...owner}=header;h.send(id,{...owner,type:'journal-frame',fromSeq:0,toSeq:1,editId:'edit_1',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===1));
+ h.panel.dispose();h.doc.isClosed=true;h.closed.fire(h.doc);await new Promise(r=>setTimeout(r,30));
+ assert.equal(await h.host.deleteDocument(h.entry.id),'cancelled');assert.equal(await readFile(h.resolved.filePath,'utf8'),'# Before\n');assert.equal((await h.recovery.listJournals(h.uri.toString())).records[0]?.frames.length,1);
 }));

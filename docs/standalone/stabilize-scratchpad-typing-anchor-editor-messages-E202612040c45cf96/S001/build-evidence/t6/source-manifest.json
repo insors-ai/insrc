@@ -1,0 +1,16 @@
+{
+  "vscode-plugin/src/panels/scratch-recovery-transfer.ts": "50209b10e6799fb3a2407d027fc09a03a2c2dd739ae90ef64b01b8179cf5941a",
+  "vscode-plugin/src/panels/scratch-editor-native.ts": "e0ef14c4a29b94a62649d9e8f07fcedafcffe2441ee1dee2492dd33562deba61",
+  "vscode-plugin/src/panels/scratch-editor-protocol.ts": "2ae42ffdcfb621d3c3b657b25c13f911e6d5ef2e9bb5d5e8d28fafd8f1d6182e",
+  "vscode-plugin/src/panels/scratch-editor-provider.ts": "67e7d9c3864c4fa3fefb5219d5682b196a1b4ffcad30a82718e84d82d1a3abfc",
+  "vscode-plugin/src/panels/scratch-editor-state.ts": "bb0af3446714b355a6ceb6dd8bbca007269ae8d2743c85a390665c55cc1e3f80",
+  "vscode-plugin/src/panels/scratch-editor-webview.ts": "1c16ba2246711782e7fee4d9c1b5159a5f4c9c3764f6109d6952d09754400eee",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "cf0eb6463a45706ec8e7a8f61cf73a1db8a53b47b08b01aaaafc04e652467454",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts": "8fa78f68121892329b0a05c3d3f83d0a88a390a72414611e663cc4d8d305c766",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts": "47d38af27800a0aa9ab70cded329fe692add979c53f9c24adf39e819b4a5fe26",
+  "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "db39dc6cad6362faadf53d511cac986950a4cb781b2519ee96bac3d7d4c2fac9",
+  "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "e6ebf350fd3b2539e6167a6b17a7f60314cc50e1df663759aeee7c6fe80fd940",
+  "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts": "e5f3fe92197b0e805ad07de6542d7c2c5f26dc61bce32c8e6f3e4803226a4e57",
+  "vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts": "83cf0a0eb1ddb67d7b3f377150b785c2bdaaeb87e8576a78cd51160b0d4b1b51",
+  "vscode-plugin/src/panels/__tests__/scratch-recovery-transfer.test.ts": "794ad7f51584ca948af057efc177282951e9361b2448afb5cde01586d2187734"
+}

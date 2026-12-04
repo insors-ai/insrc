@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: ScratchNativePendingOwnership: reserved edits and detached durable writes remain pending without full source reads
+ok 1 - ScratchNativePendingOwnership: reserved edits and detached durable writes remain pending without full source reads
+  ---
+  duration_ms: 152.698373
+  type: 'test'
+  ...
+# Subtest: ScratchPendingJournalIdentity: native panes reject foreign identity gaps stale checkpoints and mixed capture protocols
+ok 2 - ScratchPendingJournalIdentity: native panes reject foreign identity gaps stale checkpoints and mixed capture protocols
+  ---
+  duration_ms: 98.501934
+  type: 'test'
+  ...
+# Subtest: native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch
+ok 3 - native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch
+  ---
+  duration_ms: 118.272722
+  type: 'test'
+  ...
+# Subtest: native source races and dropped durable receipts freeze uncompiled edits without source application
+ok 4 - native source races and dropped durable receipts freeze uncompiled edits without source application
+  ---
+  duration_ms: 184.92509
+  type: 'test'
+  ...
+# Subtest: new uncompiled reservation supersedes older independent native proof without freezing or applying obsolete text
+ok 5 - new uncompiled reservation supersedes older independent native proof without freezing or applying obsolete text
+  ---
+  duration_ms: 94.138258
+  type: 'test'
+  ...
+# Subtest: ScratchExplicitFlush: native captured actions refuse immediately when newer uncompiled edits replace their sequence
+ok 6 - ScratchExplicitFlush: native captured actions refuse immediately when newer uncompiled edits replace their sequence
+  ---
+  duration_ms: 92.709904
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 870.103295

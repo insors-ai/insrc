@@ -1,12 +1,28 @@
-import { createScratchBrowserCompiler, recoverScratchDurableJournal } from '../../scratch-compile-client.js';
+import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchRecoveryAssembly, scratchRecoveryPackets } from '../../scratch-recovery-transfer.js';
 void (async () => {
-  const trusted = JSON.parse(document.getElementById('scratch-validator-source')!.textContent!) as string;
   const records = JSON.parse(document.getElementById('durable-records')!.textContent!);
   const copies = [];
-  for (const record of records) {
-    const client = createScratchBrowserCompiler(trusted);
-    try { await client.ready; copies.push(await recoverScratchDurableJournal(client, record)); }
-    finally { client.dispose(); }
+  for (const [index,record] of records.entries()) {
+    const root=document.createElement('main');document.body.append(root);
+    const paneSessionId=`recovery_${index}`,requestId=`request_${index}`,assembly=new ScratchRecoveryAssembly('journal-recovery-output',paneSessionId,requestId);
+    let result:{text:string;format:'markdown'|'plain-text'}|undefined;
+    const pending:Promise<void>[]=[],posted:any[]=[];
+    const pane=new ScratchEditorPane(root,{paneSessionId,post:message=>{
+      posted.push(message);
+      if(message.type==='journal-recovery-output')pending.push(assembly.receive(message).then(copy=>{if(copy)result=copy;}));
+      if(message.type==='asset-request'&&message.action==='resolve-image')queueMicrotask(()=>{void pane.receive({type:'asset-result',paneSessionId,requestId:message.requestId,href:message.href,displayUrl:message.href});});
+    }});
+    try {
+      // Recovery is also available before the editor's asynchronous opening
+      // finishes: its transfer must not consume the small state-message queue.
+      const packets=await scratchRecoveryPackets('journal-recovery-input',paneSessionId,requestId,JSON.stringify(record),'markdown');
+      for(const packet of packets)await pane.receive(packet);
+      for(const job of pending)await job;
+      if(!result)throw Error('Missing recovered copy');
+      if(posted.some(message=>['draft','journal-draft','send-selection'].includes(message.type)))throw Error('Recovery gained source/chat authority');
+      copies.push({...result,checkpoint:{draftSeq:record.durableThroughSeq}});
+    } finally { await pane.dispose();root.remove(); }
   }
-  const pre = document.createElement('pre'); pre.id='scratch-result'; pre.textContent=JSON.stringify(copies); document.body.append(pre);
+  const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(copies);document.body.append(pre);
 })().catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error?.stack??error);document.body.append(pre);});

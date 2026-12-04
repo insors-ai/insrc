@@ -1,3 +1,4 @@
+import { parseScratchRecoveryPacket, type ScratchRecoveryPacket } from './scratch-recovery-transfer.js';
 import { parseScratchJournalNegotiation, parseScratchJournalHeader, parseScratchJournalFrame, parseScratchJournalDraft, parseScratchJournalCapability, parseScratchJournalReceipt, type ScratchJournalNegotiation, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalDraft, type ScratchJournalCapability, type ScratchJournalReceipt } from './scratch-pending-journal.js';
 /** Private rich-editor bridge. Independent of the chat and retired document channels.
  * Parsers check shape/bounds only; the controller must bind the session to its own URI
@@ -47,6 +48,7 @@ export interface ScratchValidationIntent extends Session {
   readonly baseVersion: number; readonly baseDigest: string;
 }
 export type ScratchEditorToHost =
+  | Extract<ScratchRecoveryPacket,{type: 'journal-recovery-output'}>
   | ScratchJournalNegotiation | ScratchJournalHeader | ScratchJournalFrame | ScratchJournalDraft
   | (Session & { readonly type: 'editor-ready'; readonly rendererSessionId?: string | undefined })
   | (Session & { readonly type: 'editor-initialized'; readonly success: boolean; readonly message: string })
@@ -65,6 +67,7 @@ export type ScratchEditorToHost =
   | (Session & { readonly type: 'asset-request'; readonly requestId: string; readonly action: 'upload-image'; readonly name: string; readonly mediaType: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp'; readonly dataBase64: string });
 
 export type ScratchHostToEditor =
+  | Extract<ScratchRecoveryPacket,{type: 'journal-recovery-input'}>
   | ScratchJournalCapability | ScratchJournalReceipt
   | (Session & { readonly type: 'flush-request'; readonly requestId: string })
   | (Session & { readonly type: 'lock-state'; readonly requestId: string; readonly locked: boolean; readonly success: boolean; readonly message: string })
@@ -115,6 +118,7 @@ const image = (m: Record<string, unknown>): boolean => {
 export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost | undefined {
   if (!record(value) || !token(value.paneSessionId)) return undefined;
   const m = value;
+  if(m.type==='journal-recovery-output')return parseScratchRecoveryPacket(m) as Extract<ScratchRecoveryPacket,{type:'journal-recovery-output'}>|undefined;
   if(m.type==='journal-negotiate')return parseScratchJournalNegotiation(m);
   if(m.type==='journal-open')return parseScratchJournalHeader(m);
   if(m.type==='journal-frame')return parseScratchJournalFrame(m);
@@ -159,6 +163,7 @@ export function parseScratchEditorMessage(value: unknown): ScratchEditorToHost |
 export function parseScratchHostMessage(value: unknown): ScratchHostToEditor | undefined {
   if (!record(value) || !token(value.paneSessionId)) return undefined;
   const m = value;
+  if(m.type==='journal-recovery-input')return parseScratchRecoveryPacket(m) as Extract<ScratchRecoveryPacket,{type:'journal-recovery-input'}>|undefined;
   if(m.type==='journal-capability')return parseScratchJournalCapability(m);
   if(m.type==='journal-receipt')return parseScratchJournalReceipt(m);
   let valid = false;

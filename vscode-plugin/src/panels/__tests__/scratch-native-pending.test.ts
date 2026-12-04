@@ -98,3 +98,13 @@ test('new uncompiled reservation supersedes older independent native proof witho
   assert.equal((await f.store.listJournals(f.header.documentUri)).records[0]?.durableThroughSeq,2);
  }finally{proof.resolve();await f.close();}
 });
+
+
+test('ScratchExplicitFlush: native captured actions refuse immediately when newer uncompiled edits replace their sequence',async()=>{
+ const f=await fixture();try{
+  await f.open();await f.reserve(1,{});
+  const captured=f.controller.waitForSequence('pane',1),refused=assert.rejects(captured,/changed/);
+  await f.reserve(2,{});await refused;
+  assert.equal(f.applies,0);assert.equal(f.controller.hasPending,true);assert.equal(f.state.compiledMarkdown,undefined);
+ }finally{await f.close();}
+});

@@ -75,10 +75,12 @@ test('Independent background host admission verified-base cache and stale apply 
       assert.equal(state.phase, 'waiting-idle');
       const base = state.snapshot;
       assert.equal(state.validating(state.draftSeq, base.version, base.digest), true);
+      const latestWaiter=controller.waitForSequence('host',state.draftSeq,1000).then(()=>'resolved',()=>'rejected');
       assert.equal(state.authorize(state.draftSeq, base.version, base.digest), true, 'Exact cancelled own-parent identity may be freshly authorized');
       await Promise.all(received); await controller.flush();
       assert.equal(edits.length, 1); assert.equal(document.markdown, '# Latest\n'); assert.equal(state.hasPending, false);
-      assert.equal(await waiter, 'resolved');
+      assert.equal(await waiter, 'rejected','an old captured action cannot recapture the newer admitted text');
+      assert.equal(await latestWaiter,'resolved');
     } else assert.equal(await waiter, 'rejected', outcome);
     await controller.dispose();
   }

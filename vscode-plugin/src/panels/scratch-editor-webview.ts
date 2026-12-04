@@ -1,3 +1,5 @@
+import { ScratchRecoveryAssembly, scratchRecoveryPackets, type ScratchRecoveryPacket } from './scratch-recovery-transfer.js';
+import { createScratchBrowserCompiler, recoverScratchDurableJournal, type ScratchCompileClient } from './scratch-compile-client.js';
 /** Local-only Milkdown pane and document bridge. No note opens on import. */
 import { Crepe, CrepeFeature, type CrepeConfig } from '@milkdown/crepe';
 import '@milkdown/crepe/theme/common/style.css';
@@ -63,6 +65,10 @@ export class ScratchEditorPane {
   private readonly messages: HTMLElement;
   private readonly toggle: HTMLButtonElement;
   private readonly fallback: HTMLButtonElement;
+  private readonly recoveryMarkdown: HTMLButtonElement;
+  private readonly recoveryPlain: HTMLButtonElement;
+  private recoveryTransfer: {requestId:string;assembly:ScratchRecoveryAssembly;timer:ReturnType<typeof setTimeout>;compiler?:ScratchCompileClient|undefined;cancelled:boolean}|undefined;
+  private localRecovery: ScratchCompileClient | undefined;
   private readonly send: HTMLButtonElement;
   private readonly newEntry: HTMLButtonElement;
   private creating = false;
@@ -129,6 +135,9 @@ export class ScratchEditorPane {
       this.post({ type: 'open-text', paneSessionId: options.paneSessionId });
     });
     this.fallback.hidden = true; actions.append(this.fallback);
+    this.recoveryMarkdown=this.button('Reconstruct pending Markdown for copying','Recover Markdown',()=>{void this.recoverLocalDraft('markdown');});
+    this.recoveryPlain=this.button('Reconstruct pending plain text for copying','Recover plain text',()=>{void this.recoverLocalDraft('plain-text');});
+    this.recoveryMarkdown.hidden=true;this.recoveryPlain.hidden=true;actions.append(this.recoveryMarkdown,this.recoveryPlain);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.dayStatus = document.createElement('p'); this.dayStatus.className = 'scratch-day-status'; this.dayStatus.setAttribute('role', 'status'); this.dayStatus.hidden = true;
     this.scrollport = document.createElement('section'); this.scrollport.className = 'scratch-content';
@@ -321,9 +330,53 @@ export class ScratchEditorPane {
   }
   private preserveUnappliedDraft(): void {
     if (!this.state?.hasPending) return;
-    this.retainedDraft.value = this.state.markdown; this.retainedDraft.hidden = false;
+    if(this.state.journalHeader){
+      this.retainedDraft.value='';this.retainedDraft.hidden=true;
+      this.recoveryMarkdown.hidden=false;this.recoveryPlain.hidden=false;
+      this.fallback.disabled=true;
+      this.status.textContent+=' Pending edits are retained. Choose a recovery copy before closing this pane.';return;
+    }
+    this.retainedDraft.value = this.state.compiledMarkdown ?? ''; this.retainedDraft.hidden = false;
     this.fallback.disabled = true;
     this.status.textContent += ' Unapplied Markdown is shown below for copying. Keep this pane open; switching editors is blocked while this draft is unconfirmed.';
+  }
+  private trustedCompiler(): ScratchCompileClient {
+    const trusted=JSON.parse(document.head.querySelector('#scratch-validator-source')?.textContent??'null') as unknown;
+    if(typeof trusted!=='string'||!trusted)throw new Error('Packaged recovery codec is unavailable; journal retained.');
+    return createScratchBrowserCompiler(trusted);
+  }
+  private async recoverLocalDraft(format:'markdown'|'plain-text'):Promise<void>{
+    const state=this.state,checkpoint=state?.pendingCheckpoint,record=state?.capturePendingJournal(),document=state?.pendingDoc;
+    if(!state||!checkpoint||!record||!document||this.localRecovery||this.disposed)return;
+    let compiler:ScratchCompileClient|undefined;
+    this.recoveryMarkdown.disabled=true;this.recoveryPlain.disabled=true;
+    try{
+      compiler=this.trustedCompiler();this.localRecovery=compiler;
+      await compiler.ready;await compiler.begin(record.header);for(const frame of record.frames)await compiler.mirror(frame);
+      const copy=await compiler.recover(checkpoint,format);
+      if(this.disposed||this.state!==state||state.draftSeq!==checkpoint.draftSeq||state.pendingDoc!==document)throw new Error('Pending text changed; retry the recovery copy.');
+      this.retainedDraft.value=copy.text;this.retainedDraft.hidden=false;
+      this.status.textContent='Pending recovery copy is shown below. The source file and recorded edits are unchanged.';
+    }catch(error){if(!this.disposed)this.actionError(error instanceof Error?error.message:'Recovery copy failed; journal retained.');}
+    finally{compiler?.dispose();if(this.localRecovery===compiler)this.localRecovery=undefined;this.recoveryMarkdown.disabled=false;this.recoveryPlain.disabled=false;}
+  }
+  private async receiveJournalRecovery(packet:Extract<ScratchRecoveryPacket,{type:'journal-recovery-input'}>):Promise<void>{
+    if(packet.action==='begin'){
+      if(this.recoveryTransfer)throw new Error('A recovery copy is already being reconstructed');
+      const owner:NonNullable<ScratchEditorPane['recoveryTransfer']>={requestId:packet.requestId,assembly:new ScratchRecoveryAssembly('journal-recovery-input',this.options.paneSessionId,packet.requestId),cancelled:false,timer:setTimeout(()=>{owner.cancelled=true;owner.compiler?.dispose();if(this.recoveryTransfer===owner)this.recoveryTransfer=undefined;this.post({type:'journal-recovery-output',paneSessionId:this.options.paneSessionId,requestId:owner.requestId,action:'error',message:'Recovery copy timed out; original records retained.'});},20_000)};this.recoveryTransfer=owner;
+    }
+    const owner=this.recoveryTransfer;if(!owner||owner.requestId!==packet.requestId)return;
+    try{
+      const incoming=await owner.assembly.receive(packet);if(!incoming)return;
+      const record=JSON.parse(incoming.text);owner.compiler=this.trustedCompiler();await owner.compiler.ready;
+      const copy=await recoverScratchDurableJournal(owner.compiler,record,incoming.format);
+      if(owner.cancelled||this.disposed||this.recoveryTransfer!==owner)return;
+      for(const part of await scratchRecoveryPackets('journal-recovery-output',this.options.paneSessionId,owner.requestId,copy.text,copy.format)){
+        if(owner.cancelled||this.disposed||this.recoveryTransfer!==owner)return;
+        this.post(part as Extract<ScratchEditorToHost,{type:'journal-recovery-output'}>);
+      }
+    }catch(error){if(!owner.cancelled&&!this.disposed)this.post({type:'journal-recovery-output',paneSessionId:this.options.paneSessionId,requestId:owner.requestId,action:'error',message:(error instanceof Error?error.message:'Recovery failed; original records retained.').slice(0,1024)});owner.cancelled=true;}
+    finally{if(owner.cancelled||packet.action==='end'||packet.action==='error'){owner.compiler?.dispose();clearTimeout(owner.timer);if(this.recoveryTransfer===owner)this.recoveryTransfer=undefined;}}
   }
   private setLocked(value: boolean): void {
     this.locked = value;
@@ -354,6 +407,7 @@ export class ScratchEditorPane {
       if (pending) { clearTimeout(pending.timer); this.assetRequests.delete(msg.requestId); if (msg.type === 'asset-result') pending.resolve(msg); else pending.reject(new Error(msg.message)); }
       return;
     }
+    if(msg.type==='journal-recovery-input'){await this.receiveJournalRecovery(msg);return;}
     if (this.initialization) {
       if (this.inbound.length >= 32) { this.fail('Too many updates while opening. Original source is retained; reopen the pane.'); return; }
       this.inbound.push(msg); return this.initialization;
@@ -571,6 +625,8 @@ export class ScratchEditorPane {
     if (this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state || !this.crepe || file.size < 1 || file.size > 10_485_760 || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) throw new Error('Choose a PNG, JPEG, GIF or WebP image of at most 10 MiB while editing.');
     const doc = this.crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc), sequence = this.state.draftSeq;
     try {
+      const capture=await this.flusher.flush();
+      if(capture.draftSeq!==sequence||this.disposed||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||this.crepe.editor.action(ctx=>ctx.get(editorViewCtx).state.doc!==doc))throw new Error('Scratchpad changed while preparing the image; retry.');
       const bytes = new Uint8Array(await file.arrayBuffer());
       let binary = ''; for (let start = 0; start < bytes.length; start += 8192) binary += String.fromCharCode(...bytes.subarray(start, start + 8192));
       const result = await this.requestAsset({ type: 'asset-request', paneSessionId: this.options.paneSessionId, requestId: `asset_${++this.assetSequence}`, action: 'upload-image', name: file.name || 'pasted-image', mediaType: file.type as 'image/png', dataBase64: btoa(binary) });
@@ -582,9 +638,11 @@ export class ScratchEditorPane {
     if (this.dateSelectionActive()) throw new Error('Use the text editor to change dated section boundaries.');
     if (!this.crepe || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || !this.state) return;
     const view = this.crepe.editor.action(ctx => ctx.get(editorViewCtx)), doc = view.state.doc, selection = view.state.selection;
+    const sequence=this.state.draftSeq,capture=await this.flusher.flush();
+    if(capture.draftSeq!==sequence||this.disposed||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||view.state.doc!==doc)throw new Error('Scratchpad changed while preparing the asset; retry.');
     const result = await this.assetRequest(action);
     if (!result.href) return; // user cancelled
-    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
+    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq!==sequence || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
     const tr = view.state.tr.setSelection(selection);
     if (action === 'pick-image') {
       const type = view.state.schema.nodes['image-block'] ?? view.state.schema.nodes['image'];
@@ -802,6 +860,8 @@ export class ScratchEditorPane {
   async dispose(): Promise<void> {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.unlockEntry?.(false); this.unlockEntry = undefined;
+    this.localRecovery?.dispose();this.localRecovery=undefined;
+    if(this.recoveryTransfer){this.recoveryTransfer.cancelled=true;this.recoveryTransfer.compiler?.dispose();clearTimeout(this.recoveryTransfer.timer);this.recoveryTransfer=undefined;}
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin);

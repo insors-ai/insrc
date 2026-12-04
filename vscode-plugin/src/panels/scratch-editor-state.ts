@@ -1,7 +1,7 @@
 /** Browser-safe state: exactly one apply authorization in flight; every local
  * draft is still reported immediately for recovery. Older acks never replace
  * newer typing. DOM rendering/selection belongs to the webview adapter (t6). */
-import { ScratchPendingJournal, parseScratchJournalCheckpoint, parseScratchJournalReceipt, sameScratchJournalIdentity, type ScratchJournalHeader } from './scratch-pending-journal.js';
+import { ScratchPendingJournal, parseScratchJournalCheckpoint, parseScratchJournalReceipt, sameScratchJournalIdentity, type ScratchJournalHeader, type ScratchJournalCheckpoint, type ScratchJournalFrame } from './scratch-pending-journal.js';
 import { parseScratchEditorMessage, parseScratchHostMessage, scratchEditId, sameScratchDraft, type ScratchDraftProposal } from './scratch-editor-protocol.js';
 
 export interface ScratchSnapshot { readonly version: number; readonly digest: string; readonly markdown: string }
@@ -41,6 +41,19 @@ export class ScratchRendererState {
   /** Callers must not present the previous string as current recovery text. */
   get compiledMarkdown(): string | undefined { return !this.hasPending || this.compiledSequence === this.sequence ? this.value : undefined; }
   get pendingDoc(): object | undefined { return this.pendingDocument; }
+
+  get pendingCheckpoint(): ScratchJournalCheckpoint | undefined {
+    const journal=this.journal;if(!journal||!this.hasPending)return;
+    const {type:_type,markdown:_markdown,startSeq:_startSeq,...identity}=journal.header;
+    return {...identity,type:'journal-checkpoint',draftSeq:this.sequence,editId:scratchEditId(this.sequence),admissionVersion:this.canonical.version,admissionDigest:this.canonical.digest};
+  }
+  /** Explicit recovery capture only, never called by ordinary input. */
+  capturePendingJournal(): {header:ScratchJournalHeader;frames:readonly ScratchJournalFrame[];throughSeq:number;durableThroughSeq:number}|undefined {
+    const journal=this.journal;if(!journal||!this.hasPending)return;
+    const frames:ScratchJournalFrame[]=[];
+    for(let seq=journal.header.startSeq+1;seq<=this.sequence;seq++){const frame=journal.getFrame(seq);if(!frame)throw new Error('Pending journal prefix is incomplete');frames.push(frame);}
+    return {header:journal.header,frames:Object.freeze(frames),throughSeq:this.sequence,durableThroughSeq:this.durableSequence};
+  }
 
   /** Internal readiness hook, deliberately unused by the production pane until
    * store, worker and native capability negotiation are all implemented. */

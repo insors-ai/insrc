@@ -23,6 +23,15 @@ async function qualify() {
    const undo = await nativeBrowserAction(port, query, { keys: [{ key: 'z', ctrl: true }], afterInputExpression: 'return el.value;' });
    const redo = await nativeBrowserAction(port, query, { keys: [{ key: 'z', ctrl: true, shift: true }], afterInputExpression: 'return el.value;' });
    await nativeBrowserAction(port, '#toolbar-case', { expression: `globalThis.toolbarHistory=${JSON.stringify({ typed, undo, redo, trusted: true })};return true;` });
+   const handles: unknown[] = [];
+   for (const width of ['280px', '320px', 'min(900px, 100%)']) for (const zoom of [1, 2]) {
+    await nativeBrowserAction(port, '#toolbar-case', { expression: `el.style.width=${JSON.stringify(width)}==='min(900px, 100%)'?Math.min(900,innerWidth/${zoom})+'px':${JSON.stringify(width)};el.style.zoom=${zoom};window.scrollTo(0,0);return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));` });
+    await nativeBrowserAction(port, '.ProseMirror > p', { hover: true });
+    const deadline = Date.now() + 3000; let handle;
+    do { handle = (await nativeBrowserAction(port, '.milkdown-block-handle', { mode: 'observe', expression: `const r=el.getBoundingClientRect();const ops=[...el.querySelectorAll('.operation-item')];return {shown:el.dataset.show==='true',rect:r.toJSON(),operations:ops.length,reachable:ops.every(op=>{const b=op.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&hit&&op.contains(hit);})};` })).value; if(handle?.shown && handle?.reachable)break;await new Promise(r=>setTimeout(r,30)); } while(Date.now()<deadline);
+    assert.ok(handle?.shown && handle?.reachable && handle.operations===2, JSON.stringify({width,zoom,handle}));handles.push({width,zoom,...handle});
+   }
+   await nativeBrowserAction(port, '#toolbar-case', { expression: `el.style.width='min(900px, 100%)';el.style.zoom=1;window.scrollTo(0,0);globalThis.toolbarHandles=${JSON.stringify(handles)};return true;` });
    const hover = await nativeBrowserAction(port, '.scratch-lock-toggle', { hover: true, ...(evidence ? { screenshot: join(evidence, 'toolbar-runtime.png') } : {}), afterInputExpression: 'return getComputedStyle(el).backgroundColor;' });
    const clicked = await nativeBrowserAction(port, '.scratch-lock-toggle', { click: true, afterInputExpression: 'return { active:globalThis.toolbarActiveColor, pending:el.disabled };' });
    await nativeBrowserAction(port, '#toolbar-case', { expression: `globalThis.toolbarTrusted=${JSON.stringify({ hover, ...clicked })};globalThis.toolbarCaptureDone=true;return true;` });
@@ -36,7 +45,7 @@ async function qualify() {
 let evidence: ReturnType<typeof qualify> | undefined;
 const get = () => evidence ??= qualify();
 test('ScratchToolbarLayout: persistent leading search trailing actions compact gutter and active-theme icons', async () => {
- const result = await get(); assert.equal(result.layout, true); assert.equal(result.geometry.length, 6); assert.equal(result.themes.length, 3);
+ const result = await get(); assert.equal(result.layout, true); assert.equal(result.geometry.length, 6); assert.equal(result.themes.length, 3); assert.equal(result.blockHandles.length, 6);
  assert.deepEqual(result.trusted, { hover: 'rgb(40, 50, 60)', active: 'rgb(60, 70, 80)', pending: true });
 });
 test('ScratchSearchInteractions: first character retained query clear and keyboard focus', async () => { const result = await get(); assert.equal(result.persistentSearch, true); assert.deepEqual(result.nativeHistory, { typed: 'alpha', undo: '', redo: 'alpha', trusted: true }); });

@@ -68,7 +68,7 @@
       "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/4-vscode-plugin_src_panels___tests___scratch-find-production.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts": {
-      "runId": "0c0caa82-6ec2-434d-ab00-1b9d31f28eb6",
+      "runId": "11eb77dd-f872-4464-8c01-3dc8ab9927e7",
       "code": 0,
       "counts": {
         "tests": 3,
@@ -78,7 +78,7 @@
         "skipped": 0,
         "todo": 0
       },
-      "log": ".insrc/tmp/test-harness/runs/0c0caa82-6ec2-434d-ab00-1b9d31f28eb6/2-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+      "log": ".insrc/tmp/test-harness/runs/11eb77dd-f872-4464-8c01-3dc8ab9927e7/0-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": {
       "runId": "0c0caa82-6ec2-434d-ab00-1b9d31f28eb6",
@@ -120,7 +120,7 @@
       "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/2-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": {
-      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "runId": "b02035e3-3c5c-4e15-8c3d-93f32d0b0d78",
       "code": 0,
       "counts": {
         "tests": 1,
@@ -130,7 +130,7 @@
         "skipped": 0,
         "todo": 0
       },
-      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/3-vscode-plugin_src_panels___tests___scratch-find-code-viewport.test.ts.log"
+      "log": ".insrc/tmp/test-harness/runs/b02035e3-3c5c-4e15-8c3d-93f32d0b0d78/0-vscode-plugin_src_panels___tests___scratch-find-code-viewport.test.ts.log"
     },
     "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": {
       "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
@@ -173,7 +173,9 @@
     "Lock glyph/pressed state track host acknowledgments, including refusal; pending transitions disable primary actions without changing acknowledged state. Existing persistence, validation flush, and dated insertion engines unchanged.",
     "Only the outer ProseMirror gutter changes; layout checked at 280/320/900px and 100/200% CSS zoom. Monochrome SVGs use currentColor; light/dark/high-contrast token changes and disabled/focus/trusted hover/pressed states checked. Coverage includes dated section expanded/collapsed SVGs, not only nav icons. Dated controls share transparent theme-aware button styling.",
     "New dated entry is unique in the toolbar. Existing dated source/history/IME/refusal, collapse/reveal, asset admission, click-only Send and historical rollback regressions pass.",
-    "Current UI locators migrated; historical rollback sources left unchanged. Fold fixture expanded above CodeMirror visibleRanges 20-character coalescing threshold and waits for layout measurement; match counts and exclusion/ownership assertions retained."
+    "Current UI locators migrated; historical rollback sources left unchanged. Fold fixture expanded above CodeMirror visibleRanges 20-character coalescing threshold and waits for layout measurement; match counts and exclusion/ownership assertions retained.",
+    "Document geometry now explicitly checks pane/ProseMirror scrollWidth versus clientWidth, increasing nested-list item insets, actual mounted code whitespace, and blockquote placement. Six trusted-hover block-handle probes assert shown state and two operations whose center hit targets and full bounds remain inside the viewport.",
+    "Code viewport no-rescanning assertion observes Worker scan requests: initial scans must be positive and the count after viewport/fold window updates must remain exactly equal."
   ],
   "limitations": [
     "Browser fixture palettes verify CSS token inheritance; this is not native VS Code theme, zoom or keyboard qualification.",
@@ -181,6 +183,7 @@
     "No daemon restart, extension installation, Marketplace release or full backend sweep performed for this UX change."
   ],
   "validationFixes": [
-    "First registered gate passed all checks/tests but rejected the remaining Unicode dated chevrons and lack of real textbox Undo/Redo value checks. Both corrected and targeted browser checks/typechecks passed; registered validation must be rerun."
+    "First registered gate passed all checks/tests but rejected the remaining Unicode dated chevrons and lack of real textbox Undo/Redo value checks. Both corrected and targeted browser checks/typechecks passed; registered validation must be rerun.",
+    "Second gate accepted native textbox history, all-icons theming, implementation and scope, but required richer document layout proof and actual scan-count assertions. The expanded long-heading/nested-list/blockquote/indented-code fixture passes overflow/indentation checks at 280/320/900px with CSS zoom 1/2. Trusted hover proves both block-handle hit targets remain visible and reachable for narrow/wide widths and zoom 1/2. The code viewport fixture counts actual scan messages and asserts scrolling/folding adds none. All revised tests pass; registered validation must be rerun."
   ]
 }

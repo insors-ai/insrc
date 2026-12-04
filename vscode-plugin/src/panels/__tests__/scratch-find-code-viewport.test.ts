@@ -24,6 +24,7 @@ test('long CodeMirror viewport and folded gaps preserve visible match highlights
   const row=d[key];assert.equal(row.phase,'ready');assert.equal(row.total,5000);assert.ok(row.visibleMatches.length>5,key);
   assert.deepEqual(row.highlighted,row.visibleMatches,key+': every visible occurrence is highlighted');assert.equal(row.sourceUnchanged,true);
  }
+ assert.ok(d.scans.initial > 0, 'initial search is observed');assert.equal(d.scans.afterViewportAndFold,d.scans.initial,'scroll/fold windows do not issue source scans');
  assert.ok(d.deep.visible[0].from>60000);assert.ok(d.folded.viewport.windows.length>1);assert.equal(d.noWrite,true);
  if(process.env['INSRC_FIND_VIEWPORT_EVIDENCE'])writeFileSync(process.env['INSRC_FIND_VIEWPORT_EVIDENCE'],JSON.stringify(d,null,2));
 });

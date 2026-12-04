@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796411310795-8wh34r",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T19:09:03.486Z",
+    "epicCreatedAt": "2026-12-04T19:09:03.486Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 32691,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "fed7c7ab804fa445",
+    "epicSlug": "re-rendering-record-page-can-drop",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "66e97294c96766dbdb0eb09136798224a9261a2a1c8995ba72e5ad398a500493",
+        "at": "2026-12-04T19:09:03.493Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T19:29:12.153Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "fed7c7ab804fa445",
+      "slug": "EPIC-fed7c7ab804fa445"
+    }
+  },
+  "body": {
+    "title": "Re-rendering a record page can drop its Resolved questions section",
+    "reproduction": "1. Take an Epic whose definition had an open question that has since been resolved. Its page lists the question under Open questions and records the answer in a Resolved questions section below.\n2. Add a Story to that Epic (the definition run that extends an existing Epic).\n3. Read the rewritten definition page.\n\nExpected: the answer is still shown. Observed: the Resolved questions section is gone, so the question reads as unanswered. Seen on 2026-12-05 on the definition of Epic e2b0c8b9b30b6a93. The answer is still stored in the record; only the page lost it.\n\nReading the code, linking the Epic's documents to their tracker issues rewrites the definition, high-level design and story design pages the same way and would drop the section too. That second path was not run.",
+    "rootCause": "The page renderers for a definition, a high-level design and a story design do not include the resolved answers; each writer that rewrites a page has to add that tail itself. Recording a resolution does so (`src/workflow/questions.ts:323-346`), and the automatic tracker push does so through a private helper whose comment says that without it a re-render silently drops the section (`src/workflow/tracker-auto.ts:375-385`). Two writers call the bare renderer instead: appending a Story to a definition (`src/workflow/gates.ts:222-237`) and linking documents to tracker issues (`src/workflow/tracker/link.ts:82-97`).",
+    "fixIntent": "Every writer that rewrites an existing definition, high-level design or story design page keeps the same tail the other rewriting writers produce, so a resolved answer never disappears from a page. The tail is assembled in one shared place so a new writer does not have to repeat it. Stored records do not change, and pages already rewritten are not repaired by this fix. The tail also repeats the reference list under a second heading; that repetition is existing behaviour and is not changed here."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts:222-237",
+      "quotedText": "writeAtomic(mdPath, renderDefineMarkdown(next));"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/tracker/link.ts:82-97",
+      "quotedText": "relinkDoc(defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderDefineMarkdown(readDefineArtifact(repoPath, epicHash)));"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/tracker-auto.ts:375-385",
+      "quotedText": "tracker relink re-renders with the bare renderer and silently drops both"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/questions.ts:323-346",
+      "quotedText": "return renderDefineMarkdown(art) + renderResolvedQuestionsSection(res) + renderCitationBlock(art.citations);"
+    },
+    {
+      "id": "c5",
+      "kind": "analyze-bundle",
+      "ref": "insrc_analyze_step callers of renderResolvedQuestionsSection, renderDefineMarkdown, renderHldMarkdown and renderLldMarkdown",
+      "quotedText": "appendStoryToDefine and linkDocsToIssues rewrite pages and are not among the section renderer's callers."
+    }
+  ]
+}

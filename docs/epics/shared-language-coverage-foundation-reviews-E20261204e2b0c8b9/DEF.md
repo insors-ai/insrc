@@ -321,6 +321,22 @@ A language epic can show, with evidence that is the same for every language, tha
 - **ac27:** Given a new language being added, when it is run through the suite, then it needs only its own examples and the shared checks are reused unchanged. _(operationalizes `k8`)_
 - **ac63:** Given a language example that lacks one of the required cases, when the suite runs, then it fails naming the missing case and the language is not declared complete. _(operationalizes `k25`)_
 
+### 6.11 STORY-e2b0c8b9b30b6a93-s11 — Say 'not checked' when a language's tools have moved on
+
+**User value:**
+
+A maintainer whose tools write a newer lockfile or manifest format, or a lockfile under a new name, is told the project was not checked and why, and a build never runs default commands meant for a different tool version.
+
+**Acceptance criteria:**
+
+- **ac1:** Given a project whose lockfile or manifest states a format version that its language does not list as readable, when what the repository contains is checked, then the project is reported as not checked, naming the file and the version it states, and never as clean.
+- **ac2:** Given a lockfile or manifest that states no format version and holds something the language's reader does not understand, when it is read, then the reader refuses it and the project is reported as not checked, naming the file.
+- **ac3:** Given a language that lists default typecheck and test commands for each tool version it supports, an installed tool of a listed version and no command set for the repository, when the build gate chooses the commands, then it asks the installed tool for its version inside the repository, where it will run the commands, and uses the defaults listed for that version.
+- **ac4:** Given an installed tool of a version the language does not list and no command set for the repository, when the build gate chooses the commands, then no default command is used.
+- **ac5:** Given a command set for the repository, when the build gate chooses the commands, then the repository's command is used whichever tool version is installed.
+- **ac6:** Given any part of the framework other than the build gate, when it needs to know about a project's language, then it does not ask a tool for its version.
+- **ac7:** Given a file in a project's folder that no language reads and the shared marker list does not know, whose name looks like a lockfile, when what the repository contains is checked, then that project is reported as not checked and the file is named.
+
 ## 7. References
 
 - **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
@@ -356,40 +372,3 @@ A language epic can show, with evidence that is the same for every language, tha
 ## 8. Open questions
 
 - Item a2: whether the macOS and Windows Subsystem for Linux 2 sandboxes can meet the Linux guarantees is unproven until run on real machines; a platform that cannot meet them would need the supported platform list revisited.
-
-## Resolved questions
-
-- `q4cec4a42` — Item a2: whether the macOS and Windows Subsystem for Linux 2 sandboxes can meet the Linux guarantees is unproven until run on real machines; a platform that cannot meet them would need the supported platform list revisited.
-  - **resolved**: Prove each platform before switching it on: macOS and Windows Subsystem for Linux 2 are tested on virtual machines available on a second machine, Linux on this one. Project tooling stays refused on a platform until its protections pass there and the result is recorded; a platform that cannot meet them is revisited. — The user said another machine has Windows and macOS virtual machines to test on. _(2026-12-04T09:31:11.310Z)_
-
-## Citations
-
-- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
-- **[[c2]]** `code` `src/daemon/tools/builtins/pkg/index.ts:41-44` — "export type Manager ="
-- **[[c3]]** `code` `src/daemon/steps/build-step/validation-checks.ts:52` — "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
-- **[[c4]]** `code` `src/analyze/explore/test-locate.ts:47-48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
-- **[[c5]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
-- **[[c6]]** `doc` `docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md` — "Unsupported ecosystems or unresolved coverage gaps stop the review."
-- **[[c7]]** `stakeholder` `user confirmation in chat of the converged SPEC` — "Advisory source: online lookups; only public-registry coordinates are sent; internal or private packages are reported 'not checked: private source'; a failed lookup is 'unavailable', never clean."
-- **[[c8]]** `code` `src/indexer/resolver.ts:365-368` — "return EXT_TO_LANG[ext] ?? 'config';"
-- **[[c9]]** `prior-artifact` `docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/LLD.md`
-- **[[c10]]** `analyze-bundle` `s1 analyzeBundles[1]` — "There is no snapshot: the rounds and the audit read the checkout that other work may be changing."
-- **[[c11]]** `stakeholder` `user decision in chat on required coverage by explicit declaration` — "A is fine"
-- **[[c12]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
-- **[[c13]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
-- **[[c14]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "1. I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code 2. I'd treat them as public only if the repository declares the proxy a mirror, - ok"
-- **[[c15]]** `stakeholder` `user confirmation in chat of the unresolved-version, narrowed-targets and marker-catalogue choices` — "yes, start with a new define. delete any redundant/superceded artifacts"
-- **[[c16]]** `stakeholder` `user decision in chat on when the stop is enforced` — "go with option 1"
-- **[[c17]]** `stakeholder` `user decision in chat that the security review needs no legacy support` — "review is disabled, no one calls the security review till the review orchestration is built. No legacy support needed"
-- **[[c18]]** `stakeholder` `user direction in chat on the review scope` — "a security review needs to have a defined scope, maybe setup a temp working tree if required. multiple agents can be working in parallel so changes can overlap"
-- **[[c19]]** `stakeholder` `user direction in chat on indexing` — "the code changeed in the working branch should already be indexed. the only thing that needs to be done is translating the file names to the working tree path. do not index working trees."
-- **[[c20]]** `doc` `docs/plans/language-coverage-decisions.md:26` — "4. **Uncommitted lockfiles** are read only when the request names them. Otherwise a language"
-- **[[c21]]** `stakeholder` `user direction in chat on skipped folders` — "use gitignore to decide on dirs to skip for security reviews across the project"
-- **[[c22]]** `stakeholder` `user direction in chat on the sandbox under Windows Subsystem for Linux` — "this needs to be handled for WSL"
-- **[[c23]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "14. **Private name patterns.** Each repository may list name patterns (for example"
-- **[[c24]]** `doc` `docs/plans/language-coverage-decisions.md:71` — "16. **Cancellable.** Cancelling ends a running build tool and sends no further requests (a"
-- **[[c25]]** `doc` `docs/plans/language-coverage-decisions.md:77` — "18. A language is declared complete only when every acceptance case passed and none was"
-- **[[c26]]** `doc` `docs/plans/language-coverage-decisions.md:44` — "8. **Source file suffixes.** Each language declares them (a high-level design change)."
-- **[[c27]]** `code` `src/workflow/security-review/content-identity.ts:100` — "export async function computeContentIdentity(repoPath: string, targets: ReviewTargets): Promise<string> {"
-- **[[c28]]** `doc` `docs/plans/language-coverage-decisions.md:50` — "10. **Platforms:** Linux, macOS and WSL2. WSL1 and native Windows are refused. The macOS and"
-- **[[c29]]** `code` `src/workflow/security-review/security-round-hooks.ts:85` — "{ cwd: repoPath, deadlineMs: 10 * 60_000, capabilityPolicy: 'strict-read-analyze', ...(connectionExecution !== undefined ? { connectionExecution } : {}) },"

@@ -37,11 +37,11 @@ import { loadAnalyzeConfig } from '../config/analyze.js';
 import { getLogger } from '../shared/logger.js';
 import type { LLMProvider, StructuredSchema } from '../shared/types.js';
 import type { QuestionResolution, QuestionResolutionStatus } from './types.js';
-import { renderDefineMarkdown, type DefineArtifact } from './artifacts/define.js';
-import { renderHldMarkdown, type HldArtifact } from './artifacts/hld.js';
-import { renderLldMarkdown, type LldArtifact } from './artifacts/lld.js';
+import type { DefineArtifact } from './artifacts/define.js';
+import type { HldArtifact } from './artifacts/hld.js';
+import type { LldArtifact } from './artifacts/lld.js';
 import { resolveGithubConfig } from './config/github.js';
-import { renderCitationBlock } from './synthesizer.js';
+import { renderDefinePage, renderHldPage, renderLldPage } from './record-pages.js';
 import {
 	ARTIFACTS_DIR,
 	artifactJsonPath,
@@ -249,26 +249,6 @@ export function renderResolvedDecisions(
 	return lines.join('\n');
 }
 
-/** The "## Resolved questions" markdown section appended to an artifact md. */
-export function renderResolvedQuestionsSection(
-	resolutions: Readonly<Record<string, QuestionResolution>>,
-): string {
-	const entries = Object.entries(resolutions);
-	if (entries.length === 0) return '';
-	const lines: string[] = ['', '## Resolved questions', ''];
-	for (const [id, r] of entries) {
-		const decision = r.status === 'ignored'
-			? 'left to implementer judgment'
-			: r.status === 'deferred'
-				? 'deferred for review'
-				: (r.choice ?? '(no choice)');
-		lines.push(`- \`${id}\` — ${r.question}`);
-		lines.push(`  - **${r.status}**: ${decision}${r.rationale ? ` — ${r.rationale}` : ''} _(${r.resolvedAt})_`);
-	}
-	lines.push('');
-	return lines.join('\n');
-}
-
 // ---------------------------------------------------------------------------
 // Artifact I/O per kind
 // ---------------------------------------------------------------------------
@@ -288,7 +268,7 @@ interface ArtifactLocation {
 	readonly jsonPath:  string;
 	readonly mdPath:    string;
 	readonly trackerRef: string | undefined;
-	readonly renderMd:  (a: QuestionArtifact, resolutions: Readonly<Record<string, QuestionResolution>>) => string;
+	readonly renderMd:  (a: QuestionArtifact) => string;
 }
 
 /** Resolve the on-disk artifact + its renderer for a kind. `epicSlug` is read
@@ -318,10 +298,7 @@ function locateArtifact(
 			jsonPath,
 			mdPath:     defineArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(folderMeta), workItemKindOf(folderMeta), epicSlug).md,
 			trackerRef: unitIssueOf(repoPath, epicHash),
-			renderMd:   (a, res) => {
-				const art = a as unknown as DefineArtifact;
-				return renderDefineMarkdown(art) + renderResolvedQuestionsSection(res) + renderCitationBlock(art.citations);
-			},
+			renderMd:   a => renderDefinePage(a as unknown as DefineArtifact),
 		};
 	}
 	if (kind === 'hld') {
@@ -330,10 +307,7 @@ function locateArtifact(
 			jsonPath,
 			mdPath:     hldArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(folderMeta), workItemKindOf(folderMeta), epicSlug).md,
 			trackerRef: unitIssueOf(repoPath, epicHash),
-			renderMd:   (a, res) => {
-				const art = a as unknown as HldArtifact;
-				return renderHldMarkdown(art) + renderResolvedQuestionsSection(res) + renderCitationBlock(art.citations);
-			},
+			renderMd:   a => renderHldPage(a as unknown as HldArtifact),
 		};
 	}
 	return {
@@ -341,10 +315,7 @@ function locateArtifact(
 		jsonPath,
 		mdPath:     lldArtifactPaths(repoPath, epicHash, storyId!, workItemAnchorCreatedAt(folderMeta), workItemKindOf(folderMeta), epicSlug).md,
 		trackerRef: unitIssueOf(repoPath, epicHash, storyId!),
-		renderMd:   (a, res) => {
-			const art = a as unknown as LldArtifact;
-			return renderLldMarkdown(art) + renderResolvedQuestionsSection(res) + renderCitationBlock(art.citations);
-		},
+		renderMd:   a => renderLldPage(a as unknown as LldArtifact),
 	};
 }
 
@@ -420,7 +391,7 @@ export async function recordResolution(
 	};
 	writeArtifact(loc.jsonPath, next, 'meta-only');
 	// raw-write: markdown render of the artifact just written.
-	writeAtomic(loc.mdPath, loc.renderMd(next, nextResolutions));
+	writeAtomic(loc.mdPath, loc.renderMd(next));
 
 	// A batched caller (e.g. workflow.resolveComment recording N comments at once)
 	// passes commit:false to skip the per-call git commit+push and commit ONCE at

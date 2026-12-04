@@ -29,7 +29,7 @@ import { createCompletionEvidence } from './artifact-core/completion-evidence.js
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
 import { listApprovedAmendments } from './amendments/store.js';
-import { renderDefineMarkdown } from './artifacts/define.js';
+import { renderDefinePage } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
 import { computeHldEffectiveHash, extractHldContextSlice } from './artifacts/lld.js';
@@ -232,7 +232,7 @@ export function appendStoryToDefine(repoPath: string, epicHash: string, story: D
 	// content: the extend path changes body.stories of a Define a signoff may cover.
 	const revision = writeArtifact(jsonPath, next, 'content');
 	// raw-write: markdown render of the Define just written.
-	writeAtomic(mdPath, renderDefineMarkdown(next));
+	writeAtomic(mdPath, renderDefinePage(next));
 	return { ...next, meta: { ...next.meta, revision } };
 }
 

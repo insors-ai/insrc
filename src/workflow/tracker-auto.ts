@@ -32,9 +32,8 @@ import { readFileSync } from 'node:fs';
 import { getLogger } from '../shared/logger.js';
 import { readDefineArtifact, readHldArtifact } from './gates.js';
 import { readLldArtifact } from './artifacts/lld-io.js';
-import { renderDefineMarkdown, type DefineArtifact } from './artifacts/define.js';
-import { renderHldMarkdown } from './artifacts/hld.js';
-import { renderLldMarkdown } from './artifacts/lld.js';
+import type { DefineArtifact } from './artifacts/define.js';
+import { renderDefinePage, renderHldPage, renderLldPage } from './record-pages.js';
 import type { PlanArtifact, PlanTask } from './artifacts/plan.js';
 import { MissingAnchorError } from './artifact-ids.js';
 import { defineArtifactPaths, hldArtifactPaths, lldArtifactPaths, requireEpicAnchor, writeAtomic } from './storage.js';
@@ -50,9 +49,6 @@ import type { PolicyReader } from './team/types.js';
 import { renderReviewReport } from './review-history/index.js';
 import { readReviewRecordOf } from './review-history/review/report-file.js';
 import type { ReviewReport } from './review-history/review/types.js';
-import { renderResolvedQuestionsSection } from './questions.js';
-import { renderCitationBlock } from './synthesizer.js';
-import type { Citation, QuestionResolution } from './types.js';
 import { isToolDenied } from './tracker/tool-denied.js';
 
 const log = getLogger('workflow:tracker-auto');
@@ -256,8 +252,8 @@ async function pushEpic(hldJsonPath: string, meta: MetaShape, deps: AutoPushDeps
 
 	// the issue is bound on the Epic's head; the documents are re-rendered with its link
 	const definePaths = defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug);
-	relink(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug).md, () => { const a = readHldArtifact(repoPath, epicHash); return withResolvedTail(a.meta, a.citations, renderHldMarkdown(a)); });
-	relink(definePaths.md, () => { const a = readDefineArtifact(repoPath, epicHash); return withResolvedTail(a.meta, a.citations, renderDefineMarkdown(a)); });
+	relink(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug).md, () => renderHldPage(readHldArtifact(repoPath, epicHash)));
+	relink(definePaths.md, () => renderDefinePage(readDefineArtifact(repoPath, epicHash)));
 
 	const ops = port.issueOps;
 	const designMarker = await postMarker(unit, 'designComment');
@@ -295,7 +291,7 @@ async function pushStory(lldJsonPath: string, meta: MetaShape, deps: AutoPushDep
 	if (!ensured.ok) return failedResult(`the Story issue could not be ensured: ${ensured.reason}`);
 	const storyRef = ensured.value.issue;
 
-	relink(lldArtifactPaths(repoPath, epicHash, storyId, anchor, 'epic', epicSlug).md, () => { const a = readLldArtifact(repoPath, epicHash, storyId); return withResolvedTail(a.meta, a.citations, renderLldMarkdown(a)); });
+	relink(lldArtifactPaths(repoPath, epicHash, storyId, anchor, 'epic', epicSlug).md, () => renderLldPage(readLldArtifact(repoPath, epicHash, storyId)));
 
 	const ops = port.issueOps;
 	const out = await runUnitExtras(unit, ([
@@ -370,18 +366,6 @@ async function pushTasks(planJsonPath: string, meta: MetaShape, deps: AutoPushDe
 function relink(mdPath: string, render: () => string): void {
 	try { writeAtomic(mdPath, render()); }
 	catch (err) { log.warn({ mdPath, err: (err as Error).message }, 'failed to re-render doc with tracker link'); }
-}
-
-/** Append the "## Resolved questions" + "## Citations" tail to a core render,
- *  matching the canonical full-md assembly in `questions.ts`. Without this a
- *  tracker relink re-renders with the bare renderer and silently drops both
- *  sections (the data stays in the JSON — this only restores the md view). */
-function withResolvedTail(
-	meta: { readonly questionResolutions?: Readonly<Record<string, QuestionResolution>> | undefined },
-	citations: readonly Citation[],
-	core: string,
-): string {
-	return core + renderResolvedQuestionsSection(meta.questionResolutions ?? {}) + renderCitationBlock(citations);
 }
 
 /** The report of the artifact's lifecycle review, read from its review log entry, or undefined if there is none. */

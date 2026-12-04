@@ -26,6 +26,7 @@ import { renderIssueMarkdown, renderIssueMarkdownWithTracker } from '../../artif
 import { artifactJsonPath, issueArtifactId, lldArtifactId, issueArtifactPaths, lldArtifactPaths, workItemAnchorCreatedAt, workItemKindOf, IMPLIED_ISSUE_STORY_ID } from '../../storage.js';
 import { writeAtomic } from '../../storage.js';
 import { bindUnitIssue } from '../link.js';
+import { recordResolution } from '../../questions.js';
 import { assemblePostContext } from '../../runners/tracker/context.js';
 import { markApprovedSync } from '../../__tests__/lifecycle-fixtures.js';
 
@@ -33,7 +34,7 @@ const HASH = '5f9d4ab4c90c0b4c';
 const SLUG = 'issue-anchored-item';
 const CREATED = '2026-11-16T07:14:04.399Z';
 
-function seed(): { repo: string; issue: ReturnType<typeof JSON.parse> & { meta: Record<string, unknown> }; cleanup: () => void } {
+function seed(lldQuestions: readonly string[] = []): { repo: string; issue: ReturnType<typeof JSON.parse> & { meta: Record<string, unknown> }; cleanup: () => void } {
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-link-issue-'));
 	mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
 	const json = artifactJsonPath(repo, issueArtifactId(HASH));
@@ -48,7 +49,7 @@ function seed(): { repo: string; issue: ReturnType<typeof JSON.parse> & { meta: 
 		body: {
 			chosenAlternative: 'a1',
 			alternativesConsidered: [{ id: 'a1', reasonRejected: 'n/a' }],
-			openQuestions: [],
+			openQuestions: lldQuestions,
 			dataModelChanges: [],
 			interactionWithShared: [],
 			errorPaths: { errorCases: [], edgeCases: [], invariantsToPreserve: [] },
@@ -107,6 +108,18 @@ test('src/workflow/tracker/link.ts linkDocsToIssues — docs/standalone ISSUE.md
 			assert.ok(lldMd.includes('**Tracker:** [acme/demo#42](https://github.com/acme/demo/issues/42)'), 'S001/LLD.md relinked with the story tracker line: ' + lldMd.slice(0, 200));
 		} finally { fx.cleanup(); }
 	}
+});
+
+test('ISSUE-fed7c7ab804fa445 — relinking the LLD of an ISSUE work item keeps its resolved answers on the page', async () => {
+	const fx = seed(['[q1 / a] Story question?']);
+	try {
+		const res = await recordResolution(fx.repo, 'lld', HASH, IMPLIED_ISSUE_STORY_ID, 'q1', 'resolved', 'story answer', undefined, { commit: false });
+		writeFileSync(res.mdPath, 'stale\n');
+		linkDocsToIssues(fx.repo, HASH, SLUG, { storyRefs: { [IMPLIED_ISSUE_STORY_ID]: 'acme/demo#42' } });
+		const md = readFileSync(res.mdPath, 'utf8');
+		assert.match(md, /\n## Resolved questions\n/);
+		assert.ok(md.includes('**resolved**: story answer'), md.slice(-600));
+	} finally { fx.cleanup(); }
 });
 
 test('tracker.post on pushed ISSUE fixture — lld+s1 posts to adopted story ref; hld/amendment/non-s1 refuse', async () => {

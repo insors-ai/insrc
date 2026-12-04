@@ -11,7 +11,9 @@
  *   - recordResolution persists resolved / ignored / deferred to the right
  *     artifact meta and re-renders md with a "## Resolved questions" section;
  *   - a deferred question shows in listDeferred and is NOT in unresolvedOpen;
- *   - a resolved / ignored question does not re-surface in unresolvedOpen.
+ *   - a resolved / ignored question does not re-surface in unresolvedOpen;
+ *   - ISSUE-fed7c7ab804fa445: the writers that rewrite a page later (appending a
+ *     Story to a Define, linking documents to tracker issues) keep that section.
  *
  * Run: npx tsx --test src/workflow/__tests__/questions.test.ts
  */
@@ -31,6 +33,8 @@ import {
 	unresolvedOpen,
 } from '../questions.js';
 import { ARTIFACTS_DIR, defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
+import { appendStoryToDefine } from '../gates.js';
+import { linkDocsToIssues } from '../tracker/link.js';
 import type { QuestionResolution } from '../types.js';
 import { installExecStandIn } from './helpers/exec-stand-in.js';
 import { getLogger } from '../../shared/logger.js';
@@ -195,6 +199,46 @@ test('listDeferred enumerates deferred questions across DEF + HLD + LLDs', async
 		const deferred = listDeferred(repo, HASH);
 		const keys = deferred.map(d => `${d.kind}:${d.storyId ?? '-'}:${d.questionId}`).sort();
 		assert.deepEqual(keys, ['define:-:d1', 'lld:s1:l1']);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+// ---------------------------------------------------------------------------
+// ISSUE-fed7c7ab804fa445 — a page written again keeps the resolved answers
+// ---------------------------------------------------------------------------
+
+/** Assert that a rewritten page still shows the answer, under one heading. */
+function assertKeepsAnswer(md: string, answer: string): void {
+	assert.equal(md.split('\n## Resolved questions\n').length - 1, 1, md.slice(-600));
+	assert.ok(md.includes(`**resolved**: ${answer}`), md.slice(-600));
+}
+
+test('appending a Story to a Define keeps the resolved answers on its page', async () => {
+	const repo = mkRepo();
+	try {
+		seedDef(repo, ['[q1 / a] Which platforms?']);
+		const res = await recordResolution(repo, 'define', HASH, undefined, 'q1', 'resolved', 'Prove each one first', undefined, { commit: false });
+		appendStoryToDefine(repo, HASH, { id: 's2', title: 'Two', userValue: 'v', acceptanceCriteria: [] });
+		const md = readFileSync(res.mdPath, 'utf8');
+		assert.ok(md.includes('Two'), 'the page was rewritten with the new Story');
+		assertKeepsAnswer(md, 'Prove each one first');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('linking documents to tracker issues keeps the resolved answers on the Define, HLD and LLD pages', async () => {
+	const repo = mkRepo();
+	try {
+		seedDef(repo, ['[q1 / a] Define question?']);
+		seedHld(repo, ['[q2 / b] Design question?']);
+		seedLld(repo, 's1', ['[q3 / c] Story question?']);
+		const pages = [
+			{ answer: 'define answer', res: await recordResolution(repo, 'define', HASH, undefined, 'q1', 'resolved', 'define answer', undefined, { commit: false }) },
+			{ answer: 'design answer', res: await recordResolution(repo, 'hld', HASH, undefined, 'q2', 'resolved', 'design answer', undefined, { commit: false }) },
+			{ answer: 'story answer', res: await recordResolution(repo, 'lld', HASH, 's1', 'q3', 'resolved', 'story answer', undefined, { commit: false }) },
+		];
+		// overwrite every page, so only a rewrite can bring the section back
+		for (const p of pages) writeFileSync(p.res.mdPath, 'stale\n');
+		linkDocsToIssues(repo, HASH, 'tag-filtering', { epicRef: 'acme/demo#5', storyRefs: { s1: 'acme/demo#6' } });
+		for (const p of pages) assertKeepsAnswer(readFileSync(p.res.mdPath, 'utf8'), p.answer);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 

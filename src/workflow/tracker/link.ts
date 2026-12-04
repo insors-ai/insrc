@@ -18,9 +18,7 @@
 import { getLogger } from '../../shared/logger.js';
 import { readDefineArtifact, readDefinitionHead, readHldArtifact } from '../gates.js';
 import { readLldArtifact } from '../artifacts/lld-io.js';
-import { renderDefineMarkdown } from '../artifacts/define.js';
-import { renderHldMarkdown } from '../artifacts/hld.js';
-import { renderLldMarkdown } from '../artifacts/lld.js';
+import { renderDefinePage, renderHldPage, renderLldPage } from '../record-pages.js';
 import { renderIssueMarkdown, renderIssueMarkdownWithTracker, type IssueArtifact } from '../artifacts/issue.js';
 import { defineArtifactPaths, hldArtifactPaths, issueArtifactPaths, lldArtifactPaths, requireEpicAnchor, workItemAnchorCreatedAt, workItemKindOf, writeAtomic } from '../storage.js';
 import { bindArtifact } from './binding.js';
@@ -79,7 +77,7 @@ export function linkDocsToIssues(repoPath: string, epicHash: string, epicSlug: s
 			if (typeof storyRef !== 'string' || storyRef.length === 0) continue;
 			bind({ unit: 'story', repoPath, epicHash, storyId }, storyRef);
 			try {
-				relinkDoc(lldArtifactPaths(repoPath, epicHash, storyId, anchor, kind, epicSlug), () => renderLldMarkdown(readLldArtifact(repoPath, epicHash, storyId)));
+				relinkDoc(lldArtifactPaths(repoPath, epicHash, storyId, anchor, kind, epicSlug), () => renderLldPage(readLldArtifact(repoPath, epicHash, storyId)));
 			} catch (err) {
 				log.warn({ storyId, err: (err as Error).message }, 'ISSUE work item: LLD relink skipped');
 			}
@@ -88,13 +86,13 @@ export function linkDocsToIssues(repoPath: string, epicHash: string, epicSlug: s
 	}
 	if (typeof refs.epicRef === 'string' && refs.epicRef.length > 0) {
 		bind({ unit: 'epic', repoPath, epicHash }, refs.epicRef);
-		relinkDoc(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderHldMarkdown(readHldArtifact(repoPath, epicHash)));
-		relinkDoc(defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderDefineMarkdown(readDefineArtifact(repoPath, epicHash)));
+		relinkDoc(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderHldPage(readHldArtifact(repoPath, epicHash)));
+		relinkDoc(defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderDefinePage(readDefineArtifact(repoPath, epicHash)));
 	}
 	for (const [storyId, storyRef] of Object.entries(refs.storyRefs ?? {})) {
 		if (typeof storyRef !== 'string' || storyRef.length === 0) continue;
 		bind({ unit: 'story', repoPath, epicHash, storyId }, storyRef);
-		relinkDoc(lldArtifactPaths(repoPath, epicHash, storyId, anchor, 'epic', epicSlug), () => renderLldMarkdown(readLldArtifact(repoPath, epicHash, storyId)));
+		relinkDoc(lldArtifactPaths(repoPath, epicHash, storyId, anchor, 'epic', epicSlug), () => renderLldPage(readLldArtifact(repoPath, epicHash, storyId)));
 	}
 	return { ok: failed.length === 0, failedBindings: failed };
 }

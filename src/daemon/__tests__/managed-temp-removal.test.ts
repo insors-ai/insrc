@@ -20,7 +20,7 @@ const linux = {
     ? false : 'requires the qualified Linux kernel and architecture',
 };
 
-async function fixture(t: TestContext, parent = tmpdir(), legacyFixture = true) {
+async function fixture(t: TestContext, parent = tmpdir(), variant: 'legacy' | 'guarded' | 'release' = 'legacy') {
   const root = await mkdtemp(join(parent, 'insrc-native-removal-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const checkout = join(root, 'checkout');
@@ -31,8 +31,10 @@ async function fixture(t: TestContext, parent = tmpdir(), legacyFixture = true) 
   await mkdir(payload);
   await execute(process.env['CC'] ?? 'cc', [
     '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
-    ...(legacyFixture ? ['-DINSRC_MANAGED_TEMP_LEGACY_FIXTURE=1'] : []), source, '-o', binary,
+    ...(variant === 'legacy' ? ['-DINSRC_MANAGED_TEMP_LEGACY_FIXTURE=1'] : []),
+    ...(variant === 'guarded' ? ['-DINSRC_MANAGED_TEMP_GUARD_FIXTURE=1'] : []), source, '-o', binary,
   ]);
+  const legacyFixture = variant === 'legacy';
   const authority = await initializeManagedTempAuthority(payload, state);
   const scope = await authority.resolve(checkout);
   const removal = new ManagedTempRemoval(authority, { binary, legacyFixture });
@@ -111,7 +113,7 @@ test('an unqualified runtime is disabled before a claim or recovery starts', lin
 });
 
 test('the release actor preserves a durable claim and refuses mutation before and after a namespace move', linux, async t => {
-  const f = await fixture(t, tmpdir(), false);
+  const f = await fixture(t, tmpdir(), 'release');
   const { observation, proof } = await f.observe();
   const args = [f.scope.root, observation.rootIdentity.device, observation.rootIdentity.inode, proof.mount];
   const probe = await execute(f.binary, ['probe', ...args]);
@@ -130,6 +132,9 @@ test('the release actor preserves a durable claim and refuses mutation before an
   const receipt = join(f.state, 'fixture.receipt');
   await execute(f.binary, ['check', ...candidate]);
   await assert.rejects(execute(f.binary, ['stage', ...candidate]), { code: 7 });
+  await assert.rejects(execute(f.binary, [
+    'remove-guarded', ...candidate, receipt, '0'.repeat(64), join(f.state, 'unqualified.sock'),
+  ]), { code: 7 });
   const retained = await open(f.lease.entry.path);
   try {
     const moved = join(f.root, 'moved');
@@ -189,8 +194,8 @@ test('an isolated filesystem rejects held-handle moves and writes through a read
   ]);
 });
 
-test('the release actor removes only within a dedicated mount under a live privileged grant', linux, async t => {
-  const f = await fixture(t, tmpdir(), false);
+test('the guarded fixture exercises a dedicated mount and rejects denied or revoked grants', linux, async t => {
+  const f = await fixture(t, tmpdir(), 'guarded');
   const volume = join(f.root, 'isolated-volume');
   const control = join(f.root, 'isolated-control');
   await mkdir(volume);

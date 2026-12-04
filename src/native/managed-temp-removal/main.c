@@ -26,6 +26,9 @@
 #ifndef INSRC_MANAGED_TEMP_LEGACY_FIXTURE
 #define INSRC_MANAGED_TEMP_LEGACY_FIXTURE 0
 #endif
+#ifndef INSRC_MANAGED_TEMP_GUARD_FIXTURE
+#define INSRC_MANAGED_TEMP_GUARD_FIXTURE 0
+#endif
 
 enum { MAX_ENTRIES = 4096, MAX_REL = 4096, MAX_DEPTH = 32, MAX_MANIFEST = 8 * 1024 * 1024 };
 enum { MUTATION_DISABLED = 7 };
@@ -312,6 +315,7 @@ int main(int argc, char **argv) {
  int guarded = argc > 1 && !strcmp(argv[1], "remove-guarded");
  if (guarded ? argc != 12 : probing ? argc != 6 : (checking || staging) ? argc != 9
   : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
+ if (guarded && !INSRC_MANAGED_TEMP_GUARD_FIXTURE) return MUTATION_DISABLED;
  if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing && !guarded) return MUTATION_DISABLED;
  uint64_t device, inode;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)

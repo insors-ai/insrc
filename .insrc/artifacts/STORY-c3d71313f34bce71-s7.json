@@ -18,7 +18,19 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-c3d71313f34bce71-s7",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/LLD.md"
+          },
+          "revision": 6,
+          "at": "2026-12-04T07:26:40.491Z",
+          "externalId": "7404679512"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#249",

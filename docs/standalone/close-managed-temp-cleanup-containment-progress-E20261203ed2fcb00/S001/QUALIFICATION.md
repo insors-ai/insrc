@@ -27,3 +27,9 @@ To run guest qualification locally, set `INSRC_MANAGED_TEMP_GUEST_KERNEL` to a r
 T2 owns production provisioning and authority admission. Its provisioner must own each writable exposure from creation, including control over exports into other mount namespaces. The broker's namespace-local check detects unexpected mounts that it can see. Existing direct-write scopes remain observation-only.
 
 The user accepted that a busy scope can defer cleanup even under disk pressure. If an active writer prevents the broker from sealing a mount, the sweep preserves the payload and its claim, records the busy reason, and retries on a later scheduled sweep. Pressure alerts and cleanup of other eligible scopes continue. Pressure does not override writer exclusion.
+
+## T2 dedicated ext4 admission
+
+One private registry record binds the project or daemon scope to the UUID returned by the mounted ext4 filesystem, plus its root inode. Initial admission requires an explicitly supplied matching UUID and a fresh dedicated volume. Each open and discovery pass verifies the filesystem and its visible mount layout before trusting the scope. Mount IDs are sampled for the current sweep. If the kernel changes the device number while a claim is pending, the old claim and journal stay protected. Earlier registry readers reject version 4 records and keep their claims fenced.
+
+The sweep samples each admitted ext4 filesystem independently of the shared temp parent. The isolated binding test uses separate real ext4 disks for admission and substitution, reopens the authority across process restart and remount, and verifies durable claims and pins. Ext4 admission permits observation and ownership operations. Destructive admission additionally requires a deployed broker that can enforce writer exclusion across all mount namespaces, including other namespaces invisible to the local filesystem probe.

@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/ioctl.h>
 #include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
@@ -75,6 +76,18 @@ static int same_mount(int fd) {
  return statx(fd, "", AT_EMPTY_PATH | AT_SYMLINK_NOFOLLOW, STATX_MNT_ID, &info) == 0
   && (info.stx_mask & STATX_MNT_ID) && info.stx_mnt_id == expected_mount;
 }
+static int mount_path_matches(const char *encoded, const char *path) {
+ while (*encoded && *path) {
+  unsigned char value = (unsigned char)*encoded++;
+  if (value == '\\') {
+   if (strspn(encoded, "01234567") < 3) return 0;
+   value = (unsigned char)((encoded[0] - '0') * 64 + (encoded[1] - '0') * 8 + encoded[2] - '0');
+   encoded += 3;
+  }
+  if (value != (unsigned char)*path++) return 0;
+ }
+ return *encoded == 0 && *path == 0;
+}
 static const char *supported_mount(const char *dedicated_root) {
  FILE *mounts = fopen("/proc/self/mountinfo", "re");
  if (!mounts) return NULL;
@@ -87,7 +100,7 @@ static const char *supported_mount(const char *dedicated_root) {
   if (dedicated_root) {
    char root[MAX_REL], mountpoint[MAX_REL];
    if (sscanf(line, "%*s %*s %*s %4095s %4095s", root, mountpoint) != 2
-    || strcmp(root, "/") || strcmp(mountpoint, dedicated_root) || !strcmp(mountpoint, "/")) break;
+    || strcmp(root, "/") || !mount_path_matches(mountpoint, dedicated_root) || !strcmp(mountpoint, "/")) break;
   }
   const char *filesystem = strstr(line, " - ");
   if (filesystem && !strncmp(filesystem + 3, "ext4 ", 5)) supported = "ext4";
@@ -258,10 +271,39 @@ static int private_scope_views(dev_t device, uint64_t actor, uint64_t writer) {
   if (strstr(line, " shared:") || strstr(line, " master:")) { ok = 0; break; }
   views++;
  }
- ok = ok && !ferror(mounts) && views == 2;
+ ok = ok && !ferror(mounts) && views == (writer ? 2u : 1u);
  free(line);
  fclose(mounts);
  return ok;
+}
+
+/* Linux's FS_IOC_GETFSUUID UAPI, including builds with older SDK headers. */
+struct managed_fs_uuid { uint8_t length, uuid[16]; };
+#define MANAGED_GETFSUUID _IOR(0x15, 0, struct managed_fs_uuid)
+
+static int probe_ext4(const char *path) {
+ if (*path != '/') return MUTATION_DISABLED;
+ int root = open(path, O_RDONLY | O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC);
+ if (root < 0) return MUTATION_DISABLED;
+ struct statx mount = {0};
+ struct stat identity;
+ struct managed_fs_uuid id = {0};
+ const char *filesystem = NULL;
+ if (statx(root, "", AT_EMPTY_PATH, STATX_MNT_ID, &mount) == 0 && (mount.stx_mask & STATX_MNT_ID)) {
+  expected_mount = mount.stx_mnt_id;
+  filesystem = supported_mount(path);
+ }
+ int ok = filesystem && !strcmp(filesystem, "ext4") && fstat(root, &identity) == 0
+  && identity.st_uid == getuid() && !(identity.st_mode & 077)
+  && dedicated_backing_device(path, (uint64_t)identity.st_dev)
+  && private_scope_views(identity.st_dev, expected_mount, 0)
+  && ioctl(root, MANAGED_GETFSUUID, &id) == 0 && id.length == sizeof(id.uuid)
+  && still_named(root, -1, path);
+ close(root);
+ if (!ok) return MUTATION_DISABLED;
+ for (size_t i = 0; i < sizeof(id.uuid); ++i) if (printf("%02x", (unsigned)id.uuid[i]) != 2) return 3;
+ return printf(" %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
+  (uint64_t)identity.st_dev, (uint64_t)identity.st_ino, expected_mount) > 0 ? 0 : 3;
 }
 /* Seal the specific mount exported to writers. Linux will refuse a read-only
  * transition while one of its writable references is open. Other mount
@@ -453,6 +495,7 @@ static int broker_remove(int argc, char **argv) {
 }
 
 int main(int argc, char **argv) {
+ if (argc == 3 && !strcmp(argv[1], "probe-ext4")) return probe_ext4(argv[2]);
  if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
   return seal_writer_mount(argv[2], argv[3], argv[4], argv[5], NULL);
  }

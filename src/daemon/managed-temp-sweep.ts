@@ -37,6 +37,14 @@ export interface TempSweepAttempt {
   readonly coveredScopeKeys: readonly string[];
   readonly faults: readonly { readonly scopeKey: string; readonly reason: string }[];
   readonly report?: TempSweepReport;
+  readonly dedicatedExt4?: readonly {
+    readonly scopeKey: string;
+    readonly filesystemId: string;
+    readonly beforePct: number;
+    readonly afterPct: number;
+    readonly mode: ManagedTempVolumeSample['mode'];
+    readonly pressurePersists: boolean;
+  }[];
   readonly blockedReason?: string;
 }
 
@@ -85,6 +93,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
   const coveredScopeKeys: string[] = [];
   const incompleteKeys = new Set<string>();
   const faults: Array<{ scopeKey: string; reason: string }> = [];
+  const dedicatedExt4: NonNullable<TempSweepAttempt['dedicatedExt4']>[number][] = [];
   const fault = (scopeKey: string, reason: string) => {
     incomplete = true;
     incompleteKeys.add(scopeKey);
@@ -104,7 +113,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     if (!priorDrained) throw new Error('Prior managed-temp removal actor has yet to drain');
     const checkpoint = await readManagedTempStability(authority.stateDirectory, before);
     const scopes = new Map(discovered.scopes.map(scope => [keyOf(scope), scope]));
-    const eligible = new Map<string, ManagedTempScope>();
+    const dedicated = new Map(discovered.dedicatedExt4?.map(binding => [binding.scopeKey, binding]));
+    const eligible = new Map<string, { scope: ManagedTempScope; volume: ManagedTempVolumeSample }>();
     const order = rotateManagedTempScopes([...scopes.keys()], checkpoint.cursor);
     for (const key of order) {
       if (stopped()) throw new Error('Managed temp sweep interrupted while examining prior claims');
@@ -113,7 +123,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       if (scope === undefined) continue;
       try {
         if (!await admitted(scope)) continue;
-        if (!sameManagedTempVolume(before, await sample(scope))) throw new Error('Managed scope is on another mount');
+        const volume = await sample(scope);
+        if (!sameManagedTempVolume(dedicated.get(key) ?? before, volume)) throw new Error('Managed scope is on another mount');
         await storage.observeInactivity(scope);
         // Read every eligible scope's durable fences before the first fresh claim.
         for (const claim of await storage.listCleanupClaims(scope)) {
@@ -125,7 +136,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
             fault(key, outcome.reason);
           }
         }
-        eligible.set(key, scope);
+        eligible.set(key, { scope, volume: dedicated.has(key) ? volume : before });
       } catch (error) {
         fault(key, errorText(error));
       }
@@ -134,11 +145,13 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     await authority.daemonScope();
     if (!sameManagedTempVolume(before, await sample(payload))) throw new Error('Managed payload mount changed');
     await writeManagedTempStability(authority.stateDirectory, checkpoint);
-    const scanTarget = async (scope: ManagedTempScope, target: string, allowSplit: boolean): Promise<boolean> => {
+    const scanTarget = async (
+      scope: ManagedTempScope, volume: ManagedTempVolumeSample, target: string, allowSplit: boolean,
+    ): Promise<boolean> => {
       const key = keyOf(scope);
       if (stopped()) return false;
       const observation = await storage.observe(scope, target);
-      const eligibility = managedTempSweepEligibility(observation, before.mode, currentManagedTempClock(), policy);
+      const eligibility = managedTempSweepEligibility(observation, volume.mode, currentManagedTempClock(), policy);
       if (observation.kind === 'uncertain') {
         forgetManagedTempStability(checkpoint, key, target);
         skippedEntries++;
@@ -150,7 +163,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
         skippedEntries++;
         return true;
       }
-      const scan = await scanManagedTempSubtree(observation, before);
+      const scan = await scanManagedTempSubtree(observation, volume);
       if (observation.kind === 'proven-absent') {
         const decision = trackManagedTempStability(checkpoint, key, target, scan);
         if (scan.kind === 'bounded' && allowSplit) {
@@ -159,7 +172,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
           fault(key, page.reason);
           if (page.status === 'deferred') return false;
           for (const child of page.targets) {
-            if (!await scanTarget(scope, child, false)) return false;
+            if (!await scanTarget(scope, volume, child, false)) return false;
           }
           completeManagedTempTraversalPage(checkpoint, page);
           return true;
@@ -194,45 +207,50 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     };
 
     // A matured first endpoint gets a second observation before any fresh endpoint.
-    if (before.mode === 'pressure') {
-      for (const [key, scope] of eligible) {
-        for (const target of readyManagedTempStabilityTargets(checkpoint, key, currentManagedTempClock())) {
-          if (!await scanTarget(scope, target, false)) {
-            fault(key, 'Matured stability endpoint could not be completed');
-            break;
-          }
+    const pressure = [...eligible].filter(([, { volume }]) => volume.mode === 'pressure');
+    for (const [key, { scope, volume }] of pressure) {
+      for (const target of readyManagedTempStabilityTargets(checkpoint, key, currentManagedTempClock())) {
+        if (!await scanTarget(scope, volume, target, false)) {
+          fault(key, 'Matured stability endpoint could not be completed');
+          break;
         }
       }
-      for (const [key, scope] of eligible) {
-        const pending = checkpoint.traversal.filter(row => row.scopeKey === key && row.status === 'partial');
-        try {
-          for (const row of pending) {
-            if (!await scanTarget(scope, row.target, true)) fault(key, 'Managed subtree traversal remains deferred');
-          }
-        } catch (error) { fault(key, errorText(error)); }
-        await authority.daemonScope();
-      }
     }
-    const visitScope = async (key: string, scope: ManagedTempScope) => {
+    for (const [key, { scope, volume }] of pressure) {
+      const pending = checkpoint.traversal.filter(row => row.scopeKey === key && row.status === 'partial');
+      try {
+        for (const row of pending) {
+          if (!await scanTarget(scope, volume, row.target, true)) fault(key, 'Managed subtree traversal remains deferred');
+        }
+      } catch (error) { fault(key, errorText(error)); }
+      await authority.daemonScope();
+    }
+    const visitScope = async (key: string, scope: ManagedTempScope, volume: ManagedTempVolumeSample) => {
       let complete = true;
-      const entries = await targets(scope, before);
+      const entries = await targets(scope, volume);
       if (entries.bounded) {
         complete = false;
         fault(key, 'Managed scope exceeds the top-level directory scan bound');
       }
       for (const target of entries.names) {
-        if (target.startsWith('.insrc-quarantine-')) continue;
-        if (!await scanTarget(scope, target, true)) {
+        if (target.startsWith('.insrc-quarantine-') || (dedicated.has(key) && target === 'lost+found')) continue;
+        if (!await scanTarget(scope, volume, target, true)) {
           fault(key, 'Managed scope has deferred candidates');
           complete = false;
           break;
         }
       }
+      if (dedicated.has(key)) {
+        const after = await sample(scope);
+        if (!sameManagedTempVolume(volume, after)) throw new Error('Managed ext4 scope mount changed during sweep');
+        dedicatedExt4.push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
+          mode: volume.mode, pressurePersists: after.mode === 'pressure' });
+      }
       if (complete && !incompleteKeys.has(key)) coveredScopeKeys.push(key);
     };
-    for (const [key, scope] of eligible) {
+    for (const [key, { scope, volume }] of eligible) {
       if (stopped()) throw new Error('Managed temp sweep interrupted before post-sample');
-      try { await visitScope(key, scope); } catch (error) { fault(key, errorText(error)); }
+      try { await visitScope(key, scope, volume); } catch (error) { fault(key, errorText(error)); }
       await authority.daemonScope();
       checkpoint.cursor = key;
       await writeManagedTempStability(authority.stateDirectory, checkpoint);
@@ -240,7 +258,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     await authority.daemonScope();
     const after = await sample(payload);
     if (!sameManagedTempVolume(before, after)) throw new Error('Managed temp post-sample is on another mount');
-    return { ...attempt(), coverage: incomplete ? 'partial' : 'complete', report: {
+    return { ...attempt(), ...(dedicatedExt4.length > 0 ? { dedicatedExt4 } : {}),
+      coverage: incomplete ? 'partial' : 'complete', report: {
       mode: before.mode, beforePct: before.usedPct, afterPct: after.usedPct,
       reclaimedBytes, skippedEntries, pressurePersists: after.mode === 'pressure',
     } };

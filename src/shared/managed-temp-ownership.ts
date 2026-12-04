@@ -11,6 +11,7 @@ import type { ProcessIdentity } from './daemon-process.js';
 import { acquireRunFileGuard, runFileGuardConflict } from './daemon-run-files.js';
 import type { RunFileGuard } from './daemon-run-files.js';
 import type { ManagedTempAuthority, ManagedTempScope, ManagedTempScopeDiscovery } from './managed-temp-authority.js';
+import { managedExt4Uuid, readManagedExt4Root } from './managed-temp-ext4.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectKey = /^[a-f0-9]{64}$/;
@@ -78,6 +79,7 @@ const registrySchema = z.discriminatedUnion('version', [
   registryFields.extend({ version: z.literal(1), entries: z.array(legacyEntrySchema) }),
   registryFields.extend({ version: z.literal(2), entries: z.array(legacyEntrySchema) }),
   registryFields.extend({ version: z.literal(3), entries: z.array(entrySchema) }),
+  registryFields.extend({ version: z.literal(4), entries: z.array(entrySchema), ext4Uuid: z.string().regex(managedExt4Uuid) }),
 ]);
 
 export type TempClass = z.infer<typeof retentionClass>;
@@ -85,7 +87,9 @@ export type TempOwner = z.infer<typeof ownerSchema>;
 export type TempInactivityAnchor = z.infer<typeof anchorSchema>;
 type EntryRecord = z.infer<typeof entrySchema>;
 type LaunchRecord = EntryRecord['launches'][number];
-type Registry = Omit<z.infer<typeof registrySchema>, 'entries'> & { entries: EntryRecord[] };
+type Registry = z.infer<typeof registryFields> & { entries: EntryRecord[] } & (
+  { version: 1 | 2 | 3 } | { version: 4; ext4Uuid: string }
+);
 
 export interface TempEntry {
   readonly id: string;
@@ -225,7 +229,8 @@ async function candidateIdentity(registry: Registry, target: string, mountInfo: 
     const field = line.split(' ')[4];
     if (field === undefined) throw new TempOwnershipError('Cannot read mount identity');
     const mount = field.replace(/\\([0-7]{3})/g, (_whole, octal: string) => String.fromCharCode(parseInt(octal, 8)));
-    if ((mount === registry.scope.root || mount.startsWith(`${registry.scope.root}/`)) && overlaps(mount, candidate)) {
+    const scopeMount = mount === registry.scope.root && registry.version !== 4;
+    if ((scopeMount || mount.startsWith(`${registry.scope.root}/`)) && overlaps(mount, candidate)) {
       throw new TempOwnershipError('Managed cleanup target intersects a mount boundary');
     }
   }
@@ -345,7 +350,7 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
     if (bytesRead !== info.size) throw new TempOwnershipError('Managed temp registry changed while reading');
     const parsed = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
-    const result: Registry = parsed.version === 3 ? parsed : {
+    const result: Registry = parsed.version === 3 || parsed.version === 4 ? parsed : {
       ...parsed,
       entries: parsed.entries.map(entry => ({
         ...entry,
@@ -412,6 +417,7 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
   }
   const scopes: ManagedTempScope[] = [];
   const faults: ManagedTempScopeDiscovery['faults'][number][] = [];
+  const dedicatedExt4: NonNullable<ManagedTempScopeDiscovery['dedicatedExt4']>[number][] = [];
   for (const key of (await readdir(catalog)).sort()) {
     try {
       if (!projectKey.test(key) && !daemonKey.test(key)) throw new TempOwnershipError('Invalid managed temp scope key');
@@ -423,9 +429,8 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
       const expected = scope.kind === 'project' ? await authority.resolve(scope.canonicalPath) : await authority.daemonScope();
       if (!isDeepStrictEqual(scope, expected)) throw new TempOwnershipError('Managed temp scope does not match the authority');
       const root = await privateDirectory(scope.root, false);
-      if (String(root.dev) !== registry.rootDevice || String(root.ino) !== registry.rootInode) {
-        throw new TempOwnershipError('Managed temp payload scope identity changed');
-      }
+      const ext4 = await verifyRegistryRoot(registry, String(root.dev), String(root.ino));
+      if (ext4 !== undefined) dedicatedExt4.push({ scopeKey: key, device: ext4.device, mount: ext4.mount });
       scopes.push(scope);
     } catch (error) {
       const reason = error instanceof TempOwnershipError ? error.message : 'Managed temp scope metadata is unreadable or invalid';
@@ -437,7 +442,28 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
     throw new TempOwnershipError('Managed temp scope catalog changed during discovery');
   }
   await authority.daemonScope();
-  return { scopes, faults };
+  return dedicatedExt4.length > 0 ? { scopes, faults, dedicatedExt4 } : { scopes, faults };
+}
+
+async function verifyRegistryRoot(registry: Registry, device: string, inode: string) {
+  if (registry.rootInode !== inode) throw new TempOwnershipError('Managed temp payload scope identity changed');
+  if (registry.version === 4) {
+    try {
+      const ext4 = await readManagedExt4Root(registry.scope.root);
+      if (ext4.uuid !== registry.ext4Uuid || ext4.device !== device || ext4.inode !== inode) {
+        throw new Error('The live ext4 root differs from its recorded binding');
+      }
+      if (registry.rootDevice !== device && registry.claims.length > 0) {
+        throw new TempOwnershipError('Managed temp ext4 device changed with unresolved cleanup claims');
+      }
+      return ext4;
+    } catch (cause) {
+      if (cause instanceof TempOwnershipError) throw cause;
+      throw new TempOwnershipError('Managed temp scope cannot verify its bound ext4 volume', { cause });
+    }
+  }
+  if (registry.rootDevice !== device) throw new TempOwnershipError('Managed temp payload scope identity changed');
+  return undefined;
 }
 
 export class ManagedTempOwnership {
@@ -489,7 +515,7 @@ export class ManagedTempOwnership {
     try { return await fn(guard); } finally { guard.release(); }
   }
 
-  async #payloadRoot(scope: ManagedTempScope, create: boolean) {
+  async #payloadRoot(scope: ManagedTempScope, create: boolean, dedicated = false) {
     const base = await lstat(this.authority.payloadBase, { bigint: true });
     const insrc = join(this.authority.payloadBase, '.insrc');
     // Existing .insrc may hold diagnostics, so allow owner-controlled shared read permissions.
@@ -505,7 +531,9 @@ export class ManagedTempOwnership {
     const managed = join(insrc, 'temp');
     const parent = await privateDirectory(managed, create);
     const root = await privateDirectory(scope.root, create);
-    if (parent.dev !== base.dev || root.dev !== base.dev) throw new TempOwnershipError('Managed temp scope crosses a filesystem boundary');
+    if (parent.dev !== base.dev || (root.dev !== base.dev) !== dedicated) {
+      throw new TempOwnershipError('Managed temp scope crosses a filesystem boundary or its dedicated volume is missing');
+    }
     if (create) {
       await syncDirectory(this.authority.payloadBase);
       await syncDirectory(insrc);
@@ -518,12 +546,12 @@ export class ManagedTempOwnership {
     const registry = await readRegistry(directory);
     if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp registry scope is missing or inconsistent');
     await this.#verifyScope(registry.scope);
-    const pin = await this.#payloadRoot(registry.scope, false);
-    if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
-      throw new TempOwnershipError('Managed temp payload scope identity changed');
-    }
-    if (registry.version !== 3) {
-      registry.version = 3;
+    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4);
+    await verifyRegistryRoot(registry, pin.rootDevice, pin.rootInode);
+    const upgrade = registry.version === 1 || registry.version === 2;
+    if (upgrade || registry.rootDevice !== pin.rootDevice) {
+      if (upgrade) registry.version = 3;
+      registry.rootDevice = pin.rootDevice;
       await commitRegistry(directory, registry, guard);
     }
     return registry;
@@ -551,6 +579,34 @@ export class ManagedTempOwnership {
 
   async allocate(scope: ManagedTempScope, category: TempClass, owner: TempOwner): Promise<TempLease> {
     return this.#allocateEntry(scope, category, owner);
+  }
+
+  /** Initial admission after an operator provisions an empty dedicated ext4 volume. */
+  async provisionDedicatedExt4(scope: ManagedTempScope, expectedUuid: string): Promise<void> {
+    await this.#verifyScope(scope);
+    if (!managedExt4Uuid.test(expectedUuid)) throw new TempOwnershipError('Invalid managed temp ext4 UUID');
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, true);
+    await this.#withGuard(directory, async guard => {
+      const existing = await readRegistry(directory);
+      if (existing !== undefined) {
+        if (existing.version !== 4 || existing.ext4Uuid !== expectedUuid || !isDeepStrictEqual(existing.scope, scope)) {
+          throw new TempOwnershipError('Managed temp scope already has a different registry binding');
+        }
+        await this.#loadScope(directory, key, guard);
+        return;
+      }
+      const pin = await this.#payloadRoot(scope, false, true);
+      const registry: Registry = {
+        version: 4, ext4Uuid: expectedUuid, revision: 0, scope, ...pin, entries: [], claims: [],
+      };
+      await verifyRegistryRoot(registry, pin.rootDevice, pin.rootInode);
+      if ((await readdir(scope.root)).some(name => name !== 'lost+found')) {
+        throw new TempOwnershipError('Dedicated managed temp scope must be empty before admission');
+      }
+      await verifyRegistryRoot(registry, pin.rootDevice, pin.rootInode);
+      await commitRegistry(directory, registry, guard);
+    });
   }
 
   /** Register an already staged private directory before producer writes begin. */
@@ -710,7 +766,8 @@ export class ManagedTempOwnership {
 
   async #targetIdentity(registry: Registry, target: RelativeTarget) {
     const identity = await candidateIdentity(registry, target, this.#readMounts());
-    const pin = await this.#payloadRoot(registry.scope, false);
+    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4);
+    await verifyRegistryRoot(registry, pin.rootDevice, pin.rootInode);
     if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
       throw new TempOwnershipError('Managed cleanup root changed during observation');
     }
@@ -718,6 +775,9 @@ export class ManagedTempOwnership {
   }
 
   async #observeTarget(registry: Registry, target: RelativeTarget): Promise<EligibilityObservation> {
+    if (registry.version === 4 && overlaps('lost+found', target)) {
+      return { kind: 'uncertain', reason: 'Ext4 recovery directory is reserved' };
+    }
     if (target.startsWith(quarantinePrefix)) {
       return { kind: 'uncertain', reason: 'Managed quarantine is owned by a cleanup claim' };
     }

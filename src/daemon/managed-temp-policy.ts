@@ -87,7 +87,9 @@ export async function managedTempMountId(fd: number): Promise<string> {
   return mount;
 }
 
-export function sameManagedTempVolume(before: ManagedTempVolumeSample, after: ManagedTempVolumeSample): boolean {
+type MountIdentity = Pick<ManagedTempVolumeSample, 'device' | 'mount'>;
+
+export function sameManagedTempVolume(before: MountIdentity, after: MountIdentity): boolean {
   return before.device === after.device && before.mount === after.mount;
 }
 

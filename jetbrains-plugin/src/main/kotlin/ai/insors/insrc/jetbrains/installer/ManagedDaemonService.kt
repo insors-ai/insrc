@@ -1,0 +1,134 @@
+package ai.insors.insrc.jetbrains.installer
+
+import com.intellij.openapi.Disposable
+import com.intellij.openapi.components.Service
+import com.intellij.util.concurrency.AppExecutorUtil
+import java.nio.file.Path
+import java.util.UUID
+import java.util.concurrent.Executor
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+internal sealed interface DaemonBinding {
+    val endpoint: Path
+
+    data class Legacy(override val endpoint: Path) : DaemonBinding
+    data class Managed(val location: InstallerLocation, val selected: SelectedInstallerRelease, val daemon: InstallerDaemon) : DaemonBinding {
+        override val endpoint: Path = daemon.endpoint
+    }
+}
+
+internal data class DaemonInstallationState(
+    val binding: DaemonBinding?,
+    val inspection: InstallerInspection? = null,
+    val starting: Boolean = false,
+    val diagnostic: String? = null,
+)
+
+/** One observation and startup admission per JetBrains application, independent of project lifetimes. */
+internal class InstallerStartup(
+    private val location: InstallerLocation,
+    private val inspect: () -> InstallerInspection,
+    private val autostart: (SelectedInstallerRelease) -> Unit,
+    private val scheduler: ScheduledExecutorService,
+    private val worker: Executor,
+    initiallyLegacy: Boolean = false,
+    private val pollMs: Long = 15_000,
+) : AutoCloseable {
+    private val observing = AtomicBoolean()
+    private val starting = AtomicBoolean()
+    private var startupChecked = false
+    @Volatile private var closed = false
+    private var poll: ScheduledFuture<*>? = null
+    @Volatile var state = DaemonInstallationState(if (initiallyLegacy) DaemonBinding.Legacy(location.endpoint) else null)
+        private set
+
+    @Synchronized fun activate() {
+        if (!closed && poll == null) poll = scheduler.scheduleWithFixedDelay(::observe, 0, pollMs, TimeUnit.MILLISECONDS)
+    }
+
+    fun requestRefresh() {
+        if (!closed) scheduler.execute(::observe)
+    }
+
+    private fun observe() {
+        if (closed || !observing.compareAndSet(false, true)) return
+        var startupRelease: SelectedInstallerRelease? = null
+        try {
+            val seen = inspect()
+            if (closed) return
+            val binding = when (seen.status) {
+                InstallerStatus.UNMANAGED, InstallerStatus.UNSUPPORTED -> DaemonBinding.Legacy(location.endpoint)
+                InstallerStatus.READY -> DaemonBinding.Managed(location, requireNotNull(seen.selected), requireNotNull(seen.daemon))
+                else -> null
+            }
+            val selected = seen.selected
+            val admitStartup = !startupChecked && seen.status == InstallerStatus.STOPPED && selected != null
+            if (seen.status != InstallerStatus.UNCERTAIN) startupChecked = true
+            if (admitStartup) starting.set(true)
+            publish(DaemonInstallationState(binding, seen, starting.get(), seen.code))
+            if (admitStartup) startupRelease = selected
+        } catch (failure: InstallerControlException) {
+            if (!closed) {
+                val legacy = failure.code == "installer-unavailable"
+                val binding = if (legacy) DaemonBinding.Legacy(location.endpoint) else null
+                if (legacy) startupChecked = true
+                publish(DaemonInstallationState(binding, starting = starting.get(), diagnostic = failure.code))
+            }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        } catch (_: Exception) {
+            publish(DaemonInstallationState(null, starting = starting.get(), diagnostic = "inspection-uncertain"))
+        } finally {
+            observing.set(false)
+        }
+        startupRelease?.let(::startSelected)
+    }
+
+    private fun startSelected(selected: SelectedInstallerRelease) {
+        worker.execute {
+            try {
+                if (!closed) autostart(selected)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (_: Exception) {
+                // A later owner snapshot determines readiness, including conflicts with another window or client.
+            } finally {
+                starting.set(false)
+                requestRefresh()
+            }
+        }
+    }
+
+    @Synchronized private fun publish(next: DaemonInstallationState) {
+        if (!closed) state = next
+    }
+
+    @Synchronized override fun close() {
+        closed = true
+        poll?.cancel(true)
+        state = DaemonInstallationState(null)
+    }
+}
+
+@Service(Service.Level.APP)
+internal class ManagedDaemonService : Disposable {
+    private val assets = PackagedInstaller()
+    val location: InstallerLocation? = runCatching {
+        InstallerLocation(Path.of(System.getenv("INSRC_HOME") ?: Path.of(System.getProperty("user.home"), ".insrc").toString()),
+            System.getenv("INSRC_INSTALLATION_ID") ?: "default")
+    }.getOrNull()
+    val control: InstallerControl? = location?.let { InstallerControl(it, assets::script) }
+    private val startup = control?.let { selected ->
+        InstallerStartup(selected.location, { selected.inspect() }, { release ->
+            selected.execute(ManagerAction.START, UUID.randomUUID().toString(), release)
+        }, AppExecutorUtil.getAppScheduledExecutorService(), AppExecutorUtil.getAppExecutorService(), initiallyLegacy = !assets.hasResources)
+    }
+
+    fun activate() { startup?.activate() }
+    fun requestRefresh() { startup?.requestRefresh() }
+    fun state(): DaemonInstallationState = startup?.state ?: DaemonInstallationState(null, diagnostic = "installation-selection-invalid")
+    override fun dispose() { startup?.close() }
+}

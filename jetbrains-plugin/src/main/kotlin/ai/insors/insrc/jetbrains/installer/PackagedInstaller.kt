@@ -19,6 +19,7 @@ internal data class InstallerScript(val path: Path, val target: InstallerTarget,
 
 /** Reads the three target-matched resources staged by Gradle. Only the script is materialized. */
 internal class PackagedInstaller(private val loader: ClassLoader = PackagedInstaller::class.java.classLoader) {
+    val hasResources: Boolean get() = loader.getResource("insrc/installer/install.sh") != null
     val script: InstallerScript? by lazy { load() }
 
     private fun load(): InstallerScript? {

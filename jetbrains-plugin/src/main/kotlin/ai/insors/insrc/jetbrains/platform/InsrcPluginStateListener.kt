@@ -5,11 +5,13 @@ import ai.insors.insrc.jetbrains.LifecycleBroadcaster
 import ai.insors.insrc.jetbrains.PluginStateEvent
 import ai.insors.insrc.jetbrains.UninstallPolicy
 import ai.insors.insrc.jetbrains.host.McpWiringLifecycle
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
 import ai.insors.insrc.jetbrains.onboarding.OnboardingLifecycle
 import ai.insors.insrc.jetbrains.steering.SteeringInjectionLifecycle
 import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.ide.plugins.PluginInstaller
 import com.intellij.ide.plugins.PluginStateListener
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
 import org.jetbrains.annotations.TestOnly
 import java.util.concurrent.CountDownLatch
@@ -81,11 +83,9 @@ internal class RunOnce {
  *
  * - [InsrcPluginStateListener] routes true uninstalls to `onPluginUninstalled`;
  * - [McpWiringLifecycle] (Story S002 / t5) wires insrc-mcp into each detected host;
- * - [DaemonLifecycleService] (Story S003 / t7) keeps the backing daemon present/current;
+ * - [ManagedDaemonService] observes and starts the selected managed daemon;
  * - [SteeringInjectionLifecycle] (Story S004 / t4) injects the tracked-workflow steering;
  * - [OnboardingLifecycle] (Story S005 / t3) offers one-click registration + uninstall cleanup;
- * - [InstalledCommitFreshnessConsumer] (daemon-auto-update S004) keeps the daemon at the
- *   upstream commit (git-commit freshness check + self-update over the daemon-owned IPC).
  *
  * This replaces the former `InsrcAppLifecycle : AppLifecycleListener.appStarted()`
  * (an `@ApiStatus.Internal` hook flagged by the Plugin Verifier). The consumers act
@@ -99,10 +99,10 @@ internal object AppScopedConsumers {
     /** Idempotent: registers the five consumers on the first call, no-ops after. */
     fun ensureRegistered() = guard.run {
         PluginInstaller.addStateListener(InsrcPluginStateListener())
+        service<ManagedDaemonService>().activate()
         LifecycleBroadcaster.register(McpWiringLifecycle())
         LifecycleBroadcaster.register(SteeringInjectionLifecycle())
         LifecycleBroadcaster.register(OnboardingLifecycle.production())
-        // S004: keep the backing daemon current (git-commit freshness check + self-update).
     }
 
     /**

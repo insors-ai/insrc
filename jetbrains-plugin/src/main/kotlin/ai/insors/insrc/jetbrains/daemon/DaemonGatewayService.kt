@@ -1,6 +1,10 @@
 package ai.insors.insrc.jetbrains.daemon
 
+import ai.insors.insrc.jetbrains.installer.DaemonBinding
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
+import java.nio.file.Path
 
 /**
  * The single application-scoped sc2 service (Story S001). Downstream stories
@@ -14,7 +18,7 @@ import com.intellij.openapi.components.Service
  */
 @Service(Service.Level.APP)
 class DaemonGatewayService : DaemonGateway {
-    private val delegate: DaemonGateway = DaemonGatewayImpl(UnixSocketDaemonRpc())
+    private val delegate: DaemonGateway = DaemonGatewayImpl(SelectedDaemonRpc({ service<ManagedDaemonService>().state().binding }))
 
     override fun probe(): DaemonState = delegate.probe()
 
@@ -86,4 +90,19 @@ class DaemonGatewayService : DaemonGateway {
     override fun compact(): DaemonActionResult = delegate.compact()
 
 
+}
+
+/** Resolve the binding for each call. A reply from a retired daemon cannot update current IDE state. */
+internal class SelectedDaemonRpc(
+    private val binding: () -> DaemonBinding?,
+    private val transport: (Path) -> DaemonRpc = { UnixSocketDaemonRpc(it) },
+) : DaemonRpc {
+    override fun call(method: String, params: Map<String, Any?>): DaemonResult = call(method, params, resultErrorIsFailure = true)
+
+    override fun call(method: String, params: Map<String, Any?>, resultErrorIsFailure: Boolean): DaemonResult {
+        val selected = binding() ?: throw DaemonUnavailableException("No verified daemon is available")
+        val response = transport(selected.endpoint).call(method, params, resultErrorIsFailure)
+        if (binding() != selected) throw DaemonUnavailableException("The selected daemon changed during this request", requestWritten = true)
+        return response
+    }
 }

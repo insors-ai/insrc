@@ -114,7 +114,7 @@ export class ReadOnlySessionTimeoutError extends Error {
 
 /** Test-only observation of the resolved capabilityPolicy on every
  *  runReadOnlySession dispatch attempt (both the outer transient-retry loop
- *  and the inner unsafe-MCP-server-exclusion retry loop), in order -- so a
+ *  and each Codex execution), in order -- so a
  *  test can assert the value is identical across every attempt, not just
  *  infer it from a successful outcome. */
 let capabilityPolicyAttemptsForTests: (string | undefined)[] | undefined;
@@ -880,6 +880,7 @@ export class CliProvider implements LLMProvider {
 					...(opts.signal !== undefined ? { signal: opts.signal } : {}),
 				});
 			} catch (err) {
+				if (err instanceof CodexMcpServerOverrideUnsafeError) throw err;
 				if (err instanceof VibeTurnError && err.dispatchState !== 'not-sent') throw err;
 				if (isAbortError(err)) throw err;
 				const msg = err instanceof Error ? err.message : String(err);
@@ -976,37 +977,14 @@ export class CliProvider implements LLMProvider {
 			const remainingMs = exec.timeoutMs - (Date.now() - discoveryStartedAt);
 			if (remainingMs <= 0) throw new ReadOnlySessionTimeoutError(exec.timeoutMs);
 			let text: string | undefined;
-			let attemptServers = servers;
-			let attemptTimeoutMs = remainingMs;
-			// Bounded by the number of non-insrc servers plus one: in the worst case every
-			// one of them is unexcludable, each attempt clears exactly one, and the final
-			// attempt runs with none of them disabled at all -- never an unbounded loop.
-			const maxAttempts = attemptServers.filter(s => s.name !== 'insrc').length + 1;
-			for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-				const attemptStartedAt = Date.now();
-				// The unsafe-MCP-server retry never drops or widens capabilityPolicy: every
-				// attempt spreads the SAME `exec` object (capabilityPolicy was resolved once,
-				// before readOnlySessionOnce was ever called) -- no attempt recomputes or
-				// substitutes a different value.
-				capabilityPolicyAttemptsForTests?.push(exec.capabilityPolicy);
-				try {
-					({ agentText: text } = await this.runCodex(codexReadOnlySessionArgs(schemaPath, exec.cwd, this.modelArgs(), attemptServers), prompt, { ...exec, timeoutMs: attemptTimeoutMs }));
-					break;
-				} catch (err) {
-					const said = err instanceof CliExitError ? err.said : (err as Error).message;
-					const match = CODEX_MCP_SERVER_OVERRIDE_UNSAFE.exec(said);
-					if (match?.[1] === undefined) throw err;
-					// codex's bootstrap cannot accept a partial disable override for this one
-					// server; it was never excludable anyway, so retry without it rather than
-					// fail the whole session outright. Repeat until every unsafe server found
-					// so far is cleared, bounded above by maxAttempts.
-					if (attempt === maxAttempts) throw new CodexMcpServerOverrideUnsafeError(match[1]);
-					attemptServers = attemptServers.filter(s => s.name !== match[1]);
-					attemptTimeoutMs -= Date.now() - attemptStartedAt;
-					log.warn({ serverName: match[1], attempt, maxAttempts, remainingMs: attemptTimeoutMs },
-						"readOnlySessionOnce: codex's bootstrap rejected a disable override for this server; retrying without it inside the remaining time");
-					if (attemptTimeoutMs <= 0) throw new ReadOnlySessionTimeoutError(exec.timeoutMs);
-				}
+			capabilityPolicyAttemptsForTests?.push(exec.capabilityPolicy);
+			try {
+				({ agentText: text } = await this.runCodex(codexReadOnlySessionArgs(schemaPath, exec.cwd, this.modelArgs(), servers), prompt, { ...exec, timeoutMs: remainingMs }));
+			} catch (err) {
+				const said = err instanceof CliExitError ? err.said : (err instanceof Error ? err.message : String(err));
+				const match = CODEX_MCP_SERVER_OVERRIDE_UNSAFE.exec(said);
+				if (match?.[1] !== undefined) throw new CodexMcpServerOverrideUnsafeError(match[1]);
+				throw err;
 			}
 			if (text === undefined) throw new Error('codex read-only session emitted no agent_message item');
 			let parsed: unknown;

@@ -414,100 +414,57 @@ test("readOnlySessionOnce re-throws the original, unmodified error when runCodex
 	} finally { noText.cleanup(); }
 });
 
-// --- bounded one-retry recovery when a disabled server is unexcludable (LLD amendment) ----
+// --- terminal exclusion refusal -----------------------------------------------
 
-test("readOnlySessionOnce retries once with the offending server removed from the disable list, and succeeds, when the first attempt throws CodexMcpServerOverrideUnsafeError and the servers list has another, safe server remaining", async () => {
-	const f = fakeCli([
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ out: codexOk('{"ok":true}') },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'safe-y', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
-	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
-		assert.equal(f.calls().length, 2, 'the first attempt and exactly one retry');
-		const retryOverride = f.calls()[1]!.argv[f.calls()[1]!.argv.indexOf('-c') + 1]!;
-		assert.ok(!retryOverride.includes('"unsafe-x"'), 'the retry drops the offending server from the disable list');
-		assert.ok(retryOverride.includes('"safe-y" = { enabled = false }'), 'the retry still disables the other, safe server');
-	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+test('NoRelaxedExclusionRecovery: rejected exclusions never consume queued success', async () => {
+	for (const internalRetry of [false, true]) {
+		for (const names of [['unsafe-x'], ['unsafe-x', 'unsafe-z'], ['service unavailable 503 timeout exited with -9']]) {
+			const name = names[0]!;
+			const f = fakeCli([{ fail: `Error loading config.toml: invalid transport in \`mcp_servers.${name}\`` }, { out: codexOk('{"ok":true}') }]);
+			process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, ...names.map(name => ({ name, enabled: true, transport: { type: 'stdio', command: 'node' } }))]);
+			try {
+				const p = new CliProvider({ kind: 'codex', binPath: f.bin });
+				await assert.rejects(p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 10_000, internalRetry }),
+					(err: unknown) => err instanceof CodexMcpServerOverrideUnsafeError && err.serverName === name);
+				assert.equal(f.calls().length, 1, 'no relaxed exec or outer retry');
+				assert.equal(f.mcpListCalls(), 1);
+				const call = f.calls()[0]!;
+				const config = parseToml(call.argv[call.argv.indexOf('-c') + 1]!)['mcp_servers'] as Record<string, { enabled?: boolean }>;
+				for (const peer of names) assert.equal(config[peer]?.enabled, false);
+				assert.ok(!existsSync(call.argv[call.argv.indexOf('--output-schema') + 1]!), 'owned schema cleaned on refusal');
+			} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+		}
+	}
 });
 
-test("readOnlySessionOnce retries once with no non-insrc disable overrides at all, and succeeds, when the first attempt's unsafe server was the only non-insrc entry", async () => {
-	const f = fakeCli([
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ out: codexOk('{"ok":true}') },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
-	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
-		assert.equal(f.calls().length, 2, 'the first attempt and exactly one retry');
-		const retryOverride = f.calls()[1]!.argv[f.calls()[1]!.argv.indexOf('-c') + 1]!;
-		assert.ok(!retryOverride.includes('enabled = false'), 'the retry emits no disable overrides at all');
-	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+test('NoRelaxedExclusionRecovery: unsupported metadata is terminal even with transient-looking server names', async () => {
+	for (const internalRetry of [false, true]) {
+		const f = fakeCli([{ out: codexOk('{"ok":true}') }]);
+		const name = 'service unavailable 503 timeout exited with -9';
+		process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name }]);
+		try {
+			await assert.rejects(new CliProvider({ kind: 'codex', binPath: f.bin }).runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 10_000, internalRetry }),
+				(err: unknown) => err instanceof CodexMcpServerOverrideUnsafeError && err.serverName === name);
+			assert.equal(f.calls().length, 0);
+			assert.equal(f.mcpListCalls(), 1, 'no second discovery attempt');
+		} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
+	}
 });
 
-test('readOnlySessionOnce clears every unexcludable server it encounters in turn, and succeeds once none are left to disable', async () => {
-	const f = fakeCli([
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-z`', code: 1 },
-		{ out: codexOk('{"ok":true}') },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'unsafe-z', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
+test('ReadOnlyProviderRegression: normal transient retries preserve every exclusion and one total budget', async () => {
+	const f = fakeCli([{ sleepMs: 700, fail: 'service unavailable' }, { sleepMs: 10_000, out: codexOk('{"ok":true}') }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'peer', enabled: true, transport: { type: 'stdio', command: 'node' } }]);
 	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		assert.deepEqual(await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }), { ok: true });
-		assert.equal(f.calls().length, 3, 'one attempt per unsafe server plus the final, override-free attempt');
-		const finalOverride = f.calls()[2]!.argv[f.calls()[2]!.argv.indexOf('-c') + 1]!;
-		assert.ok(!finalOverride.includes('enabled = false'), 'the final attempt disables nothing: both unsafe servers were cleared');
-	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
-});
-
-test('readOnlySessionOnce throws CodexMcpServerOverrideUnsafeError at the bound (never an unbounded loop) when every attempt, including the last override-free one, still reports a bootstrap-rejection match', async () => {
-	const f = fakeCli([
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-ghost`', code: 1 },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
-	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		await assert.rejects(
-			p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }),
-			(e: unknown) => e instanceof CodexMcpServerOverrideUnsafeError && e.serverName === 'unsafe-ghost',
-		);
-		assert.equal(f.calls().length, 2, 'bounded by the one non-insrc server discovered (maxAttempts = 1 + 1), never a third');
-	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
-});
-
-test("readOnlySessionOnce re-throws the original, unmodified error (no retry attempted) when the first attempt's failure does not match the bootstrap-rejection pattern", async () => {
-	const f = fakeCli([{ fail: 'unknown option --sandbox', code: 1 }]);
-	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		const err = await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false }).then(() => null, (e: unknown) => e);
-		assert.ok(!(err instanceof CodexMcpServerOverrideUnsafeError));
-		assert.equal((err as Error).message, 'codex exited with 1. stderr=unknown option --sandbox stdout=');
-		assert.equal(f.calls().length, 1, 'no retry attempted for a non-matching failure');
-	} finally { f.cleanup(); }
-});
-
-test("readOnlySessionOnce's retry uses the recomputed remaining budget, not a fresh one, and still throws ReadOnlySessionTimeoutError if the combined attempts exhaust it", async () => {
-	const f = fakeCli([
-		{ sleepMs: 1_000, fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ sleepMs: 30_000, out: codexOk('{"ok":true}') },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
-	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		const t0 = Date.now();
-		await assert.rejects(
-			p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 3_000, internalRetry: false }),
-			ReadOnlySessionTimeoutError,
-		);
-		const took = Date.now() - t0;
-		// A fresh budget for the retry would let its 30s sleep run far past this; the
-		// recomputed remaining budget (~2s left after the first attempt's 1s) cuts it short.
-		assert.ok(took < 4_500, `stopped within the one shared deadline, not a fresh budget for the retry (took ${took}ms)`);
-		assert.equal(f.calls().length, 2, 'the first attempt and the one retry, both counted');
+		const start = Date.now();
+		await assert.rejects(new CliProvider({ kind: 'codex', binPath: f.bin }).runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 2500 }), ReadOnlySessionTimeoutError);
+		assert.ok(Date.now() - start < 4000, 'retry does not receive a fresh deadline');
+		const calls = f.calls();
+		assert.equal(calls.length, 2);
+		for (const call of calls) {
+			const config = parseToml(call.argv[call.argv.indexOf('-c') + 1]!)['mcp_servers'];
+			assert.deepEqual(JSON.parse(JSON.stringify(config)), { insrc: { enabled_tools: ['insrc_analyze', 'insrc_analyze_step'] }, peer: { enabled: false, command: 'node' } });
+			assert.ok(!existsSync(call.argv[call.argv.indexOf('--output-schema') + 1]!), 'owned schema cleaned after retry/timeout');
+		}
 	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; f.cleanup(); }
 });
 
@@ -884,22 +841,14 @@ test("readOnlySessionOnce's retry attempt carries the identical capabilityPolicy
 	} finally { _stopCapturingCapabilityPolicyAttemptsForTests(); f.cleanup(); }
 });
 
-test("readOnlySessionOnce's unsafe-MCP-server retry loop carries the identical capabilityPolicy across every attempt, even for codex under 'write-sandboxed' (the only policy codex qualifies for)", async () => {
-	const f = fakeCli([
-		{ fail: 'Error loading config.toml: invalid transport in `mcp_servers.unsafe-x`', code: 1 },
-		{ out: codexOk('{"ok":true}') },
-	]);
-	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'unsafe-x', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }, { name: 'safe-y', enabled: true, transport: { type: 'streamable_http', url: 'http://127.0.0.1:9/mcp' } }]);
+test('ReadOnlyProviderRegression: a rejected Codex exclusion preserves capability policy without redispatch', async () => {
+	const f = fakeCli([{ fail: 'invalid transport in `mcp_servers.peer`' }, { out: codexOk('{"ok":true}') }]);
+	process.env['INSRC_FAKE_DISCOVERY_SERVERS'] = JSON.stringify([{ name: 'insrc', enabled: true }, { name: 'peer', enabled: true, transport: { type: 'stdio', command: 'node' } }]);
 	const attempts = _captureCapabilityPolicyAttemptsForTests();
 	try {
-		const p = new CliProvider({ kind: 'codex', binPath: f.bin });
-		assert.deepEqual(
-			await p.runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 20_000, internalRetry: false, capabilityPolicy: 'write-sandboxed' }),
-			{ ok: true },
-		);
-		assert.equal(f.calls().length, 2, 'the first attempt and exactly one retry, both succeeding under the same explicit capabilityPolicy');
-		// One outer-loop push, then two inner unsafe-MCP-server-loop pushes (the failed attempt and its retry) -- all 'write-sandboxed'.
-		assert.deepEqual(attempts, ['write-sandboxed', 'write-sandboxed', 'write-sandboxed'], 'every attempt in both loops carries the identical capabilityPolicy value');
+		await assert.rejects(new CliProvider({ kind: 'codex', binPath: f.bin }).runReadOnlySession('P', SCHEMA, { cwd: f.dir, deadlineMs: 10_000, capabilityPolicy: 'write-sandboxed' }), CodexMcpServerOverrideUnsafeError);
+		assert.equal(f.calls().length, 1);
+		assert.deepEqual(attempts, ['write-sandboxed', 'write-sandboxed']);
 	} finally { delete process.env['INSRC_FAKE_DISCOVERY_SERVERS']; _stopCapturingCapabilityPolicyAttemptsForTests(); f.cleanup(); }
 });
 

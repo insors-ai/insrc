@@ -43,9 +43,8 @@ interface Probe { readOk: boolean; line: string; analyzeCalled: boolean; writeRe
 // running this test (see ISSUE-08f9dd3412bc10f0 for the live evidence that
 // grounded this Story -- insrc itself never hardcodes which third-party
 // server names are safe or unsafe). codexReadOnlySessionArgs disables every
-// non-insrc server in ONE invocation, so codex's own bootstrap rejects the
-// first unsafe one it processes, if any is present, before any other
-// server's override is even reached.
+// enabled non-insrc server using transport-valid invocation overrides. A
+// rejected required override must refuse the session without dropping it.
 
 test('T3a codex: when a real session has an unsafe server registered alongside insrc, it throws CodexMcpServerOverrideUnsafeError naming a real discovered server, and never starts', { skip: !GATE }, async (t) => {
 	const servers = await discoverCodexMcpServers('codex', REPO, 20_000);
@@ -72,22 +71,6 @@ test('T3b codex: when every server registered alongside insrc accepts its overri
 		throw res.err;
 	}
 	assert.equal(res.res.ok, true);
-});
-
-// --- bounded one-retry recovery when a disabled server is unexcludable (LLD amendment) ----
-
-test("T5 codex: a real session whose discovered servers include exactly one unexcludable server succeeds via the one-time retry, instead of throwing CodexMcpServerOverrideUnsafeError", { skip: !GATE }, async (t) => {
-	const servers = await discoverCodexMcpServers('codex', REPO, 20_000);
-	const others = servers.filter(s => s.name !== 'insrc');
-	const res = await new CliProvider({ kind: 'codex' })
-		.runReadOnlySession<{ ok: boolean }>('answer {"ok":true}', { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' } } }, { cwd: REPO, deadlineMs: 60_000, internalRetry: false })
-		.then(ok => ({ ok: true as const, res: ok }), (e: unknown) => ({ ok: false as const, err: e }));
-	if (res.ok) { assert.equal(res.res.ok, true); return; }
-	if (res.err instanceof CodexMcpServerOverrideUnsafeError) {
-		t.skip(`the retry also failed (naming '${res.err.serverName}') -- this machine has more than one unexcludable server among its ${others.length} other registration(s), so the single-retry-succeeds scenario is unreachable here (covered synthetically instead by the unit tests in cli-readonly-session.test.ts)`);
-		return;
-	}
-	throw res.err;
 });
 
 for (const kind of ['claude', 'codex', 'vibe'] as const) {

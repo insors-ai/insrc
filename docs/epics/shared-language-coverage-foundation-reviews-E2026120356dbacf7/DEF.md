@@ -6,6 +6,7 @@
 
 **Flavor:** enhancement
 **Seeded from:** `SPEC-ce5d954691441e27`
+**Tracker:** [insors-ai/insrc#484](https://github.com/insors-ai/insrc/issues/484)
 
 Every review should say plainly what it checked and refuse to call a repository covered when part of it was not. This epic lays the shared groundwork that lets each language be added one at a time: one agreed way for a language to describe what it understands, one place that gathers every language in a repository and reports gaps, one complete audit the security review runs, and one agreed bar a language must clear to count as supported. The security review starts clean, covering only languages added this way, while the build gate, package tool and analyzer go on behaving as they do today until each language moves over.
 
@@ -269,6 +270,26 @@ A language epic can show, with evidence that is the same for every language, tha
 - **ac27:** Given a new language being added, when it is run through the suite, then it needs only its own fixtures and the shared cases are reused unchanged. _(operationalizes `k8`)_
 
 ## 7. References
+
+- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+- **[[c2]]** `code` `src/daemon/tools/builtins/pkg/index.ts:41-44` — "export type Manager ="
+- **[[c3]]** `code` `src/daemon/steps/build-step/validation-checks.ts:52` — "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
+- **[[c4]]** `code` `src/analyze/explore/test-locate.ts:47-48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+- **[[c5]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+- **[[c6]]** `doc` `docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md` — "Unsupported ecosystems or unresolved coverage gaps stop the review."
+- **[[c7]]** `stakeholder` `user confirmation in chat of the converged SPEC` — "Advisory source: online lookups; only public-registry coordinates are sent; internal or private packages are reported 'not checked: private source'; a failed lookup is 'unavailable', never clean."
+- **[[c8]]** `code` `src/indexer/resolver.ts:365-368` — "return EXT_TO_LANG[ext] ?? 'config';"
+- **[[c9]]** `prior-artifact` `docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/LLD.md`
+- **[[c10]]** `analyze-bundle` `s1 analyzeBundles[0]` — "the step handler calls collectDependencyAdvisories directly"
+- **[[c11]]** `stakeholder` `user decision in chat on required coverage by explicit declaration` — "A is fine"
+- **[[c12]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c13]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+- **[[c14]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "1. I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code 2. I'd treat them as public only if the repository declares the proxy a mirror, - ok"
+- **[[c15]]** `stakeholder` `user confirmation in chat of the unresolved-version, narrowed-targets and marker-catalogue choices` — "yes, start with a new define. delete any redundant/superceded artifacts"
+- **[[c16]]** `stakeholder` `user decision in chat on when the stop is enforced` — "go with option 1"
+- **[[c17]]** `stakeholder` `user decision in chat that the security review needs no legacy support` — "review is disabled, no one calls the security review till the review orchestration is built. No legacy support needed"
+
+## Citations
 
 - **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
 - **[[c2]]** `code` `src/daemon/tools/builtins/pkg/index.ts:41-44` — "export type Manager ="

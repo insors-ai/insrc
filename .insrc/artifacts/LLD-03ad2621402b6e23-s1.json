@@ -1,0 +1,579 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796375030789-c0ejxb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T09:13:50.302Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 589136,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "03ad2621402b6e23",
+    "epicSlug": "preserve-codex-mcp-isolation-when-bootstrap",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796375030789-c0ejxb",
+    "hldEffectiveHash": "229a0bd0895b5652cc6fc744ba6f1d0e76238e53d26940b0e0b90773cffb0b25",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Preserve Codex MCP isolation when bootstrap rejects disable overrides",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d45ec6285e4ad3e2fb790873a28dfd896e04bc72a5f2dc114a4604d6ea31f98b",
+        "at": "2026-12-04T09:13:54.251Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:15:53.451Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "0145367947b88197e4198720bef4be3837f6706f"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Build valid per-invocation disabled MCP entries from narrowly validated transport metadata instead of sending incomplete plugin overrides. Live configuration probes show that including each stdio server's command alongside enabled=false disables the reproduced Codex plugin servers successfully. Never recover by dropping a required exclusion: missing metadata or rejected configuration produces an explicit refusal. Shared configuration, other sessions, native built-in tool policy and judge/MCP deadlines are unchanged."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Preserve Codex MCP isolation when bootstrap rejects disable overrides"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "discoverCodexMcpServers",
+          "signature": "discoverCodexMcpServers(binPath: string, cwd: string, timeoutMs: number, signal?: AbortSignal): Promise<readonly CodexMcpServerStatus[]>",
+          "parameters": [
+            {
+              "name": "binPath",
+              "type": "string",
+              "purpose": "Installed Codex CLI.",
+              "optional": false
+            },
+            {
+              "name": "cwd",
+              "type": "string",
+              "purpose": "Invocation working directory.",
+              "optional": false
+            },
+            {
+              "name": "timeoutMs",
+              "type": "number",
+              "purpose": "Remaining existing overall budget.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Existing cancellation signal.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly CodexMcpServerStatus[]>",
+            "meaning": "Current name/enabled snapshot with only the transport discriminator and, for stdio, a nonempty command. Retain neither args/env/auth/header values nor remote URLs."
+          },
+          "errors": [
+            {
+              "type": "CodexMcpServerOverrideUnsafeError",
+              "condition": "An enabled non-insrc entry has unknown/missing transport type or missing/blank stdio command; name the server and refuse before exec."
+            },
+            {
+              "type": "Existing discovery/timeout/cancellation errors",
+              "condition": "CLI list failure, malformed envelope/names, exhausted budget or cancellation."
+            }
+          ],
+          "preconditions": [
+            "Preserve current conservative enabled parsing: only explicit false establishes disabled; unknown enabled status is treated as enabled.",
+            "Transport information comes from the CLI report, never from hard-coded built-in names or reading/copying global credential files."
+          ],
+          "postconditions": [
+            "No additional discovery/preflight process or capability cache.",
+            "Disabled entries need no disable transport and can remain metadata-free.",
+            "The discovered transport is an ephemeral projection owned by this call, not a persisted server registry."
+          ]
+        },
+        {
+          "name": "codexReadOnlySessionArgs",
+          "signature": "codexReadOnlySessionArgs(schemaPath: string, cwd: string, modelArgs: readonly string[], servers: readonly CodexMcpServerStatus[]): string[]",
+          "parameters": [
+            {
+              "name": "schemaPath",
+              "type": "string",
+              "purpose": "Owned structured-output schema file.",
+              "optional": false
+            },
+            {
+              "name": "cwd",
+              "type": "string",
+              "purpose": "Repository directory.",
+              "optional": false
+            },
+            {
+              "name": "modelArgs",
+              "type": "readonly string[]",
+              "purpose": "Existing model/effort argv.",
+              "optional": false
+            },
+            {
+              "name": "servers",
+              "type": "readonly CodexMcpServerStatus[]",
+              "purpose": "Validated per-call server snapshot.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string[]",
+            "meaning": "Existing read-only sandbox and one combined TOML override: insrc keeps exactly its analyze-tool restriction; enabled non-insrc stdio entries receive enabled=false and the discovered command; known streamable_http entries receive enabled=false only, preserving their existing URL/config. Explicitly disabled non-insrc entries receive no override."
+          },
+          "errors": [
+            {
+              "type": "CodexMcpServerNotRegisteredError",
+              "condition": "Required insrc registration absent."
+            },
+            {
+              "type": "CodexMcpServerDisabledError",
+              "condition": "insrc disabled; do not re-enable it."
+            },
+            {
+              "type": "CodexMcpServerOverrideUnsafeError",
+              "condition": "An enabled non-insrc entry lacks validated supported transport metadata, including direct internal helper callers."
+            }
+          ],
+          "preconditions": [
+            "Validate direct helper input as well as discovered data; no default transport guessing.",
+            "Known transport forms for this change are stdio and streamable_http. Unknown future forms refuse."
+          ],
+          "postconditions": [
+            "No enabled entry is omitted from the required exclusion set.",
+            "Disabled stdio commands are structural configuration only; those servers must not start or expose tools.",
+            "Do not inject stdio fields into HTTP entries; do not copy URL/credentials into argv.",
+            "Preserve existing TOML quoting for server names including dots and escaping for command values; do not mutate caller arrays/objects.",
+            "No new exclusions or global settings are written; no globally registered server is removed/stopped."
+          ]
+        },
+        {
+          "name": "runReadOnlySession",
+          "signature": "runReadOnlySession<T>(prompt: string, schema: StructuredSchema, opts: ReadOnlySessionOpts): Promise<T>",
+          "parameters": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "purpose": "Read-only task.",
+              "optional": false
+            },
+            {
+              "name": "schema",
+              "type": "StructuredSchema",
+              "purpose": "Existing answer schema.",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "ReadOnlySessionOpts",
+              "purpose": "Existing execution/capability/deadline/cancellation options.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<T>",
+            "meaning": "Schema-valid answer from an invocation retaining every required enabled-server exclusion; no native built-in tool allowlist is inferred."
+          },
+          "errors": [
+            {
+              "type": "CodexMcpServerOverrideUnsafeError",
+              "condition": "Required metadata is unavailable or Codex rejects a required MCP override through the recognized bootstrap-error path."
+            },
+            {
+              "type": "Existing capability-admission, project-config, discovery, CLI, schema, deadline and cancellation errors",
+              "condition": "Preserve current conditions and typed propagation."
+            }
+          ],
+          "preconditions": [
+            "Capability-policy admission remains before every subprocess; do not qualify Codex for strict-read-analyze.",
+            "Keep the existing total budget across configuration walk, discovery, exec and ordinary permitted transient retries."
+          ],
+          "postconditions": [
+            "Remove the unsafe-server recovery that filters attemptServers and retries with reduced exclusions.",
+            "A typed MCP exclusion refusal is non-transient under both internalRetry settings; no inner or outer relaxed retry, provider substitution or silent policy downgrade.",
+            "A diagnostic identifies refusal/server/reason without logging command, prompt, schema, args/env/auth/raw configuration.",
+            "Normal transient retries retain full transport-valid exclusions and consume only the existing remaining budget.",
+            "Owned subprocess/process-group and temporary-schema cleanup remain scoped to this invocation.",
+            "Configuration-list evidence is not actual tool-surface evidence; live qualification must inspect a correlated tool catalog/observed startup rather than accept an LLM assertion.",
+            "Existing global registry snapshot assumptions are unchanged; this fix does not claim atomic isolation against concurrent external configuration mutation."
+          ]
+        },
+        {
+          "name": "CodexMcpServerOverrideUnsafeError",
+          "signature": "class CodexMcpServerOverrideUnsafeError extends Error { constructor(readonly serverName: string); }",
+          "parameters": [
+            {
+              "name": "serverName",
+              "type": "string",
+              "purpose": "Registration whose exclusion could not be established.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CodexMcpServerOverrideUnsafeError",
+            "meaning": "Existing named refusal identity/serverName, with a clear exclusion-unavailable message."
+          },
+          "errors": [],
+          "preconditions": [
+            "Reuse the existing error; no invented global fallback mechanism."
+          ],
+          "postconditions": [
+            "Never convert refusal to a successful judge result or a retry without exclusions."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "CodexMcpServerStatus",
+        "change": "field-add",
+        "details": "Internal ephemeral projection: add optional transport union {type:'stdio';command:string}|{type:'streamable_http'}. Existing name/enabled fields remain. For an enabled non-insrc entry metadata is mandatory by runtime invariant; optionality permits insrc/disabled records and minimizes unrelated caller churn. Discovery array owns0..N status records; each record has0..1 validated transport, not shared across calls. No persisted entity, storage migration, IPC schema or ownership relation changes. Direct helper callers with enabled peers must now supply metadata or receive explicit refusal.",
+        "schemaDiff": "transport?: { readonly type: 'stdio'; readonly command: string } | { readonly type: 'streamable_http' } | undefined",
+        "callSites": [
+          "src/agent/providers/cli-provider.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Enabled peer has incomplete or unsupported transport metadata.",
+          "detection": "Discovery or direct argv validation finds an unknown discriminator, absent transport, or non-string/blank stdio command; validate a known HTTP report's URL presence without retaining its value.",
+          "response": "Throw the existing named exclusion refusal before judge exec; log only the server/reason.",
+          "userImpact": "Explicit unavailable session rather than guessed or relaxed isolation.",
+          "recoverable": false
+        },
+        {
+          "scenario": "Codex rejects an exclusion despite the validated transport shape.",
+          "detection": "Existing recognized invalid-transport bootstrap message from the invoked CLI.",
+          "response": "Return CodexMcpServerOverrideUnsafeError immediately; no attemptServers filtering or inner/outer retry for this refusal.",
+          "userImpact": "The server is named; no semantic verdict or success is invented.",
+          "recoverable": false
+        },
+        {
+          "scenario": "Required insrc is absent/disabled or a project config layer cannot be excluded.",
+          "detection": "Existing discovery gates and project-config layer walk.",
+          "response": "Preserve existing typed refusals and do not enable insrc or alter project/global configuration.",
+          "userImpact": "User must provide a supported invocation configuration.",
+          "recoverable": false
+        },
+        {
+          "scenario": "Discovery/CLI/schema failure is unrelated to exclusion rejection.",
+          "detection": "Existing subprocess result, JSON/report parsing or structured-answer validation.",
+          "response": "Preserve existing error identity/classification and ordinary bounded transient behavior; every retry retains all exclusions.",
+          "userImpact": "No successful answer without the existing schema checks.",
+          "recoverable": false
+        },
+        {
+          "scenario": "Deadline expires or caller cancels during walk/discovery/exec.",
+          "detection": "Existing total-budget checks, process-group timeout or AbortSignal.",
+          "response": "Keep the existing timeout/cancellation result and close only owned children/schema files; no fresh budget.",
+          "userImpact": "No orphaned judge or partial success.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The same server appears more than once in discovery.",
+          "detection": "Duplicate registration name while validating the report.",
+          "response": "Refuse ambiguous discovery rather than emit duplicate TOML keys or choose an arbitrary transport; no exec.",
+          "userImpact": "Clear configuration/discovery error without an unsafe default.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Only enabled insrc is registered.",
+          "expected": "Existing insrc tool restriction and successful-path schema handling; no peer disable entries."
+        },
+        {
+          "input": "codex_app is explicitly disabled; cua_repl is enabled stdio.",
+          "expected": "Omit the redundant codex_app override; keep cua_repl enabled=false plus its discovered command. No hard-coded server-name exception."
+        },
+        {
+          "input": "A mixture of enabled stdio and streamable_http peers.",
+          "expected": "Each enabled peer receives the transport-appropriate disabled form; never add command to an HTTP entry or copy its URL/credentials."
+        },
+        {
+          "input": "Server names contain dots/quotes and command paths contain spaces/backslashes.",
+          "expected": "One combined quoted TOML table through argv, preserving literal names and values without shell evaluation."
+        },
+        {
+          "input": "Multiple enabled peers reject exclusion.",
+          "expected": "The first rejection ends this call; later mocks/peers are not reached through exclusion removal."
+        },
+        {
+          "input": "Unknown enabled flag, disabled server with absent metadata, or stale/foreign direct helper input.",
+          "expected": "Only explicit false permits omission. Enabled/unknown peers require supported metadata; disabled records may omit metadata. Do not mutate the input snapshot."
+        },
+        {
+          "input": "Other Codex sessions are active.",
+          "expected": "No config file writes, global unregister/disable commands or shared process termination. This call's argv controls only its own invocation; no new atomic-registry guarantee."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The existing read-only API/error/cwd/schema and capability-policy boundaries are consumed; strict-read-analyze is not newly qualified for Codex.",
+          "source": "c2"
+        },
+        {
+          "text": "Invocation-local overrides, conservative enabled state and insrc-only MCP analyze-tool restriction remain mandatory.",
+          "source": "c3"
+        },
+        {
+          "text": "Existing caller budgets/cancellation and schema validation remain in force; judge/MCP deadline framework work is outside this issue.",
+          "source": "c2"
+        },
+        {
+          "text": "Original Story a9ae072ce3b7b794/S001 and issue08f9dd3412bc10f0 remain historical references; removing prior relaxed-recovery behavior is an intentional compatibility correction.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Validate the narrow discovery projection and transport-appropriate invocation argv.",
+          "subjects": [
+            "TransportProjectionAndArguments"
+          ],
+          "fixturesNeeded": [
+            "Extend existing fake discovery reports in src/agent/providers/__tests__/cli-readonly-session.test.ts with stdio/HTTP metadata; retain explicit malformed cases.",
+            "Cover explicit false versus absent enabled flags, missing/blank command, unknown type, malformed HTTP report, duplicate names, dotted/quoted names, command escaping, HTTP without injected command, enabled insrc checks and input immutability.",
+            "Assert no retained/copied args/env/auth/headers/URLs; enabled peers always have required disable entries."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Prove rejection never relaxes exclusions and unchanged provider boundaries remain intact.",
+          "subjects": [
+            "NoRelaxedExclusionRecovery",
+            "ReadOnlyProviderRegression"
+          ],
+          "fixturesNeeded": [
+            "Replace existing removal-retry success expectations with first-rejection refusal and an unconsumed queued-success response.",
+            "Assert both internalRetry settings, transient-looking server names and multiple failures never create a second exclusion-relaxed exec.",
+            "Retain ordinary safe success/schema, project-layer, capability-admission, transient retry, timeout/cancellation and owned cleanup regressions, including policy observation tests and strict-schema tests."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Verify real CLI configuration semantics with invocation-scoped fixtures and no model assertions.",
+          "subjects": [
+            "NativeCodexConfigurationIsolation"
+          ],
+          "fixturesNeeded": [
+            "Under the owned test coordinator, run the exact combined override through codex mcp list --json and inspect every discovered enabled state; include the live codex_app/cua_repl regression.",
+            "Use an owned temporary config for an HTTP fixture; do not edit user/project config or copy credentials.",
+            "Hash/check shared config before/after and verify another concurrent CLI configuration snapshot remains unchanged; retain CLI version, redacted argv shape and confirmed cleanup."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Verify the actual resulting model MCP surface and successful/refused session behavior.",
+          "subjects": [
+            "NativeCodexToolSurface"
+          ],
+          "fixturesNeeded": [
+            "Serial INSRC_LIVE_TESTS=1 qualification via CliProvider and the installed Codex CLI; a successful small schema response must be from the corrected full-exclusion argv.",
+            "Correlate the owned CLI thread with authoritative tool-catalog/startup evidence showing only the allowed insrc MCP tools and no excluded companion startup/tool exposure; model self-report alone is insufficient.",
+            "If this CLI version does not expose a trustworthy catalog/startup proof, record the live requirement as unavailable rather than pass it; do not infer an exact native built-in tool allowlist.",
+            "Include explicit missing/unsupported transport and rejected-override refusal with no relaxed follow-up; no global server mutations."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "TransportProjectionAndArguments",
+            "NativeCodexConfigurationIsolation"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "NoRelaxedExclusionRecovery",
+            "NativeCodexToolSurface"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "ReadOnlyProviderRegression",
+            "NativeCodexConfigurationIsolation"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "ReadOnlyProviderRegression",
+            "NativeCodexToolSurface"
+          ]
+        }
+      ],
+      "testFramework": "Node built-in test runner with TypeScript/tsx under the repository-owned test coordinator and Node22.22.1+. Meaningful assertions target CLI parsing/effective configuration, actual child execution counts/argv and correlated tool-catalog evidence. Run provider suites appropriate to the changed surface, followed by the targeted serial native qualification. Live/env-skipped tests are not accepted as passed mandatory evidence. No actual implementation/tests have been built or qualified at design time; the observed mcp list probes are configuration evidence only."
+    },
+    "migration": {
+      "stateBefore": "As grounded in s1/provider source and the originating Story, discovery retains name/enabled only, argument construction emits incomplete disabled plugin entries, and bootstrap recovery removes rejected exclusions. The live probes reproduce this incompatibility; source removal-based recovery is currently tested as success. Shared config/auth remain outside provider ownership.",
+      "stateAfter": "The call retains only validated transport metadata needed for disabled entries, Codex accepts the demonstrated stdio configuration, and rejected or unknown exclusions refuse without relaxation. Actual tool exposure must be qualified separately. No persistent data, public LLM signature, IPC or auth migration.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "After LLD and plan approval, update the provider and meaningful contract fixtures under this issue; retain history/links to a9ae072ce3b7b794/S001 and08f9dd3412bc10f0. Do not edit their approved artifacts.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Run owned offline regression/configuration checks and serial native tool-surface qualification against freshly built provider bytes. Record Codex version, exact source/argv-shape evidence, result/error and owned cleanup without secrets. Unknown or unavailable evidence stays unverified.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Deploy using the existing controlled daemon-update/restart procedure only after qualifying the built provider and draining active owned work. A running daemon may cache the old provider: direct new-provider qualification and loaded-daemon verification are distinct. Do not terminate other Codex sessions or alter their global MCP configuration.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Verify supported Codex read-only sessions retain all exclusions, and unsupported configurations produce explicit refusal. Do not automatically roll back to removal-based recovery or silently select another provider. Any source rollback needs an explicit operator decision and must not be described as preserving the corrected isolation guarantee.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The public LLMProvider read-only signature, answer schema, serverName error identity and caller options remain. The internal status type gains optional transport metadata; direct internal argv callers with enabled peers must now supply it or refuse. The previous success-after-dropping-exclusions behavior is intentionally incompatible. Streamable HTTP configuration is retained without copying URL/auth values. Native built-in tool qualification remains unchanged; configuration discovery snapshots do not gain an atomic global-registry guarantee.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Transport-valid disabled overrides plus explicit refusal",
+        "oneLineSummary": "Use discovered stdio command metadata to form valid disabled entries; never relax exclusions after failure.",
+        "approach": "Extend the existing per-call server status with a narrow transport discriminator and stdio command. For enabled non-insrc stdio entries provide the required command alongside enabled=false; for known HTTP entries preserve the existing transport with enabled=false only. Leave explicitly disabled entries alone. Unknown/missing required metadata or a rejected required exclusion returns the existing named refusal. Keep the combined-table override, insrc tool restriction and all existing caller contracts.",
+        "pros": [
+          "Live combined configuration probe succeeds on this environment with only insrc enabled.",
+          "Removes both redundant malformed overrides and the silent exclusion-removal recovery.",
+          "No credential/environment/argument/URL copying or shared configuration changes."
+        ],
+        "cons": [
+          "Effective model tool exposure still requires an isolated live qualification, not just the config report.",
+          "Unknown future transport types or rejected overrides refuse explicitly."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Bare overrides with strict refusal",
+        "oneLineSummary": "Remove relaxed recovery but retain the existing minimal disable form.",
+        "approach": "Keep name/enabled discovery and bare enabled=false entries for enabled servers; omit explicitly disabled ones. On the first rejected exclusion return the existing error without retrying. No new transport data or supported startup adaptation is added.",
+        "pros": [
+          "Smallest source delta using existing status fields.",
+          "Preserves exclusion-or-refusal and all shared configuration."
+        ],
+        "cons": [
+          "The current enabled cua_repl registration remains a known hard startup failure.",
+          "Discards the demonstrated compatible stdio override form."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Retaining bare overrides leaves the known enabled cua_repl bootstrap failure unresolved despite the demonstrated compatible stdio form."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone issue with no built sibling stories.",
+      "storiesCovered": [],
+      "findings": "Consume current provider/caller contracts; no scratchpad, validation-deadline, global config or other-session ownership changes.",
+      "sources": [
+        "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/ISSUE.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/ISSUE.md"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "design.story s1 provider-api-and-consumers",
+      "quotedText": "Analyzer caller coverage is incomplete; direct source inspection supplements it. Existing capability admission, schema handling, invocation ownership and caller budgets are preserved. Direct source cross-check: provider, build-validation and security-review call sites."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts",
+      "quotedText": "Concrete existing error identities underlying the contract's legacy-error categories: Error for discovery/report failures and unparseable or absent answers; AbortError-named Error for cancellation; CodexMcpServerNotRegisteredError; CodexMcpServerDisabledError; CodexProjectMcpServersUnexcludableError; CodexMcpServerOverrideUnsafeError; UnqualifiedCapabilityPolicyError; CliExitError; CliStallError; ReadOnlySessionTimeoutError; ModelResponseShapeError. Preserve applicable existing conditions, not a new generic error wrapper."
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "design.story s1 live-config-compatibility and s6 test.strategy; s8 checklist.verify",
+      "quotedText": "Local acceptance labels: ac1 transport-valid exclusion; ac2 no relaxation; ac3 invocation/caller/budget preservation; ac4 actual tool-surface qualification. December4 configuration probes support the compatible stdio form only; actual runtime MCP exposure remains mandatory build evidence and has not yet been verified."
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/cliprovider-runreadonlysession-s-read-only-tool-E20261124a9ae072c/S001/LLD.md"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/codexreadonlysessionargs-blanket-per-server-disable-override-E2026112408f9dd34/S001/LLD.md"
+    },
+    {
+      "id": "c7",
+      "kind": "step-output",
+      "ref": "design.story s2 through s8",
+      "quotedText": "Contract, error paths, test strategy and migration are carried from their authoring steps. No persistent entity relationship, module dependency or user-facing layout changes require a visual companion; ephemeral call-owned status cardinalities are documented in prose."
+    }
+  ]
+}

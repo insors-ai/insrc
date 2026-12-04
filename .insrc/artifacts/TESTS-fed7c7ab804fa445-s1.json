@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "fd552c215c5eaf5855ce98fa0c8f9835df484ef9979c2a42eaf393b43702048c",
+        "at": "2026-12-04T19:33:04.097Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "fed7c7ab804fa445",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T19:33:03.869Z",
+    "updatedAt": "2026-12-04T19:33:03.869Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-04T19:09:03.486Z",
+    "epicSlug": "re-rendering-record-page-can-drop",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "d0544edae",
+        "ranAt": "2026-12-04T19:33:03.869Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/__tests__/questions.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/__tests__/questions.test.ts"
+            ]
+          },
+          {
+            "name": "src/workflow/tracker/__tests__/link-issue-docs.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/tracker/__tests__/link-issue-docs.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/__tests__/questions.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 760,
+            "titles": [
+              {
+                "title": "questionId: parses a leading [id / verdict] tag; falls back to a stable sha",
+                "result": "pass"
+              },
+              {
+                "title": "openQuestions / unresolvedOpen reflect recorded resolutions",
+                "result": "pass"
+              },
+              {
+                "title": "recordResolution persists a resolved choice to HLD meta + renders section",
+                "result": "pass"
+              },
+              {
+                "title": "recordResolution ignore + defer persist the right status to DEF meta",
+                "result": "pass"
+              },
+              {
+                "title": "questions.test.ts: the question tests run on lifecycle fixtures",
+                "result": "pass"
+              },
+              {
+                "title": "recordResolution throws on an unknown questionId",
+                "result": "pass"
+              },
+              {
+                "title": "listDeferred enumerates deferred questions across DEF + HLD + LLDs",
+                "result": "pass"
+              },
+              {
+                "title": "appending a Story to a Define keeps the resolved answers on its page",
+                "result": "pass"
+              },
+              {
+                "title": "linking documents to tracker issues keeps the resolved answers on the Define, HLD and LLD pages",
+                "result": "pass"
+              },
+              {
+                "title": "the comment goes through the adapter with the same argv and a failure is logged in the existing catch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/tracker/__tests__/link-issue-docs.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 613,
+            "titles": [
+              {
+                "title": "src/workflow/tracker/link.ts linkDocsToIssues — docs/standalone ISSUE.md contains marker + canonical body bytes + **Tracker:** line after push, byte-identical to renderIssueMarkdown without a ref; S001/LLD.md relinked; no docs/epics entry",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-fed7c7ab804fa445 — relinking the LLD of an ISSUE work item keeps its resolved answers on the page",
+                "result": "pass"
+              },
+              {
+                "title": "tracker.post on pushed ISSUE fixture — lld+s1 posts to adopted story ref; hld/amendment/non-s1 refuse",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

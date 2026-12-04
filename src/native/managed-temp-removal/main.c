@@ -6,20 +6,19 @@
 #include <inttypes.h>
 #include <linux/mount.h>
 #include <linux/openat2.h>
-#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/prctl.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
 #include <sys/statvfs.h>
 #include <sys/syscall.h>
+#include <sys/sysmacros.h>
 #include <sys/utsname.h>
-#include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 /* The legacy mutable actor is built only for isolated regression fixtures.
@@ -43,43 +42,15 @@ struct row {
 static struct row *rows;
 static size_t count;
 static uint64_t expected_mount;
-static int mutation_guard = -1;
+static int actor_mount_pin = -1;
+static int sealed_writer = -1;
 
-/* The deployment broker owns the writer exclusion until this actor has
- * drained, even if its control connection fails. A closed connection stops
- * further mutation and prevents publishing a completion receipt. */
+/* The broker pins its writer mount and never reopens it in this transaction.
+ * A lost broker kills the child, with the writer mount still sealed. */
 static int mutation_permitted(void) {
- if (mutation_guard < 0) return INSRC_MANAGED_TEMP_LEGACY_FIXTURE;
- struct pollfd guard = { .fd = mutation_guard, .events = POLLIN };
- return poll(&guard, 1, 0) == 0;
-}
-
-static int open_mutation_guard(const char *path, uint64_t device, uint64_t inode,
- const char *target, const char *quarantine, const char *digest) {
- struct sockaddr_un addr = { .sun_family = AF_UNIX };
- if (!path || *path != '/' || strlen(path) >= sizeof(addr.sun_path)
-  || strpbrk(target, "\t\r\n") || strpbrk(quarantine, "\t\r\n")
-  || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return -1;
- strcpy(addr.sun_path, path);
- int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
- if (fd < 0) return -1;
- struct timeval deadline = { .tv_sec = 2 };
- struct ucred peer;
- socklen_t len = sizeof(peer);
- char request[2 * MAX_REL + 192], reply[8];
- int size = snprintf(request, sizeof(request), "INSRC-MUTATION-1\t%" PRIu64 "\t%" PRIu64 "\t%" PRIu64 "\t%s\t%s\t%s\n",
-  device, inode, expected_mount, target, quarantine, digest);
- if (size > 0 && (size_t)size < sizeof(request)
-  && setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &deadline, sizeof(deadline)) == 0
-  && setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &deadline, sizeof(deadline)) == 0
-  && connect(fd, (struct sockaddr *)&addr, sizeof(addr)) == 0
-  && getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &len) == 0 && len == sizeof(peer)
-  && peer.uid == 0 && peer.pid > 0
-  && send(fd, request, (size_t)size, MSG_NOSIGNAL) == size
-  && recv(fd, reply, sizeof(reply), MSG_WAITALL) == sizeof(reply)
-  && !memcmp(reply, "GRANTED\n", sizeof(reply))) return fd;
- close(fd);
- return -1;
+ struct statvfs view;
+ if (sealed_writer < 0) return INSRC_MANAGED_TEMP_LEGACY_FIXTURE;
+ return fstatvfs(sealed_writer, &view) == 0 && (view.f_flag & ST_RDONLY);
 }
 
 static int relative_path(const char *path) {
@@ -265,12 +236,39 @@ static int open_scope_mount(const char *path, uint64_t mount, struct stat *ident
  close(fd);
  return -1;
 }
+
+/* This rejects unexpected exports in the broker's namespace. Provisioning
+ * must independently prevent exports into other mount namespaces. */
+static int private_scope_views(dev_t device, uint64_t actor, uint64_t writer) {
+ FILE *mounts = fopen("/proc/self/mountinfo", "re");
+ if (!mounts) return 0;
+ char *line = NULL;
+ size_t capacity = 0;
+ unsigned views = 0;
+ int ok = 1;
+ while (getline(&line, &capacity, mounts) >= 0) {
+  uint64_t mount;
+  unsigned major_id, minor_id;
+  if (sscanf(line, "%" SCNu64 " %*u %u:%u", &mount, &major_id, &minor_id) != 3) { ok = 0; break; }
+  if (major_id != major(device) || minor_id != minor(device)) continue;
+  if (mount != actor && mount != writer) { ok = 0; break; }
+  char *separator = strstr(line, " - ");
+  if (!separator) { ok = 0; break; }
+  *separator = 0;
+  if (strstr(line, " shared:") || strstr(line, " master:")) { ok = 0; break; }
+  views++;
+ }
+ ok = ok && !ferror(mounts) && views == 2;
+ free(line);
+ fclose(mounts);
+ return ok;
+}
 /* Seal the specific mount exported to writers. Linux will refuse a read-only
  * transition while one of its writable references is open. Other mount
  * aliases are the provisioning broker's responsibility. This operation does
  * not grant removal or restore a writer's access. */
 static int seal_writer_mount(const char *actor_path, const char *actor_id,
- const char *writer_path, const char *writer_id) {
+ const char *writer_path, const char *writer_id, int *sealed) {
  uint64_t actor_mount, writer_mount;
  if (geteuid() != 0 || !parse_id(actor_id, &actor_mount) || !parse_id(writer_id, &writer_mount)
   || actor_mount == writer_mount) return MUTATION_DISABLED;
@@ -282,6 +280,7 @@ static int seal_writer_mount(const char *actor_path, const char *actor_id,
  struct statvfs view;
  if (writer >= 0 && actor_identity.st_dev == writer_identity.st_dev
   && actor_identity.st_ino == writer_identity.st_ino
+  && (!sealed || private_scope_views(actor_identity.st_dev, actor_mount, writer_mount))
   && fstatvfs(actor, &view) == 0 && !(view.f_flag & ST_RDONLY)) {
   struct mount_attr attrs = { .attr_set = MOUNT_ATTR_RDONLY };
   if (syscall(SYS_mount_setattr, writer, "", AT_EMPTY_PATH, &attrs, sizeof(attrs)) == 0) {
@@ -292,8 +291,13 @@ static int seal_writer_mount(const char *actor_path, const char *actor_id,
     && fstatvfs(actor, &view) == 0 && !(view.f_flag & ST_RDONLY)) result = 0;
   } else if (errno == EBUSY) result = WRITER_BUSY;
  }
- if (writer >= 0) close(writer);
- close(actor);
+ if (result == 0 && sealed) {
+  *sealed = writer;
+  actor_mount_pin = actor;
+ } else {
+  if (writer >= 0) close(writer);
+  close(actor);
+ }
  return result;
 }
 static int lock_actor(const char *state) {
@@ -312,17 +316,21 @@ static int lock_actor(const char *state) {
  close(lock);
  return -1;
 }
-static int bind_actor(const char *manifest) {
- const char *parent = getenv("INSRC_MANAGED_TEMP_PARENT");
- uint64_t expected;
- if (!parent || !parse_id(parent, &expected) || expected <= 1 || (uint64_t)getppid() != expected
-  || prctl(PR_SET_PDEATHSIG, SIGKILL) < 0 || (uint64_t)getppid() != expected || strlen(manifest) >= MAX_REL) return -1;
+static int lock_manifest_directory(const char *manifest) {
+ if (strlen(manifest) >= MAX_REL) return -1;
  char directory[MAX_REL];
  strcpy(directory, manifest);
  char *name = strrchr(directory, '/');
  if (!name || name == directory) return -1;
  *name = 0;
  return lock_actor(directory);
+}
+static int bind_actor(const char *manifest) {
+ const char *parent = getenv("INSRC_MANAGED_TEMP_PARENT");
+ uint64_t expected;
+ if (!parent || !parse_id(parent, &expected) || expected <= 1 || (uint64_t)getppid() != expected
+  || prctl(PR_SET_PDEATHSIG, SIGKILL) < 0 || (uint64_t)getppid() != expected) return -1;
+ return lock_manifest_directory(manifest);
 }
 static int publish_receipt(const char *path, const char *digest) {
  if (*path != '/' || strlen(path) >= MAX_REL || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 0;
@@ -345,23 +353,14 @@ static int publish_receipt(const char *path, const char *digest) {
  close(parent);
  return ok;
 }
-int main(int argc, char **argv) {
- if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
-  return seal_writer_mount(argv[2], argv[3], argv[4], argv[5]);
- }
- if (argc == 3 && !strcmp(argv[1], "drain")) {
-  int lock = lock_actor(argv[2]);
-  if (lock < 0) return 6;
-  close(lock);
-  return 0;
- }
+static int run_actor(int argc, char **argv) {
  int checking = argc > 1 && !strcmp(argv[1], "check");
  int staging = argc > 1 && !strcmp(argv[1], "stage");
  int probing = argc > 1 && !strcmp(argv[1], "probe");
  int guarded = argc > 1 && !strcmp(argv[1], "remove-guarded");
- if (guarded ? argc != 12 : probing ? argc != 6 : (checking || staging) ? argc != 9
+ if (guarded ? argc != 13 : probing ? argc != 6 : (checking || staging) ? argc != 9
   : (argc != 11 || strcmp(argv[1], "remove"))) return 2;
- if (guarded && !INSRC_MANAGED_TEMP_GUARD_FIXTURE) return MUTATION_DISABLED;
+ if (guarded && (!INSRC_MANAGED_TEMP_GUARD_FIXTURE || sealed_writer < 0 || !mutation_permitted())) return MUTATION_DISABLED;
  if (!INSRC_MANAGED_TEMP_LEGACY_FIXTURE && !checking && !probing && !guarded) return MUTATION_DISABLED;
  uint64_t device, inode;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &inode)
@@ -374,6 +373,7 @@ int main(int argc, char **argv) {
   || s.st_uid != getuid() || (s.st_mode & 077)) return 3;
  const char *filesystem = supported_mount(guarded ? argv[2] : NULL);
  if (!filesystem || (guarded && !dedicated_backing_device(argv[2], device))) return 3;
+ if (guarded && !still_named(actor_mount_pin, -1, argv[2])) return MUTATION_DISABLED;
  if (probing) {
   struct utsname kernel;
   int anchor = open_beneath(root, ".", O_PATH | O_DIRECTORY);
@@ -386,14 +386,10 @@ int main(int argc, char **argv) {
  const char *target = argv[6], *quarantine = argv[7];
  if (!relative_path(target) || !relative_path(quarantine) || strchr(quarantine, '/')
   || strncmp(quarantine, ".insrc-quarantine-", 18) || strlen(quarantine) != 54 || !strcmp(target, quarantine)) return 2;
- if (guarded) {
-  mutation_guard = open_mutation_guard(argv[11], device, inode, target, quarantine, argv[10]);
-  if (mutation_guard < 0 || !mutation_permitted()) return MUTATION_DISABLED;
- }
  // The daemon's actor remains locked until exact native exit, including if
  // the daemon itself dies. The parent identity is checked on both sides of
  // installing the Linux parent-death signal.
- if (!checking && !staging && getenv("INSRC_MANAGED_TEMP_PARENT") != NULL && bind_actor(argv[8]) < 0) return 6;
+ if (!guarded && !checking && !staging && getenv("INSRC_MANAGED_TEMP_PARENT") != NULL && bind_actor(argv[8]) < 0) return 6;
  if (!load_manifest(argv[8])) return 3;
  char parent_path[MAX_REL];
  strcpy(parent_path, target);
@@ -415,6 +411,9 @@ int main(int argc, char **argv) {
   || syscall(SYS_renameat2, parent, name, root, quarantine, RENAME_NOREPLACE) < 0
   || fsync(root) < 0 || (parent != root && fsync(parent) < 0))) return 4;
  if (staging) return 0;
+ if (INSRC_MANAGED_TEMP_GUARD_FIXTURE && guarded && getenv("INSRC_MANAGED_TEMP_TEST_STOP_AFTER_RENAME")) {
+  if (raise(SIGSTOP) != 0) return MUTATION_DISABLED;
+ }
  for (size_t i = 0; i < count; i++) rows[i].seen = 0;
  if (!walk(root, quarantine, "", 0, 0, 1) || !all_seen()) return 4;
  for (size_t i = 0; i < count; i++) rows[i].seen = 0;
@@ -422,4 +421,47 @@ int main(int argc, char **argv) {
   || !still_named(root, -1, argv[2]) || (last && !still_named(parent, root, parent_path))
   || !absent(parent, name) || !absent(root, quarantine)) return 4;
  return mutation_permitted() && publish_receipt(argv[9], argv[10]) ? 0 : 5;
+}
+
+/* Only the isolated fixture calls this broker entry point. The provisioner
+ * must first control the actor mount, all writable exports and new admission.
+ * No caller-supplied socket or writer process assertion grants mutation. */
+static int broker_remove(int argc, char **argv) {
+ if (!INSRC_MANAGED_TEMP_GUARD_FIXTURE || argc != 13) return MUTATION_DISABLED;
+ int lock = lock_manifest_directory(argv[8]);
+ if (lock < 0) return 6;
+ int result = seal_writer_mount(argv[2], argv[5], argv[11], argv[12], &sealed_writer);
+ if (result == 0) {
+  pid_t broker = getpid();
+  pid_t child = fork();
+  if (child == 0) {
+   if (prctl(PR_SET_PDEATHSIG, SIGKILL) < 0 || getppid() != broker) _exit(MUTATION_DISABLED);
+   _exit(run_actor(argc, argv));
+  }
+  result = MUTATION_DISABLED;
+  if (child > 0) {
+   int status;
+   pid_t waited;
+   do { waited = waitpid(child, &status, 0); } while (waited < 0 && errno == EINTR);
+   if (waited == child && WIFEXITED(status)) result = WEXITSTATUS(status);
+  }
+  close(sealed_writer);
+  close(actor_mount_pin);
+ }
+ close(lock);
+ return result;
+}
+
+int main(int argc, char **argv) {
+ if (argc == 6 && !strcmp(argv[1], "seal-writer")) {
+  return seal_writer_mount(argv[2], argv[3], argv[4], argv[5], NULL);
+ }
+ if (argc == 3 && !strcmp(argv[1], "drain")) {
+  int lock = lock_actor(argv[2]);
+  if (lock < 0) return 6;
+  close(lock);
+  return 0;
+ }
+ if (argc > 1 && !strcmp(argv[1], "remove-guarded")) return broker_remove(argc, argv);
+ return run_actor(argc, argv);
 }

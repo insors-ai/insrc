@@ -136,7 +136,7 @@ test('the release actor preserves a durable claim and refuses mutation before an
   await execute(f.binary, ['check', ...candidate]);
   await assert.rejects(execute(f.binary, ['stage', ...candidate]), { code: 7 });
   await assert.rejects(execute(f.binary, [
-    'remove-guarded', ...candidate, receipt, '0'.repeat(64), join(f.state, 'unqualified.sock'),
+    'remove-guarded', ...candidate, receipt, '0'.repeat(64), f.scope.root, proof.mount,
   ]), { code: 7 });
   const retained = await open(f.lease.entry.path);
   try {
@@ -197,82 +197,36 @@ test('an isolated filesystem rejects held-handle moves and writes through a read
   ]);
 });
 
-test('the guarded fixture exercises a dedicated mount and rejects denied or revoked grants', linux, async t => {
+test('the broker refuses a dedicated mount without a distinct verified writer view', linux, async t => {
   const f = await fixture(t, tmpdir(), 'guarded');
   const volume = join(f.root, 'isolated-volume');
+  const other = join(f.root, 'unrelated-volume');
   const control = join(f.root, 'isolated-control');
   await mkdir(volume);
+  await mkdir(other);
   await mkdir(control);
   await execute('bwrap', [
     '--unshare-user', '--uid', '0', '--gid', '0', '--ro-bind', '/', '/',
-    '--tmpfs', volume, '--tmpfs', control,
-    '--', process.execPath, '--input-type=module', '--eval', `
-      import assert from 'node:assert/strict';
-      import { execFile } from 'node:child_process';
-      import { createServer } from 'node:net';
-      import { chmod, lstat, mkdir, open, readFile, writeFile } from 'node:fs/promises';
-      import { join } from 'node:path';
-      import { promisify } from 'node:util';
-      const exec = promisify(execFile);
-      const [binary, root, control] = process.argv.slice(1);
-      await chmod(root, 0o700);
-      await chmod(control, 0o700);
-      const entry = join(root, 'entry');
-      const child = join(entry, 'file');
-      await mkdir(entry);
-      await writeFile(child, 'qualified fixture');
-      const handle = await open(root);
-      const identity = await handle.stat({ bigint: true });
-      const fdinfo = await readFile('/proc/self/fdinfo/' + handle.fd, 'utf8');
-      const mount = /^mnt_id:\\s*(\\d+)$/m.exec(fdinfo)[1];
-      await handle.close();
-      async function row(path, name) {
-        const s = await lstat(path, { bigint: true });
-        return [s.dev, s.ino, s.ctimeNs, s.mtimeNs, s.size, s.mode, s.nlink, name].join(' ');
-      }
-      const manifest = join(control, 'manifest');
-      await writeFile(manifest, await row(entry, '-') + '\\n' + await row(child, '66696c65') + '\\n', { mode: 0o600 });
-      const quarantine = '.insrc-quarantine-00000000-0000-4000-8000-000000000001';
-      const receipt = join(control, 'receipt');
-      const digest = 'a'.repeat(64);
-      const socket = join(control, 'guard');
-      const command = ['remove-guarded', root, String(identity.dev), String(identity.ino), mount,
-        'entry', quarantine, manifest, receipt, digest, socket];
-      let decision = 'deny';
-      const connections = new Set();
-      const guard = createServer(peer => {
-        connections.add(peer);
-        peer.once('close', () => connections.delete(peer));
-        peer.on('error', error => {
-          if (error.code !== 'ECONNRESET') throw error;
-        });
-        peer.once('data', request => {
-          assert.equal(request.toString(),
-            ['INSRC-MUTATION-1', identity.dev, identity.ino, mount, 'entry', quarantine, digest].join('\\t') + '\\n');
-          if (decision === 'allow') peer.write('GRANTED\\n');
-          else if (decision === 'revoke') peer.end('GRANTED\\nREVOKED\\n');
-          else peer.end();
-        });
-      });
-      await new Promise((resolve, reject) => guard.once('error', reject).listen(socket, resolve));
-      try {
-        await assert.rejects(exec(binary, command), { code: 7 });
-        assert.equal(await readFile(child, 'utf8'), 'qualified fixture');
-        await assert.rejects(lstat(receipt), { code: 'ENOENT' });
-        decision = 'revoke';
-        await assert.rejects(exec(binary, command), { code: 7 });
-        assert.equal(await readFile(child, 'utf8'), 'qualified fixture');
-        await assert.rejects(lstat(receipt), { code: 'ENOENT' });
-        decision = 'allow';
-        await exec(binary, command);
-        await assert.rejects(lstat(entry), { code: 'ENOENT' });
-        await assert.rejects(lstat(join(root, quarantine)), { code: 'ENOENT' });
-        assert.equal(await readFile(receipt, 'utf8'), 'REMOVED ' + digest + '\\n');
-      } finally {
-        for (const peer of connections) peer.destroy();
-        guard.close();
-      }
-    `, f.binary, volume, control,
+    '--tmpfs', volume, '--tmpfs', other, '--tmpfs', control,
+    '--', '/bin/sh', '-ec', [
+      'chmod 700 "$2" "$4"',
+      'echo original > "$2/entry"',
+      'echo unrelated > "$3/entry"',
+      'actor_mount=$(findmnt -n -o ID --target "$2")',
+      'writer_mount=$(findmnt -n -o ID --target "$3")',
+      'set -- "$1" "$2" "$(stat -c %d "$2")" "$(stat -c %i "$2")" "$actor_mount" "$3" "$writer_mount" "$4"',
+      'touch "$8/manifest"',
+      'digest=$(printf "%064d" 0)',
+      'set +e',
+      '"$1" remove-guarded "$2" "$3" "$4" "$5" entry .insrc-quarantine-00000000-0000-4000-8000-000000000001 "$8/manifest" "$8/receipt" "$digest" "$6" "$7"',
+      'test "$?" -eq 7 || exit 10',
+      '"$1" remove-guarded "$2" "$3" "$4" "$5" entry .insrc-quarantine-00000000-0000-4000-8000-000000000001 "$8/manifest" "$8/receipt" "$digest" "$2" "$5"',
+      'test "$?" -eq 7 || exit 11',
+      'set -e',
+      'test "$(cat "$2/entry")" = original',
+      'test "$(cat "$6/entry")" = unrelated',
+      'test ! -e "$8/receipt"',
+    ].join('\n'), 'broker-refusal', f.binary, volume, other, control,
   ]);
 });
 

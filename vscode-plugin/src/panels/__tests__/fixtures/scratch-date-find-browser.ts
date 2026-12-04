@@ -23,7 +23,8 @@ void (async () => {
     // Test-only publication uses real PM decorations; production activation is t4.
     const dayView = pane['datedView'], originalDecorations = dayView.plugin.props.decorations!;
     dayView.plugin.props.decorations = state => {
-      const base = originalDecorations.call(dayView.plugin,state) as DecorationSet;
+      const original = originalDecorations.call(dayView.plugin,state) as DecorationSet;
+      const base = original.remove(original.find(undefined,undefined,spec=>spec.scratchDate === true));
       const table = labels; if(!table || !currentScratchDateLabels(state.doc,table)) return base;
       return base.add(state.doc,table.labels.flatMap(record=>[
         Decoration.inline(record.sourceFrom,record.sourceTo,{style:'display:none','aria-hidden':'true'}),

@@ -1,0 +1,34 @@
+{
+  "task": "6f2afe894cbc8550/s1/t4",
+  "baseline": "80205ffc9a88d301b0d33bd404022ca986a7a9fa",
+  "qualificationCheckout": "/tmp/.insrc/scratch-date-labels-6f2afe89-7ysvv15f",
+  "sourceSha256": {
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "e1f3f16f9e4a1a1760e9b79d2d7fa0de387b98fc8ca21c306324c699ce189d2c",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "acc3e187b663bb7eff27b87a5c56d369cecaeec4aed73f0bbfebe34523656194",
+    "vscode-plugin/src/panels/scratch-editor.css": "185f753217ffb85b68678eb8cafb824bcf1b55177301f2e88a1debd74990039e",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "742577f94584b09375f1ed995039305be668a389634925feca083bffe96fc5d7",
+    "vscode-plugin/src/panels/__tests__/scratch-compact-date.test.ts": "4dcc4e87f4f9c64ff32efe86f2c868ba19c77435a6a712c74de8aa5554a1a44a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compact-date-browser.ts": "054e15741b0bdb68cfbba92610342310a2500df36dba943b301aaf982a630bd1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts": "748f20549ac2f2ecfe26ffc2b043a101d030a35e8fff5f9428b5414d1455ee6b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "40983991b31b5fcb1cd1a3011380cb6c18669238cfbc650ac5dd91bf0dd6b2c7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-find-browser.ts": "fc4f930928aa558e2d04d83c4db90be5e932eb6f5bd7f5cab617b3f6270035ba"
+  },
+  "latestPasses": [
+    "422601b0-aef2-4508-bdda-6e40b981e09b: compact date2 + date Find3 + selection1",
+    "9e333215-fbde-4597-adbf-96c6b3b8234e: dated Find2",
+    "ce197ebd-f95a-424c-b60c-67bfbe3d3d22: dated view1"
+  ],
+  "typechecks": [
+    "Extension noEmit pass",
+    "Webview noEmit pass"
+  ],
+  "selfReview": [
+    "Dated label scan and decorations share the existing yielded rebuild/cancellation budget. Same-Doc collapse retains the exact table/generation; source invalidation clears mapping synchronously.",
+    "Consumers receive one pane table. Find notifications/repaint defer state.apply invalidation to avoid reentrant dispatch; source and history remain unchanged.",
+    "Browser tests prove exact friendly labels/noneditable selectable DOM, hidden aria source, Find/copy/Send, literal invalid/failure fallback and recovery in locked and unlocked panes.",
+    "A view failure during authorized Find reveal exposed canceled fallback navigation. Display-only rescans now retain only unfinished reveal intent; source changes/stopReveal still revoke. Existing cancel/reveal regression passes.",
+    "Virtual cursor preceded h1, defeating first-child margin reset. Filtered first-document-child rule proves12px top gap and20/16/14px headings at280/320/900px x100/200 percent CSS zoom. Side16px and bottom60px retained.",
+    "Existing source timestamp Find test intentionally queries visible friendly labels; t2/t3 test-only decorators remove production decorations explicitly to preserve optional-mapping boundary tests.",
+    "No native VS Code qualification or packaging/install claimed. Task5 owns trusted input/themes/screenshots and full targeted regression."
+  ]
+}

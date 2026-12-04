@@ -95,7 +95,9 @@ export class ScratchFindSession {
     this.announcedLabels = next;
     if (!this.active()) return;
     this.docGeneration++;
-    this.schedule(SCRATCH_FIND.documentDelayMs, false);
+    // A display-only fallback may occur during an authorized reveal. Keep
+    // that unfinished intent; stopReveal/document changes already revoke it.
+    this.schedule(SCRATCH_FIND.documentDelayMs, this.reveal);
   }
   private publish(state = this.value, presentation = this.presentation): void {
     this.value = state; this.presentation = presentation; this.deps.changed(state, presentation);

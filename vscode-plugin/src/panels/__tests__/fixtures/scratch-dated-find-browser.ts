@@ -155,8 +155,8 @@ async function run() {
   const adapter = layer['deps'].beforeReveal!; let entered = false, release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
   layer['deps'].beforeReveal = async (...args) => { entered = true; await gate; return adapter(...args); };
-  session.setQuery('2026-12-01T'); await wait(() => entered, 'Timestamp heading adapter');
-  ensure(session.current?.result.total === 2, 'Both canonical timestamp headings counted while hidden');
+  session.setQuery('01, December 2026 '); await wait(() => entered, 'Timestamp heading adapter');
+  ensure(session.current?.result.total === 2, 'Both visible timestamp labels counted while hidden');
   const y = scrollY; pane['editorRoot'].dispatchEvent(new WheelEvent('wheel', {bubbles:true,deltaY:1})); release(); await delay(100);
   ensure(!expanded('2026-12-01') && scrollY === y && document.activeElement === input, 'Revoked live timestamp reveal cannot expand scroll or focus');
   layer['deps'].beforeReveal = adapter;

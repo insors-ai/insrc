@@ -185,6 +185,7 @@ export class ScratchEditorPane {
       viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
       document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
+      dateLabels: () => this.dateLabels,
       caret: () => this.findView.caret(this.findOrigin),
       viewport: () => this.findView.viewport(), createWorker: () => {
         const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
@@ -193,7 +194,13 @@ export class ScratchEditorPane {
       }, changed: (state, presentation) => { this.findBar.update(state); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
     this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,
       busy: () => this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined || !!this.state?.conflicted,
-      changed: () => { this.hideSend(); this.find.viewportChanged(); }, announce: (message, kind) => { if (!this.failed) { this.dayStatus.textContent = message; this.dayStatus.hidden = false; this.dayStatus.setAttribute('role', kind === 'error' ? 'alert' : 'status'); } },
+      labelsChanged: labels => {
+        this.dateLabels = labels; this.hideSend();
+        // Projection invalidation also occurs in state.apply: never dispatch
+        // Find decorations until that transaction has finished.
+        queueMicrotask(() => { if (!this.disposed) this.find.dateLabelsChanged(); });
+      },
+      changed: () => { this.hideSend(); this.find.dateLabelsChanged(); this.find.viewportChanged(); }, announce: (message, kind) => { if (!this.failed) { this.dayStatus.textContent = message; this.dayStatus.hidden = false; this.dayStatus.setAttribute('role', kind === 'error' ? 'alert' : 'status'); } },
       clear: message => { if (this.dayStatus.textContent === message) { this.dayStatus.textContent = ''; this.dayStatus.hidden = true; this.dayStatus.setAttribute('role', 'status'); } } });
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);

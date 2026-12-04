@@ -15,7 +15,15 @@
 }
 body { margin: 0; background: var(--vscode-editor-background); color: var(--vscode-editor-foreground); }
 /* The document gutter stays compact in wide panes as well as narrow splits. */
-.scratch-pane .milkdown .ProseMirror { padding-inline: 16px; }
+.scratch-pane .milkdown .ProseMirror { padding-inline: 16px; padding-top: 12px; }
+/* Crepe inserts a virtual cursor before the first document block. */
+.scratch-pane .milkdown .ProseMirror > :nth-child(1 of :not(.prosemirror-virtual-cursor, .ProseMirror-widget, .ProseMirror-gapcursor)) { margin-top: 0; }
+.scratch-pane .milkdown .ProseMirror :is(h1,h2,h3,h4,h5,h6) { line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.scratch-pane .milkdown .ProseMirror h1 { font-size: 20px; }
+.scratch-pane .milkdown .ProseMirror h2 { font-size: 16px; }
+.scratch-pane .milkdown .ProseMirror :is(h3,h4,h5,h6) { font-size: 14px; }
+.scratch-date-source { display: none !important; }
+.scratch-date-label { user-select: text; -webkit-user-select: text; }
 .scratch-pane > nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 6px; background: var(--vscode-editor-background, #fff); border-bottom: 1px solid var(--vscode-panel-border, #888); }
 .scratch-toolbar-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 60%; }
 .scratch-find-bar { display: flex; flex-direction: column; flex: 1 1 12rem; min-width: 0; max-width: 30rem; gap: 4px; }

@@ -4,6 +4,7 @@ import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import type { ScratchDatedProjectionState } from './scratch-dated-projection.js';
 import type { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
+import { scanScratchDateLabels, type ScratchDateLabelProjection } from './scratch-date-labels.js';
 import { scratchIcon } from './scratch-icons.js';
 interface Group { readonly key: string; readonly at: number; readonly from: number; readonly to: number; readonly count: number; readonly virtual: boolean }
 const overlaps = (from: number, to: number, group: Group) => from === to ? from >= group.from && from < group.to : from < group.to && to > group.from;
@@ -13,6 +14,7 @@ export class ScratchDatedView {
   private projection: ScratchDatedProjectionState | undefined;
   private ready: ProseNode | undefined;
   private decorations = DecorationSet.empty;
+  private labels: ScratchDateLabelProjection | undefined;
   private groups: readonly Group[] = [];
   private collapsed = new Set<string>();
   private readonly buttons = new Map<string, HTMLButtonElement>();
@@ -24,7 +26,7 @@ export class ScratchDatedView {
   private failed = false;
   private cancelWork: (() => void) | undefined;
   private cancelReveal: (() => void) | undefined;
-  constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; announce(message: string, kind: 'pending' | 'error' | 'info'): void; clear(message: string): void }) {}
+  constructor(private readonly deps: { root: HTMLElement; hidden: ScratchDatedHiddenRanges; locked(): boolean; busy(): boolean; changed(): void; labelsChanged?(labels: ScratchDateLabelProjection | undefined): void; announce(message: string, kind: 'pending' | 'error' | 'info'): void; clear(message: string): void }) {}
   readonly plugin = new Plugin({
     props: { decorations: state => this.ready === state.doc ? this.decorations : DecorationSet.empty },
     view: view => {
@@ -36,9 +38,15 @@ export class ScratchDatedView {
       return { update: (next, previous) => { if (next.state.selection !== previous.selection) this.keepCaretVisible(); }, destroy: () => this.dispose() };
     },
   });
+  private publishLabels(labels: ScratchDateLabelProjection | undefined): void {
+    if (this.labels === labels) return;
+    this.labels = labels; this.deps.labelsChanged?.(labels);
+  }
   project(value: ScratchDatedProjectionState): void {
     this.projection = value; this.failed = false;
-    this.ready = undefined; this.decorations = DecorationSet.empty; this.groups = [];
+    this.ready = undefined; this.decorations = DecorationSet.empty; this.groups = []; this.publishLabels(undefined);
+    // Invalidation may run inside state.apply. Repaint only after it completes.
+    queueMicrotask(() => { if (!this.stopped && this.projection === value && this.ready === undefined) this.paint(); });
     if (value.error) this.announce(value.error, 'error');
     else if (value.document && !value.shape) this.announce('Preparing day sections. All content remains visible; wait before using day controls.', 'pending');
     else if (!value.document) this.clearNotice();
@@ -123,7 +131,7 @@ export class ScratchDatedView {
     queueMicrotask(() => { if (!current()) { request?.complete(false); if (this.cancelReveal === cancel) this.cancelReveal = undefined; return; }
       void this.build(shape, current, collapsed).then(() => request?.complete(current() && this.ready === shape.document && !this.collapsed.has(request.key))).catch(() => {
       if (!current()) return;
-      this.failed = true; this.ready = undefined; this.decorations = DecorationSet.empty; this.collapsed.clear(); this.deps.hidden.replace(new Set());
+      this.failed = true; this.ready = undefined; this.decorations = DecorationSet.empty; this.publishLabels(undefined); this.collapsed.clear(); this.deps.hidden.replace(new Set());
       this.announce('Day controls are unavailable. Edit the note or reopen this pane to retry. All content remains visible.', 'error'); this.paint();
       request?.complete(false);
     }).finally(() => { if (this.cancelReveal === cancel) this.cancelReveal = undefined; }); });
@@ -143,6 +151,27 @@ export class ScratchDatedView {
       }); began = performance.now();
     };
     try {
+      let labels: ScratchDateLabelProjection | undefined;
+      if (shape.kind === 'dated') {
+        const scan = scanScratchDateLabels(shape.document, shape, this.generation, this.labels);
+        for (;;) {
+          if (!current()) return;
+          const next = scan.next(); if (next.done) { labels = next.value; break; }
+          await pause();
+        }
+        if (!labels) throw new Error('Dated label ownership could not be established.');
+        for (const label of labels.labels) {
+          if (!current()) return;
+          const generation = labels.generation;
+          decorations.push(Decoration.inline(label.sourceFrom, label.sourceTo, { class: 'scratch-date-source', 'aria-hidden': 'true' }, { scratchDate: true }));
+          decorations.push(Decoration.widget(label.sourceFrom, () => {
+            const span = document.createElement('span'); span.className = 'scratch-date-label'; span.contentEditable = 'false';
+            span.dataset['scratchDateLabel'] = String(label.nodePosition); span.dataset['scratchDateGeneration'] = String(generation);
+            span.textContent = label.text; return span;
+          }, { key: `scratch-date:${generation}:${label.nodePosition}`, scratchDate: true, side: 1, ignoreSelection: true }));
+          await pause();
+        }
+      }
       if (shape.kind === 'dated') for (const day of shape.days) {
         if (!current()) return;
         groups.push({ key: day.day, at: day.from + 1, from: day.headerTo, to: day.to, count: day.entries.length, virtual: false }); await pause();
@@ -177,7 +206,7 @@ export class ScratchDatedView {
       if (unsafe) { this.rebuild(); return; }
       this.collapsed = new Set([...collapsed].filter(key => keys.has(key)));
       for (const key of this.buttons.keys()) if (!keys.has(key)) this.buttons.delete(key);
-      this.groups = groups; this.ready = shape.document; this.decorations = DecorationSet.create(shape.document, decorations);
+      this.groups = groups; this.ready = shape.document; this.decorations = DecorationSet.create(shape.document, decorations); this.publishLabels(labels);
       this.deps.hidden.replace(this.collapsed);
       for (const { group, button } of pendingButtons) this.configureButton(group, button, collapsed);
       this.clearNotice(); this.paint();
@@ -212,6 +241,6 @@ export class ScratchDatedView {
     this.deps.root.removeEventListener('compositionstart', this.compositionStart, true);
     this.deps.root.removeEventListener('compositionend', this.compositionEnd, true);
     this.deps.root.removeEventListener('focusin', this.focused, true);
-    this.collapsed.clear(); this.buttons.clear(); this.groups = []; this.ready = undefined; this.decorations = DecorationSet.empty; this.view = undefined;
+    this.collapsed.clear(); this.buttons.clear(); this.groups = []; this.ready = undefined; this.decorations = DecorationSet.empty; this.publishLabels(undefined); this.view = undefined;
   }
 }

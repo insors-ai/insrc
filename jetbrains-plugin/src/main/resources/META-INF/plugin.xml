@@ -385,6 +385,21 @@
       so the single artifact contributes it in all four IDEs (no IDE-specific dep).
     -->
     <actions>
+        <action id="ai.insors.insrc.StartDaemon" class="ai.insors.insrc.jetbrains.installer.StartDaemonAction" text="insrc: Start Daemon">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="ai.insors.insrc.StopDaemon" class="ai.insors.insrc.jetbrains.installer.StopDaemonAction" text="insrc: Stop Daemon Gracefully">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="ai.insors.insrc.RestartDaemon" class="ai.insors.insrc.jetbrains.installer.RestartDaemonAction" text="insrc: Restart Daemon">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="ai.insors.insrc.RetryMigration" class="ai.insors.insrc.jetbrains.installer.RetryMigrationAction" text="insrc: Retry Migration">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="ai.insors.insrc.StopDaemonImmediately" class="ai.insors.insrc.jetbrains.installer.StopDaemonImmediatelyAction" text="insrc: Stop Daemon Immediately…">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
         <action id="ai.insors.insrc.InstallDaemon"
             class="ai.insors.insrc.jetbrains.installer.InstallDaemonAction"
             text="insrc: Install Daemon"

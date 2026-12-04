@@ -4,6 +4,9 @@ import ai.insors.insrc.jetbrains.daemon.DaemonActionResult
 import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.DaemonStatusDto
 import ai.insors.insrc.jetbrains.daemon.DaemonStatusResult
+import ai.insors.insrc.jetbrains.installer.LIFECYCLE_OBSERVATION_INTERVAL_MS
+import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
+import ai.insors.insrc.jetbrains.installer.ownerOperationDetail
 import ai.insors.insrc.jetbrains.ui.InsrcCollapsible
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
@@ -18,14 +21,13 @@ import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JPanel
+import javax.swing.Timer
 
 /**
  * The Daemon child page (Story E2026092157298940:S001 / sc1 scaffold; body filled by
  * Story E2026092157298940:S002). Consumes sc2's daemonStatus() for a health readout and
- * exposes the six lifecycle actions — Start/Restart/Update via the S002
- * [DaemonLifecycleCommandRunner] (daemon-ctl.sh), Stop/Backup/Compact via the new
- * DaemonGateway IPC methods. Every action runs OFF the EDT under [ProgressManager] so the
- * IDE never freezes (k2); a backup asks for its target directory first (ac2).
+ * shows the shared owner's lifecycle and migration diagnostics. Backup and compact
+ * still go through DaemonGateway IPC, with backup selecting a directory first.
  */
 class DaemonConfigurable : InsrcOpsConfigurable() {
 
@@ -49,8 +51,37 @@ class DaemonConfigurable : InsrcOpsConfigurable() {
         val refresh = { renderStatus(statusHolder, readStatusWithProgress()) }
 
         column.add(InsrcCollapsible.collapsiblePanel("Health", statusHolder))
+        column.add(InsrcCollapsible.collapsiblePanel("Daemon Operation", operationPanel()))
         column.add(InsrcCollapsible.collapsiblePanel("Maintenance", maintenancePanel(refresh)))
         return column
+    }
+
+    private fun operationPanel(): JComponent = object : JPanel() {
+        private val owner = service<ManagedDaemonService>()
+        private val detail = JLabel()
+        private val refresh = Timer(LIFECYCLE_OBSERVATION_INTERVAL_MS.toInt()) { render() }
+
+        init {
+            layout = BoxLayout(this, BoxLayout.Y_AXIS)
+            add(detail)
+            render()
+        }
+
+        private fun render() {
+            val seen = owner.state().inspection
+            detail.text = (seen?.active ?: seen?.last)?.let(::ownerOperationDetail) ?: "No managed daemon operation."
+        }
+
+        override fun addNotify() {
+            super.addNotify()
+            render()
+            refresh.start()
+        }
+
+        override fun removeNotify() {
+            refresh.stop()
+            super.removeNotify()
+        }
     }
 
     /** Re-read daemonStatus() under a modal progress (off the EDT), returning the result. */

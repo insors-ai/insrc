@@ -39,11 +39,12 @@ internal class InstallerControl(
         InstallerProtocol.offer(execute(ManagerAction.CHECK_UPGRADE, operationId, selected), location, selected)
 
     fun execute(action: ManagerAction, operationId: String, selected: SelectedInstallerRelease, immediate: ImmediateStopProof? = null,
+        checkObservation: (InstallerInspection) -> Boolean = { true },
         onProgress: (InstallerManagerEvent) -> Unit = {}): InstallerManagerEvent {
         require(InstallerProtocol.token.matches(operationId))
         require(immediate == null || action == ManagerAction.STOP)
         val observed = inspect()
-        if (observed.selected != selected || !admits(observed, action, operationId, immediate)) {
+        if (observed.selected != selected || !admits(observed, action, operationId, immediate) || !checkObservation(observed)) {
             throw InstallerControlException("selection-changed", "The selected installation no longer admits this action")
         }
         verifyExecutable(selected.node, executable = true)

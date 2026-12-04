@@ -6,6 +6,7 @@ import ai.insors.insrc.jetbrains.PluginStateEvent
 import ai.insors.insrc.jetbrains.ProjectContexts
 import ai.insors.insrc.jetbrains.UninstallPolicy
 import ai.insors.insrc.jetbrains.host.McpWiringLifecycle
+import ai.insors.insrc.jetbrains.installer.InstallerLifecycleService
 import ai.insors.insrc.jetbrains.installer.InstallerUpgradeService
 import ai.insors.insrc.jetbrains.installer.ManagedDaemonService
 import ai.insors.insrc.jetbrains.onboarding.OnboardingLifecycle
@@ -125,6 +126,7 @@ internal object AppScopedConsumers {
         }
         daemon.activate()
         service<InstallerUpgradeService>()
+        service<InstallerLifecycleService>()
     }
 
     /**

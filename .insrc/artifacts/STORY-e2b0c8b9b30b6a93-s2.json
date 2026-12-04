@@ -18,7 +18,41 @@
         "relation": "derived-from"
       },
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S002/LLD.md"
+          },
+          "revision": 3,
+          "at": "2026-12-04T13:30:43.448Z",
+          "externalId": "7412986257"
+        },
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S002/er-model.html"
+          },
+          "revision": 3,
+          "at": "2026-12-04T13:30:46.935Z",
+          "externalId": "7412987560"
+        },
+        {
+          "target": {
+            "entityId": "LLD-e2b0c8b9b30b6a93-s2",
+            "type": "LLD",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S002/sequence-diagram.html"
+          },
+          "revision": 3,
+          "at": "2026-12-04T13:30:50.062Z",
+          "externalId": "7412988830"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#508",

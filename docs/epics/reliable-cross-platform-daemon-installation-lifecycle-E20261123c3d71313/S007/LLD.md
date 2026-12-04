@@ -5,25 +5,63 @@
 ## Summary
 
 **Epic:** `reliable-cross-platform-daemon-installation-lifecycle`
-**HLD base run:** `wf-1795445383474-itgkv3`
-**HLD effective hash:** `acb12724c316...`
+**HLD base run:** `wf-1795612799378-x1xqpi`
+**HLD effective hash:** `ca69fcdcd2b0...`
 **Tracker:** [insors-ai/insrc#249](https://github.com/insors-ai/insrc/issues/249)
 
-JetBrains gets the same terminal-led installation, automatic TUI handoff and explicit upgrade consent as VS Code. Background coordination keeps the IDE responsive. Unix keeps its existing IPC path; Windows uses the private Node bridge without accessing daemon data.
+JetBrains will check the selected Insrc daemon at startup and offer an exact upgrade for the selected bundle or dev delivery. Installation and upgrades use the shared installer in a native terminal, with the installed TUI opening in that terminal when the owner records readiness. This story covers macOS and Linux and uses the same owner-provided status, retry and shutdown evidence as the VS Code adapter.
 
 ## Contents
 
-1. [HLD context](#1-hld-context)
-2. [Contract details](#2-contract-details)
-3. [Data model changes](#3-data-model-changes)
-4. [Diagrams](#4-diagrams)
-5. [Interaction with shared contracts](#5-interaction-with-shared-contracts)
-6. [Error paths](#6-error-paths)
-7. [Test strategy](#7-test-strategy)
-8. [Alternatives considered](#8-alternatives-considered)
-9. [References](#9-references)
+1. [Epic impact analysis](#1-epic-impact-analysis)
+2. [HLD context](#2-hld-context)
+3. [Contract details](#3-contract-details)
+4. [Data model changes](#4-data-model-changes)
+5. [Diagrams](#5-diagrams)
+6. [Interaction with shared contracts](#6-interaction-with-shared-contracts)
+7. [Error paths](#7-error-paths)
+8. [Test strategy](#8-test-strategy)
+9. [Alternatives considered](#9-alternatives-considered)
+10. [References](#10-references)
 
-## 1. HLD context
+## 1. Epic impact analysis
+
+**Stories covered:** `s1`, `s2`, `s3`, `s4`, `s5`, `s6`
+
+S1 owns release, runtime, lock and payload verification. S7 must use the selected control and package the canonical installer without bundling Node or building a second control plane. S2 owns dev provenance and exact source selection. Present both bundle and dev offers using the owner-provided offer ID, leaving delivery resolution to the manager. S3 owns Ollama consent and first-install cleanup, with dependency choices inside the terminal, no agent CLI auto-install, and positive owner evidence for a new post-cleanup operation. S4 owns application readiness, daemon exit evidence and IPC shutdown. The approved standalone prerequisite supplies optional exact live-drain proof. S4 T12 is open and immediate native stop is evidenced on macOS ARM64. Linux graceful evidence is focused and broader VM qualification remains open. S5 owns hooks, retained candidate and migration recovery. Use owner diagnostics and the eligible same-operation retry, and leave hook execution to the manager. S6 establishes canonical POSIX discovery, exact terminal offer handoff, verified asset/MCP selection and host fixtures. S6 is approved with override, with review findings still open. JetBrains must keep observation disposal separate from an admitted manager, distinguish an idle retained shell from an active terminal job, and allow recovery after transient upgrade discovery. The VS Code fixture used adjusted observation timings, so S7 should exercise the shipped timing path. S2 and S3 are complete with workflow overrides and passing recorded tests. Windows implementation and platform release qualification remain deferred. The S7 impact review found four integration details. Existing install intent correlation is scoped to first install. An upgrade joins the owner result by the exact launch operation ID and checks readiness on its accepted candidate release. Retry Install preflight can verify the interrupted operation, while the shared script takes only a fresh launch ID and independently re-inspects and confirms the currently eligible cleanup. The main JetBrains gateway, persistent Connections lanes, Debug status, onboarding and MCP registration have distinct call sites that must consume one verified installation. JetBrains asset staging currently omits release.json and does not track the qualified source directory and target as Gradle inputs. A default-home daemon alongside a managed installation in a different home and consecutive target changes are necessary regression cases.
+
+**Sources:**
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S001/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S002/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S003/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S005/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md
+- docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/evidence/t6-vscode-host.md
+- docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/BUILD.md
+- vscode-plugin/src/installer-terminal.ts
+- vscode-plugin/src/installer-control.ts
+- src/installer/manager-observation.ts:84
+- src/installer/discovery-entry.ts:115
+- src/installer/manager.ts:191
+- vscode-plugin/src/installer-terminal.ts:264
+- src/installer/terminal-main.ts:73
+- src/installer/terminal-install.ts:63
+- src/installer/manager.ts:631
+- vscode-plugin/src/installer-terminal.ts:85
+- jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt:16
+- jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt:115
+- jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusCardReader.kt:37
+- jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt:22
+- jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/InsrcMcpRegistration.kt:77
+- vscode-plugin/src/activation.ts:197
+- scripts/sync-client-runtime-assets.mjs:9
+- jetbrains-plugin/build.gradle.kts:130
+- vscode-plugin/src/installer-assets.ts:49
+- vscode-plugin/scripts/installer-package.ts:79
+
+## 2. HLD context
 
 > See **HLD-c3d71313f34bce71** § 2. Framework summary
 
@@ -31,234 +69,331 @@ JetBrains gets the same terminal-led installation, automatic TUI handoff and exp
 **Consumes:** `sc1` (Installation and release identity), `sc2` (Manager command and operation state), `sc3` (Dependency report and consent), `sc4` (Daemon shutdown and readiness), `sc5` (Ordered upgrade hook delegation), `sc6` (Local transport and explicit installation home), `sc7` (Shared terminal installer launch)
 
 **Adjacent scope (owned by other stories — do NOT implement here):**
-- `s1`: Own the foundational manifest, controller/operation/consent/hook/transport contracts because every branch already depends on s1. Private implementation covers bootstrap, runtime/payload integrity, bundle preparation/publication, platform lock adapter and atomic install records. Later stories implement lifecycle, checks and hooks behind these contracts. The canonical scripts and interactive installer mode are shared with manual invocation and both IDEs; terminal prompts and durable results are part of this foundation. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. The s1 LLD must explicitly reserve ManagerAction.install to the shared terminal bootstrap script and forbid IDE-adapter invocation. DEF traceability: E20261123c3d71313:S001:FR001 and this story's DEF acceptance criteria apply unchanged. — owns `sc1`, `sc2`, `sc3`, `sc5`, `sc6`, `sc7`
-- `s2`: Private dev checkout/branch sync, lockfile installation and native build preparation; returns the same immutable prepared candidate. It does not define a second lifecycle or migration engine. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. DEF traceability: E20261123c3d71313:S002:FR001 and this story's DEF acceptance criteria apply unchanged.
-- `s3`: Private platform dependency detection, user-level Ollama installation and agent CLI recommendations. It implements foundational reports/consent and never auto-installs agent CLIs. DEF traceability: E20261123c3d71313:S003:FR001 and this story's DEF acceptance criteria apply unchanged.
+- `s1`: Own the foundational manifest, controller/operation/consent/hook/transport contracts because every branch already depends on s1. Private implementation covers bootstrap, runtime/payload integrity, bundle preparation/publication, platform lock adapter and atomic install records. Later stories implement lifecycle, checks and hooks behind these contracts. The canonical scripts and interactive installer mode are shared with manual invocation and both IDEs; terminal prompts and durable results are part of this foundation. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. The s1 LLD must explicitly reserve ManagerAction.install to the shared terminal bootstrap script and forbid IDE-adapter invocation. DEF traceability: E20261123c3d71313:S001:FR001 and this story's DEF acceptance criteria apply unchanged. Resolve manifest runtime identity through the private live-downloaded runtime store; remove publisher duplication of tools/node and runtime archives, update probes/launchers/inventory validation and preserve digest/target checks. — owns `sc1`, `sc2`, `sc3`, `sc5`, `sc6`, `sc7`
+- `s2`: Private dev checkout/branch sync, lockfile installation and native build preparation; returns the same immutable prepared candidate. It does not define a second lifecycle or migration engine. Include the selected release's installed TUI entry/assets in the payload and default successful interactive installer-to-TUI handoff. DEF traceability: E20261123c3d71313:S002:FR001 and this story's DEF acceptance criteria apply unchanged. Build with the identity-bound separately installed Node/npm; omit runtime archives/distributions from prepared dev payloads and share s1 runtime resolution.
+- `s3`: Private platform dependency detection, user-level Ollama installation and agent CLI recommendations. It implements foundational reports/consent and never auto-installs agent CLIs. DEF traceability: E20261123c3d71313:S003:FR001 and this story's DEF acceptance criteria apply unchanged. Download the official pinned Ollama asset live only after consent; do not package Ollama or models. Preserve independent Node foundation ownership and disclose downloaded versus installed size.
 - `s4`: Private daemon start/readiness, boot guard integration, shutdown drain/immediate exit and exit-completion launcher wrapper; transport is shared. No delivery sync/build on start and no signal/PID daemon control. DEF traceability: E20261123c3d71313:S004:FR001 and this story's DEF acceptance criteria apply unchanged. — owns `sc4`
 - `s5`: Private ordered migration runner, daemon migration-only mode, blocked-state persistence, interrupted-run validation and explicit retry. Hooks alone choose data changes and recovery policy. DEF traceability: E20261123c3d71313:S005:FR001 and this story's DEF acceptance criteria apply unchanged.
 - `s6`: Private VS Code native terminal open/focus/launch integration, duplicate-action handling and post-install reconnect. It invokes the shared script and leaves all install prompts/output in that terminal, including after failure. Existing ordinary lifecycle and upgrade-consent UI remains thin. Successful installation automatically enters the installed TUI in that same terminal; the IDE only reconnects/status-checks and does not require a second click. DEF traceability: E20261123c3d71313:S006:FR001 and this story's DEF acceptance criteria apply unchanged.
-- `s8`: Private isolated VM/runner fixtures, target matrix evidence and release qualification results, including real Windows named-pipe behavior and preservation of host v2 daemon. Terminal-install parity checks cover each IDE and manual invocation, paths with spaces/Unicode, missing terminal support, declined Ollama, Ctrl+C/close, duplicate windows, retained output and readiness-confirmed completion. Verify successful install enters TUI in the original terminal, install lock is released before TUI use, TUI exit leaves daemon running, and failure/cancellation never opens TUI. DEF traceability: E20261123c3d71313:S008:FR001 and this story's DEF acceptance criteria apply unchanged.
+- `s8`: Private isolated VM/runner fixtures, target matrix evidence and release qualification results, including real Windows named-pipe behavior and preservation of host v2 daemon. Terminal-install parity checks cover each IDE and manual invocation, paths with spaces/Unicode, missing terminal support, declined Ollama, Ctrl+C/close, duplicate windows, retained output and readiness-confirmed completion. Verify successful install enters TUI in the original terminal, install lock is released before TUI use, TUI exit leaves daemon running, and failure/cancellation never opens TUI. DEF traceability: E20261123c3d71313:S008:FR001 and this story's DEF acceptance criteria apply unchanged. Verify fresh live dependency acquisition and verified runtime reuse in both modes, application/IDE archives excluding Node/Ollama, decline/offline/digest failure behavior and resolved-runtime launch on each enabled target.
 
-## 2. Contract details
+## 3. Contract details
 
 **Surface level:** internal-shared
 
-### 2.1 `TerminalInstallLaunch`
+### 3.1 `InstallationInspection`
 
 ```typescript
-interface TerminalInstallLaunch { operationId: string; installationId: string; home: string; platform: 'posix' | 'powershell'; scriptPath: string; scriptVersion: string; scriptSha256: string; arguments: string[]; terminalName: 'Insrc Installation'; onInstallSuccess: 'launch-tui' }
+install.sh --inspect --home <home> --installation-id <id> [--operation-id <launchId>] → InstallationInspection
 ```
 
 **Parameters:**
-- `input: unknown` — Wire-compatible launch descriptor represented as Kotlin DTO.; untrusted wire input is schema-validated before use.
+- `location: InstallationLocation` — Names one canonical local installation and endpoint.
+- `launchId: String` _(optional)_ — Requests owner correlation for an existing terminal invocation.
 
-**Returns:** `TerminalInstallLaunch` — Wire-compatible launch descriptor represented as Kotlin DTO.
+**Returns:** `InstallationInspection` — One bounded snapshot from the packaged POSIX inspector.
+
+**Errors:**
+- `inspection-uncertain` when Selection or current operation cannot be established.
+- `inspection-unsupported` when Installed control or the target lacks the required inspection contract.
 
 **Preconditions:**
-- Canonical script identity verified; native Terminal plugin available.
-- Terminal creation/focus is EDT-only; filesystem/process/IPC work stays background.
+- Verify the publisher-provided target asset; inspect off the EDT under a deadline.
 
 **Postconditions:**
-- Dedicated terminal uses an explicit supported shell without changing global IDE shell settings.
-- Shared script owns prompts and installed TUI; no direct ManagerRequest.install.
+- Validate protocol, exact installation and target, current selected release, canonical endpoint, executable containment and linkage between operation, retry and eligibility.
+- Publish the verified installation, release, daemon instance and Unix endpoint as a single application binding for the gateway, Connections, Debug, onboarding and managed MCP registration. The verified Node and optional MCP entry come from the same selected release. Use the ordinary legacy binding only for the explicit legacy compatibility path.
+- For a first install, including the new install after cleanup, require launch.match = last for the exact launch ID and matching selected readiness before reporting success. The inspection launch match is specific to first-install intent. For upgrades, match last.operationId to the terminal launch ID, require last.phase = ready with no error, and require selected and daemon readiness on the exact accepted candidate release.
 
-### 2.2 `IpcBridgeRequest`
+### 3.2 `TerminalInstallLaunch`
 
 ```typescript
-interface IpcBridgeRequest { protocolVersion: 1; endpoint: LocalEndpoint; rpcFrame: string }
+TerminalInstallLaunch → TerminalInstallHandle
 ```
 
 **Parameters:**
-- `input: unknown` — Exact Windows application frame forwarded by the private runtime bridge.; untrusted wire input is schema-validated before use.
+- `launch: TerminalInstallLaunch` — Names one explicit script invocation and optional exact upgrade offer.
 
-**Returns:** `IpcBridgeRequest` — Exact Windows application frame forwarded by the private runtime bridge.
+**Returns:** `TerminalInstallHandle` — Identity of the dedicated optional Terminal widget and its invocation.
+
+**Errors:**
+- `terminal-unavailable` when Missing Terminal plugin or unusable shell, host or widget.
+- `offer-stale` when The selected current release or exact accepted offer changed.
 
 **Preconditions:**
-- Resolve installed manager/runtime and protected per-user endpoint/capability; do not use host Node.
-- Preserve current UTF-8 newline framing and request ids.
-- Require correlated bridge-control protocol 2 and transportId/RPC-id binding under approved sc6 before dispatch; old frame-only peer is incompatible with this lane.
-- First exchange approved sc6 bridgeHandshake hello/ready within three seconds; no frame dispatch until exact nonce/version confirmation.
+- A recognized target script and literal POSIX arguments are verified. Terminal APIs run on EDT. The user explicitly accepts an upgrade offer.
 
 **Postconditions:**
-- Do not reinterpret application payloads or load DB/provider code.
-- Unix existing transport remains unchanged.
+- Launch the canonical script with the verified home, installation ID and a fresh operation ID. Upgrade adds --expected-offer-id. For Retry Install, compare the previously displayed cleanup operation with a fresh inspect response before opening the terminal. Pass only the new launch ID for the new install. The script independently discovers and explicitly confirms its currently eligible first-install cleanup, then attempts the fresh install. The IDE check supplies no cleanup authorization. Upgrade recovery goes through retry-migration for the same blocked operation.
+- The script owns dependency prompts, install and the same-terminal TUI. Observe terminal command lifetime separately from owner readiness.
 
-### 2.3 `IpcBridgeEvent`
+### 3.3 `UpgradeOffer`
 
 ```typescript
-interface IpcBridgeEvent { kind: 'frame' | 'closed' | 'error'; frame?: string; written?: boolean; code?: string }
+ManagerRequest(action = "check-upgrade") → ManagerEvent(result, state.message = JSON { offer: UpgradeOffer | null })
 ```
 
 **Parameters:**
-- `input: unknown` — Frame/close/error with send uncertainty preserved.; untrusted wire input is schema-validated before use.
+- `selected: Verified selected release` — Binds the current installation, release and delivery.
 
-**Returns:** `IpcBridgeEvent` — Frame/close/error with send uncertainty preserved.
+**Returns:** `UpgradeOffer?` — Decode the offer or null from the matching result event's state.message. Validate the offer against the verified installation, selected current release and delivery. A valid null means the selected delivery is current.
+
+**Errors:**
+- `offer-unavailable` when The verified lookup fails, times out, or returns mismatched evidence.
 
 **Preconditions:**
-- Bridge validates envelope and limits before forwarding.
+- The observation is ready or stopped with a verified selection. During startup delay the check until any admitted autostart has settled.
 
 **Postconditions:**
-- Pre-write cancellation prevents dispatch; after-write cancellation/close retains uncertainty and never promises rollback.
-- Unicode/stream frames survive byte chunking; late retired-id replies are discarded.
-- This is an inner frame type. Per-request write/cancel outcomes use the approved sc6 controlBridge outer envelope; do not infer named-pipe writes from helper stdin.
+- One in-flight check per installation. A transient failure leaves the check retryable on later eligible observation with bounded backoff and visible diagnostics. A completed lookup and dismissal are recorded separately from failure.
+- Recheck selection before opening the terminal. The canonical script and installed owner revalidate the same accepted offer before dependency decisions or cutover.
 
-### 2.4 `UpgradeOffer`
+### 3.4 `ManagerRequest`
 
 ```typescript
-interface UpgradeOffer { offerId: string; installationId: string; currentReleaseId?: string; candidateReleaseId: string; delivery: Delivery }
+ManagerRequest → ManagerEvent[]
 ```
 
 **Parameters:**
-- `input: unknown` — Native notification offer for one candidate.; untrusted wire input is schema-validated before use.
+- `request: ManagerRequest` — Uses the verified installed manager for check-upgrade, start, stop, restart or eligible retry-migration.
+- `expectedDrain: ImmediateStopEligibility` _(optional)_ — JetBrains-local proof for fresh comparison before dispatching an explicit override. Forward stop with shutdownMode = immediate and the existing operationId in the installed ManagerRequest shape.
 
-**Returns:** `UpgradeOffer` — Native notification offer for one candidate.
+**Returns:** `ManagerEvent[]` — Manager progress, a terminal result for ordinary commands or a quiescing progress acknowledgment for immediate forwarding. Confirm completion with matching durable owner evidence and the required readiness or exit state.
+
+**Errors:**
+- `selection-changed` when Preflight selection, exact operation or live drain differs.
+- `operation-unconfirmed` when Manager output or owner state cannot establish completion.
 
 **Preconditions:**
-- Application-level single-flight coordinator avoids duplicate project prompts/actions.
+- Use the verified installed Node and manager entry. Fresh ordinary lifecycle actions require a ready or stopped selection as appropriate. Retry Migration requires the exact owner-eligible blocked operation.
+- Immediate override requires a current positive proof, separate confirmation, fresh proof comparison and original operation ID. Capability absence leaves graceful progress available.
 
 **Postconditions:**
-- Every upgrade including plugin-update path requires explicit acceptance.
-- Dismiss/stale offer causes no mutation.
+- Send one validated NDJSON request and close its input. Keep admitted manager output connected to bounded private diagnostics independent of project and IDE observation lifetimes. Reopen re-inspects the shared owner without replay.
+- Checking current control eligibility, submitting an action and binding durable evidence are separate. An acknowledgment remains progress until exit or readiness is established.
 
-## 3. Data model changes
+## 4. Data model changes
 
-### 3.1 `Native terminal compatibility binding` — new
+### 4.1 `JetBrains selection and observation` — new
 
-Current build targets SDK 2024.2/Java21. Compile against the bundled Terminal plugin as an optional dependency, keeping core status/MCP available when it is disabled. Use TerminalToolWindowManager/TerminalWidget abstraction rather than ShellTerminalWidget casts or the experimental 2025.3-only TerminalView API. For a dedicated explicit-shell session, TerminalTabState.myShellCommand accepts a list; createNewSession with the runner/tab state is available at the pinned baseline. Capture the newly created widget on the EDT using setup notification or before/after widget identity, failing if ambiguous. Send the one safely encoded command through TerminalWidget.sendCommandToExecute and request focus; never read terminal text for status. Native compatibility is verified against configured IDE products/versions.
-
-
-### 3.2 `Shell and terminal lifetime` — new
-
-POSIX session starts a supported sh-family interpreter; Windows starts supported PowerShell with interactive/no-exit behavior. The shared literal-argument encoder handles spaces, Unicode, quotes and metacharacters; no execution-policy bypass or global settings change. Preserve widget identity even if user renames its tab. Duplicate Install focuses the same session; terminal close/cancel never replays setup. The script, not Kotlin, launches TUI after ready/lock release and returns to shell on TUI exit. Missing Terminal support produces visible instructions/manual command, never hidden setup.
-
-
-### 3.3 `Background service and ordinary controls` — new
-
-Proposed new JetBrains lifecycle/terminal adapter composes with current DaemonGatewayService; SDK UI calls are marshalled to EDT, all bounded probes/manager operations run off it. Running/stopped/missing/errored states follow VS Code semantics and exact identity checks. Project dispose cancels observations, not the daemon. Native notification Upgrade/Dismiss always gates both bundle/dev upgrades, including plugin updates. Existing settings/registration/MCP remain gateway IPC clients.
+An application-scoped coordinator has zero or one current verified selection and per-identity observation state. Multiple project windows observe it. Project disposal removes its observers, while the installed manager owns mutations and their durable records. Ordinary Unix gateway scope follows the selected endpoint. Use a managed inspection deadline separate from coarse reachability and measure the shipped polling behavior. While graceful work is active, promptly inspect for valid immediate-stop proof. Route one-shot gateway calls, new Connections lanes, Debug identity, onboarding and managed MCP configuration from this binding. On a change of instance or endpoint, invalidate previous Connections authority and close its persistent lanes before accepting work on the replacement. Discard results from older bindings. Debug uses the selected identity and omits unavailable owner details. MCP keeps per-project working-directory scoping and writes the verified Node and MCP entry with the explicit installation home and ID. A managed selection with no verified MCP entry leaves managed wiring unavailable. The legacy project-open writer must not overwrite managed registration.
 
 **Call sites:**
 - `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt`
+- `src/installer/discovery-entry.ts`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt:16`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt:115`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusCardReader.kt:37`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt:22`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/InsrcMcpRegistration.kt:77`
+- `vscode-plugin/src/activation.ts:197`
 
-### 3.4 `Windows bridge transport` — new
+### 4.2 `JetBrains project terminal binding` — new
 
-Use an installed private-node manager bridge for Windows only; no JVM UnixDomainSocketAddress on Windows and no new JNA pipe dependency. Persistent unary lanes retain current 64-pending/16MiB aggregate budgets and safe-id/late-reply logic; streams use independently closable bridge lanes where socket close is their cancellation semantic. Input EOF closes only the bridge client; it does not shut down daemon. Separate stderr diagnostics from protocol-only stdout, bind local endpoint/auth to selected user/install, and preserve before/after-write error meaning. No new smaller frame limit breaks existing payloads; large fragmented UTF-8/frame tests prove parity. Consume the approved sc6 controlBridge protocol, not an independent Kotlin protocol. The additive sc6 controlBridge envelope preserves existing inner frame types. Launch the helper explicitly in bridge-control protocol 2 and require version confirmation before sending; mismatch fails with no legacy fallback. Each send/cancel/event has a unique transportId bound to its embedded RPC request id and lane, never reused during helper lifetime. Validate before queue admission. A cancel processed before the first named-pipe write attempt removes the send, confirms cancelled/written=false and forbids later dispatch. At the first write attempt, mark written=true conservatively: possible dispatch, not application completion. A helper-stdin write is not pipe dispatch evidence. Post-write cancellation retires the local reply without rollback/replay promises. Helper death/lost outcome leaves unresolved sends unknown unless not-written was positively confirmed. Frame/error/close events carry transportId; report every pending id on lane failure where possible. Preserve 64-pending/16MiB aggregate bounds, fragmented UTF-8 and separate stream-lane cancellation. Input EOF closes the helper lane, never daemon. Consume the foundation-owned bridgeHandshake startup exchange without introducing Kotlin-specific messages. The bridge-control protocol-2 startup wire exchange is exactly one UTF-8 NDJSON hello record {kind:'hello',protocolVersion:2,sessionNonce} from the client on helper stdin, then exactly one ready record {kind:'ready',protocolVersion:2,sessionNonce} on helper stdout. The client generates a fresh unpredictable sessionNonce per helper process; helper echoes it only after validating the version and binding its configured local installation endpoint. This is a separate startup envelope, not an IpcBridgeRequest and not a correlated controlBridge outcome; it has no transportId because no request exists yet. The helper must not forward any application frame before emitting ready, and the client must not send send/cancel records until matching ready is received. Set a 3-second handshake deadline from helper spawn; missing/malformed/duplicate/wrong-version/wrong-nonce ready, early outcome frames, or helper exit fail with bridge-protocol-mismatch/bridge-handshake-timeout before dispatch. On error the client closes stdin and that helper lane, reports no sends dispatched, and performs no automatic fallback/replay; it sends no daemon signal/stop. Unsupported hello yields only a bounded stderr diagnostic and helper exit without opening an application RPC lane. After ready, stdout contains only the specified correlated controlBridge events, stderr only diagnostics; later hello/ready records are protocol errors. Handshake bytes count toward the bounded parser/input limits; no credentials/capability tokens are echoed. Existing inner IpcBridgeRequest.protocolVersion=1 remains unchanged and is distinct from outer bridge-control version 2.
+Each project has zero or one foreground invocation binding per selected installation. The widget association is by object identity. A project may retain any previously used shell after the TUI exits. Use the optional bundled Terminal plugin and its pinned 2024.2 TerminalToolWindowManager, TerminalTabState and TerminalWidget APIs. Supply an explicit POSIX shell and capture the exact widget on the EDT. Use a command-scoped termination signal from a supported SDK or a private per-invocation completion marker from a minimal POSIX wrapper around the sole canonical script call. That signal governs focus and releases the foreground binding without closing the tab. It conveys no installation result. Never use shell text or tab lifetime to infer foreground completion. If the signal is unavailable and admission is uncertain, show that state, allow focusing the retained widget separately, and allow an explicit fresh launch only when a new owner check allows that action. Never replay a command.
 
 **Call sites:**
-- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt`
+- `src/installer/manager-observation.ts`
+- `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/platform/InsrcProjectOpenActivity.kt`
+- `vscode-plugin/src/installer-terminal.ts`
 
-### 3.5 `Operation escalation UI binding` — new
+### 4.3 `Installed operation and IDE observation lifetime` — invariant-change
 
-An explicitly selected immediate override during a draining operation consumes approved sc2 escalateShutdown with the existing operationId. Other windows may forward the same intent to the owner; no second mutation/lock, fresh operation id, repeated shutdown timer or automatic escalation. Display escalation-unavailable/uncertain on dead owner; explicit recovery remains separate.
+An IDE request names one owner operation and multiple windows may observe it. On POSIX, dispatch mutations using the verified Node and manager directly. Redirect manager stdout and stderr to private per-invocation files so project/plugin/IDE observer disposal cannot terminate the manager or close a pipe it depends on. Bound read, display and retained closed diagnostics. Release or prune only positively retired records. Timeout or display disposal ends the observer and leaves admitted installer work with the installed owner. Reload uses inspection of the existing operation, including an immediate proof when available. No editor-side lifecycle lock, PID lookup, daemon signal, or new wire interface.
 
+**Call sites:**
+- `src/installer/manager-entry.ts`
+- `src/installer/manager-observation.ts`
+- `src/installer/operation-control.ts`
+- `vscode-plugin/src/installer-control.ts`
 
-## 4. Diagrams
+### 4.4 `JetBrains POSIX installer resources` — new
 
-- [Sequence diagram](docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/sequence-diagram.html)
-- [Component dependencies](docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S007/component-dependency.html)
+Stage the qualified install.sh, installer-assets.json and release.json as one exact target resource set. Bind the declared target OS and architecture, release and source identities, script byte count and digest, and the script's control digests to the descriptor. Gate the exact offer action on the verified script capability. Declare the source directory contents and target as Gradle inputs. Remove superseded generated and processed installer resources when inputs change, including when qualified inputs are removed. Check the staged set and verify the same three entries and bytes in the final ZIP's plugin JAR. A development package without verified inputs retains ordinary gateway functions and surfaces managed actions as unavailable. Keep the optional Terminal descriptor isolated and verify with the current SDK baseline.
 
-## 5. Interaction with shared contracts
+**Call sites:**
+- `jetbrains-plugin/build.gradle.kts:143`
+- `scripts/sync-client-runtime-assets.mjs`
+- `vscode-plugin/scripts/installer-package.ts`
+- `scripts/sync-client-runtime-assets.mjs:9`
+- `jetbrains-plugin/build.gradle.kts:130`
+- `vscode-plugin/src/installer-assets.ts:49`
+- `vscode-plugin/scripts/installer-package.ts:79`
+
+## 5. Diagrams
+
+- [Sequence diagram](./sequence-diagram.html)
+- [Component dependencies](./component-dependency.html)
+
+## 6. Interaction with shared contracts
 
 | Contract | Role | How |
 | :--- | :--- | :--- |
-| `sc1` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc2` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc3` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc4` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc5` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc6` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
-| `sc7` | consumes | Bind shared contract to Kotlin/native IDE behavior and platform client transport only; owner semantics and install/migration policy remain unchanged. |
+| `sc1` | consumes | The verified inspector chooses the installation, release, runtime and executable paths. The packaged application excludes the installed private runtime. |
+| `sc2` | consumes | Issue verified manager actions and retain exact operation IDs, with start/stop/restart and explicit retries based on current owner evidence. Terminal bootstrap owns install/upgrade mutation. |
+| `sc3` | consumes | The script presents Ollama consent and agent recommendations in the native terminal. |
+| `sc4` | consumes | Read current owner readiness and exact optional immediate-stop proof. Forward an explicit confirmed override on the original operation; lack of proof leaves graceful progress. |
+| `sc5` | consumes | Display owner hook ID, version and stage and pass the exact eligible migration retry. The manager selects the candidate and owns recovery. |
+| `sc6` | consumes | Use the exact verified Unix endpoint for one-shot RPC and persistent Connections lanes. Debug, onboarding and managed MCP registration consume the same binding. Windows bridge work remains deferred. |
+| `sc7` | consumes | The Terminal adapter launches the same canonical script and preserves the original session. First install uses owner launch correlation. Upgrade uses the operation ID and readiness of the accepted candidate. The wrapper completion marker governs the foreground binding only. |
 
-## 6. Error paths
+## 7. Error paths
 
 **Error cases**
 
-- **Terminal plugin/API unavailable** (recoverable)
-  - Detection: Optional service resolution or compatible SDK API invocation fails.
-  - Response: Show terminal unavailable and manual command; no hidden installer.
-  - User impact: Core status/MCP still loads.
-- **Windows bridge missing or disconnects** (recoverable)
-  - Detection: Private runtime/entry identity, child framing/deadline/EOF or pipe authentication fails.
-  - Response: Typed gateway error with written/uncertain status; no PID fallback or automatic retry.
-  - User impact: Caller can inspect/retry deliberately.
-- **Ambiguous terminal identity or shell failure** (recoverable)
-  - Detection: Native creation yields no unique owned widget or launch validation fails.
-  - Response: Do not send commands to arbitrary user terminals; show exact failure.
-  - User impact: No unrelated shell receives installer input.
-- **Upgrade offer stale or dismissed** (recoverable)
-  - Detection: Candidate identity changes or user dismisses native notification.
-  - Response: No mutation.
-  - User impact: Consent remains exact and explicit.
+- **Missing, corrupt or unsupported installation or resource** (recoverable)
+  - Detection: Canonical inspection distinguishes missing, unmanaged, unsupported, conflict and uncertainty. Package staging/runtime verification detects missing or mismatched manifest or bytes.
+  - Response: A verified missing home can offer Install. An uncertain selection withholds installer mutations and displays the owner diagnostic. Preserve existing ordinary IPC for explicitly unmanaged or unsupported installations.
+  - User impact: The user can distinguish setup from an unavailable or unsafe installation.
+- **Upgrade lookup or offer becomes invalid** (recoverable)
+  - Detection: Check-upgrade errors, expires, or reports a different installation, delivery or release. The terminal separately resolves the exact expected offer before consent or disruption.
+  - Response: Report failure and allow a later eligible observation to retry with bounded backoff. A new offer needs its own explicit consent.
+  - User impact: A failed lookup stays visible and recoverable. A different candidate never inherits consent.
+- **Terminal creation or command lifetime is uncertain** (recoverable)
+  - Detection: The optional plugin, supported shell or exact widget is unavailable, or a command-scoped completion signal is missing.
+  - Response: Provide a safe manual command when the selected script and arguments can still be verified. Stop observing a disposed widget, read durable state again, and offer a fresh explicit action only after the owner allows it.
+  - User impact: The user can preserve terminal output and recover without a duplicate command.
+- **Editor closes, reloads or times out during an admitted manager action** (recoverable)
+  - Detection: Project disposal, reload or the observation deadline ends the editor session before a matching durable result has been observed.
+  - Response: Retire subscriptions and bounded reads. Keep the verified installed manager running with independent output. On reopen inspect the same operation and show current progress, completion or uncertainty. Do not replay it.
+  - User impact: Stopping or restarting can finish after the project or editor closes.
+- **Recovery identity or shutdown proof changed** (recoverable)
+  - Detection: A fresh snapshot differs from the selected release, exact blocked operation or confirmed drain tuple, or the owner refuses the action.
+  - Response: Show the owner refusal and refresh. Preserve graceful progress when immediate action was unavailable. Retain hook ID, version and phase from owner diagnostics.
+  - User impact: A stale action cannot start another install or target a different daemon.
 
 **Edge cases**
 
 | Input | Expected |
 | :--- | :--- |
-| Terminal engine changes across IDE versions | Use TerminalWidget abstraction and verifier matrix; no classic-widget casts or output-buffer dependence. |
-| Project closes while daemon/TUI remains active | Release observers/bridge clients only; no daemon stop or setup replay. |
-| Private runtime absent during Windows inspection | Differentiate missing installation/prerequisite from IPC error; shared script handles first install. |
+| The original TUI is active in the same terminal and a duplicate Install is requested | Focus the exact positively associated terminal and send no new command. |
+| The script and TUI exit while their interactive shell stays open | Retain the shell and release the foreground binding. Upgrade and Retry Install follow fresh eligibility and open an appropriate terminal. |
+| Two project windows open and one closes during a graceful drain | Reuse the application observer for surviving windows. Preserve owner lifetime and route any supported immediate action only after fresh exact confirmation. |
+| The user dismisses a valid offer or an earlier lookup fails transiently | A dismissal does not open a terminal or repeatedly prompt for that offer within the activation. A failed lookup is retryable. |
+| The original install cleans up and a fresh operation later reaches readiness | Verify the new launch ID through the first-install launch match and current readiness. A changed cleanup identity at IDE preflight requires a fresh action. When the script discovers a currently eligible cleanup, the terminal asks for consent for that specific operation. |
+| The host has no native immediate-stop proof | Continue observing graceful work and display no immediate action. |
+| The upgrade reports uncorrelated launch evidence while the accepted candidate is ready | Verify success only when the successful last result names this terminal launch and the selected and ready daemon identities match the accepted candidate. Report independent readiness without attributing it to this launch when either match fails. |
+| The verified managed daemon changes while the host v2 daemon remains reachable | Rebind existing clients to the new verified instance and retire the previous Connections lanes. Keep legacy default details and configuration outside the managed binding. Discard stale asynchronous results. |
+| A preceding Gradle build staged another target or qualified assets have been removed | A rebuild stages only the current qualified target's three matching artifacts, or removes all installer resources for the development build. Reject a final archive with stale, mixed or misbound installer bytes. |
 
 **Invariants to preserve**
 
-- Remain inside s7 boundary; no elevated commands, PID/kill daemon fallback, direct cloud LLM REST, or host v2 daemon mutation. [[c1]]
-- Approved HLD shared contracts, terminal-only install and success-to-TUI handoff remain unchanged. [[c2]]
-- DEF E20261123c3d71313:S007:FR001 and this story acceptance criteria apply unchanged. [[c3]]
+- The shared script owns terminal interaction and the installed TUI. Manager and IDE never open application stores directly. [[c1]]
+- Current direct Unix application IPC remains compatible. Every managed daemon consumer uses the same verified installation, release, instance and endpoint, including Connections and MCP. [[c2]]
+- One installed controller owns mutation. No IDE disposal kills an admitted manager, and no daemon PID or signal fallback is used. [[c3]]
 
-## 7. Test strategy
+## 8. Test strategy
 
-**Test framework:** `JetBrains JUnit Platform (existing JUnit 5/4 build configuration) for Kotlin/native adapters; canonical node:test coordinator for shared bridge peers; real IDE/OS evidence separate.`
+**Test framework:** `JetBrains Kotlin tests through the repository Gradle IntelliJ Platform test runner, with a disposable editor-host POSIX fixture and the existing installer Node test coordinator for shared regressions.`
 
 **Test levels**
 
-- **contract** — Kotlin DTO/actions and consent parity.
-  - Subjects: `startup state/single-flight project coordination`, `no direct install action`, `literal shell command encoding and owned widget reuse`
-- **integration** — Native JetBrains terminal and bridge behavior.
-  - Subjects: `real terminal visibility/focus/script/TUI`, `Windows named-pipe Unicode/stream/cancel/EOF parity`, `SDK verifier across current IDE family and terminal-disabled path`, `Two windows: graceful stop remains under owner lock; user immediate override reaches that owner; duplicate/stale/dead-owner results remain accurate.`, `Cancel queued send before pipe write confirms false and sends no bytes; cancel racing first write stays possibly-written; each of 64 requests gets correct outcome.`, `Helper dies after stdin accept/before pipe write acknowledgement: unresolved outcome unknown, no replay; protocol mismatch fails before send.`, `Real Node/Kotlin hello/ready exchange: exact nonce/version and deadline; no named-pipe application bytes before ready; malformed/early/late/duplicate startup records fail.`
-  - Fixtures: `Disposable IDE sandbox/home and deterministic Node bridge peers.`
-- **live** — Both modes/control/migration UI on actual target OS.
-  - Subjects: `Install terminal/manual byte parity`, `startup/autostart and explicit upgrade consent`, `readiness-confirmed TUI and migration diagnostics`
+- **unit** — Prove bounded observation, one startup upgrade lookup, and explicit terminal ownership policy.
+  - Subjects: `startup-selects-autostarts-and-reconnects-one-verified-instance`, `startup-offer-transient-failure-retries-and-dismissal-opens-no-terminal`, `same-widget-duplicate-focus-and-idle-shell-allows-new-action`, `busy-corrupt-unmanaged-and-cross-window-mutation-admission`
+  - Fixtures: `Injected snapshots, manager executor, monotonic observation clock, Terminal widget identity and IDE disposal callbacks.`
+- **contract** — Consume the same checked schema, owner IDs and published assets as the shared installer.
+  - Subjects: `mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway`, `exact-bundle-dev-offers-stale-consent-refuses-before-terminal-changes`, `operation-retry-launch-correlation-and-drain-proof-shape`, `gradle-rebuild-replaces-verified-installer-resources-in-final-zip`, `upgrade-owner-result-matches-exact-launch-and-accepted-candidate`
+  - Fixtures: `Canonical inspector and manager snapshots, published-format asset manifests and host target mismatch cases.`, `Build with qualified publisher-format assets, switch declared target and source without cleaning, then remove qualified input and rebuild. Check final ZIP/JAR entry parity for all three files. Reject missing descriptor, target or digest mismatch and leftover installer resources, including duplicate entries.`, `Use shipped state.message offer framing and real owner snapshots. Accept an upgrade whose install launch match is uncorrelated when the successful result and candidate readiness match. Refuse to claim success for another operation or another ready release.`
+- **integration** — Validate foreground terminal behavior and installed-manager lifetime using disposable real processes.
+  - Subjects: `native-terminal-shared-script-original-tui-then-idle-shell-retry-or-upgrade`, `project-close-and-ide-reload-during-start-stop-restart-reconciles-without-replay`, `owner-correlated-install-cleanup-and-exact-migration-retry`, `graceful-default-and-confirmed-exact-immediate-with-shipped-timings`, `alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections`, `retry-install-rechecks-cleanup-id-and-launches-with-fresh-id`
+  - Fixtures: `Disposable JetBrains host and isolated verified owner. Real terminal with spaces/Unicode/quotes, capability present/absent fixtures, both deliveries, live daemon exit and release evidence. Exercise packaged action wiring with production observation timing.`, `Two isolated daemon endpoints, with the default endpoint simulating the still-running legacy v2 daemon. Exercise gateway, Connections, Debug, onboarding and MCP after a managed daemon instance or endpoint change. Cover unknown MCP entry, stale in-flight results and the unchanged legacy binding.`, `Change the cleanup operation before IDE preflight and verify terminal launch is withheld. For an eligible retry, inspect the actual script arguments and confirm the terminal independently prompts for its current cleanup, runs a new install with the fresh ID, and distinguishes exact same-operation Upgrade Retry.`
+- **smoke** — Verify package loading and shared installer regressions.
+  - Subjects: `scoped-jetbrains-and-installed-owner-host-regressions-with-cleanup`
+  - Fixtures: `Configured JetBrains IDE families for verifier and disposable macOS/Linux owner fixtures. Full VM and release matrix belongs to S8.`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `background-running-stopped-missing-errored-matrix`, `native-terminal-open-focus-shared-script`, `UI-thread-nonblocking` |
-| `ac2` | `bundle-dev-offer-accept-dismiss`, `plugin-update-never-silent`, `application-single-flight-prompt` |
-| `ac3` | `all-actions-shared-result-parity`, `windows-pipe-bridge-cancel-stream-written-semantics`, `terminal-success-tui-and-migration-error-retry`, `cross-window-immediate-existing-operation`, `bridge-correlated-cancel-write-race`, `bridge-death-unconfirmed-write-unknown`, `bridge-control-version-mismatch`, `bridge-handshake-native-client-parity`, `handshake-failure-zero-dispatch` |
+| `ac1` | `startup-selects-autostarts-and-reconnects-one-verified-instance`, `busy-corrupt-unmanaged-and-cross-window-mutation-admission`, `mac-linux-qualified-zip-asset-parity-and-terminal-disabled-gateway`, `alternate-home-rebinds-all-jetbrains-clients-and-retires-old-connections`, `gradle-rebuild-replaces-verified-installer-resources-in-final-zip` |
+| `ac2` | `startup-offer-transient-failure-retries-and-dismissal-opens-no-terminal`, `exact-bundle-dev-offers-stale-consent-refuses-before-terminal-changes`, `native-terminal-shared-script-original-tui-then-idle-shell-retry-or-upgrade`, `upgrade-owner-result-matches-exact-launch-and-accepted-candidate` |
+| `ac3` | `same-widget-duplicate-focus-and-idle-shell-allows-new-action`, `operation-retry-launch-correlation-and-drain-proof-shape`, `project-close-and-ide-reload-during-start-stop-restart-reconciles-without-replay`, `owner-correlated-install-cleanup-and-exact-migration-retry`, `graceful-default-and-confirmed-exact-immediate-with-shipped-timings`, `scoped-jetbrains-and-installed-owner-host-regressions-with-cleanup`, `retry-install-rechecks-cleanup-id-and-launches-with-fresh-id` |
 
-## 8. Alternatives considered
+## 9. Alternatives considered
 
-### 8.1 a1: Native terminal adapter and platform RPC selector — **CHOSEN**
+### 9.1 a1: Application-scoped installer coordination — **CHOSEN**
 
-Keep one Kotlin UI adapter and use the private Node pipe bridge only where Unix sockets do not apply.
+Share one observation stream and accepted-offer state across windows, with project terminals and durable installed manager operations.
 
-An application-scoped coordinator runs probes/control off the EDT; project-scoped native terminal handles launch the exact shared script. Platform selection preserves direct Unix RPC and uses the foundation bridge for Windows.
+Use existing JetBrains app scope for the single selected installation and off-EDT observation, existing Unix application transport, and an optional native Terminal adapter. Consume the published POSIX asset and selected manager. Keep terminal presentation and durable mutation lifetime independent of any project.
 
-The plugin observes shared state and exact readiness, with no terminal scraping or silent upgrades. Optional terminal binding loads only when the Terminal plugin is available.
+### 9.2 a2: Independent project-scoped installer coordination
 
-### 8.2 a2: Node bridge for all JetBrains RPC
+Give each project an observation loop and terminal binding while the installed manager serializes mutations.
 
-Route Unix and Windows through the same helper subprocess.
+Drive the same canonical POSIX inspection and verified manager from each project service. Each project resolves terminal state and upgrade identity using its own observers, while the installed controller alone admits mutations.
 
-The same terminal adapter is retained, but every application RPC goes through a private Node helper even on Unix. Kotlin owns one process transport rather than selecting direct Unix sockets.
+**Rejected because:** Per-project terminal ownership works, but per-project daemon selection repeats inspection and needs cross-window coordination for app-scoped services.
 
-This can unify code paths but replaces a working Unix transport and adds a private-runtime prerequisite to current Unix status calls.
+## 10. References
 
-**Rejected because:** Routing working Unix RPC through an extra helper broadens the change and creates an unnecessary runtime/lifetime dependency.
+- **[[c1]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md`
+- **[[c2]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt`
+- **[[c3]]** `code` `src/installer/manager.ts`
+- **[[c4]]** `code` `src/installer/discovery-entry.ts`
+- **[[c5]]** `code` `src/installer/manager-observation.ts`
+- **[[c6]]** `code` `src/installer/operation-control.ts`
+- **[[c7]]** `code` `src/installer/manager-entry.ts`
+- **[[c8]]** `code` `src/installer/terminal-install.ts`
+- **[[c9]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt`
+- **[[c10]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/platform/InsrcProjectOpenActivity.kt`
+- **[[c11]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/ops/DaemonConfigurable.kt`
+- **[[c12]]** `code` `jetbrains-plugin/build.gradle.kts`
+- **[[c13]]** `code` `scripts/sync-client-runtime-assets.mjs`
+- **[[c14]]** `code` `vscode-plugin/scripts/installer-package.ts`
+- **[[c15]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md`
+- **[[c16]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/evidence/t6-vscode-host.md`
+- **[[c17]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md`
+- **[[c18]]** `prior-artifact` `docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/BUILD.md`
+- **[[c19]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalToolWindowManager.java`
+- **[[c20]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalTabState.java`
+- **[[c21]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/platform/execution-impl/src/com/intellij/terminal/ui/TerminalWidget.kt`
+- **[[c22]]** `code` `vscode-plugin/src/installer-terminal.ts`
+- **[[c23]]** `code` `vscode-plugin/src/installer-control.ts`
+- **[[c24]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md#67-story-c3d71313f34bce71-s7-manage-daemon-installation-and-lifecycle-in-jetbrains`
+- **[[c25]]** `code` `src/installer/__tests__/canonical-installer-discovery.test.ts`
+- **[[c26]]** `code` `jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/Sc1ActivationIntegrationTest.kt`
+- **[[c27]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt:115`
+- **[[c28]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusCardReader.kt:37`
+- **[[c29]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt:22`
+- **[[c30]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/InsrcMcpRegistration.kt:77`
+- **[[c31]]** `code` `vscode-plugin/src/activation.ts:197`
+- **[[c32]]** `code` `vscode-plugin/src/installer-assets.ts:49`
+- **[[c33]]** `code` `src/installer/terminal-main.ts:73`
 
-## 9. References
+## Citations
 
-- **[[c1]]** `doc` `AGENTS.md`
-- **[[c2]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md`
-- **[[c3]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md`
-- **[[c4]]** `analyze-bundle` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt`
-- **[[c5]]** `analyze-bundle` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt`
-- **[[c6]]** `code` `jetbrains-plugin/gradle.properties`
-- **[[c7]]** `code` `jetbrains-plugin/build.gradle.kts`
-- **[[c8]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalToolWindowManager.java`
-- **[[c9]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalTabState.java`
-- **[[c10]]** `doc` `https://platform.jetbrains.com/t/terminal-implementation-changes-from-v2025-2-of-intellij-based-ides/2264`
-- **[[c11]]** `doc` `https://plugins.jetbrains.com/docs/intellij/embedded-terminal.html`
-- **[[c12]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-1.json`
-- **[[c13]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-2.json`
-- **[[c14]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-3.json`
-- **[[c15]]** `prior-artifact` `.insrc/artifacts/AMD-c3d71313f34bce71-4.json`
+- **[[c1]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/HLD.md`
+- **[[c2]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt`
+- **[[c3]]** `code` `src/installer/manager.ts`
+- **[[c4]]** `code` `src/installer/discovery-entry.ts`
+- **[[c5]]** `code` `src/installer/manager-observation.ts`
+- **[[c6]]** `code` `src/installer/operation-control.ts`
+- **[[c7]]** `code` `src/installer/manager-entry.ts`
+- **[[c8]]** `code` `src/installer/terminal-install.ts`
+- **[[c9]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt`
+- **[[c10]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/platform/InsrcProjectOpenActivity.kt`
+- **[[c11]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/ops/DaemonConfigurable.kt`
+- **[[c12]]** `code` `jetbrains-plugin/build.gradle.kts`
+- **[[c13]]** `code` `scripts/sync-client-runtime-assets.mjs`
+- **[[c14]]** `code` `vscode-plugin/scripts/installer-package.ts`
+- **[[c15]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/BUILD.md`
+- **[[c16]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S006/evidence/t6-vscode-host.md`
+- **[[c17]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S004/evidence/t12.md`
+- **[[c18]]** `prior-artifact` `docs/standalone/expose-immediate-shutdown-eligibility-exact-live-E20261202a4fd2ab6/S001/BUILD.md`
+- **[[c19]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalToolWindowManager.java`
+- **[[c20]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/plugins/terminal/src/org/jetbrains/plugins/terminal/TerminalTabState.java`
+- **[[c21]]** `doc` `https://raw.githubusercontent.com/JetBrains/intellij-community/idea/242.23726.103/platform/execution-impl/src/com/intellij/terminal/ui/TerminalWidget.kt`
+- **[[c22]]** `code` `vscode-plugin/src/installer-terminal.ts`
+- **[[c23]]** `code` `vscode-plugin/src/installer-control.ts`
+- **[[c24]]** `prior-artifact` `docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/DEF.md#67-story-c3d71313f34bce71-s7-manage-daemon-installation-and-lifecycle-in-jetbrains`
+- **[[c25]]** `code` `src/installer/__tests__/canonical-installer-discovery.test.ts`
+- **[[c26]]** `code` `jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/Sc1ActivationIntegrationTest.kt`
+- **[[c27]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/connections/ConnectionsSessionService.kt:115`
+- **[[c28]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/debug/DebugStatusCardReader.kt:37`
+- **[[c29]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/McpWiringLifecycle.kt:22`
+- **[[c30]]** `code` `jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/host/InsrcMcpRegistration.kt:77`
+- **[[c31]]** `code` `vscode-plugin/src/activation.ts:197`
+- **[[c32]]** `code` `vscode-plugin/src/installer-assets.ts:49`
+- **[[c33]]** `code` `src/installer/terminal-main.ts:73`

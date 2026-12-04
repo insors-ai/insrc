@@ -39,7 +39,7 @@ internal class RetryInstallDaemonAction : AnAction() {
 
 @Service(Service.Level.APP)
 internal class InstallerTerminalService : Disposable {
-    private data class Launch(val project: Project, var retireAfter: Long? = null)
+    private data class Launch(val project: Project, val candidate: String?, var retireAfter: Long? = null)
 
     private val daemon = service<ManagedDaemonService>()
     private val terminal = InstallerTerminal(this)
@@ -63,37 +63,63 @@ internal class InstallerTerminalService : Disposable {
         val retryId = daemon.state().inspection?.retry?.takeIf { it.kind == "install-cleanup" }?.operationId
         if (retry && retryId == null) return notify(project, "The interrupted install is no longer eligible for Retry Install.", NotificationType.WARNING)
         val request = InstallTerminalRequest(if (retry) retryId else null)
+        prepare(project, "The insrc installation no longer admits this action.") { prepareInstallTerminal(request, control) }
+    }
+
+    fun upgrade(project: Project, selection: UpgradeSelection): Boolean {
+        application.assertIsDispatchThread()
+        if (terminal.focusActive() || preparing) {
+            notify(project, "Finish the current installer command before upgrading.", NotificationType.INFORMATION)
+            return false
+        }
+        terminal.focusUncertain()
+        val control = daemon.control ?: return false
+        if (daemon.state().upgradeSelection() != selection.selected || control.location != selection.location) {
+            notify(project, "The selected installation changed. Review a fresh upgrade offer.", NotificationType.WARNING)
+            daemon.requestRefresh()
+            service<InstallerUpgradeService>().requestRefresh()
+            return false
+        }
+        prepare(project, "The selected installation changed. Review a fresh upgrade offer.", selection.offer.candidateReleaseId) {
+            prepareUpgradeTerminal(selection, control)
+        }
+        return true
+    }
+
+    private fun prepare(project: Project, rejected: String, candidate: String? = null, commandFor: () -> VerifiedTerminalCommand?) {
         preparing = true
         worker.execute {
-            val result = runCatching { prepareInstallTerminal(request, control) }
+            val result = runCatching(commandFor)
             onEdt {
                 preparing = false
                 if (project.isDisposed) return@onEdt
                 val command = result.getOrElse {
                     val reason = (it as? InstallerControlException)?.message ?: "The installer could not verify this action."
                     notify(project, reason, NotificationType.WARNING)
+                    if (candidate != null) service<InstallerUpgradeService>().requestRefresh()
                     return@onEdt
                 }
                 if (command == null) {
-                    notify(project, "The insrc installation no longer admits this action.", NotificationType.WARNING)
+                    notify(project, rejected, NotificationType.WARNING)
                     daemon.requestRefresh()
+                    if (candidate != null) service<InstallerUpgradeService>().requestRefresh()
                     return@onEdt
                 }
-                submit(project, command)
+                submit(project, command, candidate)
             }
         }
     }
 
-    private fun submit(project: Project, command: VerifiedTerminalCommand) {
+    private fun submit(project: Project, command: VerifiedTerminalCommand, candidate: String?) {
         val host = project.getService(InstallerTerminalHost::class.java)
         when (terminal.submit(command, host)) {
             TerminalSubmission.FOCUSED -> return
             TerminalSubmission.UNAVAILABLE -> showManual(project, command.literal)
             TerminalSubmission.DELIVERY_UNCERTAIN -> {
-                launches[command.id] = Launch(project)
+                launches[command.id] = Launch(project, candidate)
                 notify(project, "Installer command delivery is uncertain. Check the insrc Installer terminal.", NotificationType.WARNING)
             }
-            TerminalSubmission.OPENED -> launches[command.id] = Launch(project)
+            TerminalSubmission.OPENED -> launches[command.id] = Launch(project, candidate)
         }
         daemon.requestRefresh()
     }
@@ -101,23 +127,36 @@ internal class InstallerTerminalService : Disposable {
     private fun observe() {
         terminal.retireCompleted()
         val now = System.nanoTime()
-        launches.entries.removeIf { (id, launch) ->
-            if (!terminal.isForeground(id) && launch.retireAfter == null) launch.retireAfter = now + TimeUnit.MINUTES.toNanos(2)
-            launch.retireAfter?.let { it <= now } == true
-        }
         val snapshot = daemon.state().inspection
+        launches.entries.removeIf { (id, launch) ->
+            if (terminal.isForeground(id) || snapshot?.active?.operationId == id) launch.retireAfter = null
+            else if (launch.retireAfter == null) {
+                launch.retireAfter = now + TimeUnit.MINUTES.toNanos(2)
+                if (launch.candidate != null) service<InstallerUpgradeService>().requestRefresh()
+            }
+            val expired = launch.retireAfter?.let { it <= now } == true
+            if (expired && launch.candidate != null && snapshot?.status == InstallerStatus.READY) {
+                notify(launch.project, "Current daemon release is ${snapshot.daemon?.releaseId}. Upgrade completion is unverified.", NotificationType.WARNING)
+            }
+            expired
+        }
         val id = snapshot?.last?.operationId
         val control = daemon.control
-        if (snapshot?.status != InstallerStatus.READY || id == null || id !in launches || control == null) {
+        val launch = launches[id]
+        if (snapshot?.status != InstallerStatus.READY || id == null || launch == null || control == null) {
             checking.set(false)
             return
         }
         worker.execute {
-            val ready = runCatching { installLaunchReady(id, control.inspect(id)) }.getOrDefault(false)
+            val ready = runCatching {
+                val seen = control.inspect(id)
+                if (launch.candidate == null) installLaunchReady(id, seen) else upgradeLaunchReady(id, launch.candidate, seen)
+            }.getOrDefault(false)
             onEdt {
                 checking.set(false)
-                if (ready) launches.remove(id)?.let { launch ->
-                    notify(launch.project, "The insrc daemon is ready.", NotificationType.INFORMATION)
+                if (ready && launches.remove(id) === launch) {
+                    val message = launch.candidate?.let { "The insrc daemon upgraded to $it and is ready." } ?: "The insrc daemon is ready."
+                    notify(launch.project, message, NotificationType.INFORMATION)
                     daemon.requestRefresh()
                 }
             }
@@ -135,7 +174,7 @@ internal class InstallerTerminalService : Disposable {
     }
 }
 
-private fun notify(project: Project, message: String, type: NotificationType) {
+internal fun notify(project: Project, message: String, type: NotificationType) {
     if (!project.isDisposed) NotificationGroupManager.getInstance().getNotificationGroup("insrc").createNotification(message, type).notify(project)
 }
 

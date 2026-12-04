@@ -53,8 +53,14 @@ internal fun prepareInstallTerminal(
     if (!request.admits(control.inspect())) return null
     val id = nextId()
     require(InstallerProtocol.token.matches(id) && id != request.cleanupId)
-    return VerifiedTerminalCommand(id, listOf("/bin/sh", script.verifiedPath().toString(), "--home", control.location.home.toString(),
-        "--installation-id", control.location.installationId, "--operation-id", id))
+    return terminalCommand(control.location, script, id)
+}
+
+internal fun terminalCommand(location: InstallerLocation, script: InstallerScript, id: String, offerId: String? = null): VerifiedTerminalCommand {
+    require(InstallerProtocol.token.matches(id) && (offerId == null || InstallerProtocol.sha256.matches(offerId)))
+    val arguments = listOf("/bin/sh", script.verifiedPath().toString(), "--home", location.home.toString(),
+        "--installation-id", location.installationId, "--operation-id", id)
+    return VerifiedTerminalCommand(id, if (offerId == null) arguments else arguments + listOf("--expected-offer-id", offerId))
 }
 
 internal fun installLaunchReady(operationId: String, seen: InstallerInspection): Boolean =

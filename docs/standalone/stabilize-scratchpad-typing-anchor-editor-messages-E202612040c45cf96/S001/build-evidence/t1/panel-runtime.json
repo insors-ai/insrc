@@ -1,0 +1,241 @@
+{
+  "caret": [
+    {
+      "name": "light",
+      "prose": {
+        "native": "rgba(0, 0, 0, 0)",
+        "color": "rgb(170, 0, 170)",
+        "display": "block",
+        "visibility": "visible",
+        "width": "2px",
+        "height": 17,
+        "opacity": "1",
+        "focus": true
+      },
+      "code": {
+        "color": "rgb(170, 0, 170)",
+        "display": "block",
+        "visibility": "visible",
+        "height": 19,
+        "native": "rgba(0, 0, 0, 0)",
+        "focus": true
+      },
+      "blurred": {
+        "focused": false,
+        "cursor": "none"
+      },
+      "locked": {
+        "editable": "false",
+        "cursor": "hidden"
+      }
+    },
+    {
+      "name": "dark",
+      "prose": {
+        "native": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 255)",
+        "display": "block",
+        "visibility": "visible",
+        "width": "2px",
+        "height": 17,
+        "opacity": "1",
+        "focus": true
+      },
+      "code": {
+        "color": "rgb(255, 255, 255)",
+        "display": "block",
+        "visibility": "visible",
+        "height": 19,
+        "native": "rgba(0, 0, 0, 0)",
+        "focus": true
+      },
+      "blurred": {
+        "focused": false,
+        "cursor": "none"
+      },
+      "locked": {
+        "editable": "false",
+        "cursor": "hidden"
+      }
+    },
+    {
+      "name": "contrast",
+      "prose": {
+        "native": "rgba(0, 0, 0, 0)",
+        "color": "rgb(255, 255, 0)",
+        "display": "block",
+        "visibility": "visible",
+        "width": "2px",
+        "height": 17,
+        "opacity": "1",
+        "focus": true
+      },
+      "code": {
+        "color": "rgb(255, 255, 0)",
+        "display": "block",
+        "visibility": "visible",
+        "height": 19,
+        "native": "rgba(0, 0, 0, 0)",
+        "focus": true
+      },
+      "blurred": {
+        "focused": false,
+        "cursor": "none"
+      },
+      "locked": {
+        "editable": "false",
+        "cursor": "hidden"
+      }
+    }
+  ],
+  "footer": true,
+  "geometry": [
+    {
+      "width": 280,
+      "zoom": 1,
+      "footer": 48,
+      "stable": true
+    },
+    {
+      "width": 280,
+      "zoom": 2,
+      "footer": 48,
+      "stable": true
+    },
+    {
+      "width": 320,
+      "zoom": 1,
+      "footer": 48,
+      "stable": true
+    },
+    {
+      "width": 320,
+      "zoom": 2,
+      "footer": 48,
+      "stable": true
+    },
+    {
+      "width": 900,
+      "zoom": 1,
+      "footer": 48,
+      "stable": true
+    },
+    {
+      "width": 900,
+      "zoom": 2,
+      "footer": 48,
+      "stable": true
+    }
+  ],
+  "searches": [
+    {
+      "width": 280,
+      "zoom": 1,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 280,
+      "zoom": 1,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 280,
+      "zoom": 1,
+      "query": "innercodeneedle",
+      "visible": true
+    },
+    {
+      "width": 280,
+      "zoom": 2,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 280,
+      "zoom": 2,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 280,
+      "zoom": 2,
+      "query": "innercodeneedle",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 1,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 1,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 1,
+      "query": "innercodeneedle",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 2,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 2,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 320,
+      "zoom": 2,
+      "query": "innercodeneedle",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 1,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 1,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 1,
+      "query": "innercodeneedle",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 2,
+      "query": "footerneedle",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 2,
+      "query": "04, December 2026 14:50",
+      "visible": true
+    },
+    {
+      "width": 900,
+      "zoom": 2,
+      "query": "innercodeneedle",
+      "visible": true
+    }
+  ],
+  "sourceAuthority": true
+}

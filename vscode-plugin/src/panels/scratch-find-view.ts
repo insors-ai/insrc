@@ -9,6 +9,7 @@ import { currentScratchDateLabels, scratchDateLabelAt } from './scratch-date-lab
 interface FindViewDependencies {
   /** Pane container, outside the editable DOM; owns its overlay. */
   root: HTMLElement;
+  scrollport?: HTMLElement | undefined;
   current(presentation: ScratchFindPresentation): boolean;
   canReveal(presentation: ScratchFindPresentation): boolean;
   beforeReveal?: ((p: ScratchFindPresentation, target: ScratchFindTargetRange, signal: AbortSignal, deadline: number) => Promise<boolean>) | undefined;
@@ -119,14 +120,15 @@ export class ScratchFindView {
    * positions; the separately returned current match stays navigable outside. */
   viewport(): { from: number; to: number; windows?: readonly ScratchFindRange[] | undefined } {
     const view = this.view; if (!view || this.disposed) return { from: 0, to: 0 };
-    const rect = view.dom.getBoundingClientRect();
-    let top = Math.max(0, rect.top + 1);
+    const rect = view.dom.getBoundingClientRect(), clip = this.scrollBounds();
+    let top = Math.max(clip.top, rect.top + 1);
     for (const control of this.deps.root.querySelectorAll<HTMLElement>(':scope > nav, :scope > .scratch-find-bar')) {
       if (!control.hidden) top = Math.max(top, control.getBoundingClientRect().bottom + 1);
     }
-    const bottom = Math.min(innerHeight - 1, rect.bottom - 1);
+    const bottom = Math.min(clip.bottom, rect.bottom - 1);
     if (bottom < top || rect.right <= 0 || rect.left >= innerWidth) return { from: 0, to: 0 };
-    const left = Math.max(0, rect.left + 1), right = Math.min(innerWidth - 1, rect.right - 1);
+    const left = Math.max(clip.left, rect.left + 1), right = Math.min(clip.right, rect.right - 1);
+    if (right < left) return { from: 0, to: 0 };
     const pmFrom = view.posAtCoords({ left, top })?.pos ?? 0;
     const pmTo = view.posAtCoords({ left: right, top: bottom })?.pos ?? view.state.doc.content.size;
     const start = this.code.positionAtCoords(pmFrom, left, top) ?? pmFrom;
@@ -258,7 +260,10 @@ export class ScratchFindView {
   }
   private paintCaptions(): void {
     const p = this.presentation; if (!this.searching && (!p || !this.valid(p))) { this.clearOverlay(); return; }
-    const fragment = document.createDocumentFragment();
+    const fragment = document.createDocumentFragment(), clip = this.scrollBounds();
+    const overlay = this.overlay.getBoundingClientRect();
+    const sx = this.overlay.offsetWidth ? overlay.width / this.overlay.offsetWidth : 1;
+    const sy = this.overlay.offsetHeight ? overlay.height / this.overlay.offsetHeight : 1;
     for (const mark of this.marks) if (mark.kind === 'caption' || mark.kind === 'date-label' || mark.kind === 'text' && mark.current) {
       let range: Range;
       if (mark.kind === 'caption' || mark.kind === 'date-label') {
@@ -271,22 +276,33 @@ export class ScratchFindView {
         range = document.createRange(); range.setStart(from.node, from.offset); range.setEnd(to.node, to.offset);
       }
       for (const rect of range.getClientRects()) {
-        if (rect.width <= 0 || rect.height <= 0 || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
+        const left = Math.max(rect.left, clip.left), right = Math.min(rect.right, clip.right), top = Math.max(rect.top, clip.top), bottom = Math.min(rect.bottom, clip.bottom);
+        if (right <= left || bottom <= top) continue;
         const box = document.createElement('i'); box.className = mark.kind === 'text' ? 'scratch-find-prose scratch-find-current' : mark.current ? 'scratch-find-caption scratch-find-current' : 'scratch-find-caption';
         if (mark.kind === 'date-label') box.classList.add('scratch-find-date');
-        box.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;`;
+        box.style.cssText = `left:${(left - overlay.left) / sx}px;top:${(top - overlay.top) / sy}px;width:${(right - left) / sx}px;height:${(bottom - top) / sy}px;`;
         fragment.append(box);
       }
     }
     if (this.searching || p && this.valid(p)) this.overlay.replaceChildren(fragment);
   }
+  private scrollBounds(): { top: number; bottom: number; left: number; right: number } {
+    const port = this.deps.scrollport, rect = port?.getBoundingClientRect();
+    if (!port || !rect) return { top: 0, bottom: innerHeight - 1, left: 0, right: innerWidth - 1 };
+    const sx = port.offsetWidth ? rect.width / port.offsetWidth : 1, sy = port.offsetHeight ? rect.height / port.offsetHeight : 1;
+    const left = rect.left + port.clientLeft * sx, top = rect.top + port.clientTop * sy;
+    return { top: Math.max(0, top), bottom: Math.min(innerHeight - 1, top + port.clientHeight * sy - 1),
+      left: Math.max(0, left), right: Math.min(innerWidth - 1, left + port.clientWidth * sx - 1) };
+  }
   private scrollRect(rect: { top: number; bottom: number }): void {
-    let top = 8;
+    const bounds = this.scrollBounds(); let top = bounds.top + 8;
     for (const control of this.deps.root.querySelectorAll<HTMLElement>(':scope > nav, :scope > .scratch-find-bar')) {
       if (!control.hidden) top = Math.max(top, control.getBoundingClientRect().bottom + 8);
     }
-    if (rect.top < top) window.scrollBy({ top: rect.top - top, behavior: 'instant' });
-    else if (rect.bottom > innerHeight - 8) window.scrollBy({ top: rect.bottom - innerHeight + 8, behavior: 'instant' });
+    const bottom = bounds.bottom - 8;
+    const delta = rect.top < top ? rect.top - top : rect.bottom > bottom ? rect.bottom - bottom : 0;
+    const port = this.deps.scrollport, scale = port?.offsetHeight ? port.getBoundingClientRect().height / port.offsetHeight : 1;
+    if (delta) (port ?? window).scrollBy({ top: delta / (scale || 1), behavior: 'instant' });
   }
   dispose(): void {
     if (this.disposed) return;

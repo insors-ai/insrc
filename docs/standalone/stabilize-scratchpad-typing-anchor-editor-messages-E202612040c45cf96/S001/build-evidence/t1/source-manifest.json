@@ -1,0 +1,14 @@
+{
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "2ec1c385a44cccde833cf84bba3e42059e0682612475c900f014f27296a8e411",
+    "vscode-plugin/src/panels/scratch-editor.css": "91b34c0cd1207a25799767a7a1eda8781aa0bf23ff557e2f3227b39fd0bfb44b",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "d1ca8aed24f578916142a8f25400601f123e0db31a897b3ae7baee1d7f7e73b8",
+    "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts": "a4558e4d495362ef488afbbb94afc807d6088f6b476845d56c08a8f1a19259cc",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-panel-browser.ts": "5c1c4ac225fd89a9c71ed981298f3948437e8d7190925cd2c3390755a5756363",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "69d590ce7ab0c95dc6a55ef6adc2a9c6eacb86fb45604638a527c4070826b699"
+  },
+  "qualificationCheckout": "/tmp/.insrc/scratch-typing-qual-gutggcuq",
+  "qualificationBaseline": "a65e85be2796c25cc07c5c513d87c504e425fab3",
+  "browser": "headless Chromium, trusted CDP input, actual configured Milkdown and Blob workers",
+  "limits": "Task1 browser proof only; native full-bound typing/recovery remains task11. Deferred production compilation is not enabled."
+}

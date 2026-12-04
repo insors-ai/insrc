@@ -21,12 +21,12 @@ void(async()=>{
     await pane.receive({type:'document-state',paneSessionId:'find_view',version:1,digest:'a'.repeat(64),locked:true,markdown});
     // Fixture-only access to our pane's Crepe instance; no vendor nodeview fields.
     const crepe=Reflect.get(pane,'crepe') as Crepe;ensure(crepe,'Actual pane must initialize');
-    const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx));
+    const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx)),scrollport=pane['scrollport'];
     const input=document.createElement('input');root.prepend(input);input.focus();
     const originalDoc=view.state.doc,originalSelection=view.state.selection,originalMarkdown=crepe.getMarkdown();
     const selected=window.getSelection(),anchor=selected?.anchorNode,offset=selected?.anchorOffset;
     let active:ScratchFindPresentation|undefined,refreshes=0,reveals=0,failures=0,transactions=0,mutations=0;
-    layer=new ScratchFindView({root,current:p=>session?session.isCurrent(p):p===active,canReveal:p=>session?session.canReveal(p):p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;session?.unavailable();},
+    layer=new ScratchFindView({root,scrollport,current:p=>session?session.isCurrent(p):p===active,canReveal:p=>session?session.canReveal(p):p===active&&p.reveal,unavailable:()=>{failures++;active=undefined;session?.unavailable();},
       viewportChanged:()=>{refreshes++;session?.viewportChanged();},documentChanged:(map,owner)=>session?.documentChanged(map,owner),revealed:p=>{reveals++;session?.revealed(p);}});
     const probe=new Plugin({filterTransaction:tr=>{transactions++;if(tr.docChanged||tr.selectionSet||tr.steps.length)mutations++;return true;}});
     view.updateState(view.state.reconfigure({plugins:[...view.state.plugins,layer.plugin,probe]}));
@@ -49,15 +49,16 @@ void(async()=>{
     const captionNode=caption.firstChild,captionText=caption.textContent;
     const range=document.createRange();range.setStart(captionNode!,7);range.setEnd(captionNode!,14);
     const precise=():boolean=>{
-      const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0&&r.bottom>=0&&r.top<=innerHeight&&r.right>=0&&r.left<=innerWidth);
+      const clip=scrollport.getBoundingClientRect();
+      const rects=[...range.getClientRects()].map(r=>{const left=Math.max(r.left,clip.left),right=Math.min(r.right,clip.left+scrollport.clientWidth-1),top=Math.max(r.top,clip.top),bottom=Math.min(r.bottom,clip.top+scrollport.clientHeight-1);return {left,top,width:right-left,height:bottom-top};}).filter(r=>r.width>0&&r.height>0);
       const boxes=[...root.querySelectorAll<HTMLElement>('.scratch-find-caption.scratch-find-current')];
       return rects.length===boxes.length&&rects.every((rect,i)=>{const b=boxes[i]!.getBoundingClientRect();return Math.abs(rect.left-b.left)<1&&Math.abs(rect.top-b.top)<1&&Math.abs(rect.width-b.width)<1&&Math.abs(rect.height-b.height)<1;});
     };
     ensure(precise(),'Caption current rectangles must match exact release text');
-    const captionEvidence={text:range.toString(),precise:precise(),outsideEditor:!view.dom.contains(root.querySelector('.scratch-find-overlay')),inert:getComputedStyle(root.querySelector('.scratch-find-overlay')!).pointerEvents==='none',scrolled:scrollY>0,focus:document.activeElement===input};
+    const captionEvidence={text:range.toString(),precise:precise(),outsideEditor:!view.dom.contains(root.querySelector('.scratch-find-overlay')),inert:getComputedStyle(root.querySelector('.scratch-find-overlay')!).pointerEvents==='none',scrolled:scrollport.scrollTop>0,focus:document.activeElement===input};
     const beforeRefresh=refreshes;for(let i=0;i<20;i++)window.dispatchEvent(new Event('resize'));await frame();
     const throttled=refreshes-beforeRefresh===1;
-    window.scrollBy(0,-12);await frame();const preciseAfterScroll=precise();
+    scrollport.scrollBy(0,-12);await frame();const preciseAfterScroll=precise();
     root.style.width='340px';await frame();await frame();const preciseAfterResize=precise();
     const sameCaption=caption.firstChild===captionNode&&caption.textContent===captionText;
     active=undefined;layer.show(undefined);const cleared=!root.querySelector('.scratch-find-caption')&&layer.key.getState(view.state)!.find().length===0;
@@ -77,9 +78,9 @@ void(async()=>{
         post:request=>{if(request.kind==='scan')scans++;else windows++;port.post(request);}};},
       changed:(state,p)=>{active=p;bar.update(state);layer!.show(p,state.phase==='searching'&&state.previous!==undefined);}});
     const ready=async(after=0)=>{const until=performance.now()+4000;for(;;){const p=session!.current;if(p&&session!.isCurrent(p)&&p.result.requestId>after)return p;if(session!.state.phase==='unavailable'||performance.now()>until)throw Error('Integrated viewport: '+JSON.stringify(session!.state));await new Promise(resolve=>setTimeout(resolve,10));}};
-    window.scrollTo(0,0);session.open();session.setQuery('release');await ready();await frame();
+    scrollport.scrollTo(0,0);session.open();session.setQuery('release');await ready();await frame();
     const first=await ready(),firstOffset=first.result.ranges[0]!,firstWindow=first.result.ranges.length/2;
-    window.scrollBy(0,150);await frame();window.scrollBy(0,350);const shifted=await ready(first.result.requestId);await frame();
+    scrollport.scrollBy(0,150);await frame();scrollport.scrollBy(0,350);const shifted=await ready(first.result.requestId);await frame();
     const finalWindow=await ready(first.result.requestId);
     const integration={total:finalWindow.result.total,firstWindow,shifted:finalWindow.result.ranges[0]!>firstOffset,scans,windows,
       bounded:firstWindow<1000&&finalWindow.result.ranges.length/2<1000,focus:document.activeElement===input};

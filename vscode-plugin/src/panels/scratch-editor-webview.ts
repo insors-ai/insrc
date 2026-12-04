@@ -58,6 +58,8 @@ export class ScratchEditorPane {
   private readonly editorRoot: HTMLElement;
   private readonly status: HTMLElement;
   private readonly dayStatus: HTMLElement;
+  private readonly scrollport: HTMLElement;
+  private readonly messages: HTMLElement;
   private readonly toggle: HTMLButtonElement;
   private readonly fallback: HTMLButtonElement;
   private readonly send: HTMLButtonElement;
@@ -128,7 +130,11 @@ export class ScratchEditorPane {
     this.fallback.hidden = true; actions.append(this.fallback);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.dayStatus = document.createElement('p'); this.dayStatus.className = 'scratch-day-status'; this.dayStatus.setAttribute('role', 'status'); this.dayStatus.hidden = true;
-    this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
+    this.scrollport = document.createElement('section'); this.scrollport.className = 'scratch-content';
+    this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-document';
+    this.messages = document.createElement('footer'); this.messages.className = 'scratch-message-rail'; this.messages.tabIndex = 0;
+    this.messages.setAttribute('role', 'region'); this.messages.setAttribute('aria-label', 'Editor messages');
+    this.messages.append(this.status, this.dayStatus);
     this.retainedSelection = document.createElement('textarea');
     this.retainedSelection.readOnly = true; this.retainedSelection.hidden = true;
     this.retainedSelection.className = 'scratch-retained-selection';
@@ -174,13 +180,14 @@ export class ScratchEditorPane {
     this.newEntry = this.button('New dated entry', '', () => { void this.createEntry(); });
     this.newEntry.className = 'scratch-new-entry'; setScratchIcon(this.newEntry, 'plus'); this.newEntry.disabled = true;
     actions.append(this.toggle, this.newEntry);
-    root.append(this.toolbar, this.status, this.dayStatus, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
+    this.scrollport.append(this.retainedSelection, this.retainedDraft, this.editorRoot);
+    root.append(this.toolbar, this.scrollport, this.messages, this.send);
     this.findBar = new ScratchFindBar({ query: value => { this.openFind(false); this.find.setQuery(value); }, move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
     this.findBar.element.id = `${options.paneSessionId}_find`;
     this.findBar.setEnabled(false);
     this.findBar.query.addEventListener('focus', () => this.openFind(false));
     this.toolbar.prepend(this.findBar.element);
-    this.findView = new ScratchFindView({ root, hiddenRanges: () => this.datedHidden.ranges,
+    this.findView = new ScratchFindView({ root, scrollport: this.scrollport, hiddenRanges: () => this.datedHidden.ranges,
       beforeReveal: (p, target, signal, deadline) => this.datedView.reveal(target.kind === 'text' ? target.from : target.nodePosition, p.projection.document, () => this.find.isCurrent(p) && this.find.canReveal(p), signal, deadline), current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
       viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
@@ -206,8 +213,8 @@ export class ScratchEditorPane {
     root.addEventListener('keydown', this.keydown, true);
     this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
     this.editorRoot.addEventListener('mouseup', this.datePointerSelection);
-    this.editorRoot.addEventListener('wheel', this.findScrollIntent, { passive: true, capture: true });
-    this.editorRoot.addEventListener('touchstart', this.findScrollIntent, { passive: true, capture: true });
+    this.scrollport.addEventListener('wheel', this.findScrollIntent, { passive: true, capture: true });
+    this.scrollport.addEventListener('touchstart', this.findScrollIntent, { passive: true, capture: true });
     root.addEventListener('scroll', this.hideSend, true);
     root.addEventListener('copy', this.copyDateSelection, true);
     for (const type of ['beforeinput', 'cut', 'paste']) root.addEventListener(type, this.protectDateSelection, true);
@@ -444,6 +451,14 @@ export class ScratchEditorPane {
     try {
       this.crepe = createScratchCrepe({ root: this.editorRoot, defaultValue: markdown, features: { [CrepeFeature.TopBar]: false }, featureConfigs: {
         [CrepeFeature.CodeMirror]: { extensions: this.findView.code.extensions },
+        // A compact gutter cannot fit both block controls outside the body.
+        // Keep their full hit targets inside the editor scrollport.
+        [CrepeFeature.BlockEdit]: { blockHandle: { getPosition: ({ active, blockDom }) => {
+          const rect = active.el.getBoundingClientRect();
+          // Allow Floating UI's normal left/right flip to use the trailing
+          // space inside a block when neither external gutter fits the controls.
+          return new DOMRect(rect.x, rect.y, Math.max(0, rect.width - blockDom.getBoundingClientRect().width - 16), rect.height);
+        } } },
         [CrepeFeature.ImageBlock]: { onUpload: file => this.uploadImage(file), inlineOnUpload: file => this.uploadImage(file), blockOnUpload: file => this.uploadImage(file), proxyDomURL: href => this.imageDisplay(href) },
       } });
       this.crepe.editor.use($prose(() => this.findView.plugin));
@@ -527,8 +542,7 @@ export class ScratchEditorPane {
     } catch { this.fail('Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
   }
   private assetError(error: unknown): void {
-    this.status.textContent = error instanceof Error ? error.message : 'Image or link could not be inserted.';
-    this.status.setAttribute('role', 'alert');
+    this.actionError(error instanceof Error ? error.message : 'Image or link could not be inserted.');
   }
   private assetRequest(action: 'pick-link' | 'pick-image' | 'resolve-image', href?: string): Promise<{ href: string; displayUrl: string }> {
     return this.requestAsset({ type: 'asset-request', paneSessionId: this.options.paneSessionId, requestId: `asset_${++this.assetSequence}`, action, ...(action === 'resolve-image' ? { href: href ?? '' } : {}) } as ScratchEditorToHost);
@@ -791,8 +805,8 @@ export class ScratchEditorPane {
     this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin);
     this.editorRoot.removeEventListener('mouseup', this.datePointerSelection); this.findOrigin = undefined;
-    this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
-    this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);
+    this.scrollport.removeEventListener('wheel', this.findScrollIntent, true);
+    this.scrollport.removeEventListener('touchstart', this.findScrollIntent, true);
     this.disposed = true; this.observer?.deactivate(); this.validator?.dispose(); clearTimeout(this.selectionTimer); document.removeEventListener('selectionchange', this.selectionChanged);
     for (const pending of this.assetRequests.values()) { clearTimeout(pending.timer); pending.reject(new Error('Scratchpad pane closed.')); } this.assetRequests.clear();
     this.root.removeEventListener('copy', this.copyDateSelection, true);

@@ -1,0 +1,1150 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796379081229-pqkelz",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T10:17:41.977Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 370144,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "e32310a47b3700ff432e09789bc418b60c84ecd2b37aaf495f623749ccfe257b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Review every language a repository contains",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "fca5dbdacd4ec9f9e36ee582c5c787c752f4825a8a63cf216757378cfa430005",
+        "at": "2026-12-04T10:17:46.742Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1,
+    "questionResolutions": {
+      "q1c8e873c": {
+        "question": "Fixed skipped folders and committed files: the recorded decision keeps node_modules, .venv and __pycache__ always skipped, while Epic constraint k21 says a folder holding committed files is never skipped and sc5 describes the 'none' walk as walking everything. This design never enters those three, even when they hold committed files, and names each in the report without stopping. Confirm, or ask for them to be walked when they hold committed files.",
+        "status": "resolved",
+        "choice": "Always skip node_modules, .venv and __pycache__, even when they hold committed files, as designed. Each is named in the report as not checked and does not stop the review.",
+        "rationale": "User chose option A on 2026-12-04. These folders normally hold installed copies of packages the project's lockfile already lists. Accepted: code added or hand-edited in a committed copy is not seen by the dependency audit. This is the exception to the definition's rule that a folder holding committed files is never skipped, matching recorded decision 6, which keeps the fixed skips.",
+        "resolvedAt": "2026-12-04T11:13:24.676Z"
+      }
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story builds gathering: one walk over a whole root that finds every project any registered language claims, runs each language's graph reading one project at a time under its declared time limit, and records every gap and every part left out in the coverage ledger. It can walk with the repository's .gitignore rules applied or, as for a review snapshot, with none; it can answer who claims what without running anything; and it can be cancelled. Nothing in a review calls it yet."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc5",
+          "name": "Gathering contract",
+          "purpose": "How a whole root is claimed and run: every claiming unit runs, no order decides anything, ignore and link rules are applied when asked for, a failed or over-time unit is recorded, claiming can be asked for without running any hook, and a call can be cancelled.",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c21",
+            "c24"
+          ],
+          "interfaceSketch": "// 'gitignore': the root is a git working tree and its .gitignore files apply; 'none': walk everything, as for a review snapshot\ninterface GatherOptions { readonly ignoreRules: 'gitignore' | 'none'; readonly signal?: AbortSignal }\ninterface ProjectGraph { readonly project: ClaimedProject; readonly dependencies: readonly ResolvedDependency[] }\ninterface UnitRun { readonly languageId: string; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface ClaimResult { readonly projects: readonly ClaimedProject[]; readonly ledger: CoverageLedger }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger }\ninterface Gatherer { claim(root: string, options: GatherOptions): Promise<ClaimResult>; gather(root: string, options: GatherOptions): Promise<GatherResult> }   // rejects when cancelled\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }): Gatherer }"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language and the base types later Stories share, including its source file suffixes, the claim rule grammar, the read-only file view, the tooling session types, the shipped registry and the unreadable-setting marker.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];\n  readonly sourceSuffixes: readonly string[];      // e.g. '.ts'; files so named are never listed as unclaimed\n  readonly skipDirectoryNames: readonly string[];  // directory NAMES, never paths\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];      // regular-expression sources, matched against the repository-relative '/' path\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;         // sc3, same owner\n}\n// fileName: an exact case-sensitive name, or one leading '*' and a suffix. A name may appear in several rules; the first gives the default project kind.\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly auditable: boolean; readonly graphTimeoutMs: number }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;   // GraphOutcome: sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;  // reads the tool's files without following links\n  compareVersions?(a: string, b: string): VersionOrder;\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }   // runs in the project's directory\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }   // close ends anything running and is safe during a run\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }   // an abort ends the session\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }"
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what the ignore rules left out and the registry host of a dependency not checked.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ],
+          "interfaceSketch": "type CoverageCause =\n  | 'ecosystem-unrecognised' | 'ecosystem-not-audited'\n  | 'graph-not-established' | 'unit-failed' | 'walk-incomplete' | 'tooling-refused'\n  | 'advisory-unavailable' | 'version-uncomparable'\n  | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined' | 'ignored';\n// subject: the project kind; '<ecosystem>:<name>@<version>'; a marker's ecosystem id; or 'directory' | 'link' for a part not walked\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed'; readonly cause: CoverageCause; readonly notCheckedReason?: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string });\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly unclaimedFiles: readonly string[] }   // never a source file of a described language"
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, provenance, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph hook returns, and how versions are compared for a unit, including the answer 'uncomparable'.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "// 'declared-mirror': the project's own files put the host in place of the public registry; 'other-registry': any other registry\ntype SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }"
+        },
+        {
+          "id": "sc4",
+          "name": "Known-ecosystem marker catalogue",
+          "purpose": "The maintained list of files that show an ecosystem is present, with its stated limit.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "interface EcosystemMarker { readonly ecosystem: string; readonly fileNamePattern: string; readonly toSupport: string }\ninterface MarkerCatalogue { readonly version: number; readonly knownLimit: string; match(fileName: string): readonly EcosystemMarker[]; list(): readonly EcosystemMarker[] }\ninterface MarkerCatalogueFactory { shipped(): MarkerCatalogue }"
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc5"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase B — gathering, report and stop rule",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "GathererFactory.create",
+          "signature": "create(parts: { readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }): Gatherer",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "{ readonly registry: LanguageRegistry; readonly catalogue: MarkerCatalogue; readonly tooling: ToolingSessionProvider }",
+              "purpose": "The registered units, the ecosystem marker catalogue and the provider of tooling sessions.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Gatherer",
+            "meaning": "A gatherer that holds the three parts and no state between calls."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The registry is read at each call of the gatherer, so a unit registered after creation is included."
+          ]
+        },
+        {
+          "name": "Gatherer.claim",
+          "signature": "claim(root: string, options: GatherOptions): Promise<ClaimResult>",
+          "parameters": [
+            {
+              "name": "root",
+              "type": "string",
+              "purpose": "Absolute path of the folder to walk: a repository's checkout or a review snapshot.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "GatherOptions",
+              "purpose": "Whether .gitignore rules apply, and an optional cancellation signal.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ClaimResult>",
+            "meaning": "Every project claimed by any registered unit, sorted by directory, languageId and projectKind, and a ledger holding what was left out, the walk gaps, the unrecognised ecosystem markers, the recognised but not audited projects and the list of unclaimed files."
+          },
+          "errors": [
+            {
+              "type": "the signal's abort reason",
+              "condition": "The signal is aborted before or during the call; the promise rejects and no partial result is returned."
+            },
+            {
+              "type": "none thrown otherwise",
+              "condition": "A root that is missing, not a folder or unreadable is answered with no projects and one walk-incomplete entry for the path '.'."
+            }
+          ],
+          "preconditions": [
+            "With ignoreRules 'gitignore' the root lies in a git working tree."
+          ],
+          "postconditions": [
+            "No hook is called and no tooling session is asked for.",
+            "No link is followed.",
+            "With ignoreRules 'none' git is not called and nothing is skipped by any ignore rule or any language's skip names.",
+            "The result does not depend on the order in which units were registered."
+          ]
+        },
+        {
+          "name": "Gatherer.gather",
+          "signature": "gather(root: string, options: GatherOptions): Promise<GatherResult>",
+          "parameters": [
+            {
+              "name": "root",
+              "type": "string",
+              "purpose": "Absolute path of the folder to walk.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "GatherOptions",
+              "purpose": "Whether .gitignore rules apply, and an optional cancellation signal.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GatherResult>",
+            "meaning": "One UnitRun per unit that claimed at least one project, sorted by languageId, with the graph of every project whose graph was established, and the ledger of claim plus an entry for every project whose graph was not established, was refused or failed."
+          },
+          "errors": [
+            {
+              "type": "the signal's abort reason",
+              "condition": "The signal is aborted before or during the call. A running hook's view stops answering and its session is closed before the promise rejects."
+            },
+            {
+              "type": "none thrown otherwise",
+              "condition": "A hook that throws, overruns its limit or returns a malformed outcome, a refused tooling session, a session that cannot be closed and a changed checkout are all recorded in the UnitRun and the ledger."
+            }
+          ],
+          "preconditions": [
+            "With ignoreRules 'gitignore' the root lies in a git working tree."
+          ],
+          "postconditions": [
+            "It takes no review targets; everything under the root that is not recorded as left out is covered.",
+            "Projects and ledger entries other than run results are exactly those claim would report for the same root and options.",
+            "Hooks run one at a time, ordered by languageId, directory and projectKind.",
+            "Each auditable project is run exactly once; a project kind that is not auditable is never run.",
+            "A UnitRun outcome is 'failed' if any of its projects failed, otherwise 'could-not-run' if any was refused a tooling session, otherwise 'completed'.",
+            "A successful project adds no ledger entry; the audit records what became of its dependencies."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "GatherOptions, ProjectGraph, UnitRun, ClaimResult, GatherResult, Gatherer, GathererFactory",
+        "change": "new",
+        "details": "The sc5 types exactly as sketched, in the language-coverage module, with the factory exported as gathererFactory. ProjectGraph exists only for a project whose hook answered established with well-formed dependencies. UnitRun.failure is present when the outcome is not 'completed' and names each affected project and why. Ledger entries are sorted by path, subject, languageId and state, so equal roots give equal results.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "walked tree (internal)",
+        "change": "new",
+        "details": "One asynchronous walk per call, one level at a time, lists every regular file, folder and link without following any link. Folders named .git, .hg and .svn are never entered and not recorded, and a file named .git is disregarded. Folders named node_modules, .venv and __pycache__ are never entered and each is recorded as state 'not-checked', cause 'declared-limit', subject 'directory'. A folder deeper than 64 levels is not entered, and it and any folder that cannot be read are recorded as state 'unavailable', cause 'walk-incomplete', subject 'directory'. A nested checkout is walked like any other folder.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "ignore judgement (internal)",
+        "change": "new",
+        "details": "Only with ignoreRules 'gitignore'. Committed files are those git ls-files --cached lists for the tree, a staged file included. The folders and links of each level are put in one batch to git check-ignore --no-index --stdin -z -v, each name written from the tree's root with a leading './' and a folder with a trailing '/'. git runs with the isolated environment and read-only arguments of src/daemon/tools/git-isolation.ts, without the literal-pathspecs switch that check-ignore refuses, and with core.excludesFile pointed at nothing. A match counts only when the file git names as its source is called .gitignore and the pattern does not start with '!', so the clone's exclude file and the machine's global file never skip anything. A matched folder holding no committed file is not entered and is recorded as state 'not-checked', cause 'declared-limit', reason 'ignored', subject 'directory'; a matched folder holding a committed file is entered. Files in an entered folder are walked whether or not they match. Inside a folder holding its own .git, both queries run from that folder, so a nested checkout is judged by its own rules and committed files. If a query fails for a tree, nothing in it is skipped by ignore rules and one walk-incomplete entry for its root gives the reason.",
+        "callSites": [
+          "src/indexer/file-filter.ts:140-170",
+          "src/indexer/file-filter.ts:324-367"
+        ]
+      },
+      {
+        "entity": "link rules (internal)",
+        "change": "new",
+        "details": "With ignoreRules 'gitignore', a link that is not committed and that a .gitignore rule matches is skipped and recorded as state 'not-checked', cause 'declared-limit', reason 'ignored', subject 'link'. Every other link is judged after the walk, with its target resolved only to compare it with what was walked. It is a gap, state 'unavailable', cause 'walk-incomplete', subject 'link', when the target cannot be resolved, lies outside the root or is not a walked folder or walked file, or when the link's name matches a claim rule of any registered unit or a catalogue marker. A link that meets none of these is not recorded; nothing is read through it.",
+        "callSites": [
+          "src/workflow/security-review/content-identity.ts:100-156"
+        ]
+      },
+      {
+        "entity": "claim attribution (internal)",
+        "change": "new",
+        "details": "Projects are formed per unit and directory from the walked files. Each matching lockfile rule makes its project kind a candidate and puts the lockfile in that project. A matching manifest joins every candidate kind that also lists it as a manifest; if it lists none of them it forms the project of the first manifest rule, in the descriptor's order, that matches it. Units are never compared with one another. A unit's skip directory names hide its claim files only with ignoreRules 'gitignore' and only below a folder of that name that holds no committed file; each folder where that hid a file is recorded for that language as state 'not-checked', cause 'declared-limit', subject 'directory'. ClaimedProject.directory is relative to the root with '.' for the root; its manifests and lockfiles are relative paths written with '/'. A project of a kind that is not auditable gets an entry, state 'recognised-not-audited', cause 'ecosystem-not-audited'.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "unrecognised markers and unclaimed files (internal)",
+        "change": "new",
+        "details": "A walked file whose name the catalogue marks gets one entry per marker, state 'not-recognised', cause 'ecosystem-unrecognised', languageId null, subject the marker's ecosystem id, only when no registered unit has a claim rule matching that name. unclaimedFiles lists, sorted, every walked file and every harmless link to a file that matches no unit's claim rule and no marker and does not end with any registered unit's source suffix.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-148"
+        ]
+      },
+      {
+        "entity": "guarded hook run (internal)",
+        "change": "new",
+        "details": "A 'files' project calls readGraph with a file view; a 'tooling' project asks the provider for a session, passing a signal that is aborted when the caller cancels or the project's limit passes, calls resolveWithTooling and always closes the session. The project's graphTimeoutMs covers obtaining the session and running the hook; a run that finishes after the limit counts as over time even if it blocked the process. On expiry or cancellation the view stops answering, the session is closed, a session that arrives later is closed at once and any later result or rejection is discarded. Closing a session is itself limited to 30 seconds. Entries: a refusal is state 'refused', cause 'tooling-refused'; a throw, overrun, malformed outcome, failed or over-time close or changed checkout is state 'failed', cause 'unit-failed', and discards the graph; established false is state 'unavailable', cause 'graph-not-established' with the hook's reason. A project entry's subject is the project kind.",
+        "callSites": [
+          "src/daemon/db/drivers/rdbms-common.ts:2278",
+          "src/indexer/embedder.ts:78"
+        ]
+      },
+      {
+        "entity": "file view over the walked tree (internal)",
+        "change": "new",
+        "details": "The RepositoryFiles given to a files hook. list answers the immediate files and folders of a walked folder, sorted, with a trailing '/' on folder names, and an empty list for any other path. read answers only a walked regular file, resolves it and refuses it if it no longer resolves to that same path inside the root, and reads it as text in the same operation.",
+        "callSites": [
+          "src/workflow/security-review/content-identity.ts:100-156"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc5",
+        "role": "implements",
+        "howDetails": "Implements Gatherer and GathererFactory in the language-coverage module with the walk, ignore judgement, link rules, attribution, guarded runs and file view described above."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads descriptors and hooks through the registry, matches claim rules by the sc1 grammar with the first rule giving the default kind, honours sourceSuffixes and skipDirectoryNames, serves RepositoryFiles with '/' on folder names and calls the tooling provider with a signal."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Builds entries with the sc2 states, causes, the 'ignored' reason and the subject convention. It produces no 'audited', 'in-repository', advisory or version entries; those follow from the graphs it returns."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Checks each GraphOutcome against the sc3 shape and passes established dependencies through unchanged."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Calls match for each walked file and link name and uses each marker's ecosystem and toSupport in the entry."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The root is missing, is not a folder or cannot be read.",
+          "detection": "The walk's first directory read fails or the root's type check says it is not a folder.",
+          "response": "claim and gather answer with no projects, no unit runs, an empty unclaimed list and one entry for path '.', state 'unavailable', cause 'walk-incomplete'.",
+          "userImpact": "The root is never reported as covered; the entry names it and the system's reason.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A folder below the root cannot be read.",
+          "detection": "The asynchronous directory read rejects.",
+          "response": "One walk-incomplete entry for that folder with the reason; the walk continues elsewhere.",
+          "userImpact": "The reviewer sees which folder was not looked at.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A folder lies more than 64 levels below the root.",
+          "detection": "The walk carries each folder's depth and compares it before reading.",
+          "response": "That folder is not entered and gets one walk-incomplete entry.",
+          "userImpact": "An extreme or hostile tree cannot run without bound, and what was left out is named.",
+          "recoverable": true
+        },
+        {
+          "scenario": "With ignore rules asked for, a git query fails: the root is not in a git working tree, git is missing or refuses the folder, or its answer cannot be parsed.",
+          "detection": "The exit status is read, with the 'nothing matched' status of the ignore query counted as success, and each answer record is checked to have all four fields.",
+          "response": "No folder or link of that tree is skipped by an ignore rule; one walk-incomplete entry for the tree's root gives git's message.",
+          "userImpact": "The walk covers more than asked and says the rules could not be applied, instead of skipping on a guess.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A link leads outside the root, cannot be resolved, leads to something not walked, or is named like a claimed file or marker, and is not an ignored uncommitted link.",
+          "detection": "After the walk each link's target is resolved and looked up among the walked folders and files, and the link's name is matched against every unit's claim rules and the catalogue.",
+          "response": "Nothing is read through it; one entry, state 'unavailable', cause 'walk-incomplete', subject 'link', names the link and which condition it met.",
+          "userImpact": "Content behind the link is visibly uncovered, and the entry says to remove the link or bring its target into the repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The call is cancelled.",
+          "detection": "The signal is checked before each level of the walk, each git query and each project, and its abort event is listened for during them and during a hook run.",
+          "response": "A running git query is ended, a running hook's view stops answering and its session is closed within the close limit, and the call rejects with the signal's reason; nothing partial is returned.",
+          "userImpact": "A cancelled review stops promptly and leaves no tool running.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook or the tooling provider throws or rejects.",
+          "detection": "The guarded run awaits the call inside a handler that catches both a synchronous throw and a rejection.",
+          "response": "The project gets an entry, state 'failed', cause 'unit-failed', with the message; its UnitRun is 'failed'; the next project runs.",
+          "userImpact": "One broken language cannot stop the others, and the repository is not reported as covered.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A run takes longer than the project kind's graphTimeoutMs.",
+          "detection": "A timer is raced against the run, and the elapsed time is compared with the limit when the run finishes.",
+          "response": "The project's signal is aborted, the view stops answering, any session is closed, later results and rejections are discarded, and the project is recorded as failed with the limit named.",
+          "userImpact": "A stuck language is abandoned and named; the other languages complete. A hook that blocks the process is only recorded once it returns, because it cannot be interrupted.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook returns something that is not a well-formed GraphOutcome.",
+          "detection": "The outcome is checked field by field: established is a boolean, dependencies is an array whose items have a full coordinate, a boolean direct, a known source and a registry host that is text when present, and a false established carries a non-empty reason.",
+          "response": "Recorded as failed with cause 'unit-failed' naming the first bad field; nothing from the outcome is passed on.",
+          "userImpact": "A faulty unit cannot feed half-formed coordinates into the advisory lookup.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A hook answers that the graph was not established.",
+          "detection": "The outcome's established field is false.",
+          "response": "An entry with state 'unavailable', cause 'graph-not-established', carries the hook's reason; the unit's outcome is not changed by it.",
+          "userImpact": "The reviewer sees which project could not be resolved and why.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The tooling provider refuses a session.",
+          "detection": "The answer of sessionFor carries a reason and no run method.",
+          "response": "The hook is not called; an entry with state 'refused', cause 'tooling-refused', carries the provider's detail; the UnitRun is 'could-not-run' unless another project failed.",
+          "userImpact": "The reviewer learns that permission or the tool is missing rather than seeing an empty result.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Closing a session fails, does not finish within 30 seconds, or reports that the checkout changed.",
+          "detection": "close is awaited with its own limit inside a handler, and its checkoutUnchanged field is read.",
+          "response": "The project is recorded as failed with cause 'unit-failed', saying what happened, and any graph the run produced is discarded.",
+          "userImpact": "Results from a run that may have altered the files are never used, and the user is told they need checking.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A hook reads a path that is outside the root, was not walked, is a link, or no longer resolves to the walked file.",
+          "detection": "The view looks the normalised path up among the walked files and compares the resolved path with the expected one immediately before reading.",
+          "response": "The read rejects with a message naming the path; if the hook lets it pass, the project is recorded as failed.",
+          "userImpact": "A hostile repository or a faulty hook cannot read files outside what was walked.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No unit is registered.",
+          "expected": "No projects; every catalogue marker found in a walked folder is 'not-recognised'; all other walked files are unclaimed."
+        },
+        {
+          "input": "A folder matched by a .gitignore rule holds one committed file, an uncommitted file and a subfolder with nothing committed.",
+          "expected": "The folder is entered and both its files are walked; the subfolder is skipped and recorded as ignored."
+        },
+        {
+          "input": "A folder is matched only by the clone's exclude file or the machine's global ignore file, including a global file itself named .gitignore.",
+          "expected": "It is walked; nothing is recorded."
+        },
+        {
+          "input": "A folder that no rule matches holds only ignored files.",
+          "expected": "It is entered and its files are walked, because only folders are skipped."
+        },
+        {
+          "input": "The root is registered below its git working tree's top, and a .gitignore above it matches a folder inside.",
+          "expected": "The folder is skipped and recorded, as git judges it."
+        },
+        {
+          "input": "A submodule folder, and a folder inside it that a rule of the enclosing repository would match but that holds files committed in the submodule.",
+          "expected": "The submodule is entered; inside it the submodule's own rules and committed files decide, so the folder is walked."
+        },
+        {
+          "input": "A folder name that starts with ':' or holds '[' or a newline.",
+          "expected": "It is judged as that literal name, because names are passed NUL-separated with a leading './'."
+        },
+        {
+          "input": "With ignore rules 'none', a snapshot whose folders would be matched by its own .gitignore, or lie under a unit's skip name.",
+          "expected": "Everything except the fixed skipped folders is walked and claimed, and git is not called."
+        },
+        {
+          "input": "A committed node_modules folder.",
+          "expected": "It is not entered and is recorded as left out; it does not by itself stop a review."
+        },
+        {
+          "input": "An uncommitted link in an ignored position that leads outside the root, with ignore rules 'gitignore'.",
+          "expected": "Skipped and recorded as ignored; it is not a gap."
+        },
+        {
+          "input": "A committed link to a file in a walked folder, with an ordinary name.",
+          "expected": "No entry; it is listed as unclaimed unless its name ends with a declared source suffix."
+        },
+        {
+          "input": "A link into a folder that was skipped as ignored.",
+          "expected": "A walk-incomplete gap for the link."
+        },
+        {
+          "input": "A file ending in a registered language's source suffix, and one ending in no declared suffix, neither claimed nor a marker.",
+          "expected": "Only the second is listed as unclaimed."
+        },
+        {
+          "input": "A directory holds package.json and pnpm-lock.yaml, claimed by one unit whose rules list package.json for the npm kind first and also for the pnpm kind.",
+          "expected": "One pnpm project holding both files; no npm project."
+        },
+        {
+          "input": "A directory holds package-lock.json, pnpm-lock.yaml and package.json.",
+          "expected": "Two projects, npm and pnpm, each holding package.json and its own lockfile; neither is preferred."
+        },
+        {
+          "input": "TypeScript at the root, a second npm project in a subdirectory and a Gradle project, with units for both languages.",
+          "expected": "Three projects reported by directory and kind, two UnitRuns."
+        },
+        {
+          "input": "Two units claim the same files in one directory, registered in either order.",
+          "expected": "Both run, and the results are identical for both orders."
+        },
+        {
+          "input": "A unit skips 'vendor', and with ignore rules 'gitignore' an uncommitted vendor folder that no rule matches holds a file the unit claims.",
+          "expected": "The unit claims nothing there, and the folder is recorded for that language as left out."
+        },
+        {
+          "input": "An established graph with no dependencies.",
+          "expected": "A ProjectGraph with an empty list and no ledger entry."
+        },
+        {
+          "input": "A directory is named like a claimed file, or a file name differs only in case.",
+          "expected": "Neither is claimed: only files are claimed and matching is case-sensitive."
+        },
+        {
+          "input": "A hook keeps reading through the view after its run was abandoned.",
+          "expected": "The reads reject."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The existing dependency audit and its walk are not edited; gathering is new code that no production path calls in this Story.",
+          "source": "c1"
+        },
+        {
+          "text": "The indexer's file filter is not changed, so what the index includes stays as it is.",
+          "source": "c2"
+        },
+        {
+          "text": "A path is checked against the root and read in one operation, as content identity does, so a swapped link cannot be read between check and use.",
+          "source": "c4"
+        },
+        {
+          "text": "Two ecosystems found in one directory are never settled by preferring one, as the existing walk already refuses to do for one family.",
+          "source": "c1"
+        },
+        {
+          "text": "Tests build their repositories in temporary directories with node:test, as the existing walk's tests do.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through npm test; fixture repositories are built in temporary directories",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the walk, the attribution rules, the guarded hook run and the file view one rule at a time.",
+          "subjects": [
+            "the walk: fixed skipped folders and their entries, unreadable folder, depth limit, unusable root, nothing else skipped with ignore rules off",
+            "link rules: unresolvable, outside, into a skipped folder, claimed name, marker name, harmless link, and the ignored uncommitted link",
+            "claim attribution: lockfile candidates, shared manifest, default kind by rule order, unlisted manifest forming its own project, suffix claims, case sensitivity, not auditable kinds, skip names with ignore rules on and off",
+            "unrecognised markers and unclaimed files, including source suffixes",
+            "the guarded run: throw, rejection, overrun including a blocking hook, malformed outcome, not established, refusal, close failure, close overrun, changed checkout, late result and late session discarded, signal passed to the provider",
+            "cancellation before the walk, during it, between projects and during a hook run, with the session closed before the rejection",
+            "the file view: list entries with '/' on folders, refusal of outside, unwalked and linked paths, no answers after abandonment"
+          ],
+          "fixturesNeeded": [
+            "temporary directory trees with nested folders, links and an unreadable folder",
+            "stub units whose hooks resolve, throw, hang or block on demand, with short declared limits",
+            "a stub tooling provider returning sessions and refusals"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove gathering over real git repositories and a mixed repository with several units registered together.",
+          "subjects": [
+            "real temporary git repositories: ignored folders with and without committed files, nested .gitignore files, negated patterns, a match only from the exclude file or a global file, a root registered below the tree's top, a submodule, an untracked ignored nested checkout, odd folder names, a root that is not a git tree",
+            "a repository with a root npm project, a second npm project in a subdirectory and a Gradle project, gathered with stub npm and Gradle units in both registration orders",
+            "claim and gather on the same repository agreeing on projects and non-run entries, with claim calling no hook"
+          ],
+          "fixturesNeeded": [
+            "a fixture repository builder that commits chosen files",
+            "stub units carrying the s1 draft descriptors' claim rules"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Measure gathering against the performance target on a large generated tree; gated behind INSRC_LIVE_TESTS=1 and reported as skipped otherwise.",
+          "subjects": [
+            "gather with ignore rules off over a generated tree of 50,000 files completing within 60 seconds, with the measured time recorded",
+            "claim with ignore rules on over a generated repository of 50,000 files, with the measured time recorded"
+          ],
+          "fixturesNeeded": [
+            "a generator that writes 50,000 small files into a temporary directory"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof that the sc5 types keep the sketched shapes for the Stories that consume them.",
+          "subjects": [
+            "GatherOptions, ProjectGraph, UnitRun, ClaimResult, GatherResult, Gatherer and GathererFactory field shapes, and that Gatherer.gather accepts no review targets"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "gather-mixed.test.ts: every claiming unit runs over the root, subdirectory and Gradle projects and each is reported by directory and kind",
+            "claim-attribution.test.ts: projects in separate directories are claimed separately"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "gather-mixed.test.ts: two units claiming one directory both run with identical results in either registration order"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "guarded-run.test.ts: a throwing hook records a failed entry against its language and the other languages complete",
+            "guarded-run.test.ts: a refused session records a refused entry and the run is could-not-run",
+            "guarded-run.test.ts: a malformed outcome and a changed checkout discard the graph (that the repository is then not reported as covered is proven by the stop decision and audit Stories)"
+          ]
+        },
+        {
+          "criterionId": "ac40",
+          "provingTests": [
+            "guarded-run.test.ts: a hook that never resolves is abandoned at its declared limit, its signal is aborted, its session is closed and the next project runs",
+            "guarded-run.test.ts: a hook that blocks past its limit is recorded as failed",
+            "file-view.test.ts: reads after abandonment are refused"
+          ]
+        },
+        {
+          "criterionId": "ac41",
+          "provingTests": [
+            "gather-mixed.test.ts: gathering reports projects in every directory of the root",
+            "a compile-time check that gather takes only the root and its options (that a narrowed review still covers the repository is proven by the audit Story)"
+          ]
+        },
+        {
+          "criterionId": "ac42",
+          "provingTests": [
+            "claim-attribution.test.ts: a marker no unit claims is not-recognised with its path, and other unclaimed files are listed without an ecosystem entry",
+            "claim-attribution.test.ts: a source file of a registered language is not listed as unclaimed",
+            "link-rules.test.ts: a linked marker is recorded as walk-incomplete"
+          ]
+        },
+        {
+          "criterionId": "ac46",
+          "provingTests": [
+            "ignore-rules.test.ts: an ignored folder with no committed file is skipped and recorded by name, and one with a committed file is walked",
+            "ignore-rules.test.ts: a folder matched only by the exclude file or a global file is walked",
+            "ignore-rules.test.ts: a submodule is judged by its own rules and committed files"
+          ]
+        },
+        {
+          "criterionId": "ac47",
+          "provingTests": [
+            "link-rules.test.ts: each of the four conditions records a walk-incomplete gap",
+            "ignore-rules.test.ts: an uncommitted ignored link is skipped and recorded, and the same link committed is a gap"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The only repository walk used for dependency auditing is enumerateManagers in src/workflow/security-review/dependency-advisories.ts: synchronous, with one fixed skip list, passing over links and unreadable directories without a record, and treating two managers of one family in a directory as an ambiguity. The indexer's file filter in src/indexer/file-filter.ts applies per-machine ignore files and built-in exclusions of its own. Reading a repository file with a containment check exists in src/workflow/security-review/content-identity.ts for review targets only. Nothing bounds a language handler's run, and the shared language types exist only in the s1 design (s1 analyze bundles).",
+      "stateAfter": "The language-coverage module also holds gathering: one asynchronous walk with its own record of everything it left out, an ignore judgement that git makes against .gitignore files only, link rules, claim attribution per registered unit, guarded hook runs with declared time limits and cancellation, a read-only file view, and claiming that can be asked for without running anything. The existing audit walk and the indexer's file filter are unchanged and no production path calls gathering.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the sc5 types, the walk, link rules and claim attribution with claim and ignore rules off, and their tests; this needs the s1 module in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the ignore judgement through git and its tests on real temporary repositories.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the file view, the guarded hook run, cancellation and gather, with their tests and the mixed-repository tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add the gated measurements on a generated tree and record the measured times; if the target does not hold, adjust it in this design and the high-level design.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing public API, setting or behaviour changes: everything is new code in the language-coverage module. The git environment and read arguments it reuses are read, not changed.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Own walk over every file, with git judging folders and links against .gitignore files only",
+        "oneLineSummary": "The gatherer walks the root itself, one level at a time, and asks git which of the folders and links it meets are matched by a .gitignore rule and which files are committed.",
+        "approach": "claim and gather share one asynchronous walk that follows no link. When ignore rules are asked for, the folders and links of each level are put to git check-ignore with the per-machine global file switched off, and only a match from a .gitignore file counts; the committed files come from git ls-files. A nested checkout is judged from its own root. A matched folder that holds no committed file is not entered and is recorded. When ignore rules are not asked for, git is not called at all. Claims are attributed per unit and directory from the walked files, links are judged after the walk, and hooks run one at a time, each under its declared limit and the caller's cancellation signal, over a read-only view of what was walked.",
+        "pros": [
+          "Git itself decides what a .gitignore rule matches, so no second reading of the rules can disagree with it.",
+          "Nothing is left out by a rule the Story did not ask for, and every omission is recorded where it happens.",
+          "A review snapshot is walked with no git call."
+        ],
+        "cons": [
+          "Asking with ignore rules needs a git working tree and one git call per level of the tree.",
+          "A second walk exists beside the indexer's."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "List files with the indexer's existing file filter, given options to drop its extra sources and exclusions",
+        "oneLineSummary": "The filter gains switches that leave out the global and exclude files and its built-in exclusions, and the gatherer attributes claims over its file list.",
+        "approach": "createFileFilter is extended with options so only .gitignore files and the tracked list apply. The gatherer takes the filter's included files and its pruned folders, and attributes claims and runs hooks over them. What else the walk would need, such as recording links, unreadable folders and nested checkouts, is added to the filter or worked out in a second pass over the tree.",
+        "pros": [
+          "Reuses a walk the indexer already tests.",
+          "One place composes ignore rules."
+        ],
+        "cons": [
+          "The filter treats a link to a file as a file, leaves nested checkouts out and passes over unreadable folders silently, so most of its walk would have to change.",
+          "Changing it risks what the index includes, which this Story has no need to touch.",
+          "Its matcher comes from the ignore package, which matches without regard to letter case unless told otherwise."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "The filter's own walk leaves out nested checkouts and unreadable folders without a record and treats a link to a file as a file, violating ac47, k1, k13 and k21, so most of it would have to change under the index that depends on it."
+      },
+      {
+        "id": "a3",
+        "name": "Own walk with its own matcher composed from .gitignore files",
+        "oneLineSummary": "The gatherer reads each .gitignore it walks past, composes the patterns into a matcher from the ignore package and takes committed files from git.",
+        "approach": "As the first shape, but instead of asking git about folders the walk collects .gitignore files top down, prefixes their patterns with their directory as the filter does, matches case-sensitively with the ignore package and decides skips itself. Only the committed file list comes from git.",
+        "pros": [
+          "Only one git call per repository.",
+          "No dependence on how git prints its answers."
+        ],
+        "cons": [
+          "It is a second implementation of git's ignore rules, and where it differs a folder is skipped or walked wrongly.",
+          "Parent files above a registered subdirectory and nested checkouts have to be reproduced by hand."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A second implementation of git's ignore rules; where it differs from git a folder is skipped or walked wrongly."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "Fixed skipped folders and committed files: the recorded decision keeps node_modules, .venv and __pycache__ always skipped, while Epic constraint k21 says a folder holding committed files is never skipped and sc5 describes the 'none' walk as walking everything. This design never enters those three, even when they hold committed files, and names each in the report without stopping. Confirm, or ask for them to be walked when they hold committed files."
+    ],
+    "erDefinition": {
+      "id": "gather-result-model",
+      "narrative": "Shows what one gathering returns: a run per claiming language, its projects and established graphs, and the single ledger of what was left out or missing.",
+      "classes": {
+        "GatherResult": {
+          "description": "Everything one gathering of a root returns.",
+          "attributes": {
+            "units": {
+              "description": "One per claiming language.",
+              "range": "UnitRun",
+              "multivalued": true
+            },
+            "ledger": {
+              "description": "What was left out or missing, and the unclaimed files.",
+              "range": "CoverageLedger",
+              "required": true
+            }
+          }
+        },
+        "UnitRun": {
+          "description": "What happened for one language.",
+          "attributes": {
+            "languageId": {
+              "description": "The language.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "projects": {
+              "description": "Every project it claimed.",
+              "range": "ClaimedProject",
+              "multivalued": true,
+              "required": true
+            },
+            "graphs": {
+              "description": "Graphs of the projects that were established.",
+              "range": "ProjectGraph",
+              "multivalued": true
+            },
+            "outcome": {
+              "description": "completed, failed or could-not-run.",
+              "range": "string",
+              "required": true
+            },
+            "failure": {
+              "description": "Why, when not completed.",
+              "range": "string"
+            }
+          }
+        },
+        "ProjectGraph": {
+          "description": "The dependencies of one project.",
+          "attributes": {
+            "project": {
+              "description": "The project.",
+              "range": "ClaimedProject",
+              "required": true
+            },
+            "dependencies": {
+              "description": "Resolved dependencies, possibly none.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "ClaimedProject": {
+          "description": "One project kind of one language in one directory.",
+          "attributes": {
+            "projectKind": {
+              "description": "The kind.",
+              "range": "string",
+              "required": true
+            },
+            "directory": {
+              "description": "Directory relative to the root.",
+              "range": "string",
+              "required": true
+            },
+            "manifests": {
+              "description": "Claimed manifests.",
+              "range": "string",
+              "multivalued": true
+            },
+            "lockfiles": {
+              "description": "Claimed lockfiles.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "CoverageLedger": {
+          "description": "The sc2 ledger.",
+          "attributes": {
+            "entries": {
+              "description": "One per omission or gap.",
+              "range": "string",
+              "multivalued": true
+            },
+            "unclaimedFiles": {
+              "description": "Files no unit claims, no marker names and no language counts as source.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        }
+      }
+    },
+    "sequenceDefinition": {
+      "id": "guarded-tooling-run",
+      "narrative": "Shows the order of one guarded run of a tooling project: the session is obtained under a signal, the hook runs under the declared limit and the session is always closed before the result is used.",
+      "participants": [
+        {
+          "id": "gatherer",
+          "label": "Gatherer",
+          "description": "Runs projects one at a time."
+        },
+        {
+          "id": "provider",
+          "label": "ToolingSessionProvider",
+          "description": "Grants or refuses a session."
+        },
+        {
+          "id": "hook",
+          "label": "resolveWithTooling",
+          "description": "The language's tooling hook."
+        },
+        {
+          "id": "session",
+          "label": "ToolingSession",
+          "description": "Runs tooling and checks the checkout on close."
+        }
+      ],
+      "messages": [
+        {
+          "from": "gatherer",
+          "to": "provider",
+          "label": "sessionFor(project, signal)",
+          "kind": "call",
+          "description": "Counts against the project's time limit; the signal aborts on cancel or overrun."
+        },
+        {
+          "from": "provider",
+          "to": "gatherer",
+          "label": "session or refusal",
+          "kind": "return",
+          "description": "A refusal is recorded and the run ends."
+        },
+        {
+          "from": "gatherer",
+          "to": "hook",
+          "label": "resolveWithTooling(project, session)",
+          "kind": "call",
+          "description": "Raced against graphTimeoutMs and the caller's cancellation."
+        },
+        {
+          "from": "hook",
+          "to": "session",
+          "label": "run(request)",
+          "kind": "call",
+          "description": "Zero or more tool runs."
+        },
+        {
+          "from": "hook",
+          "to": "gatherer",
+          "label": "GraphOutcome",
+          "kind": "return",
+          "description": "Discarded if late or malformed."
+        },
+        {
+          "from": "gatherer",
+          "to": "session",
+          "label": "close()",
+          "kind": "call",
+          "description": "Always called, itself limited to 30 seconds."
+        },
+        {
+          "from": "session",
+          "to": "gatherer",
+          "label": "checkoutUnchanged",
+          "kind": "return",
+          "description": "False discards the graph and records a failure."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic is built.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts:113",
+      "quotedText": "export function enumerateManagers(repoPath: string, _targets: ReviewTargets): ManagerEnumeration {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/indexer/file-filter.ts:345",
+      "quotedText": "const ig = ignore();"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/tools/git-isolation.ts:21",
+      "quotedText": "export const GIT_READ_ARGS = ["
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/security-review/content-identity.ts:100",
+      "quotedText": "export async function computeContentIdentity(repoPath: string, targets: ReviewTargets): Promise<string> {"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/security-review/__tests__/dependency-advisories.test.ts:11",
+      "quotedText": "import test from 'node:test';"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/daemon/db/drivers/rdbms-common.ts:2278",
+      "quotedText": "export async function withTimeout<T>("
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/indexer/embedder.ts:78",
+      "quotedText": "async function withTimeout<T>(work: Promise<T>, ms: number, label: string): Promise<T> {"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c10",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:34",
+      "quotedText": "The fixed skips (`.git`, `.hg`, `.svn`, `node_modules`, `.venv`, `__pycache__`) stay. The"
+    }
+  ]
+}

@@ -1,0 +1,658 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796379528073-63q058",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T10:22:24.104Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 204767,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s3",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "e32310a47b3700ff432e09789bc418b60c84ecd2b37aaf495f623749ccfe257b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Reviews say what was and was not covered",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a6452a0ce0291ff522686b14e9d3337b8aac314479ee43ccf23861207a7c6ef3",
+        "at": "2026-12-04T10:22:27.553Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "This Story builds the coverage section a review shows: every project, dependency, unrecognised ecosystem and left-out folder or link under exactly one heading, each thing not audited with why and what would resolve it, a count of unchecked packages for each registry the repository has not declared, and a plain statement when every ecosystem found was audited. It reads only the coverage ledger. Nothing in a review shows it yet."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc6",
+          "name": "Coverage report",
+          "purpose": "The single report section built from a coverage ledger, naming skipped content and counting what was not checked per undeclared registry host, and the one way repository and service text is shown.",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5"
+          ],
+          "interfaceSketch": "type CoverageHeading = 'audited' | 'in-repository' | 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed';\ninterface RegistryTally { readonly host: string; readonly notChecked: number; readonly howToDeclare: string }\ninterface CoverageSection { readonly allAudited: boolean; readonly groups: readonly { readonly heading: CoverageHeading; readonly entries: readonly CoverageEntry[] }[]; readonly registries: readonly RegistryTally[]; readonly unclaimedFiles: readonly string[] }\ninterface CoverageReporter { build(ledger: CoverageLedger): CoverageSection; render(section: CoverageSection): string; plainText(value: string): string }\ninterface CoverageReporterFactory { create(): CoverageReporter }"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what the ignore rules left out and the registry host of a dependency not checked.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ],
+          "interfaceSketch": "type CoverageCause =\n  | 'ecosystem-unrecognised' | 'ecosystem-not-audited'\n  | 'graph-not-established' | 'unit-failed' | 'walk-incomplete' | 'tooling-refused'\n  | 'advisory-unavailable' | 'version-uncomparable'\n  | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined' | 'ignored';\n// subject: the project kind; '<ecosystem>:<name>@<version>'; a marker's ecosystem id; or 'directory' | 'link' for a part not walked\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed'; readonly cause: CoverageCause; readonly notCheckedReason?: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string });\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly unclaimedFiles: readonly string[] }   // never a source file of a described language"
+        }
+      ],
+      "boundary": {
+        "storyId": "s3",
+        "owns": [
+          "sc6"
+        ],
+        "depends": [
+          "sc2"
+        ],
+        "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase B — gathering, report and stop rule",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "CoverageReporterFactory.create",
+          "signature": "create(): CoverageReporter",
+          "parameters": [],
+          "returns": {
+            "type": "CoverageReporter",
+            "meaning": "A reporter that holds no state between calls."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Two reporters give the same answers for the same input."
+          ]
+        },
+        {
+          "name": "CoverageReporter.build",
+          "signature": "build(ledger: CoverageLedger): CoverageSection",
+          "parameters": [
+            {
+              "name": "ledger",
+              "type": "CoverageLedger",
+              "purpose": "Every coverage outcome of one audit.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CoverageSection",
+            "meaning": "Non-empty groups in the order failed, refused, unavailable, not-recognised, recognised-not-audited, not-checked, in-repository, audited; the tally per undeclared registry host; the sorted unclaimed files without repeats; and allAudited."
+          },
+          "errors": [],
+          "preconditions": [
+            "A not-checked entry for a package carries one of the package reasons, and carries a registry host only when the repository has not declared that registry, so that declaring it would let the package be checked."
+          ],
+          "postconditions": [
+            "Entries with the same languageId, path and subject appear in exactly one group: the earliest group in the order that any of their states names.",
+            "Every distinct entry whose state is neither audited nor in-repository appears in the section with its own state and cause.",
+            "An audited or in-repository entry is left out when the same languageId, path and subject has an entry that was not audited; in-repository is kept over audited.",
+            "Identical entries appear once.",
+            "A left-out part is an entry that is not-checked with cause declared-limit and whose not-checked reason is 'ignored' or absent. allAudited is true only when at least one entry is not a left-out part and every entry that is not a left-out part is audited or in-repository.",
+            "registries has one item per host, compared without case and sorted, for not-checked entries that carry a registry host and the reason 'source-not-accessible' or 'undeclared-proxy'; notChecked counts the distinct packages for that host, and howToDeclare says to declare the host as a mirror of the public registry in the repository's Review settings, only if it is one.",
+            "The ledger is not changed, and the same entries in any order give the same section."
+          ]
+        },
+        {
+          "name": "CoverageReporter.render",
+          "signature": "render(section: CoverageSection): string",
+          "parameters": [
+            {
+              "name": "section",
+              "type": "CoverageSection",
+              "purpose": "A built section.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "Markdown headed 'Coverage': a status sentence, one part per non-empty group, a part for undeclared registries when there are any and a part for unclaimed files when there are any."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The text is never empty. With allAudited it states that every ecosystem and dependency found was audited or is part of the repository, and how many parts were left out when there are any. Without any entry that is not a left-out part it states that no ecosystem or dependency was found to audit. Otherwise it states that not everything was audited and counts each group.",
+            "Every entry that was not audited, every left-out folder and link among them, is written individually with its path, subject, reason, detail and what would resolve it, and its own state when it differs from the heading.",
+            "Audited and in-repository entries are written as one line per language and directory with a count.",
+            "Each undeclared registry host is written with its count and how to declare it.",
+            "Every value taken from the ledger is made safe by the rule of plainText.",
+            "At most 200 unclaimed paths are written, with the total and the number left out stated, preceded by counts for the ten most common file extensions."
+          ]
+        },
+        {
+          "name": "CoverageReporter.plainText",
+          "signature": "plainText(value: string): string",
+          "parameters": [
+            {
+              "name": "value",
+              "type": "string",
+              "purpose": "Text from a repository, a tool or a service that a report is about to show.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "The value as one line of inert markdown."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Line breaks, control characters and text-direction control characters become spaces.",
+            "Characters that could form markdown or HTML are escaped, so the result renders as the value's own characters and forms no heading, table cell, link, emphasis or element.",
+            "A value longer than 500 characters is cut there and marked as shortened.",
+            "The same value always gives the same result."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "CoverageHeading, RegistryTally, CoverageSection, CoverageReporter, CoverageReporterFactory",
+        "change": "new",
+        "details": "The sc6 types exactly as sketched, in the language-coverage module, with the factory exported as coverageReporterFactory. A group's entries are the ledger's own entry values, so a group may hold an entry whose state is later in the order than the heading.",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:120-165"
+        ]
+      },
+      {
+        "entity": "heading and reason wording",
+        "change": "new",
+        "details": "Headings: Failed; Refused; Unavailable; Not recognised; Recognised but not audited; Not checked; In the repository; Audited. Each cause has one fixed phrase: no language recognises this ecosystem; recognised but not audited; the dependency graph was not established; the language handling failed; part of the repository was not walked; project tooling was refused; the advisory lookup was unavailable; the version could not be compared; a declared limit. The six not-checked reasons read: source not accessible; git URL, never fetched; tarball URL, never fetched; proxy not declared a mirror; source could not be determined; ignored by .gitignore.",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:120-165"
+        ]
+      },
+      {
+        "entity": "rendered layout",
+        "change": "new",
+        "details": "The shape of the rendered section.",
+        "schemaDiff": "## Coverage\n\nNot everything was audited: 1 failed, 1 not recognised, 2 not checked, 2 audited.\n\n### Failed (1)\n- `web` — `npm` (language `typescript`)\n  - Reason: the language handling failed — <detail>\n  - To resolve: <toResolve>\n\n### Not recognised (1)\n- `tools/Gemfile` — `bundler`\n  - Reason: no language recognises this ecosystem — <detail>\n  - To resolve: <toResolve>\n\n### Not checked (2)\n- `.` — `npm:@acme/internal@1.2.0` (language `typescript`)\n  - Reason: source not accessible — <detail>\n  - To resolve: <toResolve>\n- `dist` — `directory`\n  - Reason: ignored by .gitignore — <detail>\n  - To resolve: <toResolve>\n\n### Audited (2)\n- `.` (language `typescript`): 2 entries\n\n### Registries not declared\n- `npm.acme.example`: 1 package not checked. <howToDeclare>\n\n### Files no language claims (240)\nBy extension: .md 120, .json 80, .yml 40.\n- `README.md`\n- ... 200 shown, 40 more not listed here",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:120-165"
+        ]
+      },
+      {
+        "entity": "safe values in markdown (internal)",
+        "change": "new",
+        "details": "Paths, subjects, language ids and hosts are written as code spans after line breaks, control and direction characters are removed and backticks replaced; detail and remedy text goes through plainText. Both apply the 500-character cut.",
+        "callSites": [
+          "src/workflow/artifacts/lld.ts:482",
+          "src/workflow/artifacts/hld.ts:243"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc6",
+        "role": "implements",
+        "howDetails": "Implements CoverageReporter and its factory with the grouping, tally, wording, rendering and escaping rules above."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Reads entries and unclaimed files only. It relies on the sc2 subject convention to group, and on writers setting a registry host only for a registry that is not declared."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The ledger contradicts itself: one subject is recorded both as audited and as not audited.",
+          "detection": "build gathers entries by languageId, path and subject and compares the states within each set.",
+          "response": "The subject is shown under the earliest heading its states name, with every entry that was not audited, and the audited claim is left out; allAudited is false unless everything that remains is a left-out part.",
+          "userImpact": "A reader is never told something was audited when the same record says it was not.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Several entries for one subject carry different gaps, such as an unavailable lookup and a version that cannot be compared.",
+          "detection": "The set for the subject holds more than one distinct entry that was not audited.",
+          "response": "All of them are written together under one heading, each with its own reason and remedy.",
+          "userImpact": "No cause is hidden behind another.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A path, subject, host, detail or remedy from a hostile repository or service contains markdown, HTML, backticks, line breaks or text-direction characters.",
+          "detection": "Every value is passed through the same neutralising step before it is written, whatever it contains.",
+          "response": "Backticks are replaced inside code spans, markdown and HTML characters are escaped in text, and line breaks, control and direction characters become spaces.",
+          "userImpact": "Repository content cannot forge a heading, a clean statement or a link, or visually reorder a line, in the report.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A value is extremely long, such as a tool's whole output placed in a detail.",
+          "detection": "Its length is compared with the 500-character limit before writing.",
+          "response": "It is cut at the limit and marked as shortened; the section object keeps the full value.",
+          "userImpact": "One entry cannot swamp the report.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A not-checked entry carries a registry host but a reason that declaring a mirror would not change, such as a git URL.",
+          "detection": "The tally filters on the two registry reasons before counting.",
+          "response": "The entry is listed with its own reason and is not counted for the host.",
+          "userImpact": "The reader is not told that declaring a registry would check something it would not.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A ledger with no entries and no unclaimed files.",
+          "expected": "No groups, no registries, allAudited false and a statement that no ecosystem or dependency was found to audit."
+        },
+        {
+          "input": "A ledger whose entries are all audited or in-repository.",
+          "expected": "allAudited true and the explicit statement that everything found was audited or is part of the repository."
+        },
+        {
+          "input": "Everything audited, plus a skipped ignored folder and a skipped link.",
+          "expected": "allAudited true; the statement says two parts were left out, and both are named under Not checked."
+        },
+        {
+          "input": "A ledger holding only left-out parts.",
+          "expected": "allAudited false and a statement that no ecosystem or dependency was found to audit, with the parts named."
+        },
+        {
+          "input": "A folder or link recorded as a walk gap.",
+          "expected": "It is listed under Unavailable and allAudited is false."
+        },
+        {
+          "input": "Only declared limits about packages are not audited, such as private packages.",
+          "expected": "allAudited false; they are listed under Not checked with their reason, 'source not accessible' for a private package."
+        },
+        {
+          "input": "The same package not checked in three projects from one undeclared host, and one more package from that host written with another letter case.",
+          "expected": "One registry item with a count of two packages."
+        },
+        {
+          "input": "A private package withheld by a name pattern, recorded without a registry host.",
+          "expected": "Listed under Not checked and counted for no host."
+        },
+        {
+          "input": "An unrecognised ecosystem marker entry.",
+          "expected": "Listed under Not recognised with the marker's path and the ecosystem."
+        },
+        {
+          "input": "Several thousand audited dependencies in two directories.",
+          "expected": "Two audited lines with counts in the text; every entry stays in the section object."
+        },
+        {
+          "input": "Fifty thousand unclaimed files.",
+          "expected": "The section keeps them all; the text gives the total, the ten most common extensions and the first 200 paths, and says how many are not listed."
+        },
+        {
+          "input": "Hundreds of skipped folders.",
+          "expected": "Each is named; the list is not capped."
+        },
+        {
+          "input": "The same entries in another order, or an entry repeated exactly.",
+          "expected": "The same section and the same text; the repeat appears once."
+        },
+        {
+          "input": "Two languages with entries for the same path and subject.",
+          "expected": "They are different subjects and are listed separately."
+        },
+        {
+          "input": "plainText of an empty string, and of ordinary words.",
+          "expected": "An empty string, and the words unchanged in how they render."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The existing security report and its 'Unverified coverage' text are not edited here; replacing them with the coverage section is the audit Story's work.",
+          "source": "c1"
+        },
+        {
+          "text": "When nothing is wrong the report still says so in words rather than leaving the part out, as the existing report prints 'None.'.",
+          "source": "c1"
+        },
+        {
+          "text": "The artifact renderers' own escaping helpers are not changed.",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through npm test",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove grouping, the tally, rendering and escaping rule by rule on ledgers built in the tests.",
+          "subjects": [
+            "build: one group per subject, heading order, contradicted audited claims, several gaps for one subject, identical repeats, order independence, ledger left unchanged",
+            "allAudited for empty, all-audited, left-out-parts-only, mixed, walk-gap and package-limit ledgers",
+            "the registry tally: counted reasons only, distinct packages, hosts compared without case, sorted, no host without an entry",
+            "render: status sentences, every entry not audited with path, subject, reason, detail and remedy, own state when it differs, audited lines with counts, the registries part, unclaimed cap and extension counts, every cause and not-checked reason phrase",
+            "plainText and code spans: backticks, markdown and HTML characters, links, table pipes, line breaks, control and text-direction characters, over-long values"
+          ],
+          "fixturesNeeded": [
+            "small ledgers built in the test files",
+            "hostile strings for paths, subjects, hosts and details",
+            "a generated list of many unclaimed paths"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof that the sc6 types keep the sketched shapes and that every cause, reason and heading has a phrase.",
+          "subjects": [
+            "CoverageHeading, RegistryTally, CoverageSection, CoverageReporter and CoverageReporterFactory shapes; the phrase tables are exhaustive over CoverageCause, NotCheckedReason and CoverageHeading"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac8",
+          "provingTests": [
+            "coverage-report.test.ts: audited, recognised-but-unaudited and unrecognised ecosystems each appear under exactly one heading",
+            "coverage-report.test.ts: a subject recorded as both audited and failed appears only under Failed"
+          ]
+        },
+        {
+          "criterionId": "ac9",
+          "provingTests": [
+            "coverage-report.test.ts: an unrecognised ecosystem is listed under Not recognised with its marker path"
+          ]
+        },
+        {
+          "criterionId": "ac10",
+          "provingTests": [
+            "coverage-report.test.ts: an all-audited ledger renders the explicit statement, with and without left-out parts",
+            "coverage-report.test.ts: an empty ledger says nothing was found to audit"
+          ]
+        },
+        {
+          "criterionId": "ac43",
+          "provingTests": [
+            "coverage-report.test.ts: every entry that was not audited is written with its reason and remedy",
+            "coverage-report.test.ts: several gaps for one subject are all written with their own reasons"
+          ]
+        },
+        {
+          "criterionId": "ac48",
+          "provingTests": [
+            "coverage-report.test.ts: every skipped folder and link is named individually",
+            "registry-tally.test.ts: packages not checked are counted once each per undeclared host with how to declare it"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The security review reports what it could not verify as two lists of bare strings, rendered under 'Unverified coverage' by renderSupplementalMarkdown in src/workflow/security-review/run-security-review.ts, with no cause or location fields and no escaping. There is no single statement of what was and was not covered, and no shared way to show repository or service text safely (s1 analyze bundles).",
+      "stateAfter": "The language-coverage module also holds a coverage reporter that turns a ledger into one grouped section with a per-registry tally and into safe markdown, and exports the same neutralising rule for other report writers. The existing security report is unchanged and nothing shows the new section yet.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the sc6 types, the section building and tally rules with their tests; this needs the s1 vocabulary types in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the wording tables, the neutralising rule and rendering with their tests and compile-time checks.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing public API, report or behaviour changes: everything is new code in the language-coverage module.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Group by subject, then place the whole subject under its most serious heading",
+        "oneLineSummary": "Entries about the same language, path and subject are kept together under one heading, the most serious state among them, and each keeps its own state and cause in the text.",
+        "approach": "build gathers the ledger's entries by language, path and subject, drops identical repeats, and files each set under the most serious state in it, in a fixed order from failed down to audited. Every entry of the set that is not audited stays in that group with its own cause; an audited or in-repository claim for a subject that also has such an entry is not shown. Packages carrying a registry host that were not checked are counted per host. render writes one heading per non-empty group, the reason and what would resolve each entry, a part for undeclared registries, an explicit all-audited line and the unclaimed files, with every value from a repository or a service made safe by the same exported function.",
+        "pros": [
+          "A project, folder or dependency can never appear under two headings, whatever the ledger's writers put in it.",
+          "No cause is lost and nothing contradicted is shown as audited.",
+          "Needs only the ledger and keeps the sketched section shape."
+        ],
+        "cons": [
+          "A group can list an entry whose own state differs from its heading, so the text must show both."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Group strictly by each entry's state",
+        "oneLineSummary": "Each entry goes under the heading of its own state with no comparison between entries.",
+        "approach": "build sorts the entries into one group per state in a fixed heading order and counts the per-host tally from them; render writes them as in the first shape, with the same all-audited line, unclaimed part and escaping. No entry is compared with another, so whatever the ledger holds is what is shown.",
+        "pros": [
+          "The smallest possible rule, and a group's heading always equals its entries' state."
+        ],
+        "cons": [
+          "A subject with two entries of different states appears under two headings, including one that says audited beside one that says it was not."
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": "A subject with two entries of different states would appear under two headings, including audited beside unavailable, violating ac8 and k2."
+      },
+      {
+        "id": "a3",
+        "name": "Merge each subject into one combined entry",
+        "oneLineSummary": "Entries about one subject are combined into a single new entry carrying the most serious state and the combined reasons.",
+        "approach": "build combines the entries of one language, path and subject into one entry whose state and cause come from the most serious of them and whose detail and remedy join all of them; groups hold only combined or untouched entries. The tally, render and escaping are as in the first shape.",
+        "pros": [
+          "Each subject is one line under one heading, with the heading equal to the entry's state."
+        ],
+        "cons": [
+          "The section no longer carries the ledger's own entries, and the combined cause field can name only one of several causes.",
+          "Joined reasons are harder to read and to test."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Replaces the ledger's own entries with combined ones that can name only one cause, so it only partly meets ac43, ac48 and sc6."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic is built.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:124",
+      "quotedText": "function renderSupplementalMarkdown(advisoryEvidence: SecurityAdvisoryEvidence): string {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/artifacts/lld.ts:482",
+      "quotedText": "function escapePipes(s: string): string { return s.replace(/\\|/g, '\\\\|'); }"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:65",
+      "quotedText": "15. **Undeclared registries** keep the two not-checked reasons. Each such entry names the"
+    }
+  ]
+}

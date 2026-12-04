@@ -1,0 +1,1366 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796388801974-ispm47",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T12:59:00.238Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 324895,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s10",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "e32310a47b3700ff432e09789bc418b60c84ecd2b37aaf495f623749ccfe257b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Review a fixed copy of a stated scope",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 3,
+        "contentHash": "549a19c1c4b0b48a39b40d55031fd0c5a225e78e20911b66b9c8c42640092b01",
+        "at": "2026-12-04T12:59:04.338Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 3
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story makes a security review run on a private copy of a stated scope: the latest commit's bytes plus the files the request names, as they are when the review starts, written into an owner-only folder outside the repository without running any repository filter and without any write going through a link. The code rounds and the report work on that copy and state the commit, the named files and everything left out; the code round's session is denied the live checkout and its analyze answers have their paths translated into the copy. The copy is never indexed and is removed when the review ends. Until the audit runner replaces it, the previous dependency collector still reads the live checkout, and the report says so."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc13",
+          "name": "Review snapshot",
+          "purpose": "The private copy a security review runs on: what it holds, what it left out, its identity, the translation of paths between it and the registered repository, and its removal.",
+          "ownedByStory": "s10",
+          "consumedByStories": [
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c18",
+            "c19",
+            "c20"
+          ],
+          "interfaceSketch": "interface SnapshotRequest { readonly repoPath: string; readonly namedPaths: readonly string[] }   // repoPath: the registered repository\ntype LeftOutKind = 'uncommitted-change' | 'ignored-directory' | 'ignored-link' | 'content-unavailable';\ninterface LeftOutPath { readonly path: string; readonly kind: LeftOutKind; readonly detail: string }\ninterface NamedFile { readonly path: string; readonly digest: string | null }   // null: named and no longer present\ninterface ReviewSnapshot {\n  readonly repoPath: string;\n  readonly root: string;\n  readonly commit: string;\n  readonly named: readonly NamedFile[];\n  readonly leftOut: readonly LeftOutPath[];\n  readonly identity: string;                                   // over the commit and the named files\n  toSnapshotPath(repositoryPath: string): string | undefined;  // undefined: the snapshot does not hold it\n  toRepositoryPath(snapshotPath: string): string | undefined;\n  remove(): Promise<void>;\n}\ninterface SnapshotBuilder { create(request: SnapshotRequest, signal?: AbortSignal): Promise<ReviewSnapshot> }\ninterface SnapshotBuilderFactory { create(parts: { readonly temporaryParent: string }): SnapshotBuilder }"
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s10",
+        "owns": [
+          "sc13"
+        ],
+        "depends": [],
+        "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase E — the review snapshot",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "SnapshotBuilderFactory.create",
+          "signature": "create(parts: { readonly temporaryParent: string }): SnapshotBuilder",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "{ readonly temporaryParent: string }",
+              "purpose": "The folder copies are made under; the review step gives the daemon's temporary folder.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "SnapshotBuilder",
+            "meaning": "A builder holding only the parent folder."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Exported as snapshotBuilderFactory from the new review-snapshot module."
+          ]
+        },
+        {
+          "name": "SnapshotBuilder.create",
+          "signature": "create(request: SnapshotRequest, signal?: AbortSignal): Promise<ReviewSnapshot>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "SnapshotRequest",
+              "purpose": "The repository's folder and the files the request names.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancels the build.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ReviewSnapshot>",
+            "meaning": "The finished copy with its commit, named files, left-out list and identity."
+          },
+          "errors": [
+            {
+              "type": "SnapshotRefusedError",
+              "condition": "The folder is not in a git working tree or has no commit; its spelled or resolved path holds '?', '{', '}' or a backslash; the temporary parent lies inside the repository; a named path leaves the repository, is a directory, lies in git data, is reached through a link in the working tree, is neither a regular file nor a link, or is neither committed nor present; a named file keeps changing while it is read; or the commit holds an unsafe entry or submodule name."
+            },
+            {
+              "type": "SnapshotFailedError",
+              "condition": "git or the file system fails while the copy is written."
+            },
+            {
+              "type": "the signal's abort reason",
+              "condition": "The build is cancelled."
+            }
+          ],
+          "preconditions": [
+            "repoPath is a folder in a git working tree. No registration is asked or checked; the security review step keeps its own admission check before it calls."
+          ],
+          "postconditions": [
+            "The copy is a new owner-only folder under temporaryParent, outside the repository by both spelled and resolved path; nothing is written into the repository or its git data.",
+            "The commit is resolved once. Every object is read raw with the isolated git environment: no checkout, filter, export rule, hook, replacement object or lazy fetch runs. When repoPath lies below the top of its working tree, the copy holds the commit's content under repoPath and every path is relative to it.",
+            "The commit's regular files are written first, then the named files, then the links, the commit's and the named ones. Every write makes a new entry without following a link, so nothing is ever written through one.",
+            "Files keep their executable bit; links are written as links; an absolute link target inside the repository is written as the same place inside the copy, and every other target as committed.",
+            "An entry with a '.', '..' or '.git' segment in any letter case, or lying beneath a link entry, refuses the build.",
+            "A submodule is written from a store on this machine, recursively. Its name, taken from the committed .gitmodules, must satisfy git's own rule for submodule names, or the build is refused. Its store is the .git folder at its own place in the working tree when it keeps one there, a real folder and not a link, and otherwise modules/<name> under the repository's git folder, that of the working tree first and then the common one; a nested submodule's store is found the same way under its parent's store. A .git file at its place is followed only when it points to one of those modules places, and a modules place that resolves outside its modules folder is not a store.",
+            "A large-file pointer is replaced by its locally stored content after its hash is checked. What is missing, including a submodule whose store is absent or lies anywhere else, objects a partial clone never fetched and names that collide on this file system, is not written and is listed as content-unavailable with how to fetch it; for a submodule that is the command that fetches it, or git submodule absorbgitdirs for one stored elsewhere.",
+            "A named path is looked at without following links, folder by folder: a link above it in the working tree refuses it, and only a regular file or a link is read. A regular file replaces or adds that path with its bytes as read, whether committed, uncommitted or ignored; a named link must resolve inside the repository and is written as a link; a named committed file that is gone is removed from the copy and listed with a null digest.",
+            "Where the commit holds a link at a folder above a named path, that link is not written and a real folder is made. Where a named path needs a folder at a place the commit holds a file, or is a file at a place the commit holds a folder, the named file wins. Each committed entry displaced this way is listed as uncommitted-change.",
+            "Left out as uncommitted-change, one entry per path not named: staged differences from the commit, tracked files whose bytes differ from the staged version after allowing for line-ending conversion and large-file pointers, deletions, and untracked files that no .gitignore file ignores. An untracked folder holding its own .git is one entry, the folder with a trailing '/', and is not read. The builder compares bytes itself and runs no git command that converts working-tree content.",
+            "A working-tree path that is neither a regular file, a folder nor a link, such as a pipe or a socket, is never opened: it is listed as uncommitted-change saying it is not a regular file.",
+            "Left out as ignored-directory or ignored-link: untracked directories and links that the repository's .gitignore files ignore, judged without per-machine exclude files; ignored plain files are not listed.",
+            "identity is a digest over the commit and, in path order, each named path with its digest or the mark that it is gone; it does not depend on the order of the request.",
+            "A cancelled or failed build removes what it made.",
+            "The copy's folder carries the builder's own name prefix 'review-snapshot-' and an owner record. Before building, only folders with that prefix whose recorded process no longer runs are removed, one without a readable record only after a day; folders with any other name are never touched."
+          ]
+        },
+        {
+          "name": "ReviewSnapshot.toSnapshotPath",
+          "signature": "toSnapshotPath(repositoryPath: string): string | undefined",
+          "parameters": [
+            {
+              "name": "repositoryPath",
+              "type": "string",
+              "purpose": "An absolute path under the repository, in its spelled or resolved form.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "meaning": "The same place in the copy, or undefined when the copy does not hold it or the path is outside the repository."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A neighbouring folder whose name merely starts with the repository's is not inside it."
+          ]
+        },
+        {
+          "name": "ReviewSnapshot.toRepositoryPath",
+          "signature": "toRepositoryPath(snapshotPath: string): string | undefined",
+          "parameters": [
+            {
+              "name": "snapshotPath",
+              "type": "string",
+              "purpose": "An absolute path under the copy's root.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string | undefined",
+            "meaning": "The same place in the repository, or undefined for a path outside the copy."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": []
+        },
+        {
+          "name": "ReviewSnapshot.remove",
+          "signature": "remove(): Promise<void>",
+          "parameters": [],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Resolves when the copy's folder is gone."
+          },
+          "errors": [
+            {
+              "type": "SnapshotFailedError",
+              "condition": "The folder cannot be removed."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Removes only the folder this snapshot made, follows no link, and a second call does nothing."
+          ]
+        },
+        {
+          "name": "handleSecurityReviewStep",
+          "signature": "handleSecurityReviewStep(request: SecurityReviewStepRequest, signal?: AbortSignal): Promise<SecurityReviewStepResponse>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "SecurityReviewStepRequest",
+              "purpose": "The fresh or resumed request, unchanged in shape.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancellation, as today, and passed to the copy.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<SecurityReviewStepResponse>",
+            "meaning": "confirm_wait or done, as today; the report states its scope."
+          },
+          "errors": [
+            {
+              "type": "SecurityReviewTargetUnreachableError",
+              "condition": "A named file is neither in the working tree nor in the latest commit, or cannot be read."
+            },
+            {
+              "type": "SnapshotRefusedError",
+              "condition": "The copy cannot be made as asked."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "It refuses an unregistered repository before anything else, as today, and only then calls the builder.",
+            "The freshness pause for the named files is as today; a named file that is committed and gone is not freshness-checked instead of being refused.",
+            "The copy is made after any wait has ended and after the model is resolved, so it holds the named files as they are at the start of the review.",
+            "The settings the review itself reads, the model setting among them, are read for the registered repository.",
+            "The copy is removed in every ending after it was made: done, failure or cancellation. A removal failure is logged and does not replace the review's own outcome.",
+            "The previous dependency collector still reads the registered repository until the audit runner replaces it. It is given only the named files that exist there when it is called, since it reads every target it is given and fails on one that is gone; when none of them exists it is given an empty list."
+          ]
+        },
+        {
+          "name": "runSecurityReview",
+          "signature": "runSecurityReview(repoPath: string, targets: ReviewTargets, opts: { readonly reviewId: string; readonly modelSelection: SecurityModelSelection; readonly advisoryEvidence: SecurityAdvisoryEvidence; readonly snapshot: ReviewSnapshot; readonly now: string; readonly epicHash?: string; readonly storyId?: string; readonly degraded?: boolean }): Promise<SecurityReviewReport>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository, where receipts, checkpoints and the record are written.",
+              "optional": false
+            },
+            {
+              "name": "targets",
+              "type": "ReviewTargets",
+              "purpose": "The named files, repository-relative, those that are gone included.",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "{ reviewId, modelSelection, advisoryEvidence, snapshot: ReviewSnapshot, now, epicHash?, storyId?, degraded? }",
+              "purpose": "As today, plus the copy the rounds run on.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<SecurityReviewReport>",
+            "meaning": "The report with the review's scope, confirmed findings, findings out of scope and findings that name no file."
+          },
+          "errors": [
+            {
+              "type": "ContentIdentityMismatchError",
+              "condition": "The previous collector reports that its own collection saw the content move."
+            },
+            {
+              "type": "SecurityModelUnavailableError",
+              "condition": "As today."
+            }
+          ],
+          "preconditions": [
+            "snapshot.repoPath is repoPath."
+          ],
+          "postconditions": [
+            "Both rounds run on the copy. The live content identity is no longer recomputed before or between rounds or before persisting.",
+            "A receipt identity not given by the caller is derived from the copy's identity.",
+            "Each round's findings are checked against the copy before reconciliation: a finding with a file location the copy holds, at a line the file has, is kept; one whose file locations all fail is listed in outOfScopeFindings and is not among the findings; one with no file location is kept and its id listed in unconfirmedFindingIds. File locations are reported repository-relative.",
+            "The report's scope holds the commit, the named files, the whole left-out list and the identity. Its markdown states the commit, the named files with those that are gone, the left-out list capped at 200 entries with the full count, and that the dependency section was read from the live checkout.",
+            "The only writes into the registered repository are the review's own records, as today."
+          ]
+        },
+        {
+          "name": "buildSecurityRoundHooks",
+          "signature": "buildSecurityRoundHooks(snapshot: ReviewSnapshot, targets: ReviewTargets, modelSelection: SecurityModelSelection & { readonly status: 'configured' }, reviewId: string): RoundDriverHooks<SecurityFinding>",
+          "parameters": [
+            {
+              "name": "snapshot",
+              "type": "ReviewSnapshot",
+              "purpose": "The copy the code pass reads; replaces the repository path.",
+              "optional": false
+            },
+            {
+              "name": "targets",
+              "type": "ReviewTargets",
+              "purpose": "The named files.",
+              "optional": false
+            },
+            {
+              "name": "modelSelection",
+              "type": "SecurityModelSelection & { readonly status: 'configured' }",
+              "purpose": "As today.",
+              "optional": false
+            },
+            {
+              "name": "reviewId",
+              "type": "string",
+              "purpose": "As today.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RoundDriverHooks<SecurityFinding>",
+            "meaning": "As today."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Nothing of the live checkout's path is given to the code pass prompt."
+          ]
+        },
+        {
+          "name": "runSecurityCodePass",
+          "signature": "runSecurityCodePass(snapshot: ReviewSnapshot, targets: ReviewTargets, modelSelection: SecurityModelSelection & { readonly status: 'configured' }, round: number, reviewId?: string): Promise<readonly SecurityFinding[]>",
+          "parameters": [
+            {
+              "name": "snapshot",
+              "type": "ReviewSnapshot",
+              "purpose": "The copy; the session starts in its root.",
+              "optional": false
+            },
+            {
+              "name": "targets",
+              "type": "ReviewTargets",
+              "purpose": "The named files; those that are gone are listed as deleted.",
+              "optional": false
+            },
+            {
+              "name": "modelSelection",
+              "type": "SecurityModelSelection & { readonly status: 'configured' }",
+              "purpose": "As today.",
+              "optional": false
+            },
+            {
+              "name": "round",
+              "type": "number",
+              "purpose": "As today.",
+              "optional": false
+            },
+            {
+              "name": "reviewId",
+              "type": "string",
+              "purpose": "As today.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly SecurityFinding[]>",
+            "meaning": "As today, before confirmation."
+          },
+          "errors": [
+            {
+              "type": "UnqualifiedCapabilityPolicyError",
+              "condition": "As today."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "The session runs with the strict policy and the repository view of the copy.",
+            "The prompt says that the files are a copy, that graph answers may reflect later edits, that every finding must be confirmed by reading the copy, and that files marked out of scope are not to be reported."
+          ]
+        },
+        {
+          "name": "CliProvider.runReadOnlySession",
+          "signature": "runReadOnlySession<T>(prompt: string, schema: StructuredSchema, opts: ReadOnlySessionOpts & { readonly repositoryView?: { readonly repoPath: string; readonly root: string } }): Promise<T>",
+          "parameters": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "purpose": "As today.",
+              "optional": false
+            },
+            {
+              "name": "schema",
+              "type": "StructuredSchema",
+              "purpose": "As today.",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "ReadOnlySessionOpts",
+              "purpose": "As today, plus the optional repository view.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<T>",
+            "meaning": "As today."
+          },
+          "errors": [
+            {
+              "type": "RepositoryViewUnsupportedError",
+              "condition": "A view is given to a provider or policy that cannot enforce it, anything but claude with the strict policy and the local provider included, or a path of the view holds '?', '{', '}' or a backslash."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Without a view, behaviour is exactly today's.",
+            "With a view, claude is also given one deny rule for the registered repository's spelled path and one for its resolved path when that differs, each passed as its own argument and written Read(//<absolute path>/**) so that it begins with two slashes, as Read(//home/u/repo/**) for /home/u/repo, with ( ) [ ] and * in the path escaped by a backslash.",
+            "With a view, the session's insrc server is told the view and the registered repository."
+          ]
+        },
+        {
+          "name": "forwardStep",
+          "signature": "forwardStep(tool: StepToolName, rawArgs: unknown, extra?: ForwardStepExtra, deps?: ForwardStepDeps): Promise<StepMcpEnvelope>",
+          "parameters": [
+            {
+              "name": "tool",
+              "type": "StepToolName",
+              "purpose": "The step tool.",
+              "optional": false
+            },
+            {
+              "name": "rawArgs",
+              "type": "unknown",
+              "purpose": "The client's arguments, validated by the daemon; for a session with a view, already translated.",
+              "optional": false
+            },
+            {
+              "name": "extra",
+              "type": "ForwardStepExtra",
+              "purpose": "As today.",
+              "optional": true
+            },
+            {
+              "name": "deps",
+              "type": "ForwardStepDeps",
+              "purpose": "As today; the view's registered repository is given as cwd and envRepo.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<StepMcpEnvelope>",
+            "meaning": "As today; for a session with a view, translated."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "An insrc server started with a repository view turns copy paths in the arguments of an analyze call into repository paths, leaving the state token untouched, before its refusal of unconverted repositories reads them, and gives that refusal the registered repository as the fallback, so the check judges the registered repository and never the copy.",
+            "It forwards the call as the registered repository and turns every repository path in the reply and its progress frames into the copy's path, marking one the copy does not hold as out of scope.",
+            "A view that cannot be read refuses every analyze call; none is forwarded untranslated.",
+            "Without a view nothing changes."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "SnapshotRequest, LeftOutKind, LeftOutPath, NamedFile, ReviewSnapshot, SnapshotBuilder, SnapshotBuilderFactory",
+        "change": "new",
+        "details": "The sc13 types exactly as sketched, in a new review-snapshot module.",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:342-406",
+          "src/workflow/security-review/run-security-review.ts:205-292"
+        ]
+      },
+      {
+        "entity": "snapshot folder",
+        "change": "new",
+        "details": "One folder per review under the daemon's temporary folder, named with the prefix 'review-snapshot-', holding the copy's root beside a small owner record naming the process that made it and the repository, used to remove abandoned copies of this kind only.",
+        "callSites": [
+          "src/workflow/security-review/audit-workspace.ts:401-434",
+          "src/shared/paths.ts:51",
+          "src/daemon/tools/git-isolation.ts:11-28"
+        ]
+      },
+      {
+        "entity": "repository view, path translation and the order of checks in the session's insrc server",
+        "change": "new",
+        "details": "The pair of registered repository and copy root, with one shared translation used by the snapshot and by the insrc server of a review session. In that server the translation comes first in the forwarding path, ahead of the unconverted-repository refusal, which keeps its rules and now sees repository paths.",
+        "callSites": [
+          "src/mcp/server.ts:218-262",
+          "src/mcp/server.ts:255-275",
+          "src/daemon/repo-schema-guard.ts:25-49",
+          "src/mcp/forward-step.ts:116-150"
+        ]
+      },
+      {
+        "entity": "ReadOnlySessionOpts",
+        "change": "field-add",
+        "details": "An optional repository view on the declared options. Existing callers give none and keep today's session arguments. The local provider refuses a view.",
+        "callSites": [
+          "src/shared/types.ts:243-266",
+          "src/agent/providers/ollama.ts:785",
+          "src/agent/providers/cli-provider.ts:143-189",
+          "src/agent/providers/cli-provider.ts:856-875",
+          "src/agent/providers/capability-qualification.ts:18-38"
+        ]
+      },
+      {
+        "entity": "SecurityReviewReport",
+        "change": "field-add",
+        "details": "Three fields are added: scope: { readonly commit: string; readonly named: readonly NamedFile[]; readonly leftOut: readonly LeftOutPath[]; readonly identity: string }, outOfScopeFindings: readonly SecurityFinding[] and unconfirmedFindingIds: readonly string[]. The report object's scope holds the whole left-out list; only the markdown caps it at 200 entries and states the full count.",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:56-73"
+        ]
+      },
+      {
+        "entity": "what a review is pinned to",
+        "change": "invariant-change",
+        "details": "Today the rounds read the live checkout and the review refuses when its content identity moves. They now read the copy, so nothing needs re-verifying and the receipt identity comes from the copy. The previous collector's own instability refusal is kept while it is still used.",
+        "callSites": [
+          "src/workflow/security-review/run-security-review.ts:84-101",
+          "src/workflow/security-review/run-security-review.ts:205-292",
+          "src/workflow/security-review/content-identity.ts:100-156"
+        ]
+      },
+      {
+        "entity": "named files that are gone",
+        "change": "invariant-change",
+        "details": "Today a missing target is refused as unreachable. A target that the latest commit holds is now a deletion in scope; one neither present nor committed is still refused. The previous collector, which reads every target it is given, is given only those that exist.",
+        "callSites": [
+          "src/workflow/security-review/handle-security-review-step.ts:160-188",
+          "src/workflow/security-review/handle-security-review-step.ts:313-340",
+          "src/workflow/security-review/collect-dependency-advisories.ts:655-668"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc13",
+        "role": "implements",
+        "howDetails": "Implements the builder, its factory and the snapshot with path translation and removal, and moves the security review's rounds, report and analyze session onto it. The builder asks no registration, so a caller such as the acceptance suite can give it a temporary repository."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The folder is not in a git working tree, or its repository has no commit yet.",
+          "detection": "Asking git for the working tree and resolving HEAD to a commit fail.",
+          "response": "SnapshotRefusedError saying a review needs a git repository with at least one commit; nothing is left on disk.",
+          "userImpact": "The user commits first.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The repository's path holds a character the read-blocking rule cannot be relied on for.",
+          "detection": "The spelled and resolved paths are checked for '?', '{', '}' and backslash before anything is made, and again by the provider before a session starts.",
+          "response": "SnapshotRefusedError naming the character; the provider answers RepositoryViewUnsupportedError.",
+          "userImpact": "Such a repository cannot be reviewed under that path; nothing runs that could read the live checkout.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The temporary folder lies inside the repository, or the repository contains the daemon's home.",
+          "detection": "Both folders are compared by spelled and resolved path before anything is made.",
+          "response": "SnapshotRefusedError naming both folders.",
+          "userImpact": "Such a repository cannot be reviewed from that place.",
+          "recoverable": false
+        },
+        {
+          "scenario": "git fails or the disk fills while objects are written.",
+          "detection": "A git process exits non-zero or ends early, or a write raises.",
+          "response": "SnapshotFailedError with the step and the cause; the partial folder is removed.",
+          "userImpact": "The review does not run; the user frees space or repairs the repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A tree entry or a submodule name would write or read outside its place.",
+          "detection": "Each entry's segments and its parent entries are checked before writing, and each submodule name is checked against git's rule before any store is looked for.",
+          "response": "SnapshotRefusedError naming the entry or the name.",
+          "userImpact": "A crafted commit cannot be reviewed, and cannot write or read outside the copy and the repository's own stores.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A named file is being written while it is read.",
+          "detection": "Its size or modification time differs after the read from before it.",
+          "response": "Read again, up to three times, then SnapshotRefusedError naming the file.",
+          "userImpact": "The user retries once the writer is done.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A named path is a directory, leaves the repository, lies in git data, is reached through a link in the working tree, is neither a regular file nor a link, is a link resolving outside the repository, or is neither present nor committed.",
+          "detection": "Lexical checks, a look at each folder above it and at the path itself without following links, and a lookup in the commit.",
+          "response": "Refused with the path and the reason, by the step's existing target errors where they apply.",
+          "userImpact": "The user names the file by its real path or corrects the request.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Submodule, large-file or partial-clone content is not on this machine, or a submodule's store lies somewhere other than the places git keeps it.",
+          "detection": "The object store does not have the object, neither the submodule's own .git folder nor a modules place under the repository's git folders holds its store, or the stored large file is absent or fails its hash.",
+          "response": "Not written; listed as content-unavailable with the command that fetches it, or git submodule absorbgitdirs for a store kept elsewhere.",
+          "userImpact": "The report names what was not reviewed and how to make it reviewable; no store at an unexpected place is read.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Listing the left-out content fails.",
+          "detection": "A git listing exits non-zero, or a tracked file cannot be read for comparison.",
+          "response": "A failed listing fails the build; a single unreadable file is listed as uncommitted-change saying it could not be compared.",
+          "userImpact": "A review never claims a scope it could not work out.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The code pass is asked for with a provider that cannot enforce the view.",
+          "detection": "The provider kind and policy are checked before any process starts.",
+          "response": "RepositoryViewUnsupportedError; no session starts and no unprotected session is tried instead.",
+          "userImpact": "The user configures a claude security model.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The session's insrc server gets a view it cannot read.",
+          "detection": "The view is parsed and its two folders checked when the server starts.",
+          "response": "Every analyze call returns an error envelope; nothing is forwarded.",
+          "userImpact": "The round works from file reads alone.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An analyze call fails, is refused for an unconverted repository, or the reply is not the expected shape.",
+          "detection": "The server's refusal, the daemon's error envelope, or text that does not parse.",
+          "response": "The error text and any unparsed text are translated the same way as a reply; the refusal speaks of the registered repository, which it judged.",
+          "userImpact": "An error message never hands the round a live path.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The review fails or is cancelled after the copy was made.",
+          "detection": "The step's cleanup runs whenever control leaves the review.",
+          "response": "The copy is removed and the original error or cancellation is what the caller gets.",
+          "userImpact": "No copy is left behind.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The copy cannot be removed, or the daemon stops mid-review.",
+          "detection": "Removal raises; or a later build finds a folder with the builder's prefix whose owner process no longer runs.",
+          "response": "Logged with the folder; a later build removes it.",
+          "userImpact": "A copy may remain on disk, owner-only, until the next review.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A request naming committed files with no changes at all.",
+          "expected": "The copy is the commit; the named files are listed with their digests and nothing is left out for changes."
+        },
+        {
+          "input": "A named file that is new and uncommitted, or ignored, or an uncommitted lockfile.",
+          "expected": "It is in the copy; other uncommitted or ignored content is not."
+        },
+        {
+          "input": "An uncommitted lockfile that is not named.",
+          "expected": "Not in the copy; listed as uncommitted-change."
+        },
+        {
+          "input": "A named file that has been deleted.",
+          "expected": "Removed from the copy, listed with a null digest, shown to the code pass as deleted, not freshness-checked and not given to the previous collector, so the review runs."
+        },
+        {
+          "input": "A request whose named files have all been deleted.",
+          "expected": "The previous collector is given an empty list and the review runs."
+        },
+        {
+          "input": "A folder committed as a link that is now a real folder holding a named file.",
+          "expected": "The copy gets a real folder with the named file; the committed link is not written and is listed."
+        },
+        {
+          "input": "A named file where the commit holds a folder, or a named path below a place the commit holds a file.",
+          "expected": "The named file is written; the displaced committed entries are listed."
+        },
+        {
+          "input": "A named path below a folder that is a link in the working tree.",
+          "expected": "Refused, even when the link leads inside the repository."
+        },
+        {
+          "input": "A tracked file replaced by a pipe, and an untracked socket.",
+          "expected": "Neither is opened; each is listed as not a regular file."
+        },
+        {
+          "input": "An untracked, unignored folder holding its own .git.",
+          "expected": "One uncommitted-change entry for the folder with a trailing '/'; its content is not read."
+        },
+        {
+          "input": "A file with staged and then further unstaged edits, not named.",
+          "expected": "One uncommitted-change entry; the copy holds the committed bytes."
+        },
+        {
+          "input": "A rename that is not committed, with neither name given.",
+          "expected": "The copy holds the old name; both paths are listed."
+        },
+        {
+          "input": "A committed link pointing outside the repository.",
+          "expected": "Written as committed, for the walk's link rules to judge; reading through it is subject to the same permissions as today."
+        },
+        {
+          "input": "A committed absolute link pointing into the repository.",
+          "expected": "Written as pointing at the same place in the copy."
+        },
+        {
+          "input": "Line-ending conversion or large-file tracking in use.",
+          "expected": "Unchanged files are not listed as changed."
+        },
+        {
+          "input": "A submodule that is initialised, one nested inside it, and one never initialised.",
+          "expected": "The first two are written from local stores; the third is listed as content-unavailable."
+        },
+        {
+          "input": "A submodule added from a repository already in the working tree, which keeps its own .git folder.",
+          "expected": "It is written from that store."
+        },
+        {
+          "input": "A submodule initialised in a linked working tree, whose store lies under that tree's own git folder.",
+          "expected": "It is written from that store."
+        },
+        {
+          "input": "A submodule whose .git file points to a store outside the modules places.",
+          "expected": "Not read; listed as content-unavailable naming git submodule absorbgitdirs."
+        },
+        {
+          "input": "A repository with export-ignore, filters and hooks configured.",
+          "expected": "None runs and every committed file is in the copy as stored."
+        },
+        {
+          "input": "A linked worktree registered as the repository, or a repository folder below the top of its working tree.",
+          "expected": "Its own HEAD and working files are used; for a folder below the top, the copy holds only what lies under it."
+        },
+        {
+          "input": "A temporary git repository that was never registered, given to the builder directly.",
+          "expected": "The copy is built as for any repository."
+        },
+        {
+          "input": "Two reviews of the same repository at the same time, beside an audit folder and a tooling session folder.",
+          "expected": "Each review has its own folder and identity; no build removes another running process's folder or a folder of another kind."
+        },
+        {
+          "input": "A repository path with spaces, commas, parentheses, brackets or '*'.",
+          "expected": "The deny rule is escaped where needed and blocks the checkout; path translation still replaces the repository prefix."
+        },
+        {
+          "input": "More than 200 left-out paths.",
+          "expected": "The report object lists every one; the markdown shows 200 and states the full count."
+        },
+        {
+          "input": "The session's analyze step call names the copy as its repository while the copy carries no schema marker.",
+          "expected": "The argument is translated before the check, so a converted registered repository is not refused."
+        },
+        {
+          "input": "A graph answer naming a file added after the copy was made, and one in another registered repository.",
+          "expected": "The first is shown as out of scope; the second is left as it is, and a finding on either is out of scope."
+        },
+        {
+          "input": "A finding naming a line beyond the end of the copied file.",
+          "expected": "That location does not confirm; a finding with no other confirming location is listed as out of scope."
+        },
+        {
+          "input": "A finding with no file location.",
+          "expected": "Kept and marked as not confirmed against the copy."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "An unregistered repository is refused by the review step before any file is touched, on fresh and resumed requests.",
+          "source": "c1"
+        },
+        {
+          "text": "A stale index for a named file still pauses with confirm_wait, and a degraded run is still recorded as degraded.",
+          "source": "c1"
+        },
+        {
+          "text": "Round receipts, checkpoints and the REVIEW record are written in the registered repository, and a failed round still records its failing receipt.",
+          "source": "c2"
+        },
+        {
+          "text": "An unavailable security model is refused with no fallback, and a provider that cannot enforce the strict policy never starts.",
+          "source": "c3"
+        },
+        {
+          "text": "The review session loads user-level settings only and only the insrc server's two analyze tools.",
+          "source": "c3"
+        },
+        {
+          "text": "Read-only sessions of other callers start with exactly today's arguments.",
+          "source": "c3"
+        },
+        {
+          "text": "A step call on an unconverted repository is still refused by the insrc server, and a call carrying only a state token is still not checked against a fallback.",
+          "source": "c4"
+        },
+        {
+          "text": "git is read with the isolated environment, and temporary folders are owner-only and outside the repository.",
+          "source": "c5"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The copy's contents, left-out list, identity, translation and removal over temporary git repositories.",
+          "subjects": [
+            "The copy holds the commit's raw bytes, executable bits and links, with export-ignore, filters and hooks configured and none of them run",
+            "Named files: modified, new, ignored, uncommitted lockfile, deleted, a named link, and a file changing while read",
+            "No write goes through a link: a committed link above a named path is replaced by a real folder, a named file displaces a committed file or folder, and a marker outside the copy is never written",
+            "A named path below a working-tree link, a named pipe and a named folder are refused",
+            "The left-out list: staged, unstaged, deleted, renamed and untracked paths, a pipe and a socket never opened, an untracked nested repository as one entry, ignored folders and links by .gitignore only, line-ending and large-file cases not listed",
+            "Submodules: present, nested and missing; one keeping its own .git folder and one initialised in a linked working tree written from those stores; one whose .git file points elsewhere listed as unavailable with the absorbgitdirs command; an unsafe submodule name refused",
+            "Large files present, missing and with a wrong hash; a partial clone; a case collision on a stand-in file system",
+            "Unsafe entries and entries beneath links are refused and nothing is written outside the copy",
+            "A temporary repository that was never registered is copied, a folder below the top of a working tree copies only its part, and a path holding '?', '{', '}' or a backslash is refused",
+            "Identity is stable across request order and changes with the commit or a named file",
+            "toSnapshotPath and toRepositoryPath, including a neighbouring folder with a longer name and the resolved spelling",
+            "remove is idempotent and follows no link; abandoned copies of dead processes are removed, a live one, an audit folder, a tooling folder and a recent folder without a record are kept",
+            "A cancelled and a failed build leave nothing",
+            "The shared translation: arguments in, replies and error text out, the state token untouched, out-of-scope marking",
+            "Finding confirmation: held file and line, line beyond the end, not held, no location",
+            "The report object holds more than 200 left-out paths whole while its markdown shows 200 and the full count",
+            "The session arguments with and without a view: each deny rule its own argument, beginning with two slashes, characters escaped; the refusal for other providers, the local provider, other policies and unreliable characters"
+          ],
+          "fixturesNeeded": [
+            "Temporary git repositories with submodules of each store kind, a linked working tree, large-file pointers and local stores, links, ignore files, attributes, filters, hooks, a pipe and a socket"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "The step handler, the review and the session's insrc server on a copy, with a stand-in model and daemon.",
+          "subjects": [
+            "A review over committed and uncommitted named files reports the commit, the named files and the left-out list, and its code pass runs in the copy",
+            "A request naming a deleted committed file beside a present one, and one naming only deleted files, complete with the real previous collector over a temporary repository without manifests, which is given only the files that exist",
+            "Files changed, added and removed in the repository during both rounds leave what the rounds read and the report's scope unchanged, and the review does not refuse for it",
+            "The insrc server started with a view forwards analyze calls as the registered repository and returns only copy paths; with a broken view it forwards nothing",
+            "An analyze step call naming a copy that has no schema marker is forwarded for a converted registered repository, and an unconverted registered repository is still refused",
+            "A stale named file still returns confirm_wait; both answers lead to a copy made afterwards; a deleted committed file does not pause or refuse",
+            "The review step still refuses an unregistered repository before the builder is called",
+            "A repository with its own security model setting is reviewed with it",
+            "After done, a round failure, a cancellation and a collector refusal the copy is gone and the repository's status differs only by the review's records",
+            "The copy never appears in the repository registry or the index"
+          ],
+          "fixturesNeeded": [
+            "A scripted read-only session",
+            "A stand-in daemon stream answering analyze calls with repository paths",
+            "A temporary repository registered in the test's own daemon state"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "The exports match sc13 and existing callers are unaffected.",
+          "subjects": [
+            "The exported types match the sc13 sketch",
+            "The report's scope, outOfScopeFindings and unconfirmedFindingIds have the stated names and types",
+            "Read-only sessions without a view build today's arguments",
+            "An insrc server without a view forwards and refuses exactly as today"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "The real claude session and a large repository.",
+          "subjects": [
+            "With INSRC_LIVE_TESTS, a real claude read-only session with a view is refused a live file, a link into the repository and a search over it, and reads the copy, for repository paths with spaces, commas, parentheses, brackets and '*'",
+            "With INSRC_LIVE_TESTS, a real code round's analyze call returns only copy paths",
+            "The time to copy a repository of 50,000 files is measured against the five minute target and recorded"
+          ],
+          "fixturesNeeded": [
+            "An installed claude CLI",
+            "A generated repository of 50,000 files"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac53",
+          "provingTests": [
+            "The copy holds the commit's raw bytes, executable bits and links, with export-ignore, filters and hooks configured and none of them run",
+            "Named files: modified, new, ignored, uncommitted lockfile, deleted, a named link, and a file changing while read",
+            "A review over committed and uncommitted named files reports the commit, the named files and the left-out list, and its code pass runs in the copy",
+            "A request naming a deleted committed file beside a present one, and one naming only deleted files, complete with the real previous collector over a temporary repository without manifests, which is given only the files that exist",
+            "Submodules: present, nested and missing; one keeping its own .git folder and one initialised in a linked working tree written from those stores; one whose .git file points elsewhere listed as unavailable with the absorbgitdirs command; an unsafe submodule name refused"
+          ]
+        },
+        {
+          "criterionId": "ac54",
+          "provingTests": [
+            "Files changed, added and removed in the repository during both rounds leave what the rounds read and the report's scope unchanged, and the review does not refuse for it",
+            "With INSRC_LIVE_TESTS, a real claude read-only session with a view is refused a live file, a link into the repository and a search over it, and reads the copy, for repository paths with spaces, commas, parentheses, brackets and '*'"
+          ]
+        },
+        {
+          "criterionId": "ac55",
+          "provingTests": [
+            "The left-out list: staged, unstaged, deleted, renamed and untracked paths, a pipe and a socket never opened, an untracked nested repository as one entry, ignored folders and links by .gitignore only, line-ending and large-file cases not listed",
+            "A review over committed and uncommitted named files reports the commit, the named files and the left-out list, and its code pass runs in the copy",
+            "The report object holds more than 200 left-out paths whole while its markdown shows 200 and the full count"
+          ]
+        },
+        {
+          "criterionId": "ac56",
+          "provingTests": [
+            "The shared translation: arguments in, replies and error text out, the state token untouched, out-of-scope marking",
+            "Finding confirmation: held file and line, line beyond the end, not held, no location",
+            "The insrc server started with a view forwards analyze calls as the registered repository and returns only copy paths; with a broken view it forwards nothing",
+            "An analyze step call naming a copy that has no schema marker is forwarded for a converted registered repository, and an unconverted registered repository is still refused",
+            "The copy never appears in the repository registry or the index"
+          ]
+        },
+        {
+          "criterionId": "ac57",
+          "provingTests": [
+            "A stale named file still returns confirm_wait; both answers lead to a copy made afterwards; a deleted committed file does not pause or refuse"
+          ]
+        },
+        {
+          "criterionId": "ac58",
+          "provingTests": [
+            "A repository with its own security model setting is reviewed with it (that its permission, required coverage and advisory settings apply to the copy is proven by the audit Story)"
+          ]
+        },
+        {
+          "criterionId": "ac59",
+          "provingTests": [
+            "A cancelled and a failed build leave nothing",
+            "remove is idempotent and follows no link; abandoned copies of dead processes are removed, a live one, an audit folder, a tooling folder and a recent folder without a record are kept",
+            "After done, a round failure, a cancellation and a collector refusal the copy is gone and the repository's status differs only by the review's records"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "A security review reads the live checkout: after pausing on a stale index for the named files, it runs the dependency collector and both code rounds over the repository, pins the targets with a content identity that it recomputes before each round and before persisting, and refuses when that identity moves. The code round's session starts in the repository and its analyze calls answer with repository paths; the session's insrc server refuses a step call on an unconverted repository from its raw arguments. A target that no longer exists is refused, and the collector reads every target it is given.",
+      "stateAfter": "The review makes a private copy of the latest commit plus the named files, runs both rounds on it, states the scope and what was left out, takes receipt identity from the copy and removes it afterwards. The session is denied the live checkout and gets analyze answers in copy paths, its arguments translated before the unconverted-repository refusal reads them. A deleted committed file is a valid target. The dependency collector still reads the live checkout, given only the named files that exist, until the audit runner replaces it.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the review-snapshot module with the builder, left-out listing, identity, translation and removal, with its tests. Nothing uses it yet.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the optional repository view to the declared read-only session options, the deny rule and the view given to the session's insrc server, refusing it for other providers and unreliable path characters; existing callers are unchanged.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Make the insrc server started with a view translate analyze calls before its unconverted-repository refusal and forward them through the translation.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Move the code pass, round hooks and review onto the snapshot: confirm findings against it, add the scope to the report and markdown, derive receipt identity from it and remove the live identity re-verification.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Make the step handler create and remove the copy around the review, accept a deleted committed file as a target and give the previous collector only the named files that exist.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "Run the live session check and measure the copy of a large repository.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The security review tool's request and its two replies keep their shape; the report gains the scope, outOfScopeFindings and unconfirmedFindingIds fields, and its markdown gains a scope section. runSecurityReview, the round hooks and the code pass change signature, and every caller is in the repository and changes with them. Receipt identities derived from content differ from earlier ones for the same files, so earlier standalone records are not continued; nothing stored is rewritten. A model selection that is not claude can no longer run the code pass, which in practice was already the case, and a repository whose path holds '?', '{', '}' or a backslash can no longer be reviewed. The insrc server and read-only sessions behave as before when no view is given.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Write raw objects into a plain folder, and translate paths in the session's own analyze server",
+        "oneLineSummary": "A folder without git metadata, written object by object; the review session's insrc child rewrites paths in and out.",
+        "approach": "The builder lists the commit's tree and writes each object's raw bytes into an owner-only folder under the daemon's temporary folder, then writes the named files as they are now, and lists left-out content by reading names and bytes without any git command that can run a filter. The review rounds and report take the snapshot. The code round's session starts in the copy with a deny rule over the live checkout, and its insrc server child is told the copy's view, forwards analyze calls as the registered repository and rewrites paths in requests and answers.",
+        "pros": [
+          "Meets the snapshot contract with no repository code or filter running.",
+          "The daemon's analyze handlers and step protocol are unchanged: translation lives in the one process that serves the review session.",
+          "Reuses the isolated git environment, the temporary folder pattern and the existing read-only session."
+        ],
+        "cons": [
+          "Writing and comparing files one by one is the review's own code to get right.",
+          "Translation works on the text of answers, so paths written in an unusual form can escape marking; findings still have to be confirmed against the copy."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Let git make the copy",
+        "oneLineSummary": "A detached worktree, a local clone or an archive of the commit, with the named files copied over it.",
+        "approach": "The builder asks git for a worktree, a clone or an archive of the latest commit in a temporary folder, copies the named files over it and removes it afterwards. Translation of analyze paths is as in the first shape.",
+        "pros": [
+          "Far less materialisation code, and git handles links, modes and case clashes."
+        ],
+        "cons": [
+          "A worktree or clone runs checkout filters and writes into the repository's git data, and an archive applies export rules that drop or rewrite files.",
+          "A worktree was ruled out by the recorded decision on how the snapshot is built."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A worktree or clone runs checkout filters without permission and writes into the repository's git data, against k4 and ac59; an archive applies export rules that change the content, against ac53; and a worktree was ruled out by the recorded decision."
+      },
+      {
+        "id": "a3",
+        "name": "Plain folder, with the daemon translating paths",
+        "oneLineSummary": "The same copy, but the step protocol carries the copy's view and the daemon's analyze handlers translate.",
+        "approach": "The folder is written as in the first shape. The session's insrc child passes the copy's view in the context of each forwarded call, and the daemon's analyze handlers resolve the registered repository, map incoming paths and rewrite their own results before answering.",
+        "pros": [
+          "Handlers can translate structured paths before they become prose."
+        ],
+        "cons": [
+          "Changes the step protocol and every analyze handler for one caller, and an older daemon would silently ignore the view and answer with live paths.",
+          "Each new analyze output has to remember to translate."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Translating in the daemon changes the step protocol and every analyze handler for one caller, and a daemon that ignores the view would answer with live paths, leaving ac56 and k19 only partly met."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "snapshot-review",
+      "narrative": "The order of a review on a copy: the copy is made after the freshness pause and the model choice, the code round reads only the copy and asks the registered repository's graph through the session's own insrc server, and the copy is removed at the end.",
+      "participants": [
+        {
+          "id": "handler",
+          "label": "Step handler",
+          "description": "Authorises the request, pauses on a stale index and owns the copy's lifetime."
+        },
+        {
+          "id": "builder",
+          "label": "Snapshot builder",
+          "description": "Writes the copy from raw objects and the named files."
+        },
+        {
+          "id": "review",
+          "label": "Security review",
+          "description": "Runs both rounds, confirms findings and writes the record."
+        },
+        {
+          "id": "session",
+          "label": "Read-only claude session",
+          "description": "Reads the copy; denied the live checkout."
+        },
+        {
+          "id": "insrc",
+          "label": "Session's insrc server",
+          "description": "Translates analyze requests and answers."
+        },
+        {
+          "id": "daemon",
+          "label": "Daemon analyze",
+          "description": "Answers from the registered repository's graph."
+        }
+      ],
+      "messages": [
+        {
+          "from": "handler",
+          "to": "handler",
+          "label": "admission, freshness pause and model choice",
+          "kind": "call",
+          "description": "Registration is checked here, not by the builder."
+        },
+        {
+          "from": "handler",
+          "to": "builder",
+          "label": "create(repository, named files)",
+          "kind": "call",
+          "description": "Files, then named files, then links."
+        },
+        {
+          "from": "builder",
+          "to": "handler",
+          "label": "snapshot with scope and identity",
+          "kind": "return",
+          "description": "Everything left out is listed."
+        },
+        {
+          "from": "handler",
+          "to": "review",
+          "label": "run with the snapshot",
+          "kind": "call",
+          "description": "Both rounds run on the copy."
+        },
+        {
+          "from": "review",
+          "to": "session",
+          "label": "code pass in the copy, with the view",
+          "kind": "call",
+          "description": "The live checkout is denied."
+        },
+        {
+          "from": "session",
+          "to": "insrc",
+          "label": "analyze, in copy paths",
+          "kind": "call",
+          "description": "Translated before any check reads the arguments."
+        },
+        {
+          "from": "insrc",
+          "to": "daemon",
+          "label": "forward as the registered repository",
+          "kind": "call",
+          "description": "The copy is never indexed."
+        },
+        {
+          "from": "daemon",
+          "to": "insrc",
+          "label": "answer in repository paths",
+          "kind": "return",
+          "description": "From the working branch's graph."
+        },
+        {
+          "from": "insrc",
+          "to": "session",
+          "label": "answer in copy paths, out of scope marked",
+          "kind": "return",
+          "description": "Errors are translated too."
+        },
+        {
+          "from": "session",
+          "to": "review",
+          "label": "findings",
+          "kind": "return",
+          "description": "Confirmed against the copy before reconciliation."
+        },
+        {
+          "from": "review",
+          "to": "handler",
+          "label": "report with confirmed findings and scope",
+          "kind": "return",
+          "description": "Records are written in the registered repository."
+        },
+        {
+          "from": "handler",
+          "to": "builder",
+          "label": "remove the copy",
+          "kind": "call",
+          "description": "In every ending."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic is built.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S010/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/security-review/handle-security-review-step.ts:353",
+      "quotedText": "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:269",
+      "quotedText": "await verifyContentIdentityMatch(repoPath, targets, opts.advisoryEvidence);"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/agent/providers/cli-provider.ts:148",
+      "quotedText": "export const READ_ONLY_SESSION_ANALYZE_TOOLS: readonly string[] = ['mcp__insrc__insrc_analyze', 'mcp__insrc__insrc_analyze_step'];"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/mcp/server.ts:263",
+      "quotedText": "const refusal = tool === 'insrc_analyze' ? undefined : repoSchemaRefusalOfInput(rawArgs);"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/tools/git-isolation.ts:11",
+      "quotedText": "export function gitEnvironment(): NodeJS.ProcessEnv {"
+    },
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:20",
+      "quotedText": "**No indexing of snapshots.** The code on the working branch is already indexed."
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:160",
+      "quotedText": "- The read-blocking rule given to the review session must be written `Read(//<absolute path>/**)`."
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/workflow/security-review/collect-dependency-advisories.ts:665",
+      "quotedText": "const contentIdentity = await computeContentIdentity(repoPath, targets);"
+    },
+    {
+      "id": "c11",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:164",
+      "quotedText": "- Where git keeps a submodule's store (observed 2026-12-04, git 2.53.0): a repository that already"
+    }
+  ]
+}

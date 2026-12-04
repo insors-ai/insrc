@@ -132,3 +132,36 @@ packages only, git and tarball sources not checked) are unchanged.
   repository is written within 5 minutes, and a gather of it completes within 60 seconds.
 - Submodule and large-file content is taken from what is on the machine; what is missing
   stops the review and says how to fetch it.
+
+## Checked while redoing the Story designs (2026-12-04)
+
+- The advisory service's batch query accepts a package name without a version: observed with
+  well-known public package names. This closes the first item under "Not yet verified".
+
+## Settled with the Story designs (2026-12-04)
+
+22. **Fixed skipped folders:** `node_modules`, `.venv` and `__pycache__` are never entered, even
+    when they hold committed files. Each is named in the report and does not stop the review.
+    Accepted: code added or edited in a committed copy is not seen by the dependency audit.
+23. **Local services:** on Linux and WSL2 the shared network also exposes the machine's abstract
+    local sockets and loopback services to permitted project tools. Accepted; no separate network.
+24. **macOS leftover programs:** macOS is switched on once its other protections are proven, even
+    if a program that deliberately detaches and leaves the private copy survives cleanup. It stays
+    inside the sandbox. Accepted on macOS only, as an exception to "cancelling ends a running
+    project tool", and the limit is stated to the user.
+25. **Tools installed in a home folder:** the sandbox may read, read-only, only the one folder that
+    holds the installed tool version (the parent of its `bin` folder, otherwise the folder holding
+    the program), never a folder that lies directly under a home folder. The rest of home stays
+    hidden. Accepted as an exception to "project tooling cannot read home folders"; anything stored
+    inside that one folder can be read.
+
+## Cross-review of the Story designs (2026-12-04)
+
+- The read-blocking rule given to the review session must be written `Read(//<absolute path>/**)`.
+  Observed: with one leading slash it blocks nothing. Observed: with each rule passed as its own
+  argument, paths with spaces or commas are blocked, and parentheses, brackets and `*` are blocked
+  when escaped with a backslash. A path containing `?` was not blocked when escaped.
+- Where git keeps a submodule's store (observed 2026-12-04, git 2.53.0): a repository that already
+  existed in the working tree and was added as a submodule keeps its own `.git` folder there, with
+  nothing under the enclosing `.git/modules`; in a linked working tree a submodule's store lies
+  under that tree's own git folder (`worktrees/<name>/modules/<submodule>`).

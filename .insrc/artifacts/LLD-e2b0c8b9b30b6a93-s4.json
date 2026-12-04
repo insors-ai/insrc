@@ -1,0 +1,805 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796379811246-kcd6j3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T10:28:51.904Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 309189,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s4",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "e32310a47b3700ff432e09789bc418b60c84ecd2b37aaf495f623749ccfe257b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Decide when required coverage is missing",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "e49097eda519a6eeabd7279f8cf497f9e470f3fdc4ee38b7ceddb7c51466bccf",
+        "at": "2026-12-04T10:28:56.107Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "This Story builds the one rule that decides whether a review's coverage is complete or must stop, naming each thing that is missing and what would resolve it; declared limits such as private packages and skipped folders are listed and do not stop. It adds the per-repository setting in which a user declares files that must be covered, empty by default, and a 'Review' settings group shown in the terminal interface, the VS Code page and the JetBrains section. Nothing in a review calls the rule yet."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc7",
+          "name": "Stop decision and required coverage",
+          "purpose": "The one rule that turns a coverage ledger into complete or a named stop, and the per-repo setting that declares required coverage.",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c6"
+          ],
+          "interfaceSketch": "interface RequiredCoverageSetting { readonly paths: readonly string[] }   // default []\ninterface RequiredCoverageSettingReader { read(repoPath: string): RequiredCoverageSetting | SettingUnreadable }   // repoPath: the registered repository\ntype StopCause = Exclude<CoverageCause, 'declared-limit'> | 'required-coverage-missing' | 'setting-unreadable';\ninterface StopReason { readonly cause: StopCause; readonly subject: string; readonly path: string; readonly missing: string; readonly toResolve: string }\ntype CoverageDecision = { readonly kind: 'complete'; readonly limits: readonly CoverageEntry[] } | { readonly kind: 'stopped'; readonly stops: readonly StopReason[] };\ninterface StopEvaluator { evaluate(ledger: CoverageLedger, setting: RequiredCoverageSetting | SettingUnreadable): CoverageDecision }\ninterface StopRuleFactory { evaluator(): StopEvaluator; settingReader(): RequiredCoverageSettingReader }"
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language and the base types later Stories share, including its source file suffixes, the claim rule grammar, the read-only file view, the tooling session types, the shipped registry and the unreadable-setting marker.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];\n  readonly sourceSuffixes: readonly string[];      // e.g. '.ts'; files so named are never listed as unclaimed\n  readonly skipDirectoryNames: readonly string[];  // directory NAMES, never paths\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];      // regular-expression sources, matched against the repository-relative '/' path\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;         // sc3, same owner\n}\n// fileName: an exact case-sensitive name, or one leading '*' and a suffix. A name may appear in several rules; the first gives the default project kind.\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly auditable: boolean; readonly graphTimeoutMs: number }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;   // GraphOutcome: sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;  // reads the tool's files without following links\n  compareVersions?(a: string, b: string): VersionOrder;\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }   // runs in the project's directory\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }   // close ends anything running and is safe during a run\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }   // an abort ends the session\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }"
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what the ignore rules left out and the registry host of a dependency not checked.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ],
+          "interfaceSketch": "type CoverageCause =\n  | 'ecosystem-unrecognised' | 'ecosystem-not-audited'\n  | 'graph-not-established' | 'unit-failed' | 'walk-incomplete' | 'tooling-refused'\n  | 'advisory-unavailable' | 'version-uncomparable'\n  | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined' | 'ignored';\n// subject: the project kind; '<ecosystem>:<name>@<version>'; a marker's ecosystem id; or 'directory' | 'link' for a part not walked\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed'; readonly cause: CoverageCause; readonly notCheckedReason?: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string });\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly unclaimedFiles: readonly string[] }   // never a source file of a described language"
+        }
+      ],
+      "boundary": {
+        "storyId": "s4",
+        "owns": [
+          "sc7"
+        ],
+        "depends": [
+          "sc1",
+          "sc2"
+        ],
+        "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase B — gathering, report and stop rule",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "StopRuleFactory.evaluator",
+          "signature": "evaluator(): StopEvaluator",
+          "parameters": [],
+          "returns": {
+            "type": "StopEvaluator",
+            "meaning": "The stop rule, holding no state."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Two evaluators give the same decision for the same input."
+          ]
+        },
+        {
+          "name": "StopRuleFactory.settingReader",
+          "signature": "settingReader(): RequiredCoverageSettingReader",
+          "parameters": [],
+          "returns": {
+            "type": "RequiredCoverageSettingReader",
+            "meaning": "A reader of the required-coverage setting from the repository settings file."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The reader reads the file afresh on every call."
+          ]
+        },
+        {
+          "name": "StopEvaluator.evaluate",
+          "signature": "evaluate(ledger: CoverageLedger, setting: RequiredCoverageSetting | SettingUnreadable): CoverageDecision",
+          "parameters": [
+            {
+              "name": "ledger",
+              "type": "CoverageLedger",
+              "purpose": "Every coverage outcome of one audit.",
+              "optional": false
+            },
+            {
+              "name": "setting",
+              "type": "RequiredCoverageSetting | SettingUnreadable",
+              "purpose": "The repository's required-coverage declaration, or the fact that it could not be read.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "CoverageDecision",
+            "meaning": "'stopped' with every reason when anything requires a stop; otherwise 'complete' with the declared limits."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Every entry whose state is neither audited nor in-repository and whose cause is not 'declared-limit' gives a stop with that cause, its subject and path, a statement of what is missing and the entry's remedy.",
+            "Entries whose cause is 'declared-limit' never stop; in a complete decision each is listed as a limit, never as audited.",
+            "Every unclaimed file matching a declared pattern gives one stop with cause 'required-coverage-missing', that file as the path and the first matching pattern as the subject.",
+            "An unreadable setting gives a stop with cause 'setting-unreadable', subject 'requiredCoverage' and path '.', in addition to every other reason.",
+            "The rule never depends on which language an entry belongs to, and nothing turns it off.",
+            "Stops and limits are sorted by path, subject and cause, identical ones appear once, and the same inputs give the same decision."
+          ]
+        },
+        {
+          "name": "RequiredCoverageSettingReader.read",
+          "signature": "read(repoPath: string): RequiredCoverageSetting | SettingUnreadable",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository's path, as the key of its entry.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RequiredCoverageSetting | SettingUnreadable",
+            "meaning": "The declared patterns; an empty list when the file, the entry or the key is absent; the unreadable marker with a reason otherwise."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A file that cannot be read or parsed, a level of the wrong shape, a value that is not a string and a value holding an invalid pattern all give the unreadable marker, never an empty list.",
+            "The reader writes nothing."
+          ]
+        },
+        {
+          "name": "validateRepoSetting",
+          "signature": "validateRepoSetting(key: string, value: unknown, table?: readonly RepoFieldDef[]): RepoSettingCheck",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "string",
+              "purpose": "The setting being written; 'requiredCoverage' gains its own rule.",
+              "optional": false
+            },
+            {
+              "name": "value",
+              "type": "unknown",
+              "purpose": "The raw value received over the daemon protocol, unknown until checked here; null clears the key.",
+              "optional": false
+            },
+            {
+              "name": "table",
+              "type": "readonly RepoFieldDef[]",
+              "purpose": "The row table, as today.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "RepoSettingCheck",
+            "meaning": "Accepted, or refused with 'invalid-value' naming the pattern and the rule it breaks."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A requiredCoverage value is accepted only as a string within the existing length and control-character limits that holds at least one pattern, patterns separated by semicolons, none starting with '!' or '#', containing a backslash or having a '..' segment.",
+            "The reader applies the same rule, so what can be set can be read.",
+            "Every other key is checked as today."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "RequiredCoverageSetting, RequiredCoverageSettingReader, StopCause, StopReason, CoverageDecision, StopEvaluator, StopRuleFactory",
+        "change": "new",
+        "details": "The sc7 types exactly as sketched, in the language-coverage module, with the factory exported as stopRuleFactory. StopReason.missing names the cause in fixed words, the subject, the path, the language when there is one and the entry's detail, as raw values that a report writer makes safe when it shows them.",
+        "callSites": [
+          "src/workflow/config/repo-config-store.ts:109"
+        ]
+      },
+      {
+        "entity": "RepoConfigEntry.requiredCoverage",
+        "change": "field-add",
+        "details": "An optional string on the repository's own entry holding the declared patterns separated by semicolons. Absent means nothing is required. It has no global default.",
+        "callSites": [
+          "src/workflow/config/repo-config.ts:39-77",
+          "src/daemon/steps/build-step/command-setting.ts:36-47"
+        ]
+      },
+      {
+        "entity": "RepoFieldDef.group and the settings row table",
+        "change": "field-modify",
+        "details": "A row's group gains the value 'Review', and a local string row 'requiredCoverage' labelled 'Required coverage' is added in it after the policy rows, so the group's rows are contiguous and repo.settings.set can write the key. Today a row's group is Tracker or Build and the screens rely on that, which the next entry changes. The shared catalogue fixture and the row tests gain the new row. Rows other Stories add to the group go after it.",
+        "callSites": [
+          "src/config/repo-fields.ts:42-101",
+          "src/config/__tests__/fixtures/repo-fields-catalog.json",
+          "src/daemon/repo-settings.ts:452"
+        ]
+      },
+      {
+        "entity": "Review section on the three settings screens",
+        "change": "invariant-change",
+        "details": "Today the VS Code page keeps only Tracker and Build rows, and the JetBrains section puts every row that is not Build into the tracker block. The VS Code page gains a 'Review' section beside Tracker and Build that shows every row of the group with the text and select controls it already uses, posts edits the same way and stays open across a reload after a save as the Tracker section does. The JetBrains per-repository section gains a review block titled with the repository that shows the group's rows with its existing row controls, and the tracker block no longer takes them. The terminal screen already writes the group's heading. Tracker and Build rows are shown as before.",
+        "callSites": [
+          "vscode-plugin/src/panels/repo-config.ts:116-190",
+          "vscode-plugin/src/panels/webview-host.ts:131",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/settings/PerRepoSection.kt:241-282",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/settings/RepoTrackerModel.kt:63-90",
+          "src/cli/panes/RepoSettingsModal.tsx:100"
+        ]
+      },
+      {
+        "entity": "required-coverage pattern rule",
+        "change": "new",
+        "details": "Patterns follow gitignore grammar and are matched with regard to letter case, using the ignore dependency with its case folding switched off, against the repository-relative paths in the ledger's unclaimed files; spaces around a separator and empty segments are dropped. This is the one definition of required coverage, the same for every language: a file is required when it matches a declared pattern and no described language claims it or counts it as its source. The definition is written in the setting's description and in the daemon usage guide.",
+        "callSites": [
+          "src/indexer/file-filter.ts:41",
+          "package.json:55",
+          "docs/daemon.md:1494"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc7",
+        "role": "implements",
+        "howDetails": "Implements the evaluator, the setting reader and the factory, adds the setting key and its validation, and shows the Review group on all three screens."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Uses the SettingUnreadable marker for a setting that cannot be read, and relies on source files of described languages never being listed as unclaimed."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Reads each entry's state, cause, subject, path, detail and remedy, and the unclaimed files."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The repository settings file cannot be read or parsed, or a level of it has the wrong shape.",
+          "detection": "The reader uses the strict entry read, which reports the failure instead of returning an empty entry.",
+          "response": "The unreadable marker with the reason; the evaluator turns it into a 'setting-unreadable' stop beside every other reason.",
+          "userImpact": "A review never passes on a declaration it could not read, and the user is told to fix the file.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The stored value is not a string, or holds an invalid pattern, for example after a hand edit.",
+          "detection": "The reader applies the same pattern rule as the validator to the value it read.",
+          "response": "The unreadable marker naming the value or pattern; the decision stops.",
+          "userImpact": "A mistyped declaration is not silently ignored.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A value sent to be saved is invalid: empty, only separators, a leading '!' or '#', a backslash, a '..' segment, over the length limit or holding control characters.",
+          "detection": "validateRepoSetting splits the value and tests each segment and the whole before anything is written.",
+          "response": "Refused with 'invalid-value' naming the pattern and rule; the stored value stays.",
+          "userImpact": "The user sees on the settings screen why it was not saved.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A pattern passes the rule but the matcher rejects it or a path it is asked about.",
+          "detection": "Building the matcher and each match run inside a guard.",
+          "response": "The setting is treated as unreadable, giving a 'setting-unreadable' stop that names the pattern.",
+          "userImpact": "An unusable pattern stops the review instead of requiring nothing.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The daemon does not answer, or a settings screen cannot load the rows.",
+          "detection": "The screens' existing result checks report the failure.",
+          "response": "The screens show their existing unavailable message and no editable Review row.",
+          "userImpact": "A user cannot mistake missing rows for an empty declaration they can overwrite.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "An empty ledger and an empty setting.",
+          "expected": "Complete with no limits."
+        },
+        {
+          "input": "A ledger holding only private packages, git and tarball sources, an undetermined source and skipped folders and links.",
+          "expected": "Complete, each listed as a limit."
+        },
+        {
+          "input": "One unrecognised ecosystem marker.",
+          "expected": "Stopped, naming the ecosystem, the marker's path and what would support it."
+        },
+        {
+          "input": "A recognised project of a kind that is not auditable.",
+          "expected": "Stopped with cause 'ecosystem-not-audited'."
+        },
+        {
+          "input": "Two packages whose lookup was unavailable and one version that could not be compared.",
+          "expected": "Three stops, each naming the package."
+        },
+        {
+          "input": "A walk gap beside declared limits.",
+          "expected": "Stopped on the gap only; the limits are not stops."
+        },
+        {
+          "input": "A declared pattern '**/*.sql' with two unclaimed SQL files and one claimed by a language.",
+          "expected": "Two stops; the claimed file gives none."
+        },
+        {
+          "input": "A declared pattern naming source files of a registered language, such as '**/*.ts' with a TypeScript language registered.",
+          "expected": "No stop for those files: they are never listed as unclaimed."
+        },
+        {
+          "input": "A declared pattern naming files only inside a folder that was skipped.",
+          "expected": "No stop for them; the skipped folder is listed as a limit."
+        },
+        {
+          "input": "A pattern 'ops/*.SH' and a file ops/deploy.sh.",
+          "expected": "No match, because case counts."
+        },
+        {
+          "input": "Patterns 'db/' and '/Makefile', with spaces around the separator and a trailing semicolon.",
+          "expected": "Everything under db is required, only the root Makefile is required, and the spaces and empty segment are ignored."
+        },
+        {
+          "input": "A file matching two patterns.",
+          "expected": "One stop, naming the first pattern."
+        },
+        {
+          "input": "A broad pattern matching thousands of files.",
+          "expected": "One stop per file; bounding what is shown is the audit's work."
+        },
+        {
+          "input": "The key cleared with null.",
+          "expected": "Removed from the entry; nothing is required."
+        },
+        {
+          "input": "A repository entry that sets Tracker and Build keys but not requiredCoverage.",
+          "expected": "Read as no required coverage; the other keys are untouched."
+        },
+        {
+          "input": "A Review row of boolean or enum type added later.",
+          "expected": "Both IDE screens show it in the Review section with their select control."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Tracker and Build rows are validated, stored and shown as before on all three screens.",
+          "source": "c1"
+        },
+        {
+          "text": "The group's rows are contiguous in the table, which the terminal screen's headings rely on.",
+          "source": "c3"
+        },
+        {
+          "text": "A setting that cannot be read is never treated as empty or as a default, as the build command setting already behaves.",
+          "source": "c2"
+        },
+        {
+          "text": "Every local row's key stays a field of the repository entry, as the compile-time check requires.",
+          "source": "c1"
+        },
+        {
+          "text": "The catalogue the backend and both clients test against stays one shared fixture.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict for the backend and the VS Code page; the JetBrains settings tests in Kotlin, run by that plugin's own build",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the stop rule, the pattern rule, the validator and the reader one rule at a time.",
+          "subjects": [
+            "evaluate: each stopping cause and state, declared limits, mixed ledgers, setting-unreadable beside other reasons, language independence, sorting and repeats",
+            "the pattern rule: gitignore forms, case, spaces and empty segments, each refused form, first matching pattern, matcher failure",
+            "validateRepoSetting for requiredCoverage, and every other key unchanged",
+            "the reader: absent file, entry and key, unreadable and malformed files, wrong types, invalid stored values, nothing written"
+          ],
+          "fixturesNeeded": [
+            "ledgers built in the test files",
+            "temporary settings files, including malformed ones"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the setting travels the daemon path and appears on each screen.",
+          "subjects": [
+            "repo.settings.set and repo.settings.get write, refuse, read and clear requiredCoverage",
+            "the VS Code page renders a Review section with the row, keeps Tracker and Build as before and posts an edit for the key",
+            "the JetBrains per-repository section shows a review block with the row, keeps it out of the tracker block and writes an edit",
+            "the terminal settings screen shows a Review heading with the row"
+          ],
+          "fixturesNeeded": [
+            "the shared catalogue fixture with the new row",
+            "the screens' existing stub gateways, extended with a Review row of each type"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time and catalogue proof that the shapes stay consistent.",
+          "subjects": [
+            "sc7 types and the factory; the stopping-cause wording is exhaustive over StopCause",
+            "the catalogue contract tests in the backend, VS Code and JetBrains agree on the new row and group"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac11",
+          "provingTests": [
+            "stop-evaluator.test.ts: an unrecognised ecosystem stops, naming it, its marker path and what would support it"
+          ]
+        },
+        {
+          "criterionId": "ac12",
+          "provingTests": [
+            "stop-evaluator.test.ts: an unestablished graph, a failed language, a refused tooling run, a walk gap and a recognised but not audited project each stop with project, cause and remedy"
+          ]
+        },
+        {
+          "criterionId": "ac13",
+          "provingTests": [
+            "required-coverage.test.ts: an unclaimed file stops only when a declared pattern matches it, with the same rule whatever the language",
+            "required-coverage.test.ts: an empty setting stops nothing"
+          ]
+        },
+        {
+          "criterionId": "ac44",
+          "provingTests": [
+            "stop-evaluator.test.ts: an unavailable lookup and an uncomparable version each stop and name the package"
+          ]
+        },
+        {
+          "criterionId": "ac34",
+          "provingTests": [
+            "stop-evaluator.test.ts: a ledger of private, git, tarball, undetermined and skipped entries is complete and lists each as a limit"
+          ]
+        },
+        {
+          "criterionId": "ac49",
+          "provingTests": [
+            "repo-config.test.ts: the VS Code page shows the Review section and writes a value from it",
+            "InsrcSettingsTrackerTest.kt: the JetBrains section shows the review block and writes a value from it",
+            "repo-fields-contract.test.ts: the catalogue the screens read holds the Review group"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "There is no rule that decides whether a security review's coverage is complete; the review lists unverified items and finishes. The settings table in src/config/repo-fields.ts has rows in the groups Tracker and Build only; the VS Code page keeps only those two groups, the JetBrains section puts every non-Build row in the tracker block, and the terminal screen heads whatever contiguous group it is given. There is no required-coverage setting (s1 analyze bundles).",
+      "stateAfter": "The language-coverage module also holds the stop rule, the required-coverage setting reader and their factory. The settings table has a Review group with the requiredCoverage row, stored in the repository's own entry, validated when set and when read, and shown on all three screens. No review calls the rule yet.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the sc7 types, the evaluator and the pattern rule with their tests; this needs the s1 types in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the Review group value, the requiredCoverage row, the entry field, the validation rule and the strict reader, and update the shared catalogue fixture and row tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the Review section to the VS Code page and the JetBrains section with their tests, check the terminal screen, and document the setting in the daemon usage guide.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The settings protocol keeps its shape: repo.settings.get and set gain one key and one group value. An older IDE client shows nothing new in VS Code and lists the row with the tracker rows in JetBrains until it is updated. Existing entries need no change. An older daemon does not use the key if one was written.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Pure evaluator; the setting is one text key of patterns separated by semicolons, shown in a new Review group on all three screens",
+        "oneLineSummary": "requiredCoverage is a string row of the existing settings table in a Review group, with gitignore-grammar patterns matched by the ignore package.",
+        "approach": "The evaluator is a pure function over the ledger and the setting. The setting is stored as one string key in the repository's own entry, holding patterns separated by semicolons; it is added as a row of the existing settings table in a new group named Review, validated when set and again when read, and any stored value that does not parse is unreadable. Patterns follow gitignore grammar and are matched with regard to letter case against the ledger's unclaimed files. The VS Code page and the JetBrains section each gain a Review block that shows every row of the group with the controls they already use for string, boolean and enum rows; the terminal screen shows the group as it shows any other.",
+        "pros": [
+          "Uses the settings table, writer, strict reader and the controls all three screens already have.",
+          "Rows later Stories add to the group appear without further client work.",
+          "Gitignore grammar is familiar and the matcher is already a dependency."
+        ],
+        "cons": [
+          "A list typed into one text field is less friendly than a list control.",
+          "A path holding a semicolon cannot be declared exactly."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Add a list value type to the settings table and store an array",
+        "oneLineSummary": "The settings table gains a string-list type, requiredCoverage is stored as an array and every screen learns to edit a list.",
+        "approach": "The evaluator, matching and Review group are as in the first shape. The settings table, its validator and repo.settings.set gain a list type, the stored value is an array, and the terminal interface, the VS Code page and the JetBrains section each gain a list editor.",
+        "pros": [
+          "The stored form matches the sketched list directly and needs no separator.",
+          "Later list settings of the group could use the same type."
+        ],
+        "cons": [
+          "Changes the settings protocol and adds an editor in three clients.",
+          "No acceptance criterion asks for a list editor."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Changes the settings protocol and adds a list editor in three clients for one setting, which no acceptance criterion asks for; it is only partial on k6."
+      },
+      {
+        "id": "a3",
+        "name": "Exact file paths only",
+        "oneLineSummary": "The setting lists exact repository-relative files, with no patterns.",
+        "approach": "The evaluator and Review group are as in the first shape, but the setting is a semicolon-separated list of exact repository-relative paths compared by equality with the ledger's unclaimed files. No matcher is needed.",
+        "pros": [
+          "The smallest rule, and a declaration can never match more than it names."
+        ],
+        "cons": [
+          "The HLD sketches path globs; a repository cannot require every file of a kind, and new files are silently not required."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Drops the path patterns sc7 sketches and leaves new files of a required kind unrequired without anyone noticing, so it is only partial on ac13, sc7 and k12."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "Shows the Review section a repository's settings page gains in the IDE clients, with the required-coverage field this Story adds.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "Review",
+          "weight": "bolder",
+          "description": "Heading of the new section, beside Tracker and Build."
+        },
+        {
+          "type": "TextBlock",
+          "text": "Settings the security review reads for this repository. Clear a field to leave it unset.",
+          "wrap": true,
+          "description": "One line saying what the section is for."
+        },
+        {
+          "type": "Input.Text",
+          "id": "requiredCoverage",
+          "label": "Required coverage",
+          "placeholder": "(not set)",
+          "description": "Patterns of files that must be covered, separated by semicolons."
+        },
+        {
+          "type": "TextBlock",
+          "text": "A file matching a pattern here stops a security review unless a described language claims it or counts it as source. Example: **/*.sql; ops/*.sh",
+          "wrap": true,
+          "isSubtle": true,
+          "description": "The definition of required coverage, as the row describes it."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic is built.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S004/ux-mock.html",
+        "title": "UX mock"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/config/repo-fields.ts:49",
+      "quotedText": "readonly group: 'Tracker' | 'Build';"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/command-setting.ts:41",
+      "quotedText": "export function readBuildCommandSetting(repoPath: string, configPath: string = repoConfigPath()): BuildCommandSetting | undefined {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/repo-config.ts:129",
+      "quotedText": "const fields = (await deps.repoFields()).filter(field => field.group === 'Tracker' || field.group === 'Build');"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/indexer/file-filter.ts:41",
+      "quotedText": "import ignore from 'ignore';"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-e2b0c8b9b30b6a93.json"
+    }
+  ]
+}

@@ -1,0 +1,1109 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796378484169-a0dn81",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T10:09:04.429Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 446829,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "e32310a47b3700ff432e09789bc418b60c84ecd2b37aaf495f623749ccfe257b",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Add a language by describing it once",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "fa2873ee8dea390e0b86694ca0d3d90c35de3eac85673c4a63cad7fd2c251c2c",
+        "at": "2026-12-04T10:09:08.285Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story adds the shared language of the foundation: the types every later Story uses, a registry that accepts a language only when its description is complete and consistent, the shipped list of languages (empty at first), version ordering for semver, Go module and custom schemes, the catalogue of files that show an ecosystem is present, and a tooling provider that refuses everything. Nothing in a review calls any of it yet."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "LanguageUnit contract",
+          "purpose": "The one registered description of a language and the base types later Stories share, including its source file suffixes, the claim rule grammar, the read-only file view, the tooling session types, the shipped registry and the unreadable-setting marker.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c3",
+            "c5"
+          ],
+          "interfaceSketch": "interface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly claims: readonly ClaimRule[];\n  readonly sourceSuffixes: readonly string[];      // e.g. '.ts'; files so named are never listed as unclaimed\n  readonly skipDirectoryNames: readonly string[];  // directory NAMES, never paths\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly testFileNaming: readonly string[];      // regular-expression sources, matched against the repository-relative '/' path\n  readonly typecheckCommand: readonly string[] | null;\n  readonly testCommand: readonly string[] | null;\n  readonly resultFormat: 'tap' | 'exit-code';\n  readonly versionScheme: VersionSchemeId;         // sc3, same owner\n}\n// fileName: an exact case-sensitive name, or one leading '*' and a suffix. A name may appear in several rules; the first gives the default project kind.\ninterface ClaimRule { readonly fileName: string; readonly kind: 'manifest' | 'lockfile'; readonly projectKind: string }\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly auditable: boolean; readonly graphTimeoutMs: number }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface LanguageHooks {\n  readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>;   // GraphOutcome: sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;  // reads the tool's files without following links\n  compareVersions?(a: string, b: string): VersionOrder;\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly hooks: LanguageHooks }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }   // runs in the project's directory\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }   // close ends anything running and is safe during a run\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(project: ClaimedProject, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }   // an abort ends the session\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }"
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what the ignore rules left out and the registry host of a dependency not checked.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c5",
+            "c7"
+          ],
+          "interfaceSketch": "type CoverageCause =\n  | 'ecosystem-unrecognised' | 'ecosystem-not-audited'\n  | 'graph-not-established' | 'unit-failed' | 'walk-incomplete' | 'tooling-refused'\n  | 'advisory-unavailable' | 'version-uncomparable'\n  | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined' | 'ignored';\n// subject: the project kind; '<ecosystem>:<name>@<version>'; a marker's ecosystem id; or 'directory' | 'link' for a part not walked\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'recognised-not-audited' | 'not-recognised' | 'not-checked' | 'unavailable' | 'refused' | 'failed'; readonly cause: CoverageCause; readonly notCheckedReason?: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string });\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly unclaimedFiles: readonly string[] }   // never a source file of a described language"
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, provenance, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph hook returns, and how versions are compared for a unit, including the answer 'uncomparable'.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s5",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "// 'declared-mirror': the project's own files put the host in place of the public registry; 'other-registry': any other registry\ntype SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }"
+        },
+        {
+          "id": "sc4",
+          "name": "Known-ecosystem marker catalogue",
+          "purpose": "The maintained list of files that show an ecosystem is present, with its stated limit.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s9",
+            "s8"
+          ],
+          "assumptions": [
+            "c7"
+          ],
+          "interfaceSketch": "interface EcosystemMarker { readonly ecosystem: string; readonly fileNamePattern: string; readonly toSupport: string }\ninterface MarkerCatalogue { readonly version: number; readonly knownLimit: string; match(fileName: string): readonly EcosystemMarker[]; list(): readonly EcosystemMarker[] }\ninterface MarkerCatalogueFactory { shipped(): MarkerCatalogue }"
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "depends": [],
+        "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "Phase A — describing a language",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "LanguageRegistry.register",
+          "signature": "register(unit: LanguageUnit): RegistrationOutcome",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "One language's descriptor and hooks, as sc1 sketches them.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RegistrationOutcome",
+            "meaning": "{ registered: true, languageId } when stored; otherwise { registered: false, refusal } whose missing list names every required part that is absent or empty and whose inconsistent list names every rule broken."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "Every bad unit, including a value that is not a unit at all or whose fields throw when read, is answered with a refusal outcome."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A refused unit is not stored and not returned by units().",
+            "All problems are reported in one refusal.",
+            "missing may name: descriptor, hooks, languageId, claims (at least one rule), sourceSuffixes (at least one), projects (at least one project kind), testFileNaming (at least one pattern), versionScheme, resultFormat, skipDirectoryNames (the list must be present and may be empty), and a typecheckCommand or testCommand key that is absent (null is allowed).",
+            "inconsistent may name: an unknown schemaVersion, with the version given and the version known; a languageId that is not lower-case letters, digits and hyphens, or is already registered; a claim rule whose projectKind is not declared, whose kind is not 'manifest' or 'lockfile', or whose fileName is neither a plain file name nor one leading '*' with a non-empty suffix; two claim rules with the same fileName and projectKind; a sourceSuffixes entry that does not start with '.', has nothing after it, or holds a path separator or '*'; a repeated projectKind; a graphSource other than 'files' or 'tooling'; an auditable value that is not true or false; a graphTimeoutMs that is not a positive whole number; an auditable 'files' project kind with no readGraph hook; an auditable 'tooling' project kind with no resolveWithTooling hook; a skipDirectoryNames entry that is empty, '.', '..' or holds a path separator; a testFileNaming entry that is not a valid regular expression; an empty command list or command word; a resultFormat other than 'tap' or 'exit-code'; version scheme 'custom' with no compareVersions hook; a named scheme that is not yet provided, or a value that is not a scheme; a hook that is present but is not a function.",
+            "A claim fileName may appear in several rules with different project kinds; their order is kept, and the first gives the default project kind.",
+            "A stored unit is a deep-frozen copy with its hooks bound to the object they were given on, so a later change to the caller's object changes nothing."
+          ]
+        },
+        {
+          "name": "LanguageRegistry.units",
+          "signature": "units(): readonly LanguageUnit[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly LanguageUnit[]",
+            "meaning": "Every registered unit, sorted by languageId, so the result does not depend on registration order."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The returned list is a new list each call.",
+            "Two units whose claim rules match the same file are both present; claim rules are never compared across units."
+          ]
+        },
+        {
+          "name": "LanguageRegistryFactory.empty",
+          "signature": "empty(): LanguageRegistry",
+          "parameters": [],
+          "returns": {
+            "type": "LanguageRegistry",
+            "meaning": "A new registry holding no unit, for tests and for the acceptance suite to fill."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Each call returns an independent registry; registering in one changes no other."
+          ]
+        },
+        {
+          "name": "LanguageRegistryFactory.shipped",
+          "signature": "shipped(): LanguageRegistry",
+          "parameters": [],
+          "returns": {
+            "type": "LanguageRegistry",
+            "meaning": "A new registry holding every unit on the one shipped list, which is empty in this Epic until a language epic adds to it. The contents query and the audit read the same list."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "A unit on the shipped list is refused; the message names its languageId and every missing and inconsistent part. A shipped language is never silently left out."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Each call returns an independent registry."
+          ]
+        },
+        {
+          "name": "ToolingSessionProvider.sessionFor",
+          "signature": "sessionFor(project: ClaimedProject, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal>",
+          "parameters": [
+            {
+              "name": "project",
+              "type": "ClaimedProject",
+              "purpose": "The project a tooling run would be for.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancels the review; an abort ends a session a real provider has opened.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ToolingSession | ToolingRefusal>",
+            "meaning": "The default provider this Story ships always resolves to a refusal with reason 'permission-off' and a detail saying project tooling is not permitted."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The default provider never returns a session and never starts a process, whatever the state of the signal."
+          ]
+        },
+        {
+          "name": "VersionComparersFactory.create",
+          "signature": "create(): VersionComparers",
+          "parameters": [],
+          "returns": {
+            "type": "VersionComparers",
+            "meaning": "The comparers for the schemes this core provides: semver, Go module and custom."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The result holds no state between comparisons."
+          ]
+        },
+        {
+          "name": "VersionComparers.comparerFor",
+          "signature": "comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder",
+          "parameters": [
+            {
+              "name": "unit",
+              "type": "LanguageUnit",
+              "purpose": "The unit whose version scheme decides the ordering.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "(a: string, b: string) => VersionOrder",
+            "meaning": "An ordering function: 'semver' and 'go-module' are ordered as semantic versions ('go-module' accepts a leading 'v' and ignores build metadata such as '+incompatible'); 'custom' calls the unit's compareVersions hook."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "A version that cannot be parsed, a hook that throws or returns anything other than the four orders, or a scheme that is not provided, all answer 'uncomparable'."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "The function never throws.",
+            "The answer for two equal parseable versions is 'equal'."
+          ]
+        },
+        {
+          "name": "MarkerCatalogueFactory.shipped",
+          "signature": "shipped(): MarkerCatalogue",
+          "parameters": [],
+          "returns": {
+            "type": "MarkerCatalogue",
+            "meaning": "The version-1 catalogue with its stated limit."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Every call answers the same markers in the same order, and no caller can change them."
+          ]
+        },
+        {
+          "name": "MarkerCatalogue.match",
+          "signature": "match(fileName: string): readonly EcosystemMarker[]",
+          "parameters": [
+            {
+              "name": "fileName",
+              "type": "string",
+              "purpose": "One file's name, without its directory.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "readonly EcosystemMarker[]",
+            "meaning": "Every catalogue marker whose pattern matches the whole file name, case-sensitively; empty for a file that shows no ecosystem."
+          },
+          "errors": [],
+          "preconditions": [
+            "fileName is a name, not a path."
+          ],
+          "postconditions": [
+            "The result order is the catalogue's order and does not depend on earlier calls.",
+            "The catalogue carries a version and a knownLimit sentence stating that an ecosystem missing from it goes undetected."
+          ]
+        },
+        {
+          "name": "MarkerCatalogue.list",
+          "signature": "list(): readonly EcosystemMarker[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly EcosystemMarker[]",
+            "meaning": "Every marker in the catalogue, so a caller can decide what a name or a pattern could match without guessing names."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The list is in catalogue order and holds exactly the markers match() can return."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "LanguageDescriptor, ClaimRule, ProjectKindDescriptor",
+        "change": "new",
+        "details": "The data half of a unit, with exactly the fields of sc1. ClaimRule.fileName is matched against a file's name, case-sensitively: either the exact name, or one leading '*' followed by a suffix, such as '*.csproj'. Each rule names a project kind declared in the same descriptor, and a file name may appear in several rules, the first giving the default project kind. sourceSuffixes are the case-sensitive endings of the language's source files. testFileNaming entries are regular-expression sources matched against the repository-relative path written with '/'. The descriptor schema version known in this release is 1.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-79",
+          "src/daemon/steps/build-step/validation-checks.ts:77-104",
+          "src/analyze/explore/test-locate.ts:47-48"
+        ]
+      },
+      {
+        "entity": "ClaimedProject, RepositoryFiles, LanguageHooks, LanguageUnit, RegistrationRefusal, RegistrationOutcome, LanguageRegistry, LanguageRegistryFactory",
+        "change": "new",
+        "details": "The claimed project, the read-only file view a files hook is given (paths relative to the repository; a listed directory name ends in '/'), the optional hooks, the unit pairing them, the refusal and outcome, the registry and its factory. A hook that reads a file its tool wrote must not follow links. The factory is exported as languageRegistryFactory, and the one shipped list of units is a constant in the same module, empty in this Epic.",
+        "callSites": [
+          "src/workflow/review-round/evidence-provider.ts:24"
+        ]
+      },
+      {
+        "entity": "ToolingRequest, ToolingResult, ToolingSession, ToolingRefusal, ToolingSessionProvider, SettingUnreadable",
+        "change": "new",
+        "details": "The tooling-session types: a request runs in the project's directory, close() ends anything still running, is safe during a run and reports whether the checkout is unchanged, and sessionFor accepts a cancellation signal. SettingUnreadable marks a per-repo setting that could not be read. The default provider is exported as refusingToolingSessionProvider.",
+        "callSites": [
+          "src/daemon/steps/build-step/command-setting.ts:29"
+        ]
+      },
+      {
+        "entity": "CoverageCause, NotCheckedReason, CoverageEntry, CoverageLedger",
+        "change": "new",
+        "details": "The sc2 vocabulary as sketched. An entry in any state other than 'audited' and 'in-repository' must carry a cause, a detail and what would resolve it, and may carry a not-checked reason and a registry host. NotCheckedReason includes 'ignored'. An entry's subject is the project kind, '<ecosystem>:<name>@<version>', a marker's ecosystem id, or 'directory' or 'link' for a part not walked. unclaimedFiles never holds a source file of a described language. Types only.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-79"
+        ]
+      },
+      {
+        "entity": "SourceKind, VersionSchemeId, Coordinate, ResolvedDependency, GraphOutcome, VersionOrder, VersionComparers, VersionComparersFactory",
+        "change": "new",
+        "details": "The sc3 vocabulary as sketched. A coordinate's ecosystem is the name the advisory service uses for it. 'declared-mirror' means the project's own files put the host in place of the public registry; 'other-registry' is any other registry. This Story provides ordering for 'semver', 'go-module' and 'custom'; 'pep440', 'maven', 'nuget' and 'gem' stay in the vocabulary and are refused at registration until the language epic that needs one adds it with its tests. The factory is exported as versionComparersFactory.",
+        "callSites": [
+          "package.json:76"
+        ]
+      },
+      {
+        "entity": "EcosystemMarker, MarkerCatalogue, MarkerCatalogueFactory",
+        "change": "new",
+        "details": "A versioned constant list (version 1). Each marker's fileNamePattern is an anchored regular-expression source matched against the whole file name, and toSupport says which language unit would be needed. Ecosystems and files: npm (package.json, package-lock.json, npm-shrinkwrap.json), pnpm (pnpm-lock.yaml, pnpm-workspace.yaml), yarn (yarn.lock), bun (bun.lock, bun.lockb), deno (deno.json, deno.jsonc, deno.lock), pip (requirements*.txt, setup.py, setup.cfg, pyproject.toml), pipenv (Pipfile, Pipfile.lock), poetry (poetry.lock), uv (uv.lock), conda (environment.yml, environment.yaml), go (go.mod, go.sum, go.work), cargo (Cargo.toml, Cargo.lock), maven (pom.xml), gradle (build.gradle, build.gradle.kts, settings.gradle, settings.gradle.kts), sbt (build.sbt), nuget (*.csproj, *.fsproj, *.vbproj, packages.config, packages.lock.json), bundler (Gemfile, Gemfile.lock, *.gemspec), composer (composer.json, composer.lock), swiftpm (Package.swift, Package.resolved), cocoapods (Podfile, Podfile.lock), pub (pubspec.yaml, pubspec.lock), mix (mix.exs, mix.lock), rebar (rebar.config, rebar.lock), cabal (*.cabal), stack (stack.yaml), conan (conanfile.txt, conanfile.py), vcpkg (vcpkg.json), cpan (cpanfile). R's DESCRIPTION file is left out because the name is too common. A pyproject.toml marks pip; a unit claiming it decides what it is. The factory is exported as markerCatalogueFactory.",
+        "callSites": [
+          "src/workflow/security-review/dependency-advisories.ts:57-79"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "Defines every sc1 type in a new src/workflow/language-coverage module beside review-round, implements LanguageRegistry with a descriptor check, exports the factory that builds an empty or the shipped registry, and ships the default ToolingSessionProvider that refuses."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Defines the coverage causes, reasons, entry union and ledger exactly as sketched, with the subject convention written on the types; no code builds or reads an entry in this Story."
+      },
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "Defines the coordinate, source, graph and version types and exports a comparers factory covering semver and Go module ordering with the repository's semver dependency, and custom units through their hook."
+      },
+      {
+        "contractId": "sc4",
+        "role": "implements",
+        "howDetails": "Defines EcosystemMarker, MarkerCatalogue and its factory, and ships the version-1 catalogue and its stated limit; deciding whether a marker is claimed belongs to the gathering Story."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A unit is registered with a required part missing or empty (no languageId, claim rules, source suffixes, project kinds, test-file naming, version scheme, result format, skip-directory list, or an absent typecheck or test command key).",
+          "detection": "register runs the descriptor check before storing anything; the check tests each required key for presence and, where the contract requires content, for emptiness, and collects every failure into the missing list without stopping at the first.",
+          "response": "Returns { registered: false, refusal } with the languageId (empty when that is what is missing) and every missing part named; nothing is stored.",
+          "userImpact": "The author of a language unit sees all gaps in one refusal, and the language is not treated as supported.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit's descriptor contradicts itself or its hooks: a claim rule names an undeclared project kind, an auditable 'files' kind has no readGraph hook, an auditable 'tooling' kind has no resolveWithTooling hook, the scheme is 'custom' with no compareVersions hook, a command list is empty or holds an empty word, a graphSource or resultFormat is not one of its allowed values, or graphTimeoutMs is not a positive whole number.",
+          "detection": "The same pass cross-checks descriptor fields against each other, against the allowed values and against which hooks are functions, appending one named entry per broken rule to the inconsistent list.",
+          "response": "Refusal with every inconsistent entry named; nothing is stored.",
+          "userImpact": "A unit that would claim a project it cannot establish a graph for is never registered.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A claim rule's fileName is neither a plain file name nor a leading '*' with a non-empty suffix, for example 'src/go.mod', '*', 'go.*' or '**.csproj', or two rules repeat the same fileName for the same project kind.",
+          "detection": "The check tests each fileName for path separators, for any '*' other than a single first character and for an empty suffix after it, and looks each fileName and projectKind pair up among those already seen.",
+          "response": "The bad rule is named in the inconsistent list and the unit is refused.",
+          "userImpact": "A rule that claim matching would silently never match, match too widely or contradict is found at registration.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A source suffix is not a suffix: it has no leading '.', is only '.', or holds a path separator or '*'.",
+          "detection": "Each sourceSuffixes entry is tested for the leading '.', for at least one further character and for the forbidden characters.",
+          "response": "The entry is named in the inconsistent list and the unit is refused.",
+          "userImpact": "A suffix that would hide unrelated files from the unclaimed list, or hide none, is found at registration.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit declares a descriptor schema version the registry does not know.",
+          "detection": "schemaVersion is looked up in the registry's set of known versions, which holds 1 in this release.",
+          "response": "Refusal whose inconsistent list names the version given and the version known; the other rules are still reported in the same refusal.",
+          "userImpact": "A unit written for a newer schema is not half-understood.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit names a version scheme that has no ordering yet (pep440, maven, nuget or gem), or a value that is not a scheme at all.",
+          "detection": "The check compares versionScheme with the schemes this release can order and, separately, with the full list of scheme names.",
+          "response": "Refusal naming the scheme and saying it is not yet provided, or that it is not a known scheme.",
+          "userImpact": "A language is never accepted with versions it cannot order; the work for that language adds the scheme first, or supplies a custom comparison.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A test-file naming entry is empty or is not a valid regular expression.",
+          "detection": "Each entry is checked for emptiness and then compiled once inside a guarded block; the pattern is never run against a path here.",
+          "response": "The entry is named in the inconsistent list and the unit is refused.",
+          "userImpact": "A pattern that would match every file, or fail later in the build gate or analyzer, is found at registration.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A languageId is registered a second time.",
+          "detection": "register looks the id up in the registry's own store before storing.",
+          "response": "Refusal naming the duplicate id in the inconsistent list; the first unit stays registered and unchanged.",
+          "userImpact": "One unit cannot silently replace another and change what a review covers.",
+          "recoverable": true
+        },
+        {
+          "scenario": "register is given a value that is not a unit (null, no descriptor, no hooks), or a value whose fields throw when read, as code that is not type-checked can do.",
+          "detection": "register checks that it holds an object with a descriptor object and a hooks object before reading further, and runs the whole check inside a guard that catches anything a property read throws.",
+          "response": "Refusal with 'descriptor' or 'hooks' in the missing list, or an inconsistent entry saying the unit could not be read; register does not throw.",
+          "userImpact": "A bad registration is refused with a reason instead of crashing the process that registers units.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit on the shipped list is refused when a shipped registry is built.",
+          "detection": "shipped() reads the outcome of every registration it makes and collects the refusals.",
+          "response": "Throws an Error naming each refused unit's languageId with its missing and inconsistent parts; no registry is returned.",
+          "userImpact": "A broken shipped language is reported at once instead of being left out and later looking like an unsupported ecosystem.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A version cannot be ordered: it does not parse under the unit's scheme, the unit's compareVersions hook throws or returns something other than the four orders, or the unit's scheme is one that is not provided.",
+          "detection": "The comparison function parses both versions before ordering them, calls a custom hook inside a guard and checks the returned value against the four allowed orders, and falls through to 'uncomparable' for any scheme it has no ordering for.",
+          "response": "Returns 'uncomparable'; the function never throws and never guesses an order.",
+          "userImpact": "A later Story can record the dependency as version-uncomparable and stop the review, instead of treating an unknown version as safe.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The default tooling-session provider is asked for a session.",
+          "detection": "Every call reaches the single default implementation, which has no branch that builds a session.",
+          "response": "Resolves to a ToolingRefusal with reason 'permission-off' and a detail saying project tooling is not permitted; no process is started.",
+          "userImpact": "No project code can run before the permission gate of a later Story exists.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two units whose claim rules name the same file name, such as build.gradle.",
+          "expected": "Both register; the registry never compares claim rules across units, so both can claim one directory."
+        },
+        {
+          "input": "One unit whose claim rules name pyproject.toml twice, for two different project kinds.",
+          "expected": "Accepted, with the rules kept in the order given; the first names the default project kind."
+        },
+        {
+          "input": "The same units registered in different orders.",
+          "expected": "units() returns the same list, sorted by languageId, as a new list each call."
+        },
+        {
+          "input": "A descriptor whose typecheckCommand or testCommand is null.",
+          "expected": "Accepted: null means the language gives no command; an absent key is missing and an empty list is inconsistent."
+        },
+        {
+          "input": "A descriptor with an empty skipDirectoryNames list.",
+          "expected": "Accepted; the key must be present but may be empty."
+        },
+        {
+          "input": "Source suffixes that differ only in case, such as '.r' and '.R', or one with two dots, such as '.d.ts'.",
+          "expected": "Both accepted; suffixes are case-sensitive endings of a file name."
+        },
+        {
+          "input": "A unit that supplies compareVersions while its scheme is 'semver', or a hook no project kind needs.",
+          "expected": "Accepted; the extra hook is ignored, and semantic ordering is used."
+        },
+        {
+          "input": "A unit whose only project kind is not auditable and which supplies no hooks.",
+          "expected": "Accepted: the project is recognised but never audited, so it needs no graph hook."
+        },
+        {
+          "input": "A unit whose hooks are methods on a class instance and use 'this', and whose caller later replaces one of them.",
+          "expected": "The stored unit calls the methods that were present at registration, bound to the original object, so 'this' works and a later replacement changes nothing."
+        },
+        {
+          "input": "A caller changes the descriptor arrays after registration, or tries to change what units() returned.",
+          "expected": "The stored descriptor is a deep frozen copy: the caller's change is not seen, and writing to a returned descriptor throws."
+        },
+        {
+          "input": "A languageId differing from a registered one only in case.",
+          "expected": "Refused as malformed, because ids are lower-case letters, digits and hyphens only."
+        },
+        {
+          "input": "A shipped registry built while the shipped list is empty.",
+          "expected": "A registry whose units() is empty; nothing is thrown."
+        },
+        {
+          "input": "A unit registered in one shipped registry, then a second shipped registry built.",
+          "expected": "The second does not hold it; each registry is independent."
+        },
+        {
+          "input": "The go-module versions v1.2.3 and v1.2.3+incompatible, and a pseudo-version such as v0.0.0-20240101000000-abcdef123456 against v0.1.0.",
+          "expected": "The first pair is 'equal'; the pseudo-version is 'less' than v0.1.0."
+        },
+        {
+          "input": "The semver versions 1.2 and 1.2.0.",
+          "expected": "'uncomparable', because 1.2 is not a complete semantic version and is not padded."
+        },
+        {
+          "input": "A file named requirements-dev.txt, Package.json, Foo.csproj, or a path such as sub/go.mod given to MarkerCatalogue.match.",
+          "expected": "requirements-dev.txt matches pip; Package.json matches nothing because matching is case-sensitive; Foo.csproj matches nuget; a path matches nothing."
+        },
+        {
+          "input": "A caller tries to add to or change the list the catalogue's list() returned.",
+          "expected": "The write throws, and match() answers as before."
+        },
+        {
+          "input": "A draft Gradle unit (no lockfile, graph from tooling) and a draft Go unit (graph from files) registered together in the tests.",
+          "expected": "Both register, which checks that the schema can describe both before it is frozen."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "No existing behaviour changes in this Story: the security review, the build gate, the package tool and the analyzer keep reading their own tables, and nothing outside tests imports the new module.",
+          "source": "c4"
+        },
+        {
+          "text": "The build gate's project markers and test-file patterns are not edited here; switching described languages to the description is the work of a later Story.",
+          "source": "c2"
+        },
+        {
+          "text": "The EvidenceProvider contract in review-round keeps its present shape; the new module sits beside it and does not edit it.",
+          "source": "c1"
+        },
+        {
+          "text": "A per-repo setting that cannot be read is never treated as empty or as a default: SettingUnreadable carries into the new vocabulary the rule BuildSettingUnreadable applies to the build commands.",
+          "source": "c3"
+        },
+        {
+          "text": "The new module follows the neighbouring module's conventions: plain interfaces, node:test tests in a __tests__ folder and compile-time checks in a __type-tests__ folder.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through npm test; compile-time checks are .typecheck.ts files verified by the TypeScript build",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the descriptor check names every missing and every inconsistent part, and that the registry, its factory, the comparers, the catalogue and the default tooling provider behave as the contract says.",
+          "subjects": [
+            "the descriptor check: each missing-part rule and each inconsistent rule, alone and several together in one refusal, including source suffixes, repeated claim rules, allowed values and unprovided schemes",
+            "LanguageRegistry.register: refused units not stored, duplicate id, non-unit value, throwing property, class-instance hooks bound at registration, deep frozen stored copy, claim rule order kept",
+            "LanguageRegistry.units: sorted by languageId whatever the registration order, returned list is a copy",
+            "LanguageRegistryFactory: empty() and shipped() give independent registries, the shipped list is empty, and a factory built over a list holding a bad unit throws naming it",
+            "VersionComparers.comparerFor: semver and go-module orderings, unparsable versions, custom hook results, throwing and invalid hooks, a scheme that is not provided",
+            "MarkerCatalogue match and list: exact, suffix and requirements patterns, case sensitivity, a path, a non-marker file, version and knownLimit present, every pattern compiles and is anchored, list holds what match returns and cannot be changed",
+            "the default ToolingSessionProvider: always a 'permission-off' refusal, with and without an aborted signal"
+          ],
+          "fixturesNeeded": [
+            "a minimal valid descriptor and hooks built in the test file",
+            "one broken copy of it per rule",
+            "a table of version pairs with expected orders",
+            "a table of file names with expected ecosystems"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the schema describes two real, different ecosystems before it is frozen: a Gradle build with no lockfile whose graph needs tooling, and a Go module whose graph is read from files.",
+          "subjects": [
+            "a draft Gradle unit and a draft Go unit registered together through an empty registry and read back with claim rules, source suffixes, project kinds, time limits, test-file naming, commands and result format intact"
+          ],
+          "fixturesNeeded": [
+            "draft Gradle and Go units written in the test file, with stub hooks that are never called"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof that the shared types keep the shapes the later Stories consume.",
+          "subjects": [
+            "sc1 types: required and optional members, the factory, the optional signal on sessionFor, and the RegistrationOutcome and ToolingRefusal unions",
+            "sc2 CoverageEntry: a non-audited entry without cause, detail or toResolve does not compile, and 'ignored' and registryHost are accepted on one",
+            "sc3 and sc4 types: ResolvedDependency, GraphOutcome, VersionOrder, VersionComparersFactory, EcosystemMarker, MarkerCatalogue and its factory"
+          ],
+          "fixturesNeeded": [
+            "files under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "registry.test.ts: units() returns each unit's claim rules exactly as registered, in order",
+            "descriptor-check.test.ts: a claim fileName that is not a plain name or a leading-star suffix is refused",
+            "draft-units.test.ts: the draft Gradle and Go units state the files they claim and the project kind each shows (attributing repository paths with these rules is proven by the gathering Story)"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "draft-units.test.ts: the draft Gradle project kind states graph source tooling and the draft Go project kind states files, each with its time limit",
+            "descriptor-check.test.ts: a graphTimeoutMs that is not a positive whole number is refused",
+            "descriptor-check.test.ts: an auditable project kind without the hook its graph source needs is refused"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "descriptor-check.test.ts: every missing required part is named in one refusal",
+            "descriptor-check.test.ts: every inconsistent part is named in one refusal",
+            "registry.test.ts: a refused unit is not returned by units()",
+            "registry.test.ts: a value that is not a unit is refused without throwing",
+            "registry-factory.test.ts: a factory over a list holding a refused unit throws naming the unit and its parts"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "registry.test.ts: two units claiming the same file name both register and both are returned by units() (running both over one directory is proven by the gathering Story)"
+          ]
+        },
+        {
+          "criterionId": "ac28",
+          "provingTests": [
+            "version-comparers.test.ts: semver and go-module versions are ordered, including build metadata and pseudo-versions",
+            "version-comparers.test.ts: a version the scheme cannot parse is uncomparable",
+            "version-comparers.test.ts: a custom scheme follows the unit's hook, and a throwing or invalid hook is uncomparable",
+            "descriptor-check.test.ts: a named scheme with no ordering yet is refused as not yet provided"
+          ]
+        },
+        {
+          "criterionId": "ac29",
+          "provingTests": [
+            "draft-units.test.ts: the draft units keep their test-file naming, typecheck command, test command and result format through registration (the build gate and analyzer using them is proven by the Story that switches them)",
+            "descriptor-check.test.ts: an invalid or empty test-file pattern, an empty command and an absent command key are refused"
+          ]
+        },
+        {
+          "criterionId": "ac45",
+          "provingTests": [
+            "draft-units.test.ts: the draft units keep their source suffixes through registration (leaving such files out of the unclaimed list is proven by the gathering Story)",
+            "descriptor-check.test.ts: an absent or empty suffix list and a malformed suffix are refused"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Language and ecosystem knowledge is written separately in several places: the security review keeps its manifest and lockfile table and its skip list in src/workflow/security-review/dependency-advisories.ts, the build gate keeps project markers and test-file patterns in src/daemon/steps/build-step/validation-checks.ts, the analyzer keeps its own test-file pattern in src/analyze/explore/test-locate.ts, and the build gate's per-repo command settings are read by src/daemon/steps/build-step/command-setting.ts. The repository depends on semver and has no other version ordering. There is no src/workflow/language-coverage module, no shared coverage vocabulary and no tooling-session type; the neighbouring review-round module holds the evidence-provider contract and keeps tests in __tests__ and compile-time checks in __type-tests__ (s1 analyze bundles).",
+      "stateAfter": "A new language-coverage module sits beside review-round. It holds the shared types of the four contracts this Story owns, a registry that stores only complete and consistent units with a factory for an empty or a shipped one, the shipped list of units (empty), version ordering for the semver, Go module and custom schemes, a version-1 catalogue of ecosystem marker files with its stated limit, and a default tooling-session provider that refuses every request. Nothing outside the module's own tests imports it, and no existing file's behaviour changes.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the new module with the type declarations for the language unit contract, the coverage vocabulary, the coordinate, graph and version model and the marker catalogue contract, and their compile-time checks; no other file changes.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the descriptor check, the registry, the shipped list and the registry factory, with their unit tests; register no unit outside tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the version ordering, the marker catalogue and the default refusing tooling-session provider, each with its factory or exported value and its unit tests.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add the draft Gradle and Go units as tests; if either cannot be described, change the descriptor shape (and amend the high-level design) before the shape is relied on by a later Story.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing public API, setting or behaviour changes. The module is additive and nothing imports it until later Stories do, so removing it returns the repository to its present state. No new third-party dependency is added.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Plain interfaces, a hand-written description check, and only the orderings the repository can already do",
+        "oneLineSummary": "The four contracts are TypeScript interfaces in a new language-coverage module; the registry checks a unit with ordinary code; semver and Go module ordering are provided, and a unit naming another scheme is refused.",
+        "approach": "A new module declares sc1 to sc4 as plain interfaces. The registry runs a hand-written check that collects every missing and inconsistent part, source suffixes and claim names included, stores a frozen copy and sorts units by id. The shipped registry is built from one list of units, empty today. Semver and Go module versions use the existing semver dependency, a custom scheme uses the unit's hook. The marker catalogue is a versioned constant list. Each contract's factory is exported.",
+        "pros": [
+          "One place states the shape and refusals name every problem in plain words.",
+          "No new dependency and no ordering written without a language to prove it."
+        ],
+        "cons": [
+          "The check is hand-maintained alongside the types."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "A JSON Schema for the description checked with ajv, plus a code consistency check",
+        "oneLineSummary": "The description's shape is a JSON Schema constant validated with ajv, and only the rules relating description and hooks are code.",
+        "approach": "As the first shape, but the descriptor is validated against a JSON Schema and a second pass checks hooks against project kinds, mapping validator errors into the refusal's missing and inconsistent lists.",
+        "pros": [
+          "The shape rules are declarative."
+        ],
+        "cons": [
+          "The shape is stated twice, as types and as a schema, and plain missing-part messages must be recovered from validator errors."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Same behaviour with the descriptor shape stated twice and an error-mapping layer no Story asks for; missing parts would have to be recovered from ajv errors, so it only partly meets ac3."
+      },
+      {
+        "id": "a3",
+        "name": "Plain interfaces and a hand-written check, with every named ordering implemented now",
+        "oneLineSummary": "As the first shape, with semver, Go module, Python, Maven, NuGet and Ruby ordering all built here.",
+        "approach": "The first shape plus four more version ordering rule sets, so no later language needs one.",
+        "pros": [
+          "Every named scheme works from the start."
+        ],
+        "cons": [
+          "Four intricate rule sets with no language fixtures to prove them, against the decision that each language adds its own.",
+          "A wrong ordering reports an affected version as clean."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Writes four intricate ordering rule sets with no language fixtures, where a mistake misreports whether a version is affected, against the decision that each language adds its own ordering."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "erDefinition": {
+      "id": "language-unit-model",
+      "narrative": "Shows what a registered unit is made of, how its claim rules point at the project kinds it declares, and how the marker catalogue stands apart from any unit.",
+      "classes": {
+        "LanguageUnit": {
+          "description": "A registered descriptor and its hooks.",
+          "attributes": {
+            "descriptor": {
+              "description": "The data half.",
+              "range": "LanguageDescriptor",
+              "required": true
+            },
+            "hooks": {
+              "description": "The behaviour half; each hook is optional.",
+              "range": "string",
+              "multivalued": true
+            }
+          }
+        },
+        "LanguageDescriptor": {
+          "description": "What a language declares.",
+          "attributes": {
+            "languageId": {
+              "description": "Unique id.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "schemaVersion": {
+              "description": "Descriptor schema version.",
+              "range": "integer",
+              "required": true
+            },
+            "versionScheme": {
+              "description": "Named or custom version ordering.",
+              "range": "string",
+              "required": true
+            },
+            "sourceSuffixes": {
+              "description": "Endings of the language's source files.",
+              "range": "string",
+              "multivalued": true,
+              "required": true
+            },
+            "claims": {
+              "description": "Files that show a project.",
+              "range": "ClaimRule",
+              "multivalued": true,
+              "required": true
+            },
+            "projects": {
+              "description": "Project kinds the language has.",
+              "range": "ProjectKindDescriptor",
+              "multivalued": true,
+              "required": true
+            },
+            "testFileNaming": {
+              "description": "Patterns for the paths of its test files.",
+              "range": "string",
+              "multivalued": true,
+              "required": true
+            }
+          }
+        },
+        "ClaimRule": {
+          "description": "One file name or suffix a unit claims.",
+          "attributes": {
+            "fileName": {
+              "description": "Exact name or leading-star suffix.",
+              "range": "string",
+              "required": true
+            },
+            "kind": {
+              "description": "manifest or lockfile.",
+              "range": "string",
+              "required": true
+            },
+            "projectKind": {
+              "description": "The declared project kind it shows.",
+              "range": "ProjectKindDescriptor",
+              "required": true
+            }
+          }
+        },
+        "ProjectKindDescriptor": {
+          "description": "A kind of project and how its graph is established.",
+          "attributes": {
+            "projectKind": {
+              "description": "Name, unique within the descriptor.",
+              "range": "string",
+              "required": true,
+              "identifier": true
+            },
+            "graphSource": {
+              "description": "files or tooling.",
+              "range": "string",
+              "required": true
+            },
+            "auditable": {
+              "description": "False when recognised but not audited.",
+              "range": "boolean",
+              "required": true
+            },
+            "graphTimeoutMs": {
+              "description": "Time limit for establishing the graph.",
+              "range": "integer",
+              "required": true
+            }
+          }
+        },
+        "EcosystemMarker": {
+          "description": "A catalogue file that shows an ecosystem is present, whether or not a unit claims it.",
+          "attributes": {
+            "ecosystem": {
+              "description": "Ecosystem id.",
+              "range": "string",
+              "required": true
+            },
+            "fileNamePattern": {
+              "description": "Pattern matched against a file name.",
+              "range": "string",
+              "required": true
+            },
+            "toSupport": {
+              "description": "What would make it supported.",
+              "range": "string",
+              "required": true
+            }
+          }
+        }
+      }
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic is built.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/review-round/evidence-provider.ts:24",
+      "quotedText": "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/security-review/dependency-advisories.ts:57",
+      "quotedText": "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/command-setting.ts:29",
+      "quotedText": "export class BuildSettingUnreadable extends Error {"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/HLD-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts:77",
+      "quotedText": "const PROJECT_MARKERS: ReadonlyArray<readonly [Exclude<ProjectType, 'unknown'>, readonly string[]]> = ["
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/analyze/explore/test-locate.ts:48",
+      "quotedText": "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "package.json:76",
+      "quotedText": "\"semver\": \"^7.8.6\","
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/workflow/review-round/__tests__/evidence-provider.test.ts:6",
+      "quotedText": "import { describe, it } from 'node:test';"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/DEF-e2b0c8b9b30b6a93.json"
+    },
+    {
+      "id": "c10",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:45",
+      "quotedText": "9. **Version ordering.** The shared core builds semver, Go module and custom ordering only."
+    }
+  ]
+}

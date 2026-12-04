@@ -40,6 +40,17 @@
           "revision": 1,
           "at": "2026-12-04T13:25:56.678Z",
           "externalId": "7412872179"
+        },
+        {
+          "target": {
+            "entityId": "PLAN-e2b0c8b9b30b6a93-s1",
+            "type": "PLAN",
+            "relation": "documents",
+            "fragment": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/PLAN.md"
+          },
+          "revision": 1,
+          "at": "2026-12-04T15:09:15.410Z",
+          "externalId": "7415419264"
         }
       ],
       "binding": {

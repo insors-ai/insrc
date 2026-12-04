@@ -1,0 +1,143 @@
+import { createHash } from 'node:crypto';
+import { constants } from 'node:fs';
+import { lstat, open, realpath } from 'node:fs/promises';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import Ajv from 'ajv';
+
+const label = { type: 'string', minLength: 1, maxLength: 1024 };
+const sha256 = { type: 'string', pattern: '^[a-f0-9]{64}$' };
+const nullableHash = { anyOf: [sha256, { type: 'null' }] };
+const gitCommit = { type: 'string', pattern: '^(?:[a-f0-9]{40}|[a-f0-9]{64})$' };
+const bytes = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
+const object = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+const optionalIdentity = properties => ({ anyOf: [object(properties), { type: 'null' }] });
+
+const environment = object({
+  platform: { enum: ['darwin', 'linux', 'win32'] },
+  osVersion: label, kernelVersion: label, baseline: label,
+  processArchitecture: label, kernelArchitecture: label, virtualization: label,
+  translation: { enum: ['native', 'translated'] }, filesystem: label,
+  profile: { enum: ['normal', 'slow-vm'] },
+});
+const candidate = object({
+  bundle: optionalIdentity({ predecessorArchiveSha256: sha256, archiveSha256: sha256, manifestSha256: sha256, releaseId: label }),
+  dev: optionalIdentity({ repository: label, branch: label, predecessorCommit: gitCommit, sourceCommit: gitCommit, releaseId: label }),
+  runtime: optionalIdentity({ nodeVersion: label, npmVersion: label, abi: label, sha256 }),
+  scriptSha256: nullableHash, nativeBindingSha256: nullableHash,
+  vscode: optionalIdentity({ version: label, sha256 }),
+  jetbrains: optionalIdentity({ version: label, sha256 }),
+});
+const key = {
+  mode: { enum: ['bundle', 'dev'] }, surface: { enum: ['manual', 'vscode', 'jetbrains'] }, id: label,
+};
+const evidence = object({ path: label, bytes, sha256 });
+const scenario = object({
+  ...key,
+  status: { enum: ['passed', 'failed', 'unavailable', 'deferred'] },
+  observed: label,
+  cleanup: { enum: ['confirmed', 'uncertain', 'not-run'] },
+  evidence: { type: 'array', items: evidence },
+});
+const identity = { environment, candidate };
+const ajv = new Ajv({ strict: true });
+const validRun = ajv.compile(object({
+  schemaVersion: { const: 1 }, ...identity,
+  startedAt: label, finishedAt: label,
+  hostSentinel: object({ before: sha256, after: sha256 }),
+  scenarios: { type: 'array', items: scenario },
+}));
+const validExpectation = ajv.compile(object({ ...identity, required: { type: 'array', minItems: 1, items: object(key) } }));
+
+const scenarioKey = ({ mode, surface, id }) => JSON.stringify([mode, surface, id]);
+
+function keyedScenarios(scenarios) {
+  const result = new Map();
+  for (const row of scenarios) {
+    const key = scenarioKey(row);
+    if (result.has(key)) throw new Error(`Duplicate qualification scenario ${key}`);
+    result.set(key, row);
+  }
+  return result;
+}
+
+/** Describe one regular, already closed log or evidence file below the run root. */
+export async function describeQualificationEvidence(root, path) {
+  const parts = path.split('/');
+  if (/[\\:\u0000-\u001f\u007f]/.test(path) || parts.some(part => !part || part === '.' || part === '..')) {
+    throw new Error(`Invalid qualification evidence path: ${path}`);
+  }
+  const canonicalRoot = await realpath(root);
+  const file = join(canonicalRoot, ...parts);
+  if (await realpath(dirname(file)) !== dirname(file) || (await lstat(file)).isSymbolicLink()) {
+    throw new Error(`Qualification evidence path contains an alias: ${path}`);
+  }
+  const withinRoot = relative(canonicalRoot, resolve(file));
+  if (!withinRoot || withinRoot === '..' || withinRoot.startsWith(`..${sep}`)) {
+    throw new Error(`Qualification evidence is outside the run root: ${path}`);
+  }
+  const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const before = await handle.stat();
+    if (!before.isFile()) throw new Error(`Qualification evidence is not a regular file: ${path}`);
+    const hash = createHash('sha256');
+    let size = 0;
+    for await (const chunk of handle.createReadStream({ autoClose: false, end: Math.max(0, before.size - 1) })) {
+      hash.update(chunk);
+      size += chunk.length;
+    }
+    const after = await handle.stat();
+    const current = await lstat(file);
+    if (size !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs
+      || after.ctimeMs !== before.ctimeMs || current.ino !== before.ino || current.dev !== before.dev
+      || current.ctimeMs !== after.ctimeMs) {
+      throw new Error(`Qualification evidence changed during verification: ${path}`);
+    }
+    return { path, bytes: size, sha256: hash.digest('hex') };
+  } finally {
+    await handle.close();
+  }
+}
+
+/** Evaluate an observed run against independently selected candidate, environment and required rows. */
+export async function assessQualificationRun(root, run, expected) {
+  if (!validRun(run)) throw new Error(`Invalid qualification run: ${ajv.errorsText(validRun.errors)}`);
+  if (!validExpectation(expected)) throw new Error(`Invalid qualification expectation: ${ajv.errorsText(validExpectation.errors)}`);
+  const started = Date.parse(run.startedAt), finished = Date.parse(run.finishedAt);
+  if (!Number.isFinite(started) || !Number.isFinite(finished) || started > finished) {
+    throw new Error('Invalid qualification run timestamps');
+  }
+  if (!isDeepStrictEqual(run.environment, expected.environment)) throw new Error('Qualification environment identity mismatch');
+  if (!isDeepStrictEqual(run.candidate, expected.candidate)) throw new Error('Qualification candidate identity mismatch');
+
+  const required = keyedScenarios(expected.required);
+  const results = keyedScenarios(run.scenarios);
+  const files = new Map();
+  const blockers = [];
+  if (run.hostSentinel.before !== run.hostSentinel.after) blockers.push({ reason: 'host-state-changed' });
+
+  for (const [id, row] of results) {
+    for (const reference of row.evidence) {
+      let current = files.get(reference.path);
+      if (!current) {
+        current = await describeQualificationEvidence(root, reference.path);
+        files.set(reference.path, current);
+      }
+      if (!isDeepStrictEqual(current, reference)) throw new Error(`Qualification evidence digest or size mismatch: ${reference.path}`);
+    }
+    if (row.cleanup === 'uncertain' || (row.status === 'passed' && row.cleanup !== 'confirmed')) {
+      blockers.push({ scenario: id, reason: 'cleanup-unconfirmed' });
+    }
+  }
+  for (const [id, requiredRow] of required) {
+    const row = results.get(id);
+    if (row?.status !== 'passed') {
+      blockers.push({ scenario: id, reason: row?.status ?? 'missing' });
+    } else if (!row.evidence.some(reference => reference.bytes > 0) || !run.candidate.runtime || !run.candidate[requiredRow.mode]
+      || !run.candidate.scriptSha256 || !run.candidate.nativeBindingSha256
+      || (requiredRow.surface !== 'manual' && !run.candidate[requiredRow.surface])) {
+      blockers.push({ scenario: id, reason: 'missing-provenance' });
+    }
+  }
+  return { qualified: blockers.length === 0, blockers };
+}

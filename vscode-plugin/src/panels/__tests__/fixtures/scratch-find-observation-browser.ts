@@ -11,7 +11,7 @@ void (async () => {
   const row: any = { started: performance.now(), kind: 'query', index: 1, total: 3, phases: [], transitions: [], frames: { count: 0 }, expected: { kind: 'text', selector: '.ProseMirror > p', owner: 0, offset: 0, length: 5, match: 'alpha' } };
   const state = { pending: row }, observer = createFindSampleObserver(root, state);
   Reflect.get(pane['find'], 'deps').observe = (event: any) => observer.observe(event);
-  root.querySelector<HTMLButtonElement>('[aria-label="Find in note"]')!.click();
+  root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();
   const query = root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;
   query.value = 'alpha'; query.dispatchEvent(new Event('input', { bubbles: true }));
   const deadline = performance.now() + 5000;

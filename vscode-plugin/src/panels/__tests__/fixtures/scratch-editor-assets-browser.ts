@@ -25,7 +25,7 @@ async function run() {
     await tick(); await tick();
     const ownedViews = { rawImageInputs: root.querySelectorAll('.image-edit input').length, images: [...root.querySelectorAll<HTMLImageElement>('.scratch-owned-image img')].map(image => ({ src: image.getAttribute('src'), alt: image.alt })) };
     const initial = { ownedViews, drafts: sent.filter(m => m.type === 'draft'), source: pane['crepe']!.getMarkdown(), resolved: sent.filter(m => m.type === 'asset-request' && m.action === 'resolve-image') };
-    root.querySelector<HTMLButtonElement>('nav button')!.click(); await tick();
+    root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click(); await tick();
     const crepe = pane['crepe']!;
     const file = new File([Uint8Array.from(atob(png), ch => ch.charCodeAt(0))], 'paste.png', { type: 'image/png' });
     const inline = await crepe.editor.action(ctx => ctx.get(inlineImageConfig.key).onUpload(file));

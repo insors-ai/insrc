@@ -40,10 +40,10 @@ async function run(): Promise<unknown> {
     const ownedImage = { count: image.root.querySelectorAll('.scratch-owned-image').length, rawInputs: image.root.querySelectorAll('.image-edit').length, resizeControls: image.root.querySelectorAll('.image-resize-handle').length };
     send.focus(); send.click(); await tick();
     const clicked = first.sent.filter(m => m.type === 'send-selection');
-    first.root.querySelector<HTMLButtonElement>('nav button')!.click(); await tick();
+    first.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click(); await tick();
     const second = await create('second');
     const remembered = { first: first.pane['crepe']!.readonly, second: second.pane['crepe']!.readonly, stored: preference.initial() };
-    second.root.querySelector<HTMLButtonElement>('nav button')!.click(); await tick();
+    second.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click(); await tick();
     const third = await create('third');
     const siblings = { first: first.pane['crepe']!.readonly, second: second.pane['crepe']!.readonly, third: third.pane['crepe']!.readonly };
     first.pane['crepe']!.editor.action(ctx => {
@@ -67,7 +67,7 @@ async function run(): Promise<unknown> {
     await oversized.pane.receive({ type: 'conflict', paneSessionId: 'oversized', draftSeq: 0, message: 'Document exceeds rich editor transport limits; original source is retained. Use the text editor.' });
     const limit = { readonly: oversized.pane['crepe']!.readonly, alert: oversized.root.querySelector('[role=alert]')?.textContent, drafts: drafts(oversized.sent) };
     const code = await create('code', '```typescript\nconst value = 1;\n```\n');
-    code.root.querySelector<HTMLButtonElement>('nav button')!.click(); await tick();
+    code.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click(); await tick();
     const nested = code.root.querySelector('.milkdown-code-block-placeholder code') ?? code.root.querySelector('.milkdown-code-block')!;
     if (!nested) throw new Error('Actual code-block view is absent');
     let childKeys = 0; nested.addEventListener('keydown', () => { childKeys++; });
@@ -82,7 +82,7 @@ async function run(): Promise<unknown> {
     const selectionChecks = [];
     for (const method of ['pointer', 'Enter', ' '] as const) {
       const current = await create(`selection_${method === ' ' ? 'Space' : method}`, 'First **bold** paragraph.\n\nSecond 😀 paragraph.\n');
-      if (method !== 'pointer') { current.root.querySelector<HTMLButtonElement>('nav button')!.click(); await tick(); }
+      if (method !== 'pointer') { current.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click(); await tick(); }
       const paragraphs = current.root.querySelectorAll('.ProseMirror p');
       const range = document.createRange(); range.setStart(paragraphs[0]!.firstChild!, 0); range.setEnd(paragraphs[1]!.firstChild!, paragraphs[1]!.firstChild!.textContent!.length);
       const domSelection = window.getSelection()!; domSelection.removeAllRanges(); domSelection.addRange(range);
@@ -107,7 +107,7 @@ async function run(): Promise<unknown> {
       selectionChecks.push({ method, before: before.filter(m => m.type !== 'lock' && m.type !== 'editor-initialized'), sent, focusedByTab, waiting, disabledAfterFailure: action.disabled, retained: retained.value, retainedVisible: !retained.hidden, status: current.root.querySelector('[role=alert]')?.textContent, drafts: drafts(current.sent) });
     }
     const deleting = await create('deletion');
-    if (deleting.pane['crepe']!.readonly) deleting.root.querySelector<HTMLButtonElement>('nav button')!.click();
+    if (deleting.pane['crepe']!.readonly) deleting.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.click();
     const rememberedBeforeDelete = preference.initial(), deleteMessages = deleting.sent.length;
     await deleting.pane.receive({ type: 'delete-prepare', paneSessionId: 'deletion', requestId: 'delete_request' });
     const frozen = deleting.pane['crepe']!.readonly;

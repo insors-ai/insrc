@@ -1,0 +1,59 @@
+{
+  "geometry": [
+    {
+      "width": 900,
+      "zoom": 1,
+      "gutter": 16
+    },
+    {
+      "width": 900,
+      "zoom": 2,
+      "gutter": 16
+    },
+    {
+      "width": 320,
+      "zoom": 1,
+      "gutter": 16
+    },
+    {
+      "width": 320,
+      "zoom": 2,
+      "gutter": 16
+    },
+    {
+      "width": 280,
+      "zoom": 1,
+      "gutter": 16
+    },
+    {
+      "width": 280,
+      "zoom": 2,
+      "gutter": 16
+    }
+  ],
+  "themes": [
+    {
+      "foreground": "rgb(17, 34, 51)",
+      "disabled": "rgb(100, 110, 120)",
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "foreground": "rgb(220, 230, 240)",
+      "disabled": "rgb(90, 100, 110)",
+      "background": "rgb(30, 30, 30)"
+    },
+    {
+      "foreground": "rgb(255, 255, 0)",
+      "disabled": "rgb(160, 160, 160)",
+      "background": "rgb(0, 0, 0)"
+    }
+  ],
+  "layout": true,
+  "persistentSearch": true,
+  "lockConfirmation": true,
+  "trusted": {
+    "hover": "rgb(40, 50, 60)",
+    "active": "rgb(60, 70, 80)",
+    "pending": true
+  }
+}

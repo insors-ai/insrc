@@ -14,7 +14,7 @@ void(async()=>{
   ensure(frames.some(m=>m.type==='editor-initialized'&&m.success),'Production initialization: '+root.textContent?.slice(0,600));
   const view=pane['crepe']!.editor.ctx.get('editorView') as any;
   const query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!,bar=root.querySelector<HTMLElement>('.scratch-find-bar')!,status=root.querySelector<HTMLElement>('.scratch-find-status')!;
-  const open=()=>root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();
+  const open=()=>root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();
   const search=async(value:string,total:number)=>{open();query.value=value;query.dispatchEvent(new Event('input',{bubbles:true}));await wait(()=>bar.dataset['phase']===(total?'ready':'no-match')&&(total?status.textContent!.endsWith(' of '+total):status.textContent==='No matches'),'Search '+JSON.stringify(value)+' expected '+total+' actual '+status.textContent);};
   return{root,frames,pane,view,query,bar,status,open,search,async replace(version:number,text:string,lock=locked){await pane.receive({type:'document-state',paneSessionId:id,version,digest:await scratchBrowserDigest(text),markdown:text,locked:lock});},async dispose(){await pane.dispose();root.remove();}};
  };
@@ -26,7 +26,7 @@ void(async()=>{
   const noWrite=a.frames.every(m=>!['draft','validate-draft','save','undo','redo','send-selection','lock'].includes(m.type));
   const unchanged=a.view.state.doc===doc&&a.pane['crepe']!.getMarkdown()===markdown;
   await a.search('release',1206);a.query.value='absent';a.query.dispatchEvent(new Event('input'));a.query.value='release';a.query.dispatchEvent(new Event('input'));await a.search('release',1206);
-  key(a.query,'Escape');await delay(100);const closed=a.bar.hidden&&!a.root.querySelector('.scratch-find-match,.scratch-find-caption');
+  key(a.query,'Escape');await delay(100);const closed=!a.bar.hidden&&a.bar.dataset['phase']==='closed'&&!a.root.querySelector('.scratch-find-match,.scratch-find-caption');
   await a.replace(2,'external REPLACED release\n');await a.search('REPLACED',1);await a.replace(3,'external undone release\n');await wait(()=>a.status.textContent==='No matches','Undo-shaped external replacement');
   await a.replace(4,'external REPLACED release\n');await wait(()=>a.status.textContent?.endsWith(' of 1')===true,'Redo-shaped external replacement');
   const replacement=a.pane['state']!.snapshot.version===4&&a.view.state.doc.textContent==='external REPLACED release';

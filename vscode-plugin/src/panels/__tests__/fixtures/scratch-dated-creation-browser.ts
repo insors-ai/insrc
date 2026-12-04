@@ -25,7 +25,7 @@ async function run() {
  }
  try {
   const h = await make('creation_locked', '# Title\n\n_legacy 🧪_\n', true), original = h.pane['state']!.snapshot.markdown;
-  ensure(h.button.getAttribute('aria-label') === 'New dated entry' && h.button.type === 'button' && h.button.previousElementSibling?.classList.contains('scratch-content'), 'one bottom accessible native button');
+  ensure(h.button.getAttribute('aria-label') === 'New dated entry' && h.button.type === 'button' && h.button.closest('nav') && h.root.querySelectorAll('.scratch-new-entry').length === 1 && h.button.querySelector('svg[data-icon=plus]'), 'one top-right accessible new-entry button');
   h.button.click(); h.button.click();
   await wait(() => h.proposals().length === 1, 'creation proof did not finish: ' + h.root.querySelector('.scratch-status')?.textContent);
   const created = h.proposals()[0]!, stamp = /### ([^\n]+)/.exec(created.markdown)?.[1];
@@ -58,7 +58,7 @@ async function run() {
   await refused.pane.receive({type:'conflict',paneSessionId:'creation_refused',draftSeq:rejected.draftSeq,message:'qualification refusal'});
   await wait(() => !refused.pane['creating'], 'refused creation released');
   ensure(refused.pane['state']!.snapshot.markdown === '# Refusal\n' && refused.pane['state']!.markdown === rejected.markdown && !refused.root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')!.hidden, 'complete rejected draft retained');
-  return { bottomIconCreation: true, legacySourceAndHistoryDelivery: true, confirmationFreeze: true, emptyAndIme: true, externalAndRefusal: true, noSaveSend: true, stamp };
+  return { toolbarIconCreation: true, legacySourceAndHistoryDelivery: true, confirmationFreeze: true, emptyAndIme: true, externalAndRefusal: true, noSaveSend: true, stamp };
  } finally { for (const pane of panes) await pane.dispose(); }
 }
 void run().then(value => { const pre = document.createElement('pre'); pre.id = 'scratch-result'; pre.textContent = JSON.stringify(value); document.body.append(pre); }).catch(error => { const pre = document.createElement('pre'); pre.id = 'scratch-error'; pre.textContent = String(error) + '\n' + (error instanceof Error ? error.stack : ''); document.body.append(pre); });

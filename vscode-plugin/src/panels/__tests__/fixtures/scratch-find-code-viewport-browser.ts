@@ -12,7 +12,7 @@ void(async()=>{
   const source='```text\n'+Array.from({length:5000},(_,i)=>`release line ${i}`).join('\n')+'\n```\n';
   await pane.receive({type:'document-state',paneSessionId:'critical_review',version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:true});
   const view=pane.crepe.editor.action((ctx:any)=>ctx.get(editorViewCtx));let code=0;view.state.doc.descendants((node:any,at:number)=>{if(node.type.spec.code){code=at;return false;}});
-  root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();const input=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;input.value='release';input.dispatchEvent(new Event('input'));
+  root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();const input=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;input.value='release';input.dispatchEvent(new Event('input'));
   await wait(()=>pane.find.current&&pane.find.state.phase==='ready','Find ready');await delay(200);
   pane.find.stopReveal();pane.findView.stopReveal();
   const cm=CMView.findFromDOM((view.nodeDOM(code) as HTMLElement).querySelector('.cm-editor')!)!;

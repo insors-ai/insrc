@@ -21,7 +21,7 @@ export async function run(){
   const note=await store.createScratch('Native code',source),resolved=await store.resolveScratch(note.id);await host.openDocument(note.id);const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(resolved.filePath)),version=doc.version;
   const lockRows=[];
   for(const [name,locked] of [['initial',true],['unlock',false],['relock',true],['second-unlock',false]] as const){
-   if(name!=='initial')await act(locked?'[aria-label="Lock scratchpad"]':'[aria-label="Edit scratchpad"]',{click:true});
+   if(name!=='initial')await act(locked?'[aria-label="Lock scratchpad"]':'.scratch-lock-toggle',{click:true});
    await until(async()=>await read('.scratch-pane','return el.dataset.locked;')===String(locked),'Lock acknowledgement '+name);
    await act('.scratch-pane .cm-content',{click:true,inputGuard:'focus',...(locked?{text:'FORBIDDEN'}:{})});
    await new Promise(resolve=>setTimeout(resolve,100));

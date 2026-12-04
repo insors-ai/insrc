@@ -22,7 +22,7 @@ void(async()=>{
   // A readonly refresh in the current-result / before-next-viewport-response window.
   replay={originallyScrolled,before,after:0,revoked,presentationStillRequestsReveal};pane['setLocked'](false);replay.after=window.scrollY;
  };
- root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();query.value='alpha';query.dispatchEvent(new Event('input',{bubbles:true}));
+ root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();query.value='alpha';query.dispatchEvent(new Event('input',{bubbles:true}));
  await wait(()=>replay!==undefined);find['deps'].observe=undefined;
  await wait(()=>find.current!==undefined&&find.isCurrent(find.current));
  query.focus();const indexBefore=find.current!.result.index;

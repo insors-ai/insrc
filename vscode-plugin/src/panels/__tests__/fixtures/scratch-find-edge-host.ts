@@ -66,7 +66,7 @@ export async function run() {
       return position < beforeScroll - 50 && settled >= 3;
     });
     result.cancelledReveal.userScroll = userScroll;
-    await act('[aria-label="Edit scratchpad"]', { click: true });
+    await act('.scratch-lock-toggle', { click: true });
     await until(async () => await read('.ProseMirror', 'return el.getAttribute("contenteditable");') === 'true');
     const afterUnlock = await read('.scratch-pane', 'return scrollY;'); result.cancelledReveal.afterUnlock = afterUnlock; assert.ok(Math.abs(afterUnlock - userScroll) <= 2, 'Readonly repaint cannot replay a consumed/cancelled reveal');
     await act('[aria-label="Lock scratchpad"]', { click: true });
@@ -76,7 +76,7 @@ export async function run() {
     await read('.monaco-workbench',"globalThis.__nativeSearchFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeSearchFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),trusted:event.isTrusted}),true);return true;");
     await read('.scratch-pane',"globalThis.__nativeRendererFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeRendererFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),stack:new Error().stack}),true);return true;");
     for (const locked of [true, false]) {
-      if (!locked) await act('[aria-label="Edit scratchpad"]', { click: true });
+      if (!locked) await act('.scratch-lock-toggle', { click: true });
       for (const timing of (process.env['INSRC_NATIVE_RAPID_SEARCH']==='1'?['rapid','settled']:['settled'])) for (const selector of ['.ProseMirror p', '.cm-content', query]) {
         const shortcut: any = { locked, selector, timing }; result.shortcuts.push(shortcut);
         shortcut.origin = await act(selector, { click: true, afterInputExpression: `return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({focused:(el.matches('.ProseMirror p')?el.closest('.ProseMirror'):el)===document.activeElement||el.contains(document.activeElement),active:document.activeElement?.outerHTML.slice(0,240)}))));` });

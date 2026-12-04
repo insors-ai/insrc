@@ -27,7 +27,7 @@ export async function run() {
     // Lazy initialization is visibility-driven; the real click also proves the surface exists.
     await act('.scratch-pane :is(.milkdown-code-block-placeholder,.cm-content)', { click: true });
     for (const [name, locked] of [['initially-locked', true], ['unlock-without-document-change', false], ['relock-without-document-change', true], ['second-unlock-without-document-change', false]] as const) {
-      if (name !== 'initially-locked') await act(locked ? '[aria-label="Lock scratchpad"]' : '[aria-label="Edit scratchpad"]', { click: true });
+      if (name !== 'initially-locked') await act(locked ? '[aria-label="Lock scratchpad"]' : '.scratch-lock-toggle', { click: true });
       await read('.scratch-pane', `return new Promise((resolve,reject)=>{const end=performance.now()+5000;const check=()=>{if(el.dataset.locked===${JSON.stringify(String(locked))})return requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)));if(performance.now()>end)return reject(Error('Lock acknowledgement missing'));setTimeout(check,20);};check();});`);
       const probe = await read('.scratch-pane', 'return {locked:el.dataset.locked,active:document.activeElement?.className,views:globalThis.__scratchCodeFocusProbe?.()};');
       const mounted = probe.views?.[0]?.code?.[0];

@@ -90,7 +90,7 @@ ${savedTerm}
     checks['lateReplyAfterClear'] = { requestId: actual.requestId, indexEpoch: actual.indexEpoch, generation: actual.generation, actualWireReply: true, currentQuery: '', sameInputAndFocus: true };
   } finally { clearGate.release(); }
   let pane = await deps.open(entry.id);
-  if (await observe(`${pane} .ProseMirror`, "return el.getAttribute('contenteditable');") !== "true") await act(`${pane} [aria-label="Edit scratchpad"]`, { click: true });
+  if (await observe(`${pane} .ProseMirror`, "return el.getAttribute('contenteditable');") !== "true") await act(`${pane} .scratch-lock-toggle`, { click: true });
   await until2(() => observe(`${pane} .ProseMirror`, "return el.getAttribute('contenteditable');"), (value) => value === "true", "Native editor did not finish unlocking");
   await act(`${pane} .ProseMirror`, { expression: "el.focus();const range=document.createRange();range.selectNodeContents(el.querySelector('p'));range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);return true;", text: dirtyTerm + " " });
   await until2(async () => doc.isDirty && doc.getText().includes(dirtyTerm), (value) => value, "Actual rich edit did not become dirty");

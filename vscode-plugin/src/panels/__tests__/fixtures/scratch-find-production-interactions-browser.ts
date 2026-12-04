@@ -12,7 +12,7 @@ void(async()=>{
   await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked});
   ensure(frames.some(m=>m.type==='editor-initialized'&&m.success),'Real emitted pane initialization');
   const view=pane['crepe']!.editor.ctx.get('editorView') as any,query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!,bar=root.querySelector<HTMLElement>('.scratch-find-bar')!;
-  const open=()=>root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();
+  const open=()=>root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();
   const settled=(index:number)=>wait(()=>{const p=pane['find'].current;return !!p&&p.result.index===index&&pane['find'].isCurrent(p)&&pane['find']['reveal']===false;},'Settled production match '+index);
   const search=async(text:string,index:number)=>{open();query.value=text;query.dispatchEvent(new Event('input'));await settled(index);};
   return {root,frames,pane,view,query,bar,open,settled,search,async dispose(){await pane.dispose();root.remove();}};

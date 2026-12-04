@@ -23,7 +23,7 @@ async function run() {
   const doc = a.view.state.doc, selection = a.view.state.selection;
   ensure(a.button(day).getAttribute('aria-expanded') === 'true' && a.button(day).getAttribute('aria-label')!.includes('2 entries'), 'accurate expanded count');
   ensure(a.button('Undated').textContent!.includes('1 entry'), 'Undated count');
-  ensure(a.root.querySelector('.scratch-new-entry')!.previousElementSibling?.classList.contains('scratch-content'), 'bottom action remains after one editor');
+  ensure(a.root.querySelector('.scratch-new-entry')!.closest('nav') === a.root.querySelector('nav') && a.root.querySelectorAll('.scratch-new-entry').length === 1, 'one entry action remains in the toolbar');
   ensure(a.pane['datedView'].toggle(day), 'locked collapse');
   await wait(() => a.button(day).getAttribute('aria-expanded') === 'false', 'collapse presentation');
   const group = a.shape().days[0]!;
@@ -57,7 +57,7 @@ async function run() {
   ensure(!b.pane['datedView'].toggle(day), 'composition collapse refused');
   b.view.dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles:true, data:'' }));
   await wait(() => !b.view.composing, 'composition settled');
-  b.root.querySelector<HTMLButtonElement>('nav button')!.focus();
+  b.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.focus();
   ensure(b.pane['datedView'].toggle(day), 'inert caret permits collapse'); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'hidden guards');
   const before = b.view.state.doc, frameCount = b.frames.length;
   b.view.dispatch(b.view.state.tr.insertText('UNSEEN', at));
@@ -77,7 +77,7 @@ async function run() {
   ensure(b.pane['state']!.markdown === invalid && b.frames.every(frame => frame.type !== 'draft'), 'invalid source never rewritten');
   await replace(source, 4); await wait(() => b.root.querySelectorAll('.scratch-day-toggle').length === 3, 'repair controls');
   ensure(!b.root.querySelector('.scratch-day-status')!.textContent!.includes('repair'), 'repaired source clears owned stale diagnostic');
-  b.root.querySelector<HTMLButtonElement>('nav button')!.focus(); b.pane['datedView'].toggle(day); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'pre-edit preference');
+  b.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.focus(); b.pane['datedView'].toggle(day); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'pre-edit preference');
   const tail = b.shape().undated!.headerTo + 2;
   b.view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles:true, data:'' }));
   b.view.dispatch(b.view.state.tr.insertText('x', tail));

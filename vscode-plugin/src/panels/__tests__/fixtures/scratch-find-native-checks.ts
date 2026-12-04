@@ -52,7 +52,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   await act(query,{text:'release'});await until(async()=>(await inspect()).count.endsWith(' of 5'),'Native composition commit');
   assert.equal(document.getText(),source);assert.equal(document.version,initialVersion);assert.equal(document.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
   assert.equal(incoming.slice(baseline).some(m=>['draft','validate-draft','save','undo','redo','send-selection'].includes(m.type)),false,'Find-only native operations have no document actions');
-  await act(`${pane} [aria-label="Edit scratchpad"]`,{click:true});await until(async()=>(await inspect()).editable==='true','Native editable Find');
+  await act(`${pane} .scratch-lock-toggle`,{click:true});await until(async()=>(await inspect()).editable==='true','Native editable Find');
   const proofStart=proof.events.length;proof.hold();const saveBefore=incoming.filter(m=>m.type==='save').length;
   await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'End'}],text:' live-only release'});
   await act(`${pane} .ProseMirror p`,{keys:[{key:'f',ctrl:true}]});await set('live-only');await count('1 of 1');
@@ -70,10 +70,10 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   await until(()=>incoming.slice(lockIncoming).some(m=>m.type==='lock'),'Native pending Lock requested');await tick(100);
   assert.equal(document.getText(),saved,'Pending Lock cannot apply before independent admission');
   assert.equal(await observe(`${pane} [aria-label="Lock scratchpad"]`,'return el.disabled;'),true,'Mode confirmation waits for held result');
-  proof.release();await until(async()=>(await inspect()).editable==='false'&&document.getText().includes('lock-only')&&await observe(`${pane} [aria-label="Edit scratchpad"]`,'return !el.disabled;'),'Pending native Lock applies exact draft before confirmation');
+  proof.release();await until(async()=>(await inspect()).editable==='false'&&document.getText().includes('lock-only')&&await observe(`${pane} .scratch-lock-toggle`,'return !el.disabled;'),'Pending native Lock applies exact draft before confirmation');
   const beforeLockSave=saved;saved=document.getText();assert.equal(document.isDirty,true);assert.equal(await readFile(resolved.filePath,'utf8'),beforeLockSave,'Lock admits the draft without silently saving');
   await act(query,{click:true,keys:[{key:'s',ctrl:true}]});await until(()=>!document.isDirty,'Explicit Save after pending Lock');assert.equal(await readFile(resolved.filePath,'utf8'),saved);
-  await act(`${pane} [aria-label="Edit scratchpad"]`,{click:true});await until(async()=>(await inspect()).editable==='true','Unlock after admitted pending Lock');
+  await act(`${pane} .scratch-lock-toggle`,{click:true});await until(async()=>(await inspect()).editable==='true','Unlock after admitted pending Lock');
   await act(query,{click:true,keys:[{key:'Escape'}]});
   // Actual native selection and explicit Send, then Find while chat is unready.
   await deps.prepareSend();deps.reveal(pane);

@@ -37,6 +37,7 @@ import { configureScratchSchema } from './scratch-markdown-codec.js';
 import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
 import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
+import { scratchIcon, setScratchIcon } from './scratch-icons.js';
 import { ScratchDatedProjection } from './scratch-dated-projection.js';
 import { ScratchDatedCreation } from './scratch-dated-creation.js';
 import { captureScratchDatedStamp } from './scratch-dated-model.js';
@@ -101,8 +102,6 @@ export class ScratchEditorPane {
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
-  private readonly findButton: HTMLButtonElement;
-  private readonly findResize: ResizeObserver;
   private findReady = false;
   private findOrigin: HTMLElement | undefined;
   private findSuppressSend = false;
@@ -111,19 +110,19 @@ export class ScratchEditorPane {
     if (!parseScratchEditorMessage({ type: 'editor-ready', paneSessionId: options.paneSessionId })) throw new Error('Invalid editor session');
     root.classList.add('scratch-pane'); root.replaceChildren();
     this.toolbar = document.createElement('nav'); this.toolbar.setAttribute('aria-label', 'Scratchpad controls');
-    this.toggle = this.button('Edit scratchpad', '✎', () => { void this.changeLock(); });
-    this.toolbar.append(this.toggle);
+    const actions = document.createElement('div'); actions.className = 'scratch-toolbar-actions';
+    this.toolbar.append(actions);
+    this.toggle = this.button('Lock scratchpad', '', () => { void this.changeLock(); });
+    this.toggle.className = 'scratch-lock-toggle'; setScratchIcon(this.toggle, 'lock');
     for (const [label, glyph, action] of [['Insert workspace link', 'Link', 'pick-link'], ['Insert workspace image', 'Image', 'pick-image']] as const) {
       const button = this.button(label, glyph, () => { void this.pickAsset(action).catch(e => this.assetError(e)); });
-      button.className = 'scratch-author-action'; this.toolbar.append(button);
+      button.className = 'scratch-author-action'; setScratchIcon(button, action === 'pick-link' ? 'link' : 'image'); actions.append(button);
     }
     this.fallback = this.button('Open this file in the text editor', 'Open in text editor', () => {
       if (this.state?.hasPending) { this.preserveUnappliedDraft(); return; }
       this.post({ type: 'open-text', paneSessionId: options.paneSessionId });
     });
-    this.fallback.hidden = true; this.toolbar.append(this.fallback);
-    this.findButton = this.button('Find in note', 'Find', () => this.openFind()); this.findButton.disabled = true;
-    this.findButton.addEventListener('mousedown', event => event.preventDefault()); this.toolbar.append(this.findButton);
+    this.fallback.hidden = true; actions.append(this.fallback);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.dayStatus = document.createElement('p'); this.dayStatus.className = 'scratch-day-status'; this.dayStatus.setAttribute('role', 'status'); this.dayStatus.hidden = true;
     this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-content';
@@ -135,7 +134,7 @@ export class ScratchEditorPane {
     this.retainedDraft.readOnly = true; this.retainedDraft.hidden = true;
     this.retainedDraft.className = 'scratch-retained-draft';
     this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
-    this.send = this.button('Send selection to chat', '➤ Send', () => {
+    this.send = this.button('Send selection to chat', 'Send', () => {
       if (this.creating || this.pendingSelection) return;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
       if (!captured) return;
@@ -159,7 +158,7 @@ export class ScratchEditorPane {
         this.retainedSelection.hidden = false; this.actionError(error instanceof Error ? error.message : 'Selection could not be confirmed; reselect and retry.');
       });
     });
-    this.send.className = 'scratch-selection-send'; this.send.hidden = true;
+    this.send.className = 'scratch-selection-send scratch-themed-button'; this.send.replaceChildren(scratchIcon('send'), document.createTextNode(' Send')); this.send.hidden = true;
     this.send.addEventListener('keydown', e => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.send.click();
@@ -168,13 +167,15 @@ export class ScratchEditorPane {
       e.preventDefault(); // capture before pointer focus can collapse the selection
       this.captured = this.captureSelection();
     });
-    this.newEntry = this.button('New dated entry', '✎', () => { void this.createEntry(); });
-    this.newEntry.className = 'scratch-new-entry'; this.newEntry.disabled = true;
-    root.append(this.toolbar, this.status, this.dayStatus, this.retainedSelection, this.retainedDraft, this.editorRoot, this.newEntry, this.send);
-    this.findBar = new ScratchFindBar({ query: value => this.find.setQuery(value), move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
+    this.newEntry = this.button('New dated entry', '', () => { void this.createEntry(); });
+    this.newEntry.className = 'scratch-new-entry'; setScratchIcon(this.newEntry, 'plus'); this.newEntry.disabled = true;
+    actions.append(this.toggle, this.newEntry);
+    root.append(this.toolbar, this.status, this.dayStatus, this.retainedSelection, this.retainedDraft, this.editorRoot, this.send);
+    this.findBar = new ScratchFindBar({ query: value => { this.openFind(false); this.find.setQuery(value); }, move: delta => this.find.move(delta), close: () => this.closeFind(), retry: () => this.find.retry() });
     this.findBar.element.id = `${options.paneSessionId}_find`;
-    this.findButton.setAttribute('aria-controls', this.findBar.element.id); this.findButton.setAttribute('aria-expanded', 'false');
-    root.insertBefore(this.findBar.element, this.status);
+    this.findBar.setEnabled(false);
+    this.findBar.query.addEventListener('focus', () => this.openFind(false));
+    this.toolbar.prepend(this.findBar.element);
     this.findView = new ScratchFindView({ root, hiddenRanges: () => this.datedHidden.ranges,
       beforeReveal: (p, target, signal, deadline) => this.datedView.reveal(target.kind === 'text' ? target.from : target.nodePosition, p.projection.document, () => this.find.isCurrent(p) && this.find.canReveal(p), signal, deadline), current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
       viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
@@ -185,13 +186,11 @@ export class ScratchEditorPane {
         const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
         if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
         return createScratchFindWorker(source);
-      }, changed: (state, presentation) => { this.findBar.update(state); this.findButton.setAttribute('aria-expanded', String(state.phase !== 'closed')); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
+      }, changed: (state, presentation) => { this.findBar.update(state); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
     this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,
       busy: () => this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined || !!this.state?.conflicted,
       changed: () => { this.hideSend(); this.find.viewportChanged(); }, announce: (message, kind) => { if (!this.failed) { this.dayStatus.textContent = message; this.dayStatus.hidden = false; this.dayStatus.setAttribute('role', kind === 'error' ? 'alert' : 'status'); } },
       clear: message => { if (this.dayStatus.textContent === message) { this.dayStatus.textContent = ''; this.dayStatus.hidden = true; this.dayStatus.setAttribute('role', 'status'); } } });
-    this.findResize = new ResizeObserver(() => root.style.setProperty('--scratch-toolbar-height', `${this.toolbar.getBoundingClientRect().height}px`));
-    this.findResize.observe(this.toolbar);
     document.addEventListener('selectionchange', this.selectionChanged);
     root.addEventListener('keydown', this.keydown, true);
     this.editorRoot.addEventListener('focusin', this.rememberFindOrigin);
@@ -309,12 +308,14 @@ export class ScratchEditorPane {
     this.updateEntryButton(); this.datedView?.modeChanged();
     this.root.dataset['locked'] = String(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.crepe?.setReadonly(this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
-    this.findButton.disabled = !this.findReady || this.failed || this.deleting !== undefined;
+    this.findBar.setEnabled(this.findReady && !this.failed && !this.disposed && this.deleting === undefined);
     if (this.find.current) this.findView.show(this.find.current);
     this.toggle.disabled = this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
-    this.toggle.textContent = value ? '✎' : '🔒';
-    const label = value ? 'Edit scratchpad' : 'Lock scratchpad'; this.toggle.title = label; this.toggle.setAttribute('aria-label', label);
-    this.toggle.setAttribute('aria-pressed', String(!value));
+    setScratchIcon(this.toggle, value ? 'lock' : 'unlock');
+    this.toggle.title = value ? 'Unlock scratchpad' : 'Lock scratchpad';
+    this.toggle.setAttribute('aria-description', value ? 'Locked, read-only' : 'Unlocked, editing enabled');
+    this.toggle.setAttribute('aria-pressed', String(value));
+    this.toggle.setAttribute('aria-busy', String(!!this.lockTransition));
     if (!value && !this.failed && this.deleting === undefined) this.observer?.refresh();
     for (const control of this.toolbar.querySelectorAll<HTMLButtonElement>('.scratch-author-action')) { control.hidden = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; control.disabled = this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined; }
   }
@@ -508,7 +509,7 @@ export class ScratchEditorPane {
       const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(markdown, scratchMilkdownCodec(ctx)));
       this.setLocked(this.locked);
       if (!checked.allowed) { this.fail(checked.reason ?? 'Markdown cannot be safely edited. Open this file in the text editor.'); return; }
-      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findButton.disabled = false; }
+      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findBar.setEnabled(true); }
     } catch { this.fail('Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
   }
   private assetError(error: unknown): void {
@@ -626,12 +627,12 @@ export class ScratchEditorPane {
       draftSeq: state.draftSeq, docVersion: state.snapshot.version, selectedText: selected.text });
   }
   private readonly hideSend = (): void => { this.selected = undefined; this.captured = undefined; this.send.hidden = true; };
-  private openFind(): void {
+  private openFind(focusQuery = true): void {
     if (!this.findReady || this.failed || this.disposed || this.deleting !== undefined) return;
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && this.editorRoot.contains(focused)) this.findOrigin = focused;
     else if (!this.findOrigin?.isConnected || !this.editorRoot.contains(this.findOrigin)) this.findOrigin = this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).dom);
-    this.findSuppressSend = true; this.hideSend(); this.find.open(); this.findBar.query.focus(); this.findBar.query.select();
+    this.findSuppressSend = true; this.hideSend(); this.find.open(); if (focusQuery) { this.findBar.query.focus(); this.findBar.query.select(); }
   }
   private closeFind(restore = true): void {
     if (this.find.state.phase === 'closed') return;
@@ -647,7 +648,7 @@ export class ScratchEditorPane {
     }
   };
   private readonly findNoteIntent = (event: Event): void => {
-    if (event.target instanceof Element && !this.findBar.element.contains(event.target) && !this.findButton.contains(event.target)) { this.find.stopReveal(); this.findView.stopReveal(); }
+    if (event.target instanceof Element && !this.findBar.element.contains(event.target)) { this.find.stopReveal(); this.findView.stopReveal(); }
     if (event.target instanceof Element && this.editorRoot.contains(event.target) &&
       !event.target.closest('button,input,textarea,select,[role="menu"],[role="listbox"]')) this.findSuppressSend = false;
   };
@@ -739,7 +740,7 @@ export class ScratchEditorPane {
     if (this.lockTransition && !this.lockTransition.cancelled) { this.lockTransition.cancelled = true; this.post({type:'lock-cancel',paneSessionId:this.options.paneSessionId,requestId:this.lockTransition.requestId}); }
     this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
-    this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose(); this.findResize.disconnect();
+    this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin); this.findOrigin = undefined;
     this.editorRoot.removeEventListener('wheel', this.findScrollIntent, true);
     this.editorRoot.removeEventListener('touchstart', this.findScrollIntent, true);

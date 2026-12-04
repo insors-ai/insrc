@@ -1,0 +1,183 @@
+{
+  "story": "f28801d81e17803a/s1",
+  "runtime": "Node 22.22.1; Chromium browser integration",
+  "testFiles": {
+    "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": {
+      "runId": "58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8",
+      "code": 0,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/0-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts": {
+      "runId": "58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8",
+      "code": 0,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/1-vscode-plugin_src_panels___tests___scratch-dated-creation-browser.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts": {
+      "runId": "58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8",
+      "code": 0,
+      "counts": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/2-vscode-plugin_src_panels___tests___scratch-editor-pane.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": {
+      "runId": "58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8",
+      "code": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/3-vscode-plugin_src_panels___tests___scratch-find-pane.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": {
+      "runId": "58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8",
+      "code": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/58f70c20-d388-4c0b-b0aa-f6f0d66a6bf8/4-vscode-plugin_src_panels___tests___scratch-find-production.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts": {
+      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "code": 0,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/6-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": {
+      "runId": "6793fb77-5861-4ce9-a718-957a1c6b6e1c",
+      "code": 0,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/6793fb77-5861-4ce9-a718-957a1c6b6e1c/0-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": {
+      "runId": "e98eb183-140a-45e0-a5e8-79bfad72f3d6",
+      "code": 0,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/e98eb183-140a-45e0-a5e8-79bfad72f3d6/1-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": {
+      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "code": 0,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/2-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": {
+      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "code": 0,
+      "counts": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/3-vscode-plugin_src_panels___tests___scratch-find-code-viewport.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": {
+      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "code": 0,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/4-vscode-plugin_src_panels___tests___scratch-find-consolidated.test.ts.log"
+    },
+    "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": {
+      "runId": "d78650b2-f22f-4379-85d1-88c62f51001e",
+      "code": 0,
+      "counts": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": ".insrc/tmp/test-harness/runs/d78650b2-f22f-4379-85d1-88c62f51001e/5-vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.log"
+    }
+  },
+  "totals": {
+    "files": 12,
+    "pass": 27,
+    "fail": 0
+  },
+  "typechecks": [
+    "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.json: exit 0 (noEmit)",
+    "node node_modules/typescript/bin/tsc -p vscode-plugin/tsconfig.webview.json: exit 0 (noEmit)"
+  ],
+  "selfReview": [
+    "Persistent search rendering starts no scan and steals no focus; first input character/caret survives activation. Escape retains query/restores source focus; explicit Clear empties; keyboard, IME, retry and pane ownership checks retained.",
+    "Lock glyph/pressed state track host acknowledgments, including refusal; pending transitions disable primary actions without changing acknowledged state. Existing persistence, validation flush, and dated insertion engines unchanged.",
+    "Only the outer ProseMirror gutter changes; layout checked at 280/320/900px and 100/200% CSS zoom. Monochrome SVGs use currentColor; light/dark/high-contrast token changes and disabled/focus/trusted hover/pressed states checked.",
+    "New dated entry is unique in the toolbar. Existing dated source/history/IME/refusal, collapse/reveal, asset admission, click-only Send and historical rollback regressions pass.",
+    "Current UI locators migrated; historical rollback sources left unchanged. Fold fixture expanded above CodeMirror visibleRanges 20-character coalescing threshold and waits for layout measurement; match counts and exclusion/ownership assertions retained."
+  ],
+  "limitations": [
+    "Browser fixture palettes verify CSS token inheritance; this is not native VS Code theme, zoom or keyboard qualification.",
+    "Native fixture lock selectors updated, but live native suites were not rerun.",
+    "No daemon restart, extension installation, Marketplace release or full backend sweep performed for this UX change."
+  ]
+}

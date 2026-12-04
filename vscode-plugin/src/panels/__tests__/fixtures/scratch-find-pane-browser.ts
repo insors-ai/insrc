@@ -16,16 +16,16 @@ void(async()=>{
  isolated.update({phase:'searching',query:'x'});const searching=isolated.element.getAttribute('aria-busy')==='true';
  isolated.update({phase:'ready',query:'x',total:1048576,index:1048575});const complete=isolated.status.textContent==='1048576 of 1048576';
  isolated.update({phase:'no-match',query:'x',total:0,index:-1});const none=isolated.status.textContent==='No matches';
- isolated.update({phase:'unavailable',query:'x',message:'Retry this Find'});const unavailable=isolated.query.getAttribute('aria-invalid')==='false'&&isolated.status.textContent==='Retry this Find'&&[...isolated.element.querySelectorAll('button')].some(b=>b.textContent==='Retry'&&!b.hidden);
+ isolated.update({phase:'unavailable',query:'x',message:'Retry this Find'});const unavailable=isolated.query.getAttribute('aria-invalid')==='false'&&isolated.status.textContent==='Retry this Find'&&[...isolated.element.querySelectorAll('button')].some(b=>b.getAttribute('aria-label')==='Retry Find'&&!b.hidden);
  isolated.query.dispatchEvent(new CompositionEvent('compositionstart'));isolated.query.value='composed';isolated.query.dispatchEvent(new Event('input'));const held=emitted.length===0;isolated.query.dispatchEvent(new CompositionEvent('compositionend'));const composed=emitted[0]==='composed';
- isolated.update({phase:'closed',query:'composed'});const retained=isolated.element.hidden&&isolated.query.value==='composed';isolated.element.remove();
+ isolated.update({phase:'closed',query:'composed'});const retained=!isolated.element.hidden&&isolated.element.dataset['phase']==='closed'&&isolated.query.value==='composed';isolated.element.remove();
  const states={empty,searching,complete,none,unavailable,held,composed,retained};
  const make=async(id:string,markdown:string,locked:boolean)=>{
   const root=document.createElement('main');document.body.append(root);const messages:ScratchEditorToHost[]=[];
   const pane=new ScratchEditorPane(root,{paneSessionId:id,post:m=>messages.push(m)});await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(markdown),markdown,locked});
   const crepe=pane['crepe']!,view=crepe.editor.action(ctx=>ctx.get(editorViewCtx)),bar=root.querySelector<HTMLElement>('.scratch-find-bar')!,query=bar.querySelector<HTMLInputElement>('input')!,status=bar.querySelector<HTMLElement>('.scratch-find-status')!;
   const setQuery=(value:string)=>{query.value=value;query.dispatchEvent(new Event('input',{bubbles:true}));};
-  return{root,pane,messages,crepe,view,bar,query,status,setQuery,open:()=>root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click(),close:()=>key(query,'Escape'),ready:(text:string)=>wait(()=>status.textContent===text,text+': '+status.textContent),dispose:async()=>{await pane.dispose();root.remove();}};
+  return{root,pane,messages,crepe,view,bar,query,status,setQuery,open:()=>root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus(),close:()=>key(query,'Escape'),ready:(text:string)=>wait(()=>status.textContent===text,text+': '+status.textContent),dispose:async()=>{await pane.dispose();root.remove();}};
  };
  const a=await make('find_pane_a','# Heading\n\nrelease re**lea**se\n\n```text\nrelease code\n```\n\n![hidden](data:image/png;base64,iVBORw0KGgo= "release caption")\n',true);
  let b:Awaited<ReturnType<typeof make>>|undefined;
@@ -35,7 +35,7 @@ void(async()=>{
   a.setQuery('release');const immediate=a.status.textContent==='Searching…';await a.ready('1 of 4');
   key(a.query,'Enter');await a.ready('2 of 4');key(a.query,'Enter',{shiftKey:true});await a.ready('1 of 4');key(a.query,'Enter',{shiftKey:true});await a.ready('4 of 4');
   const wrapped=a.status.textContent==='4 of 4';
-  a.close();const closed=a.bar.hidden&&document.activeElement===a.view.dom&&!a.root.querySelector('.scratch-find-match,.scratch-find-caption');
+  a.close();const closed=!a.bar.hidden&&a.bar.dataset['phase']==='closed'&&document.activeElement===a.view.dom&&!a.root.querySelector('.scratch-find-match,.scratch-find-caption');
   const previousTerminated=terminated;a.open();await a.ready('1 of 4');const reopened=a.query.value==='release';
   const beforeComposition=scans;a.query.dispatchEvent(new CompositionEvent('compositionstart'));a.query.value='code';a.query.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));
   const imeEnter=key(a.query,'Enter',{isComposing:true}),imeEscape=key(a.query,'Escape',{isComposing:true});await delay(120);
@@ -72,7 +72,7 @@ void(async()=>{
   const themes=[];
   for(const [background,foreground,focus]of [['#ffffff','#222222','#0090ff'],['#333333','#ffffff','#007fd4'],['#000000','#ffffff','#ffff00']]){
    for(const [name,value]of Object.entries({'--vscode-input-background':background,'--vscode-input-foreground':foreground,'--vscode-editorWidget-background':background,'--vscode-focusBorder':focus,'--vscode-contrastBorder':foreground,'--vscode-descriptionForeground':foreground}))a.root.style.setProperty(name,value!);
-   a.query.focus();const style=getComputedStyle(a.query);themes.push({background:style.backgroundColor,foreground:style.color,border:style.borderTopWidth,focus:style.outlineWidth});
+   a.query.focus();const style=getComputedStyle(a.query),field=getComputedStyle(a.query.parentElement!);themes.push({background:style.backgroundColor,foreground:style.color,border:field.borderTopWidth,focus:field.outlineWidth});
   }
   b=await make('find_pane_b','canonical\n',false);const bSource=b.view.state.doc;b.view.dispatch(b.view.state.tr.insertText('live-only release ',1));const live=b.view.state.doc;
   b.open();b.setQuery('live-only');await b.ready('1 of 1');const unsaved=live!==bSource&&b.pane['state']!.snapshot.markdown==='canonical\n'&&b.view.state.doc===live;

@@ -3,8 +3,11 @@ import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { EditorView as CMView } from '@codemirror/view';
 import { foldEffect, foldedRanges } from '@codemirror/language';
-import { DATED_SEAMS_SOURCE } from './scratch-dated-seams-source.js';
+import { DATED_SEAMS_SOURCE as fixtureSource } from './scratch-dated-seams-source.js';
 import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
+// CM visibleRanges coalesces replacement gaps below 20 characters. Exercise a
+// materially folded body without changing the match count or ownership.
+const DATED_SEAMS_SOURCE = fixtureSource.replace('hidden release', 'hidden release inside the folded body');
 const ensure = (value: unknown, message: string) => { if (!value) throw Error(message); };
 const delay = (ms = 16) => new Promise<void>(resolve => setTimeout(resolve, ms));
 async function wait(predicate: () => boolean, message: string) { const end = performance.now() + 6000; while (!predicate()) { if (performance.now() > end) throw Error(message); await delay(); } }
@@ -22,7 +25,7 @@ async function captionBoundary() {
   ensure(pane['datedView'].toggle('2026-12-01'),'Collapse caption boundary');
   const button=root.querySelector<HTMLButtonElement>('button[data-day="2026-12-01"]')!;
   await wait(()=>button.getAttribute('aria-expanded')==='false','Collapsed boundary');
-  pane['findButton'].click();const input=pane['findBar'].query;input.value='captionneedle';input.dispatchEvent(new Event('input',{bubbles:true}));
+  pane['findBar'].query.focus();const input=pane['findBar'].query;input.value='captionneedle';input.dispatchEvent(new Event('input',{bubbles:true}));
   const find=pane['find'];await wait(()=>!!find.current&&find.current.result.total===1&&!find.canReveal(find.current),'Boundary caption reveal completes');
   ensure(button.getAttribute('aria-expanded')==='true','Caption atom at day end expands its owning day');
   ensure(!!root.querySelector('.scratch-find-caption.scratch-find-current'),'Boundary caption overlay');
@@ -57,7 +60,7 @@ async function flatFindStates() {
    if(kind!=='reveal-view-error')ensure(root.querySelectorAll('.scratch-day-hidden').length===0,'Flat error keeps source visible');
    const diagnostic=root.querySelector('.scratch-day-status')!.textContent;
    const view=pane['crepe']!.editor.action(ctx=>ctx.get(editorViewCtx)),doc=view.state.doc,selection=view.state.selection;
-   pane['findButton'].click();const input=pane['findBar'].query;input.value='needlebody';input.dispatchEvent(new Event('input',{bubbles:true}));
+   pane['findBar'].query.focus();const input=pane['findBar'].query;input.value='needlebody';input.dispatchEvent(new Event('input',{bubbles:true}));
    const find=pane['find'];await wait(()=>{if(find.state.phase==='unavailable')throw Error(kind+': '+JSON.stringify(find.state));return !!find.current&&find.current.result.total===1&&!find.canReveal(find.current);},kind+' flat Find completes');
    ensure(!!root.querySelector('.scratch-find-current'),'Flat visible match paints');
    if(kind==='reveal-view-error')ensure(root.querySelector('.scratch-day-status')!.textContent!.includes('Day controls are unavailable')&&root.querySelectorAll('.scratch-day-hidden').length===0,'Current reveal falls back to visible source with diagnostic');
@@ -133,6 +136,8 @@ async function run() {
   const cm = CMView.findFromDOM(owner.querySelector<HTMLElement>('.cm-editor')!)!;
   const text = cm.state.doc.toString(), from = text.indexOf('{')+1, to = text.lastIndexOf('}');
   cm.dispatch({ effects: foldEffect.of({ from, to }) }); ensure(foldedRanges(cm.state).size === 1, 'Actual fold');
+  // Folding updates visibleRanges after CodeMirror's next layout measurement.
+  await wait(() => cm.visibleRanges.every(range => range.to <= from || range.from >= to), 'Fold visible geometry settles');
   const beforeFold = layer.viewport().windows ?? [];
   ensure(beforeFold.every(w => w.to <= codeAt+1+from || w.from >= codeAt+1+to), 'Precise folded gap retained');
   await collapse('2026-12-01'); await navigate(targetIndex(text => text.includes('hidden release')));
@@ -155,7 +160,7 @@ async function run() {
   const y = scrollY; pane['editorRoot'].dispatchEvent(new WheelEvent('wheel', {bubbles:true,deltaY:1})); release(); await delay(100);
   ensure(!expanded('2026-12-01') && scrollY === y && document.activeElement === input, 'Revoked live timestamp reveal cannot expand scroll or focus');
   layer['deps'].beforeReveal = adapter;
-  session.close(); const finalFocus = root.querySelector<HTMLButtonElement>('nav button')!; finalFocus.focus();
+  session.close(); const finalFocus = root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!; finalFocus.focus();
   // Revocation before the queued publication must not alter future preference.
   let authorized = true; const abort = new AbortController();
   const canceled = days.reveal(codeAt + 1, doc, () => authorized, abort.signal, performance.now()+2000); authorized = false;

@@ -94,7 +94,7 @@ export async function run() {
     await sendClick(pane);await until(()=>!!chatPanel,'Send opened actual chat');await until(()=>chatIncoming.some(m=>m?.payload?.type==='ready'),'Actual chat ready');
     await until(async()=>{const r=await observe('#insrc-input');return r.value===selected.text;},'Closed-chat Send inserted exact composer text');assert.equal(submitted,0);checks['lockedClosedChatSend']={exactText:selected.text,noSubmit:true,noSelectionWrite:true};
     documents.get(pane.match(/data-pane-session="([^"]+)"/)![1]!)!.panel.reveal();
-    await act(`${pane} [aria-label="Edit scratchpad"]`,{click:true});await until(()=>stored===false,'Editable preference persisted');
+    await act(`${pane} .scratch-lock-toggle`,{click:true});await until(()=>stored===false,'Editable preference persisted');
     const sibling=await store.createScratch('Remembered editing','# Sibling\n');const siblingPane=await open(sibling.id);assert.equal((await observe(`${siblingPane} .ProseMirror`, "return el.getAttribute('contenteditable');")),'true');checks['rememberedMode']=true;
     for(let cycle=0;cycle<12;cycle++){await open(note.id);await open(sibling.id);}checks['reopenCycles']=12;
     // Hold an actual initialization report, then focus a second real same-file

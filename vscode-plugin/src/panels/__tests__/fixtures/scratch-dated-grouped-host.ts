@@ -50,7 +50,7 @@ export async function run(){
   await act(button('2026-12-01'),{keys:[{key:'Tab'}],screenshot:join(root,'grouped-collapsed.png')});
   assert.equal(await read('.scratch-pane','return !!document.activeElement?.closest(".scratch-day-hidden");'),false,'Tab skips inaccessible hidden content');
   for(const locked of [true,false]){
-   if(!locked){await act('[aria-label="Edit scratchpad"]',{click:true});await until(async()=>await read('.ProseMirror','return el.getAttribute("contenteditable")==="true";'),'Native unlock grouped note');}
+   if(!locked){await act('.scratch-lock-toggle',{click:true});await until(async()=>await read('.ProseMirror','return el.getAttribute("contenteditable")==="true";'),'Native unlock grouped note');}
    await show('needleprose','2026-12-01','prose');
    await show('needlecaption','2026-11-30','caption');
    const precise=await read('.scratch-pane','const caption=el.querySelector(".scratch-owned-image figcaption"),range=document.createRange();range.selectNodeContents(caption);const a=range.getBoundingClientRect(),b=el.querySelector(".scratch-find-caption.scratch-find-current").getBoundingClientRect();return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1;');assert.equal(precise,true,'Native caption highlights the exact tail atom text');
@@ -62,7 +62,7 @@ export async function run(){
    assert.equal(await read('.scratch-find-bar input','return document.activeElement===el;'),true);
    // A real source gesture consumes permission. Readonly paint must not replay it.
    await act('.ProseMirror h1',{click:true});await setDay('2026-12-01',false);
-   if(locked){await act('[aria-label="Edit scratchpad"]',{click:true});await act('[aria-label="Lock scratchpad"]',{click:true});}
+   if(locked){await act('.scratch-lock-toggle',{click:true});await act('[aria-label="Lock scratchpad"]',{click:true});}
    assert.equal(await expanded('2026-12-01'),false,'Source-cancelled reveal cannot expand on mode repaint');
    modes.push({locked,prose:true,captionTailAtom:true,captionPrecise:precise,lazyCode:true,nativeFold:true,unfold:true,inputFocus:true,cancelledModeReplay:true});
   }

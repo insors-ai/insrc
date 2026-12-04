@@ -18,7 +18,8 @@ void(async()=>{
     const view=pane.crepe.editor.ctx.get('editorView');
     if(scenario.name==='original'&&(!view.state.doc.textContent.includes('Retain dirty ')||!view.state.doc.textContent.includes('release 😀')))throw Error(name+': canonical reference unreadable');
     if(scenario.name!=='original'&&!view.state.doc.textContent.includes('2026-12-01T20:15:00.000+05:30'))throw Error(name+': lost canonical timestamp');
-    root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')?.click();
+    root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();
     const query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;query.value='release';query.dispatchEvent(new Event('input',{bubbles:true}));
     const until=performance.now()+6000;
     while(root.querySelector('.scratch-find-status')?.textContent!=='1 of 1'){if(performance.now()>until)throw Error(name+': Find unavailable');await new Promise(r=>setTimeout(r,16));}

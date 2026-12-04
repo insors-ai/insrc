@@ -12,7 +12,7 @@ void(async()=>{
  try{
   const source='```text\nrelease code\n```\n';await pane.receive({type:'document-state',paneSessionId:'rejected_find',version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
   const view=pane['crepe']!.editor.ctx.get('editorView') as any,doc=view.state.doc;
-  root.querySelector<HTMLButtonElement>('button[aria-label="Find in note"]')!.click();const query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;query.value='release';query.dispatchEvent(new Event('input'));
+  root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();const query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!;query.value='release';query.dispatchEvent(new Event('input'));
   await wait(()=>root.querySelector('.scratch-find-status')?.textContent==='1 of 1'&&pane['find']['reveal']===false,'Find initial reveal');
   const element=root.querySelector<HTMLElement>('.cm-editor')!,cm=CMView.findFromDOM(element)!;
   const beforeScans=scans;cm.contentDOM.focus({preventScroll:true});cm.dispatch({changes:{from:0,insert:'x'.repeat(SCRATCH_NOTE_BYTES)}});

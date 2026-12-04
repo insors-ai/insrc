@@ -7,6 +7,8 @@ export PATH=/bin
 trap 'echo "FAIL: managed temp ext4 binding guest"; poweroff -f' EXIT
 mount -t proc proc /proc
 mount -t devtmpfs devtmpfs /dev
+mkdir -p /sys
+mount -t sysfs sysfs /sys
 mount --make-rprivate /
 echo "Guest kernel: $(uname -r)"
 mkdir -p /state /projects/project /payload /alias /second-alias /run /etc /var/lib
@@ -64,6 +66,19 @@ if grep -qw insrc_batches=1 /proc/cmdline; then
   umount /alias
   umount /second-alias
   as_writer 'node /work/entry.mjs large-resume'
+  as_writer 'node /work/entry.mjs interrupt-retirement'
+  stop_broker
+  # Keep the same disks and control registry, but rebind in reverse order so
+  # the original filesystem gets a different Linux device number.
+  first_device=$(basename "$(readlink -f /sys/class/block/vda/device)")
+  second_device=$(basename "$(readlink -f /sys/class/block/vdb/device)")
+  printf '%s' "$first_device" >/sys/bus/virtio/drivers/virtio_blk/unbind
+  printf '%s' "$second_device" >/sys/bus/virtio/drivers/virtio_blk/unbind
+  printf '%s' "$second_device" >/sys/bus/virtio/drivers/virtio_blk/bind
+  printf '%s' "$first_device" >/sys/bus/virtio/drivers/virtio_blk/bind
+  test "$(basename "$(readlink -f /sys/class/block/vdb/device)")" = "$first_device"
+  chmod 600 /dev/vda /dev/vdb
+  start_broker /dev/vdb
   as_writer 'node /work/entry.mjs large-ambiguous'
   stop_broker
   trap - EXIT

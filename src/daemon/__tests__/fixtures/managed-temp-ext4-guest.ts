@@ -143,13 +143,27 @@ if (stage === 'prepare') {
   assert.equal(await readFile(unregistered, 'utf8'), 'unregistered');
   await writeFile(unregistered, 'unregistered');
   console.log('PASS: the pressure sweep preserves unregistered payloads during registered cleanup');
+} else if (stage === 'interrupt-retirement') {
+  const settled = JSON.parse(await readFile('/work/large', 'utf8'));
+  const records = claimPaths(state, settled.claimId);
+  const stopped = new ManagedTempRemoval(authority, {
+    retirementBoundary(boundary, path) {
+      if (boundary === 'unlink' && path.endsWith('.receipt')) throw new Error('interrupted retirement before receipt unlink');
+    },
+  });
+  const attempt = await stopped.retireSettled();
+  assert.equal(attempt.retired, 0);
+  assert.match(attempt.faults[0]?.reason ?? '', /interrupted retirement/);
+  await assert.rejects(readFile(records.progress), { code: 'ENOENT' });
+  assert.match(await readFile(records.receipt, 'ascii'), /^REMOVED /);
 } else if (stage === 'large-ambiguous') {
   const settled = JSON.parse(await readFile('/work/large', 'utf8'));
+  assert.notEqual((await sampleManagedTempVolume(scope)).device, settled.rootIdentity.device);
   const retired = await removal.retireSettled();
   assert.ok(retired.retired >= 1, JSON.stringify(retired));
   const records = claimPaths(state, settled.claimId);
   for (const path of [records.progress, records.receipt, records.journal]) await assert.rejects(readFile(path), { code: 'ENOENT' });
-  console.log('PASS: durable ext4 settlement authorizes retirement of its batch recovery records');
+  console.log('PASS: interrupted retirement resumes after the same ext4 volume is renumbered');
   const lease = await largeEntry();
   await sweepLarge();
   const claims = await storage.listCleanupClaims(scope);

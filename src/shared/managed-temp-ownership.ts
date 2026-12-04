@@ -906,8 +906,10 @@ export class ManagedTempOwnership {
     const directory = await this.#scopeStorage(key, false);
     return this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key, guard);
-      if (!isDeepStrictEqual(registry.scope, expected.scope) || registry.rootDevice !== expected.rootIdentity.device
-        || registry.rootInode !== expected.rootIdentity.inode || (registry.version === 4 ? registry.ext4Uuid : undefined) !== ext4Uuid
+      // For an admitted ext4 scope the UUID reverified by #loadScope survives Linux device renumbering.
+      const sameVolume = registry.version === 4 ? registry.ext4Uuid === ext4Uuid
+        : ext4Uuid === undefined && registry.rootDevice === expected.rootIdentity.device;
+      if (!sameVolume || !isDeepStrictEqual(registry.scope, expected.scope) || registry.rootInode !== expected.rootIdentity.inode
         || registry.claims.some(claim => claim.id === token[2])) return false;
       if (settledRevision === undefined) {
         // A legacy receipt also needs positive proof of the original and quarantine paths' absence.

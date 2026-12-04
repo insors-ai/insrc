@@ -21,11 +21,13 @@ export async function runDesktopFixtureProcess(f: Fixture, command: string, args
   const child = f.capture.trackChild(spawnFixture(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] }));
   let log = '';
   for (const stream of [child.stdout!, child.stderr!]) stream.on('data', chunk => { log = (log + String(chunk)).slice(-16_384); });
-  const closed = once(child, 'close');
+  // A native editor helper can outlive the editor and retain its stdout pipe.
+  // Observe the editor itself before reconciling the still-owned operation.
+  const completed = once(child, options.reconcileOwnerAfterExit ? 'exit' : 'close');
   let timer: ReturnType<typeof setTimeout> | undefined;
   let exitedNormally = false;
   try {
-    const status = await Promise.race([closed, new Promise<never>((_, reject) => {
+    const status = await Promise.race([completed, new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`Owned editor fixture deadline expired for ${command}\n${log}`)), ms);
     })]);
     exitedNormally = status[0] === 0 && status[1] === null;
@@ -35,6 +37,10 @@ export async function runDesktopFixtureProcess(f: Fixture, command: string, args
     // After a clean IDE exit the admitted manager still owns its operation.
     // The fixture retains the group handle until owner reconciliation and final cleanup.
     if (!options.reconcileOwnerAfterExit || !exitedNormally) await stopOwnedChildren([child]);
+    else {
+      child.stdout?.destroy();
+      child.stderr?.destroy();
+    }
   }
 }
 

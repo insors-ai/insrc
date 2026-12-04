@@ -8,6 +8,7 @@ import type { Delivery, UpgradeOffer } from '../../../../src/installer/contracts
 import type { PreparedReleaseOffer } from '../../../../src/installer/peer-contracts.js';
 import { createDaemonConnection, createInstallerActivation } from '../../activation.js';
 import { InstallerControl } from '../../installer-control.js';
+import { resolveInstallerAsset } from '../../installer-assets.js';
 import { registerInstallerTerminalCommands } from '../../installer-terminal.js';
 import { createCommandRegistry } from '../../surfaces/command-registry.js';
 import type { StatusSnapshot } from '../../surfaces/status-surface.js';
@@ -19,6 +20,12 @@ export interface HostScenario {
   installationId: string;
   delivery: Delivery;
   readinessMs?: number;
+  phase: 'install' | 'updated';
+  packageVersion: string;
+  scriptSha256: string;
+  endpoint: string;
+  restartId: string;
+  previousInstance?: string;
   previous: { releaseId: string; offer: PreparedReleaseOffer };
   next: { releaseId: string; offer: PreparedReleaseOffer };
 }
@@ -37,9 +44,17 @@ export async function run(): Promise<void> {
   }
   const extension = vscode.extensions.getExtension('insors.insrc-vscode');
   assert.ok(extension, 'the host installed the staged VSIX');
+  assert.equal(extension.packageJSON.version, spec.packageVersion);
   await extension.activate();
   assert.ok((await vscode.commands.getCommands()).includes('insrc.daemon.retryMigration'), 'the packaged extension registered the lifecycle actions');
   const control = new InstallerControl(extension.extensionPath, { home, installationId });
+  assert.equal(control.location.daemonEndpoint.address, spec.endpoint);
+  const target = `${process.platform}-${process.arch}`;
+  const asset = resolveInstallerAsset(extension.extensionPath, target, target);
+  assert.equal(asset.kind, 'available');
+  assert.equal(asset.scriptSha256, spec.scriptSha256);
+  const packageEvidence = { packageVersion: spec.packageVersion, scriptPath: asset.scriptPath,
+    scriptSha256: asset.scriptSha256, endpoint: spec.endpoint };
   const { client } = createDaemonConnection(control.location.daemonEndpoint.address);
   const opened: vscode.Terminal[] = [], offers: UpgradeOffer[] = [], failures: string[] = [], notes: string[] = [];
   let current: StatusSnapshot = { state: 'unknown' };
@@ -114,68 +129,84 @@ export async function run(): Promise<void> {
   }
 
   try {
-    scope = activateFixture();
-    assert.equal((await control.inspect()).status, 'missing');
-    await execution('insrc.daemon.install');
-    assert.equal(opened.length, 1);
-    let install = opened[0]!;
-    let firstLaunch = scope.actions.operationId();
-    assert.ok(firstLaunch);
-    const deliveryAnswers = delivery.mode === 'bundle' ? [delivery.mode, delivery.repository, delivery.channel]
-      : [delivery.mode, delivery.repository, delivery.branch];
-    await answer(install, [...deliveryAnswers, 'yes'], 0);
-    if (delivery.mode === 'dev') {
-      const interrupted = firstLaunch;
-      await eventually(async () => {
-        const observation = await control.inspect();
-        return observation.status === 'blocked' && observation.retry?.kind === 'install-cleanup'
-          && observation.retry.operationId === interrupted;
-      }, 'The owner did not publish exact interrupted-install cleanup eligibility');
-      const before = prompts().length;
+    if (spec.phase === 'install') {
+      scope = activateFixture();
+      assert.equal((await control.inspect()).status, 'missing');
+      await execution('insrc.daemon.install');
+      assert.equal(opened.length, 1);
+      let install = opened[0]!;
+      let firstLaunch = scope.actions.operationId();
+      assert.ok(firstLaunch);
+      const deliveryAnswers = delivery.mode === 'bundle' ? [delivery.mode, delivery.repository, delivery.channel]
+        : [delivery.mode, delivery.repository, delivery.branch];
+      await answer(install, [...deliveryAnswers, 'yes'], 0);
+      if (delivery.mode === 'dev') {
+        const interrupted = firstLaunch;
+        await eventually(async () => {
+          const observation = await control.inspect();
+          return observation.status === 'blocked' && observation.retry?.kind === 'install-cleanup'
+            && observation.retry.operationId === interrupted;
+        }, 'The owner did not publish exact interrupted-install cleanup eligibility');
+        const before = prompts().length;
+        await closeTerminal(install);
+        await execution('insrc.daemon.retryInstall');
+        install = opened.at(-1)!;
+        firstLaunch = scope.actions.operationId();
+        assert.ok(firstLaunch && firstLaunch !== interrupted, 'retry terminal must use a fresh launch identity');
+        await answer(install, ['yes', ...deliveryAnswers, 'yes'], before);
+        const cleanup = JSON.parse(readFileSync(join(home, 'install', 'operations', interrupted, 'install-retry.json'), 'utf8'));
+        assert.equal(cleanup.operationId, interrupted);
+        assert.equal(cleanup.cleanupComplete, true);
+      }
+      const initial = await selected('ready', previous.releaseId);
+      assert.equal(initial.last?.operationId, firstLaunch);
+      const correlated = await control.inspect({ operationId: firstLaunch });
+      assert.equal(correlated.launch?.match, 'last');
+      await eventually(() => optionalText('tui-started'), 'TUI did not start after installation', 90_000);
+      const tui = JSON.parse(optionalText('tui-started'));
+      assert.equal(tui.release, previous.releaseId);
+      assert.equal(tui.tty, true);
+      assert.equal(tui.device, Number(optionalText('vscode-fixture-terminal-device')));
+      assert.ok(tui.device > 0);
+      install.sendText('printf open > ' + JSON.stringify(file('vscode-fixture-original-terminal')), true);
+      await eventually(() => optionalText('vscode-fixture-original-terminal') === 'open', 'The original terminal did not remain open');
+      await eventually(() => connections === 1, 'The adapter did not reconnect to the selected endpoint');
       await closeTerminal(install);
-      await execution('insrc.daemon.retryInstall');
-      install = opened.at(-1)!;
-      firstLaunch = scope.actions.operationId();
-      assert.ok(firstLaunch && firstLaunch !== interrupted, 'retry terminal must use a fresh launch identity');
-      await answer(install, ['yes', ...deliveryAnswers, 'yes'], before);
-      const cleanup = JSON.parse(readFileSync(join(home, 'install', 'operations', interrupted, 'install-retry.json'), 'utf8'));
-      assert.equal(cleanup.operationId, interrupted);
-      assert.equal(cleanup.cleanupComplete, true);
+      notes.push('verified first install, exact owner readiness, reconnect and TUI in the original native terminal' +
+        (delivery.mode === 'dev' ? ', with explicit first-install cleanup and a fresh owner operation' : ''));
+      writeFileSync(file('vscode-fixture-close-request'), firstLaunch);
+      const closing = await eventually(async () => {
+        const state = await control.inspect();
+        return state.active?.operationId === spec.restartId && state.active.phase === 'quiescing' ? state : undefined;
+      }, 'The independent restart did not reach its graceful drain');
+      assert.equal(closing.selected?.releaseId, previous.releaseId);
+      assert.ok(initial.daemon?.instanceId);
+      writeFileSync(join(root, 'vscode-fixture-install-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
+        ...packageEvidence, installId: firstLaunch, previousInstance: initial.daemon.instanceId,
+        restartAtClose: closing.active, terminalDevice: tui.device }));
+      return;
     }
     const initial = await selected('ready', previous.releaseId);
-    assert.equal(initial.last?.operationId, firstLaunch);
-    const correlated = await control.inspect({ operationId: firstLaunch });
-    assert.equal(correlated.launch?.match, 'last');
-    await eventually(() => optionalText('tui-started'), 'TUI did not start after installation', 90_000);
-    const tui = JSON.parse(optionalText('tui-started'));
-    assert.equal(tui.release, previous.releaseId);
-    assert.equal(tui.tty, true);
-    assert.equal(tui.device, Number(optionalText('vscode-fixture-terminal-device')));
-    assert.ok(tui.device > 0);
-    install.sendText('printf open > ' + JSON.stringify(file('vscode-fixture-original-terminal')), true);
-    await eventually(() => optionalText('vscode-fixture-original-terminal') === 'open', 'The original terminal did not remain open');
-    await eventually(() => connections === 1, 'The adapter did not reconnect to the selected endpoint');
-    await closeTerminal(install);
-    notes.push('verified first install, exact owner readiness, reconnect and TUI in the original native terminal' +
-      (delivery.mode === 'dev' ? ', with explicit first-install cleanup and a fresh owner operation' : ''));
-
-    // Recreate the controller inside the host. This takes the same activation
-    // path as extension reload with a current, already selected installation.
-    scope.dispose();
-    const openedBeforeOffer = opened.length;
+    assert.equal(initial.last?.operationId, spec.restartId);
+    assert.ok(initial.daemon?.instanceId && initial.daemon.instanceId !== spec.previousInstance);
     supply(next.offer);
     scope = activateFixture();
-    await eventually(() => offers.length === 1, 'The recreated adapter did not offer the exact upgrade');
+    await eventually(() => connections === 1, 'The updated extension did not reconnect to the retained installation');
+    await eventually(() => offers.length === 1, 'The updated extension did not request explicit upgrade consent');
     assert.equal(offers[0]?.candidateReleaseId, next.releaseId);
-    assert.equal(opened.length, openedBeforeOffer, 'dismissal must not create another terminal');
+    assert.equal(opened.length, 0, 'dismissal must not open an upgrade terminal');
+    const declined = await selected('ready', previous.releaseId);
+    assert.deepEqual(declined.selected, initial.selected);
+    assert.deepEqual(declined.last, initial.last);
+    assert.deepEqual(declined.daemon, initial.daemon);
     consent = 'stale';
     const before = prompts().length;
     await execution('insrc.daemon.upgrade');
     const stale = opened.at(-1)!;
-    assert.notEqual(stale, install);
+    assert.ok(stale);
     await eventually(() => optionalText('vscode-fixture-terminal-result').includes('offer-stale'), 'The terminal accepted a stale offer');
     assert.equal(prompts().length, before, 'a stale offer did not reach terminal consent');
-    assert.equal((await selected('ready', previous.releaseId)).last?.operationId, firstLaunch);
+    assert.equal((await selected('ready', previous.releaseId)).last?.operationId, spec.restartId);
     await closeTerminal(stale);
 
     consent = 'accept';
@@ -198,7 +229,7 @@ export async function run(): Promise<void> {
     const recovered = await selected('ready', next.releaseId);
     assert.equal(recovered.last?.operationId, upgradeId);
     assert.notEqual(recovered.daemon?.instanceId, initial.daemon?.instanceId);
-    await eventually(() => connections >= 3, 'The adapter did not reconnect to the migrated daemon');
+    await eventually(() => connections >= 2, 'The adapter did not reconnect to the migrated daemon');
 
     const mayEscalate = delivery.mode === 'bundle' && process.platform === 'darwin' && process.arch === 'arm64';
     if (mayEscalate) writeFileSync(file('vscode-fixture-hold-drain'), 'hold');
@@ -216,9 +247,11 @@ export async function run(): Promise<void> {
     assert.deepEqual(failures, []);
     notes.push(mayEscalate ? 'verified exact migration retry and native same-operation immediate shutdown'
       : 'verified exact migration retry and graceful shutdown');
-    writeFileSync(join(root, 'vscode-fixture-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes }));
+    writeFileSync(join(root, 'vscode-fixture-updated-result.json'), JSON.stringify({ ok: true, editor: vscode.version, notes,
+      ...packageEvidence, recoveredRestart: initial.last, declinedSelection: declined.selected,
+      staleOffer: 'offer-stale', blockedMigration: blocked.active, upgradeId, finalState: finished.last }));
   } catch (error) {
-    writeFileSync(join(root, 'vscode-fixture-result.json'), JSON.stringify({ ok: false,
+    writeFileSync(join(root, `vscode-fixture-${spec.phase}-result.json`), JSON.stringify({ ok: false,
       error: error instanceof Error ? error.stack : String(error), notes, failures, status: current, prompts: prompts() }));
     throw error;
   } finally {

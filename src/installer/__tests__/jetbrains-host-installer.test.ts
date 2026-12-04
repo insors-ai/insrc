@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ import { probeDataLease } from '../daemon-data-lease.js';
 import { InstallerManager } from '../manager.js';
 import { observeInstallation } from '../manager-observation.js';
 import { productionPeers } from '../production-peers.js';
+import { digest } from '../release-descriptor.js';
 import { bundleDesktopFixtureControls, runDesktopFixtureProcess, stageDesktopFixtureAssets } from './_desktop-installer-fixture.js';
 import { prepareFixtureRelease } from './_installed-migration-fixture.js';
 import { ollamaFixture } from './_ollama-fixture.js';
@@ -60,6 +61,7 @@ const adapt = {
       appendFileSync(join(location.home, 'jetbrains-managed-gateway'), 'status\\n'); return { running: true };
     }, 'repo.list': async () => [] }),`),
   tui: (source: string) => source.replace('import { writeFileSync }', 'import { fstatSync, writeFileSync }')
+    .replace("  writeFileSync(join(home, 'tui-started'),", "  process.stdout.write('Insrc fixture TUI ready\\n');\n  writeFileSync(join(home, 'tui-started'),")
     .replace('node: process.execPath,', 'node: process.execPath, tty: process.stdin.isTTY, device: fstatSync(0).rdev,'),
 };
 
@@ -100,17 +102,39 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     const buildEnv = { ...process.env, PATH: [dirname(process.execPath), process.env['PATH']].filter(Boolean).join(delimiter),
       INSRC_INSTALLER_ASSETS: assetsPath, INSRC_INSTALLER_TARGET: platform };
     const fixtureSdk = process.platform === 'linux' ? [`-PinsrcInstallerHostSdk=${ide.root}`] : [];
-    const built = await runDesktopFixtureProcess(f, join(plugin, 'gradlew'), ['--offline', '--no-daemon', '--console=plain',
-      ...fixtureSdk, 'buildPlugin', 'installerHostDriverJar'], plugin, buildEnv, slowTiming?.readinessMs ?? 240_000);
-    assert.deepEqual(built.status, [0, null], built.log);
-    const archives = readdirSync(join(plugin, 'build/distributions')).filter(name => name.endsWith('.zip'));
-    assert.equal(archives.length, 1, `Expected one host fixture plugin ZIP, found ${archives.join(', ')}`);
-    const archive = join(plugin, 'build/distributions', archives[0]!);
-    await verifyJetBrainsInstallerZip(archive, assetsPath, platform);
+    const version = /^pluginVersion\s*=\s*(\d+\.\d+\.\d+)\s*$/m.exec(readFileSync(join(plugin, 'gradle.properties'), 'utf8'))?.[1];
+    assert.ok(version, 'Expected the current plugin version');
+    const [major, minor, patch] = version.split('.').map(Number);
+    assert.ok(patch !== undefined);
+    const updatedVersion = `${major}.${minor}.${patch + 1}`;
+    async function buildArchive(packageVersion: string, buildDriver: boolean) {
+      const built = await runDesktopFixtureProcess(f, join(plugin, 'gradlew'), ['--offline', '--no-daemon', '--console=plain',
+        ...fixtureSdk, `-PpluginVersion=${packageVersion}`, 'buildPlugin', ...(buildDriver ? ['installerHostDriverJar'] : [])],
+        plugin, buildEnv, slowTiming?.readinessMs ?? 240_000);
+      assert.deepEqual(built.status, [0, null], built.log);
+      const distributions = join(plugin, 'build/distributions');
+      const archives = readdirSync(distributions).filter(name => name.endsWith(`-${packageVersion}.zip`));
+      assert.equal(archives.length, 1, `Expected one plugin ZIP for ${packageVersion}, found ${archives.join(', ')}`);
+      const archive = join(root, archives[0]!);
+      copyFileSync(join(distributions, archives[0]!), archive);
+      await verifyJetBrainsInstallerZip(archive, assetsPath, platform);
+      return { version: packageVersion, archive, sha256: digest(readFileSync(archive)) };
+    }
+    const originalPackage = await buildArchive(version, true);
+    const updatedPackage = await buildArchive(updatedVersion, false);
+    assert.notEqual(originalPackage.sha256, updatedPackage.sha256);
+    const scriptSha256 = digest(readFileSync(join(assetsPath, 'install.sh')));
     const plugins = join(root, 'plugins');
-    mkdirSync(plugins);
-    const unpacked = await runDesktopFixtureProcess(f, 'unzip', ['-q', archive, '-d', plugins], root, buildEnv, slowTiming?.storeMs ?? 20_000);
-    assert.deepEqual(unpacked.status, [0, null], unpacked.log);
+    async function unpackArchive(archive: string, destination: string) {
+      mkdirSync(destination);
+      const unpacked = await runDesktopFixtureProcess(f, 'unzip', ['-q', archive, '-d', destination], root, buildEnv, slowTiming?.storeMs ?? 20_000);
+      assert.deepEqual(unpacked.status, [0, null], unpacked.log);
+      const names = readdirSync(destination);
+      assert.equal(names.length, 1, 'One plugin directory expected');
+      return join(destination, names[0]!);
+    }
+    const originalPlugin = await unpackArchive(originalPackage.archive, plugins);
+    const updatedPlugin = await unpackArchive(updatedPackage.archive, join(root, 'plugin-update'));
     const driver = join(plugins, 'insrc-installer-host-driver', 'lib');
     mkdirSync(driver, { recursive: true });
     copyFileSync(join(plugin, 'build/installer-host/insrc-installer-host-driver.jar'), join(driver, 'driver.jar'));
@@ -121,8 +145,10 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     const delivery: Delivery = mode === 'bundle' ? { mode, repository: 'insors-ai/insrc', channel: 'stable' }
       : { mode, repository: join(root, 'fixture-source'), branch: 'installer' };
     const initial = await prepareFixtureRelease(f, delivery, 'a', undefined, adapt);
-    const candidate = await prepareFixtureRelease(f, delivery, 'b', initial.candidate.releaseId, adapt);
+    const declined = await prepareFixtureRelease(f, delivery, 'b', initial.candidate.releaseId, adapt);
+    const candidate = await prepareFixtureRelease(f, delivery, 'c', initial.candidate.releaseId, adapt);
     writeFileSync(join(home, 'vscode-fixture-offer.json'), JSON.stringify(initial.offer));
+    writeFileSync(join(root, 'declined-offer.json'), JSON.stringify(declined.offer));
     writeFileSync(join(root, 'next-offer.json'), JSON.stringify(candidate.offer));
     if (mode === 'dev') writeFileSync(join(home, 'install/vscode-fixture-interrupt-dependencies'), 'interrupt once');
     renameSync(home, parked);
@@ -145,17 +171,18 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     const specFile = join(root, 'scenario.json');
     const immediateCapability = target.os === 'darwin' && target.arch === 'arm64';
     const spec = { project, parked, mode, previous: initial.candidate.releaseId, candidate: candidate.candidate.releaseId,
+      declinedCandidate: declined.candidate.releaseId, scriptSha256, endpoint: location.daemonEndpoint.address,
       immediateCapability, immediate: immediateCapability && mode === 'bundle',
       ...(slowTiming ? { readinessMs: slowTiming.readinessMs } : {}),
       deliveryAnswers: [mode, delivery.repository, delivery.mode === 'bundle' ? delivery.channel : delivery.branch] };
     const env = { ...buildEnv, NODE_OPTIONS: undefined, NODE_PATH: undefined, INSRC_HOME: home,
       INSRC_INSTALLATION_ID: location.installationId, INSRC_JETBRAINS_HOST_SCENARIO: specFile };
-    const run = async (phase: 'install' | 'upgrade', extra: Record<string, unknown> = {}) => {
-      writeFileSync(specFile, JSON.stringify({ ...spec, ...extra, phase }));
+    const run = async (phase: 'install' | 'upgrade' | 'reopened', packageVersion: string, extra: Record<string, unknown> = {}) => {
+      writeFileSync(specFile, JSON.stringify({ ...spec, ...extra, phase, packageVersion }));
       const resultPath = join(root, `jetbrains-${phase}-result.json`);
       const result = await runDesktopFixtureProcess(f, ide.executable,
         [...vmOptions, ...ide.args, ...fixtureOptions, ...ide.boot, project], root, env,
-        slowTiming ? 25 * 60_000 : 300_000,
+        slowTiming ? 20 * 60_000 : 300_000,
         { reconcileOwnerAfterExit: true }).catch(error => {
         const progress = join(root, 'jetbrains-host-progress');
         throw new Error(`${String(error)}\n${existsSync(progress) ? readFileSync(progress, 'utf8') : 'The fixture driver did not start.'}`, { cause: error });
@@ -165,9 +192,13 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
       assert.ok(existsSync(resultPath), `The fixture driver did not write ${phase} evidence. ${result.log}`);
       const report = JSON.parse(reportText) as { ok: boolean; evidence?: Record<string, unknown>; error?: string };
       assert.equal(report.ok, true, report.error);
-      return report.evidence!;
+      assert.ok(report.evidence);
+      assert.equal(report.evidence['packageVersion'], packageVersion);
+      assert.equal(report.evidence['scriptSha256'], scriptSha256);
+      assert.equal(report.evidence['endpoint'], location.daemonEndpoint.address);
+      return report.evidence;
     };
-    const installation = await run('install');
+    const installation = await run('install', originalPackage.version);
     assert.equal(installation['projectClosed'], true);
     const peers = productionPeers(target, location, f.options.runtime);
     const manager = new InstallerManager(location, target, peers);
@@ -183,14 +214,21 @@ async function scenario(ide: NonNullable<ReturnType<typeof host>>, mode: Deliver
     }
     assert.ok(restarted, 'The admitted restart must finish after the IDE exits');
     renameSync(join(home, 'vscode-fixture-offer.json'), join(root, 'initial-offer.json'));
-    const upgrade = await run('upgrade', installation);
+    renameSync(originalPlugin, join(root, 'original-plugin'));
+    renameSync(updatedPlugin, join(plugins, basename(updatedPlugin)));
+    const upgrade = await run('upgrade', updatedPackage.version, installation);
     assert.equal(upgrade['reloadedRestart'], installation['restart']);
-    assert.equal(upgrade['immediate'], spec.immediate);
-    assert.equal(upgrade['immediateProofAvailable'], spec.immediateCapability);
+    assert.equal(upgrade['declinedRelease'], initial.candidate.releaseId);
+    const reopened = await run('reopened', updatedPackage.version, upgrade);
+    assert.equal(reopened['retainedDiagnostic'], upgrade['blockedDiagnostic']);
+    assert.equal(reopened['migrationRetry'], upgrade['blockedUpgrade']);
+    assert.equal(reopened['immediate'], spec.immediate);
+    assert.equal(reopened['immediateProofAvailable'], spec.immediateCapability);
     assert.ok(readFileSync(join(home, 'jetbrains-managed-gateway'), 'utf8').includes('status'));
     assert.equal(legacyReads, 0, 'An alternate managed home must never use the reachable default fixture');
     assert.ok(['absent', 'released'].includes(probeDataLease(location)));
-    return { ...installation, ...upgrade, platform, ideVersion: ide.version, ideBuild: ide.build };
+    return { ...installation, ...upgrade, ...reopened, platform, ideVersion: ide.version, ideBuild: ide.build,
+      originalPackage: { version, sha256: originalPackage.sha256 }, updatedPackage: { version: updatedVersion, sha256: updatedPackage.sha256 } };
   } catch (error) {
     scenarioFailure = error;
     f.capture.retain(error);
@@ -231,5 +269,8 @@ for (const mode of installerHostModes()) test(`packaged JetBrains ${mode} host u
   assert.equal(evidence.sameTerminalTui, true);
   assert.equal(evidence.shellRetained, true);
   assert.equal(evidence.reconnected, true);
+  assert.equal(evidence.visibleTui, 'Insrc fixture TUI ready');
+  assert.notEqual(evidence.originalPackage.sha256, evidence.updatedPackage.sha256);
+  assert.match(String(evidence.retainedDiagnostic), /migration-hook-failed.*Hook graph-format@1 \(run\)/);
   t.diagnostic(`Closed the disposable IDE profiles and daemon leases. ${JSON.stringify(evidence)}`);
 });

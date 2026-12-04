@@ -36,7 +36,7 @@ export async function bundleControls({ root, target }: Fixture) {
   });
 }
 
-export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b', predecessor?: string,
+export async function prepareFixtureRelease(f: Fixture, delivery: Delivery, generation: 'a' | 'b' | 'c', predecessor?: string,
   adapt?: { application(source: string): string; tui(source: string): string }) {
   const { home, root, target, location, options } = f;
   const sourceCommit = generation.repeat(40), runtime = options.runtime.identity;

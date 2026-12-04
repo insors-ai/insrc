@@ -2,6 +2,7 @@ package ai.insors.insrc.jetbrains.installer
 
 import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.DaemonState
+import com.intellij.ide.plugins.PluginManagerCore
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationsManager
 import com.intellij.openapi.actionSystem.ActionManager
@@ -13,6 +14,7 @@ import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
+import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ex.ProjectManagerEx
 import com.intellij.openapi.startup.ProjectActivity
@@ -20,6 +22,7 @@ import com.intellij.terminal.ui.TerminalWidget
 import com.intellij.util.concurrency.AppExecutorUtil
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import org.jetbrains.plugins.terminal.ShellTerminalWidget
 import org.jetbrains.plugins.terminal.TerminalToolWindowManager
 import java.awt.Container
 import java.awt.Window
@@ -65,10 +68,20 @@ class InstallerHostDriver : ProjectActivity {
         private val app = ApplicationManager.getApplication()
         private val readinessMs = spec["readinessMs"]?.asLong ?: 120_000L
 
-        fun run(phase: String): Map<String, Any> = when (phase) {
-            "install" -> install()
-            "upgrade" -> upgrade()
-            else -> error("Unexpected host scenario $phase")
+        fun run(phase: String): Map<String, Any> {
+            val plugin = requireNotNull(PluginManagerCore.getPlugin(PluginId.getId("ai.insors.insrc")))
+            check(plugin.version == spec["packageVersion"].asString)
+            val script = requireNotNull(PackagedInstaller().script)
+            check(script.digest == spec["scriptSha256"].asString)
+            check(control.location.endpoint.toString() == spec["endpoint"].asString)
+            val evidence = when (phase) {
+                "install" -> install()
+                "upgrade" -> upgrade()
+                "reopened" -> reopened()
+                else -> error("Unexpected host scenario $phase")
+            }
+            return evidence + mapOf("packageVersion" to plugin.version, "scriptSha256" to script.digest,
+                "scriptPath" to script.verifiedPath().toString(), "endpoint" to control.location.endpoint.toString())
         }
 
         private fun install(): Map<String, Any> {
@@ -114,6 +127,10 @@ class InstallerHostDriver : ProjectActivity {
             }
             check(tuiRecord["release"].asString == previous && tuiRecord["tty"].asBoolean)
             check(tuiRecord["device"].asLong > 0 && tuiRecord["device"].asLong == read(home.resolve("vscode-fixture-terminal-device")).toLong())
+            val visibleTui = "Insrc fixture TUI ready"
+            await("the original terminal displays the TUI output") {
+                edt { ShellTerminalWidget.asShellJediTermWidget(terminal)?.text?.contains(visibleTui) == true }.takeIf { it }
+            }
             keepShell(terminal, "installed")
             connected(previous)
             Files.writeString(hold, "hold")
@@ -126,7 +143,8 @@ class InstallerHostDriver : ProjectActivity {
             check(project.isDisposed)
             check(control.inspect().active?.operationId == active.operationId)
             return mapOf("initial" to operation, "restart" to active.operationId, "oldInstance" to requireNotNull(ready.daemon).instanceId,
-                "delivery" to mode, "projectClosed" to true, "sameTerminalTui" to true, "shellRetained" to true)
+                "delivery" to mode, "projectClosed" to true, "sameTerminalTui" to true, "shellRetained" to true,
+                "visibleTui" to visibleTui, "restartDiagnostic" to ownerOperationDetail(active))
         }
 
         private fun upgrade(): Map<String, Any> {
@@ -138,17 +156,25 @@ class InstallerHostDriver : ProjectActivity {
                 notifications().firstOrNull { it.content.contains("Could not check for an insrc upgrade") }
             }
             check(warning.content.contains("retry"))
-            Files.copy(root.resolve("next-offer.json"), home.resolve("vscode-fixture-offer.json"))
+            val offered = home.resolve("vscode-fixture-offer.json")
+            Files.copy(root.resolve("declined-offer.json"), offered)
+            val declinedCandidate = spec["declinedCandidate"].asString
+            val declineOffer = await("updated plugin requests explicit consent for the first exact offer") {
+                notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(declinedCandidate) }
+            }
+            val preDeclineWidgets = widgets()
+            fire(declineOffer, "Dismiss")
+            val declined = selected(InstallerStatus.READY, previous)
+            check(declined.selected == restarted.selected && declined.daemon == restarted.daemon && declined.last == restarted.last)
+            check(widgets() == preDeclineWidgets) { "Declining an upgrade must not open the terminal" }
+            Files.copy(root.resolve("next-offer.json"), offered, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            service<InstallerUpgradeService>().requestRefresh()
             val offer = await("startup offers the exact replacement after retry") {
                 notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
             }
             val promptCount = readPrompts().size
             val before = widgets()
-            edt {
-                val action = requireNotNull(offer.actions.firstOrNull { it.templateText == "Open Installer" })
-                val context = SimpleDataContext.builder().add(CommonDataKeys.PROJECT, project).add(Notification.KEY, offer).build()
-                Notification.fire(offer, action, context)
-            }
+            fire(offer, "Open Installer")
             val terminal = await("accepted upgrade opens one native widget") { widgets().singleOrNull { widget -> before.none { it === widget } } }
             reply(terminal, promptCount, listOf("yes", "yes"))
             val blocked = selected(InstallerStatus.BLOCKED, previous)
@@ -157,10 +183,27 @@ class InstallerHostDriver : ProjectActivity {
             check(operation.hook == InstallerHook("graph-format", "1", "run"))
             keepShell(terminal, "blocked-upgrade")
             await("IDE can retry the exact blocked migration") { daemon.state().inspection?.retry?.takeIf { it == blocked.retry } }
+            check(edt { ProjectManagerEx.getInstanceEx().forceCloseProject(project, true) })
+            check(project.isDisposed)
+            return mapOf("reloadedRestart" to restart, "declinedRelease" to previous, "declinedCandidate" to declinedCandidate,
+                "blockedUpgrade" to operation.operationId, "blockedDiagnostic" to ownerOperationDetail(operation),
+                "restartedInstance" to requireNotNull(restarted.daemon).instanceId, "exactOffer" to candidate)
+        }
+
+        private fun reopened(): Map<String, Any> {
+            val blockedId = spec["blockedUpgrade"].asString
+            val operation = await("reopened project observes the original blocked migration and diagnostic") {
+                val inspection = daemon.state().inspection ?: return@await null
+                inspection.active?.takeIf { inspection.status == InstallerStatus.BLOCKED && inspection.selected?.releaseId == previous &&
+                    it.operationId == blockedId && it.errorCode == "migration-hook-failed" &&
+                    it.hook == InstallerHook("graph-format", "1", "run") && inspection.retry == InstallerRetry("upgrade", blockedId) }
+            }
+            val diagnostic = ownerOperationDetail(operation)
+            check(diagnostic == spec["blockedDiagnostic"].asString)
             invoke("RetryMigration")
             val upgraded = selected(InstallerStatus.READY, candidate)
             check(upgradeLaunchReady(operation.operationId, candidate, control.inspect(operation.operationId)))
-            check(upgraded.daemon?.instanceId != restarted.daemon?.instanceId)
+            check(upgraded.daemon?.instanceId != spec["restartedInstance"].asString)
             connected(candidate)
             await("IDE verifies the exact migration before enabling the next action") {
                 notifications().firstOrNull { it.content == "Migration completed and the selected insrc daemon is ready." }
@@ -200,9 +243,15 @@ class InstallerHostDriver : ProjectActivity {
             invoke("StopDaemon")
             val finished = selected(InstallerStatus.STOPPED, candidate)
             check(finished.last?.phase == "stopped" && finished.last.operationId != graceful.operationId)
-            return mapOf("reloadedRestart" to restart, "migrationRetry" to operation.operationId,
-                "exactOffer" to candidate, "gracefulStop" to graceful.operationId, "freshStart" to start.operationId, "immediate" to escalate,
+            return mapOf("retainedDiagnostic" to diagnostic, "migrationRetry" to operation.operationId,
+                "gracefulStop" to graceful.operationId, "freshStart" to start.operationId, "immediate" to escalate,
                 "immediateProofAvailable" to native, "reconnected" to true)
+        }
+
+        private fun fire(offer: Notification, label: String) = edt {
+            val action = requireNotNull(offer.actions.firstOrNull { it.templateText == label })
+            val context = SimpleDataContext.builder().add(CommonDataKeys.PROJECT, project).add(Notification.KEY, offer).build()
+            Notification.fire(offer, action, context)
         }
 
         private fun connected(releaseId: String) {

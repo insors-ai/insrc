@@ -1,0 +1,251 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796375898606-eksplg",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T09:20:46.393Z",
+    "epicCreatedAt": "2026-12-04T08:38:41.634Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 136877,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "03ad2621402b6e23",
+    "epicSlug": "preserve-codex-mcp-isolation-when-bootstrap",
+    "storyId": "s1",
+    "lldRunId": "wf-1796375030789-c0ejxb",
+    "lldEffectiveHash": "229a0bd0895b5652cc6fc744ba6f1d0e76238e53d26940b0e0b90773cffb0b25",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "298e44d152658989c8304f42e8fc87ef531e1ead91177c76047cb0b474507c75",
+        "at": "2026-12-04T09:20:49.582Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:29:56.917Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "03f57ad4921f30e28620f4f26cea5f2f78d8f101"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Repair Codex read-only sessions by constructing valid transport-aware MCP exclusions and removing recovery that drops them. Test failure paths and existing caller guarantees, then verify the installed CLI's configuration and actual MCP surface separately. Finish with regression and controlled rollout readiness; unavailable runtime proof stays unverified."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Build transport-valid invocation exclusions",
+        "summary": "Extend the existing ephemeral discovery projection and combined TOML argv builder, with boundary tests and fixture updates.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Discovery validates report objects, unique names and conservative enabled state; enabled peers require supported transport metadata. Disabled peers and insrc need no copied transport.",
+          "Retain only stdio type/command or streamable_http type; validate HTTP URL presence without retaining it. Reject malformed or unsupported enabled transports with named refusal.",
+          "Enabled stdio peers get enabled=false plus a correctly TOML-escaped discovered command; HTTP peers get enabled=false only; disabled peers are omitted. Preserve exact insrc tool restrictions, missing/disabled-insrc errors and immutable inputs.",
+          "No copied args/env/auth/headers/URLs, global configuration mutation, extra subprocess or cache. Update existing valid fake-server fixtures to supply metadata; cover dotted/quoted names and command escaping.",
+          "Test malformed discovery objects/names and command/name control characters with literal TOML round-trip assertions or explicit refusal; sensitive sentinel values are absent from the retained projection, overrides and new validation diagnostics."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "TransportProjectionAndArguments"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Make exclusion failures terminal without relaxed retries",
+        "summary": "Remove exclusion-removal recovery and guard the typed refusal from outer transient retry, preserving other provider contracts.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Recognized bootstrap rejection yields CodexMcpServerOverrideUnsafeError immediately, names the server and never invokes a queued success with fewer exclusions.",
+          "Metadata and override refusals are non-transient for both internalRetry settings, including server names containing transient-error text. Remove obsolete removal-retry expectations and warnings.",
+          "Ordinary permitted transient retries retain all required exclusions and the original remaining budget; preserve capability admission, strict-read-analyze denial, project-layer refusal, cwd/schema/model options and timeout/cancellation cleanup.",
+          "Diagnostics expose server/reason without raw command, configuration, credentials or task content. No judge/MCP deadline-framework or other-provider changes."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "NoRelaxedExclusionRecovery"
+          },
+          {
+            "level": "unit",
+            "name": "ReadOnlyProviderRegression"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Qualify native Codex configuration and runtime MCP surface",
+        "summary": "Run serial owned native qualification against freshly built provider bytes; separately prove configuration semantics and actual exposed tools.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Exact combined argv parses in installed Codex and reports every discovered enabled peer disabled, including the observed plugin-server case; exercise an owned HTTP fixture and escaped-name case.",
+          "Shared config before/after checks and an independent concurrent CLI snapshot show no global mutation; test processes and temporary files are owned and cleaned without credential copying.",
+          "A corrected provider invocation returns a small schema-valid response; trusted CLI-correlated catalog/startup evidence proves excluded MCP servers expose no tools and insrc exposes only the allowed analyze tools. Model self-report and config-only evidence are insufficient.",
+          "Record Codex version, source identity, redacted argument shape, results and limitations. Missing trustworthy runtime evidence or env-skipped mandatory tests remain unverified and block a claim of qualification. Native built-in tools remain outside any exact allowlist claim.",
+          "If the installed CLI supplies no trustworthy correlated runtime evidence, leave this task incomplete and report the concrete evidence gap; do not substitute config-only/model-self-report proof or broaden this issue into timeout/framework work."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "NativeCodexConfigurationIsolation"
+          },
+          {
+            "level": "live",
+            "name": "NativeCodexToolSurface"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Complete regression, self-review and rollout readiness",
+        "summary": "Finish the approved migration checks and document controlled activation separately from direct-provider qualification.",
+        "size": "S",
+        "order": 4,
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Run repository-owned build and appropriate provider regression suites under Node22.22.1+; serial native qualification must complete without unowned actors or concurrent LLM calls.",
+          "Self-review the complete diff against LLD error, ownership, budget and capability obligations; record evidence and unresolved limitations without invoking removed review endpoints.",
+          "Record a controlled daemon activation and loaded-provider verification procedure after qualifying bytes and draining owned work; distinguish cached-daemon behavior from direct-provider evidence. No other Codex session termination, global configuration changes or automatic insecure rollback.",
+          "Do not mark complete or deploy unqualified bytes when mandatory evidence is missing; preserve final human build approval and report separate tracker-binding follow-on failures."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "ProviderRegressionAndRolloutReadiness"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "TransportProjectionAndArguments",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "NoRelaxedExclusionRecovery",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "ReadOnlyProviderRegression",
+        "coveredByTaskIds": [
+          "t2",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "NativeCodexConfigurationIsolation",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "NativeCodexToolSurface",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone issue with no built sibling stories.",
+      "storiesCovered": [],
+      "findings": "Consume existing provider and caller contracts; no scratchpad or timeout-framework changes.",
+      "sources": [
+        "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/ISSUE.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/LLD.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/LLD.md#3-contract-details",
+      "quotedText": "Contract and ephemeral data-model obligations, including validated transport metadata, invocation-only overrides, exact insrc tools and conservative refusal."
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/LLD.md#5-error-paths"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/LLD.md#6-test-strategy"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-codex-mcp-isolation-when-bootstrap-E2026120403ad2621/S001/LLD.md#7-migration"
+    }
+  ]
+}

@@ -105,7 +105,7 @@ export async function qualificationPreflight(root) {
   return run;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
     const [started, parent, baseline] = process.argv.slice(2), jobStartedAt = Number(started);
     assert.ok(parent && baseline, 'Expected JOB_STARTED_AT_MS PARENT BASELINE');

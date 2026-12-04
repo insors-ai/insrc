@@ -588,3 +588,30 @@ The review reads the registered checkout directly, pins an identity over the nam
 - **[[c35]]** `code` `src/config/repo-fields.ts:49` — "readonly group: 'Tracker' | 'Build';"
 - **[[c36]]** `code` `src/indexer/file-filter.ts:391` — "export function createFileFilter(repoPath: string): FileFilter {"
 - **[[c37]]** `stakeholder` `user correction in chat of the snapshot and scan time targets` — "looks too aggressive, 5mins and 60 secs would be more realistic"
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+- **[[c3]]** `code` `src/daemon/steps/build-step/validation-checks.ts:52` — "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
+- **[[c5]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-container' | 'language-native';"
+- **[[c6]]** `doc` `docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md` — "Unsupported ecosystems or unresolved coverage gaps stop the review."
+- **[[c7]]** `prior-artifact` `.insrc/artifacts/DEF-e2b0c8b9b30b6a93.json`
+- **[[c9]]** `prior-artifact` `docs/standalone/stop-security-review-from-executing-code-E2026120140704969/S001/LLD.md`
+- **[[c17]]** `stakeholder` `user decision in chat that the security review needs no legacy support` — "review is disabled, no one calls the security review till the review orchestration is built. No legacy support needed"
+- **[[c18]]** `stakeholder` `user direction in chat on the review scope` — "a security review needs to have a defined scope, maybe setup a temp working tree if required. multiple agents can be working in parallel so changes can overlap"
+- **[[c19]]** `stakeholder` `user direction in chat on indexing` — "the code changeed in the working branch should already be indexed. the only thing that needs to be done is translating the file names to the working tree path. do not index working trees."
+- **[[c20]]** `doc` `docs/plans/language-coverage-decisions.md:26` — "4. **Uncommitted lockfiles** are read only when the request names them. Otherwise a language"
+- **[[c21]]** `stakeholder` `user direction in chat on skipped folders` — "use gitignore to decide on dirs to skip for security reviews across the project"
+- **[[c22]]** `stakeholder` `user direction in chat on the sandbox under Windows Subsystem for Linux` — "this needs to be handled for WSL"
+- **[[c23]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "14. **Private name patterns.** Each repository may list name patterns (for example"
+- **[[c24]]** `doc` `docs/plans/language-coverage-decisions.md:71` — "16. **Cancellable.** Cancelling ends a running build tool and sends no further requests (a"
+- **[[c25]]** `doc` `docs/plans/language-coverage-decisions.md:77` — "18. A language is declared complete only when every acceptance case passed and none was"
+- **[[c28]]** `doc` `docs/plans/language-coverage-decisions.md:50` — "10. **Platforms:** Linux, macOS and WSL2. WSL1 and native Windows are refused. The macOS and"
+- **[[c30]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c31]]** `code` `src/workflow/security-review/run-security-review.ts:205` — "export function runSecurityReview("
+- **[[c32]]** `code` `src/shared/paths.ts:51` — "tmp:         join(INSRC_DIR, 'tmp'),"
+- **[[c33]]** `code` `src/daemon/managed-temp-removal.ts:26` — "const mutationDisabled = 'Managed temp native removal is disabled without a qualified namespace and writer boundary';"
+- **[[c34]]** `code` `src/agent/providers/cli-provider.ts:148` — "export const READ_ONLY_SESSION_ANALYZE_TOOLS: readonly string[] = ['mcp__insrc__insrc_analyze', 'mcp__insrc__insrc_analyze_step'];"
+- **[[c35]]** `code` `src/config/repo-fields.ts:49` — "readonly group: 'Tracker' | 'Build';"
+- **[[c36]]** `code` `src/indexer/file-filter.ts:391` — "export function createFileFilter(repoPath: string): FileFilter {"
+- **[[c37]]** `stakeholder` `user correction in chat of the snapshot and scan time targets` — "looks too aggressive, 5mins and 60 secs would be more realistic"

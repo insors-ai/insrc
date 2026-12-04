@@ -22,7 +22,7 @@
     "epicSlug": "shared-language-coverage-foundation-reviews",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "approved",
       "revision": {
         "number": 2,
         "contentHash": "ef1710cc2abf5bbf7a4668ef929b90034c7f02369bf2af7a0821b0e898ea0ce0",
@@ -33,9 +33,26 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T09:56:23.850Z",
+        "override": {
+          "reason": "Automated design review is unavailable (being rewritten). The user approved the replacement design in chat after correcting its performance targets."
+        }
+      }
     },
-    "revision": 2
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
   },
   "body": {
     "summary": {

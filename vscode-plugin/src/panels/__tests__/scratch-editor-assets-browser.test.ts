@@ -15,6 +15,7 @@ test('scratch actual Crepe upload display picker and URL paste callbacks preserv
     const result = { stdout: await runScratchBrowser(chrome, dir) };
     const match = result.stdout.match(/<pre id="scratch-result">([\s\S]*?)<\/pre>/); assert.ok(match, result.stdout.slice(-4500));
     const d = JSON.parse(match[1]!.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+    assert.equal(d.urlWaitedForAck,true);assert.equal(d.urlRefusedOnNewTyping,true);
     assert.deepEqual(d.pendingDelete, { type: 'delete-ready', paneSessionId: 'pending_asset', requestId: 'delete_pending_asset', docVersion: 1, draftSeq: 0, clean: false });
     assert.deepEqual(d.initial.drafts, []); assert.match(d.initial.source, /assets\/existing.png/); assert.equal(d.initial.resolved.length, 2); assert.equal(d.initial.ownedViews.rawImageInputs, 0); assert.equal(d.initial.ownedViews.images.length, 2);
     assert.deepEqual(d.initial.ownedViews.images.map((image: { alt: string }) => image.alt), ['Existing', 'Inline']); assert.equal(d.initial.ownedViews.images[0].alt, 'Existing'); assert.match(d.initial.ownedViews.images[0].src, /^data:image\/png/);

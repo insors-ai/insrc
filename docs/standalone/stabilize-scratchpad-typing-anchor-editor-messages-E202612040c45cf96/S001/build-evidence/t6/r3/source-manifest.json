@@ -1,0 +1,5 @@
+{
+  "vscode-plugin/src/panels/scratch-editor-webview.ts": "cbc6da029f253d12c82baed4dc52cad9ef4d406d6a28a3950bdb291243cc41d8",
+  "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts": "5dc05da728e228d1543dff73c92af64b8fe9f64a0a84655f600d52d884607ad4",
+  "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": "1117fe49376e007900d65deeec727d0a6d2f66dbd4133873e3d23e6412a4e2e7"
+}

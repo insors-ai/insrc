@@ -653,7 +653,7 @@ export class ScratchEditorPane {
     if(capture.draftSeq!==sequence||this.disposed||this.closing||this.failed||this.locked||this.lockTransition||this.deleting!==undefined||this.state.draftSeq!==sequence||view.state.doc!==doc)throw new Error('Scratchpad changed while preparing the asset; retry.');
     const result = await this.assetRequest(action);
     if (!result.href) return; // user cancelled
-    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq!==sequence || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
+    if (this.disposed || this.closing || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || this.state.conflicted || this.state.draftSeq!==sequence || view.state.doc !== doc) throw new Error('Scratchpad changed while choosing a file; retry.');
     const tr = view.state.tr.setSelection(selection);
     if (action === 'pick-image') {
       const type = view.state.schema.nodes['image-block'] ?? view.state.schema.nodes['image'];
@@ -676,7 +676,7 @@ export class ScratchEditorPane {
     try {
     const nodes = [];
     for (const file of Array.from(files)) nodes.push(type.create({ src: await this.uploadImage(file) }));
-    if (this.disposed || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || view.state.doc !== doc) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
+    if (this.disposed || this.closing || this.locked || this.lockTransition || this.failed || this.deleting !== undefined || view.state.doc !== doc) throw new Error('Scratchpad changed while uploading; retry inserting the image.');
     view.dispatch(view.state.tr.setSelection(selection).replaceSelection(new Slice(Fragment.fromArray(nodes), 0, 0)).scrollIntoView());
     } finally { this.assetWork--; }
   }
@@ -706,8 +706,17 @@ export class ScratchEditorPane {
       const url = new URL(text); if (!['http:', 'https:'].includes(url.protocol)) return;
       const link = view.state.schema.marks['link']; if (!link) return;
       event.preventDefault(); event.stopPropagation();
-      const selection = view.state.selection, label = view.state.doc.textBetween(selection.from, selection.to, '\n\n') || text;
-      view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.text(label, [link.create({ href: text })]), false).scrollIntoView());
+      const selection=view.state.selection,document=view.state.doc,state=this.state,sequence=state?.draftSeq;
+      if(!state||sequence===undefined)return;
+      const label=document.textBetween(selection.from,selection.to,'\n\n')||text;
+      this.assetWork++;
+      void(async()=>{
+        try{
+          const captured=await this.flusher.flush();
+          if(captured.draftSeq!==sequence||this.disposed||this.closing||this.locked||this.lockTransition||this.failed||this.deleting!==undefined||state!==this.state||state.conflicted||state.draftSeq!==sequence||view.state.doc!==document)throw new Error('Scratchpad changed while preparing the pasted link; retry.');
+          view.dispatch(view.state.tr.setSelection(selection).replaceSelectionWith(view.state.schema.text(label,[link.create({href:text})]),false).scrollIntoView());
+        }catch(error){this.assetError(error);}finally{this.assetWork--;}
+      })();
     } catch (error) { this.assetError(error); }
   };
   private authoringTarget(target: EventTarget | null): boolean {

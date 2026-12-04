@@ -11,10 +11,11 @@ async function until(predicate: () => boolean, label: string) { for (let i = 0; 
 async function run() {
   const root = document.createElement('main'); document.body.append(root);
   const sent: ScratchEditorToHost[] = []; let fail = false, cancel = false, uploads = 0;
+  let holdAcks=false;const heldAcks:(()=>Promise<void>)[]=[];
   let version=1,canonical='# Image test\n\n![Existing](assets/existing.png)\n\nInline ![Inline](assets/inline.png) image.\n';
   const pane = new ScratchEditorPane(root, { paneSessionId: 'assets', post: message => {
     sent.push(message);
-    if(message.type==='draft'&&message.apply===true)queueMicrotask(()=>{void(async()=>{if(canonical!==message.markdown)version++;canonical=message.markdown;await pane.receive({type:'apply-ack',paneSessionId:'assets',draftSeq:message.draftSeq,editId:message.editId,version,digest:await scratchBrowserDigest(canonical),markdown:canonical});})();});
+    if(message.type==='draft'&&message.apply===true){const acknowledge=async()=>{if(canonical!==message.markdown)version++;canonical=message.markdown;await pane.receive({type:'apply-ack',paneSessionId:'assets',draftSeq:message.draftSeq,editId:message.editId,version,digest:await scratchBrowserDigest(canonical),markdown:canonical});};if(holdAcks)heldAcks.push(acknowledge);else queueMicrotask(()=>{void acknowledge();});}
     if (message.type === 'lock') queueMicrotask(() => {void pane.receive({type:'lock-state',paneSessionId:'assets',requestId:message.requestId,locked:message.locked,success:true,message:''});});
     if (message.type !== 'asset-request') return;
     queueMicrotask(() => { void pane.receive(fail ? { type: 'action-error', paneSessionId: 'assets', requestId: message.requestId, message: 'Storage unavailable; no reference inserted.' } : {
@@ -48,8 +49,13 @@ async function run() {
     await until(()=>crepe.getMarkdown().includes('../workspace/space%20name.md'),'picked link applied');
     const pickedLink = crepe.getMarkdown();
     const data = new DataTransfer(); data.setData('text/plain', 'https://example.test/page');
+    holdAcks=true;const beforeUrl=crepe.getMarkdown();
     const paste = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); root.querySelector('.ProseMirror')!.dispatchEvent(paste);
-    const pastedUrl = crepe.getMarkdown();
+    await until(()=>heldAcks.length>0,'pasted URL awaits prior native acknowledgement');
+    if(crepe.getMarkdown()!==beforeUrl)throw new Error('URL inserted before confirming its captured prior edits');
+    holdAcks=false;for(const acknowledge of heldAcks.splice(0))await acknowledge();
+    await until(()=>crepe.getMarkdown().includes('https://example.test/page'),'pasted URL applied');
+    const pastedUrl = crepe.getMarkdown(),urlWaitedForAck=true;
     const mixed = new DataTransfer(); mixed.items.add(file); mixed.setData('text/html', '<img src="blob:clipboard-bypass">');
     const mixedPaste = new ClipboardEvent('paste', { clipboardData: mixed, bubbles: true, cancelable: true }); root.querySelector('.ProseMirror')!.dispatchEvent(mixedPaste);
     await until(() => crepe.getMarkdown().includes('assets/image_5.png') || pane['failed'], 'mixed paste applied');
@@ -60,7 +66,15 @@ async function run() {
     fail = true;
     const failedMixed = new ClipboardEvent('paste', { clipboardData: mixed, bubbles: true, cancelable: true }); root.querySelector('.ProseMirror')!.dispatchEvent(failedMixed);
     await until(() => root.querySelector('.scratch-status')!.textContent!.includes('Storage unavailable'), 'failed mixed paste refused');
-    const failedMixedSource = crepe.getMarkdown(); fail = false; const linkHrefs: string[] = [];
+    const failedMixedSource = crepe.getMarkdown(); fail = false;
+    holdAcks=true;const refusedUrl='https://example.test/stale-capture',refusedData=new DataTransfer();refusedData.setData('text/plain',refusedUrl);
+    root.querySelector('.ProseMirror')!.dispatchEvent(new ClipboardEvent('paste',{clipboardData:refusedData,bubbles:true,cancelable:true}));
+    await until(()=>heldAcks.length>0,'stale URL capture awaits native acknowledgement');
+    crepe.editor.action(ctx=>{const view=ctx.get(editorViewCtx);let position=-1;view.state.doc.descendants((node,at)=>{if(position<0&&node.type.name==='paragraph')position=at+1;});if(position<0)throw Error('missing body paragraph');view.dispatch(view.state.tr.insertText('newer ',position));});
+    holdAcks=false;for(const acknowledge of heldAcks.splice(0))await acknowledge();
+    await until(()=>pane['assetWork']===0,'stale URL capture settles');
+    const urlRefusedOnNewTyping=!crepe.getMarkdown().includes(refusedUrl)&&crepe.getMarkdown().includes('newer');
+    const linkHrefs: string[] = [];
     crepe.editor.action(ctx => ctx.get(editorViewCtx).state.doc.descendants(node => { for (const mark of node.marks) if (mark.type.name === 'link') linkHrefs.push(mark.attrs['href']); }));
     const pendingRoot = document.createElement('main'); document.body.append(pendingRoot);
     const pendingMessages: ScratchEditorToHost[] = [];
@@ -80,7 +94,7 @@ async function run() {
       finishRead(await file.arrayBuffer()); await tick();
       const request = pendingMessages.find(message => message.type === 'asset-request');
       if (request?.type === 'asset-request') await pendingPane.receive({ type: 'action-error', paneSessionId: 'pending_asset', requestId: request.requestId, message: 'fixture cancellation' });
-      return { pendingDelete, initial, inline, block, display, uploadedNodes: uploadedNodes.map(node => node.attrs.src), beforeFailure, failure, afterFailure, afterCancel, pickedImage, pickedLink, pastedUrl, mixedSource, mixedStatus, failedAfterMixed, droppedSource, dropStatus, dropPrevented: drop.defaultPrevented, failedMixedSource, mixedPrevented: mixedPaste.defaultPrevented, linkHrefs, pastePrevented: paste.defaultPrevented, sent: sent.filter(m => m.type !== 'draft'), drafts: sent.filter(m => m.type === 'draft') };
+      return { urlRefusedOnNewTyping,urlWaitedForAck,pendingDelete, initial, inline, block, display, uploadedNodes: uploadedNodes.map(node => node.attrs.src), beforeFailure, failure, afterFailure, afterCancel, pickedImage, pickedLink, pastedUrl, mixedSource, mixedStatus, failedAfterMixed, droppedSource, dropStatus, dropPrevented: drop.defaultPrevented, failedMixedSource, mixedPrevented: mixedPaste.defaultPrevented, linkHrefs, pastePrevented: paste.defaultPrevented, sent: sent.filter(m => m.type !== 'draft'), drafts: sent.filter(m => m.type === 'draft') };
     } finally { await pendingPane.dispose(); }
   } finally { await pane.dispose(); }
 }

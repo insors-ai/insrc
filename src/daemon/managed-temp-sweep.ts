@@ -100,6 +100,12 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     if (faults.length < maximumDiagnostics) faults.push({ scopeKey, reason });
   };
   const attempt = () => ({ sweepId, filesystemId, observedAt, coveredScopeKeys, faults });
+  const reportDedicatedVolume = async (key: string, scope: ManagedTempScope, volume: ManagedTempVolumeSample) => {
+    const after = await sample(scope);
+    if (!sameManagedTempVolume(volume, after)) throw new Error('Managed ext4 scope mount changed during sweep');
+    dedicatedExt4.push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
+      mode: volume.mode, pressurePersists: after.mode === 'pressure' });
+  };
 
   try {
     const discovered = await authority.listScopes();
@@ -142,7 +148,11 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
             fault(key, outcome.reason);
           }
         }
-        if (!batchPending) eligible.set(key, { scope, volume: dedicated.has(key) ? volume : before });
+        if (batchPending) {
+          if (dedicated.has(key)) await reportDedicatedVolume(key, scope, volume);
+        } else {
+          eligible.set(key, { scope, volume: dedicated.has(key) ? volume : before });
+        }
       } catch (error) {
         fault(key, errorText(error));
       }
@@ -253,12 +263,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
           break;
         }
       }
-      if (dedicated.has(key)) {
-        const after = await sample(scope);
-        if (!sameManagedTempVolume(volume, after)) throw new Error('Managed ext4 scope mount changed during sweep');
-        dedicatedExt4.push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
-          mode: volume.mode, pressurePersists: after.mode === 'pressure' });
-      }
+      if (dedicated.has(key)) await reportDedicatedVolume(key, scope, volume);
       if (complete && !incompleteKeys.has(key)) coveredScopeKeys.push(key);
     };
     for (const [key, { scope, volume }] of eligible) {

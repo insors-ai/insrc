@@ -86,7 +86,8 @@ if (stage === 'prepare') {
   assert.notEqual((await sampleManagedTempVolume(scope)).mount, await readFile('/work/large-mount', 'utf8'));
   assert.deepEqual(await storage.listCleanupClaims(scope), [original]);
   await assert.rejects(writeFile(unregistered, 'overwrite'), { code: 'EROFS' });
-  await sweepLarge(true);
+  const pending = await sweepLarge(true);
+  assert.equal(pending.dedicatedExt4?.[0]?.pressurePersists, true);
   assert.deepEqual(await storage.listCleanupClaims(scope), [original]);
   assert.equal((await readdir(join(scope.root, original.quarantineTarget))).length, 64);
   await sweepLarge(true);

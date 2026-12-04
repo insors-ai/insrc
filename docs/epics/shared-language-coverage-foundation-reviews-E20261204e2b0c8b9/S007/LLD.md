@@ -479,3 +479,14 @@ The build gate appends described markers and commands to its project table, the 
 - **[[c6]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s7.json`
 - **[[c7]]** `code` `src/daemon/repo-settings.ts:193` — "export function buildSetupFor(repoPath: string, entry: RepoConfigEntry | undefined): BuildSetup {"
 - **[[c8]]** `code` `src/daemon/steps/build-step/validation-checks.ts:906` — "export function commandSettingError(phase: 'implement' | 'validate', repoPath: string, configPath?: string): BuildStepError | undefined {"
+
+## Citations
+
+- **[[c1]]** `code` `src/daemon/steps/build-step/validation-checks.ts:59-60` — "are empty when `commandsSource` is 'none': the gate then has nothing to run."
+- **[[c2]]** `code` `src/daemon/steps/build-step/validation-checks.ts:487` — "profile: CommandProfile = commandProfileOf(repoPath),"
+- **[[c3]]** `code` `src/daemon/tools/builtins/pkg/index.ts:57` — "/** Walk lockfile precedence to guess which manager runs this project. */"
+- **[[c4]]** `code` `src/analyze/explore/test-locate.ts:48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+- **[[c5]]** `doc` `docs/plans/language-coverage-decisions.md:86-87` — "The repository contents query keeps its full walk. Newly described languages get no"
+- **[[c6]]** `prior-artifact` `.insrc/artifacts/LLD-56dbacf7c5b20de4-s7.json`
+- **[[c7]]** `code` `src/daemon/repo-settings.ts:193` — "export function buildSetupFor(repoPath: string, entry: RepoConfigEntry | undefined): BuildSetup {"
+- **[[c8]]** `code` `src/daemon/steps/build-step/validation-checks.ts:906` — "export function commandSettingError(phase: 'implement' | 'validate', repoPath: string, configPath?: string): BuildStepError | undefined {"

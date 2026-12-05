@@ -1,0 +1,463 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796474916896-yovc5k",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T12:55:16.775Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 394099,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "epicSlug": "preserve-empty-list-items-through-scratchpad",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796474916896-yovc5k",
+    "hldEffectiveHash": "414295efb08458ed3b59fb24dda510bf519070f906c66bce19d825992e273135",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Preserve empty list items through scratchpad compilation",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "997e6ad303773a022c5ba3d98de641cb72a1e00a59bae5f193534d1226cd51c7",
+        "at": "2026-12-05T12:55:18.796Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T12:57:41.096Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "2014398a295d64046fc79eb5f645ffe494c330d5"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Preserve empty list items through scratchpad compilation"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "prose": "Typing '- ' on a new line must create an ordinary empty bullet that stays editable after the two-second pause. This fix recognizes the configured editor's exact empty-paragraph markers inside list items while preserving the existing source-fidelity, independent proof and recovery safeguards. It reuses the current codec and journal formats.",
+      "audience": "technical"
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "inspectScratchSyntax",
+          "signature": "inspectScratchSyntax(markdown: string): ScratchSyntaxInventory",
+          "parameters": [
+            {
+              "name": "markdown",
+              "type": "string",
+              "purpose": "Exact source bytes inspected by the existing independent grammar.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ScratchSyntaxInventory",
+            "meaning": "The existing unsupported/fingerprints/protectedSpans shape; narrowly verified list-owned canonical empty markers no longer count as unsupported html."
+          },
+          "errors": [],
+          "preconditions": [
+            "Use the actual parsed source tree with original offsets; no caller-supplied AST or declaration of trust.",
+            "Keep the existing source size, source EOL, configured codec equivalence and original/draft intent checks at their current callers."
+          ],
+          "postconditions": [
+            "Keep the existing root canonical-empty eligibility unchanged.",
+            "A list-owned marker must be an html leaf whose value and exact source slice are '<br />', ending at newline, CRLF or EOF. Its grammar ancestry is either a direct block child of a listItem owned by a list, or the sole child of a paragraph owned by a listItem owned by a list (including the observed GFM task wrapper). Ownership can be nested or within a quote; HTML merely somewhere under a list is insufficient.",
+            "Additional list-item blocks do not turn inline/mixed HTML into a carrier. Reject mixed paragraph siblings, malformed/multiline/attributed/alternate-spelling tags, HTML outside the admitted ownership positions, and every other unsupported syntax type.",
+            "Keep every admitted marker's exact source fingerprint and protected span; do not erase source evidence. Configured full round-trip, expected-Doc equivalence and browser/native proof still run independently.",
+            "No change to parser/serializer output, schema, list attributes, journal format, SCRATCH_CODEC_VERSION or codec fingerprint. Existing affected journal records remain compatible because their codec/model meaning is unchanged; successful explicit recovery still requires full current proof.",
+            "No entity/relationship/layout or interaction-order changes: grammar list owns one or more listItems; each owns block children; a verified html carrier represents one empty paragraph. Existing pane-to-worker-to-native proof/ack chain and sole journal ownership remain as designed. No new ERD, UX layout mock, sequence or dependency diagram is necessary for this localized grammar invariant correction; use actual runtime screenshots for validation."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ScratchSyntaxInventory",
+        "change": "invariant-change",
+        "details": "Existing fields and source-bound protection unchanged. unsupported excludes only exact canonical empty-paragraph carriers in the specified independently parsed list-item ownership positions. This adds no stored entity, relationship, protocol field or data migration. Private traversal ancestry may be carried within the existing inspection job and must remain bounded/linear; no per-input document scan is introduced.",
+        "callSites": [
+          "vscode-plugin/src/panels/scratch-markdown.ts",
+          "vscode-plugin/src/panels/scratch-markdown-codec.ts",
+          "vscode-plugin/src/panels/scratch-compile-engine.ts",
+          "vscode-plugin/src/panels/scratch-validation-engine.ts",
+          "vscode-plugin/src/panels/scratch-validation-host-worker.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Unsupported, malformed or mixed HTML adjacent to an empty list",
+          "detection": "Independent grammar ownership or exact value/source-span/end boundary fails the canonical-marker predicate, or another html node remains unsupported.",
+          "response": "Keep the existing admission refusal and retained pending journal; do not apply or silently rewrite source.",
+          "userImpact": "Only the ordinary verified empty paragraph becomes editable; genuine unsupported markup still uses existing recovery/text-editor handling.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Marker is admitted but configured round-trip or intended document disagrees",
+          "detection": "Existing semantic, codec.equivalent, protected-source or expected document proof comparison fails.",
+          "response": "Retain the current full fidelity refusal and recovery. A builder must revise this design if a new codec representation is actually required rather than weakening proof.",
+          "userImpact": "No false acknowledgement or source loss.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Old native worker paired with the fixed renderer",
+          "detection": "Old independent validator rejects the new admitted canonical list carrier or current protocol/source identity does not match.",
+          "response": "Remain fail-closed with journal retained; deploy the complete packaged editor and proof workers together and reload the window. Do not claim a mixed installation passed qualification.",
+          "userImpact": "A stale window may continue reporting the original refusal until a coherent reload; retained work remains recoverable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Corrupt, incompatible, changed-source or failed-IO recovery",
+          "detection": "Existing journal identity, codec fingerprint, contiguous-frame, integrity/source checks or IO failure reports fail.",
+          "response": "Keep current non-destructive retention and explicit recovery-copy behavior; never automatically repair/replay over the canonical note.",
+          "userImpact": "User can retain/export text; failed recovery is not a successful source apply.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Stale source-bound qualification after the guard changes",
+          "detection": "Existing source/runtime byte comparisons differ from the qualified manifests.",
+          "response": "Rerun affected qualifications on the updated sources and refresh only from authentic results, preserving old evidence. Do not exempt paths or accept previous hashes.",
+          "userImpact": "Installation waits for current-source evidence.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "New paragraph then native '-' and space, including a pause while the bullet is empty",
+          "expected": "After 2000ms silence compile/proof/ack succeeds and the pane remains editable; continue typing and save normally."
+        },
+        {
+          "input": "Numbered, checked/unchecked task, nested or quoted list and loose/multiple-block list-item forms",
+          "expected": "Only exact grammar-owned empty-paragraph carriers are admitted; list order, checked state, structure and attributes pass unchanged configured intent proof."
+        },
+        {
+          "input": "Root empty paragraphs and a lone empty document",
+          "expected": "Existing root eligibility and serializer behavior remain unchanged."
+        },
+        {
+          "input": "Inline or mixed '<br />', alternate '<br>', '<br/>', attributes, comments, script, multiline HTML, raw marker outside the allowed owner or custom syntax",
+          "expected": "Retain strict refusal or existing literal-text handling; no generic HTML allowance."
+        },
+        {
+          "input": "LF/CRLF, end-of-file markers, Unicode neighbors and maximum-size inputs",
+          "expected": "Exact supported source EOL, offsets, bounds and raw protection hold without introducing an eager document scan."
+        },
+        {
+          "input": "Retained v1 draft or v2 journal created by the earlier codec with an empty list",
+          "expected": "Same codec fingerprint remains valid; explicit replay/current proof produces an exact recovery copy. No automatic source replacement or record deletion."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Source grammar and configured round-trip/expected intent remain independent checks; exact marker source fingerprints/protected spans remain present. Grounding: s1 source-admission analyze bundle and direct source reads.",
+          "source": "c6"
+        },
+        {
+          "text": "Journal durability grants no source-application authority. Keep exact sequence/base/native proof and acknowledgement, including superseded drafts/source conflicts. Grounding: s1 import analysis and approved typing compatibility contract.",
+          "source": "c6"
+        },
+        {
+          "text": "Ordinary synchronous input captures bounded steps only; full compilation starts after2000ms silence or an explicit captured action. Fixed footer/caret and recovery ownership remain unchanged. Grounding: s1 completed typing compatibility analysis.",
+          "source": "c6"
+        },
+        {
+          "text": "No schema/parser/serializer/journal/protocol change is required by observed equivalent round trips; keep codec revision/fingerprint and legacy recovery compatible. Grounding: s1 configured-codec diagnostic.",
+          "source": "c7"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing node:test and assert suites through the owned Node22 test coordinator; actual configured Milkdown/ProseMirror codec and existing browser/worker/native private-X11 harnesses. No raw node --test, mocked successful codec or user-desktop input substitutes.",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "ac1/ac2: verify only the exact source-grammar-owned empty-list marker contexts and preserve raw syntax protection.",
+          "subjects": [
+            "ScratchEmptyListSyntax"
+          ],
+          "fixturesNeeded": [
+            "Extend existing scratch-markdown tests for direct listItem markers and sole-html paragraph wrappers under listItem/list, including ordered/task/nested/quoted/loose blocks, LF/CRLF/EOF.",
+            "Negative contexts: inline/mixed paragraph children, wrong owner, alternate tags/attributes/comments/script/multiline/raw text and unsupported/custom syntax. Assert admitted markers remain in fingerprints/protected spans; original root behavior unchanged."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "ac1/ac2: prove actual configured serialization, parsing and intended document equivalence across every accepted list shape.",
+          "subjects": [
+            "ScratchEmptyListCodec"
+          ],
+          "fixturesNeeded": [
+            "Actual createScratchBackgroundCodec model with an empty list paragraph, preserving actual list attributes; serializer-produced Markdown must pass checkScratchMarkdown and checkScratchMarkdownEdit with exact expected Doc.",
+            "Run original code first to record a meaningful failure for the exact '- ' empty-list output; retain that result. Never only test a hand-built AST predicate or compare the codec with itself without independent source checks."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "ac3/ac4: use real compiler/browser/native proof and explicit recovery with unchanged codec fingerprint and ownership.",
+          "subjects": [
+            "ScratchEmptyListRecovery"
+          ],
+          "fixturesNeeded": [
+            "Sanitized v1 draft and copied v2 base/frames with the actual old fingerprint and generated empty-list transition; explicit recovery copy succeeds through current proof, canonical source remains unchanged and records remain until exact explicit discard/current cleanup.",
+            "IO/corrupt/incompatible/source-conflict/old-ack/newer-edit cases retain fail-closed behavior; keep existing 20s action timeout and no full input-path work before2000ms."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "ac1/ac3: reproduce the user's actual native typing sequence and keep source/interaction authority intact.",
+          "subjects": [
+            "ScratchEmptyListTyping"
+          ],
+          "fixturesNeeded": [
+            "Existing owned private-display current VSCode harness: new paragraph then trusted '-' text and actual Space key, pause >=2000ms, verify empty-list shape, compile/proof/ack and further typing without a failure. Type/continue/exit/save/Undo/Redo bullet/ordered/task/nested variants and Send/lock/close while empty.",
+            "Observe real cursor/footer/recovery and no automatic Send/save; record native screenshots, exact source and actor closure. Exercise browser trust-boundary counterparts and one supported floor native pass where existing qualification requires it."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "ac5: qualify the modified shared source and actual installation bytes with authentic fresh results.",
+          "subjects": [
+            "ScratchEmptyListQualification"
+          ],
+          "fixturesNeeded": [
+            "Run affected complete focused scratchpad/browser/worker suite and the existing native current/floor compatibility, recovery, history/creation/guard/Find and package/rollback provenance audits on frozen updated source. Requalify original1MiB rich/dense20trusted-edit native traces with unchanged150ms render bound; record2000ms idle separately.",
+            "Refresh active qualifications only from fresh raw results; retain previous records as history. Package from qualification-equivalent build directory, compare exact browser/native-worker bytes and installed files, and require final BUILD human approval before installation. Save source hashes, mappings, logs, screenshots, CPU profiles and cleanup beside LLD."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "ScratchEmptyListSyntax",
+            "ScratchEmptyListCodec",
+            "ScratchEmptyListTyping"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "ScratchEmptyListSyntax",
+            "ScratchEmptyListCodec"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "ScratchEmptyListTyping",
+            "ScratchEmptyListRecovery"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "ScratchEmptyListRecovery",
+            "ScratchEmptyListQualification"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "ScratchEmptyListQualification"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "s1 source-admission analysis and configured-codec diagnostics show a valid empty list Doc serialized as exact '<br />' under a listItem, then rejected by the independent root-only HTML exception. The pane retains pending journals on failure; the latest affected draft and six records were copied privately without changing the note. Existing parser/serializer round trips and journal fingerprints are compatible.",
+      "stateAfter": "The same source representation is admitted only for its exact grammar-owned empty paragraph positions. Existing parser/serializer, fingerprints, protocol, codec revision, full intent proof, journal ownership, idle scheduling and explicit native action barriers remain unchanged. Ordinary '- ' typing and explicit recovery of affected old records succeed under current full proof.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Retain the existing private recovery snapshot and approved issue evidence. Add a pre-fix configured-codec/trusted-input failure showing the exact empty-list trigger without copying private note contents into repository fixtures.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Deploy the narrow shared admission policy in a coherent renderer/browser-worker/native-worker package after source-bound qualifications and human BUILD approval. Keep original source/journal files and codec fingerprint; perform no automatic content rewrite.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Reload VSCode only with preserved pending work/recovery copies available, then explicitly recover or inspect copies through the existing UI. Never discard or apply over the canonical note automatically. Verify installed runtime bytes against the freshly qualified package.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "On rollback, reinstall the previous package and retain all v1/v2 records and explicit recovery copies. The older guard may refuse empty-list drafts again; offer the text-editor/recovery-copy route without rewriting or deleting data.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No public API, schema, codec serialization, journal fingerprint or stored format changes. Earlier affected records remain readable and require explicit current proof. Mixed old/new renderer/worker combinations may fail closed; package/reload coherently. Retained source markup is not migrated. If build evidence demonstrates that a codec semantic change is actually required, revise this approved design and its compatibility decision before changing a fingerprint.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Recognize exact list-owned empty-paragraph markers",
+        "oneLineSummary": "Keep the existing codec and narrowly extend shared source admission for its canonical empty-list shapes.",
+        "approach": "Treat exact '<br />' source markers as verified empty-paragraph carriers only in the independently parsed list-item positions already emitted and round-tripped by the configured codec. Preserve existing root admission, protected source spans, configured equivalence and independent proof requirements. No data/protocol/model/serializer shape changes.",
+        "pros": [
+          "Smallest correction to the diagnosed mismatch.",
+          "Existing affected drafts and journal fingerprints remain compatible.",
+          "All ordinary and task-list shapes retain strict source and intended-Doc proof."
+        ],
+        "cons": [
+          "Must distinguish task-list paragraph wrappers from direct listItem children and reject inline/malformed HTML.",
+          "Changed shared admission sources require fresh browser/native/package qualifications."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Replace the codec's empty-list representation",
+        "oneLineSummary": "Introduce a different serialized representation and parsing contract for empty list paragraphs.",
+        "approach": "Change the configured codec contract to express empty list paragraphs without the existing HTML marker, maintaining a proven bijection for list structure and every supported list variant. Define explicit compatibility with existing '<br />' drafts and journal codec fingerprints before using the new representation.",
+        "pros": [
+          "Can eliminate the raw HTML marker from new empty-list serialization.",
+          "Allows an explicit canonical source format for empty list structure."
+        ],
+        "cons": [
+          "Current codec already round-trips all five observed shapes; a new representation introduces unnecessary compatibility work.",
+          "Requires codec revision/fingerprint and old-record recovery design, with a larger proof surface."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Can meet fidelity but adds unnecessary source/model compatibility work beyond the observed guard defect."
+      },
+      {
+        "id": "a3",
+        "name": "Refuse or flush empty list transitions",
+        "oneLineSummary": "Prevent compiling an empty list until text is added or the list is exited.",
+        "approach": "Keep unsupported-marker admission unchanged and restrict the editing/action contract around empty list states, retaining a pending journal until the list can be expressed by already-admitted source.",
+        "pros": [
+          "No new admitted source syntax."
+        ],
+        "cons": [
+          "Fails the approved requirement that typing '- ' and pausing remain editable and acknowledged.",
+          "Save/close/recovery would still encounter an ordinary unrepresentable document state."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Cannot meet the user's exact trigger and leaves explicit actions dependent on a special editing restriction."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone bugfix under approved ISSUE-1ff6ce85c7138330, not a later Story of the completed typing epic.",
+      "storiesCovered": [],
+      "findings": "Compatibility with the completed typing story still matters: keep the existing journal/proof/ack chain, 2000ms silence scheduler, footer and caret; its source-bound qualifications must be rerun on changed admission sources.",
+      "sources": [
+        "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md",
+        "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/ISSUE.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-markdown.ts:45-93",
+      "quotedText": "Independent grammar inventory currently restricts canonical empty markers to eligible root positions and retains exact raw fingerprints/protected spans."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-markdown-codec.ts",
+      "quotedText": "Existing configured schema/parser/serializer and exact document intent are shared with workers."
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/ISSUE.md",
+      "quotedText": "Approved reproduction, diagnosed empty-list marker mismatch and fidelity-preserving fix intent."
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor-webview.ts:349-370",
+      "quotedText": "Failed validation deactivates editing and preserves pending journals for explicit recovery."
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md",
+      "quotedText": "Existing 2000ms idle schedule, durable pending journals, exact native action/proof/acknowledgement ownership, caret and footer compatibility."
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "context.assemble: Source admission and proof consumers; completed analysis from issue diagnosis",
+      "quotedText": "Graph symbol/import/test passes locate inspectScratchSyntax and ScratchMarkdownValidationJob in scratch-markdown.ts, configured codec and production pane/compiler. The shared admission file has26stored importers including tests and production browser/native/compile consumers. Index coverage is incomplete; direct reads confirm root-only canonicalEmpty admission, configured empty-paragraph serializer and pending journal failure handling."
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/evidence/diagnosis/configured-list-variants.json",
+      "quotedText": "Five actual pre-fix configured-codec list shapes round-trip equivalently yet are refused as html; no source or user data was modified."
+    },
+    {
+      "id": "c8",
+      "kind": "step-output",
+      "ref": "s4:contract.detail",
+      "quotedText": "Narrow exact grammar-owned marker admission; no model/parser/serializer/fingerprint/format or relationship changes."
+    },
+    {
+      "id": "c9",
+      "kind": "step-output",
+      "ref": "s6:test.strategy",
+      "quotedText": "Exact trusted '- ' input, configured equivalence and independent negative cases, recovery and frozen-source native/package qualification."
+    },
+    {
+      "id": "c10",
+      "kind": "step-output",
+      "ref": "s7:migration.write",
+      "quotedText": "No data rewrite; coherent package deployment and explicit recovery, with retained records across rollback."
+    }
+  ]
+}

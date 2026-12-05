@@ -201,6 +201,18 @@ test('release-owned Windows exclusion cannot be overridden by qualification flag
   assert.equal(runtimeArchive(target).sha256.length, 64, 'foreign policy metadata remains computable');
 });
 
+test('the packaged TUI input is a production dependency', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
+  assert.equal(manifest.dependencies['ink-text-input'], lock.packages[''].dependencies['ink-text-input']);
+  assert.equal(typeof manifest.dependencies['ink-text-input'], 'string');
+  for (const key of ['ink-text-input', 'ink-text-input/node_modules/chalk', 'ink-text-input/node_modules/type-fest']) {
+    assert.ok(lock.packages['node_modules/' + key], 'Missing locked input package ' + key);
+    assert.notEqual(lock.packages['node_modules/' + key].dev, true);
+  }
+});
+
 test('publisher native probe executes the shared protected runtime outside the application payload', { timeout: 180_000 }, async () => {
   const capture = await ownedRuntimeHome('pp-'), root = capture.root;
   const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'publisher-fixture' };

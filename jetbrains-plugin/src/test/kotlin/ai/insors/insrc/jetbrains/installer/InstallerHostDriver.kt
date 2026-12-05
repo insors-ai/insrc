@@ -125,7 +125,9 @@ class InstallerHostDriver : ProjectActivity {
                 if (prompt == "dependency") answer(dependency, if (spec["installOllama"]?.asBoolean == true) "yes" else "no")
                 answer(confirm, "yes")
                 val terminalText = await("original native terminal displays the installed TUI") {
-                    screen().takeIf { Regex("Daemon.{0,80}Repos.{0,80}Workflows", RegexOption.DOT_MATCHES_ALL).containsMatchIn(it) }
+                    val text = screen()
+                    check(!text.contains("Installation completed; the TUI could not open")) { "The installed TUI failed after readiness" }
+                    text.takeIf { Regex("Daemon.{0,80}Repos.{0,80}Workflows", RegexOption.DOT_MATCHES_ALL).containsMatchIn(it) }
                 }
                 val ready = selected(InstallerStatus.READY, expected)
                 val operation = requireNotNull(ready.last?.takeIf { it.phase == "ready" })

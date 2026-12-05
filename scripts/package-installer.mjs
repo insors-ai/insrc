@@ -175,8 +175,8 @@ export async function probePayload(run, scope, directory, target, context) {
   if (['version', 'sha256', 'relativeExecutable'].some(key => runtime.identity[key] !== context.identity[key])
     || ['os', 'arch', 'baseline'].some(key => runtime.identity.target[key] !== context.identity.target[key])) throw new Error('Probe runtime differs from the explicit producer identity');
   if (['os', 'arch', 'baseline'].some(key => runtime.identity.target[key] !== target[key])) throw new Error('Publisher runtime target differs');
-  const program = `const{createRequire}=require('node:module');const r=createRequire(process.cwd()+'/package.json');if(process.version!=='v22.22.1'||process.platform!==${JSON.stringify(target.os)}||process.arch!==${JSON.stringify(target.arch)})throw Error('runtime target');for(const n of ['lmdb','@lancedb/lancedb','@duckdb/node-api','tree-sitter','onnxruntime-node','@parcel/watcher'])r(n);const c=r('./native/control.node');const h=c.acquire(process.cwd()+'/probe.lock');if(!c.held(h))throw Error('lock');c.close(h);`;
-  const probe = await scope.start(runtime.node, ['-e', program], { cwd: directory, env: privateRuntimeEnvironment(run.environment()), budgetMs: run.budgets.fileMs });
+  const program = `import{createRequire}from'node:module';const r=createRequire(process.cwd()+'/package.json');if(process.version!=='v22.22.1'||process.platform!==${JSON.stringify(target.os)}||process.arch!==${JSON.stringify(target.arch)})throw Error('runtime target');for(const n of ['lmdb','@lancedb/lancedb','@duckdb/node-api','tree-sitter','onnxruntime-node','@parcel/watcher'])r(n);await import('ink-text-input');const c=r('./native/control.node');const h=c.acquire(process.cwd()+'/probe.lock');if(!c.held(h))throw Error('lock');c.close(h);`;
+  const probe = await scope.start(runtime.node, ['--input-type=module', '-e', program], { cwd: directory, env: privateRuntimeEnvironment(run.environment()), budgetMs: run.budgets.fileMs });
   rmSync(join(directory, 'probe.lock'), { force: true });
   if (probe.code !== 0 || probe.timedOut || probe.interrupted || probe.launchError) throw new Error(`Target native/runtime payload probe failed: ${probe.log}`);
 }

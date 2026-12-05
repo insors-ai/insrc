@@ -103,7 +103,10 @@ export async function run() {
     }, 'Missing installer consent');
     if (optional === 'dependency') await reply(dependency, spec.installOllama ? 'yes' : 'no');
     await reply(confirm, 'yes');
-    await sleepUntil(() => /Daemon.{0,80}Repos.{0,80}Workflows/s.test(text), 'The original native terminal did not display the installed TUI');
+    await sleepUntil(() => {
+      assert.doesNotMatch(text, /Installation completed; the TUI could not open/, 'The installed TUI failed after readiness');
+      return /Daemon.{0,80}Repos.{0,80}Workflows/s.test(text);
+    }, 'The original native terminal did not display the installed TUI');
     const observation = await sleepUntil(async () => {
       const value = await inspect();
       return value.status === 'ready' && value.selected?.releaseId === spec.candidate && value.daemon?.instanceId

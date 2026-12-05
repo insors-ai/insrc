@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { link, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { ZipFile } from 'yazl';
-import { parseReleaseDescriptor } from '../../src/installer/release-descriptor.js';
+import { digest, parseReleaseDescriptor } from '../../src/installer/release-descriptor.js';
 import { createDevSourceOffer } from '../../src/installer/dev.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { createCandidateInventory, verifyCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
@@ -33,23 +33,35 @@ async function fixture(t: TestContext) {
     await writeFile(join(root, path), body);
     return describeQualificationEvidence(root, path);
   }
-  const predecessorBundle = await file('before.zip', 'First application bundle');
-  const successorBundle = await file('after.zip', 'Second application bundle');
-  const manifest = (release: typeof predecessor, payloadSha256: string, compatiblePredecessors: string[]) => ({
-    schemaVersion: 1, ...release, target, runtime: runtimeIdentity, payloadSha256, daemonEntry: 'out/daemon/index.js',
-    managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations: [],
-  });
-  const before = manifest(predecessor, predecessorBundle.sha256, []);
-  const after = manifest(successor, successorBundle.sha256, [predecessor.releaseId]);
   const bootstrap = await file('bootstrap.mjs', 'export {};');
   const nativeBytes = Buffer.alloc(64);
   nativeBytes.writeUInt32LE(0xfeedfacf);
   nativeBytes.writeUInt32LE(0x0100000c, 4);
   nativeBytes.writeUInt32LE(6, 12);
   const nativeBinding = await file('control.node', nativeBytes);
+  const archiveInventory = new Map<string, string>();
+  async function bundle(path: string, entry: string, control = nativeBytes) {
+    const files = { 'out/daemon/index.js': entry, 'out/cli/index.js': 'export {};', 'manager.mjs': 'export {};',
+      'bootstrap.mjs': 'export {};', 'native/control.node': control };
+    const inventory = JSON.stringify({ schemaVersion: 1, files: Object.entries(files).map(([path, content]) => ({
+      path, bytes: Buffer.byteLength(content), sha256: digest(content), mode: 0o644,
+    })) });
+    const reference = await file(path, await zip({ ...files, 'inventory.json': inventory }));
+    archiveInventory.set(reference.sha256, digest(inventory));
+    return reference;
+  }
+  const predecessorBundle = await bundle('before.zip', 'First application bundle');
+  const successorBundle = await bundle('after.zip', 'Second application bundle');
+  const manifest = (release: typeof predecessor, payloadSha256: string, compatiblePredecessors: string[]) => ({
+    schemaVersion: 1, ...release, target, runtime: runtimeIdentity, payloadSha256, daemonEntry: 'out/daemon/index.js',
+    managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations: [],
+  });
+  const before = manifest(predecessor, predecessorBundle.sha256, []);
+  const after = manifest(successor, successorBundle.sha256, [predecessor.releaseId]);
   const launcherSource = `#!/bin/sh\ncase "$target" in\ndarwin-arm64)\nbootstrap_sha='${bootstrap.sha256}'\nnative_sha='${nativeBinding.sha256}'\n;;\nesac\n`;
   const launcher = await file('install.sh', launcherSource);
-  const descriptor = (release: typeof before) => JSON.stringify({ manifest: release, bootstrap, native: nativeBinding });
+  const descriptor = (release: typeof before) => JSON.stringify({ manifest: release, bootstrap, native: nativeBinding,
+    inventorySha256: archiveInventory.get(release.payloadSha256) });
   const vsix = (version: string, release: typeof before, platform: string = 'darwin-arm64') => zip({
     'extension.vsixmanifest': `<PackageManifest><Metadata><Identity Id="insrc-vscode" Publisher="insors" Version="${version}" TargetPlatform="${platform}" /></Metadata></PackageManifest>`,
     'extension/package.json': JSON.stringify({ name: 'insrc-vscode', publisher: 'insors', version }),
@@ -106,11 +118,11 @@ async function fixture(t: TestContext) {
     hostSentinel: { before: expected.protectedHostSha256, after: expected.protectedHostSha256 },
     consumed, transition: { predecessor, successor }, evidence: [await file('observed.log', 'phase output fixture')],
   };
-  return { root, content, sealed, expected, receipt, closure, file, manifest, after, vsix };
+  return { root, content, sealed, expected, receipt, closure, file, manifest, after, bundle, vsix };
 }
 
 test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async t => {
-  const { root, content, sealed, file, manifest, after, vsix } = await fixture(t);
+  const { root, content, sealed, file, manifest, after, bundle, vsix } = await fixture(t);
   const relocated = createCandidateInventory({
     ...content, artifacts: Object.fromEntries(Object.entries(content.artifacts)
       .reverse().map(([role, item]) => [role, { ...item, path: 'other/' + item.path }])),
@@ -126,6 +138,20 @@ test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async
   const wrongManifest = await file('wrong.json', JSON.stringify(manifest(successor, 'c'.repeat(64), [predecessor.releaseId])));
   const wrong = createCandidateInventory({ ...content, artifacts: { ...content.artifacts, successorManifest: wrongManifest } });
   await assert.rejects(verifyCandidateInventory(root, wrong), /does not bind/);
+  const invalidZip = await file('invalid.zip', 'Matching content digest on bytes that are not a ZIP');
+  const invalidManifest = await file('invalid.json', JSON.stringify(manifest(successor, invalidZip.sha256, [predecessor.releaseId])));
+  const malformed = createCandidateInventory({ ...content, artifacts: { ...content.artifacts,
+    successorBundle: invalidZip, successorManifest: invalidManifest } });
+  await assert.rejects(verifyCandidateInventory(root, malformed), /successor application ZIP is invalid/);
+  const foreignControl = Buffer.alloc(64);
+  foreignControl.writeUInt32LE(0xfeedfacf);
+  foreignControl.writeUInt32LE(0x01000007, 4);
+  foreignControl.writeUInt32LE(6, 12);
+  const wrongTargetBundle = await bundle('wrong-target.zip', 'Wrong architecture', foreignControl);
+  const wrongTargetManifest = await file('wrong-target.json', JSON.stringify(manifest(successor, wrongTargetBundle.sha256, [predecessor.releaseId])));
+  const wrongTargetPayload = createCandidateInventory({ ...content, artifacts: { ...content.artifacts,
+    successorBundle: wrongTargetBundle, successorManifest: wrongTargetManifest } });
+  await assert.rejects(verifyCandidateInventory(root, wrongTargetPayload), /native binding is not a library/i);
   const swapped = createCandidateInventory({ ...content, artifacts: { ...content.artifacts,
     vscode: content.artifacts.jetbrains, jetbrains: content.artifacts.vscode } });
   await assert.rejects(verifyCandidateInventory(root, swapped), /missing extension\.vsixmanifest/);
@@ -136,7 +162,7 @@ test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async
     bootstrap: content.artifacts.nativeBinding, nativeBinding: content.artifacts.bootstrap } });
   await assert.rejects(verifyCandidateInventory(root, controlSwap), /control bytes do not match role: bootstrap/);
 
-  await writeFile(join(root, 'after.zip'), 'Replaced application bundle');
+  await writeFile(join(root, 'after.zip'), await readFile(join(root, 'before.zip')));
   await assert.rejects(verifyCandidateInventory(root, sealed), /digest or size mismatch: successorBundle/);
 });
 

@@ -7,7 +7,7 @@ import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-d
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../out/installer/runtime-policy.js';
 import { parseReleaseManifest } from '../out/installer/schemas.js';
 import { describeQualificationEvidence, sameQualificationFile } from './installer-qualification-evidence.mjs';
-import { readInstallerIdeControls } from './installer-qualification-ide.mjs';
+import { assertNativeBindingHeader, readInstallerIdeControls, verifyInstallerBundle } from './installer-qualification-archives.mjs';
 
 const label = { type: 'string', minLength: 1, maxLength: 1024, pattern: '^[^\\u0000-\\u001f\\u007f]+$' };
 const token = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$' };
@@ -157,7 +157,7 @@ async function verifyFile(root, reference, role, inspect, retained) {
   if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification artifact digest or size mismatch: ${role}`);
 }
 
-function verifyPackagedControls({ descriptor, script }, target, artifactRoles) {
+function verifyPackagedControls({ descriptor, script }, target, bundle, artifactRoles) {
   const targetBlock = /^case "\$target" in\n([\s\S]*?)^esac$/m.exec(script.toString('utf8'))?.[1];
   if (!targetBlock || [...targetBlock.matchAll(/^([a-z0-9-]+)\)$/gm)].map(match => match[1]).join(',') !== `${target.os}-${target.arch}`) {
     throw new Error('IDE installer script target does not match the candidate');
@@ -165,10 +165,11 @@ function verifyPackagedControls({ descriptor, script }, target, artifactRoles) {
   if (artifactRoles && (script.length !== artifactRoles.launcher.bytes || digest(script) !== artifactRoles.launcher.sha256)) {
     throw new Error('IDE installer script differs from the sealed launcher');
   }
+  if (descriptor.inventorySha256 !== bundle.inventorySha256) throw new Error('IDE release inventory differs from the application archive');
   for (const [field, role] of [['bootstrap', 'bootstrap'], ['native', 'nativeBinding']]) {
     const control = descriptor[field];
     const pin = new RegExp(`^${field}_sha='([a-f0-9]{64})'$`, 'm').exec(targetBlock)?.[1];
-    if (!pin || pin !== control?.sha256 || (artifactRoles
+    if (!pin || pin !== control?.sha256 || control.sha256 !== bundle[field].sha256 || control.bytes !== bundle[field].bytes || (artifactRoles
       && (control.sha256 !== artifactRoles[role].sha256 || control.bytes !== artifactRoles[role].bytes))) {
       throw new Error(`IDE installer control bytes do not match role: ${role}`);
     }
@@ -178,13 +179,7 @@ function verifyPackagedControls({ descriptor, script }, target, artifactRoles) {
 async function verifyNativeHeader(handle, target) {
   const header = Buffer.alloc(64);
   const { bytesRead } = await handle.read(header, 0, header.length, 0);
-  const arm = target.arch === 'arm64';
-  const matches = target.os === 'darwin'
-    ? header.readUInt32LE(0) === 0xfeedfacf && header.readUInt32LE(4) === (arm ? 0x0100000c : 0x01000007)
-      && [6, 8].includes(header.readUInt32LE(12))
-    : header.subarray(0, 4).equals(Buffer.from([127, 69, 76, 70])) && header[4] === 2 && header[5] === 1
-      && header.readUInt16LE(16) === 3 && header.readUInt16LE(18) === (arm ? 183 : 62);
-  if (bytesRead !== header.length || !matches) throw new Error('Native binding is not a library for the sealed target');
+  assertNativeBindingHeader(header.subarray(0, bytesRead), target);
 }
 
 async function assertVerifiedInventoryCurrent(inventory) {
@@ -211,6 +206,7 @@ export async function verifyCandidateInventory(candidateRoot, input) {
   const retained = new Map();
   const { artifacts, predecessor, target } = inventory;
   const manifests = new Map();
+  const bundles = new Map();
   for (const endpoint of ['predecessor', 'successor']) {
     const manifestRole = endpoint + 'Manifest';
     const identity = inventory[endpoint];
@@ -229,6 +225,14 @@ export async function verifyCandidateInventory(candidateRoot, input) {
         manifests.set(endpoint, manifest);
       },
     }, retained);
+    const bundleRole = endpoint + 'Bundle';
+    await verifyFile(root, artifacts[bundleRole], bundleRole, {
+      maximumBytes: BUNDLE_LIMITS.compressed,
+      async readHandle(handle, size) {
+        try { bundles.set(endpoint, await verifyInstallerBundle(handle, size, manifests.get(endpoint))); }
+        catch (cause) { throw new Error(`Candidate ${endpoint} application ZIP is invalid: ${cause.message}`, { cause }); }
+      },
+    }, retained);
   }
   for (const [role, [ide, endpoint]] of ideRoles) {
     if (!artifacts[role]) continue;
@@ -240,12 +244,12 @@ export async function verifyCandidateInventory(candidateRoot, input) {
         if (!isDeepStrictEqual(manifest, manifests.get(endpoint))) {
           throw new Error(`Candidate IDE archive binds a different release: ${role}`);
         }
-        verifyPackagedControls(controls, target, endpoint === 'successor' ? artifacts : undefined);
+        verifyPackagedControls(controls, target, bundles.get(endpoint), endpoint === 'successor' ? artifacts : undefined);
       },
     }, retained);
   }
   for (const [role, reference] of Object.entries(artifacts)) {
-    if (role === 'predecessorManifest' || role === 'successorManifest' || ideRoles.has(role)) continue;
+    if (['predecessorManifest', 'successorManifest', 'predecessorBundle', 'successorBundle'].includes(role) || ideRoles.has(role)) continue;
     const inspect = role === 'nativeBinding' ? {
       maximumBytes: BUNDLE_LIMITS.entryBytes, readHandle: handle => verifyNativeHeader(handle, target),
     } : undefined;

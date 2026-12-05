@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { test, type TestContext } from 'node:test';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { bundleDelivery } from '../../src/installer/bundle-delivery.js';
 import { readInstalledReceipt } from '../../src/installer/installed-receipt.js';
 import { requireEnabledNativeTarget } from '../../src/installer/native-qualification.js';
@@ -12,6 +14,7 @@ import { canonicalJson, digest } from '../../src/installer/release-descriptor.js
 import { installationCoverage, launcherAdmission, publicationBase, publicationPrefix, readInstallerPublication } from '../../src/installer/release-publication.js';
 import { qualificationScenario } from '../../src/installer/qualification-scenarios.mjs';
 import { privateRuntimeIdentity } from '../../src/installer/runtime-policy.js';
+import { spawnFixture, stopOwnedChildren } from '../../src/daemon/tools/__tests__/_proc.js';
 import { resolveInstallerLaunchAsset } from '../../vscode-plugin/src/installer-assets.js';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { verifyPromotionEvidence } from '../installer-promotion-evidence.mjs';
@@ -63,7 +66,7 @@ test('normal-installer-and-ide-reject-unpromoted-candidate', async t => {
   await assert.rejects(readFile(join(home, 'install/controller.json')), { code: 'ENOENT' });
 });
 
-test('installed-legacy-offline-control-and-deferred-windows', async t => {
+test('installed-legacy-offline-control-and-deferred-windows', { timeout: 9 * 60_000 }, async t => {
   const root = await workspace(t), directory = join(root, 'releases', releaseId);
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const { schemaVersion: _version, kind: _type, ...body } = content;
@@ -73,6 +76,21 @@ test('installed-legacy-offline-control-and-deferred-windows', async t => {
   assert.equal(receipt.mode, 'bundle');
   if (receipt.mode === 'bundle') assert.deepEqual(receipt.descriptor, legacy);
   assert.throws(() => requireEnabledNativeTarget({ os: 'win32', arch: 'arm64', baseline: 'windows' }), /deferred/);
+  const title = 'bootstrap reuses verified cached runtime and control offline with quoted Unicode paths';
+  const testFile = fileURLToPath(new URL('../../src/installer/__tests__/bootstrap.test.ts', import.meta.url));
+  const policy = fileURLToPath(new URL('../../src/installer/qualification-time-budgets.mjs', import.meta.url));
+  const child = spawnFixture(process.execPath, ['--import', policy, '--import', 'tsx', '--test',
+    '--test-name-pattern=' + title, testFile], { stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, INSRC_QUALIFICATION_PROFILE: 'slow-vm' },
+  });
+  let output = '';
+  child.stdout?.on('data', chunk => { output += String(chunk); });
+  child.stderr?.on('data', chunk => { output += String(chunk); });
+  try {
+    assert.deepEqual(await once(child, 'close', { signal: t.signal }), [0, null], output);
+    assert.ok(output.includes(' - ' + title + '\n'), output);
+    assert.match(output, /^# pass 1$/m);
+  } finally { await stopOwnedChildren([child]); }
 });
 
 test('promotion-rejects-fixtures-boolean-evidence-and-incomplete-or-mixed-receipts', async t => {

@@ -83,14 +83,17 @@ export async function runRetainedQualificationPhase(config, phaseId) {
     const evidenceRoot = await realpath(phase.spec.evidenceRoot);
     const suffix = relative(root, evidenceRoot);
     if (!suffix || suffix === '..' || suffix.startsWith('../')) throw new Error('Qualification evidence must be under its owned cycle root');
-    let failed;
+    let failed, observed;
     try {
-      await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(phase.spec);
+      observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(phase.spec);
     } catch (error) { failed = error.message; }
-    try {
+    if (observed?.status === 'unavailable' && !observed.retained) {
+      result = { status: 'unavailable', closure: 'not-run', reason: observed.reason };
+    } else try {
       const { report, phase: phaseEvidence } = await verifyPhaseClosure(evidenceRoot);
-      result = { status: failed || report.resultCode !== 0 ? 'failed' : 'passed', closure: 'confirmed', phaseEvidence,
-        reportScope: report.scope, ...(failed && { reason: failed }) };
+      const reason = failed ?? observed?.reason;
+      const status = observed?.status === 'unavailable' ? 'unavailable' : failed || report.resultCode !== 0 ? 'failed' : 'passed';
+      result = { status, closure: 'confirmed', phaseEvidence, reportScope: report.scope, ...(reason && { reason }) };
     } catch (error) {
       result = { status: 'failed', closure: 'uncertain', reason: [failed, error.message].filter(Boolean).join('. ') };
     }

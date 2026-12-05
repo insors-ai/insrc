@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { parseInstaller, parseReleaseManifest } from '../out/installer/schemas.js';
 import { parseDevReleaseReceipt } from '../out/installer/dev.js';
-import { parseQualificationReleaseContent } from '../out/installer/release-descriptor.js';
+import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
 import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 
@@ -69,7 +69,8 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
   const directory = join(location.home, 'releases', expected.releaseId);
   const receiptName = mode === 'bundle' ? '.release.json' : '.dev-release.json';
   const installed = JSON.parse(await readFile(join(directory, receiptName), 'utf8'));
-  const manifest = mode === 'bundle' ? parseQualificationReleaseContent(installed, { target }).manifest
+  const manifest = mode === 'bundle' ? (installed.schemaVersion === 3
+    ? parseQualificationReleaseContent(installed, { target }) : parseReleaseDescriptor(installed, { target })).manifest
     : parseReleaseManifest(parseDevReleaseReceipt(installed).manifest, { target });
   if (manifest.releaseId !== expected.releaseId || manifest.sourceCommit !== expected.sourceCommit
     || (expected.payloadSha256 && manifest.payloadSha256 !== expected.payloadSha256)) throw new Error('Installed receipt differs from the exact selected release');

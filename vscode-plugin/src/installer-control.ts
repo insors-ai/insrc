@@ -5,7 +5,7 @@ import type { ImmediateStopEligibility, InstallationLocation, LocalEndpoint, Man
 import { assertToken, resolveInstallationLocation } from '../../src/installer/location.js';
 import type { InstallationInspection } from '../../src/installer/manager-observation.js';
 import { parseInstaller, parseManagerRequest } from '../../src/installer/schemas.js';
-import { resolveInstallerAsset } from './installer-assets.js';
+import { resolveInstallerLaunchAsset } from './installer-assets.js';
 
 const maxManagerOutputBytes = 1024 * 1024;
 const discoveryTimeoutMs = 15_000;
@@ -147,7 +147,7 @@ export class InstallerControl {
 
   async inspect(options: ControlOptions & { operationId?: string } = {}): Promise<InstallationInspection> {
     const { home, installationId } = this.location;
-    const asset = resolveInstallerAsset(this.extensionPath, this.#host, this.#host);
+    const asset = await resolveInstallerLaunchAsset(this.extensionPath, this.#host, home, installationId);
     if (asset.kind === 'unavailable') throw controlError('control-unavailable', asset.reason);
     const args = [asset.scriptPath, '--inspect', '--home', home, '--installation-id', installationId];
     if (options.operationId !== undefined) {
@@ -156,7 +156,7 @@ export class InstallerControl {
     }
     let result: InstallationInspection | undefined;
     await runFramedControl('/bin/sh', args, {
-      env: {},
+      env: asset.qualificationEnv,
       signal: options.signal,
       timeoutMs: options.timeoutMs ?? discoveryTimeoutMs,
       byteLimit: MAX_CONTROL_BYTES + 1,

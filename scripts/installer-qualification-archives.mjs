@@ -39,6 +39,7 @@ export function assertNativeBindingHeader(header, target) {
 export async function verifyInstallerBundle(handle, size, manifest) {
   const archive = await openArchive(handle, size);
   const files = new Map(), components = new Map();
+  const controls = new Map();
   let inventoryBytes, expanded = 0;
   try {
     if (archive.entryCount > BUNDLE_LIMITS.entries) throw new Error('Application ZIP has too many entries');
@@ -65,13 +66,15 @@ export async function verifyInstallerBundle(handle, size, manifest) {
         if (components.size > BUNDLE_LIMITS.entries * 2) throw new Error('Application ZIP path count exceeds its limit');
       }
       const isInventory = name === 'inventory.json';
+      const isControl = name === 'bootstrap.mjs' || name === 'native/control.node';
       const limit = isInventory ? BUNDLE_LIMITS.inventoryBytes : BUNDLE_LIMITS.entryBytes;
       if (entry.uncompressedSize > limit || expanded + entry.uncompressedSize > BUNDLE_LIMITS.expanded
         || entry.uncompressedSize / Math.max(1, entry.compressedSize) > BUNDLE_LIMITS.ratio) {
         throw new Error('Application ZIP exceeds its expansion bound');
       }
+      if (isControl && entry.uncompressedSize > 16 * 1024 * 1024) throw new Error('Application ZIP control exceeds its bootstrap delivery bound');
       const hash = createHash('sha256');
-      const chunks = isInventory ? [] : undefined;
+      const chunks = isInventory || isControl ? [] : undefined;
       const nativeHeader = name === 'native/control.node' ? Buffer.alloc(64) : undefined;
       let bytes = 0;
       for await (const chunk of await archive.openReadStreamPromise(entry)) {
@@ -85,7 +88,8 @@ export async function verifyInstallerBundle(handle, size, manifest) {
       if (nativeHeader) assertNativeBindingHeader(nativeHeader.subarray(0, Math.min(bytes, nativeHeader.length)), manifest.target);
       expanded += bytes;
       files.set(name, { bytes, sha256: hash.digest('hex'), mode: mode & 0o111 ? 0o755 : 0o644 });
-      if (chunks) inventoryBytes = Buffer.concat(chunks);
+      if (isInventory) inventoryBytes = Buffer.concat(chunks);
+      if (isControl) controls.set(name, Buffer.concat(chunks));
     }
     if (!inventoryBytes) throw new Error('Application ZIP has no inventory');
     const inventory = parseApplicationInventory(JSON.parse(inventoryBytes));
@@ -99,7 +103,7 @@ export async function verifyInstallerBundle(handle, size, manifest) {
     const bootstrap = files.get('bootstrap.mjs'), native = files.get('native/control.node');
     if (!bootstrap?.bytes || !native?.bytes) throw new Error('Application ZIP does not contain both controls');
     validatePayloadEntries(inventory, { manifest, bootstrap, native });
-    return { inventorySha256: files.get('inventory.json').sha256, bootstrap, native };
+    return { inventorySha256: files.get('inventory.json').sha256, bootstrap, native, controls };
   } finally {
     archive.close();
   }

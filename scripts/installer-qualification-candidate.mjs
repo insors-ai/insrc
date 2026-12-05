@@ -201,8 +201,8 @@ async function assertVerifiedInventoryCurrent(inventory) {
 /** Expose metadata only from this process's original file verification. */
 export async function verifiedCandidateContent(inventory) {
   await assertVerifiedInventoryCurrent(inventory);
-  const { root, manifests, bundles } = verifiedInventories.get(inventory);
-  return { root, manifests: structuredClone(manifests), bundles: structuredClone(bundles) };
+  const { root, manifests, bundles, ideControls } = verifiedInventories.get(inventory);
+  return { root, manifests: structuredClone(manifests), bundles: structuredClone(bundles), ideControls: structuredClone(ideControls) };
 }
 
 /** Verify each staged file through its original nofollow handle before it can be used. */
@@ -214,6 +214,7 @@ export async function verifyCandidateInventory(candidateRoot, input) {
   const { artifacts, predecessor, target } = inventory;
   const manifests = new Map();
   const bundles = new Map();
+  const ideControls = new Map();
   for (const endpoint of ['predecessor', 'successor']) {
     const manifestRole = endpoint + 'Manifest';
     const identity = inventory[endpoint];
@@ -252,6 +253,7 @@ export async function verifyCandidateInventory(candidateRoot, input) {
           throw new Error(`Candidate IDE archive binds a different release: ${role}`);
         }
         verifyPackagedControls(controls, target, bundles.get(endpoint), endpoint === 'successor' ? artifacts : undefined);
+        ideControls.set(role, { descriptor: controls.descriptor, scriptSha256: digest(controls.script) });
       },
     }, retained);
   }
@@ -262,7 +264,7 @@ export async function verifyCandidateInventory(candidateRoot, input) {
     } : undefined;
     await verifyFile(root, reference, role, inspect, retained);
   }
-  verifiedInventories.set(freeze(inventory), { root, rootStat, retained, manifests, bundles });
+  verifiedInventories.set(freeze(inventory), { root, rootStat, retained, manifests, bundles, ideControls });
   await assertVerifiedInventoryCurrent(inventory);
   return inventory;
 }

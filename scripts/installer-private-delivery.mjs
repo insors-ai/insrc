@@ -72,7 +72,7 @@ async function serveAsset(root, role, reference, response) {
 }
 
 /** Local only. Each artifact URL maps to one sealed role for this live owner. */
-export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, signal }) {
+export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, signal }) {
   assertOwner();
   const phaseRoot = dirname(scope.home);
   const binding = controlBinding();
@@ -82,8 +82,8 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
     throw new Error('Private delivery requires its exact owner-controlled phase root');
   }
   const secret = randomBytes(32).toString('hex');
-  const hint = JSON.stringify({ scope, secret });
   const scopeHeader = Buffer.from(canonicalJson(scope)).toString('base64url');
+  const hint = JSON.stringify({ scope, secret, scopeHeader });
   const endpoint = join(phaseRoot, deliverySocket);
   const handle = binding.acquire(join(phaseRoot, publishLock));
   let active = 'predecessor', closing = false, closePromise;
@@ -106,6 +106,13 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       if (!binding.held(handle)) throw new Error('Private delivery lost its native owner lock');
       if (inFlight.size >= 8) { refuse(503); return; }
       const paths = request.url?.split('/') ?? [];
+      if (paths[1] === 'ide' && paths.length === 4) {
+        const selected = ideScripts?.[active];
+        if (!selected || scope.surface === 'manual' || paths[2] !== selected.releaseId || paths[3] !== selected.sha256) { refuse(403); return; }
+        response.writeHead(204);
+        response.end();
+        return;
+      }
       if (paths[1] === 'descriptor' && paths.length <= 3 && scope.mode === 'bundle') {
         const item = paths[2] ? Object.entries(descriptors).find(([, value]) => value.content.manifest.releaseId === paths[2]) : [active, descriptors[active]];
         if (!item?.[1] || (active === 'predecessor' && item[0] !== active)) { refuse(404); return; }
@@ -128,8 +135,8 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       const url = Buffer.from(paths[2], 'base64url').toString('utf8');
       if (Buffer.from(url).toString('base64url') !== paths[2]) { refuse(404); return; }
       const selected = assets.get(url);
-      if (!selected || (selected.endpoint && (scope.mode !== 'bundle' || selected.endpoint !== active))) { refuse(404); return; }
-      const transfer = serveAsset(root, selected.role, selected.reference, response);
+      if (!selected || (selected.endpoint && (selected.endpoint !== active || (scope.mode !== 'bundle' && !selected.sharedControl)))) { refuse(404); return; }
+      const transfer = serveAsset(selected.root ?? root, selected.role, selected.reference, response);
       await recordTransfer(selected.role, transfer, response);
     } catch (error) {
       errors.push(error.message);

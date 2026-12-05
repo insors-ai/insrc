@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
+import { get } from 'node:http';
+import { dirname, join } from 'node:path';
 
 export const installerAssetNames = ['install.sh', 'installer-assets.json', 'release.json'] as const;
 export const installerAssetLimit = 2 * 1024 * 1024;
@@ -109,5 +110,45 @@ export function resolveInstallerAsset(extensionPath: string, selection: string, 
   } catch (error) {
     const reason = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'Qualified installer assets are missing' : 'Installer assets failed verification';
     return { kind: 'unavailable', reason } as const;
+  }
+}
+
+/** Private packaged bytes may be used only after the native owner admits this
+ * exact script for the same IDE surface and installation. */
+export async function resolveInstallerLaunchAsset(extensionPath: string, target: string, home: string, installationId: string) {
+  const ordinary = resolveInstallerAsset(extensionPath, target, `${process.platform}-${process.arch}`);
+  const emptyEnv: NodeJS.ProcessEnv = {};
+  const hint = process.env['INSRC_EXACT_QUALIFICATION'];
+  if (ordinary.kind === 'available' || !hint || !isInstallerTarget(target) || `${process.platform}-${process.arch}` !== target) {
+    return { ...ordinary, qualificationEnv: emptyEnv };
+  }
+  try {
+    if (Buffer.byteLength(hint) > 8192) throw new Error('Invalid qualification scope');
+    const { scope, scopeHeader, secret } = JSON.parse(hint) as {
+      scope: { home: string; scratch: string; installationId: string; surface: string; target: { os: string; arch: string } };
+      scopeHeader: string; secret: string;
+    };
+    if (scope.home !== home || scope.installationId !== installationId || scope.surface !== 'vscode'
+      || `${scope.target.os}-${scope.target.arch}` !== target || scope.scratch !== join(dirname(home), 'scratch')
+      || !/^[a-f0-9]{64}$/.test(secret) || !/^[A-Za-z0-9_-]+$/.test(scopeHeader)) throw new Error('Private installer scope differs');
+    const socketPath = join(dirname(home), 'qualification.sock');
+    const socket = lstatSync(socketPath);
+    if (!socket.isSocket() || socket.uid !== process.getuid?.() || (socket.mode & 0o077) !== 0) throw new Error('Private installer owner unavailable');
+    const directory = join(extensionPath, 'assets', 'installer');
+    const asset = verifyInstallerContentAssets(readInstallerAssets(directory), target);
+    await new Promise<void>((resolve, reject) => {
+      const request = get({ socketPath, agent: false, path: `/ide/${asset.scriptVersion}/${asset.scriptSha256}`,
+        signal: AbortSignal.timeout(10_000), headers: { 'x-insrc-qualification-secret': secret, 'x-insrc-qualification-scope': scopeHeader } }, response => {
+        response.resume();
+        if (response.statusCode === 204) resolve();
+        else reject(new Error('Private installer owner rejected the request'));
+      });
+      request.on('error', reject);
+    });
+    return { kind: 'available' as const, ...asset, scriptPath: join(directory, 'install.sh'), qualificationEnv: {
+      INSRC_EXACT_QUALIFICATION: hint, TMPDIR: scope.scratch, PATH: `${join(dirname(home), 'bin')}:${process.env['PATH'] ?? '/usr/bin:/bin'}`,
+    } satisfies NodeJS.ProcessEnv };
+  } catch {
+    return { ...ordinary, qualificationEnv: emptyEnv };
   }
 }

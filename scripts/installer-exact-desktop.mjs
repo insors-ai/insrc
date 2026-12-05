@@ -1,0 +1,205 @@
+import { createWriteStream, existsSync } from 'node:fs';
+import { copyFile, mkdir, readFile, realpath, rename, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { build } from 'esbuild';
+import yauzl from 'yauzl';
+import { assertRelativeFile } from '../out/installer/location.js';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { verifiedCandidateContent } from './installer-qualification-candidate.mjs';
+
+const unavailable = message => Object.assign(new Error(message), { code: 'qualification-unavailable' });
+const roleName = (surface, endpoint) => endpoint === 'successor' ? surface : surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains';
+
+export async function bindExactIdePackage(root, reference, role, controls, version) {
+  if (!reference || !controls || typeof version !== 'string') throw unavailable('Missing sealed IDE package or launcher identity for ' + role);
+  const observed = await describeQualificationEvidence(root, reference.path, { singleLink: true });
+  if (observed.sha256 !== reference.sha256 || observed.bytes !== reference.bytes) throw new Error('Exact IDE package differs from the sealed archive');
+  return { path: join(root, reference.path), reference: observed, role, releaseId: controls.descriptor.manifest.releaseId,
+    scriptSha256: controls.scriptSha256, version };
+}
+
+export function verifyExactIdeObservation(report, { endpoint, releaseId, packageVersion, scriptSha256 }) {
+  const instanceId = report?.daemon?.instanceId ?? report?.instanceId;
+  if (report?.ok !== true || report.sawTui !== true || report.consent !== true
+    || report.packageVersion !== packageVersion || report.scriptSha256 !== scriptSha256 || report.endpoint !== endpoint
+    || (report.selected?.releaseId ?? report.releaseId) !== releaseId || typeof instanceId !== 'string' || !instanceId
+    || typeof report.operationId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(report.operationId)) {
+    throw new Error('Packaged IDE did not observe exact terminal consent, readiness and TUI launch');
+  }
+  return { operationId: report.operationId, instanceId };
+}
+
+export async function exactDesktopHost(surface, nativeOptions, target) {
+  if (!nativeOptions) throw unavailable('No configured native IDE for ' + surface);
+  if (process.platform === 'linux' && !process.env.DISPLAY) throw unavailable('Native Linux IDE qualification needs a graphical DISPLAY');
+  if (surface === 'vscode') {
+    const executable = nativeOptions.executable ?? (process.platform === 'darwin'
+      ? '/Applications/Visual Studio Code.app/Contents/MacOS/Code' : undefined);
+    if (!executable || !existsSync(executable)) throw unavailable('The native VS Code executable is unavailable');
+    const main = await realpath(executable);
+    const cli = process.platform === 'darwin' ? join(dirname(dirname(main)), 'Resources/app/bin/code') : main;
+    if (!existsSync(cli)) throw unavailable('The native VS Code launcher is unavailable');
+    return { main, cli };
+  }
+  const base = nativeOptions.home;
+  if (!base) throw unavailable('Native JetBrains qualification requires its product home');
+  const productRoot = [base, join(base, 'Contents')].find(path =>
+    ['Resources/product-info.json', 'product-info.json'].some(name => existsSync(join(path, name))));
+  if (!productRoot) throw unavailable('Native JetBrains product metadata is unavailable');
+  const root = await realpath(productRoot);
+  const product = ['Resources/product-info.json', 'product-info.json'].map(name => join(root, name)).find(existsSync);
+  const metadata = JSON.parse(await readFile(product, 'utf8'));
+  const launch = metadata.launch.find(entry => entry.arch === (target.arch === 'arm64' ? 'aarch64' : 'amd64'));
+  if (!launch) throw unavailable('No matching JetBrains Runtime in the product metadata');
+  const java = resolve(dirname(product), launch.javaExecutablePath), config = resolve(dirname(product), launch.vmOptionsFilePath);
+  if (!existsSync(java) || !existsSync(config)) throw unavailable('The native JetBrains Runtime or VM options are unavailable');
+  const args = launch.additionalJvmArguments.map(value =>
+    value.replaceAll('$APP_PACKAGE/Contents', root).replaceAll('$APP_PACKAGE', root).replaceAll('$IDE_HOME', root));
+  return { root, java: await realpath(java), config, args,
+    boot: ['-classpath', launch.bootClassPathJarNames.map(name => join(root, 'lib', name)).join(delimiter), launch.mainClass] };
+}
+
+async function execute(run, commands, name, args, env, cwd, logPath) {
+  const result = await commands.start(name, args, { cwd, env, logPath, budgetMs: run.budgets.fileMs });
+  if (result.code !== 0 || result.signal || result.timedOut || result.interrupted || result.launchError) {
+    throw new Error('Native IDE operation failed: ' + result.log);
+  }
+  return result;
+}
+async function checkNativeGraphics(run, commands, native, surface, cwd, env, log) {
+  try {
+    if (process.platform === 'darwin') {
+      const active = await execute(run, commands, '/usr/bin/stat', ['-f', '%u', '/dev/console'], env, cwd, join(log, 'gui-owner.log'));
+      if (Number((await readFile(active.log, 'utf8')).trim()) !== process.getuid()) throw unavailable('No signed-in Aqua owner for the native IDE');
+      const session = await execute(run, commands, '/bin/launchctl', ['managername'], env, cwd, join(log, 'gui-session.log'));
+      if ((await readFile(session.log, 'utf8')).trim() !== 'Aqua') throw unavailable('The macOS IDE actor is outside the signed-in Aqua session');
+    } else {
+      await execute(run, commands, 'xdpyinfo', ['-display', env.DISPLAY], env, cwd, join(log, 'gui-display.log'));
+    }
+    if (surface === 'jetbrains') {
+      await execute(run, commands, native.java, ['-Djava.awt.headless=false', join(run.root, 'scripts/InstallerGraphicsProbe.java')],
+        env, cwd, join(log, 'jbr-graphics.log'));
+    }
+  } catch (cause) { throw unavailable('Native graphical qualification unavailable: ' + cause.message); }
+}
+
+async function unpackJetBrains(path, destination) {
+  await mkdir(destination, { mode: 0o700 });
+  const archive = await yauzl.openPromise(path, { lazyEntries: true, strictFileNames: true, validateEntrySizes: true });
+  const seen = new Set();
+  let expanded = 0;
+  try {
+    if (archive.entryCount > 8192) throw new Error('JetBrains plugin archive has excessive entries');
+    for await (const entry of archive.eachEntry()) {
+      const directory = entry.fileName.endsWith('/');
+      const name = directory ? entry.fileName.slice(0, -1) : entry.fileName;
+      assertRelativeFile(name);
+      const key = name.normalize('NFC').toLowerCase();
+      if (seen.has(key) || (name !== 'insrc-jetbrains' && !name.startsWith('insrc-jetbrains/')) || (entry.generalPurposeBitFlag & 0x41)) {
+        throw new Error('Unexpected JetBrains plugin archive entry');
+      }
+      seen.add(key);
+      const type = (entry.externalFileAttributes >>> 16) & 0o170000;
+      if (type && type !== (directory ? 0o040000 : 0o100000)) throw new Error('Nonregular JetBrains plugin archive entry');
+      expanded += entry.uncompressedSize;
+      if (expanded > 256 * 1024 * 1024) throw new Error('JetBrains archive exceeds its extraction budget');
+      const output = join(destination, name);
+      if (directory) await mkdir(output, { recursive: true, mode: 0o700 });
+      else {
+        await mkdir(dirname(output), { recursive: true, mode: 0o700 });
+        await pipeline(await archive.openReadStreamPromise(entry), createWriteStream(output, { flags: 'wx', mode: 0o600 }));
+      }
+    }
+  } finally { archive.close(); }
+}
+
+export async function createExactDesktopDriver({ run, commands, inventory, scenario, native, phaseRoot, location, env, evidenceRoot, installOllama }) {
+  const profile = join(phaseRoot, 'ide'), project = join(profile, 'project');
+  await mkdir(profile, { mode: 0o700 });
+  await mkdir(project, { mode: 0o700 });
+  await checkNativeGraphics(run, commands, native, scenario.surface, project, env, evidenceRoot);
+  const { root, ideControls } = await verifiedCandidateContent(inventory);
+  const { surface, mode } = scenario;
+  const sidecar = join(profile, 'driver');
+  await mkdir(sidecar, { mode: 0o700 });
+  const pluginRoot = join(profile, 'plugins');
+  const extensionProfile = ['--user-data-dir=' + join(profile, 'user-data'), '--extensions-dir=' + pluginRoot];
+  let driver;
+  if (surface === 'vscode') {
+    await writeFile(join(sidecar, 'package.json'), JSON.stringify({ name: 'installer-host-test', publisher: 'insrc-fixture',
+      version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs', enabledApiProposals: ['terminalDataWriteEvent'] }));
+    await writeFile(join(sidecar, 'main.cjs'), 'exports.activate = () => {};\n');
+    driver = join(sidecar, 'run.cjs');
+    await build({ entryPoints: [join(run.root, 'vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts')], bundle: true,
+      platform: 'node', format: 'cjs', external: ['vscode'], outfile: driver });
+  } else {
+    const checkout = join(run.root, 'jetbrains-plugin');
+    await execute(run, commands, join(checkout, 'gradlew'), ['--no-daemon', '--console=plain',
+      '-PinsrcInstallerHostSdk=' + native.root, 'installerHostDriverJar'], env, checkout, join(evidenceRoot, 'jetbrains-driver.log'));
+    const library = join(pluginRoot, 'insrc-installer-host-driver', 'lib');
+    await mkdir(library, { recursive: true, mode: 0o700 });
+    const jar = await readFile(join(checkout, 'build/installer-host/insrc-installer-host-driver.jar'));
+    await writeFile(join(library, 'driver.jar'), jar, { flag: 'wx', mode: 0o600 });
+    await mkdir(join(project, '.idea'));
+  }
+  return {
+    async launch(endpoint, expected, predecessor) {
+      const role = roleName(surface, endpoint);
+      const pkg = await bindExactIdePackage(root, inventory.artifacts[role], role, ideControls.get(role), inventory.ide[surface][endpoint]);
+      const phase = endpoint === 'predecessor' ? 'install' : 'upgrade';
+      const output = join(project, surface + '-' + phase + '-result.json');
+      const spec = { exactPhase: true, phase, project, cwd: project, home: location.home, output, scriptSha256: pkg.scriptSha256,
+        installationId: location.installationId, mode, source: inventory.source,
+        endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId,
+        candidate: expected.releaseId, readinessMs: run.budgets.fileMs, installOllama,
+        deliveryAnswers: [mode, mode === 'dev' ? inventory.source.repository : 'insors-ai/insrc',
+          mode === 'dev' ? inventory.source.branch : 'stable'] };
+      const specFile = join(project, surface + '-' + phase + '.json');
+      await writeFile(specFile, JSON.stringify(spec) + '\n', { flag: 'wx', mode: 0o600 });
+      const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
+      let report;
+      if (surface === 'vscode') {
+        const shell = { ...env, ELECTRON_RUN_AS_NODE: undefined, VSCODE_IPC_HOOK_CLI: undefined, NODE_OPTIONS: undefined, NODE_PATH: undefined };
+        await execute(run, commands, native.cli, [...extensionProfile, '--install-extension', pkg.path, '--force'], shell,
+          project, join(evidenceRoot, 'vsix-' + phase + '.manager.log'));
+        try {
+          await execute(run, commands, native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
+            '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes', project],
+            { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath);
+        } catch (error) {
+          if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
+          throw error;
+        }
+        report = JSON.parse(await readFile(output, 'utf8'));
+      } else {
+        const extracted = join(profile, 'package-' + phase);
+        await unpackJetBrains(pkg.path, extracted);
+        const plugin = join(pluginRoot, 'insrc-jetbrains');
+        if (phase === 'upgrade') await rename(plugin, join(profile, 'retired-predecessor'));
+        await rename(join(extracted, 'insrc-jetbrains'), plugin);
+        const vm = (await readFile(native.config, 'utf8')).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+        try {
+          await execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + profile,
+            '-Didea.config.path=' + join(profile, 'config'), '-Didea.system.path=' + join(profile, 'system'),
+            '-Didea.plugins.path=' + pluginRoot, '-Didea.log.path=' + join(profile, 'log'), '-Didea.trust.all.projects=true',
+            '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
+            ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
+            ...native.boot, project], { ...env, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath);
+        } catch (error) {
+          if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
+          throw error;
+        }
+        const result = JSON.parse(await readFile(output, 'utf8'));
+        report = { ...result.evidence, ok: result.ok };
+      }
+      const observed = verifyExactIdeObservation(report, { endpoint: spec.endpoint, releaseId: spec.candidate,
+        packageVersion: pkg.version, scriptSha256: pkg.scriptSha256 });
+      const evidenceName = surface + '-' + phase + '.desktop.json';
+      await writeFile(join(evidenceRoot, evidenceName), JSON.stringify({ ...report, archive: pkg.reference }) + '\n', { flag: 'wx', mode: 0o600 });
+      return { ...observed, role, package: { bytes: pkg.reference.bytes, sha256: pkg.reference.sha256 },
+        evidence: await describeQualificationEvidence(evidenceRoot, evidenceName, { singleLink: true }) };
+    },
+  };
+}

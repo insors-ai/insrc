@@ -74,9 +74,9 @@ async function advanceDevSource(root, inventory, role) {
   await git(repository, ['update-ref', ref, inventory[role].sourceCommit, current]);
 }
 
-async function deliveryInputs(inventory) {
-  const { parseQualificationReleaseContent } = await import('../out/installer/release-descriptor.js');
-  const { root, manifests, bundles } = await verifiedCandidateContent(inventory);
+async function deliveryInputs(inventory, scenario, phaseRoot) {
+  const { parseQualificationReleaseContent, parseReleaseDescriptor } = await import('../out/installer/release-descriptor.js');
+  const { root, manifests, bundles, ideControls } = await verifiedCandidateContent(inventory);
   const successor = parseQualificationReleaseContent(JSON.parse(await readFile(join(root, 'release.json'), 'utf8')), { target: inventory.target });
   const artifacts = inventory.artifacts;
   const forceIdentity = (asset, role) => {
@@ -90,23 +90,46 @@ async function deliveryInputs(inventory) {
   }
   const before = bundles.get('predecessor'), prefix = 'https://qualification.invalid/' + inventory.predecessor.releaseId + '/';
   const asset = ({ bytes, sha256 }, name) => ({ bytes, sha256, url: prefix + name });
-  const predecessor = parseQualificationReleaseContent({
+  let predecessor = parseQualificationReleaseContent({
     schemaVersion: 3, kind: 'installer-release-content', manifest: manifests.get('predecessor'), inventorySha256: before.inventorySha256,
     payload: asset(artifacts.predecessorBundle, 'payload.zip'), bootstrap: asset(before.bootstrap, 'bootstrap.mjs'),
     native: asset(before.native, 'control.node'),
   }, { target: inventory.target });
+  let ideScripts;
+  const assets = new Map();
+  if (scenario.surface !== 'manual') {
+    const olderRole = scenario.surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains';
+    const older = ideControls.get(olderRole), newer = ideControls.get(scenario.surface);
+    if (!older || !newer) throw Object.assign(new Error('Missing exact predecessor and successor IDE archives'), { code: 'qualification-unavailable' });
+    if (!isDeepStrictEqual(newer.descriptor, successor)) throw new Error('Successor packaged metadata differs from the verified release content');
+    predecessor = older.descriptor.schemaVersion === 3 ? parseQualificationReleaseContent(older.descriptor, { target: inventory.target })
+      : parseReleaseDescriptor(older.descriptor, { target: inventory.target });
+    if (!isDeepStrictEqual(predecessor.manifest, manifests.get('predecessor')) || predecessor.inventorySha256 !== before.inventorySha256) {
+      throw new Error('Predecessor packaged metadata differs from the verified release content');
+    }
+    ideScripts = { predecessor: { releaseId: predecessor.manifest.releaseId, sha256: older.scriptSha256 },
+      successor: { releaseId: successor.manifest.releaseId, sha256: newer.scriptSha256 } };
+    const controls = join(phaseRoot, 'predecessor-controls');
+    await mkdir(controls, { mode: 0o700 });
+    for (const [field, name] of [['bootstrap', 'bootstrap.mjs'], ['native', 'native/control.node']]) {
+      const path = name.split('/').at(-1);
+      await writeFile(join(controls, path), before.controls.get(name), { flag: 'wx', mode: 0o600 });
+      const reference = await describeQualificationEvidence(controls, path, { singleLink: true });
+      if (reference.sha256 !== predecessor[field].sha256 || reference.bytes !== predecessor[field].bytes) throw new Error('Predecessor control differs from the packaged script');
+      assets.set(predecessor[field].url, { root: controls, role: 'predecessor-' + field, endpoint: 'predecessor', sharedControl: true, reference });
+    }
+  }
   const descriptors = { predecessor: { content: predecessor, manifest: artifacts.predecessorManifest },
     successor: { content: successor, manifest: artifacts.successorManifest } };
-  const assets = new Map();
   for (const [url, role, endpoint] of [
-    [runtimeArchive(inventory.target).url, 'runtimeArchive', undefined], [successor.bootstrap.url, 'bootstrap', undefined],
-    [successor.native.url, 'nativeBinding', undefined], [predecessor.payload.url, 'predecessorBundle', 'predecessor'],
+    [runtimeArchive(inventory.target).url, 'runtimeArchive', undefined], [successor.bootstrap.url, 'bootstrap', ideScripts ? 'successor' : undefined],
+    [successor.native.url, 'nativeBinding', ideScripts ? 'successor' : undefined], [predecessor.payload.url, 'predecessorBundle', 'predecessor'],
     [successor.payload.url, 'successorBundle', 'successor'],
   ]) {
     if (assets.has(url)) throw new Error('Candidate delivery URLs alias distinct artifact roles');
-    assets.set(url, { role, endpoint, reference: artifacts[role] });
+    assets.set(url, { role, endpoint, sharedControl: role === 'bootstrap' || role === 'nativeBinding', reference: artifacts[role] });
   }
-  return { root, assets, descriptors };
+  return { root, assets, descriptors, ideScripts };
 }
 
 function runtimeTransition(inventory, endpoint, mode) {
@@ -126,7 +149,8 @@ export function assessExactManualObservation({ inventory, scenario, observed, cl
     || !observed?.exits?.predecessor || !observed?.exits?.successor || !observed?.predecessor || !observed?.successor) {
     throw new Error('Exact phase has no live install, upgrade and closed actor evidence');
   }
-  const expected = scenario.mode === 'bundle' ? [...runtimeAssets, ...bundleAssets] : runtimeAssets;
+  const expected = scenario.mode === 'bundle' ? [...runtimeAssets, ...bundleAssets] : [...runtimeAssets];
+  if (scenario.surface !== 'manual') expected.push(scenario.surface, scenario.surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains');
   for (const role of expected) {
     const consumed = observed.consumed?.[role], reference = inventory.artifacts[role];
     if (consumed?.sha256 !== reference.sha256 || consumed?.bytes !== reference.bytes) throw new Error('Exact phase did not consume its selected ' + role);
@@ -181,7 +205,9 @@ async function retainDiagnostics(run, root, admission, cleanup) {
     }
   }
   for (const name of await readdir(root)) {
-    if (/\.(?:terminal|manager|inspect)\.log$|\.installed\.json$|\.exit\.json$/.test(name)) await save(join(root, name), name);
+    if (/\.(?:terminal|manager|inspect)\.log$|\.(?:installed|exit|desktop)\.json$|^(?:gui-|jbr-graphics|jetbrains-driver).*\.log$/.test(name)) {
+      await save(join(root, name), name);
+    }
   }
   const name = 'exact-owner-evidence.json';
   await writeJSON(join(root, name), { schemaVersion: 1, kind: 'installer-exact-candidate-owner-evidence', owner: admission.owner,
@@ -236,9 +262,10 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
         ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals);
       } catch (cause) { error = cause; }
     }
+    const unavailablePhase = error?.code === 'qualification-unavailable' && cleanup.confirmedClosed;
     const receipt = {
       schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
-      finishedAt: new Date().toISOString(), outcome: error ? 'failed' : 'passed',
+      finishedAt: new Date().toISOString(), outcome: unavailablePhase ? 'unavailable' : error ? 'failed' : 'passed',
       cleanup: cleanup.confirmedClosed ? 'confirmed' : 'uncertain', ownerClosure, hostSentinel: hostSentinel ?? null,
       consumed: result?.consumed ?? observed.consumed ?? {}, transition: result?.transition ?? null, evidence: [...evidence],
     };
@@ -251,6 +278,7 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: 'guest-exact-candidate', hostSentinel,
       runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
   } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
+  if (error?.code === 'qualification-unavailable' && cleanup.confirmedClosed) return { code: 1, status: 'unavailable', reason: error.message, retained: true };
   if (error) throw error;
   return { code: 0 };
 }
@@ -260,8 +288,8 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   const { executeQualificationTerminal, observeExactInstallation, retainExactExit, stopExactInstallation } = await import('./installer-qualification-terminal.mjs');
   const began = performance.now();
   const { candidateRoot, inventory: sealed, expectedEnvironment, scenario } = spec;
-  if (!scenario || scenario.id !== 'install-upgrade' || scenario.surface !== 'manual' || !['bundle', 'dev'].includes(scenario.mode)
-    || spec.args !== undefined) throw new Error('Expected a registered exact manual installer scenario');
+  if (!scenario || scenario.id !== 'install-upgrade' || !['manual', 'vscode', 'jetbrains'].includes(scenario.surface) || !['bundle', 'dev'].includes(scenario.mode)
+    || spec.args !== undefined) throw new Error('Expected a registered exact installer scenario');
   const checkout = await realpath(spec.checkout), root = await realpath(spec.root);
   const evidenceRoot = await realpath(spec.evidenceRoot);
   const inventory = await verifyCandidateInventory(candidateRoot, sealed);
@@ -270,7 +298,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   const environment = await observeEnvironment(root, expectedEnvironment);
   if (environment.translation !== 'native' || !['utm', 'orbstack'].includes(environment.virtualization)
     || inventory.target.baseline !== expectedEnvironment.baseline || inventory.target.os !== environment.platform || inventory.target.arch !== environment.kernelArchitecture) {
-    throw new Error('Exact manual qualification requires the measured target-native guest');
+    throw new Error('Exact installer qualification requires the measured target-native guest');
   }
   const executable = await describeQualificationEvidence(dirname(process.execPath), 'node', { singleLink: true });
   if (executable.sha256 !== inventory.artifacts.runtimeExecutable.sha256 || executable.bytes !== inventory.artifacts.runtimeExecutable.bytes) {
@@ -278,6 +306,20 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   }
   const npm = (await command(process.execPath, [npmEntrypoint(process.env), '--version'], { timeout: 30_000 })).stdout.trim();
   const policy = operationTimeBudgets();
+  let desktop, native;
+  if (scenario.surface !== 'manual') {
+    desktop = await import('./installer-exact-desktop.mjs');
+    try { native = await desktop.exactDesktopHost(scenario.surface, spec.ide, inventory.target); }
+    catch (cause) {
+      if (cause.code === 'qualification-unavailable') return { code: 1, status: 'unavailable', reason: cause.message, retained: false };
+      throw cause;
+    }
+  }
+  let java;
+  if (native?.java) {
+    const output = await command(native.java, ['-version'], { timeout: 30_000 });
+    java = { executable: native.java, version: /version "([^"]+)"/.exec(output.stderr + output.stdout)?.[1] };
+  }
   const runtime = { nodeVersion: process.versions.node, npmVersion: npm, abi: process.versions.modules, sha256: inventory.artifacts.runtimeArchive.sha256 };
   const phaseRoot = dirname(spec.installation.home), home = join(phaseRoot, 'home'), scratch = join(phaseRoot, 'scratch');
   if (spec.installation.home !== home || dirname(phaseRoot) !== root) throw new Error('Expected a dedicated qualification phase directory');
@@ -289,7 +331,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   const proof = await preflightInstallerQualification({
     root, installation: spec.installation, protectedInstallation: spec.protectedInstallation, evidenceRoot,
     expectedEnvironment, environment, runtime, expectedRuntime: { ...inventory.runtime, sha256: inventory.artifacts.runtimeArchive.sha256 },
-    minimumFreeBytes: spec.minimumFreeBytes, previousActorsClosed: !existsSync(activeLease), manual: true,
+    minimumFreeBytes: spec.minimumFreeBytes, previousActorsClosed: !existsSync(activeLease), manual: !native?.java, java,
     readVerifiedArtifacts: async () => { await verifiedCandidateContent(inventory); return Object.values(inventory.artifacts); },
     ...(timing && { usbMacosTiming: timing }),
   });
@@ -316,7 +358,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
     await mkdir(scratch, { mode: 0o700 });
     const installationId = 'qualification-' + admission.runId.slice(0, 8);
     const location = resolveInstallationLocation(installationId, { home });
-    const delivery = await deliveryInputs(inventory);
+    const delivery = await deliveryInputs(inventory, scenario, phaseRoot);
     const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
       candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
     await withQualificationDeadline(async clock => {
@@ -334,20 +376,33 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
       const launcher = join(delivery.root, launcherRole.path);
       const shared = { run: owned, scope: commands, location, env, evidenceRoot, mode: scenario.mode, source: inventory.source,
         target: inventory.target, signal: clock.signal, launcher, installOllama: spec.installOllama === true };
+      const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot,
+        location, env, evidenceRoot, installOllama: shared.installOllama });
+      const transitionBefore = runtimeTransition(inventory, 'predecessor', scenario.mode);
+      const transitionAfter = runtimeTransition(inventory, 'successor', scenario.mode);
+      async function execute(endpoint, expected) {
+        if (ide) return ide.launch(endpoint, expected, transitionBefore);
+        const operationId = endpoint === 'predecessor' ? 'initial-install' : 'selected-upgrade';
+        return { operationId, evidence: await executeQualificationTerminal({ ...shared, operationId, upgrade: endpoint === 'successor' }) };
+      }
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'predecessor');
       daemonClosed = false;
-      observed.terminals.predecessor = await executeQualificationTerminal({ ...shared, operationId: 'initial-install', upgrade: false });
+      const first = await execute('predecessor', transitionBefore);
+      observed.terminals.predecessor = first.evidence;
       evidence.push(observed.terminals.predecessor);
-      observed.predecessor = await observeExactInstallation({ ...shared, operationId: 'initial-install', expected: runtimeTransition(inventory, 'predecessor', scenario.mode) });
+      observed.predecessor = await observeExactInstallation({ ...shared, operationId: first.operationId, expected: transitionBefore });
+      if (first.instanceId && first.instanceId !== observed.predecessor.instanceId) throw new Error('Packaged IDE observed a different predecessor instance');
       evidence.push(...observed.predecessor.evidence);
       await broker.observe();
       broker.advance();
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'successor');
-      observed.terminals.successor = await executeQualificationTerminal({ ...shared, operationId: 'selected-upgrade', upgrade: true });
+      const second = await execute('successor', transitionAfter);
+      observed.terminals.successor = second.evidence;
       evidence.push(observed.terminals.successor);
-      observed.successor = await observeExactInstallation({ ...shared, operationId: 'selected-upgrade', expected: runtimeTransition(inventory, 'successor', scenario.mode) });
+      observed.successor = await observeExactInstallation({ ...shared, operationId: second.operationId, expected: transitionAfter });
+      if (second.instanceId && second.instanceId !== observed.successor.instanceId) throw new Error('Packaged IDE observed a different successor instance');
       evidence.push(...observed.successor.evidence);
-      observed.exits.predecessor = await retainExactExit(location, 'selected-upgrade', observed.predecessor.instanceId, evidenceRoot);
+      observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot);
       evidence.push(observed.exits.predecessor);
       const [stopLog, successorExit] = await stopExactInstallation({ ...shared, observed: observed.successor, operationId: 'final-stop' });
       daemonClosed = true;
@@ -357,7 +412,8 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
       if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
       const launcherBytes = await describeQualificationEvidence(delivery.root, launcherRole.path, { singleLink: true });
       observed.consumed = { ...transferred.consumed, launcher: { bytes: launcherBytes.bytes, sha256: launcherBytes.sha256 },
-        runtimeExecutable: { bytes: observed.successor.runtime.bytes, sha256: observed.successor.runtime.sha256 } };
+        runtimeExecutable: { bytes: observed.successor.runtime.bytes, sha256: observed.successor.runtime.sha256 },
+        ...(ide && { [first.role]: first.package, [second.role]: second.package }) };
       clock.finishWork();
     }, { budgetMs: run.budgets.runMs });
   } catch (cause) { error = cause; }

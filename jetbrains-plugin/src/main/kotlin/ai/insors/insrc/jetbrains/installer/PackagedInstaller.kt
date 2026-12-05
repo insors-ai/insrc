@@ -6,8 +6,10 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.util.HexFormat
+import java.util.concurrent.TimeUnit
 
-internal data class InstallerScript(val path: Path, val target: InstallerTarget, val digest: String) {
+internal data class InstallerScript(val path: Path, val target: InstallerTarget, val digest: String,
+    val qualification: InstallerQualification? = null) {
     fun verifiedPath(): Path {
         val actual = Files.newInputStream(path, NOFOLLOW_LINKS).use { it.readNBytes(PackagedInstaller.MAX_SCRIPT_BYTES + 1) }
         if (actual.size > PackagedInstaller.MAX_SCRIPT_BYTES || hash(actual) != digest) {
@@ -34,9 +36,12 @@ internal class PackagedInstaller(private val loader: ClassLoader = PackagedInsta
         val digest = hash(script)
         val version = manifest.get("releaseId")?.asString ?: invalid()
         val source = manifest.get("sourceCommit")?.asString ?: invalid()
-        if (metadata.get("schemaVersion")?.asInt != 1 || release.get("schemaVersion")?.asInt != 2 ||
-            metadata.get("publication")?.asString != "qualified" || release.get("publication")?.asString != "qualified" ||
-            metadata.get("scriptVersion")?.asString != version || metadata.get("sourceCommit")?.asString != source ||
+        val qualified = metadata.get("schemaVersion")?.asInt == 1 && release.get("schemaVersion")?.asInt == 2 &&
+            metadata.get("publication")?.asString == "qualified" && release.get("publication")?.asString == "qualified"
+        val privateContent = metadata.get("schemaVersion")?.asInt == 2 && release.get("schemaVersion")?.asInt == 3 &&
+            metadata.get("kind")?.asString == "installer-script-content" && release.get("kind")?.asString == "installer-release-content" &&
+            !metadata.has("publication") && !release.has("publication")
+        if ((!qualified && !privateContent) || metadata.get("scriptVersion")?.asString != version || metadata.get("sourceCommit")?.asString != source ||
             !InstallerProtocol.token.matches(version) || !Regex("[a-f0-9]{40}|[a-f0-9]{64}").matches(source) ||
             metadata.getAsJsonObject("assets").size() != 1 || asset.get("bytes")?.asLong != script.size.toLong() || asset.get("sha256")?.asString != digest) invalid()
         val contents = script.decodeToString(throwOnInvalidSequence = true)
@@ -48,12 +53,13 @@ internal class PackagedInstaller(private val loader: ClassLoader = PackagedInsta
             val embedded = Regex("(?m)^${name}_sha='([a-f0-9]{64})'$").find(targetBlock)?.groupValues?.get(1)
             if (embedded != control) invalid()
         }
+        val qualification = if (privateContent) InstallerQualification.authorize(target, version, digest) else null
         val directory = privateInstallerDirectory("insrc-jb-script-")
         val path = directory.resolve("install.sh")
         directory.toFile().deleteOnExit()
         Files.write(path, script)
         path.toFile().deleteOnExit()
-        return InstallerScript(path, target, digest)
+        return InstallerScript(path, target, digest, qualification)
     }
 
     private fun read(name: String, limit: Int): ByteArray? = loader.getResourceAsStream("insrc/installer/$name")?.use {
@@ -63,6 +69,50 @@ internal class PackagedInstaller(private val loader: ClassLoader = PackagedInsta
     private fun invalid(): Nothing = throw InstallerControlException("installer-asset-invalid", "The packaged installer failed verification")
 
     companion object { const val MAX_SCRIPT_BYTES = 2 * 1024 * 1024 }
+}
+
+/** Candidate resource metadata cannot open an ordinary terminal. The live
+ * native qualification owner authorizes the exact script over its local socket. */
+internal class InstallerQualification private constructor(private val hint: String, private val home: Path, private val scratch: Path,
+    private val installationId: String) {
+    fun environment(location: InstallerLocation): Map<String, String> {
+        if (location.home != home || location.installationId != installationId) throw denied()
+        return mapOf("INSRC_EXACT_QUALIFICATION" to hint, "TMPDIR" to scratch.toString(),
+            "PATH" to "${home.parent.resolve("bin")}:${System.getenv("PATH") ?: "/usr/bin:/bin"}")
+    }
+
+    companion object {
+        private fun denied() = InstallerControlException("installer-asset-invalid", "Private installer content has no matching native owner")
+
+        fun authorize(target: InstallerTarget, releaseId: String, digest: String): InstallerQualification {
+            val hint = System.getenv("INSRC_EXACT_QUALIFICATION") ?: throw denied()
+            try {
+                require(hint.toByteArray().size <= 8192)
+                val input = InstallerProtocol.obj(hint)
+                val scope = input.getAsJsonObject("scope")
+                val home = Path.of(scope.get("home").asString)
+                val scratch = Path.of(scope.get("scratch").asString)
+                val installationId = scope.get("installationId").asString
+                require(scope.get("surface").asString == "jetbrains" && InstallerProtocol.target(scope.getAsJsonObject("target")) == target)
+                require(home.isAbsolute && home.normalize() == home && home.fileName.toString() == "home" && scratch == home.parent.resolve("scratch"))
+                val secret = input.get("secret").asString
+                val binding = input.get("scopeHeader").asString
+                require(Regex("[a-f0-9]{64}").matches(secret) && Regex("[A-Za-z0-9_-]+").matches(binding))
+                val socket = home.parent.resolve("qualification.sock")
+                require(Files.getAttribute(socket, "unix:mode", NOFOLLOW_LINKS).let { it is Int && (it and 0xf03f) == 0xc000 })
+                val process = ProcessBuilder("/usr/bin/curl", "-fsS", "--max-time", "10", "--unix-socket", socket.toString(),
+                    "--header", "@-", "-o", "/dev/null", "--write-out", "%{http_code}", "http://localhost/ide/$releaseId/$digest")
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start()
+                try {
+                    process.outputStream.use { it.write("x-insrc-qualification-secret: $secret\nx-insrc-qualification-scope: $binding\n".toByteArray()) }
+                    require(process.waitFor(11, TimeUnit.SECONDS) && process.exitValue() == 0 && process.inputStream.use { it.readNBytes(4).decodeToString() } == "204")
+                } finally {
+                    if (process.isAlive) { process.destroyForcibly(); process.waitFor(2, TimeUnit.SECONDS) }
+                }
+                return InstallerQualification(hint, home, scratch, installationId)
+            } catch (_: Exception) { throw denied() }
+        }
+    }
 }
 
 internal fun privateInstallerDirectory(prefix: String): Path = Files.createTempDirectory(prefix,

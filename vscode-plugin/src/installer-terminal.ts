@@ -5,7 +5,7 @@ import { isAbsolute } from 'node:path';
 import type { ImmediateStopEligibility, OperationRecord, TerminalInstallHandle, UpgradeOffer } from '../../src/installer/contracts.js';
 import type { InstallationInspection } from '../../src/installer/manager-observation.js';
 import { parseInstaller } from '../../src/installer/schemas.js';
-import { resolveInstallerAsset } from './installer-assets.js';
+import { resolveInstallerLaunchAsset } from './installer-assets.js';
 import type { InstallerControl } from './installer-control.js';
 import type { CommandRegistry } from './surfaces/command-registry.js';
 
@@ -75,12 +75,12 @@ export function createInstallerTerminal(options: {
       accessSync(shell, constants.X_OK);
     } catch { return failed('The native shell or installer terminal working directory is unavailable'); }
     const target = `${process.platform}-${process.arch}`;
-    const asset = resolveInstallerAsset(options.extensionPath, target, target);
+    const { home, installationId } = control.location;
+    const asset = await resolveInstallerLaunchAsset(options.extensionPath, target, home, installationId);
     if (asset.kind === 'unavailable') return failed(asset.reason);
     if (!isAbsolute(asset.scriptPath) || /[\u0000-\u001f\u007f]/.test(asset.scriptPath)) {
       return failed('The qualified installer path cannot be passed to the native terminal');
     }
-    const { home, installationId } = control.location;
     const signal = cancellation.signal;
     try {
       const observation = await control.inspect({ signal });
@@ -111,7 +111,7 @@ export function createInstallerTerminal(options: {
           strictEnv: true,
           env: { HOME: homedir(), PATH: process.env['PATH'] ?? '/usr/bin:/bin',
             TERM: 'xterm-256color', LANG: process.env['LANG'] ?? 'en_US.UTF-8',
-            ONNXRUNTIME_NODE_INSTALL_CUDA: process.env['ONNXRUNTIME_NODE_INSTALL_CUDA'] ?? 'skip' },
+            ONNXRUNTIME_NODE_INSTALL_CUDA: process.env['ONNXRUNTIME_NODE_INSTALL_CUDA'] ?? 'skip', ...asset.qualificationEnv },
         });
       } catch {
         return { state: 'launch-failed', reason: 'Could not open the native installer terminal', manualCommand: command };

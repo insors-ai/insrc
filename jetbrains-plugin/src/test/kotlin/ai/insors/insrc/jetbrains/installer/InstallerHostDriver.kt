@@ -74,7 +74,7 @@ class InstallerHostDriver : ProjectActivity {
             val script = requireNotNull(PackagedInstaller().script)
             check(script.digest == spec["scriptSha256"].asString)
             check(control.location.endpoint.toString() == spec["endpoint"].asString)
-            val evidence = when (phase) {
+            val evidence = if (spec["exactPhase"]?.asBoolean == true) exactNative(phase) else when (phase) {
                 "install" -> install()
                 "upgrade" -> upgrade()
                 "reopened" -> reopened()
@@ -82,6 +82,54 @@ class InstallerHostDriver : ProjectActivity {
             }
             return evidence + mapOf("packageVersion" to plugin.version, "scriptSha256" to script.digest,
                 "scriptPath" to script.verifiedPath().toString(), "endpoint" to control.location.endpoint.toString())
+        }
+
+        private fun exactNative(phase: String): Map<String, Any> {
+            val expected = if (phase == "install") previous else candidate
+            val terminal = if (phase == "install") {
+                selected(InstallerStatus.MISSING, null)
+                openTerminal("InstallDaemon")
+            } else {
+                check(phase == "upgrade")
+                selected(InstallerStatus.READY, previous)
+                service<InstallerUpgradeService>().requestRefresh()
+                val offer = await("packaged startup offers the exact successor") {
+                    notifications().firstOrNull { it.title == "insrc daemon upgrade available" && it.content.contains(candidate) }
+                }
+                val before = widgets()
+                fire(offer, "Open Installer")
+                await("accepted offer opens the native terminal") { widgets().singleOrNull { widget -> before.none { it === widget } } }
+            }
+            fun screen(): String = edt { ShellTerminalWidget.asShellJediTermWidget(terminal)?.text.orEmpty() }
+            fun answer(prompt: Regex, value: String) {
+                await("native installer asks ${prompt.pattern}") { screen().takeIf { prompt.containsMatchIn(it) } }
+                send(terminal, "$value\r")
+            }
+            if (phase == "install") {
+                val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
+                answer(Regex("Delivery mode: bundle or dev"), answers[0])
+                answer(Regex(if (mode == "bundle") "GitHub repository" else "Source repository URL:"), answers[1])
+                answer(Regex(if (mode == "bundle") "Release channel" else "Source branch:"), answers[2])
+            } else answer(Regex("Upgrade [^\\n]+ to [^\\n]+\\? \\[y/N]"), "yes")
+            val dependency = Regex("Install and start Ollama")
+            val confirm = Regex("(?:Upgrade|Install) this installation at .*\\? \\[y/N]")
+            val prompt = await("native terminal asks for consent") {
+                val text = screen()
+                if (confirm.containsMatchIn(text)) "confirm" else if (dependency.containsMatchIn(text)) "dependency" else null
+            }
+            if (prompt == "dependency") answer(dependency, if (spec["installOllama"]?.asBoolean == true) "yes" else "no")
+            answer(confirm, "yes")
+            val terminalText = await("original native terminal displays the installed TUI") {
+                screen().takeIf { Regex("Daemon.{0,80}Repos.{0,80}Workflows", RegexOption.DOT_MATCHES_ALL).containsMatchIn(it) }
+            }
+            val ready = selected(InstallerStatus.READY, expected)
+            val operation = requireNotNull(ready.last?.takeIf { it.phase == "ready" })
+            val instance = requireNotNull(ready.daemon?.instanceId)
+            connected(expected)
+            send(terminal, "q")
+            keepShell(terminal, "exact")
+            return mapOf("operationId" to operation.operationId, "releaseId" to expected, "instanceId" to instance,
+                "sawTui" to true, "consent" to true, "terminal" to terminalText)
         }
 
         private fun install(): Map<String, Any> {

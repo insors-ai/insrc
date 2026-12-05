@@ -30,7 +30,8 @@ internal class InstallerControl(
         command.addAll(identityArguments())
         if (launchId != null) command.addAll(listOf("--operation-id", launchId))
         var inspection: InstallerInspection? = null
-        run(command, null, inspectionTimeoutMs, readOnly = true, byteLimit = InstallerProtocol.MAX_FRAME_BYTES + 1) { frame ->
+        run(command, null, inspectionTimeoutMs, readOnly = true, byteLimit = InstallerProtocol.MAX_FRAME_BYTES + 1,
+            qualificationEnv = installer.qualification?.environment(location).orEmpty()) { frame ->
             if (inspection != null) invalidFrame()
             inspection = InstallerProtocol.installation(frame, location, installer.target, launchId)
         }
@@ -86,7 +87,8 @@ internal class InstallerControl(
         }
     }
 
-    private fun run(command: List<String>, request: String?, timeoutMs: Long, readOnly: Boolean, byteLimit: Int, onFrame: (String) -> Unit) {
+    private fun run(command: List<String>, request: String?, timeoutMs: Long, readOnly: Boolean, byteLimit: Int,
+        qualificationEnv: Map<String, String> = emptyMap(), onFrame: (String) -> Unit) {
         check(!Thread.currentThread().isInterrupted)
         diagnostics.reap()
         val observation = if (readOnly) null else diagnostics.create()
@@ -122,6 +124,7 @@ internal class InstallerControl(
                         put("INSRC_INSTALLATION_ID", location.installationId)
                         putIfAbsent("ONNXRUNTIME_NODE_INSTALL_CUDA", "skip")
                     }
+                    putAll(qualificationEnv)
                 }
             }.start()
             process = child

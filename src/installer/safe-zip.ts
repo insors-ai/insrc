@@ -15,6 +15,7 @@ import { closeOwnedFile } from './owned-file.js';
 import type { CandidateIntegrityOperation } from './candidate-integrity.js';
 const verifiedInventories = new WeakMap<PayloadInventory, { root: Stats; canonicalSha256: string; operation: CandidateIntegrityOperation | undefined; signal: AbortSignal | undefined }>();
 const sameInode = (a: Stats, b: Stats): boolean => a.dev === b.dev && a.ino === b.ino && a.uid === b.uid && a.isDirectory() === b.isDirectory() && !b.isSymbolicLink();
+const MAX_PENDING_FILE_WRITES = 8;
 export type ExtractionLimits = typeof BUNDLE_LIMITS extends infer T ? { [K in keyof T]: number } : never;
 const unsafe = (message: string): InstallerError => new InstallerError('archive-unsafe', message);
 export async function readBoundedFile(path: string, limit: number): Promise<Buffer> {
@@ -36,15 +37,40 @@ export async function extractSafeZip(archive: string, destination: string, descr
   signal.throwIfAborted();
   const zip = await new Promise<ZipFile>((resolve, reject) => yauzl.open(archive, { lazyEntries: true, strictFileNames: true, validateEntrySizes: true, autoClose: false }, (error, value) => error ? reject(error) : resolve(value!)));
   let failure: unknown, pending: { resolve: (entry: Entry | null) => void; reject: (error: unknown) => void } | undefined;
+  let fileClosureFailure: InstallerError | undefined;
+  const fileWrites: Promise<void>[] = [];
+  const components = new Map<string, { path: string; directory: boolean }>();
+  const extracted = new Map<string, { bytes: number; sha256: string; mode: number }>(), seen = new Set<string>();
+  let expandedBytes = 0, count = 0;
   const closed = new Promise<void>(resolve => zip.once('close', resolve));
-  const fail = (error: unknown): void => { failure = error; abort.abort(error); pending?.reject(error); pending = undefined; };
+  const fail = (error: unknown): void => { failure ??= error; abort.abort(error); pending?.reject(error); pending = undefined; };
+  async function writeEntry(entry: Entry, name: string, path: string, permissions: number): Promise<void> {
+    try {
+      await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+      signal.throwIfAborted();
+      const input = await new Promise<NodeJS.ReadableStream>((resolve, reject) => zip.openReadStream(entry, (error, value) => error ? reject(error) : resolve(value!)));
+      const hash = createHash('sha256'); let bytes = 0;
+      const counter = new Transform({ transform(chunk: Buffer, _encoding, callback) {
+        bytes += chunk.length;
+        if (bytes > entry.uncompressedSize) { callback(unsafe('Actual ZIP bytes exceed declared limit')); return; }
+        hash.update(chunk); callback(null, chunk);
+      } });
+      await pipeline(input, counter, createWriteStream(path, { flags: 'wx', mode: permissions }), { signal });
+      if (bytes !== entry.uncompressedSize) throw unsafe('Truncated ZIP entry');
+      signal.throwIfAborted();
+      const file = await open(path, 'r+');
+      try { await file.sync(); } finally { await closeOwnedFile(file); }
+      extracted.set(name, { bytes, sha256: hash.digest('hex'), mode: permissions });
+    } catch (error) {
+      if (error instanceof InstallerError && error.code === 'resource-close-uncertain') fileClosureFailure ??= error;
+      fail(error);
+    }
+  }
   zip.on('error', fail);
   zip.on('entry', (entry: Entry) => { const receiver = pending; pending = undefined; receiver?.resolve(entry); });
   zip.on('end', () => { const receiver = pending; pending = undefined; receiver?.resolve(null); });
   const cancel = () => fail(new InstallerError('cancelled', 'Bundle extraction cancelled'));
   options.signal?.addEventListener('abort', cancel, { once: true });
-  const components = new Map<string, { path: string; directory: boolean }>();
-  const extracted = new Map<string, { bytes: number; sha256: string; mode: number }>(), seen = new Set<string>(); let total = 0, count = 0;
   try {
     if (zip.entryCount > limits.entries) throw unsafe('Archive entry count exceeds bound');
     while (true) {
@@ -75,26 +101,23 @@ export async function extractSafeZip(archive: string, destination: string, descr
       if (![entry.uncompressedSize, entry.compressedSize].every(n => Number.isSafeInteger(n) && n >= 0)
         || entry.uncompressedSize > (name === 'inventory.json' ? limits.inventoryBytes : limits.entryBytes)
         || entry.uncompressedSize / Math.max(1, entry.compressedSize) > limits.ratio
-        || total + entry.uncompressedSize > limits.expanded) throw unsafe('ZIP size or expansion ratio exceeds bound');
+        || expandedBytes + entry.uncompressedSize > limits.expanded) throw unsafe('ZIP size or expansion ratio exceeds bound');
+      expandedBytes += entry.uncompressedSize;
       const path = join(destination, name);
       if (directory) {
         if (entry.uncompressedSize !== 0) throw unsafe('Directory entry contains bytes');
         await mkdir(path, { recursive: true, mode: 0o700 }); continue;
       }
-      await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-      const input = await new Promise<NodeJS.ReadableStream>((resolve, reject) => zip.openReadStream(entry, (error, value) => error ? reject(error) : resolve(value!)));
-      const hash = createHash('sha256'); let bytes = 0;
-      const counter = new Transform({ transform(chunk: Buffer, _encoding, callback) {
-        bytes += chunk.length; total += chunk.length;
-        if (bytes > entry.uncompressedSize || total > limits.expanded) { callback(unsafe('Actual ZIP bytes exceed declared limit')); return; }
-        hash.update(chunk); callback(null, chunk);
-      } });
       const permissions = (mode & 0o111) ? 0o755 : 0o644;
-      await pipeline(input, counter, createWriteStream(path, { flags: 'wx', mode: permissions }), { signal });
-      if (bytes !== entry.uncompressedSize) throw unsafe('Truncated ZIP entry');
-      const file = await open(path, 'r+'); try { await file.sync(); } finally { await closeOwnedFile(file); }
-      extracted.set(name, { bytes, sha256: hash.digest('hex'), mode: permissions });
+      // Reserve paths and expanded bytes in archive order before admitting writes.
+      fileWrites.push(writeEntry(entry, name, path, permissions));
+      if (fileWrites.length === MAX_PENDING_FILE_WRITES) {
+        await Promise.all(fileWrites);
+        fileWrites.length = 0;
+      }
     }
+    await Promise.all(fileWrites);
+    signal.throwIfAborted();
     const inventoryBytes = await readBoundedFile(join(destination, 'inventory.json'), limits.inventoryBytes);
     if (inventoryBytes.length > limits.inventoryBytes || digest(inventoryBytes) !== descriptor.inventorySha256) throw unsafe('Inventory identity differs');
     const inventory = parseApplicationInventory(JSON.parse(inventoryBytes.toString('utf8')) as unknown);
@@ -106,7 +129,12 @@ export async function extractSafeZip(archive: string, destination: string, descr
     validatePayloadEntries(inventory, descriptor);
     return inventory;
   } finally {
-    options.signal?.removeEventListener('abort', cancel); zip.close(); await closed;
+    options.signal?.removeEventListener('abort', cancel);
+    // A rejected archive must stop and drain its writers before closing the reader.
+    abort.abort();
+    await Promise.all(fileWrites);
+    try { zip.close(); await closed; }
+    finally { if (fileClosureFailure) throw fileClosureFailure; }
   }
 }
 export function validatePayloadEntries(inventory: PayloadInventory, descriptor: BundleDescriptor): void {

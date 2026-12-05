@@ -6,7 +6,9 @@ import io from 'node:fs/promises';
 import type { FileHandle } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, lstatSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { ZipFile } from 'yazl';
 import { archiveFixture } from './_runtime-fixture.js';
 import { ControllerStore } from '../controller-store.js';
@@ -22,7 +24,7 @@ import type { DownloadTransport } from '../download.js';
 import type { ControllerSnapshot, Target } from '../contracts.js';
 import { InstallerError } from '../contracts.js';
 import { parseDevReleaseReceipt } from '../dev.js';
-import { verifyPublishedPayload } from '../safe-zip.js';
+import { extractSafeZip, verifyPublishedPayload } from '../safe-zip.js';
 import { ownedRuntimeHome } from './_owned-runtime-home.js';
 const target: Target = { os: process.platform as Target['os'], arch: process.arch as Target['arch'], baseline: 'fixture-native' };
 interface File { path: string; bytes: Buffer; mode?: number }
@@ -103,6 +105,52 @@ test('hostile ZIP corpus cannot escape staging or exceed bounded extraction', { 
     for (const corpus of corpora) { await assert.rejects(prepareBundle(f.store, descriptor(corpus.zip), { target, transport: sendBytes(corpus.zip), limits: corpus.limits }), corpus.pattern); unchanged(f); }
     assert.equal(readdirSync(f.home).includes('a.txt'), false);
   } finally { await f.cleanup(); }
+});
+
+test('bundle extraction drains overlapping file flushes and retains uncertain closure on cancellation', { timeout: 30_000 }, async t => {
+  const zip = await zipBytes(['first.txt', 'second.txt'].map(path => ({ path, bytes: Buffer.from(path) })));
+  const release = parseReleaseDescriptor(descriptor(zip), { target });
+  const root = await io.mkdtemp(join(tmpdir(), 'insrc-extract-flush-'));
+  const archive = join(root, 'payload.zip'), destination = join(root, 'unpacked');
+  const open = io.open, firstSync = Promise.withResolvers<void>(), secondSync = Promise.withResolvers<void>(), resumeFirst = Promise.withResolvers<void>();
+  const cancellation = new AbortController();
+  const closed: string[] = [];
+  await io.writeFile(archive, zip);
+  t.mock.method(io, 'open', async (...args: Parameters<typeof open>) => {
+    const file = await open(...args);
+    const path = String(args[0]);
+    if (args[1] !== 'r+' || ![join(destination, 'first.txt'), join(destination, 'second.txt')].includes(path)) return file;
+    const first = path === join(destination, 'first.txt');
+    return new Proxy(file, { get(handle, key) {
+      if (key === 'sync') return async () => {
+        if (first) { firstSync.resolve(); await resumeFirst.promise; }
+        else secondSync.resolve();
+        await handle.sync();
+      };
+      if (key === 'close') return async () => {
+        await handle.close(); closed.push(path);
+        if (first) throw new Error('fixture cannot confirm the first file close');
+      };
+      const value = Reflect.get(handle, key); return typeof value === 'function' ? value.bind(handle) : value;
+    } });
+  });
+  syncBuiltinESMExports();
+  const error = extractSafeZip(archive, destination, release, { signal: cancellation.signal }).then(() => undefined, (cause: unknown) => cause);
+  const timeout = new AbortController();
+  try {
+    await Promise.race([Promise.all([firstSync.promise, secondSync.promise]), delay(8_000, undefined, { signal: timeout.signal }).then(() => assert.fail('the second flush waited for the first'))]);
+    assert.equal(closed.includes(join(destination, 'first.txt')), false);
+    cancellation.abort(); resumeFirst.resolve();
+    const failure = await error;
+    assert.ok(failure instanceof InstallerError);
+    assert.equal(failure.code, 'resource-close-uncertain');
+    assert.deepEqual(new Set(closed), new Set([join(destination, 'first.txt'), join(destination, 'second.txt')]));
+  } finally {
+    timeout.abort();
+    resumeFirst.resolve(); await error;
+    t.mock.reset(); syncBuiltinESMExports();
+    await io.rm(root, { recursive: true, force: true });
+  }
 });
 
 async function completeFixture(f: Awaited<ReturnType<typeof setup>>) {

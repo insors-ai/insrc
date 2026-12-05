@@ -260,12 +260,10 @@ test('private control timing requires a live broker and survives a fresh Node pr
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   await mkdir(home, { mode: 0o700 });
   await mkdir(scratch, { mode: 0o700 });
-  const timingProfile = process.platform === 'darwin' ? 'slow-vm' : 'normal';
   const target = { os: process.platform, arch: process.arch, baseline: 'private-timing-test' };
   const scope = { target, home, scratch, installationId: 'proof', scenarioId: 'install-upgrade', mode: 'bundle', surface: 'manual',
     runId: 'phase', coordinatorRunId: 'coordinator', actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
-  const broker = await openInstallerPrivateDelivery({ root, scope, assertOwner() {}, assets: new Map(), descriptors: {}, timingProfile });
-  t.after(async () => { await broker.close(); await rm(root, { recursive: true, force: true }); });
+  t.after(() => rm(root, { recursive: true, force: true }));
   const source = new URL('../../src/installer/qualification-delivery.ts', import.meta.url).href;
   const policy = new URL('../../src/installer/operation-time-budgets.mjs', import.meta.url).href;
   const child = `const { admitOwnedQualificationTiming } = await import(${JSON.stringify(source)});
@@ -279,10 +277,15 @@ test('private control timing requires a live broker and survives a fresh Node pr
     return promisify(execFile)(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', child], { env, timeout: 15_000 });
   }
   assert.equal(JSON.parse((await invoke()).stdout).profile, 'normal');
-  const granted = JSON.parse((await invoke(broker.hint)).stdout);
-  assert.equal(granted.profile, timingProfile);
-  if (timingProfile === 'slow-vm') assert.equal(granted.manager.buildMs, 40 * 60_000);
-  assert.deepEqual((await broker.observe()).timing, [{ endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile }]);
-  await broker.close();
-  await assert.rejects(invoke(broker.hint), /no matching live owner/);
+  const profiles = ['darwin', 'linux'].includes(process.platform) ? ['normal', 'slow-vm'] : ['normal'];
+  for (const timingProfile of profiles) {
+    const broker = await openInstallerPrivateDelivery({ root, scope, assertOwner() {}, assets: new Map(), descriptors: {}, timingProfile });
+    try {
+      const granted = JSON.parse((await invoke(broker.hint)).stdout);
+      assert.equal(granted.profile, timingProfile);
+      assert.equal(granted.manager.buildMs, (timingProfile === 'slow-vm' ? 40 : 10) * 60_000);
+      assert.deepEqual((await broker.observe()).timing, [{ endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile }]);
+    } finally { await broker.close(); }
+    await assert.rejects(invoke(broker.hint), /no matching live owner/);
+  }
 });

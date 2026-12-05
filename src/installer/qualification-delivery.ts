@@ -140,7 +140,7 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
           profile += String(chunk);
           if (profile.length > 7) throw unavailable();
         }
-        if (profile !== 'slow-vm' || target.os !== 'darwin') throw unavailable();
+        if (profile !== 'slow-vm' || target.os !== process.platform || (target.os !== 'darwin' && target.os !== 'linux')) throw unavailable();
         admitQualification(profile);
       } finally { response.body.destroy(); await response.closed; }
     },

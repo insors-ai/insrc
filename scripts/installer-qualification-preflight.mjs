@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
-import { verifyUsbMacosQualificationTiming } from './installer-qualification-timing.mjs';
+import { verifySlowGuestQualificationTiming, verifyUsbMacosQualificationTiming } from './installer-qualification-timing.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const sha256 = /^[a-f0-9]{64}$/;
@@ -43,7 +43,7 @@ export async function snapshotQualificationHost({ home, endpoint }) {
 /** Verify the planner's target and candidate expectations against the admitted guest inputs. */
 export async function preflightInstallerQualification({ root, installation, protectedInstallation, evidenceRoot, scratchRoot = root,
   expectedEnvironment, environment, expectedRuntime, runtime, artifacts, java, minimumFreeBytes, previousActorsClosed,
-  usbMacosTiming, readVerifiedArtifacts, manual = false }) {
+  usbMacosTiming, slowGuestTiming, readVerifiedArtifacts, manual = false }) {
   if (previousActorsClosed !== true) throw new Error('Previous qualification fixture ownership is unresolved');
   const workspace = await realpath(root);
   const protectedHome = await canonicalPath(protectedInstallation.home);
@@ -79,7 +79,9 @@ export async function preflightInstallerQualification({ root, installation, prot
     || !runtime.npmVersion || !sha256.test(runtime.sha256)) {
     throw new Error('Qualification runtime provenance mismatch');
   }
-  const timing = usbMacosTiming && verifyUsbMacosQualificationTiming({ ...usbMacosTiming, platform: environment.platform });
+  const timing = slowGuestTiming
+    ? verifySlowGuestQualificationTiming({ ...slowGuestTiming, platform: environment.platform })
+    : usbMacosTiming && verifyUsbMacosQualificationTiming({ ...usbMacosTiming, platform: environment.platform });
   if (timing && environment.profile !== timing.profile) throw new Error('Qualification environment profile mismatch');
   if (!Number.isSafeInteger(minimumFreeBytes) || minimumFreeBytes <= 0) throw new Error('Expected a positive qualification space reserve');
   const freeBytes = {};

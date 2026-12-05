@@ -75,7 +75,8 @@ async function serveAsset(root, role, reference, response) {
 /** Local only. Each artifact URL maps to one sealed role for this live owner. */
 export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile = 'normal', signal }) {
   assertOwner();
-  if (timingProfile !== 'normal' && (timingProfile !== 'slow-vm' || scope.target.os !== 'darwin')) {
+  if (timingProfile !== 'normal' && (timingProfile !== 'slow-vm' || scope.target.os !== process.platform
+    || !['darwin', 'linux'].includes(scope.target.os))) {
     throw new Error('Invalid private qualification timing profile');
   }
   const phaseRoot = dirname(scope.home);

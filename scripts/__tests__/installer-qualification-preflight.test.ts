@@ -122,7 +122,7 @@ test('usb-macos-slow-profile-propagates-guarded-fixture-and-supervisor-deadlines
   const program = `
     import assert from 'node:assert/strict';
     import { execFileSync } from 'node:child_process';
-    import { installerFixtureWaits, installerHostModes, verifyUsbMacosQualificationTiming } from ${JSON.stringify(timing)};
+    import { installerFixtureWaits, installerHostModes, verifySlowGuestQualificationTiming, verifyUsbMacosQualificationTiming } from ${JSON.stringify(timing)};
     import { operationTimeBudgets, qualificationEnvironment, qualificationNodeArguments } from ${JSON.stringify(policy)};
     const config = operationTimeBudgets();
     const request = { platform: 'darwin', coordinator: config.coordinator, concurrency: 1, supervisorMs: 21_600_000,
@@ -133,6 +133,7 @@ test('usb-macos-slow-profile-propagates-guarded-fixture-and-supervisor-deadlines
       assert.deepEqual(installerHostModes('darwin'), ['bundle', 'dev']);
       assert.deepEqual(installerHostModes('linux', 'bundle'), ['bundle']);
       assert.throws(() => verifyUsbMacosQualificationTiming(request), /admitted slow-vm/);
+      assert.throws(() => verifySlowGuestQualificationTiming({ ...request, platform: 'linux' }), /admitted slow-vm/);
     } else {
       const observed = verifyUsbMacosQualificationTiming(request);
       assert.deepEqual(observed.waits, { storeMs: 120_000, readinessMs: 600_000, scenarioMs: 3_600_000 });
@@ -140,6 +141,9 @@ test('usb-macos-slow-profile-propagates-guarded-fixture-and-supervisor-deadlines
       assert.equal(observed.native.runMs, 18_000_000);
       assert.equal(observed.manager.cleanupMs, 120_000);
       assert.equal(observed.lifecycle.shutdownMs, 480_000);
+      assert.deepEqual(verifySlowGuestQualificationTiming({ ...request, platform: 'linux' }), observed);
+      assert.throws(() => verifySlowGuestQualificationTiming({ ...request, platform: 'win32' }), /admitted slow-vm/);
+      assert.throws(() => verifySlowGuestQualificationTiming({ ...request, platform: 'linux', supervisorMs: 14_400_000 }), /headroom/);
       assert.equal(installerFixtureWaits('linux'), undefined);
       assert.deepEqual(installerHostModes('darwin', 'dev'), ['dev']);
       assert.throws(() => installerHostModes('darwin', 'both'), /one explicit/);

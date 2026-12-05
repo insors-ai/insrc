@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { open, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USB_MACOS_PHASE_MS } from './installer-qualification-timing.mjs';
+import { SLOW_GUEST_PHASE_MS } from './installer-qualification-timing.mjs';
 
 const suite = fileURLToPath(new URL('./run-installer-qualification-cycle.mjs', import.meta.url));
 const minute = 60_000;
@@ -17,9 +17,9 @@ async function supervise(planPath, phaseId) {
   }
   const root = await realpath(row.spec.evidenceRoot);
   const outcomePath = join(await realpath(config.root), config.cycle, config.target, phaseId + '.outcome.json');
-  const macos = row.spec.expectedEnvironment.virtualization === 'utm';
-  const profile = macos ? 'slow-vm' : 'normal';
-  const supervisorMs = macos ? USB_MACOS_PHASE_MS : 240 * minute;
+  const slowGuest = row.spec.expectedEnvironment.virtualization === 'utm' || row.spec.expectedEnvironment.profile === 'slow-vm';
+  const profile = slowGuest ? 'slow-vm' : 'normal';
+  const supervisorMs = slowGuest ? SLOW_GUEST_PHASE_MS : 240 * minute;
   const began = performance.now();
   const record = { kind: 'installer-exact-guest-supervisor', phaseId, profile, supervisorMs,
     startedAt: new Date().toISOString() };
@@ -27,7 +27,7 @@ async function supervise(planPath, phaseId) {
   const log = await open(join(root, 'supervisor.log'), 'wx', 0o600);
   try {
     const remainingMs = Math.floor(supervisorMs - (performance.now() - began));
-    if (macos && remainingMs < 315 * minute) throw new Error('Insufficient independent macOS supervisor headroom');
+    if (slowGuest && remainingMs < 315 * minute) throw new Error('Insufficient independent slow guest supervisor headroom');
     const admitted = { ...record, remainingMs, admittedAt: new Date().toISOString() };
     await writeFile(join(root, 'supervisor-admission.json'), JSON.stringify(admitted) + '\n', { flag: 'wx', mode: 0o600 });
     const env = { ...process.env, INSRC_QUALIFICATION_PROFILE: profile };

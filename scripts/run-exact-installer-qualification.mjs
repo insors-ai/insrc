@@ -419,12 +419,13 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     java = { executable: native.java, version: /version "([^"]+)"/.exec(output.stderr + output.stdout)?.[1] };
   }
   const runtime = { nodeVersion: process.versions.node, npmVersion: npm, abi: process.versions.modules, sha256: inventory.artifacts.runtimeArchive.sha256 };
-  const usbGuest = environment.virtualization === 'utm';
-  const budgets = usbGuest ? policy.coordinator : policy.qualification;
+  const slowGuest = environment.virtualization === 'utm'
+    || (environment.virtualization === 'orbstack' && expectedEnvironment.profile === 'slow-vm');
+  const budgets = slowGuest ? policy.coordinator : policy.qualification;
   const phaseRoot = dirname(spec.installation.home), home = join(phaseRoot, 'home'), scratch = join(phaseRoot, 'scratch');
   if (spec.installation.home !== home || dirname(phaseRoot) !== root) throw new Error('Expected a dedicated qualification phase directory');
   const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
-  const timing = usbGuest ? {
+  const timing = slowGuest ? {
     ...spec.supervisor, coordinator: budgets, concurrency: 1, scenariosPerFile: 1,
     remainingMs: Math.floor((spec.supervisor?.remainingMs ?? spec.supervisor?.supervisorMs) - (performance.now() - began)),
   } : undefined;
@@ -433,7 +434,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     expectedEnvironment, environment, runtime, expectedRuntime: { ...inventory.runtime, sha256: inventory.artifacts.runtimeArchive.sha256 },
     minimumFreeBytes: spec.minimumFreeBytes, previousActorsClosed: !existsSync(activeLease), manual: !native?.java, java,
     readVerifiedArtifacts: async () => { await verifiedCandidateContent(inventory); return Object.values(inventory.artifacts); },
-    ...(timing && { usbMacosTiming: timing }),
+    ...(timing && { slowGuestTiming: timing }),
   });
   if (proof.timing && budgets.runMs + budgets.cleanupMs + policy.manager.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
     throw new Error('Exact phase work, drain and evidence do not fit the remaining guest supervisor allowance');
@@ -481,7 +482,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
         candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
       const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal,
-        timingProfile: usbGuest ? policy.profile : 'normal' });
+        timingProfile: slowGuest ? policy.profile : 'normal' });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
@@ -529,12 +530,12 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       evidence.push(stopLog, successorExit);
       const transferred = await broker.observe();
       if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
-      if (usbGuest) {
+      if (slowGuest) {
         const requested = transferred.timing;
         for (const endpoint of ['predecessor', 'successor']) {
           const roles = scenario.mode === 'dev' ? ['terminal', 'manager', 'dev-preparation'] : ['terminal', 'manager'];
           if (!roles.every(role => requested.some(item => item.role === role && item.endpoint === endpoint && item.profile === policy.profile))) {
-            throw new Error('Exact USB qualification lacks an admitted nested timing profile for ' + endpoint);
+            throw new Error('Exact slow guest qualification lacks an admitted nested timing profile for ' + endpoint);
           }
         }
         const name = 'exact-private-child-timing.json';

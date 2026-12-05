@@ -4,22 +4,22 @@ import { pathToFileURL } from 'node:url';
 import yauzl from 'yauzl';
 import type { Entry, ZipFile } from 'yauzl';
 import { syncClientRuntimeAssets } from '../../scripts/sync-client-runtime-assets.mjs';
-import { readQualifiedInstallerAssets } from '../../vscode-plugin/scripts/installer-package.js';
+import { readPrivateInstallerAssets, readQualifiedInstallerAssets } from '../../vscode-plugin/scripts/installer-package.js';
 import { installerAssetLimit, installerAssetNames, isInstallerTarget } from '../../vscode-plugin/src/installer-assets.js';
 import type { InstallerAssetBytes, InstallerTarget } from '../../vscode-plugin/src/installer-assets.js';
 
 const resourcePrefix = 'insrc/installer/';
 const legacyResources = new Set(['install.sh', 'install.ps1', 'installer-assets.json', 'release.json', 'insrc-daemon-install.sh', 'node-runtime-policy.json'].map(name => `insrc/${name}`));
 
-function readJetBrainsInstallerAssets(source: string, target: InstallerTarget): InstallerAssetBytes {
-  const { files, verification } = readQualifiedInstallerAssets(source, target);
+function readJetBrainsInstallerAssets(source: string, target: InstallerTarget, candidate: boolean): InstallerAssetBytes {
+  const { files, verification } = (candidate ? readPrivateInstallerAssets : readQualifiedInstallerAssets)(source, target);
   if (!verification.supportsExpectedOffer) throw new Error('The JetBrains installer script must support exact upgrade offers');
   return files;
 }
 
-export function stageJetBrainsInstallerAssets(destination: string, source: string, target: string): void {
+export function stageJetBrainsInstallerAssets(destination: string, source: string, target: string, candidate = false): void {
   if (!isInstallerTarget(target)) throw new Error('A supported JetBrains installer target is required');
-  const files = readJetBrainsInstallerAssets(source, target);
+  const files = readJetBrainsInstallerAssets(source, target, candidate);
   syncClientRuntimeAssets('jetbrains', undefined, destination);
   const directory = join(destination, 'installer');
   mkdirSync(directory);
@@ -44,11 +44,11 @@ async function readEntry(zip: ZipFile, entry: Entry, limit: number): Promise<Buf
   return Buffer.concat(chunks, entry.uncompressedSize);
 }
 
-export async function verifyJetBrainsInstallerZip(path: string, source?: string, target?: string): Promise<void> {
+export async function verifyJetBrainsInstallerZip(path: string, source?: string, target?: string, candidate = false): Promise<void> {
   let expected: InstallerAssetBytes | undefined;
   if (source || target) {
     if (!source || !target || !isInstallerTarget(target)) throw new Error('A qualified installer directory and its supported JetBrains target are required');
-    expected = readJetBrainsInstallerAssets(source, target);
+    expected = readJetBrainsInstallerAssets(source, target, candidate);
   }
   const seen = new Set<string>();
   const jars = new Set<string>();
@@ -81,7 +81,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const [mode, path] = process.argv.slice(2);
   const source = process.env['INSRC_INSTALLER_ASSETS'];
   const target = process.env['INSRC_INSTALLER_TARGET'];
-  if (mode === 'stage' && path && source && target) stageJetBrainsInstallerAssets(path, source, target);
-  else if (mode === 'verify' && path) await verifyJetBrainsInstallerZip(path, source, target);
+  const candidate = process.env['INSRC_INSTALLER_CANDIDATE'] === '1';
+  if (mode === 'stage' && path && source && target) stageJetBrainsInstallerAssets(path, source, target, candidate);
+  else if (mode === 'verify' && path) await verifyJetBrainsInstallerZip(path, source, target, candidate);
   else throw new Error('Expected stage with qualified installer inputs, or verify with a plugin ZIP path');
 }

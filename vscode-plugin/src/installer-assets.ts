@@ -51,6 +51,22 @@ export function verifyInstallerAssets(files: InstallerAssetBytes, expectedTarget
   const metadata = object(JSON.parse(files['installer-assets.json'].toString('utf8')));
   if (descriptor.schemaVersion !== 2 || metadata.schemaVersion !== 1
     || descriptor.publication !== 'qualified' || metadata.publication !== 'qualified') throw new Error('Installer assets require a qualified release');
+  return verifyInstallerAssetBytes(files, expectedTarget, descriptor, metadata);
+}
+
+/** Structural verification for packaging while the producer owns the private build lease. */
+export function verifyInstallerContentAssets(files: InstallerAssetBytes, expectedTarget: InstallerTarget) {
+  const descriptor = object(JSON.parse(files['release.json'].toString('utf8')));
+  const metadata = object(JSON.parse(files['installer-assets.json'].toString('utf8')));
+  if (descriptor.schemaVersion !== 3 || descriptor.kind !== 'installer-release-content' || Object.hasOwn(descriptor, 'publication')
+    || metadata.schemaVersion !== 2 || metadata.kind !== 'installer-script-content' || Object.hasOwn(metadata, 'publication')) {
+    throw new Error('Expected private installer content assets');
+  }
+  return verifyInstallerAssetBytes(files, expectedTarget, descriptor, metadata);
+}
+
+function verifyInstallerAssetBytes(files: InstallerAssetBytes, expectedTarget: InstallerTarget,
+  descriptor: Record<string, unknown>, metadata: Record<string, unknown>) {
   const manifest = object(descriptor.manifest);
   const target = object(manifest.target);
   if (`${target.os}-${target.arch}` !== expectedTarget) throw new Error('Installer release target differs from the VSIX target');

@@ -147,7 +147,8 @@ tasks.register<Jar>("installerHostDriverJar") {
 // Track the qualified installer source and target alongside the host steering resource.
 val installerSource = providers.environmentVariable("INSRC_INSTALLER_ASSETS").orElse("")
 val installerTarget = providers.environmentVariable("INSRC_INSTALLER_TARGET").orElse("")
-val hasInstallerInput = installerSource.get().isNotEmpty() || installerTarget.get().isNotEmpty()
+val installerCandidate = providers.environmentVariable("INSRC_INSTALLER_CANDIDATE").orElse("")
+val hasInstallerInput = installerSource.get().isNotEmpty() || installerTarget.get().isNotEmpty() || installerCandidate.get().isNotEmpty()
 val installerTool = "scripts/installer-package.ts"
 val generatedResources = layout.buildDirectory.dir("generated-resources")
 val bundleBackendAssets by tasks.registering(Exec::class) {
@@ -163,6 +164,7 @@ val bundleBackendAssets by tasks.registering(Exec::class) {
     argumentProviders.add(CommandLineArgumentProvider { listOf(destination.get().asFile.absolutePath) })
     inputs.property("installerSource", installerSource)
     inputs.property("installerTarget", installerTarget)
+    inputs.property("installerCandidate", installerCandidate)
     if (installerSource.get().isNotEmpty()) {
         inputs.dir(file(installerSource.get())).withPathSensitivity(PathSensitivity.RELATIVE)
     }

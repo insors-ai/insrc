@@ -45,7 +45,7 @@ async function zipFiles(files, output) {
 }
 /** Low-level fixture-capable assembler. A fixture descriptor is explicitly NOT a
  * qualified consumer release; production entry below never accepts fixture input. */
-async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap, native, sourceRoot, excludedInputs = [], generatedInputs = [], inspectionSource, fixture = false }) {
+async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap, native, sourceRoot, excludedInputs = [], generatedInputs = [], inspectionSource, fixture = false, candidate = false }) {
   if (!/^https:\/\//.test(baseUrl) || /[\r\n\0]/.test(baseUrl)) throw new Error('HTTPS release base URL required');
   const { parseReleaseManifest } = await import('../out/installer/schemas.js');
   const { parseApplicationInventory, BUNDLE_LIMITS } = await import('../out/installer/release-descriptor.js');
@@ -69,7 +69,8 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   const digest = sha256(readFileSync(payload));
   const completeManifest = { ...manifest, payloadSha256: digest }; parseReleaseManifest(completeManifest);
   const prefix = `insrc-${manifest.releaseId}-${manifest.target.os}-${manifest.target.arch}`;
-  const descriptor = { schemaVersion: 2, publication: fixture ? 'fixture' : 'qualified', manifest: completeManifest, inventorySha256: sha256(inventoryBytes), payload: { url: `${baseUrl}/${prefix}.zip`, bytes: statSync(payload).size, sha256: digest }, bootstrap: { url: `${baseUrl}/${prefix}.bootstrap.mjs`, bytes: bootstrap.length, sha256: sha256(bootstrap) }, native: { url: `${baseUrl}/${prefix}.control.node`, bytes: native.length, sha256: sha256(native) } };
+  const recordType = candidate ? { schemaVersion: 3, kind: 'installer-release-content' } : { schemaVersion: 2, publication: fixture ? 'fixture' : 'qualified' };
+  const descriptor = { ...recordType, manifest: completeManifest, inventorySha256: sha256(inventoryBytes), payload: { url: `${baseUrl}/${prefix}.zip`, bytes: statSync(payload).size, sha256: digest }, bootstrap: { url: `${baseUrl}/${prefix}.bootstrap.mjs`, bytes: bootstrap.length, sha256: sha256(bootstrap) }, native: { url: `${baseUrl}/${prefix}.control.node`, bytes: native.length, sha256: sha256(native) } };
   writeFileSync(join(directory, 'bootstrap.mjs'), bootstrap, { flag: 'wx', mode: 0o600 });
   writeFileSync(join(directory, 'control.node'), native, { flag: 'wx', mode: 0o600 });
   writeFileSync(join(directory, 'release.json'), JSON.stringify(descriptor, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
@@ -78,7 +79,9 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   const script = manifest.target.os === 'win32' ? 'install.ps1' : 'install.sh';
   const scriptBytes = renderInstallerBootstrap(manifest.target.os === 'win32' ? 'powershell' : 'posix', assets, inspectionSource);
   writeFileSync(join(directory, script), scriptBytes, { flag: 'wx', mode: 0o700 });
-  writeFileSync(join(directory, 'installer-assets.json'), JSON.stringify({ schemaVersion: 1, publication: descriptor.publication, scriptVersion: manifest.releaseId, sourceCommit: manifest.sourceCommit, assets: { [script]: { sha256: sha256(scriptBytes), bytes: Buffer.byteLength(scriptBytes) } } }) + '\n', { flag: 'wx', mode: 0o600 });
+  const assetType = candidate ? { schemaVersion: 2, kind: 'installer-script-content' } : { schemaVersion: 1, publication: descriptor.publication };
+  writeFileSync(join(directory, 'installer-assets.json'), JSON.stringify({ ...assetType, scriptVersion: manifest.releaseId, sourceCommit: manifest.sourceCommit, assets: { [script]: { sha256: sha256(scriptBytes), bytes: Buffer.byteLength(scriptBytes) } } }) + '\n', { flag: 'wx', mode: 0o600 });
+  if (candidate) return descriptor;
   const githubAssets = [];
   for (const [source, published] of [['payload.zip', `${prefix}.zip`], ['release.json', `${prefix}.release.json`], ['bootstrap.mjs', `${prefix}.bootstrap.mjs`], ['control.node', `${prefix}.control.node`], [script, `${prefix}.${script}`], ['installer-assets.json', `${prefix}.installer-assets.json`]]) {
     copyFileSync(join(directory, source), join(directory, published)); githubAssets.push(published);
@@ -87,6 +90,14 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   return descriptor;
 }
 export const assembleFixtureRelease = options => assembleRelease({ ...options, fixture: true });
+/** Assemble immutable content while the native producer holds its build lease. */
+export async function assemblePrivateInstallerContent(run, options) {
+  const { assertPrivateCandidateWriter } = await import('./stage-installer-candidate.mjs');
+  assertPrivateCandidateWriter(run);
+  if (options.manifest.target.os !== process.platform || options.manifest.target.arch !== process.arch
+    || options.manifest.target.os === 'win32') throw new Error('Private staging must run on the enabled native target');
+  return assembleRelease({ ...options, sourceRoot: run.root, fixture: false, candidate: true });
+}
 /** Actual source provenance survives destination-key renaming. Unknown compressed
  * content is not classified by a filename; policy pins and excluded inputs apply. */
 export function assertApplicationSources(files, { sourceRoot, excludedInputs = [], generatedInputs = [], requireSource = false } = {}) {
@@ -168,12 +179,12 @@ export async function probePayload(run, scope, directory, target, context) {
   rmSync(join(directory, 'probe.lock'), { force: true });
   if (probe.code !== 0 || probe.timedOut || probe.interrupted || probe.launchError) throw new Error(`Target native/runtime payload probe failed: ${probe.log}`);
 }
-export async function assertCommittedSource(run, scope, sourceCommit) {
+export async function assertCommittedSource(run, scope, sourceCommit, extraInputs = []) {
   run.assertOwner();
   const git = await scope.start('git', ['rev-parse', 'HEAD'], { budgetMs: run.budgets.fileMs });
   if (git.code !== 0 || readFileSync(git.log, 'utf8').trim() !== sourceCommit) throw new Error('Release source revision differs from checkout');
   // Exactly the coordinator input set, including compiler config and header pins.
-  const status = await scope.start('git', ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS], { budgetMs: run.budgets.fileMs });
+  const status = await scope.start('git', ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS, ...extraInputs], { budgetMs: run.budgets.fileMs });
   if (status.code !== 0 || readFileSync(status.log, 'utf8').trim()) throw new Error('Release source inputs are uncommitted');
 }
 export async function readCommittedMigrations(run, scope, sourceCommit, configured) {
@@ -195,6 +206,9 @@ export async function packageInstaller(run, scope, config) {
   run.assertOwner();
   if (!['preparing', 'mutating'].includes(run.record.phase)) throw new Error('Publisher requires writer phase');
   const root = run.root;
+  const privateStage = config.operation === 'stage-candidate';
+  if (config.operation !== undefined && !privateStage) throw new Error('Unsupported installer packaging operation');
+  const stageCandidate = privateStage ? await import('./stage-installer-candidate.mjs') : undefined;
   // Reject missing real entries before target qualification or large copying.
   validateEntrypoints(root, ENTRIES);
   const { target, qualification, runtimeArchive, sourceCommit, releaseId, baseUrl, outputDirectory, compatiblePredecessors = [] } = config;
@@ -203,15 +217,28 @@ export async function packageInstaller(run, scope, config) {
   const { requireNativeQualification, requireEnabledNativeTarget } = await import('../out/installer/native-qualification.js');
   requireEnabledNativeTarget(target);
   if (target.os !== process.platform || target.arch !== process.arch) throw new Error('Cross-target production publication is unqualified');
+  if (stageCandidate) {
+    stageCandidate.assertPrivateCandidateWriter(run);
+    if (qualification !== undefined || !runtimeArchive || !['predecessor', 'successor'].includes(config.stage)
+      || (config.stage === 'successor' && (!config.source || !config.predecessor || !compatiblePredecessors.includes(config.predecessor.releaseId)))) {
+      throw new Error('Private staging requires an exact runtime archive and an independently pinned compatible predecessor for a successor');
+    }
+    if (target.os === 'darwin') {
+      const translated = await scope.start('/usr/sbin/sysctl', ['-in', 'sysctl.proc_translated'], { budgetMs: run.budgets.fileMs });
+      if (translated.code !== 0 || readFileSync(translated.log, 'utf8').trim() === '1') throw new Error('Private staging requires a native, untranslated process');
+    }
+  }
   const binding = join(root, 'out/installer/native/control.node'), nativeBytes = readFileSync(binding);
-  requireNativeQualification(target, sha256(nativeBytes), qualification);
-  await assertCommittedSource(run, scope, sourceCommit);
+  if (!stageCandidate) requireNativeQualification(target, sha256(nativeBytes), qualification);
+  const extraInputs = stageCandidate ? ['vscode-plugin', 'jetbrains-plugin'] : [];
+  await assertCommittedSource(run, scope, sourceCommit, extraInputs);
   const migrations = await readCommittedMigrations(run, scope, sourceCommit, config.migrations);
   let parent = resolve(outputDirectory);
-  for (const input of ['out', 'src', 'scripts', 'packages', 'node_modules']) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot be inside source inputs');
+  const outputExcluded = ['out', 'src', 'scripts', 'packages', 'node_modules', ...extraInputs];
+  for (const input of outputExcluded) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot be inside source inputs');
   mkdirSync(parent, { recursive: true, mode: 0o700 });
   parent = realpathSync(parent);
-  for (const input of ['out', 'src', 'scripts', 'packages', 'node_modules']) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot alias source inputs');
+  for (const input of outputExcluded) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot alias source inputs');
   const stage = join(parent, `.release-${randomUUID()}`); mkdirSync(stage, { mode: 0o700 });
   let runtimeContext, retain = false;
   try {
@@ -232,10 +259,22 @@ export async function packageInstaller(run, scope, config) {
     const probeRoot = join(stage, 'probe'); mkdirSync(probeRoot);
     for (const [name, value] of files) { const file = join(probeRoot, name); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, value.bytes, { mode: value.mode }); }
     await probePayload(run, scope, probeRoot, target, runtimeContext);
-    packageControlBinding({ source: binding, destination: join(stage, 'qualified-native'), target, evidence: qualification, run });
     const manifest = { schemaVersion: 1, releaseId, sourceCommit, target, runtime: { version: policy.nodeVersion, target, sha256: archiveSha, relativeExecutable: target.os === 'win32' ? 'node.exe' : 'bin/node' }, daemonEntry: 'out/daemon/index.js', managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations };
     const releaseRoot = join(stage, 'release');
-    const descriptor = await assembleRelease({ files, directory: releaseRoot, manifest, baseUrl, bootstrap: bootstrapBytes, native: nativeBytes, sourceRoot: root, excludedInputs, generatedInputs: [bootstrapFile, managerFile], inspectionSource });
+    const assembly = { files, directory: releaseRoot, manifest, baseUrl, bootstrap: bootstrapBytes, native: nativeBytes, sourceRoot: root, excludedInputs, generatedInputs: [bootstrapFile, managerFile], inspectionSource };
+    if (stageCandidate) {
+      const content = await assemblePrivateInstallerContent(run, assembly);
+      const versions = await stageCandidate.stageCandidateIdePackages(run, scope, releaseRoot, target);
+      await assertCommittedSource(run, scope, sourceCommit, extraInputs);
+      const { privateRuntimePaths } = await import('../out/installer/runtime-policy.js');
+      const runtime = await privateRuntimePaths(runtimeContext.location, runtimeContext.identity);
+      const sealed = await stageCandidate.finishPrivateCandidate(run, releaseRoot, config, content, versions, runtime.node);
+      const directory = join(parent, `candidate-${config.stage}-${releaseId}-${archiveKey}`);
+      await stageCandidate.commitPrivateStage(run, releaseRoot, directory);
+      return { directory, ...sealed };
+    }
+    packageControlBinding({ source: binding, destination: join(stage, 'qualified-native'), target, evidence: qualification, run });
+    const descriptor = await assembleRelease(assembly);
     const final = join(parent, `${releaseId}-${archiveKey}`);
     if (existsSync(final)) throw new Error('Immutable release already exists');
     renameSync(releaseRoot, final); return { directory: final, descriptor };

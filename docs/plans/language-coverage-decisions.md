@@ -273,3 +273,7 @@ an error still keeps its record naming the reasons.
     foundation epic is written from the original spec and decisions 1–42. Its first Story reworks
     the Story s1 code already in the repository. Epic `e2b0c8b9b30b6a93` keeps s1's build records
     as history; its s11 design, the two amendments and the s2 plan are not approved.
+44. **Folders never entered:** (option A) only the source-control folders stay shared; each
+    language declares any other folder that is never entered, even when it holds committed files.
+    This replaces the shared `node_modules` / `.venv` / `__pycache__` list of decision 22.
+    DEF-6f54a58a76056a76, written before this, is replaced by a new definition.

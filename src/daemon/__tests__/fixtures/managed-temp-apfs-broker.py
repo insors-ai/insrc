@@ -206,6 +206,7 @@ try:
     authority('recover')
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
+    authority('sweep')
     authority('fault-prepare')
     pause = int(os.environ.get('INSRC_APFS_ACTOR_PAUSE', '5'))
     assert pause in range(1, 8)

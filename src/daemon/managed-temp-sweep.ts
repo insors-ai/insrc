@@ -97,6 +97,12 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     (apfsKeys.has(key) ? dedicatedApfs : dedicatedExt4).push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
       mode: volume.mode, pressurePersists: after.mode === 'pressure' });
   };
+  const retireApfs = async (key: string) => {
+    if (!apfsKeys.has(key)) return;
+    const retirement = await removal.retireSettled();
+    for (const problem of retirement.faults) fault(problem.scopeKey, problem.reason);
+    if (retirement.faults.length) throw new Error('APFS settlement retirement remains unresolved');
+  };
 
   try {
     const discovered = await authority.listScopes();
@@ -140,6 +146,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
           if (stopped()) throw new Error('Managed temp sweep interrupted during claim recovery');
           if (!await admitted(scope)) break;
           const outcome = await removal.recover(claim, priorDrained);
+          if (outcome.kind === 'removed' || outcome.kind === 'unchanged') await retireApfs(key);
           if (outcome.kind === 'pending' || (outcome.kind === 'unresolved' && outcome.batch)) {
             batchPending = true;
             fault(key, outcome.reason);
@@ -186,7 +193,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       if (scan.kind === 'bounded' && observation.kind === 'registered' && dedicated.has(key)) {
         if (stopped() || !await admitted(scope)) return false;
         const outcome = await removal.removeRegisteredBatch(observation, volume.mount);
-        if (outcome.kind === 'removed' || outcome.kind === 'unchanged') return true;
+        if (outcome.kind === 'removed' || outcome.kind === 'unchanged') { await retireApfs(key); return true; }
         fault(key, outcome.reason);
         return false;
       }
@@ -218,6 +225,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       if (stopped() || !await admitted(scope)) return false;
       await authority.daemonScope();
       const outcome = await removal.remove(observation, scan.proof);
+      if (outcome.kind === 'removed' || outcome.kind === 'unchanged') await retireApfs(key);
       if (outcome.kind === 'removed') {
         forgetManagedTempStability(stability, key, target);
         const blocks = scan.proof.entries.reduce((sum, entry) => sum + BigInt(entry.blocks), 0n);

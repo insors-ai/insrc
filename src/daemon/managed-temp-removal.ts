@@ -199,7 +199,10 @@ export class ManagedTempRemoval {
       || !isDeepStrictEqual(proof.rootIdentity, observation.rootIdentity) || proof.entries.length === 0) {
       return { kind: 'stale', reason: 'Managed temp removal proof differs from authority observation' };
     }
-    return this.#begin(observation, proof.mount, proof);
+    // A registered directory is authorized as a whole by its authority claim;
+    // use the same bounded actor for both small and oversized APFS entries.
+    const registeredApfs = process.platform === 'darwin' && observation.kind === 'registered' && observation.identity.type === 'directory';
+    return this.#begin(observation, proof.mount, registeredApfs ? undefined : proof);
   }
 
   async removeRegisteredBatch(observation: RegisteredObservation, mount: string): Promise<TempRemovalResult> {

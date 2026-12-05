@@ -9,6 +9,9 @@ import type { ManagedTempCleanupClaim, RegisteredObservation } from '../../../sh
 import { ManagedTempRemoval } from '../../managed-temp-removal.js';
 import { sampleManagedTempVolume } from '../../managed-temp-policy.js';
 import { readManagedRootPage } from '../../managed-temp-discovery.js';
+import { runManagedTempSweep } from '../../managed-temp-sweep.js';
+import { managedTempSweepPolicy } from '../../managed-temp-policy.js';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const fixture = process.argv[2], mode = process.argv[3];
 assert.ok(fixture && mode);
@@ -134,6 +137,21 @@ if (mode === 'prepare') {
     await storage.release(lease.leaseId, currentManagedTempOwner());
   }
   process.stdout.write(`PASS: APFS ${mode} authority reopens the original claim and observes its verified volume\n`);
+} else if (mode === 'sweep') {
+  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  const owner = currentManagedTempOwner();
+  const lease = await storage.allocate(scope, 'cache', owner);
+  await writeFile(join(lease.entry.path, 'ordinary'), 'ordinary registered cache');
+  await storage.release(lease.leaseId, owner);
+  await delay(1100);
+  const attempt = await runManagedTempSweep({ authority, removal, policy: managedTempSweepPolicy({ INSRC_MANAGED_TEMP_CACHE_RETENTION_MS: '1' }),
+    admitted: async () => true, priorNativeDrained: () => removal.priorActorDrained(), stopped: () => false });
+  assert.equal(attempt.blockedReason, undefined);
+  await assert.rejects(readFile(join(lease.entry.path, 'ordinary')), { code: 'ENOENT' });
+  assert.deepEqual(await storage.listCleanupClaims(scope), []);
+  assert.equal((await readManagedApfsScope(scope.root, state)).sealed, false);
+  assert.equal(attempt.dedicatedApfs?.[0]?.scopeKey, scope.projectKey);
+  process.stdout.write('PASS: ordinary APFS sweep removes an expired registered cache and retires its seal in the same pass\n');
 } else if (mode === 'recover') {
   const saved = JSON.parse(await readFile(join(state, 'admission-claim.json'), 'utf8')) as ManagedTempCleanupClaim;
   const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });

@@ -422,6 +422,8 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   const slowGuest = environment.virtualization === 'utm'
     || (environment.virtualization === 'orbstack' && expectedEnvironment.profile === 'slow-vm');
   const budgets = slowGuest ? policy.coordinator : policy.qualification;
+  // An interactive install spans runtime setup, payload preparation and readiness.
+  const interactiveBudgetMs = slowGuest ? policy.qualification.fileMs : budgets.fileMs;
   const phaseRoot = dirname(spec.installation.home), home = join(phaseRoot, 'home'), scratch = join(phaseRoot, 'scratch');
   if (spec.installation.home !== home || dirname(phaseRoot) !== root) throw new Error('Expected a dedicated qualification phase directory');
   const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
@@ -462,7 +464,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     await mkdir(phaseRoot, { mode: 0o700 });
     const timingLog = 'exact-timing.json';
     await writeJSON(join(evidenceRoot, timingLog), {
-      policy, coordinator: run.budgets, supervisor: proof.timing ?? null, filesystem: environment.filesystem, scratch,
+      policy, coordinator: run.budgets, interactiveBudgetMs, supervisor: proof.timing ?? null, filesystem: environment.filesystem, scratch,
       workingDeadlineAt: new Date(Date.parse(admission.startedAt) + budgets.runMs).toISOString(),
     });
     evidence.push(await describeQualificationEvidence(evidenceRoot, timingLog, { singleLink: true }));
@@ -494,9 +496,9 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const launcherRole = inventory.artifacts.launcher;
       const launcher = join(delivery.root, launcherRole.path);
       const shared = { run: owned, scope: commands, location, env, evidenceRoot, mode: scenario.mode, source: inventory.source,
-        target: inventory.target, signal: clock.signal, launcher, installOllama: spec.installOllama === true };
+        target: inventory.target, signal: clock.signal, launcher, interactiveBudgetMs, installOllama: spec.installOllama === true };
       const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot,
-        location, env, evidenceRoot, installOllama: shared.installOllama });
+        location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
       const transitionBefore = runtimeTransition(inventory, 'predecessor', scenario.mode);
       const transitionAfter = runtimeTransition(inventory, 'successor', scenario.mode);
       async function execute(endpoint, expected) {

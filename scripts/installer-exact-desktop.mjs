@@ -116,7 +116,8 @@ async function unpackJetBrains(path, destination) {
   } finally { archive.close(); }
 }
 
-export async function createExactDesktopDriver({ run, commands, inventory, scenario, native, phaseRoot, location, env, evidenceRoot, installOllama }) {
+export async function createExactDesktopDriver({ run, commands, inventory, scenario, native, phaseRoot, location, env, evidenceRoot,
+  installOllama, interactiveBudgetMs = run.budgets.fileMs }) {
   const profile = join(phaseRoot, 'ide'), project = join(profile, 'project');
   await mkdir(profile, { mode: 0o700 });
   await mkdir(project, { mode: 0o700 });
@@ -166,7 +167,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const spec = { exactPhase: true, phase, project, cwd: project, home: location.home, output, scriptSha256: pkg.scriptSha256,
         installationId: location.installationId, mode, source: inventory.source, userHome,
         endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId,
-        candidate: expected.releaseId, readinessMs: run.budgets.fileMs, installOllama,
+        candidate: expected.releaseId, readinessMs: interactiveBudgetMs, installOllama,
         deliveryAnswers: [mode, mode === 'dev' ? inventory.source.repository : 'insors-ai/insrc',
           mode === 'dev' ? inventory.source.branch : 'stable'] };
       const specFile = join(project, surface + '-' + phase + '.json');
@@ -184,7 +185,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         try {
           await execute(run, commands, native.main, [...extensionProfile, '--extensionDevelopmentPath=' + sidecar, '--extensionTestsPath=' + driver,
             '--enable-proposed-api', 'insrc-fixture.installer-host-test', '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes', project],
-            { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath);
+            { ...shell, INSRC_EXACT_IDE_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
           if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
           throw error;
@@ -203,7 +204,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
             '-Didea.plugins.path=' + pluginRoot, '-Didea.log.path=' + join(profile, 'log'), '-Didea.trust.all.projects=true',
             '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
             ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
-            ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath);
+            ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath, interactiveBudgetMs);
         } catch (error) {
           if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
           throw error;

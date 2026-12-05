@@ -47,11 +47,18 @@ printf 'TUI exited\n'
   const owner = createRun(root, { budgets: { fileMs: 8_000, cleanupMs: 3_000 } });
   const run = { ...owner, get record() { return owner.record; },
     environment: () => ({ ...owner.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
-  const report = await withRun(run, scope => executeQualificationTerminal({ run, scope, launcher,
-    location: { home: 'home with spaces', installationId: 'terminal-fixture' }, mode: 'bundle',
-    source: { repository: 'https://example.invalid/source', branch: 'installer' }, operationId: 'terminal-fixture',
-    env: { ...run.environment(), TERM: 'xterm-256color' }, evidenceRoot: root, signal: AbortSignal.timeout(8_000),
-    upgrade: false, installOllama: false }));
+  const interactiveBudgetMs = 12_000;
+  const report = await withRun(run, commands => {
+    const scope = { start(...args: Parameters<typeof commands.start>) {
+      assert.equal(args[2]?.budgetMs, interactiveBudgetMs);
+      return commands.start(...args);
+    } };
+    return executeQualificationTerminal({ run, scope, launcher,
+      location: { home: 'home with spaces', installationId: 'terminal-fixture' }, mode: 'bundle',
+      source: { repository: 'https://example.invalid/source', branch: 'installer' }, operationId: 'terminal-fixture',
+      env: { ...run.environment(), TERM: 'xterm-256color' }, evidenceRoot: root, signal: AbortSignal.timeout(interactiveBudgetMs),
+      upgrade: false, installOllama: false, interactiveBudgetMs });
+  });
   assert.match(await readFile(join(root, report.path), 'utf8'), /TUI exited/);
   const cleanup = JSON.parse(await readFile(join(run.workspace, 'cleanup.json'), 'utf8'));
   assert.equal(cleanup.closureMode, 'owned-groups');

@@ -30,7 +30,8 @@ async function terminalTail(log) {
 
 /** Drive the unchanged released launcher in a real POSIX PTY. Only registered
  * install, upgrade, consent and TUI-exit inputs are supplied. */
-export async function executeQualificationTerminal({ run, scope, launcher, location, mode, source, operationId, env, evidenceRoot, signal, upgrade, installOllama }) {
+export async function executeQualificationTerminal({ run, scope, launcher, location, mode, source, operationId, env,
+  evidenceRoot, signal, upgrade, installOllama, interactiveBudgetMs = run.budgets.fileMs }) {
   const command = ['/bin/sh', launcher, '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId];
   const macos = process.platform === 'darwin';
   // BSD script rejects Node's stdin socket. Forward its bytes through a pipe
@@ -46,7 +47,7 @@ export async function executeQualificationTerminal({ run, scope, launcher, locat
   prompts.set(/Install and start Ollama [^\n]+\? \[y\/N\]/, installOllama ? 'y\n' : 'n\n');
   prompts.set(/(?:Upgrade|Install) this installation at [^\n]+\? \[y\/N\]/, 'y\n');
   let write, finished = false, sawReady = false, sawTui = false;
-  const completion = scope.start(terminal, args, { cwd: run.root, env, logPath: log, budgetMs: run.budgets.fileMs,
+  const completion = scope.start(terminal, args, { cwd: run.root, env, logPath: log, budgetMs: interactiveBudgetMs,
     ownerChannel: { initial: '', connect(channel) { write = channel.write; return () => { write = undefined; }; } },
   }).finally(() => { finished = true; });
   void completion.catch(() => {});

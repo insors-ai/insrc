@@ -81,6 +81,7 @@ test('copied-policy-asset-has-source-bytes-and-loads-from-installed-control', as
     mkdirSync(join(directory, 'src/installer'), { recursive: true });
     copyFileSync(source, join(directory, 'src/installer/qualification-time-budgets.mjs'));
     copyFileSync(resolve('src/installer/operation-time-budgets.mjs'), join(directory, 'src/installer/operation-time-budgets.mjs'));
+    copyFileSync(resolve('src/installer/qualification-scenarios.mjs'), join(directory, 'src/installer/qualification-scenarios.mjs'));
     const copier = join(directory, 'copy-assets.mjs');
     copyFileSync(resolve('copy-assets.mjs'), copier);
     await probe(`await import(${JSON.stringify(pathToFileURL(copier).href)});`);

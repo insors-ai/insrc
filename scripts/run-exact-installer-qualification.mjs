@@ -17,7 +17,7 @@ import { withQualificationDeadline } from './qualification-containment.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
 import { verifiedCandidateContent, verifyCandidateInventory, verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
-import { openInstallerPrivateDelivery } from './installer-private-delivery.mjs';
+import { qualificationDeliveryLifetime } from './installer-private-delivery.mjs';
 
 const command = promisify(execFile);
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
@@ -307,7 +307,8 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
     protectedHostSha256: proof.hostBefore,
   };
   const evidence = [], observed = { exits: {}, terminals: {} };
-  let broker, error, daemonClosed = true, transportClosed = true, actorClosed = false;
+  const transport = qualificationDeliveryLifetime();
+  let error, daemonClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
     await mkdir(phaseRoot, { mode: 0o700 });
@@ -320,8 +321,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
       candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
     await withQualificationDeadline(async clock => {
       clock.attach(commands);
-      broker = await openInstallerPrivateDelivery({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal });
-      transportClosed = false;
+      const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
@@ -363,10 +363,10 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   } catch (cause) { error = cause; }
   finally {
     run.transition('draining');
-    try { await broker?.close(); transportClosed = true; } catch (cause) { error ??= cause; }
+    try { await transport.close(); } catch (cause) { error ??= cause; }
     try { actorClosed = await commands.drain(); } catch (cause) { error ??= cause; }
   }
   return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
-    inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed,
+    inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed: transport.confirmedClosed,
     cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors });
 }

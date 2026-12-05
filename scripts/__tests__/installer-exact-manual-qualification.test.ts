@@ -9,7 +9,7 @@ import { canonicalJson, digest } from '../../src/installer/release-descriptor.js
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
 import type { QualificationDeliveryScope } from '../../src/installer/qualification-delivery.js';
-import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
+import { openInstallerPrivateDelivery, qualificationDeliveryLifetime } from '../installer-private-delivery.mjs';
 import { assessExactManualObservation, finalizeExactQualificationPhase } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
@@ -196,4 +196,17 @@ test('private-delivery-capability-rejects-other-owner-and-candidate-roles', asyn
   await missing.closed;
   await broker.close();
   await assert.rejects(client.transport(url, signal), /no matching live owner/);
+});
+
+test('uncertain private transport startup survives cleanup without a broker handle', async () => {
+  const uncertainty = Object.assign(new Error('Start failed after accepting a socket'), { code: 'resource-close-uncertain' });
+  const uncertain = qualificationDeliveryLifetime(async () => { throw uncertainty; });
+  await assert.rejects(uncertain.open({}), { code: 'resource-close-uncertain' });
+  await uncertain.close();
+  assert.equal(uncertain.confirmedClosed, false);
+
+  const rejected = qualificationDeliveryLifetime(async () => { throw new Error('Bind failed with no retained socket'); });
+  await assert.rejects(rejected.open({}), /Bind failed/);
+  await rejected.close();
+  assert.equal(rejected.confirmedClosed, true);
 });

@@ -14,6 +14,27 @@ const sha256 = /^[a-f0-9]{64}$/;
 const publishLock = 'qualification.lock';
 const deliverySocket = 'qualification.sock';
 
+/** Track ownership from before the first startup action, including a failure
+ * before the broker handle can be returned to the caller. */
+export function qualificationDeliveryLifetime(start = openInstallerPrivateDelivery) {
+  let broker, attempted = false, confirmedClosed = true;
+  return {
+    get confirmedClosed() { return confirmedClosed; },
+    async open(options) {
+      if (attempted) throw new Error('Qualification delivery already attempted startup');
+      attempted = true;
+      confirmedClosed = false;
+      try { broker = await start(options); return broker; }
+      catch (error) { confirmedClosed = error?.code !== 'resource-close-uncertain'; throw error; }
+    },
+    async close() {
+      if (!broker) return;
+      await broker.close();
+      confirmedClosed = true;
+    },
+  };
+}
+
 function matchesSecret(candidate, secret) {
   return typeof candidate === 'string' && sha256.test(candidate)
     && timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(secret, 'hex'));

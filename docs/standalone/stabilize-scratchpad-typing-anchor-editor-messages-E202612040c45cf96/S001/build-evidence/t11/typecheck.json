@@ -1,0 +1,13 @@
+{
+  "runtime": "Node v22.22.1",
+  "host": {
+    "command": "node ../node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "exitCode": 0
+  },
+  "webview": {
+    "command": "node ../node_modules/typescript/bin/tsc -p tsconfig.webview.json --noEmit",
+    "exitCode": 0
+  },
+  "cwd": "vscode-plugin",
+  "initialInvocationError": "The first command used node_modules/typescript inside vscode-plugin; TypeScript is installed at the repository root. Both corrected commands completed with exit 0."
+}

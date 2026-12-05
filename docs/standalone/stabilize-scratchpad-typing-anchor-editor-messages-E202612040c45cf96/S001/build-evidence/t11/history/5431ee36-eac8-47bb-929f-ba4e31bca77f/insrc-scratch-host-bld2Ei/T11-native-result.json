@@ -1,0 +1,792 @@
+{
+  "passed": true,
+  "role": "ui",
+  "version": "1.148.0",
+  "tools": {
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9"
+  },
+  "sourceHashes": {
+    "scratch-typing-native-host.ts": "714c5a6b1134557a31263d0a1da9c4dee0534f44922d97ced75a848e265cea66",
+    "scratch-typing-native-assets.ts": "d959c8fa84af2efa1d5a2d1a00111b8028cc387039fabfe36d324a3517301dee",
+    "scratch-typing-native-corpus.ts": "ea6a0b403cb17853e326d098b0a2bb4e65870106bcabbb404ee09f6813124cae",
+    "scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
+    "scratch-native-cdp.ts": "93008b690a75e88a50655eb9189812e2fd794c16a8eaa4dc4e718cf3452e62f0",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac"
+  },
+  "probe": {
+    "baseAssets": {
+      "scratch-editor/editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+      "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+      "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "observedEditorSha256": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+    "insertions": [
+      {
+        "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/scratch-markdown-codec.ts",
+        "sourceSha256": "312a30278d57d3d02f40076ac48fa52e36162398eb8bd6aadbb7af6e98a3f6c2",
+        "observedSha256": "6d6cf36addfdb1f9bceaac28ae68a8745fb6729c0b5e802aab55ec22bf6e1d95",
+        "probes": [
+          "intent",
+          "hash"
+        ]
+      },
+      {
+        "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/node_modules/@milkdown/transformer/lib/index.js",
+        "sourceSha256": "7e987ca39a967a800b237f1d9f1507dca31015d49ca008b83ec7d7ce0da549b9",
+        "observedSha256": "e22f14f8871693a743fa2deef62320574e016ee4504e0080df9ce111b939b74e",
+        "probes": [
+          "parse",
+          "serialize"
+        ]
+      }
+    ],
+    "scope": "Fixed test-only procedure-entry counters, original-call delegation, real Worker messages and native input clocks. No timer, result, source, schema or worker implementation substitution."
+  },
+  "results": [
+    {
+      "passed": true,
+      "role": "ui",
+      "vscode": "1.148.0",
+      "privateDisplay": true,
+      "warnings": [],
+      "proof": [
+        {
+          "phase": "discard",
+          "at": 1176.706119
+        },
+        {
+          "phase": "discard",
+          "at": 1194.444253
+        },
+        {
+          "phase": "discard",
+          "at": 1228.030097
+        },
+        {
+          "phase": "discard",
+          "at": 1263.620657
+        },
+        {
+          "phase": "discard",
+          "at": 3302.345284
+        },
+        {
+          "phase": "start",
+          "at": 3303.84464,
+          "identity": {
+            "paneSessionId": "23d43ae0-ce26-4491-911d-eb8ce48bd475",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 3314.994501,
+          "identity": {
+            "paneSessionId": "23d43ae0-ce26-4491-911d-eb8ce48bd475",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 3317.717571,
+          "identity": {
+            "paneSessionId": "23d43ae0-ce26-4491-911d-eb8ce48bd475",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 3320.343471
+        },
+        {
+          "phase": "confirm",
+          "at": 3322.060312,
+          "identity": {
+            "paneSessionId": "23d43ae0-ce26-4491-911d-eb8ce48bd475",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 3839.79651
+        },
+        {
+          "phase": "invalidate",
+          "at": 4223.168532
+        }
+      ],
+      "timings": [
+        {
+          "kind": "native-apply",
+          "start": 3318.014162,
+          "elapsedMs": 3.930394999999862
+        }
+      ],
+      "selections": [
+        "Sel"
+      ],
+      "openMs": 599.192123,
+      "positive": {
+        "observed": [
+          "parse",
+          "serialize",
+          "document-json",
+          "intent",
+          "hash",
+          "crypto-digest"
+        ],
+        "passed": true
+      },
+      "carets": [
+        {
+          "rects": [
+            {
+              "x": 190.75,
+              "y": 131,
+              "width": 2,
+              "height": 19,
+              "top": 131,
+              "right": 192.75,
+              "bottom": 150,
+              "left": 190.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 191.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 191.75,
+            "bottom": 150,
+            "left": 191.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 206.75,
+              "y": 131,
+              "width": 2,
+              "height": 19,
+              "top": 131,
+              "right": 208.75,
+              "bottom": 150,
+              "left": 206.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 207.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 207.75,
+            "bottom": 150,
+            "left": 207.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 206.75,
+              "y": 131,
+              "width": 2,
+              "height": 19,
+              "top": 131,
+              "right": 208.75,
+              "bottom": 150,
+              "left": 206.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 207.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 207.75,
+            "bottom": 150,
+            "left": 207.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 248.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 249.875,
+              "bottom": 225,
+              "left": 248.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 249.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 249.453125,
+            "bottom": 225,
+            "left": 249.453125
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 264.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 265.875,
+              "bottom": 225,
+              "left": 264.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 265.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 265.453125,
+            "bottom": 225,
+            "left": 265.453125
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 264.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 265.875,
+              "bottom": 225,
+              "left": 264.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 265.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 265.453125,
+            "bottom": 225,
+            "left": 265.453125
+          }
+        }
+      ],
+      "uiStep": "native keyboard selection and explicit Send",
+      "lastCursor": {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 206,
+            "width": 1,
+            "height": 19,
+            "top": 206,
+            "right": 265.875,
+            "bottom": 225,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 206,
+          "width": 0,
+          "height": 19,
+          "top": 206,
+          "right": 265.453125,
+          "bottom": 225,
+          "left": 265.453125
+        }
+      },
+      "sendSelection": {
+        "text": "Sel",
+        "phase": {
+          "sequence": 4,
+          "pending": false,
+          "phase": "applied",
+          "failed": false,
+          "epochChanging": false
+        }
+      },
+      "trace": {
+        "calls": [
+          {
+            "kind": "parse",
+            "at": 256.40000000596046,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 261.20000000298023,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 392,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 392.59999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 394.09999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 6544,
+            "at": 394.09999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 394.09999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 66,
+            "at": 394.09999999403954,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 443.59999999403954,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "serialize",
+            "at": 444,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "document-json",
+            "at": 444.20000000298023,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "intent",
+            "at": 444.29999999701977,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "hash",
+            "at": 444.29999999701977,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "crypto-digest",
+            "bytes": 16,
+            "at": 444.29999999701977,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "compile",
+            "at": 2588.9000000059605,
+            "phase": "waiting"
+          },
+          {
+            "kind": "proof",
+            "at": 2593,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3137.9000000059605,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "serialize",
+            "at": 3138.7000000029802,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3142.4000000059605,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3521.2000000029802,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "serialize",
+            "at": 3521.7000000029802,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3524.7999999970198,
+            "phase": "idle-work"
+          }
+        ],
+        "samples": [],
+        "messages": [
+          {
+            "type": "begin",
+            "at": 396.09999999403954
+          },
+          {
+            "type": "mirror",
+            "at": 467.40000000596046
+          },
+          {
+            "type": "mirror",
+            "at": 485.70000000298023
+          },
+          {
+            "type": "mirror",
+            "at": 519.4000000059605
+          },
+          {
+            "type": "mirror",
+            "at": 554.7999999970198
+          },
+          {
+            "type": "compile",
+            "at": 2588.9000000059605,
+            "sequence": 4
+          },
+          {
+            "type": "validate",
+            "at": 2593
+          },
+          {
+            "type": "begin",
+            "at": 2621.7000000029802
+          },
+          {
+            "type": "begin",
+            "at": 3148.4000000059605
+          },
+          {
+            "type": "begin",
+            "at": 3528
+          }
+        ],
+        "inputs": [
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 463.09999999403954
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 480.59999999403954
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 496.5
+          },
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 514.9000000059605
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 551.9000000059605
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 587.5
+          },
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 3710.0999999940395
+          }
+        ],
+        "compositions": [
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "code": false,
+            "at": 480.40000000596046
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": false,
+            "at": 480.59999999403954
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": false,
+            "at": 496.5
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "code": false,
+            "at": 496.70000000298023
+          },
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "code": true,
+            "at": 551.7999999970198
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": true,
+            "at": 551.9000000059605
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": true,
+            "at": 587.5
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "code": true,
+            "at": 587.5999999940395
+          }
+        ],
+        "positive": {
+          "observed": [
+            "parse",
+            "serialize",
+            "document-json",
+            "intent",
+            "hash",
+            "crypto-digest"
+          ],
+          "passed": true
+        },
+        "state": {
+          "sequence": 4,
+          "pending": false,
+          "phase": "applied",
+          "failed": false,
+          "epochChanging": false
+        }
+      },
+      "footer": {
+        "before": {
+          "height": 48,
+          "bottom": 689,
+          "root": 689,
+          "title": {
+            "x": 28,
+            "y": 65,
+            "width": 1071,
+            "height": 32,
+            "top": 65,
+            "right": 1099,
+            "bottom": 97,
+            "left": 28
+          },
+          "scroll": 0
+        },
+        "after": {
+          "height": 48,
+          "bottom": 689,
+          "root": 689,
+          "title": {
+            "x": 28,
+            "y": 65,
+            "width": 1071,
+            "height": 32,
+            "top": 65,
+            "right": 1099,
+            "bottom": 97,
+            "left": 28
+          },
+          "scroll": 0
+        },
+        "keyboardScroll": true
+      },
+      "saveUndoRedo": true,
+      "explicitSend": true,
+      "lockUnlock": true,
+      "actualClose": true,
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "a5c2c02a9aedb0826104a3ab8596a6705c2dc569f37d7b0d9a890dc1211ae9af",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-bld2Ei",
+      "intentionalRestartCrash": false,
+      "commandTrace": [
+        "2026-12-05 16:11:34.357 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-05 16:11:34.359 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-12-05 16:11:34.741 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-12-05 16:11:34.742 [trace] Command 'redo' was handled by 'custom-editor'."
+      ],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "opping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-05T10:41:35.116Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-05T10:41:35.116Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-05T10:41:35.117Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-bld2Ei/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-bld2Ei/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-05T10:41:35.117Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-bld2Ei/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-05T10:41:35.117Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-bld2Ei/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-05T10:41:37.115Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1609919]: received exit event with code 0\n\u001b[90m[main 2026-12-05T10:41:37.115Z]\u001b[0m Extension host with pid 1609919 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-05T10:41:37.115Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-05T10:41:37.117Z]\u001b[0m IPC Object URL: Removed channel vscode:5784b63b-34b6-4eb3-bab7-9ba18b7ddd8c.\n\u001b[90m[main 2026-12-05T10:41:37.118Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-05T10:41:37.118Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1609884]: attempting to kill the process...\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1609884]: successfully killed the process\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-05T10:41:37.119Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-05T10:41:37.121Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1609884]: received exit event with code 0\n\u001b[90m[main 2026-12-05T10:41:37.121Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:43843/devtools/browser/615acd01-5eab-4647-b655-053f7400a2e3\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1609919) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+    }
+  ],
+  "failures": [],
+  "coordinator": {
+    "runId": "5431ee36-eac8-47bb-929f-ba4e31bca77f",
+    "inputFingerprint": "6433996fa7445970f63e3e87a502f0b7e4bc7302bfb1766de9eda5b2b91e159a",
+    "outputFingerprint": "fcdc32c045c6df79d8749bb0bda4de317dba572cd08aeb31610d46d3fa0b0491"
+  },
+  "limitations": "Linux owned private display. Native Chromium composition, not an OS IME engine or another platform. Procedure-entry instrumentation delegates to originals; production worker bytes remain unchanged. Real chat readiness and pending/crash lifecycle are additionally bound by the unchanged t10 current-source native reports."
+}

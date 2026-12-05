@@ -1,0 +1,30 @@
+{
+  "baseAssets": {
+    "scratch-editor/editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+    "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+    "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+  },
+  "observedEditorSha256": "a113d250a73dd7310527a4b1c838aea6ae921398f9845400b1d13170ffee421e",
+  "insertions": [
+    {
+      "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/scratch-markdown-codec.ts",
+      "sourceSha256": "312a30278d57d3d02f40076ac48fa52e36162398eb8bd6aadbb7af6e98a3f6c2",
+      "observedSha256": "6d6cf36addfdb1f9bceaac28ae68a8745fb6729c0b5e802aab55ec22bf6e1d95",
+      "probes": [
+        "intent",
+        "hash"
+      ]
+    },
+    {
+      "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/node_modules/@milkdown/transformer/lib/index.js",
+      "sourceSha256": "7e987ca39a967a800b237f1d9f1507dca31015d49ca008b83ec7d7ce0da549b9",
+      "observedSha256": "e22f14f8871693a743fa2deef62320574e016ee4504e0080df9ce111b939b74e",
+      "probes": [
+        "parse",
+        "serialize"
+      ]
+    }
+  ],
+  "scope": "Fixed test-only procedure-entry counters, original-call delegation, real Worker messages and native input clocks. No timer, result, source, schema or worker implementation substitution."
+}

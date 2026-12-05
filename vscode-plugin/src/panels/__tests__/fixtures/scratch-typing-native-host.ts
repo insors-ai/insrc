@@ -1,0 +1,155 @@
+import * as vscode from 'vscode';
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { registerScratchEditor } from '../../scratch-editor-native.js';
+import { createScratchStore } from '../../../chat/scratch-store.js';
+import { ScratchRecoveryStore } from '../../scratch-editor-recovery.js';
+import { ScratchLockPreference } from '../../scratch-editor-lock.js';
+import { nativeBrowserAction } from './scratch-native-cdp.js';
+import { nativeTypingSource, NATIVE_TYPING_BYTES } from './scratch-typing-native-corpus.js';
+import { scratchProofProbe } from './scratch-proof-probe.js';
+
+export function activate() {}
+export async function run() {
+  const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!, role = process.env['INSRC_NATIVE_ROLE']!, port = Number(process.env['INSRC_NATIVE_DEBUG_PORT']);
+  assert.ok(['rich', 'dense', 'ui'].includes(role)); assert.equal(process.env['INSRC_NATIVE_PRIVATE_DISPLAY'], '1');
+  const corpus = role === 'ui' ? undefined : await nativeTypingSource(role as 'rich' | 'dense');
+  const source = corpus?.source ?? '# Native UI\n\nSelectable body.\n\n```typescript\nconst value = 1;\n```\n';
+  const store = createScratchStore({ root: join(root, role, 'scratches') }), recovery = new ScratchRecoveryStore(join(root, role, 'recovery'));
+  const proof = scratchProofProbe(() => performance.now()), warnings: string[] = [], selections: string[] = [], timings: unknown[] = [];
+  let stored = false;
+  const workspace = new Proxy(vscode.workspace, { get(target, key) {
+    if (key === 'applyEdit') return async (...args: Parameters<typeof target.applyEdit>) => { const start = performance.now(); try { return await target.applyEdit(...args); } finally { timings.push({ kind: 'native-apply', start, elapsedMs: performance.now() - start }); } };
+    return Reflect.get(target, key, target);
+  } });
+  const api = new Proxy(vscode, { get(target, key) { return key === 'workspace' ? workspace : Reflect.get(target, key, target); } });
+  const host = registerScratchEditor({ api, extensionPath: process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!, store, recovery,
+    preference: new ScratchLockPreference({ get: <T>() => stored as T, update: async (_key, value) => { stored = value as boolean; } }),
+    warn: message => warnings.push(message), sendSelection: async (text, assertCurrent) => { assertCurrent(); selections.push(text); } });
+  const selector = '.scratch-pane .ProseMirror';
+  const observe = async (target: string, expression: string) => (await nativeBrowserAction(port, target, { mode: 'observe', timeoutMs: 90000, expression })).value;
+  const act = (target: string, options: Parameters<typeof nativeBrowserAction>[2]) => nativeBrowserAction(port, target, { timeoutMs: 90000, ...options });
+  const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 90000) => {
+    const end = Date.now() + ms; while (!await check()) { assert.ok(Date.now() < end, label); await new Promise(r => setTimeout(r, 20)); }
+  };
+  let document: vscode.TextDocument | undefined, result: Record<string, any> = { passed: false, role, vscode: vscode.version, privateDisplay: true, corpus: corpus && { ...corpus, source: undefined }, warnings, proof: proof.events, timings, selections }, failure: unknown;
+  try {
+    await writeFile(join(root, `${role}-original.md`), source);
+    const note = await store.createScratch(`Native typing ${role}`, source), path = await store.resolveScratch(note.id), uri = vscode.Uri.file(path.filePath);
+    const opening = performance.now(); await host.openDocument(note.id); result['openMs'] = performance.now() - opening;
+    document = await vscode.workspace.openTextDocument(uri); assert.equal(document.getText(), source); assert.equal(document.isDirty, false);
+    if ((await vscode.commands.getCommands(true)).includes('notifications.clearAll')) await vscode.commands.executeCommand('notifications.clearAll');
+    result['positive'] = await act(selector, { expression: 'return globalThis.__scratchNativeTypingTrace.install();' });
+    assert.equal(result['positive'].passed, true); assert.equal(document.getText(), source, 'Counter controls never edit the source');
+    if (corpus) {
+      await observe(selector, 'globalThis.__scratchNativeTypingTrace.collect=true;return true;');
+      for (let id = 1; id <= 20; id++) {
+        await until(async () => { const state = await observe(selector, 'return globalThis.__scratchNativeTypingTrace.inspect().state;'); return !state.epochChanging && !state.pending && !state.failed; }, 'Native epoch accepts the next edit');
+        await act(selector, { expression: `el.focus();const node=document.createTreeWalker(el.querySelector('p'),NodeFilter.SHOW_TEXT).nextNode();const r=document.createRange();r.setStart(node,0);r.setEnd(node,1);getSelection().removeAllRanges();getSelection().addRange(r);return true;`, text: id % 2 ? 'x' : 'y', profilePath: join(root, `${role}-input-${id}.cpuprofile`),
+          afterInputExpression: 'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));' });
+        await until(async () => { const sample = (await observe(selector, 'return globalThis.__scratchNativeTypingTrace.inspect();')).samples[id - 1]; return Number.isFinite(sample?.ackMs) && Number.isFinite(sample?.renderMs); }, 'Exact native acknowledgement for edit ' + id);
+        assert.equal(Buffer.byteLength(document.getText()), NATIVE_TYPING_BYTES);
+        const body = source.indexOf('Editable body'); assert.equal(document.getText().slice(body, body + 1), id % 2 ? 'x' : 'y');
+      }
+      const trace = await observe(selector, 'globalThis.__scratchNativeTypingTrace.collect=false;return globalThis.__scratchNativeTypingTrace.inspect();');
+      assert.equal(trace.samples.length, 20);
+      for (const sample of trace.samples) {
+        assert.ok(sample.trusted && sample.focused && sample.visibility === 'visible');
+        assert.ok(Number.isFinite(sample.receiptMs) && sample.receiptMs < sample.compileMs && sample.compileMs >= 2000);
+        assert.deepEqual(trace.calls.filter((call: any) => call.at >= sample.started && call.at < sample.started + sample.compileMs && ['parse', 'serialize', 'intent', 'hash', 'document-json', 'proof'].includes(call.kind)), [], 'No full main-thread procedure/proof before the actual two-second idle compilation');
+        assert.deepEqual(trace.calls.filter((call: any) => call.at >= sample.started && call.at < sample.started + sample.compileMs && call.kind === 'crypto-digest' && call.bytes >= NATIVE_TYPING_BYTES), [], 'No alternate full-source WebCrypto digest on the input path');
+      }
+      assert.equal(trace.messages.filter((message: any) => message.type === 'compile').length, 20);
+      assert.ok(trace.messages.filter((message: any) => message.type === 'validate').length >= 20);
+      const render = trace.samples.map((s: any) => s.renderMs).sort((a: number, b: number) => a - b), processing = trace.samples.map((s: any) => s.ackMs - s.compileMs).sort((a: number, b: number) => a - b);
+      const medianRenderMs = (render[9] + render[10]) / 2;
+      result = { ...result, trace, medianRenderMs, p95ProcessingMs: processing[18], renderBoundMs: 150, deliberateIdleMs: 2000, bytes: Buffer.byteLength(source) };
+      assert.equal(await readFile(path.filePath, 'utf8'), source, 'Typing does not implicitly save the file');
+      await act(selector, { keys: [{ key: 's', ctrl: true }] }); await until(() => !document!.isDirty, 'Explicit native Save');
+      assert.equal(await readFile(path.filePath, 'utf8'), document.getText());
+      assert.ok(medianRenderMs <= 150, `Original render bound exceeded: ${medianRenderMs}ms`);
+    } else {
+      const cursor = async () => {
+        let value: any;
+        await until(async () => {
+          value = await observe(selector, `const port=el.closest('.scratch-content').getBoundingClientRect(),range=getSelection()?.rangeCount?getSelection().getRangeAt(0).getBoundingClientRect():null;
+            const visible=[...document.querySelectorAll('.prosemirror-virtual-cursor,.cm-cursor')].filter(c=>{const s=getComputedStyle(c),r=c.getBoundingClientRect();return c.checkVisibility({checkVisibilityCSS:true})&&Number(s.opacity)>0&&r.width>0&&r.height>0;});
+            const token=getComputedStyle(el).getPropertyValue('--vscode-editorCursor-foreground').trim()||getComputedStyle(el).color,p=document.createElement('span');p.style.color=token;
+            return {rects:visible.map(c=>c.getBoundingClientRect().toJSON()),colors:visible.map(c=>getComputedStyle(c).borderLeftColor),expected:p.style.color,native:getComputedStyle(document.activeElement).caretColor,port:port.toJSON(),range:range?.toJSON()};`);
+          // CodeMirror measures its cursor in a later animation frame. Observe
+          // that real paint, rather than comparing its previous-frame cursor
+          // to the already-updated DOM selection immediately after input.
+          const rect = value.rects[0];
+          return value.rects.length === 1 && value.range && Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3;
+        }, 'One blink-visible native cursor at the current insertion point', 3000);
+        result['lastCursor'] = value;
+        assert.deepEqual(value.colors, [value.expected]); assert.equal(value.native, 'rgba(0, 0, 0, 0)');
+        const rect = value.rects[0]; assert.ok(rect.top >= value.port.top - 1 && rect.bottom <= value.port.bottom + 1);
+        assert.ok(Math.abs(rect.left - value.range.left) <= 3 && Math.abs(rect.top - value.range.top) <= 3);
+        return value;
+      };
+      const carets: unknown[] = []; result['carets'] = carets;
+      for (const target of ['.ProseMirror > p', '.cm-content']) {
+        result['uiStep'] = target + ': ordinary typing';
+        await act(target, { click: true, keys: [{ key: 'End' }], text: 'x' }); carets.push(await cursor());
+        result['uiStep'] = target + ': composition';
+        await act(target, { imeText: '文' }); carets.push(await cursor());
+        result['uiStep'] = target + ': composition commit';
+        await act(target, { text: '文' }); carets.push(await cursor());
+      }
+      await until(() => document!.getText().includes('文') && document!.getText().split('文').length === 3, 'Both native IME commits reach source');
+      const geometry = 'const r=el.querySelector(".scratch-message-rail").getBoundingClientRect(),p=el.querySelector(".scratch-content"),h=el.querySelector("h1").getBoundingClientRect();return {height:r.height,bottom:r.bottom,root:el.getBoundingClientRect().bottom,title:h.toJSON(),scroll:p.scrollTop};';
+      const before = await observe('.scratch-pane', geometry);
+      await observe(selector, `globalThis.__scratchNativeTypingTrace.pane.actionError('Long native diagnostic. '.repeat(300));return true;`);
+      const after = await observe('.scratch-pane', geometry); assert.deepEqual(after, before); assert.equal(after.height, 48); assert.equal(after.bottom, after.root);
+      await act('.scratch-message-rail', { click: true, keys: [{ key: 'PageDown' }] });
+      await until(async () => await observe('.scratch-message-rail', 'return el.scrollTop>0&&document.activeElement===el;'), 'Long native footer is keyboard scrollable');
+      await act('.ProseMirror > p', { click: true, keys: [{ key: 's', ctrl: true }] }); await until(() => !document!.isDirty, 'Native UI Save');
+      const saved = document.getText(); await act(selector, { keys: [{ key: 'z', ctrl: true }] }); await until(() => document!.getText() !== saved, 'Native document Undo');
+      await act(selector, { keys: [{ key: 'Z', ctrl: true, shift: true }] }); await until(() => document!.getText() === saved, 'Native document Redo');
+      await until(async () => { const state = await observe(selector, 'return globalThis.__scratchNativeTypingTrace.inspect().state;'); return !state.epochChanging && !state.pending && !state.failed; }, 'Renderer acknowledges native Redo before a new selection');
+      result['uiStep'] = 'native keyboard selection and explicit Send';
+      await act('.ProseMirror > p', { click: true, keys: [{ key: 'Home' }, ...Array.from({ length: 3 }, () => ({ key: 'ArrowRight', shift: true }))] });
+      await until(async () => await observe(selector, 'return getSelection().toString();') === 'Sel', 'Exact native keyboard selection');
+      result['sendSelection'] = await observe(selector, 'return {text:getSelection().toString(),phase:globalThis.__scratchNativeTypingTrace.inspect().state};');
+      await act('.scratch-selection-send', { click: true }); await until(() => selections.length === 1, 'Explicit native Send'); assert.deepEqual(selections, ['Sel']);
+      await act('.scratch-lock-toggle', { click: true }); await until(async () => stored === true && await observe('.scratch-lock-toggle', 'return el.title==="Unlock scratchpad"&&el.getAttribute("aria-busy")==="false";'), 'Native lock acknowledgement');
+      assert.equal(await observe(selector, 'return el.getAttribute("contenteditable");'), 'false');
+      // CodeMirror readOnly deliberately preserves focus/selection and its
+      // contenteditable surface. Qualify refusal of real input, not an
+      // incorrect DOM-attribute assumption about its public readOnly facet.
+      const lockedSource = document.getText(), lockedVersion = document.version, lockedCode = await observe('.cm-content', 'return el.textContent;');
+      await act('.cm-content', { click: true, inputGuard: 'focus', text: 'FORBIDDEN', afterInputExpression: 'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));' });
+      assert.equal(await observe('.cm-content', 'return el.textContent;'), lockedCode); assert.equal(document.getText(), lockedSource); assert.equal(document.version, lockedVersion);
+      await act('.scratch-lock-toggle', { click: true }); await until(async () => stored === false && await observe(selector, 'return el.getAttribute("contenteditable")==="true";'), 'Native unlock');
+      await act('.ProseMirror > p', { click: true, keys: [{ key: 's', ctrl: true }] }); await until(() => !document!.isDirty, 'Save before actual close');
+      const trace = await observe(selector, 'return globalThis.__scratchNativeTypingTrace.inspect();');
+      // Chromium's Input.insertText commits an active protocol composition with
+      // an untrusted compositionend. Require genuine start/update and retain
+      // that end flag, matching the existing native CodeMirror IME probe.
+      for (const code of [false, true]) {
+        for (const type of ['compositionstart', 'compositionupdate']) assert.ok(trace.compositions.some((e: any) => e.type === type && e.code === code && e.trusted));
+        assert.ok(trace.compositions.some((e: any) => e.type === 'compositionend' && e.code === code));
+      }
+      await act(selector, { mode: 'observe', screenshot: join(root, 'ui.png') });
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+      await until(() => !(vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof vscode.TabInputCustom), 'Actual native editor close');
+      result = { ...result, trace, carets, footer: { before, after, keyboardScroll: true }, saveUndoRedo: true, explicitSend: true, lockUnlock: true, actualClose: true };
+    }
+    result['passed'] = true;
+  } catch (error) {
+    failure = error; result['error'] = String(error); result['stack'] = error instanceof Error ? error.stack : undefined;
+    try {
+      result['trace'] = await observe(selector, 'return globalThis.__scratchNativeTypingTrace.inspect();');
+      result['status'] = await observe('.scratch-message-rail', 'return el.textContent;');
+      result['nativeDocument'] = document && { bytes: Buffer.byteLength(document.getText()), dirty: document.isDirty, text: corpus ? undefined : document.getText() };
+      await act(selector, { mode: 'observe', screenshot: join(root, `${role}-failure.png`) });
+    } catch (diagnosticError) { result['diagnosticError'] = String(diagnosticError); }
+  }
+  finally {
+    try { await host.dispose(); } catch (error) { failure ??= error; result['passed'] = false; result['disposeError'] = String(error); }
+    proof.dispose(); await writeFile(join(root, `${role}.json`), JSON.stringify(result, null, 2));
+  }
+  if (failure) throw failure;
+}

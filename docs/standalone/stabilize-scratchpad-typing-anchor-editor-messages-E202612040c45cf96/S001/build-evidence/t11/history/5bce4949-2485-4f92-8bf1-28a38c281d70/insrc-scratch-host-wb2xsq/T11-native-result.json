@@ -1,0 +1,735 @@
+{
+  "passed": false,
+  "role": "ui",
+  "version": "1.148.0",
+  "tools": {
+    "code": "ddb31f390f7a0bddfec09a731ab7e7fce974fe47bd85460c93a37325afb34a67",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9"
+  },
+  "sourceHashes": {
+    "scratch-typing-native-host.ts": "64d82837054b7d5826ca9df1b14a7c51e76e3efe94832dcb25b9a178346e945a",
+    "scratch-typing-native-assets.ts": "229f8b191ce381fa67c88b1c212c076c41b26056c9bed8340840162358fa12d3",
+    "scratch-typing-native-corpus.ts": "ea6a0b403cb17853e326d098b0a2bb4e65870106bcabbb404ee09f6813124cae",
+    "scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
+    "scratch-native-cdp.ts": "93008b690a75e88a50655eb9189812e2fd794c16a8eaa4dc4e718cf3452e62f0",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac"
+  },
+  "probe": {
+    "baseAssets": {
+      "scratch-editor/editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+      "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+      "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "observedEditorSha256": "15227db401aefc176e3abc115f65e1d88f764f007b0c0aaeff470d4e147cd6f3",
+    "insertions": [
+      {
+        "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/scratch-markdown-codec.ts",
+        "sourceSha256": "312a30278d57d3d02f40076ac48fa52e36162398eb8bd6aadbb7af6e98a3f6c2",
+        "observedSha256": "6d6cf36addfdb1f9bceaac28ae68a8745fb6729c0b5e802aab55ec22bf6e1d95",
+        "probes": [
+          "intent",
+          "hash"
+        ]
+      },
+      {
+        "file": "/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/node_modules/@milkdown/transformer/lib/index.js",
+        "sourceSha256": "7e987ca39a967a800b237f1d9f1507dca31015d49ca008b83ec7d7ce0da549b9",
+        "observedSha256": "e22f14f8871693a743fa2deef62320574e016ee4504e0080df9ce111b939b74e",
+        "probes": [
+          "parse",
+          "serialize"
+        ]
+      }
+    ],
+    "scope": "Fixed test-only procedure-entry counters, original-call delegation, real Worker messages and native input clocks. No timer, result, source, schema or worker implementation substitution."
+  },
+  "results": [
+    {
+      "passed": false,
+      "role": "ui",
+      "vscode": "1.148.0",
+      "privateDisplay": true,
+      "warnings": [],
+      "proof": [
+        {
+          "phase": "discard",
+          "at": 1229.056334
+        },
+        {
+          "phase": "discard",
+          "at": 1245.500854
+        },
+        {
+          "phase": "discard",
+          "at": 1287.74025
+        },
+        {
+          "phase": "discard",
+          "at": 1322.289875
+        },
+        {
+          "phase": "discard",
+          "at": 3360.551862
+        },
+        {
+          "phase": "start",
+          "at": 3362.432487,
+          "identity": {
+            "paneSessionId": "ca63b13a-5050-4941-96c4-dabb799f564a",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          }
+        },
+        {
+          "phase": "result",
+          "at": 3374.362577,
+          "identity": {
+            "paneSessionId": "ca63b13a-5050-4941-96c4-dabb799f564a",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "accept",
+          "at": 3376.004869,
+          "identity": {
+            "paneSessionId": "ca63b13a-5050-4941-96c4-dabb799f564a",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "discard",
+          "at": 3378.506328
+        },
+        {
+          "phase": "confirm",
+          "at": 3380.258494,
+          "identity": {
+            "paneSessionId": "ca63b13a-5050-4941-96c4-dabb799f564a",
+            "draftSeq": 4,
+            "editId": "edit_4",
+            "baseVersion": 1,
+            "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+          },
+          "allowed": true,
+          "requestId": 1
+        },
+        {
+          "phase": "invalidate",
+          "at": 3918.641842
+        },
+        {
+          "phase": "invalidate",
+          "at": 4301.829872
+        }
+      ],
+      "timings": [
+        {
+          "kind": "native-apply",
+          "start": 3376.291943,
+          "elapsedMs": 3.844644999999673
+        }
+      ],
+      "selections": [],
+      "openMs": 628.719706,
+      "positive": {
+        "observed": [
+          "parse",
+          "serialize",
+          "document-json",
+          "intent",
+          "hash"
+        ],
+        "passed": true
+      },
+      "carets": [
+        {
+          "rects": [
+            {
+              "x": 190.75,
+              "y": 131,
+              "width": 2,
+              "height": 19,
+              "top": 131,
+              "right": 192.75,
+              "bottom": 150,
+              "left": 190.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 191.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 191.75,
+            "bottom": 150,
+            "left": 191.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 206.75,
+              "y": 131,
+              "width": 2,
+              "height": 19,
+              "top": 131,
+              "right": 208.75,
+              "bottom": 150,
+              "left": 206.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 207.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 207.75,
+            "bottom": 150,
+            "left": 207.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 206.75,
+              "y": 130.875,
+              "width": 2,
+              "height": 18.96875,
+              "top": 130.875,
+              "right": 208.75,
+              "bottom": 149.84375,
+              "left": 206.75
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 207.75,
+            "y": 131,
+            "width": 0,
+            "height": 19,
+            "top": 131,
+            "right": 207.75,
+            "bottom": 150,
+            "left": 207.75
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 248.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 249.875,
+              "bottom": 225,
+              "left": 248.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 249.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 249.453125,
+            "bottom": 225,
+            "left": 249.453125
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 264.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 265.875,
+              "bottom": 225,
+              "left": 264.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 265.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 265.453125,
+            "bottom": 225,
+            "left": 265.453125
+          }
+        },
+        {
+          "rects": [
+            {
+              "x": 264.875,
+              "y": 206,
+              "width": 1,
+              "height": 19,
+              "top": 206,
+              "right": 265.875,
+              "bottom": 225,
+              "left": 264.875
+            }
+          ],
+          "colors": [
+            "rgb(187, 190, 191)"
+          ],
+          "expected": "rgb(187, 190, 191)",
+          "native": "rgba(0, 0, 0, 0)",
+          "port": {
+            "x": 12,
+            "y": 53,
+            "width": 1103,
+            "height": 588,
+            "top": 53,
+            "right": 1115,
+            "bottom": 641,
+            "left": 12
+          },
+          "range": {
+            "x": 265.453125,
+            "y": 206,
+            "width": 0,
+            "height": 19,
+            "top": 206,
+            "right": 265.453125,
+            "bottom": 225,
+            "left": 265.453125
+          }
+        }
+      ],
+      "uiStep": ".cm-content: composition commit",
+      "lastCursor": {
+        "rects": [
+          {
+            "x": 264.875,
+            "y": 206,
+            "width": 1,
+            "height": 19,
+            "top": 206,
+            "right": 265.875,
+            "bottom": 225,
+            "left": 264.875
+          }
+        ],
+        "colors": [
+          "rgb(187, 190, 191)"
+        ],
+        "expected": "rgb(187, 190, 191)",
+        "native": "rgba(0, 0, 0, 0)",
+        "port": {
+          "x": 12,
+          "y": 53,
+          "width": 1103,
+          "height": 588,
+          "top": 53,
+          "right": 1115,
+          "bottom": 641,
+          "left": 12
+        },
+        "range": {
+          "x": 265.453125,
+          "y": 206,
+          "width": 0,
+          "height": 19,
+          "top": 206,
+          "right": 265.453125,
+          "bottom": 225,
+          "left": 265.453125
+        }
+      },
+      "sendSelection": {
+        "text": "",
+        "phase": {
+          "sequence": 4,
+          "pending": false,
+          "phase": "applied",
+          "failed": false,
+          "epochChanging": false
+        }
+      },
+      "error": "Error: Native selector not found: .scratch-selection-send",
+      "stack": "Error: Native selector not found: .scratch-selection-send\n\tat nativeBrowserAction (/tmp/insrc-scratch-host-wb2xsq/extension/out/fixture.cjs:62566:11)\n\tat async Object.run2 (/tmp/insrc-scratch-host-wb2xsq/extension/out/fixture.cjs:129402:7)",
+      "trace": {
+        "calls": [
+          {
+            "kind": "parse",
+            "at": 311.6000000014901,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 316.5,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 449.6000000014901,
+            "phase": "opening"
+          },
+          {
+            "kind": "serialize",
+            "at": 450.1000000014901,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 451.20000000298023,
+            "phase": "opening"
+          },
+          {
+            "kind": "hash",
+            "at": 451.20000000298023,
+            "phase": "opening"
+          },
+          {
+            "kind": "parse",
+            "at": 507.1000000014901,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "serialize",
+            "at": 507.6000000014901,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "document-json",
+            "at": 507.79999999701977,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "intent",
+            "at": 507.8999999985099,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "hash",
+            "at": 507.8999999985099,
+            "phase": "positive-control"
+          },
+          {
+            "kind": "compile",
+            "at": 2654.5,
+            "phase": "waiting"
+          },
+          {
+            "kind": "proof",
+            "at": 2658.5,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3223.89999999851,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "serialize",
+            "at": 3224.5,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3227.39999999851,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3607,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "serialize",
+            "at": 3607.60000000149,
+            "phase": "idle-work"
+          },
+          {
+            "kind": "parse",
+            "at": 3610.7999999970198,
+            "phase": "idle-work"
+          }
+        ],
+        "samples": [],
+        "messages": [
+          {
+            "type": "begin",
+            "at": 453.29999999701977
+          },
+          {
+            "type": "mirror",
+            "at": 528
+          },
+          {
+            "type": "mirror",
+            "at": 544.6000000014901
+          },
+          {
+            "type": "mirror",
+            "at": 586.7000000029802
+          },
+          {
+            "type": "mirror",
+            "at": 621.1000000014901
+          },
+          {
+            "type": "compile",
+            "at": 2654.5,
+            "sequence": 4
+          },
+          {
+            "type": "validate",
+            "at": 2658.5
+          },
+          {
+            "type": "begin",
+            "at": 2687.89999999851
+          },
+          {
+            "type": "begin",
+            "at": 3232.89999999851
+          },
+          {
+            "type": "begin",
+            "at": 3614.2999999970198
+          }
+        ],
+        "inputs": [
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 523.7000000029802
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 539.7000000029802
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 554.3999999985099
+          },
+          {
+            "type": "insertText",
+            "trusted": true,
+            "composing": false,
+            "at": 582.3999999985099
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 617.8999999985099
+          },
+          {
+            "type": "insertCompositionText",
+            "trusted": true,
+            "composing": true,
+            "at": 653.1000000014901
+          }
+        ],
+        "compositions": [
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "code": false,
+            "at": 539.3999999985099
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": false,
+            "at": 539.6000000014901
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": false,
+            "at": 554.2999999970198
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "code": false,
+            "at": 554.5
+          },
+          {
+            "type": "compositionstart",
+            "trusted": true,
+            "code": true,
+            "at": 617.7999999970198
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": true,
+            "at": 617.8999999985099
+          },
+          {
+            "type": "compositionupdate",
+            "trusted": true,
+            "code": true,
+            "at": 653.1000000014901
+          },
+          {
+            "type": "compositionend",
+            "trusted": false,
+            "code": true,
+            "at": 653.2000000029802
+          }
+        ],
+        "positive": {
+          "observed": [
+            "parse",
+            "serialize",
+            "document-json",
+            "intent",
+            "hash"
+          ],
+          "passed": true
+        },
+        "state": {
+          "sequence": 4,
+          "pending": false,
+          "phase": "applied",
+          "failed": false,
+          "epochChanging": false
+        }
+      },
+      "status": "",
+      "nativeDocument": {
+        "bytes": 74,
+        "dirty": false,
+        "text": "# Native UI\n\nSelectable body.x文\n\n```typescript\nconst value = 1;x文\n```\n"
+      },
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "c1ef2cb4ae5e01cb8a499827159cb5e18cd1a621df00225f15f949ba7dc6e5bb",
+        "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+        "scratch-editor/editor.js": "15227db401aefc176e3abc115f65e1d88f764f007b0c0aaeff470d4e147cd6f3",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-wb2xsq",
+      "intentionalRestartCrash": false,
+      "commandTrace": [
+        "2026-12-05 16:04:08.124 [trace] Executing Command 'undo' which has 8 bound.",
+        "2026-12-05 16:04:08.127 [trace] Command 'undo' was handled by 'custom-editor'.",
+        "2026-12-05 16:04:08.509 [trace] Executing Command 'redo' which has 8 bound.",
+        "2026-12-05 16:04:08.510 [trace] Command 'redo' was handled by 'custom-editor'."
+      ],
+      "exitCode": -1,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "nWillShutdown - begin 'instanceLockfile'\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m storageMainService#onWillShutdown()\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m Lifecycle#onWillShutdown - begin 'applicationStorage'\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m Lifecycle#onWillShutdown - begin 'applicationSharedStorage'\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m Lifecycle#onWillShutdown - begin 'workspaceStorage'\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m Lifecycle#onWillShutdown - begin 'join.agentHost'\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1601527]: waiting to exit...\n\u001b[90m[main 2026-12-05T10:34:11.993Z]\u001b[0m Lifecycle#onWillShutdown - begin 'extHostStarter'\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m Lifecycle#onWillShutdown - end 'join.agentHost'\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m Lifecycle#onWillShutdown - end 'instanceLockfile'\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m StorageMainService: closed application storage\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationStorage'\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m StorageMainService: closed workspace storage (ext-dev)\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m Lifecycle#onWillShutdown - end 'workspaceStorage'\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-05T10:34:11.994Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-05T10:34:11.995Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-05T10:34:11.996Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-wb2xsq/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-wb2xsq/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-05T10:34:11.996Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-wb2xsq/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-05T10:34:11.996Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-wb2xsq/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\nDevTools listening on ws://127.0.0.1:40781/devtools/browser/86baab7a-1145-4ce3-81b6-760c1f07f6c6\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1601527) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\nError: Native selector not found: .scratch-selection-send\n\tat nativeBrowserAction (/tmp/insrc-scratch-host-wb2xsq/extension/out/fixture.cjs:62566:11)\n\tat async Object.run2 (/tmp/insrc-scratch-host-wb2xsq/extension/out/fixture.cjs:129402:7)\n"
+    }
+  ],
+  "failures": [
+    "ui: AssertionError [ERR_ASSERTION]: Error: Native selector not found: .scratch-selection-send\n\nfalse !== true\n"
+  ],
+  "coordinator": {
+    "runId": "5bce4949-2485-4f92-8bf1-28a38c281d70",
+    "inputFingerprint": "930fab6f667f858b7aed921c2153ee61d48889d066e5749c3a61987631d2b45b",
+    "outputFingerprint": "fcdc32c045c6df79d8749bb0bda4de317dba572cd08aeb31610d46d3fa0b0491"
+  },
+  "limitations": "Linux owned private display. Native Chromium composition, not an OS IME engine or another platform. Procedure-entry instrumentation delegates to originals; production worker bytes remain unchanged. Real chat readiness and pending/crash lifecycle are additionally bound by the unchanged t10 current-source native reports."
+}

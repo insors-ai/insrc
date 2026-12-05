@@ -1,0 +1,1319 @@
+
+DevTools listening on ws://127.0.0.1:42765/devtools/browser/f26c192a-da25-4abc-974f-5ec41100bd3d
+Warning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.
+[90m[main 2026-12-05T10:45:53.013Z][0m PolicyConfiguration#initialize
+[90m[main 2026-12-05T10:45:53.014Z][0m PolicyConfiguration#updatePolicyDefinitions [
+  'update.mode',
+  'update.channel',
+  'update.restartWhenIdle',
+  'update.showReleaseNotes',
+  'update.showReleaseHighlightsVideo',
+  'update.showPostInstallInfo',
+  'update.showOutdatedBuildReminder',
+  'update.titleBar',
+  'http.useLocalProxyConfiguration',
+  'http.electronFetch',
+  'http.proxy',
+  'http.proxyStrictSSL',
+  'http.proxyKerberosServicePrincipal',
+  'http.noProxy',
+  'http.proxyAuthorization',
+  'http.proxySupport',
+  'http.systemCertificates',
+  'http.systemCertificatesNode',
+  'http.experimental.systemCertificatesV2',
+  'http.fetchAdditionalSupport',
+  'http.webSocketAdditionalSupport',
+  'http.experimental.networkInterfaceCheckInterval',
+  'telemetry.telemetryLevel',
+  'telemetry.feedback.enabled',
+  'telemetry.enableTelemetry',
+  'extensions.allowed',
+  'chat.agentHost.ahpJsonlLoggingEnabled',
+  'chat.agentMerge.enabled',
+  'chat.agentMerge.addressReviews',
+  'chat.agentMerge.fixCI',
+  'chat.agentMerge.resolveConflicts',
+  'chat.agentMerge.mergePullRequest',
+  'chat.agentMerge.mergeMethod',
+  'chat.agentMerge.replyAttribution',
+  'chat.agentHost.multipleChatProviders.enabled',
+  'chat.agentHost.moveChats.enabled',
+  'chat.agentHost.experimental.titleGeneration',
+  'sessions.keepAwakeWhileWorking',
+  'chat.artifactIntegrations.enabled',
+  'chat.artifactTools.enabled',
+  'chat.artifactIntegrations.githubPullRequests.autoMarkReadyIgnoredChecks',
+  'chat.canvases.enabled',
+  'chat.agentHost.experimental.autoAttachPullRequests',
+  'chat.agentHost.experimental.markdownPlanRichLinks',
+  'chat.copilot.modelRouter.enabled',
+  'chat.agentHost.experimental.overlapProviderPreparation',
+  'chat.agentHost.experimental.prewarmSessions',
+  'chat.agentHost.mcpSkills.enabled',
+  'chat.experimental.workspaceSnapshot',
+  'chat.agentHost.agentOrchestrationLimits',
+  'chat.agentHost.sessionModelOptions',
+  'chat.agentHost.systemProxy.enabled',
+  'chat.agentHost.githubMcpServer.enabled',
+  'chat.agentHost.computerUse.enabled',
+  'chat.agentHost.browserUse.enabled',
+  'chat.agentHost.experimental.mcpToolRouting',
+  'chat.agentHost.claudeAgent.enabled',
+  'chat.agentHost.byokModels.enabled',
+  'chat.agentHost.codexAgent.enabled',
+  'chat.agentHost.otel.enabled',
+  'chat.agentHost.otel.exporterType',
+  'chat.agentHost.otel.otlpEndpoint',
+  'chat.agentHost.otel.captureContent',
+  'chat.agentHost.otel.outfile',
+  'chat.agentHost.otel.dbSpanExporter.enabled',
+  'update.enableEarlyStaging',
+  'update.enableWindowsBackgroundUpdates',
+  'update.enableEarlyStaging',
+  'chat.agentHost.codexAgent.sdkRoot',
+  'chat.agentHost.codexAgent.codexHome',
+  'chat.agentHost.codexAgent.binaryArgs',
+  'chat.agentHost.otel.otlpProtocol',
+  'chat.agentHost.otel.captureIdentity',
+  'chat.agentHost.otel.serviceName',
+  'chat.agentHost.otel.resourceAttributes',
+  'chat.agentHost.otel.headers'
+]
+[90m[main 2026-12-05T10:45:53.017Z][0m [File Watcher (node.js)] Request to start watching: /etc/vscode/policy.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/etc/github-copilot/managed-settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-KrlHkY/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:53.018Z][0m PolicyConfiguration#update [
+  'update.mode',
+  'update.restartWhenIdle',
+  'telemetry.telemetryLevel',
+  'telemetry.feedback.enabled',
+  'extensions.allowed',
+  'chat.canvases.enabled',
+  'chat.agentHost.claudeAgent.enabled',
+  'chat.agentHost.codexAgent.enabled',
+  'chat.agentHost.otel.enabled',
+  'chat.agentHost.otel.exporterType',
+  'chat.agentHost.otel.otlpEndpoint',
+  'chat.agentHost.otel.captureContent',
+  'chat.agentHost.otel.outfile',
+  'chat.agentHost.otel.otlpProtocol',
+  'chat.agentHost.otel.captureIdentity',
+  'chat.agentHost.otel.serviceName',
+  'chat.agentHost.otel.resourceAttributes',
+  'chat.agentHost.otel.headers'
+]
+[90m[main 2026-12-05T10:45:53.018Z][0m [File Watcher (node.js)] ignoring a path for watching who's stat info failed to resolve: /etc/vscode/policy.json (error: Error: ENOENT: no such file or directory, stat '/etc/vscode/policy.json')
+[90m[main 2026-12-05T10:45:53.018Z][0m [File Watcher (node.js)] starting fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)
+[90m[main 2026-12-05T10:45:53.018Z][0m [File Watcher (node.js)] ignoring a path for watching who's stat info failed to resolve: /etc/github-copilot/managed-settings.json (error: Error: ENOENT: no such file or directory, stat '/etc/github-copilot/managed-settings.json')
+[90m[main 2026-12-05T10:45:53.018Z][0m [File Watcher (node.js)] starting fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)
+[90m[main 2026-12-05T10:45:53.026Z][0m Starting VS Code
+[90m[main 2026-12-05T10:45:53.026Z][0m from: /usr/share/code/resources/app
+[90m[main 2026-12-05T10:45:53.026Z][0m args: {
+  _: [],
+  diff: false,
+  merge: false,
+  add: false,
+  remove: false,
+  goto: false,
+  'new-window': true,
+  'reuse-window': false,
+  agents: false,
+  wait: false,
+  'user-data-dir': '/tmp/insrc-scratch-host-KrlHkY/ui/profile',
+  help: false,
+  'extensions-dir': '/tmp/insrc-scratch-host-KrlHkY/ui/extensions',
+  'list-extensions': false,
+  'show-versions': false,
+  'pre-release': false,
+  'update-extensions': false,
+  version: false,
+  verbose: false,
+  log: [ 'trace' ],
+  status: false,
+  'prof-startup': false,
+  'no-cached-data': false,
+  'prof-v8-extensions': false,
+  'disable-extensions': true,
+  'disable-lcd-text': false,
+  'disable-gpu': true,
+  'disable-chromium-sandbox': false,
+  sandbox: false,
+  telemetry: false,
+  extensionDevelopmentPath: [ '/tmp/insrc-scratch-host-KrlHkY/extension' ],
+  extensionTestsPath: '/tmp/insrc-scratch-host-KrlHkY/extension/out/fixture.cjs',
+  'hidden-window': false,
+  debugRenderer: false,
+  'enable-smoke-test-driver': false,
+  'skip-sessions-welcome': false,
+  logExtensionHostCommunication: false,
+  'skip-release-notes': true,
+  'skip-welcome': true,
+  'disable-telemetry': false,
+  'disable-updates': false,
+  'share-secrets-with-agents-app': false,
+  transient: false,
+  'use-inmemory-secretstorage': false,
+  'disable-workspace-trust': false,
+  'disable-crash-reporter': false,
+  'skip-add-to-recently-opened': false,
+  'open-url': false,
+  'file-write': false,
+  'file-chmod': false,
+  force: false,
+  'do-not-sync': false,
+  'do-not-include-pack-dependencies': false,
+  trace: false,
+  'trace-memory-infra': false,
+  'preserve-env': false,
+  'force-user-env': false,
+  'force-disable-user-env': false,
+  'open-devtools': false,
+  'disable-gpu-sandbox': false,
+  '__enable-file-policy': false,
+  'enable-coi': false,
+  'enable-rdp-display-tracking': false,
+  'disable-layout-restore': false,
+  'disable-experiments': false,
+  'no-proxy-server': false,
+  'no-sandbox': true,
+  nolazy: false,
+  'force-device-scale-factor': '1',
+  'force-renderer-accessibility': false,
+  'ignore-certificate-errors': false,
+  'allow-insecure-localhost': false,
+  'disable-dev-shm-usage': false,
+  'profile-temp': false,
+  'ozone-platform': 'x11',
+  logsPath: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553'
+}
+[90m[main 2026-12-05T10:45:53.027Z][0m [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /usr/share/code/resources/app/node-compile-cache/main, active: /usr/share/code/resources/app/node-compile-cache/main/v24.22.1-x64-f7f3bcf2)
+[90m[main 2026-12-05T10:45:53.027Z][0m Resolving machine identifier...
+[90m[main 2026-12-05T10:45:53.027Z][0m Resolving SQM identifier...
+[90m[main 2026-12-05T10:45:53.027Z][0m Resolving devDevice identifier...
+[90m[main 2026-12-05T10:45:53.028Z][0m Resolved SQM identifier: 
+[90m[main 2026-12-05T10:45:53.044Z][0m Resolved machine identifier: b47dfb4f548dd1bb541fd0da2d711d101c672f51ada436b2f8b82b3980c8fb7d
+[90m[main 2026-12-05T10:45:53.045Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User'
+[90m[main 2026-12-05T10:45:53.046Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json'
+[90m[main 2026-12-05T10:45:53.077Z][0m Resolved devDevice identifier: 151f0c84-d439-4c99-9690-9c620d7bd9b9
+[90m[main 2026-12-05T10:45:53.077Z][0m Main->SharedProcess#connect
+[90m[main 2026-12-05T10:45:53.078Z][0m PolicyConfiguration#updatePolicyDefinitions [
+  'terminal.integrated.automationProfile.linux',
+  'terminal.integrated.automationProfile.osx',
+  'terminal.integrated.automationProfile.windows',
+  'terminal.integrated.agentHostProfile.linux',
+  'terminal.integrated.agentHostProfile.osx',
+  'terminal.integrated.agentHostProfile.windows',
+  'terminal.integrated.profiles.windows',
+  'terminal.integrated.profiles.osx',
+  'terminal.integrated.profiles.linux',
+  'terminal.integrated.useWslProfiles',
+  'terminal.integrated.inheritEnv',
+  'terminal.integrated.persistentSessionScrollback',
+  'terminal.integrated.showLinkHover',
+  'terminal.integrated.ignoreProcessNames'
+]
+[90m[main 2026-12-05T10:45:53.078Z][0m PolicyConfiguration#updatePolicyDefinitions [
+  'terminal.integrated.defaultProfile.linux',
+  'terminal.integrated.defaultProfile.osx',
+  'terminal.integrated.defaultProfile.windows'
+]
+[90m[main 2026-12-05T10:45:53.079Z][0m PolicyConfiguration#update []
+[90m[main 2026-12-05T10:45:53.079Z][0m PolicyConfiguration#update []
+[90m[main 2026-12-05T10:45:53.080Z][0m StorageMainService: creating application storage
+[90m[main 2026-12-05T10:45:53.080Z][0m StorageMainService: creating application shared storage
+[90m[main 2026-12-05T10:45:53.083Z][0m ElectronURLListener: waiting for window to be ready to handle URLs...
+[90m[main 2026-12-05T10:45:53.083Z][0m lifecycle (main): phase changed (value: 2)
+[90m[main 2026-12-05T10:45:53.083Z][0m windowsManager#open
+[90m[main 2026-12-05T10:45:53.083Z][0m windowsManager#open pathsToOpen [ [Object: null prototype] {} ]
+[90m[main 2026-12-05T10:45:53.084Z][0m windowsManager#doOpenEmpty {
+  restore: false,
+  remoteAuthority: undefined,
+  filesToOpen: undefined,
+  forceNewWindow: true
+}
+[90m[main 2026-12-05T10:45:53.085Z][0m IPC Object URL: Registered new channel vscode:04d977c0-a087-4bfd-a63f-1d9a67a50229.
+[90m[main 2026-12-05T10:45:53.085Z][0m window#validateWindowState: validating window state on 1 display(s) {
+  width: 1200,
+  height: 800,
+  mode: 1,
+  x: 40,
+  y: 50,
+  hasDefaultState: true
+}
+[90m[main 2026-12-05T10:45:53.085Z][0m window#validateWindowState: single monitor working area { x: 0, y: 0, width: 1280, height: 900 }
+[90m[main 2026-12-05T10:45:53.085Z][0m window#ctor: using window state {
+  width: 1200,
+  height: 800,
+  mode: 1,
+  x: 40,
+  y: 50,
+  hasDefaultState: true,
+  alwaysOnTop: undefined
+}
+[90m[main 2026-12-05T10:45:53.121Z][0m window#load: attempt to load window (id: 1)
+[90m[main 2026-12-05T10:45:53.124Z][0m windowsManager#open used window count 1 (workspacesToOpen: 0, foldersToOpen: 0, emptyToRestore: 0, maybeOpenEmptyWindow: true)
+[90m[main 2026-12-05T10:45:53.125Z][0m lifecycle (main): phase changed (value: 3)
+[90m[main 2026-12-05T10:45:53.126Z][0m resolveShellEnv(): running (macOS/Linux)
+[90m[main 2026-12-05T10:45:53.126Z][0m getUnixShellEnvironment#runAsNode undefined
+[90m[main 2026-12-05T10:45:53.126Z][0m getUnixShellEnvironment#noAttach undefined
+[90m[main 2026-12-05T10:45:53.126Z][0m getUnixShellEnvironment#env {
+  EGL_PLATFORM: 'wayland',
+  LESSOPEN: '| /usr/bin/lesspipe %s',
+  VSCODE_CWD: '/home/subho',
+  VSCODE_ESM_ENTRYPOINT: 'vs/workbench/api/node/extensionHostProcess',
+  CODEX_CI: '1',
+  USER: 'subho',
+  VSCODE_NLS_CONFIG: '{"userLocale":"en-us","osLocale":"c","resolvedLanguage":"en","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","locale":"en-us","availableLanguages":{},"regionalLocale":"en-us@posix"}',
+  npm_config_user_agent: 'npm/10.9.4 node/v22.22.1 linux x64 workspaces/false',
+  VSCODE_HANDLES_UNCAUGHT_ERRORS: 'true',
+  XDG_SESSION_TYPE: 'wayland',
+  npm_node_execpath: '/home/subho/.nvm/versions/node/v22.22.1/bin/node',
+  SHLVL: '0',
+  npm_config_noproxy: '',
+  HOME: '/tmp/insrc-scratch-host-KrlHkY/ui/home',
+  CHROME_DESKTOP: 'com.microsoft.VSCode.desktop',
+  DESKTOP_SESSION: 'ubuntu',
+  NVM_BIN: '/home/subho/.nvm/versions/node/v24.21.0/bin',
+  npm_package_json: '/tmp/.insrc/scratch-typing-qual-gutggcuq/package.json',
+  NVM_INC: '/home/subho/.nvm/versions/node/v24.21.0/include/node',
+  VSCODE_IPC_HOOK: '/run/user/1000/vscode-06134a0b-1.14-main.sock',
+  IM_CONFIG_ENTRY: 'profile',
+  npm_package_engines_node: '>=22.13.0',
+  GTK_MODULES: 'gail:atk-bridge',
+  PAGER: 'cat',
+  npm_config_target: '22.22.1',
+  npm_package_bin_insrc: 'scripts/insrc',
+  INSRC_NATIVE_TYPING_TESTS: '1',
+  TRIGGER_PATH: '/var/crash',
+  MANAGERPID: '6588',
+  LC_CTYPE: 'C.UTF-8',
+  npm_config_userconfig: '/home/subho/.npmrc',
+  npm_config_local_prefix: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  SYSTEMD_EXEC_PID: '10516',
+  NO_COLOR: '1',
+  DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
+  COLORTERM: '',
+  COLOR: '0',
+  NVM_DIR: '/home/subho/.nvm',
+  VSCODE_CRASH_REPORTER_PROCESS_TYPE: 'extensionHost',
+  DEBUGINFOD_URLS: 'https://debuginfod.ubuntu.com ',
+  WAYLAND_DISPLAY: 'wayland-0',
+  VSCODE_L10N_BUNDLE_LOCATION: '',
+  CODEX_TOOL_CALL_ID: 'exec-595535fc-a46f-40a2-a3d2-a34b24aad930',
+  LOGNAME: 'subho',
+  MANAGERPIDFDID: '74044',
+  JOURNAL_STREAM: '10:59367',
+  _: '/home/subho/.nvm/versions/node/v22.22.1/bin/npm',
+  npm_config_prefix: '/home/subho/.nvm/versions/node/v22.22.1',
+  npm_config_npm_version: '10.9.4',
+  MEMORY_PRESSURE_WATCH: '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/update-notifier-crash.service/memory.pressure',
+  XDG_SESSION_CLASS: 'user',
+  CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS: '1',
+  npm_config_runtime: 'node',
+  USERNAME: 'subho',
+  TERM: 'dumb',
+  npm_config_cache: '/home/subho/.npm',
+  GNOME_DESKTOP_SESSION_ID: 'this-is-deprecated',
+  FC_FONTATIONS: '1',
+  npm_config_node_gyp: '/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js',
+  PATH: '/tmp/insrc-scratch-host-KrlHkY/ui/url-handler:/home/subho/.nvm/versions/node/v22.22.1/bin:/tmp/.insrc/scratch-typing-qual-gutggcuq/node_modules/.bin:/tmp/.insrc/node_modules/.bin:/tmp/node_modules/.bin:/node_modules/.bin:/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/home/subho/.nvm/versions/node/v22.22.1/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/home/subho/.codex/tmp/arg0-linux/codex-arg0OMXElb:/home/subho/.local/bin:/home/subho/.opencode/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/bin:/home/subho/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts',
+  CODEX_VERSION: '0.174.0',
+  CODEX_SESSION_ID: '01a1e437-d25e-7d10-86a5-c884f35dd4cf',
+  INVOCATION_ID: 'fcc74eb5e36a41cdad4de462cf0240dd',
+  VSCODE_NODE_COMPILE_CACHE_ROOT: '/usr/share/code/resources/app/node-compile-cache',
+  NODE: '/home/subho/.nvm/versions/node/v22.22.1/bin/node',
+  npm_package_name: '@insrc/backend',
+  XDG_MENU_PREFIX: 'gnome-',
+  GNOME_SETUP_DISPLAY: 'unix:/tmp/.X11-unix/X1',
+  KUBECONFIG: '/home/subho/.kube/k3s-lab.yaml',
+  XDG_RUNTIME_DIR: '/run/user/1000',
+  DISPLAY: ':2',
+  npm_config_legacy_peer_deps: 'true',
+  NoDefaultCurrentDirectoryInExePath: '1',
+  LANG: 'C.UTF-8',
+  XDG_CURRENT_DESKTOP: 'InsrcQualification',
+  XMODIFIERS: '@im=ibus',
+  GH_PAGER: 'cat',
+  XDG_SESSION_DESKTOP: 'ubuntu',
+  XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.F8IWZ3',
+  LS_COLORS: 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.swp=00;90:*.tmp=00;90:*.dpkg-dist=00;90:*.dpkg-old=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:',
+  npm_lifecycle_script: 'node scripts/test-harness/run.mjs',
+  SSH_AUTH_SOCK: '/run/user/1000/gcr/ssh',
+  SHELL: '/bin/bash',
+  npm_package_version: '0.2.1',
+  npm_lifecycle_event: 'test',
+  QT_ACCESSIBILITY: '1',
+  GDMSESSION: 'ubuntu',
+  TRIGGER_UNIT: 'update-notifier-crash.path',
+  LESSCLOSE: '/usr/bin/lesspipe %s %s',
+  VSCODE_NODE_COMPILE_CACHE_KIND: 'main',
+  CODEX_THREAD_ID: '01a1e437-d25e-7d10-86a5-c884f35dd4cf',
+  GPG_AGENT_INFO: '/run/user/1000/gnupg/S.gpg-agent:0:1',
+  GIT_PAGER: 'cat',
+  QT_IM_MODULE: 'ibus',
+  npm_config_globalconfig: '/home/subho/.nvm/versions/node/v22.22.1/etc/npmrc',
+  npm_config_init_module: '/home/subho/.npm-init.js',
+  PWD: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  LC_ALL: 'C.UTF-8',
+  npm_execpath: '/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js',
+  CODEX_MANAGED_PACKAGE_ROOT: '/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex',
+  XDG_CONFIG_DIRS: '/etc/xdg/xdg-ubuntu:/etc/xdg',
+  VSCODE_CODE_CACHE_PATH: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedData/661626d0e72f97806550790a98fb87116c9db825',
+  XDG_DATA_DIRS: '/usr/share/ubuntu:/usr/share/gnome:/home/subho/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop',
+  XDG_SESSION_EXTRA_DEVICE_ACCESS: 'render:accel',
+  npm_config_global_prefix: '/home/subho/.nvm/versions/node/v22.22.1',
+  npm_command: 'test',
+  QT_IM_MODULES: 'wayland;ibus',
+  MEMORY_PRESSURE_WRITE: 'c29tZSAyMDAwMDAgMjAwMDAwMAA=',
+  MANPATH: '/home/subho/.nvm/versions/node/v24.21.0/share/man:',
+  CODEX_MANAGED_BY_NPM: '1',
+  VSCODE_PID: '1616005',
+  INIT_CWD: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  EDITOR: 'vi',
+  INSRC_TEST_RUN_ID: '7cff56a4-f532-46b4-bbcd-8765bb2ea414',
+  INSRC_TEST_ROOT: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  NODE_TEST_CONTEXT: 'child-v8',
+  INSRC_NATIVE_PRIVATE_DISPLAY: '1',
+  INSRC_NATIVE_OWNED_CODE: '1',
+  INSRC_NATIVE_NO_AI: '1',
+  INSRC_CODE_BIN: '/usr/share/code/code',
+  INSRC_NATIVE_ROLE: 'ui',
+  INSRC_NATIVE_DEBUG_PORT: '42765',
+  INSRC_NATIVE_FIXTURE_ROOT: '/tmp/insrc-scratch-host-KrlHkY',
+  INSRC_NATIVE_FIXTURE_EXTENSION: '/tmp/insrc-scratch-host-KrlHkY/extension',
+  BROWSER: '/tmp/insrc-scratch-host-KrlHkY/ui/url-handler/xdg-open',
+  INSRC_NATIVE_URL_LOG: '/tmp/insrc-scratch-host-KrlHkY/ui/external-urls.log',
+  ELECTRON_RUN_AS_NODE: '1',
+  ELECTRON_NO_ATTACH_CONSOLE: '1',
+  VSCODE_RESOLVING_ENVIRONMENT: '1'
+}
+[90m[main 2026-12-05T10:45:53.127Z][0m getUnixShellEnvironment#shell /bin/bash
+[90m[main 2026-12-05T10:45:53.127Z][0m getUnixShellEnvironment#spawn ["-i","-l","-c"] '/usr/share/code/code'  -p '"d314a0fe7c48" + JSON.stringify(process.env) + "d314a0fe7c48"'
+[90m[main 2026-12-05T10:45:53.134Z][0m [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[90m[main 2026-12-05T10:45:53.134Z][0m [shared storage] Initializing fallback application storage (path: in-memory)
+[90m[main 2026-12-05T10:45:53.140Z][0m [shared storage] Fallback application storage initialized with 3 items
+[90m[main 2026-12-05T10:45:53.152Z][0m resolveShellEnv(): running (macOS/Linux)
+[90m[main 2026-12-05T10:45:53.248Z][0m getUnixShellEnvironment#raw d314a0fe7c48{"SHELL":"/bin/bash","npm_command":"test","CODEX_MANAGED_PACKAGE_ROOT":"/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex","QT_ACCESSIBILITY":"1","VSCODE_NODE_COMPILE_CACHE_KIND":"main","npm_config_userconfig":"/home/subho/.npmrc","COLORTERM":"","XDG_CONFIG_DIRS":"/etc/xdg/xdg-ubuntu:/etc/xdg","npm_config_cache":"/home/subho/.npm","NVM_INC":"/home/subho/.nvm/versions/node/v24.21.0/include/node","XDG_MENU_PREFIX":"gnome-","GNOME_DESKTOP_SESSION_ID":"this-is-deprecated","QT_IM_MODULES":"wayland;ibus","INSRC_NATIVE_URL_LOG":"/tmp/insrc-scratch-host-KrlHkY/ui/external-urls.log","NODE":"/home/subho/.nvm/versions/node/v22.22.1/bin/node","CODEX_VERSION":"0.174.0","SSH_AUTH_SOCK":"/run/user/1000/gcr/ssh","INSRC_NATIVE_FIXTURE_ROOT":"/tmp/insrc-scratch-host-KrlHkY","TRIGGER_UNIT":"update-notifier-crash.path","MEMORY_PRESSURE_WRITE":"c29tZSAyMDAwMDAgMjAwMDAwMAA=","ELECTRON_RUN_AS_NODE":"1","COLOR":"0","npm_config_local_prefix":"/tmp/.insrc/scratch-typing-qual-gutggcuq","XMODIFIERS":"@im=ibus","DESKTOP_SESSION":"ubuntu","npm_config_globalconfig":"/home/subho/.nvm/versions/node/v22.22.1/etc/npmrc","EDITOR":"vi","GH_PAGER":"cat","GTK_MODULES":"gail:atk-bridge","PWD":"/tmp/.insrc/scratch-typing-qual-gutggcuq","XDG_SESSION_DESKTOP":"ubuntu","LOGNAME":"subho","XDG_SESSION_TYPE":"wayland","MANPATH":"/home/subho/.nvm/versions/node/v24.21.0/share/man:","VSCODE_ESM_ENTRYPOINT":"vs/workbench/api/node/extensionHostProcess","npm_config_init_module":"/home/subho/.npm-init.js","CODEX_MANAGED_BY_NPM":"1","INSRC_NATIVE_PRIVATE_DISPLAY":"1","GPG_AGENT_INFO":"/run/user/1000/gnupg/S.gpg-agent:0:1","SYSTEMD_EXEC_PID":"10516","VSCODE_CODE_CACHE_PATH":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedData/661626d0e72f97806550790a98fb87116c9db825","XAUTHORITY":"/run/user/1000/.mutter-Xwaylandauth.F8IWZ3","NoDefaultCurrentDirectoryInExePath":"1","NODE_TEST_CONTEXT":"child-v8","HOME":"/tmp/insrc-scratch-host-KrlHkY/ui/home","CODEX_SESSION_ID":"01a1e437-d25e-7d10-86a5-c884f35dd4cf","USERNAME":"subho","LANG":"C.UTF-8","LS_COLORS":"rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.swp=00;90:*.tmp=00;90:*.dpkg-dist=00;90:*.dpkg-old=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:","XDG_CURRENT_DESKTOP":"InsrcQualification","TRIGGER_PATH":"/var/crash","npm_package_version":"0.2.1","MEMORY_PRESSURE_WATCH":"/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/update-notifier-crash.service/memory.pressure","VSCODE_IPC_HOOK":"/run/user/1000/vscode-06134a0b-1.14-main.sock","WAYLAND_DISPLAY":"wayland-0","VSCODE_L10N_BUNDLE_LOCATION":"","INVOCATION_ID":"fcc74eb5e36a41cdad4de462cf0240dd","INSRC_NATIVE_DEBUG_PORT":"42765","npm_config_runtime":"node","MANAGERPID":"6588","INIT_CWD":"/tmp/.insrc/scratch-typing-qual-gutggcuq","CHROME_DESKTOP":"com.microsoft.VSCode.desktop","EGL_PLATFORM":"wayland","npm_lifecycle_script":"node scripts/test-harness/run.mjs","NVM_DIR":"/home/subho/.nvm","GNOME_SETUP_DISPLAY":"unix:/tmp/.X11-unix/X1","npm_config_npm_version":"10.9.4","LESSCLOSE":"/usr/bin/lesspipe %s %s","XDG_SESSION_CLASS":"user","INSRC_TEST_RUN_ID":"7cff56a4-f532-46b4-bbcd-8765bb2ea414","TERM":"dumb","npm_package_name":"@insrc/backend","INSRC_NATIVE_FIXTURE_EXTENSION":"/tmp/insrc-scratch-host-KrlHkY/extension","CODEX_THREAD_ID":"01a1e437-d25e-7d10-86a5-c884f35dd4cf","npm_config_prefix":"/home/subho/.nvm/versions/node/v22.22.1","LESSOPEN":"| /usr/bin/lesspipe %s","USER":"subho","GIT_PAGER":"cat","INSRC_CODE_BIN":"/usr/share/code/code","npm_package_bin_insrc":"scripts/insrc","DISPLAY":":2","CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS":"1","npm_lifecycle_event":"test","VSCODE_PID":"1616005","SHLVL":"0","PAGER":"cat","QT_IM_MODULE":"ibus","VSCODE_CWD":"/home/subho","INSRC_NATIVE_NO_AI":"1","MANAGERPIDFDID":"74044","npm_config_user_agent":"npm/10.9.4 node/v22.22.1 linux x64 workspaces/false","KUBECONFIG":"/home/subho/.kube/k3s-lab.yaml","NO_COLOR":"1","INSRC_NATIVE_TYPING_TESTS":"1","npm_execpath":"/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js","FC_FONTATIONS":"1","CODEX_CI":"1","LC_CTYPE":"C.UTF-8","VSCODE_CRASH_REPORTER_PROCESS_TYPE":"extensionHost","XDG_RUNTIME_DIR":"/run/user/1000","DEBUGINFOD_URLS":"https://debuginfod.ubuntu.com ","IM_CONFIG_ENTRY":"profile","INSRC_TEST_ROOT":"/tmp/.insrc/scratch-typing-qual-gutggcuq","npm_package_json":"/tmp/.insrc/scratch-typing-qual-gutggcuq/package.json","CODEX_TOOL_CALL_ID":"exec-595535fc-a46f-40a2-a3d2-a34b24aad930","LC_ALL":"C.UTF-8","npm_config_legacy_peer_deps":"true","ELECTRON_NO_ATTACH_CONSOLE":"1","JOURNAL_STREAM":"10:59367","npm_config_target":"22.22.1","XDG_DATA_DIRS":"/tmp/insrc-scratch-host-KrlHkY/ui/home/.local/share/flatpak/exports/share:/usr/share/ubuntu:/usr/share/gnome:/home/subho/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop","VSCODE_NODE_COMPILE_CACHE_ROOT":"/usr/share/code/resources/app/node-compile-cache","BROWSER":"/tmp/insrc-scratch-host-KrlHkY/ui/url-handler/xdg-open","npm_config_noproxy":"","PATH":"/tmp/insrc-scratch-host-KrlHkY/ui/url-handler:/home/subho/.nvm/versions/node/v22.22.1/bin:/tmp/.insrc/scratch-typing-qual-gutggcuq/node_modules/.bin:/tmp/.insrc/node_modules/.bin:/tmp/node_modules/.bin:/node_modules/.bin:/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/home/subho/.nvm/versions/node/v22.22.1/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/home/subho/.codex/tmp/arg0-linux/codex-arg0OMXElb:/home/subho/.local/bin:/home/subho/.opencode/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/bin:/home/subho/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts","VSCODE_RESOLVING_ENVIRONMENT":"1","npm_config_node_gyp":"/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js","GDMSESSION":"ubuntu","XDG_SESSION_EXTRA_DEVICE_ACCESS":"render:accel","DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/1000/bus","npm_config_global_prefix":"/home/subho/.nvm/versions/node/v22.22.1","VSCODE_NLS_CONFIG":"{\"userLocale\":\"en-us\",\"osLocale\":\"c\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"/usr/share/code/resources/app/out/nls.messages.json\",\"locale\":\"en-us\",\"availableLanguages\":{},\"regionalLocale\":\"en-us@posix\"}","NVM_BIN":"/home/subho/.nvm/versions/node/v24.21.0/bin","INSRC_NATIVE_OWNED_CODE":"1","INSRC_NATIVE_ROLE":"ui","npm_node_execpath":"/home/subho/.nvm/versions/node/v22.22.1/bin/node","VSCODE_HANDLES_UNCAUGHT_ERRORS":"true","npm_package_engines_node":">=22.13.0","_":"/usr/share/code/code"}d314a0fe7c48
+
+[90m[main 2026-12-05T10:45:53.248Z][0m getUnixShellEnvironment#stderr bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+
+[90m[main 2026-12-05T10:45:53.248Z][0m getUnixShellEnvironment#result {
+  SHELL: '/bin/bash',
+  npm_command: 'test',
+  CODEX_MANAGED_PACKAGE_ROOT: '/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex',
+  QT_ACCESSIBILITY: '1',
+  VSCODE_NODE_COMPILE_CACHE_KIND: 'main',
+  npm_config_userconfig: '/home/subho/.npmrc',
+  COLORTERM: '',
+  XDG_CONFIG_DIRS: '/etc/xdg/xdg-ubuntu:/etc/xdg',
+  npm_config_cache: '/home/subho/.npm',
+  NVM_INC: '/home/subho/.nvm/versions/node/v24.21.0/include/node',
+  XDG_MENU_PREFIX: 'gnome-',
+  GNOME_DESKTOP_SESSION_ID: 'this-is-deprecated',
+  QT_IM_MODULES: 'wayland;ibus',
+  INSRC_NATIVE_URL_LOG: '/tmp/insrc-scratch-host-KrlHkY/ui/external-urls.log',
+  NODE: '/home/subho/.nvm/versions/node/v22.22.1/bin/node',
+  CODEX_VERSION: '0.174.0',
+  SSH_AUTH_SOCK: '/run/user/1000/gcr/ssh',
+  INSRC_NATIVE_FIXTURE_ROOT: '/tmp/insrc-scratch-host-KrlHkY',
+  TRIGGER_UNIT: 'update-notifier-crash.path',
+  MEMORY_PRESSURE_WRITE: 'c29tZSAyMDAwMDAgMjAwMDAwMAA=',
+  COLOR: '0',
+  npm_config_local_prefix: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  XMODIFIERS: '@im=ibus',
+  DESKTOP_SESSION: 'ubuntu',
+  npm_config_globalconfig: '/home/subho/.nvm/versions/node/v22.22.1/etc/npmrc',
+  EDITOR: 'vi',
+  GH_PAGER: 'cat',
+  GTK_MODULES: 'gail:atk-bridge',
+  PWD: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  XDG_SESSION_DESKTOP: 'ubuntu',
+  LOGNAME: 'subho',
+  XDG_SESSION_TYPE: 'wayland',
+  MANPATH: '/home/subho/.nvm/versions/node/v24.21.0/share/man:',
+  VSCODE_ESM_ENTRYPOINT: 'vs/workbench/api/node/extensionHostProcess',
+  npm_config_init_module: '/home/subho/.npm-init.js',
+  CODEX_MANAGED_BY_NPM: '1',
+  INSRC_NATIVE_PRIVATE_DISPLAY: '1',
+  GPG_AGENT_INFO: '/run/user/1000/gnupg/S.gpg-agent:0:1',
+  SYSTEMD_EXEC_PID: '10516',
+  VSCODE_CODE_CACHE_PATH: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedData/661626d0e72f97806550790a98fb87116c9db825',
+  XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.F8IWZ3',
+  NoDefaultCurrentDirectoryInExePath: '1',
+  NODE_TEST_CONTEXT: 'child-v8',
+  HOME: '/tmp/insrc-scratch-host-KrlHkY/ui/home',
+  CODEX_SESSION_ID: '01a1e437-d25e-7d10-86a5-c884f35dd4cf',
+  USERNAME: 'subho',
+  LANG: 'C.UTF-8',
+  LS_COLORS: 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.swp=00;90:*.tmp=00;90:*.dpkg-dist=00;90:*.dpkg-old=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:',
+  XDG_CURRENT_DESKTOP: 'InsrcQualification',
+  TRIGGER_PATH: '/var/crash',
+  npm_package_version: '0.2.1',
+  MEMORY_PRESSURE_WATCH: '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/update-notifier-crash.service/memory.pressure',
+  VSCODE_IPC_HOOK: '/run/user/1000/vscode-06134a0b-1.14-main.sock',
+  WAYLAND_DISPLAY: 'wayland-0',
+  VSCODE_L10N_BUNDLE_LOCATION: '',
+  INVOCATION_ID: 'fcc74eb5e36a41cdad4de462cf0240dd',
+  INSRC_NATIVE_DEBUG_PORT: '42765',
+  npm_config_runtime: 'node',
+  MANAGERPID: '6588',
+  INIT_CWD: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  CHROME_DESKTOP: 'com.microsoft.VSCode.desktop',
+  EGL_PLATFORM: 'wayland',
+  npm_lifecycle_script: 'node scripts/test-harness/run.mjs',
+  NVM_DIR: '/home/subho/.nvm',
+  GNOME_SETUP_DISPLAY: 'unix:/tmp/.X11-unix/X1',
+  npm_config_npm_version: '10.9.4',
+  LESSCLOSE: '/usr/bin/lesspipe %s %s',
+  XDG_SESSION_CLASS: 'user',
+  INSRC_TEST_RUN_ID: '7cff56a4-f532-46b4-bbcd-8765bb2ea414',
+  TERM: 'dumb',
+  npm_package_name: '@insrc/backend',
+  INSRC_NATIVE_FIXTURE_EXTENSION: '/tmp/insrc-scratch-host-KrlHkY/extension',
+  CODEX_THREAD_ID: '01a1e437-d25e-7d10-86a5-c884f35dd4cf',
+  npm_config_prefix: '/home/subho/.nvm/versions/node/v22.22.1',
+  LESSOPEN: '| /usr/bin/lesspipe %s',
+  USER: 'subho',
+  GIT_PAGER: 'cat',
+  INSRC_CODE_BIN: '/usr/share/code/code',
+  npm_package_bin_insrc: 'scripts/insrc',
+  DISPLAY: ':2',
+  CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS: '1',
+  npm_lifecycle_event: 'test',
+  VSCODE_PID: '1616005',
+  SHLVL: '0',
+  PAGER: 'cat',
+  QT_IM_MODULE: 'ibus',
+  VSCODE_CWD: '/home/subho',
+  INSRC_NATIVE_NO_AI: '1',
+  MANAGERPIDFDID: '74044',
+  npm_config_user_agent: 'npm/10.9.4 node/v22.22.1 linux x64 workspaces/false',
+  KUBECONFIG: '/home/subho/.kube/k3s-lab.yaml',
+  NO_COLOR: '1',
+  INSRC_NATIVE_TYPING_TESTS: '1',
+  npm_execpath: '/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/bin/npm-cli.js',
+  FC_FONTATIONS: '1',
+  CODEX_CI: '1',
+  LC_CTYPE: 'C.UTF-8',
+  VSCODE_CRASH_REPORTER_PROCESS_TYPE: 'extensionHost',
+  DEBUGINFOD_URLS: 'https://debuginfod.ubuntu.com ',
+  IM_CONFIG_ENTRY: 'profile',
+  INSRC_TEST_ROOT: '/tmp/.insrc/scratch-typing-qual-gutggcuq',
+  npm_package_json: '/tmp/.insrc/scratch-typing-qual-gutggcuq/package.json',
+  CODEX_TOOL_CALL_ID: 'exec-595535fc-a46f-40a2-a3d2-a34b24aad930',
+  LC_ALL: 'C.UTF-8',
+  npm_config_legacy_peer_deps: 'true',
+  JOURNAL_STREAM: '10:59367',
+  npm_config_target: '22.22.1',
+  XDG_DATA_DIRS: '/tmp/insrc-scratch-host-KrlHkY/ui/home/.local/share/flatpak/exports/share:/usr/share/ubuntu:/usr/share/gnome:/home/subho/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop',
+  VSCODE_NODE_COMPILE_CACHE_ROOT: '/usr/share/code/resources/app/node-compile-cache',
+  BROWSER: '/tmp/insrc-scratch-host-KrlHkY/ui/url-handler/xdg-open',
+  npm_config_noproxy: '',
+  PATH: '/tmp/insrc-scratch-host-KrlHkY/ui/url-handler:/home/subho/.nvm/versions/node/v22.22.1/bin:/tmp/.insrc/scratch-typing-qual-gutggcuq/node_modules/.bin:/tmp/.insrc/node_modules/.bin:/tmp/node_modules/.bin:/node_modules/.bin:/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin:/home/subho/.nvm/versions/node/v22.22.1/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path:/home/subho/.codex/tmp/arg0-linux/codex-arg0OMXElb:/home/subho/.local/bin:/home/subho/.opencode/bin:/home/subho/.local/bin:/home/subho/.nvm/versions/node/v24.21.0/bin:/home/subho/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts:/home/subho/.local/share/JetBrains/Toolbox/scripts',
+  npm_config_node_gyp: '/home/subho/.nvm/versions/node/v22.22.1/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js',
+  GDMSESSION: 'ubuntu',
+  XDG_SESSION_EXTRA_DEVICE_ACCESS: 'render:accel',
+  DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus',
+  npm_config_global_prefix: '/home/subho/.nvm/versions/node/v22.22.1',
+  VSCODE_NLS_CONFIG: '{"userLocale":"en-us","osLocale":"c","resolvedLanguage":"en","defaultMessagesFile":"/usr/share/code/resources/app/out/nls.messages.json","locale":"en-us","availableLanguages":{},"regionalLocale":"en-us@posix"}',
+  NVM_BIN: '/home/subho/.nvm/versions/node/v24.21.0/bin',
+  INSRC_NATIVE_OWNED_CODE: '1',
+  INSRC_NATIVE_ROLE: 'ui',
+  npm_node_execpath: '/home/subho/.nvm/versions/node/v22.22.1/bin/node',
+  VSCODE_HANDLES_UNCAUGHT_ERRORS: 'true',
+  npm_package_engines_node: '>=22.13.0',
+  _: '/usr/share/code/code'
+}
+[90m[main 2026-12-05T10:45:53.819Z][0m [File Watcher (node.js)] Request to stop watching: /etc/vscode/policy.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/etc/github-copilot/managed-settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:53.820Z][0m [File Watcher (node.js)] stopping file watcher (/etc/vscode/policy.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))
+[90m[main 2026-12-05T10:45:53.820Z][0m [File Watcher (node.js)] stopping file watcher (/etc/github-copilot/managed-settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))
+workbench#open(): with configuration {"_":[],"diff":false,"merge":false,"add":false,"remove":false,"goto":false,"new-window":true,"reuse-window":false,"agents":false,"wait":false,"user-data-dir":"/tmp/insrc-scratch-host-KrlHkY/ui/profile","help":false,"extensions-dir":"/tmp/insrc-scratch-host-KrlHkY/ui/extensions","list-extensions":false,"show-versions":false,"pre-release":false,"update-extensions":false,"version":false,"verbose":false,"log":["trace"],"status":false,"prof-startup":false,"no-cached-data":false,"prof-v8-extensions":false,"disable-extensions":true,"disable-lcd-text":false,"disable-gpu":true,"disable-chromium-sandbox":false,"sandbox":false,"telemetry":false,"extensionDevelopmentPath":["/tmp/insrc-scratch-host-KrlHkY/extension"],"extensionTestsPath":"/tmp/insrc-scratch-host-KrlHkY/extension/out/fixture.cjs","hidden-window":false,"debugRenderer":false,"enable-smoke-test-driver":false,"skip-sessions-welcome":false,"logExtensionHostCommunication":false,"skip-release-notes":true,"skip-welcome":true,"disable-telemetry":false,"disable-updates":false,"share-secrets-with-agents-app":false,"transient":false,"use-inmemory-secretstorage":false,"disable-workspace-trust":false,"disable-crash-reporter":false,"skip-add-to-recently-opened":false,"open-url":false,"file-write":false,"file-chmod":false,"force":false,"do-not-sync":false,"do-not-include-pack-dependencies":false,"trace":false,"trace-memory-infra":false,"preserve-env":false,"force-user-env":false,"force-disable-user-env":false,"open-devtools":false,"disable-gpu-sandbox":false,"__enable-file-policy":false,"enable-coi":false,"enable-rdp-display-tracking":false,"disable-layout-restore":false,"disable-experiments":false,"no-proxy-server":false,"no-sandbox":true,"nolazy":false,"force-device-scale-factor":"1","force-renderer-accessibility":false,"ignore-certificate-errors":false,"allow-insecure-localhost":false,"disable-dev-shm-usage":false,"profile-temp":false,"ozone-platform":"x11","logsPath":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553","machineId":"b47dfb4f548dd1bb541fd0da2d711d101c672f51ada436b2f8b82b3980c8fb7d","sqmId":"","devDeviceId":"151f0c84-d439-4c99-9690-9c620d7bd9b9","isPortable":false,"windowId":1,"mainPid":1616005,"appRoot":"/usr/share/code/resources/app","execPath":"/usr/share/code/code","codeCachePath":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedData/661626d0e72f97806550790a98fb87116c9db825","profiles":{"home":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/profiles","query":"","fragment":"","_formatted":null,"_fsPath":null},"all":[{"id":"__default__profile__","name":"Default","location":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User","query":"","fragment":"","_formatted":null,"_fsPath":null},"isDefault":true,"globalStorageHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/globalStorage","query":"","fragment":"","_formatted":null,"_fsPath":null},"settingsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"keybindingsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/keybindings.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"tasksResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"snippetsHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets","query":"","fragment":"","_formatted":null,"_fsPath":null},"promptsHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/prompts","query":"","fragment":"","_formatted":null,"_fsPath":null},"extensionsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/extensions/extensions.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"mcpResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"languageModelsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"agentPluginsHome":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/home/.vscode/agent-plugins","query":"","fragment":"","_formatted":null,"_fsPath":null},"cacheHome":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedProfilesData/__default__profile__","query":"","fragment":"","_formatted":null,"_fsPath":null},"isAgentsWindowProfile":false}],"profile":{"id":"__default__profile__","name":"Default","location":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User","query":"","fragment":"","_formatted":null,"_fsPath":null},"isDefault":true,"globalStorageHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/globalStorage","query":"","fragment":"","_formatted":null,"_fsPath":null},"settingsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"keybindingsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/keybindings.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"tasksResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"snippetsHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets","query":"","fragment":"","_formatted":null,"_fsPath":null},"promptsHome":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/prompts","query":"","fragment":"","_formatted":null,"_fsPath":null},"extensionsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/extensions/extensions.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"mcpResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"languageModelsResource":{"scheme":"vscode-userdata","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json","query":"","fragment":"","_formatted":null,"_fsPath":null},"agentPluginsHome":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/home/.vscode/agent-plugins","query":"","fragment":"","_formatted":null,"_fsPath":null},"cacheHome":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/CachedProfilesData/__default__profile__","query":"","fragment":"","_formatted":null,"_fsPath":null},"isAgentsWindowProfile":false}},"homeDir":"/tmp/insrc-scratch-host-KrlHkY/ui/home","tmpDir":"/tmp","userDataDir":"/tmp/insrc-scratch-host-KrlHkY/ui/profile","userEnv":{"VSCODE_IPC_HOOK":"/run/user/1000/vscode-06134a0b-1.14-main.sock","VSCODE_NLS_CONFIG":"{\"userLocale\":\"en-us\",\"osLocale\":\"c\",\"resolvedLanguage\":\"en\",\"defaultMessagesFile\":\"/usr/share/code/resources/app/out/nls.messages.json\",\"locale\":\"en-us\",\"availableLanguages\":{},\"regionalLocale\":\"en-us@posix\"}"},"logLevel":1,"loggers":[{"resource":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/main.log","query":"","fragment":"","_formatted":"file:///tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/main.log","_fsPath":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/main.log"},"id":"main","name":"Main"},{"resource":{"scheme":"file","authority":"","path":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/mcpGateway.log","query":"","fragment":"","_formatted":"file:///tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/mcpGateway.log","_fsPath":"/tmp/insrc-scratch-host-KrlHkY/ui/profile/logs/20261205T161553/mcpGateway.log"},"id":"mcpGateway","logLevel":1,"name":"MCP Gateway"}],"product":{"nameShort":"Code","nameLong":"Visual Studio Code","applicationName":"code","win32x64AppId":"{{EA457B21-F73E-494C-ACAB-524FDE069978}","win32arm64AppId":"{{A5270FC5-65AD-483E-AC30-2C276B63D0AC}","win32x64UserAppId":"{{771FD6B0-FA20-440A-A002-3B3BAC16DC50}","win32arm64UserAppId":"{{D9E514E7-1A56-452D-9337-2990C0DC4310}","win32NameVersion":"Microsoft Visual Studio Code","win32DirName":"Microsoft VS Code","win32SetupExeBasename":"VSCodeSetup","win32AppUserModelId":"Microsoft.VisualStudioCode","win32ShellNameShort":"Code","win32MutexName":"vscode","win32RegValueName":"VSCode","win32VersionedUpdate":true,"darwinCredits":"resources/darwin/Credits.rtf","darwinBundleIdentifier":"com.microsoft.VSCode","darwinSharedKeychainServiceName":"com.microsoft.VSCode.shared-secrets","darwinProfileUUID":"EBAE60D6-C8A2-4419-92FF-24F8AD5077AB","darwinProfilePayloadUUID":"C6B5723A-6539-4F31-8A4E-3CC96E51F48C","darwinExecutable":"VSCode","linuxDesktopName":"com.microsoft.VSCode","linuxIconName":"vscode","licenseFileName":"LICENSE.rtf","licenseName":"Multiple, see https://code.visualstudio.com/license","serverGreeting":[],"serverLicense":["*","* Visual Studio Code Server","*","* By using the software, you agree to","* the Visual Studio Code Server License Terms (https://aka.ms/vscode-server-license) and","* the Microsoft Privacy Statement (https://privacy.microsoft.com/en-US/privacystatement).","*"],"serverLicensePrompt":"Do you accept the terms in the License Agreement (Y/n)?","serverApplicationName":"code-server","urlProtocol":"vscode","dataFolderName":".vscode","sharedDataFolderName":".vscode-shared","serverDataFolderName":".vscode-server","downloadUrl":"https://code.visualstudio.com","updateUrl":"https://update.code.visualstudio.com","webUrl":"https://vscode.dev","webEndpointUrl":"https://main.vscode-cdn.net","webEndpointUrlTemplate":"https://{{uuid}}.vscode-cdn.net/{{quality}}/{{commit}}","nlsCoreBaseUrl":"https://www.vscode-unpkg.net/nls/","webviewContentExternalBaseUrlTemplate":"https://{{uuid}}.vscode-cdn.net/{{quality}}/{{commit}}/out/vs/workbench/contrib/webview/browser/pre/","quality":"stable","extensionsGallery":{"nlsBaseUrl":"https://www.vscode-unpkg.net/_lp/","serviceUrl":"https://marketplace.visualstudio.com/_apis/public/gallery","itemUrl":"https://marketplace.visualstudio.com/items","publisherUrl":"https://marketplace.visualstudio.com/publishers","resourceUrlTemplate":"https://{publisher}.vscode-unpkg.net/{publisher}/{name}/{version}/{path}","extensionUrlTemplate":"https://www.vscode-unpkg.net/_gallery/{publisher}/{name}/latest","controlUrl":"https://main.vscode-cdn.net/extensions/marketplace.json","mcpUrl":"https://main.vscode-cdn.net/mcp/servers.json","accessSKUs":["copilot_enterprise_seat","copilot_enterprise_seat_quota","copilot_enterprise_seat_multi_quota","copilot_enterprise_seat_assignment","copilot_enterprise_seat_assignment_quota","copilot_enterprise_seat_assignment_multi_quota","copilot_enterprise_trial_seat","copilot_enterprise_trial_seat_quota","copilot_for_business_seat","copilot_for_business_seat_quota","copilot_for_business_seat_multi_quota","copilot_for_business_seat_assignment","copilot_for_business_seat_assignment_quota","copilot_for_business_seat_assignment_multi_quota","copilot_for_business_trial_seat","copilot_for_business_trial_seat_quota"],"accessScopes":["openid","profile","email","offline_access"]},"mcpGallery":{"serviceUrl":"https://api.mcp.github.com","itemWebUrl":"https://github.com/mcp/{name}","publisherUrl":"https://github.com/{name}","supportUrl":"https://support.github.com","privacyPolicyUrl":"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement","termsOfServiceUrl":"https://docs.github.com/site-policy/github-terms/github-terms-of-service","reportUrl":"https://docs.github.com/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam"},"extensionProperties":{"github.copilot-chat":{"hasPrereleaseVersion":false,"excludeVersionRange":"<=0.16.1"},"github.copilot":{"hasPrereleaseVersion":true}},"extensionsForceVersionByQuality":["github.copilot-chat","github.copilot"],"builtInExtensions":[{"name":"ms-vscode.js-debug-companion","version":"1.1.3","sha256":"7380a890787452f14b2db7835dfa94de538caf358ebc263f9d46dd68ac52de93","repo":"https://github.com/microsoft/vscode-js-debug-companion","metadata":{"id":"99cb0b7f-7354-4278-b8da-6cc79972169d","publisherId":{"publisherId":"5f5636e7-69ed-4afe-b5d6-8d231fb3d3ee","publisherName":"ms-vscode","displayName":"Microsoft","flags":"verified"},"publisherDisplayName":"Microsoft"}},{"name":"ms-vscode.js-debug","version":"1.140.1","sha256":"7accf7857ea4f4717b6211a2b75f5b434faf477033203a8919b6d26b6abc1897","repo":"https://github.com/microsoft/vscode-js-debug","metadata":{"id":"25629058-ddac-4e17-abba-74678e126c5d","publisherId":{"publisherId":"5f5636e7-69ed-4afe-b5d6-8d231fb3d3ee","publisherName":"ms-vscode","displayName":"Microsoft","flags":"verified"},"publisherDisplayName":"Microsoft"}},{"name":"ms-vscode.vscode-js-profile-table","version":"1.0.11","sha256":"a962a1e6a3baf74c9354b7f47fa96e6d6f0423a63bff55d7f976b6134a748ae9","repo":"https://github.com/microsoft/vscode-js-profile-visualizer","metadata":{"id":"7e52b41b-71ad-457b-ab7e-0620f1fc4feb","publisherId":{"publisherId":"5f5636e7-69ed-4afe-b5d6-8d231fb3d3ee","publisherName":"ms-vscode","displayName":"Microsoft","flags":"verified"},"publisherDisplayName":"Microsoft"}},{"name":"TypeScriptTeam.jsts-chat-features","version":"0.0.7","sha256":"a59e511016597d329fea1cd95848ed6a1216ab21ea899d90a7715631687e1941","metadata":{"id":"7d881d23-233c-448d-9700-cf11a0de79c2","publisherId":{"publisherId":"4f0355d2-4a53-4ab1-a8ea-507f4a333a6f","publisherName":"ms-vscode","displayName":"Microsoft","flags":"verified"},"publisherDisplayName":"Microsoft"}}],"profileTemplatesUrl":"https://main.vscode-cdn.net/core/profile-templates.json","emergencyAlertUrl":"https://main.vscode-cdn.net/core/stable.json","extensionPublisherOrgs":["microsoft"],"trustedExtensionPublishers":["microsoft","github","openai"],"connectorRecommendations":{"linear":{"name":"Linear","description":"Triage your open issues in Linear","iconUrl":"https://avatars.githubusercontent.com/u/46686594","urls":["linear.app"]},"notion":{"name":"Notion","description":"Turn a Notion spec into an implementation plan","iconUrl":"https://avatars.githubusercontent.com/u/4792552","urls":["app.notion.com"]},"workiq-mail":{"name":"WorkIQ","description":"Find action items in your Outlook email","iconUrl":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1821/1.0.1821.4811/workiqmcp/icon.png","urls":["microsoft365.com","office.com","outlook.cloud.microsoft","outlook.office.com","outlook.office365.com","sharepoint.com","teams.microsoft.com"]},"kusto":{"name":"Azure Data Explorer","description":"Query and explore data in Azure Data Explorer.","iconUrl":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1819/1.0.1819.4795/kusto/icon.png","urls":["dataexplorer.azure.com","kusto.windows.net"]},"sentry":{"name":"Sentry","description":"Investigate errors and monitor application performance with Sentry.","iconUrl":"https://avatars.githubusercontent.com/u/1396951","urls":["sentry.io"]},"slack":{"name":"Slack","description":"Find and summarize conversations in Slack.","iconUrl":"https://avatars.githubusercontent.com/u/6911160","urls":["slack.com"]}},"extensionRecommendations":{"ms-vscode.vscode-chat-customizations-evaluations":{"onFileOpen":[{"pathGlob":"{**/*prompt.md, **/*skill.md, **/*instructions.md, **/*agent.md}","important":false},{"languages":["prompt","chatagent","skill","instructions"],"important":false}]},"ms-dotnettools.csdevkit":{"onFileOpen":[{"pathGlob":"{**/*.cs,**/global.json,**/*.csproj,**/*.cshtml,**/*.sln}","important":true},{"languages":["csharp"],"important":true},{"pathGlob":"{**/project.json,**/appsettings.json}"}]},"microsoft-aspire.aspire-vscode":{"onFileOpen":[{"pathGlob":"{**/apphost.cs,**/apphost.js,**/apphost.ts,**/apphost.py,**/AppHost.java,**/aspire.config.json,**/.aspire/settings.json}","important":true}]},"ms-python.python":{"onFileOpen":[{"pathGlob":"{**/*.py}","important":true},{"languages":["python"],"important":true},{"pathGlob":"{**/*.ipynb}"}]},"ms-toolsai.jupyter":{"onFileOpen":[{"pathGlob":"{**/*.py}","contentPattern":"^#\\s*%%$","important":true,"whenInstalled":["ms-python.python"]},{"pathGlob":"{**/*.ipynb}"}]},"ms-toolsai.datawrangler":{"onFileOpen":[{"pathGlob":"{**/*.ipynb}","contentPattern":"import\\s*pandas|from\\s*pandas","whenInstalled":["ms-toolsai.jupyter"]}]},"golang.Go":{"onFileOpen":[{"pathGlob":"**/*.go","important":true},{"languages":["go"],"important":true}]},"vscjava.vscode-java-pack":{"onFileOpen":[{"pathGlob":"{**/*.java}","important":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]},{"languages":["java"],"important":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]}]},"ms-vscode.PowerShell":{"onFileOpen":[{"pathGlob":"{**/*.ps1,**/*.psd1,**/*.psm1}","important":true},{"languages":["powershell"],"important":true},{"pathGlob":"{**/*.ps.config,**/*.ps1.config}"}]},"ms-toolsai.prompty":{"onFileOpen":[{"pathGlob":"{**/*.prompty}","important":false}]},"quantum.qsharp-lang-vscode":{"onFileOpen":[{"pathGlob":"{**/*.qs,**/*.qsc,**/*.qasm}","important":true}]},"typespec.typespec-vscode":{"onFileOpen":[{"pathGlob":"{**/*.tsp,**/tspconfig.yaml}","important":true}]},"ms-vscode.cpptools-extension-pack":{"onFileOpen":[{"pathGlob":"{**/*.c,**/*.cpp,**/*.cc,**/.cxx,**/*.hh,**/*.hpp,**/*.hxx,**/*.h}","important":true,"whenNotInstalled":["llvm-vs-code-extensions.vscode-clangd"]},{"languages":["c","cpp"],"important":true,"whenNotInstalled":["llvm-vs-code-extensions.vscode-clangd"]}]},"ms-azuretools.vscode-containers":{"onFileOpen":[{"pathGlob":"{**/dockerfile,**/Dockerfile,**/docker-compose.yml,**/docker-compose.*.yml}","important":true,"whenNotInstalled":["ms-azuretools.vscode-docker"]},{"languages":["dockerfile"],"important":true,"whenNotInstalled":["ms-azuretools.vscode-docker"]},{"pathGlob":"{**/*.cs,**/project.json,**/global.json,**/*.csproj,**/*.cshtml,**/*.sln,**/appsettings.json,**/*.py,**/*.ipynb,**/*.js,**/*.ts,**/package.json}","whenNotInstalled":["ms-azuretools.vscode-docker"]}]},"vue.volar":{"onFileOpen":[{"pathGlob":"{**/*.vue}","important":true},{"languages":["vue"],"important":true}]},"ms-vscode.makefile-tools":{"onFileOpen":[{"pathGlob":"{**/makefile,**/Makefile}","important":true},{"languages":["makefile"],"important":true}]},"ms-vscode.cmake-tools":{"onFileOpen":[{"pathGlob":"{**/CMakeLists.txt}","important":true}]},"ms-azure-devops.azure-pipelines":{"onFileOpen":[{"pathGlob":"{**/azure-pipelines.yaml}","important":true}]},"msazurermtools.azurerm-vscode-tools":{"onFileOpen":[{"pathGlob":"{**/azuredeploy.json}","important":true}]},"ms-vscode-remote.remote-containers":{"onFileOpen":[{"pathGlob":"{**/devcontainer.json}","important":true}]},"ms-azuretools.vscode-bicep":{"onFileOpen":[{"pathGlob":"{**/*.bicep}","important":true,"whenNotInstalled":["ms-azuretools.rad-vscode-bicep"]}]},"svelte.svelte-vscode":{"onFileOpen":[{"pathGlob":"{**/*.svelte}","important":true}]},"ms-vscode.vscode-github-issue-notebooks":{"onFileOpen":[{"pathGlob":"{**/*.github-issues}","important":true}]},"ms-playwright.playwright":{"onFileOpen":[{"pathGlob":"{**/*playwright*.config.ts,**/*playwright*.config.js,**/*playwright*.config.mjs}","important":true}]},"vscjava.vscode-gradle":{"onFileOpen":[{"pathGlob":"{**/gradlew,**/gradlew.bat,**/build.gradle,**/build.gradle.kts,**/settings.gradle,**/settings.gradle.kts}","important":true}]},"REditorSupport.r":{"onFileOpen":[{"pathGlob":"{**/*.r}","important":true},{"languages":["r"],"important":true}]},"firefox-devtools.vscode-firefox-debug":{"onFileOpen":[{"pathGlob":"{**/*.ts,**/*.tsx,**/*.js,**/*.jsx,**/*.es6,**/.babelrc}"}]},"ms-edgedevtools.vscode-edge-devtools":{"onFileOpen":[{"pathGlob":"{**/*.ts,**/*.tsx,**/*.js,**/*.css,**/*.html}"}]},"Ionide.Ionide-fsharp":{"onFileOpen":[{"pathGlob":"{**/*.fsx,**/*.fsi,**/*.fs,**/*.ml,**/*.mli}"}]},"dbaeumer.vscode-eslint":{"onFileOpen":[{"pathGlob":"{**/*.js,**/*.jsx,**/*.es6,**/.eslintrc.*,**/.eslintrc,**/.babelrc,**/jsconfig.json}"}]},"bmewburn.vscode-intelephense-client":{"onFileOpen":[{"pathGlob":"{**/*.php,**/php.ini}"}]},"xdebug.php-debug":{"onFileOpen":[{"pathGlob":"{**/*.php,**/php.ini}"}]},"rust-lang.rust-analyzer":{"onFileOpen":[{"pathGlob":"{**/*.rs,**/*.rslib}"}]},"DavidAnson.vscode-markdownlint":{"onFileOpen":[{"pathGlob":"{**/*.md}"}]},"EditorConfig.EditorConfig":{"onFileOpen":[{"pathGlob":"{**/.editorconfig}"}]},"HookyQR.beautify":{"onFileOpen":[{"pathGlob":"{**/.jsbeautifyrc}"}]},"donjayamanne.githistory":{"onFileOpen":[{"pathGlob":"{**/.gitignore,**/.git}"}]},"eamodio.gitlens":{"onFileOpen":[{"pathGlob":"{**/.gitignore,**/.git}"}]},"Shopify.ruby-lsp":{"onFileOpen":[{"pathGlob":"{**/*.rb,**/*.erb,**/*.reek,**/.fasterer.yml,**/ruby-lint.yml,**/.rubocop.yml}"}]},"swiftlang.swift-vscode":{"onFileOpen":[{"pathGlob":"{**/*.swift,**/*.swiftinterface}","important":true}]},"DotJoshJohnson.xml":{"onFileOpen":[{"pathGlob":"{**/*.xml}"}]},"stylelint.vscode-stylelint":{"onFileOpen":[{"pathGlob":"{**/.stylelintrc,**/stylelint.config.js}"}]},"ms-mssql.mssql":{"onFileOpen":[{"pathGlob":"{**/*.sql}"}]},"mtxr.sqltools":{"onFileOpen":[{"pathGlob":"{**/*.sql}"}]},"usqlextpublisher.usql-vscode-ext":{"onFileOpen":[{"pathGlob":"{**/*.usql}"}]},"ms-vscode.sublime-keybindings":{"onFileOpen":[{"pathGlob":"{**/.sublime-project,**/.sublime-workspace}"}]},"k--kato.intellij-idea-keybindings":{"onFileOpen":[{"pathGlob":"{**/.idea}"}]},"christian-kohler.npm-intellisense":{"onFileOpen":[{"pathGlob":"{**/package.json}"}]},"cake-build.cake-vscode":{"onFileOpen":[{"pathGlob":"{**/build.cake}"}]},"Angular.ng-template":{"onFileOpen":[{"pathGlob":"{**/.angular-cli.json,**/angular.json,**/*.ng.html,**/*.ng,**/*.ngml}"}]},"vscjava.vscode-maven":{"onFileOpen":[{"pathGlob":"**/pom.xml"}]},"ms-azuretools.vscode-azureterraform":{"onFileOpen":[{"pathGlob":"**/*.tf"}]},"HashiCorp.terraform":{"onFileOpen":[{"pathGlob":"**/*.tf"}]},"vsciot-vscode.vscode-arduino":{"onFileOpen":[{"pathGlob":"**/*.ino"}]},"ms-kubernetes-tools.vscode-kubernetes-tools":{"onFileOpen":[{"pathGlob":"{**/Chart.yaml}"}]},"Oracle.oracledevtools":{"onFileOpen":[{"pathGlob":"{**/*.sql}"}]},"betterthantomorrow.calva":{"onFileOpen":[{"pathGlob":"{**/*.clj,**/*.cljs}"}]},"vmware.vscode-boot-dev-pack":{"onFileOpen":[{"pathGlob":"{**/application.properties}"}]},"GitHub.copilot":{"onFileOpen":[{"pathGlob":"{**/*.ts,**/*.tsx,**/*.js,**/*.jsx,**/*.py,**/*.go,**/*.rb,**/*.html,**/*.css,**/*.php,**/*.cpp,**/*.vue,**/*.c,**/*.sql,**/*.java,**/*.cs,**/*.rs,**/*.dart,**/*.ps,**/*.ps1,**/*.tex}"}]},"GitHub.copilot-chat":{"onSettingsEditorOpen":{"descriptionOverride":"GitHub Copilot is an AI-powered coding assistant that helps you write code faster and smarter."}},"GitHub.vscode-github-actions":{"onFileOpen":[{"pathGlob":"{**/.github/workflows/*.yml}","important":true}]},"circleci.circleci":{"onFileOpen":[{"pathGlob":"{**/.circleci/config.yml}"}]},"mechatroner.rainbow-csv":{"onFileOpen":[{"pathGlob":"**/*.csv","important":true}]},"tomoki1207.pdf":{"onFileOpen":[{"pathGlob":"**/*.pdf","important":true}]},"Redis.redis-for-vscode":{"onFileOpen":[{"pathGlob":"{**/redis.*,**/redis-server.*,**/redis_*,**/redisinsight.*}","important":true}]},"SonarSource.sonarlint-vscode":{"onFileOpen":[{"pathGlob":"{**/sonar-project.properties,**/sonarcloud.properties,**/sonarlint.*}","important":true}]}},"onboardingKeymaps":[{"id":"vscode","label":"VS Code","description":"Default keyboard mapping"},{"id":"sublime","label":"Sublime Text","extensionId":"ms-vscode.sublime-keybindings","description":"Keyboard mapping from Sublime Text"},{"id":"intellij","label":"IntelliJ / JetBrains","extensionId":"k--kato.intellij-idea-keybindings","description":"Keyboard mapping from IntelliJ IDEA"},{"id":"vim","label":"Vim","extensionId":"vscodevim.vim","description":"Vim modal editing"},{"id":"eclipse","label":"Eclipse","extensionId":"alphabotsec.vscode-eclipse-keybindings","description":"Keyboard mapping from Eclipse"},{"id":"notepadpp","label":"Notepad++","extensionId":"ms-vscode.notepadplusplus-keybindings","description":"Keyboard mapping from Notepad++"}],"onboardingThemes":[{"id":"dark-2026","label":"Dark 2026","themeId":"Dark 2026","type":"dark"},{"id":"hc-dark","label":"Dark High Contrast","themeId":"Default High Contrast","type":"hcDark"},{"id":"solarized-dark","label":"Solarized Dark","themeId":"Solarized Dark","type":"dark"},{"id":"light-2026","label":"Light 2026","themeId":"Light 2026","type":"light"},{"id":"hc-light","label":"Light High Contrast","themeId":"Default High Contrast Light","type":"hcLight"},{"id":"solarized-light","label":"Solarized Light","themeId":"Solarized Light","type":"light"}],"keymapExtensionTips":["vscodevim.vim","ms-vscode.sublime-keybindings","ms-vscode.atom-keybindings","ms-vscode.brackets-keybindings","ms-vscode.vs-keybindings","ms-vscode.notepadplusplus-keybindings","k--kato.intellij-idea-keybindings","lfs.vscode-emacs-friendly","alphabotsec.vscode-eclipse-keybindings","alefragnani.delphi-keybindings"],"languageExtensionTips":["ms-python.python","ms-vscode.cpptools-extension-pack","ms-dotnettools.csdevkit","ms-toolsai.jupyter","vscjava.vscode-java-pack","ecmel.vscode-html-css","vue.volar","bmewburn.vscode-intelephense-client","dsznajder.es7-react-js-snippets","golang.go","ms-vscode.powershell","dart-code.dart-code","rust-lang.rust-analyzer","Shopify.ruby-lsp","GitHub.copilot"],"configBasedExtensionTips":{"git":{"configPath":".git/config","configName":"Git","recommendations":{"github.vscode-pull-request-github":{"name":"GitHub Pull Request","contentPattern":"^\\s*url\\s*=\\s*https:\\/\\/github\\.com.*$"},"eamodio.gitlens":{"name":"GitLens"}}},"devContainer":{"configPath":".devcontainer/devcontainer.json","configName":"Dev Container","recommendations":{"ms-vscode-remote.remote-containers":{"name":"Dev Containers","important":true}}},"maven":{"configPath":"pom.xml","configName":"Maven","recommendations":{"vscjava.vscode-java-pack":{"name":"Java","important":true,"isExtensionPack":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]},"vmware.vscode-boot-dev-pack":{"name":"Spring Boot Extension Pack","isExtensionPack":true}}},"gradle":{"configPath":"build.gradle","configName":"Gradle","recommendations":{"vscjava.vscode-java-pack":{"name":"Java","important":true,"isExtensionPack":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]}}},"github-pull-request":{"configPath":".vscode/.github-pull-request.rec","configName":"GitHub","configScheme":"vscode-vfs","recommendations":{"github.vscode-pull-request-github":{"name":"GitHub Pull Request","important":true}}},"pyproject-formatter":{"configPath":"pyproject.toml","configName":"Python Formatter","recommendations":{"ms-python.black-formatter":{"name":"Black Formatter","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?black\"?\\s*[\\].])|(\"black\\s*[\"[(<=>!~;@])"},"ms-python.autopep8":{"name":"Autopep8","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?autopep8\"?\\s*[\\].])|(\"autopep8\\s*[\"[(<=>!~;@])"}}},"pep8-formatter":{"configPath":".pep8","configName":"Python Formatter","recommendations":{"ms-python.autopep8":{"name":"Autopep8"}}},"python-setup-cgf-formatter":{"configPath":"setup.cfg","configName":"Python Formatter","recommendations":{"ms-python.autopep8":{"name":"Autopep8","contentPattern":"^\\[pep8\\]"}}},"tox-ini-formatter":{"configPath":"tox.ini","configName":"Python Formatter","recommendations":{"ms-python.autopep8":{"name":"Autopep8","contentPattern":"^\\[pep8\\]"}}},"pyproject-linter":{"configPath":"pyproject.toml","configName":"Python Linter","recommendations":{"ms-python.pylint":{"name":"Pylint","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?pylint\"?\\s*[\\].])|(\"pylint\\s*[\"[(<=>!~;@])"},"charliermarsh.ruff":{"name":"Ruff","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?ruff\"?\\s*[\\].])|(\"ruff\\s*[\"[(<=>!~;@])"},"ms-python.mypy-type-checker":{"name":"Mypy Type Checker","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?mypy\"?\\s*[\\].])|(\"mypy\\s*[\"[(<=>!~;@])"},"ms-python.flake8":{"name":"Flake8","contentPattern":"(^\\s*\\[\\[?\\s*\"?tool\"?\\s*\\.\\s*\"?flake8\"?\\s*[\\].])|(\"flake8\\s*[\"[(<=>!~;@])"}}},".pylintrc-linter":{"configPath":".pylintrc","configName":"Python Linter","recommendations":{"ms-python.pylint":{"name":"Pylint"}}},"pylintrc-linter":{"configPath":"pylintrc","configName":"Python Linter","recommendations":{"ms-python.pylint":{"name":"Pylint"}}},"mypy-ini-linter":{"configPath":".mypy.ini","configName":"Python Linter","recommendations":{"ms-python.mypy-type-checker":{"name":"Mypy Type Checker"}}},"tox-ini-linter":{"configPath":"tox.ini","configName":"Python Linter","recommendations":{"ms-python.flake8":{"name":"Flake8","contentPattern":"^\\[flake8\\]"}}},".flake8-linter":{"configPath":".flake8","configName":"Python Linter","recommendations":{"ms-python.flake8":{"name":"Flake8"}}},"python-setup-cgf-linter":{"configPath":"setup.cfg","configName":"Python Linter","recommendations":{"ms-python.flake8":{"name":"Flake8","contentPattern":"^\\[flake8\\]"}}}},"exeBasedExtensionTips":{"az":{"friendlyName":"Azure CLI","windowsPath":"%ProgramFiles(x86)%\\Microsoft SDKs\\Azure\\CLI2\\wbin\\az.cmd","recommendations":{"ms-vscode.vscode-node-azure-pack":{"name":"Azure Tools"},"ms-azuretools.vscode-azure-github-copilot":{"name":"GitHub Copilot for Azure"}}},"azd":{"friendlyName":"Azure Dev CLI","windowsPath":"%USERPROFILE%\\AppData\\Local\\Programs\\Azure Dev CLI\\azd.exe","recommendations":{"ms-vscode.vscode-node-azure-pack":{"name":"Azure Tools"},"ms-azuretools.vscode-azure-github-copilot":{"name":"GitHub Copilot for Azure"}}},"azd-user":{"friendlyName":"Azure Dev CLI","windowsPath":"%ProgramFiles%\\Azure Dev CLI\\azd.exe","recommendations":{"ms-vscode.vscode-node-azure-pack":{"name":"Azure Tools"},"ms-azuretools.vscode-azure-github-copilot":{"name":"GitHub Copilot for Azure"}}},"azure-powershell":{"friendlyName":"Azure PowerShell","windowsPath":"%USERPROFILE%\\.Azure","recommendations":{"ms-vscode.vscode-node-azure-pack":{"name":"Azure Tools"}}},"heroku":{"friendlyName":"Heroku CLI","windowsPath":"%ProgramFiles%\\Heroku\\bin\\heroku.cmd","recommendations":{"ms-azuretools.vscode-azureappservice":{"name":"Azure App Service"},"pkosta2005.heroku-command":{"name":"heroku-cli"}}},"mongo":{"friendlyName":"Mongo","windowsPath":"%ProgramFiles%\\MongoDB\\Server\\3.6\\bin\\mongod.exe","recommendations":{"ms-azuretools.vscode-cosmosdb":{"name":"Azure Databases"}}},"serverless":{"friendlyName":"Serverless framework","windowsPath":"%APPDATA%\\npm\\serverless.cmd","recommendations":{"ms-azuretools.vscode-azurefunctions":{"name":"Azure Functions"}}},"func":{"friendlyName":"Azure Function SDK","windowsPath":"%APPDATA%\\npm\\func.cmd","recommendations":{"ms-azuretools.vscode-azurefunctions":{"name":"Azure Functions"}}},"mysql":{"friendlyName":"MySQL","windowsPath":"%ProgramFiles%\\MySQL\\MySQL Server 8.0\\bin\\mysqld.exe","recommendations":{"mtxr.sqltools":{"name":"SQLTools"}}},"postgres":{"friendlyName":"PostgreSQL","windowsPath":"%ProgramFiles%\\PostgreSQL\\11\\bin\\psql.exe","recommendations":{"ms-ossdata.vscode-postgresql":{"name":"PostgreSQL"},"mtxr.sqltools":{"name":"SQLTools"}}},"sqlcmd":{"friendlyName":"SQL CLI","recommendations":{"ms-mssql.mssql":{"name":"SQL Server (mssql)"}}},"now":{"friendlyName":"Now CLI","windowsPath":"%APPDATA%\\npm\\now.cmd","recommendations":{"ms-azuretools.vscode-azureappservice":{"name":"Azure App Service"},"ms-azuretools.vscode-containers":{"name":"Docker"}}},"docker":{"friendlyName":"Docker","windowsPath":"%ProgramFiles%\\Docker\\Docker\\Resources\\bin\\docker.exe","recommendations":{"ms-azuretools.vscode-containers":{"name":"Docker","important":true,"whenNotInstalled":["ms-azuretools.vscode-docker"]},"ms-vscode-remote.remote-containers":{"name":"Dev Containers","important":true},"ms-kubernetes-tools.vscode-kubernetes-tools":{"name":"Kubernetes"}}},"kubectl":{"friendlyName":"Kubernetes","windowsPath":"%ProgramFiles%\\Docker\\Docker\\Resources\\bin\\kubectl.exe","recommendations":{"ms-azuretools.vscode-containers":{"name":"Docker"},"ms-kubernetes-tools.vscode-kubernetes-tools":{"name":"Kubernetes"},"ms-vscode-remote.remote-containers":{"name":"Dev Containers"}}},"ng":{"friendlyName":"Angular CLI","windowsPath":"%APPDATA%\\npmexit\\ng.cmd","recommendations":{"johnpapa.Angular2":{"name":"Angular Snippets"}}},"create-react-app":{"friendlyName":"Create React App","windowsPath":"%APPDATA%\\npm\\create-react-app.cmd","recommendations":{"msjsdiag.vscode-react-native":{"name":"React Native Tools"}}},"react-native":{"friendlyName":"React Native","windowsPath":"%APPDATA%\\npm\\react-native-cli","recommendations":{"msjsdiag.vscode-react-native":{"name":"React Native Tools"}}},"p4":{"friendlyName":"Perforce","recommendations":{"slevesque.perforce":{"name":"Perforce for VS Code"}}},"hg":{"friendlyName":"Mercurial","recommendations":{"mrcrowl.hg":{"name":"Hg"}}},"git":{"friendlyName":"Git","windowsPath":"%ProgramFiles%\\Git\\git-bash.exe","recommendations":{"eamodio.gitlens":{"name":"GitLens"}}},"svn":{"friendlyName":"Subversion","windowsPath":"%ProgramFiles%\\TortoiseSVN\\bin\\TortoiseProc.exe","recommendations":{"johnstoncode.svn-scm":{"name":"SVN"}}},"subl":{"friendlyName":"Sublime","windowsPath":"%ProgramFiles%\\Sublime Text3\\sublime_text.exe","recommendations":{"ms-vscode.sublime-keybindings":{"name":"Sublime Text Keymap and Settings Importer"}}},"atom":{"friendlyName":"Atom","windowsPath":"%USERPROFILE%\\AppData\\Local\\atom\\bin\\atom.cmd","recommendations":{"ms-vscode.atom-keybindings":{"name":"Atom Keymap"}}},"brackets":{"friendlyName":"Brackets","windowsPath":"%ProgramFiles(x86)%\\Brackets\\Brackets.exe","recommendations":{"ms-vscode.brackets-keybindings":{"name":"Brackets Keymap"}}},"notepadplusplus":{"friendlyName":"Notepad++","windowsPath":"%ProgramFiles%\\Notepad++\\Notepad++.exe","recommendations":{"ms-vscode.notepadplusplus-keybindings":{"name":"Notepad++ keymap"}}},"vi":{"friendlyName":"VIM","windowsPath":"%ProgramFiles(x86)%\\Vim\\vim80\\gvim.exe","recommendations":{"vscodevim.vim":{"name":"Vim"}}},"mvn":{"friendlyName":"Maven","recommendations":{"vscjava.vscode-java-pack":{"name":"Java","important":true,"isExtensionPack":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]}}},"gradle":{"friendlyName":"Gradle","recommendations":{"vscjava.vscode-java-pack":{"name":"Java","important":true,"isExtensionPack":true,"whenNotInstalled":["ASF.apache-netbeans-java","Oracle.oracle-java"]}}},"ollama":{"friendlyName":"Ollama","windowsPath":"%USERPROFILE%\\AppData\\Local\\Programs\\Ollama\\ollama.exe","recommendations":{"ms-windows-ai-studio.windows-ai-studio":{"name":"AI Toolkit for Visual Studio Code"}}},"Microsoft Edge":{"friendlyName":"Microsoft Edge","windowsPath":"%USERPROFILE%\\AppData\\Local\\Microsoft\\Edge\\Application\\msedge.exe","recommendations":{"ms-edgedevtools.vscode-edge-devtools":{"name":"Microsoft Edge Developer Tools"}}},"Microsoft Edge Dev":{"friendlyName":"Microsoft Edge Dev","windowsPath":"%USERPROFILE%\\AppData\\Local\\Microsoft\\Edge Dev\\Application\\msedge.exe","recommendations":{"ms-edgedevtools.vscode-edge-devtools":{"name":"Microsoft Edge Developer Tools"}}},"Microsoft Edge Beta":{"friendlyName":"Microsoft Edge Beta","windowsPath":"%USERPROFILE%\\AppData\\Local\\Microsoft\\Edge Beta\\Application\\msedge.exe","recommendations":{"ms-edgedevtools.vscode-edge-devtools":{"name":"Microsoft Edge Developer Tools"}}},"Microsoft Edge Canary":{"friendlyName":"Microsoft Edge Canary","windowsPath":"%USERPROFILE%\\AppData\\Local\\Microsoft\\Edge SxS\\Application\\msedge.exe","recommendations":{"ms-edgedevtools.vscode-edge-devtools":{"name":"Microsoft Edge Developer Tools"}}},"Mozilla Firefox (x86)":{"friendlyName":"Mozilla Firefox","windowsPath":"%ProgramFiles(x86)%\\Mozilla Firefox\\firefox.exe","recommendations":{"firefox-devtools.vscode-firefox-debug":{"name":"Debugger for Firefox"}}},"Mozilla Firefox Developer Edition (x86)":{"friendlyName":"Mozilla Firefox Developer Edition","windowsPath":"%ProgramFiles(x86)%\\Firefox Developer Edition\\firefox.exe","recommendations":{"firefox-devtools.vscode-firefox-debug":{"name":"Debugger for Firefox"}}},"Mozilla Firefox":{"friendlyName":"Mozilla Firefox","windowsPath":"%ProgramFiles%\\Mozilla Firefox\\firefox.exe","recommendations":{"firefox-devtools.vscode-firefox-debug":{"name":"Debugger for Firefox"}}},"Mozilla Firefox Developer Edition":{"friendlyName":"Mozilla Firefox Developer Edition","windowsPath":"%ProgramFiles%\\Firefox Developer Edition\\firefox.exe","recommendations":{"firefox-devtools.vscode-firefox-debug":{"name":"Debugger for Firefox"}}},"cordova":{"friendlyName":"Cordova","windowsPath":"%APPDATA%\\npm\\cordova","recommendations":{"msjsdiag.cordova-tools":{"name":"Cordova Tools"}}},"gcloud":{"friendlyName":"Google GCloud CLI","windowsPath":"%ProgramFiles(x86)%\\Google\\Cloud SDK\\google-cloud-sdk\\bin\\gcloud.cmd","recommendations":{"GoogleCloudTools.cloudcode":{"name":"Cloud Code"}}},"skaffold":{"friendlyName":"Skaffold Code to Cluster","recommendations":{"ms-azuretools.vscode-containers":{"name":"Docker"},"ms-kubernetes-tools.vscode-kubernetes-tools":{"name":"Kubernetes"}}},"minikube":{"friendlyName":"MiniKube Local Kubernetes Cluster","recommendations":{"ms-azuretools.vscode-containers":{"name":"Docker"},"ms-kubernetes-tools.vscode-kubernetes-tools":{"name":"Kubernetes"},"ms-vscode-remote.remote-containers":{"name":"Dev Containers"}}},"podman":{"friendlyName":"Podman","recommendations":{"ms-vscode-remote.remote-containers":{"name":"Dev Containers"}}},"wsl":{"friendlyName":"Windows Subsystem for Linux (WSL)","windowsPath":"%WINDIR%\\system32\\lxss\\LxssManager.dll","recommendations":{"ms-vscode-remote.remote-wsl":{"name":"WSL"}}}},"webExtensionTips":["tyriar.luna-paint","codespaces-contrib.codeswing","ms-vscode.vscode-github-issue-notebooks","esbenp.prettier-vscode","hediet.vscode-drawio"],"virtualWorkspaceExtensionTips":{"vscode-vfs":{"friendlyName":"Remote Repositories","extensionId":"ms-vscode.remote-repositories","startEntry":{"helpLink":"https://aka.ms/vscode-remote/remote-repositories","startConnectLabel":"Remote Repository","startCommand":"remoteHub.continueOn.openRepository","priority":5}}},"remoteExtensionTips":{"wsl":{"friendlyName":"WSL","extensionId":"ms-vscode-remote.remote-wsl","supportedPlatforms":["Windows","Web"],"startEntry":{"helpLink":"https://aka.ms/vscode-remote/wsl","startConnectLabel":"WSL","startCommand":"remote-wsl.connect","priority":3}},"ssh-remote":{"friendlyName":"Remote - SSH","extensionId":"ms-vscode-remote.remote-ssh","supportedPlatforms":["Windows","Linux","Mac"],"startEntry":{"helpLink":"https://aka.ms/vscode-remote/ssh","startConnectLabel":"SSH ","startCommand":"opensshremotes.openEmptyWindowInCurrentWindow","priority":1}},"dev-container":{"friendlyName":"Dev Containers","extensionId":"ms-vscode-remote.remote-containers","supportedPlatforms":["Windows","Linux","Mac"],"startEntry":{"helpLink":"https://aka.ms/vscode-remote/containers","startConnectLabel":"Dev Container","startCommand":"remote-containers.reopenInContainer","priority":2}},"attached-container":{"friendlyName":"Dev Containers","extensionId":"ms-vscode-remote.remote-containers"},"codespaces":{"friendlyName":"GitHub Codespaces","extensionId":"github.codespaces","startEntry":{"helpLink":"https://aka.ms/vscode-remote-codespaces","startConnectLabel":"GitHub Codespace ","startCommand":"github.codespaces.connect","priority":4}},"tunnel":{"friendlyName":"Remote - Tunnels","extensionId":"ms-vscode.remote-server","startEntry":{"helpLink":"https://aka.ms/remote-tunnels-doc","startConnectLabel":"Tunnel","startCommand":"remote-tunnels.connectCurrentWindowToTunnel","priority":0}},"amlext":{"friendlyName":"Azure Machine Learning","extensionId":"ms-toolsai.vscode-ai-remote"}},"commandPaletteSuggestedCommandIds":["workbench.action.files.openFile","workbench.action.files.openFileFolder","workbench.action.files.openFolder","workbench.action.remote.showMenu","editor.action.formatDocument","editor.action.commentLine","workbench.action.tasks.runTask","workbench.action.openSettings2","workbench.action.selectTheme","workbench.action.openWalkthrough","workbench.action.openIssueReporter"],"extensionKeywords":{"md":["Markdown"],"js":["JavaScript"],"jsx":["JavaScript"],"es6":["JavaScript"],"html":["Html"],"ts":["TypeScript"],"tsx":["TypeScript"],"css":["CSS"],"scss":["SASS"],"txt":["Text"],"php":["PHP"],"php3":["PHP"],"php4":["PHP"],"ph3":["PHP"],"ph4":["PHP"],"xml":["XML"],"py":["Python"],"pyc":["Python"],"pyd":["Python"],"pyo":["Python"],"pyw":["Python"],"pyz":["Python"],"java":["Java"],"class":["Java"],"jar":["Java"],"c":["c","objective c","objective-c"],"m":["objective c","objective-c"],"mm":["objective c","objective-c"],"cpp":["cpp","c plus plus","c","c++"],"cc":["cpp","c plus plus","c","c++"],"cxx":["cpp","c plus plus","c++"],"hh":["cpp","c plus plus","c++"],"hpp":["cpp","c++"],"h":["cpp","c plus plus","c++","c","objective c","objective-c"],"sql":["sql"],"sh":["bash"],"bash":["bash"],"zsh":["bash","zshell"],"cs":["c#","csharp"],"csproj":["c#","csharp"],"sln":["c#","csharp"],"go":["go"],"sty":["latex"],"tex":["latex"],"ps":["powershell"],"ps1":["powershell"],"rs":["rust"],"rslib":["rust"],"hs":["haskell"],"lhs":["haskell"],"scm":["scheme"],"ss":["scheme"],"clj":["clojure"],"cljs":["clojure"],"cljc":["clojure"],"edn":["clojure"],"erl":["erlang"],"hrl":["erlang"],"scala":["scala"],"sc":["scala"],"pl":["perl"],"pm":["perl"],"t":["perl"],"pod":["perl"],"groovy":["groovy"],"swift":["swift"],"rb":["ruby"],"rbw":["ruby"],"jl":["julia"],"f":["fortran"],"for":["fortran"],"f90":["fortran"],"f95":["fortran"],"coffee":["CoffeeScript"],"litcoffee":["CoffeeScript"],"yaml":["yaml"],"yml":["yaml"],"dart":["dart"],"json":["json"]},"extensionAllowedBadgeProviders":["api.travis-ci.com","app.fossa.io","badge.buildkite.com","badge.fury.io","badgen.net","badges.frapsoft.com","badges.gitter.im","cdn.travis-ci.com","ci.appveyor.com","circleci.com","cla.opensource.microsoft.com","codacy.com","codeclimate.com","codecov.io","coveralls.io","david-dm.org","deepscan.io","dev.azure.com","docs.rs","flat.badgen.net","gitlab.com","godoc.org","goreportcard.com","img.shields.io","isitmaintained.com","marketplace.visualstudio.com","nodesecurity.io","opencollective.com","snyk.io","travis-ci.com","travis-ci.org","visualstudio.com","vsmarketplacebadge.apphb.com"],"extensionAllowedBadgeProvidersRegex":["^https:\\/\\/github\\.com\\/[^/]+\\/[^/]+\\/(actions\\/)?workflows\\/.*badge\\.svg"],"crashReporter":{"productName":"VSCode","companyName":"Microsoft"},"appCenter":{"win32-x64":"appcenter://code?aid=a4e3233c-699c-46ec-b4f4-9c2a77254662","win32-arm64":"appcenter://code?aid=3712d786-7cc8-4f11-8b08-cc12eab6d4f7","linux-x64":"appcenter://code?aid=fba07a4d-84bd-4fc8-a125-9640fc8ce171","darwin":"appcenter://code?aid=860d6632-f65b-490b-85a8-3e72944f7774","darwin-arm64":"appcenter://code?aid=be71415d-3893-4ae5-b453-e537b9668a10","darwin-universal":"appcenter://code?aid=de75e3cc-e22f-4f42-a03f-1409c21d8af8"},"enableTelemetry":true,"aiConfig":{"ariaKey":"5bbf946d11a54f6783919c455abaddaf-fd62977b-c92d-4714-a45d-649d06980372-7168"},"msftInternalDomains":["redmond.corp.microsoft.com","northamerica.corp.microsoft.com","fareast.corp.microsoft.com","ntdev.corp.microsoft.com","wingroup.corp.microsoft.com","southpacific.corp.microsoft.com","wingroup.windeploy.ntdev.microsoft.com","ddnet.microsoft.com","europe.corp.microsoft.com"],"documentationUrl":"https://go.microsoft.com/fwlink/?LinkID=533484#vscode","serverDocumentationUrl":"https://aka.ms/vscode-server-doc","releaseNotesUrl":"https://go.microsoft.com/fwlink/?LinkID=533483#vscode","keyboardShortcutsUrlMac":"https://go.microsoft.com/fwlink/?linkid=832143","keyboardShortcutsUrlLinux":"https://go.microsoft.com/fwlink/?linkid=832144","keyboardShortcutsUrlWin":"https://go.microsoft.com/fwlink/?linkid=832145","introductoryVideosUrl":"https://go.microsoft.com/fwlink/?linkid=832146","tipsAndTricksUrl":"https://go.microsoft.com/fwlink/?linkid=852118","newsletterSignupUrl":"https://www.research.net/r/vsc-newsletter","youTubeUrl":"https://aka.ms/vscode-youtube","requestFeatureUrl":"https://aka.ms/vscode-feature-requests","reportIssueUrl":"https://github.com/Microsoft/vscode/issues/new","reportMarketplaceIssueUrl":"https://github.com/microsoft/vsmarketplace/issues/new","licenseUrl":"https://go.microsoft.com/fwlink/?LinkID=533485","serverLicenseUrl":"https://aka.ms/vscode-server-license","privacyStatementUrl":"https://go.microsoft.com/fwlink/?LinkId=521839","showTelemetryOptOut":true,"checksumFailMoreInfoUrl":"https://go.microsoft.com/fwlink/?LinkId=828886","electronArtifactFeed":"vscode-electron-prebuilt","nodejsArtifactFeed":"vscode-node","settingsSearchUrl":"https://bingsettingssearch.trafficmanager.net/api/Search","surveys":[{"surveyId":"cpp.1","surveyUrl":"https://aka.ms/vcvscodesurvey","languageId":"cpp","editCount":10,"userProbability":0.15},{"surveyId":"java.2","surveyUrl":"https://www.research.net/r/vscodejava","languageId":"java","editCount":10,"userProbability":0.3},{"surveyId":"javascript.1","surveyUrl":"https://www.research.net/r/vscode-js","languageId":"javascript","editCount":10,"userProbability":0.05},{"surveyId":"typescript.1","surveyUrl":"https://www.research.net/r/vscode-ts","languageId":"typescript","editCount":10,"userProbability":0.05},{"surveyId":"csharp.1","surveyUrl":"https://www.research.net/r/8KGJ9V8","languageId":"csharp","editCount":10,"userProbability":0.1}],"extensionsEnabledWithApiProposalVersion":["GitHub.copilot-chat","ms-vscode.vscode-commander","ms-vscode.vscode-copilot-vision","GitHub.vscode-pull-request-github"],"extensionEnabledApiProposals":{"mrleemurray.theme-2026":["css"],"ms-azuretools.vscode-containers":["authenticationChallenges"],"ms-azuretools.vscode-azureresourcegroups":["authenticationChallenges"],"ms-azuretools.vscode-azure-github-copilot":["authenticationChallenges"],"ms-azuretools.vscode-dev-azurecloudshell":["contribEditSessions","authenticationChallenges"],"ms-toolsai.vscode-ai":["authenticationChallenges"],"TeamsDevApp.vscode-ai-foundry":["authenticationChallenges"],"ms-vscode.vscode-selfhost-test-provider":["testObserver","testRelatedCode"],"VisualStudioExptTeam.vscodeintellicode-completions":["inlineCompletionsAdditions"],"ms-vsliveshare.vsliveshare":["contribMenuBarHome","contribShareMenu","contribStatusBarItems","diffCommand","documentFiltersExclusive","fileSearchProvider","findTextInFiles","notebookLiveShare","terminalDimensions","terminalDataWriteEvent","textSearchProvider"],"ms-vscode.js-debug":["portsAttributes","findTextInFiles","workspaceTrust","tunnels","browser"],"ms-toolsai.vscode-ai-remote":["resolvers","authenticationChallenges"],"ms-windows-ai-studio.vscode-foundry-training":["resolvers"],"ms-python.python":["codeActionAI","contribEditorContentMenu","quickPickSortByLabel","portsAttributes","testObserver","quickPickItemTooltip","terminalDataWriteEvent","terminalExecuteCommandEvent","notebookReplDocument","notebookVariableProvider","terminalShellEnv"],"ms-python.vscode-python-envs":["terminalShellEnv","terminalDataWriteEvent","taskExecutionTerminal"],"ms-dotnettools.dotnet-interactive-vscode":["notebookMessaging"],"GitHub.codespaces":["contribEditSessions","contribMenuBarHome","contribRemoteHelp","contribViewsRemote","resolvers","tunnels","terminalDataWriteEvent","treeViewReveal","notebookKernelSource"],"ms-vscode.azure-repos":["extensionRuntime","fileSearchProvider","textSearchProvider"],"ms-vscode.remote-repositories":["canonicalUriProvider","contribEditSessions","contribRemoteHelp","contribMenuBarHome","contribViewsRemote","contribViewsWelcome","contribShareMenu","documentFiltersExclusive","editSessionIdentityProvider","extensionRuntime","fileSearchProvider","quickPickSortByLabel","workspaceTrust","shareProvider","scmActionButton","scmSelectedProvider","scmValidation","textSearchProvider","timeline"],"ms-vscode-remote.remote-wsl":["resolvers","contribRemoteHelp","contribViewsRemote","telemetry"],"ms-vscode-remote.remote-ssh":["resolvers","tunnels","terminalDataWriteEvent","terminalRemoteResolver","contribRemoteHelp","contribViewsRemote","telemetry"],"ms-vscode.remote-server":["resolvers","tunnels","contribViewsWelcome"],"ms-vscode.remote-explorer":["contribRemoteHelp","contribViewsRemote","extensionsAny"],"ms-vscode-remote.remote-containers":["contribEditSessions","resolvers","portsAttributes","tunnels","workspaceTrust","terminalDimensions","contribRemoteHelp","contribViewsRemote"],"ms-vscode.js-debug-nightly":["portsAttributes","findTextInFiles","workspaceTrust","tunnels","browser"],"ms-vscode.lsif-browser":["documentFiltersExclusive"],"ms-vscode.vscode-speech":["speech"],"GitHub.vscode-pull-request-github":["activeComment","agentSessionsWorkspace","agentsWindowActivation","authIssuers","chatContextProvider","chatParticipantAdditions","chatParticipantPrivate","chatSessionsProvider","codiconDecoration","codeActionRanges","commentingRangeHint","commentReactor","commentReveal","commentsDraftState","commentThreadApplicability","contribAccessibilityHelpContent","contribCommentEditorActionsMenu","contribCommentPeekContext","contribCommentThreadAdditionalMenu","contribCommentsViewThreadMenus","contribEditorContentMenu","contribMultiDiffEditorMenus","contribShareMenu","diffCommand","externalUriOpener","languageModelToolResultAudience","markdownAlertSyntax","quickDiffProvider","remoteCodingAgents","shareProvider","tabInputMultiDiff","tabInputTextMerge","tokenInformation","treeItemMarkdownLabel","treeViewMarkdownMessage"],"GitHub.copilot":["inlineCompletionsAdditions","devDeviceId"],"GitHub.copilot-nightly":["inlineCompletionsAdditions","devDeviceId"],"GitHub.copilot-chat":["agentSessionsWorkspace","agentsWindowConfiguration","interactive","terminalDataWriteEvent","terminalExecuteCommandEvent","terminalSelection","terminalQuickFixProvider","chatParticipantAdditions","defaultChatParticipant","embeddings","chatProvider","mappedEditsProvider","aiRelatedInformation","aiSettingsSearch","codeActionAI","findTextInFiles","findTextInFiles2","textSearchProvider","textSearchProvider2","activeComment","commentReveal","contribSourceControlInputBoxMenu","contribCommentEditorActionsMenu","contribCommentThreadAdditionalMenu","contribCommentsViewThreadMenus","contribChatEditorInlineGutterMenu","extensionAffinity","newSymbolNamesProvider","findFiles2","chatReferenceDiagnostic","extensionsAny","authLearnMore","authIssuers","testObserver","aiTextSearchProvider","documentFiltersExclusive","chatParticipantPrivate","contribDebugCreateConfiguration","inlineCompletionsAdditions","chatReferenceBinaryData","languageModelSystem","languageModelCapabilities","languageModelThinkingPart","languageModelToolSupportsModel","chatStatusItem","taskProblemMatcherStatus","contribLanguageModelToolSets","textDocumentChangeReason","resolvers","taskExecutionTerminal","dataChannels","chatSessionsProvider","chatSessionCustomizationProvider","devDeviceId","contribEditorContentMenu","tokenInformation","toolInvocationApproveCombination","chatPromptFiles","mcpServerDefinitions","tabInputMultiDiff","workspaceTrust","chatHooks","chatDebug","envIsConnectionMetered","environmentPower","terminalTitle","languageModelPricing","languageModelRateLimit","chatInputNotification","structuralDiff","speech"],"GitHub.remotehub":["authIssuers","contribRemoteHelp","contribMenuBarHome","contribViewsRemote","contribViewsWelcome","documentFiltersExclusive","extensionRuntime","fileSearchProvider","quickPickSortByLabel","workspaceTrust","scmSelectedProvider","scmValidation","textSearchProvider","timeline"],"ms-python.vscode-pylance":["terminalShellEnv","portsAttributes","codeActionAI"],"ms-python.debugpy":["contribViewsWelcome","debugVisualization","portsAttributes"],"ms-toolsai.jupyter-renderers":["contribNotebookStaticPreloads"],"ms-toolsai.jupyter":["notebookDeprecated","notebookMessaging","notebookMime","portsAttributes","quickPickSortByLabel","notebookKernelSource","interactiveWindow","notebookControllerAffinityHidden","contribNotebookStaticPreloads","quickPickItemTooltip","notebookExecution","notebookCellExecution","notebookVariableProvider","notebookReplDocument"],"donjayamanne.kusto":["notebookVariableProvider"],"ms-toolsai.tensorboard":["portsAttributes"],"dbaeumer.vscode-eslint":[],"ms-vscode.azure-sphere-tools-ui":["tunnels"],"ms-azuretools.vscode-azureappservice":["terminalDataWriteEvent"],"ms-vscode.anycode":["extensionsAny"],"ms-vscode.cpptools":["terminalDataWriteEvent","chatParticipantAdditions"],"vscjava.vscode-java-pack":[],"ms-dotnettools.csdevkit":["inlineCompletionsAdditions"],"ms-dotnettools.vscodeintellicode-csharp":["inlineCompletionsAdditions"],"ms-dotnettools.vscode-dotnet-modernize":["chatParticipantAdditions","chatPromptFiles"],"microsoft-IsvExpTools.powerplatform-vscode":["fileSearchProvider","textSearchProvider"],"microsoft-IsvExpTools.powerplatform-vscode-preview":["fileSearchProvider","textSearchProvider"],"TeamsDevApp.ms-teams-vscode-extension":["chatParticipantAdditions","languageModelSystem","mcpServerDefinitions"],"ms-toolsai.datawrangler":[],"ms-vscode.vscode-commander":[],"ms-vscode.vscode-websearchforcopilot":[],"ms-vscode.vscode-copilot-vision":["chatReferenceBinaryData","codeActionAI"],"ms-autodev.vscode-autodev":["chatParticipantAdditions"],"vscjava.migrate-java-to-azure":["chatParticipantAdditions","chatParticipantPrivate"],"vscjava.vscode-java-upgrade":["chatParticipantAdditions","chatParticipantPrivate"],"FoundryLocal.foundry-local-chat":["chatProvider"],"Microsoft.foundry-local-chat":["chatProvider"],"ms-wmcp.windows-mcp-server-extension":["mcpToolDefinitions"],"openai.chatgpt":["languageModelProxy","chatSessionsProvider"],"TypeScriptTeam.vscode-typescript":["editorHoverVerbosityLevel","multiDocumentHighlightProvider"],"TypeScriptTeam.native-preview":["editorHoverVerbosityLevel","multiDocumentHighlightProvider"],"ms-vscode.vscode-eng-codereview":["chatContextProvider"],"ms-vscode.vscode-chat-customizations-evaluations":["chatSessionCustomizationProvider","contribEditorContentMenu"],"vscode-airlock.airlock":["remoteAgentHost","chatArtifactIntegrations"]},"tasConfig":{"endpoint":"https://default.exp-tas.com/vscode/ab","telemetryEventName":"query-expfeature","assignmentContextTelemetryPropertyName":"abexp.assignmentcontext"},"extensionKind":{"Shan.code-settings-sync":["ui"],"shalldie.background":["ui"],"techer.open-in-browser":["ui"],"CoenraadS.bracket-pair-colorizer-2":["ui"],"CoenraadS.bracket-pair-colorizer":["ui","workspace"],"hiro-sun.vscode-emacs":["ui","workspace"],"hnw.vscode-auto-open-markdown-preview":["ui","workspace"],"wayou.vscode-todo-highlight":["ui","workspace"],"aaron-bond.better-comments":["ui","workspace"],"vscodevim.vim":["ui"],"ollyhayes.colmak-vim":["ui"]},"extensionPointExtensionKind":{"typescriptServerPlugins":["workspace"]},"extensionSyncedKeys":{"ritwickdey.liveserver":["liveServer.setup.version"]},"extensionVirtualWorkspacesSupport":{"esbenp.prettier-vscode":{"default":false},"msjsdiag.debugger-for-chrome":{"default":false},"redhat.java":{"default":false},"HookyQR.beautify":{"default":false},"ritwickdey.LiveServer":{"default":false},"VisualStudioExptTeam.vscodeintellicode":{"default":false},"octref.vetur":{"default":false},"formulahendry.code-runner":{"default":false},"xdebug.php-debug":{"default":false},"ms-mssql.mssql":{"default":false},"christian-kohler.path-intellisense":{"default":false},"eg2.tslint":{"default":false},"eg2.vscode-npm-script":{"default":false},"donjayamanne.githistory":{"default":false},"Zignd.html-css-class-completion":{"default":false},"christian-kohler.npm-intellisense":{"default":false},"EditorConfig.EditorConfig":{"default":false},"austin.code-gnu-global":{"default":false},"johnpapa.Angular2":{"default":false},"ms-vscode.vscode-typescript-tslint-plugin":{"default":false},"DotJoshJohnson.xml":{"default":false},"techer.open-in-browser":{"default":false},"tht13.python":{"default":false},"bmewburn.vscode-intelephense-client":{"default":false},"Angular.ng-template":{"default":false},"xdebug.php-pack":{"default":false},"dbaeumer.jshint":{"default":false},"yzhang.markdown-all-in-one":{"default":false},"Dart-Code.flutter":{"default":false},"streetsidesoftware.code-spell-checker":{"default":false},"rebornix.Ruby":{"default":false},"ms-vscode.sublime-keybindings":{"default":false},"mitaki28.vscode-clang":{"default":false},"steoates.autoimport":{"default":false},"donjayamanne.python-extension-pack":{"default":false},"shd101wyy.markdown-preview-enhanced":{"default":false},"mikestead.dotenv":{"default":false},"pranaygp.vscode-css-peek":{"default":false},"ikappas.phpcs":{"default":false},"platformio.platformio-ide":{"default":false},"jchannon.csharpextensions":{"default":false},"gruntfuggly.todo-tree":{"default":false}},"linkProtectionTrustedDomains":["https://*.visualstudio.com","https://*.microsoft.com","https://aka.ms","https://*.gallerycdn.vsassets.io","https://*.github.com","https://login.microsoftonline.com","https://*.vscode.dev","https://*.github.dev","https://gh.io","https://portal.azure.com","https://raw.githubusercontent.com","https://private-user-images.githubusercontent.com","https://avatars.githubusercontent.com","https://auth.openai.com","https://logic-apis-centralus.consent.azure-apim.net"],"trustedExtensionAuthAccess":{"github":["vscode.github","github.remotehub","ms-vscode.remote-server","github.vscode-pull-request-github","github.codespaces","github.copilot","github.copilot-chat","ms-vsliveshare.vsliveshare","ms-azuretools.vscode-azure-github-copilot"],"github-enterprise":["vscode.github","github.remotehub","ms-vscode.remote-server","github.vscode-pull-request-github","github.codespaces","github.copilot","github.copilot-chat","ms-vsliveshare.vsliveshare","ms-azuretools.vscode-azure-github-copilot"],"microsoft":["github.copilot-chat","ms-vscode.azure-repos","ms-vscode.remote-server","ms-vsliveshare.vsliveshare","ms-azuretools.vscode-azure-github-copilot","ms-azuretools.vscode-azureresourcegroups","ms-azuretools.vscode-dev-azurecloudshell","ms-edu.vscode-learning","ms-toolsai.vscode-ai","ms-toolsai.vscode-ai-remote"],"microsoft-sovereign-cloud":["ms-vscode.azure-repos","ms-vscode.remote-server","ms-vsliveshare.vsliveshare","ms-azuretools.vscode-azure-github-copilot","ms-azuretools.vscode-azureresourcegroups","ms-azuretools.vscode-dev-azurecloudshell","ms-edu.vscode-learning","ms-toolsai.vscode-ai","ms-toolsai.vscode-ai-remote"],"__GitHub.copilot-chat":["ms-azuretools.vscode-azure-github-copilot","github.vscode-pull-request-github"]},"trustedExtensionProtocolHandlers":["vscode.git","vscode.github-authentication","vscode.microsoft-authentication","github.vscode-pull-request-github"],"authClientIdMetadataUrl":"https://vscode.dev/oauth/client-metadata.json","inheritAuthAccountPreference":{"github.copilot":["github.copilot-chat"]},"auth":{"loginUrl":"https://login.microsoftonline.com/common/oauth2/authorize","tokenUrl":"https://login.microsoftonline.com/common/oauth2/token","redirectUrl":"https://vscode-redirect.azurewebsites.net/","clientId":"aebc6443-996d-45c2-90f0-388ff96faa56"},"configurationSync.store":{"url":"https://vscode-sync.trafficmanager.net/","stableUrl":"https://vscode-sync.trafficmanager.net/","insidersUrl":"https://vscode-sync-insiders.trafficmanager.net/","canSwitch":false,"authenticationProviders":{"github":{"scopes":["user:email"]},"microsoft":{"scopes":["openid","profile","email","offline_access"]}}},"editSessions.store":{"url":"https://vscode-sync.trafficmanager.net/","authenticationProviders":{"microsoft":{"scopes":["openid","profile","email","offline_access"]},"github":{"scopes":["user:email"]}}},"tunnelServerQualities":{"stable":{"serverApplicationName":"code-server"},"exploration":{"serverApplicationName":"code-server-exploration"},"insider":{"serverApplicationName":"code-server-insiders"}},"tunnelApplicationName":"code-tunnel","tunnelApplicationConfig":{"editorWebUrl":"https://vscode.dev","extension":{"friendlyName":"Remote - Tunnels","extensionId":"ms-vscode.remote-server"},"authenticationProviders":{"github":{"scopes":["user:email","read:org"]},"microsoft":{"scopes":["46da2f7e-b5ef-422a-88d4-2a7f9de6a0b2/.default","profile","openid"]}}},"win32TunnelServiceMutex":"vscode-tunnelservice","win32TunnelMutex":"vscode-tunnel","aiGeneratedWorkspaceTrust":{"title":"This workspace was generated by GitHub Copilot","checkboxText":"Trust the contents of all files in this workspace","trustOption":"Yes, I trust the contents","dontTrustOption":"No, I don't trust the contents","startupTrustRequestLearnMore":"If you don't trust the contents of the files generated by GitHub Copilot, we recommend continuing in restricted mode. See [our docs](https://aka.ms/vscode-workspace-trust) to learn more. "},"defaultChatAgent":{"providerExtensionId":"vscode.github-authentication","extensionId":"GitHub.copilot","chatExtensionId":"GitHub.copilot-chat","chatExtensionOutputId":"GitHub.copilot-chat.GitHub Copilot Chat.log","chatExtensionOutputExtensionStateCommand":"github.copilot.debug.extensionState","documentationUrl":"https://aka.ms/github-copilot-overview","termsStatementUrl":"https://aka.ms/github-copilot-terms-statement","privacyStatementUrl":"https://aka.ms/github-copilot-privacy-statement","skusDocumentationUrl":"https://aka.ms/github-copilot-plans","publicCodeMatchesUrl":"https://aka.ms/github-copilot-match-public-code","manageSettingsUrl":"https://aka.ms/github-copilot-settings","managePlanUrl":"https://aka.ms/github-copilot-manage-plan","manageOverageUrl":"https://aka.ms/github-copilot-manage-overage","upgradePlanUrl":"https://aka.ms/github-copilot-upgrade-plan","signUpUrl":"https://aka.ms/github-sign-up","provider":{"default":{"id":"github","name":"GitHub"},"enterprise":{"id":"github-enterprise","name":"GHE.com"},"google":{"id":"google","name":"Google"},"apple":{"id":"apple","name":"Apple"},"microsoft":{"id":"microsoft","name":"Microsoft"}},"providerUriSetting":"github-enterprise.uri","providerScopes":[["read:user","user:email","repo","workflow"],["user:email"],["read:user"]],"entitlementUrl":"https://api.github.com/copilot_internal/user","entitlementSignupLimitedUrl":"https://api.github.com/copilot_internal/subscribe_limited_user","chatQuotaExceededContext":"github.copilot.chat.quotaExceeded","completionsQuotaExceededContext":"github.copilot.completions.quotaExceeded","walkthroughCommand":"github.copilot.open.walkthrough","completionsMenuCommand":"github.copilot.toggleStatusMenu","chatRefreshTokenCommand":"github.copilot.refreshToken","generateCommitMessageCommand":"github.copilot.git.generateCommitMessage","resolveMergeConflictsCommand":"github.copilot.git.resolveMergeConflicts","completionsAdvancedSetting":"github.copilot.advanced","completionsEnablementSetting":"github.copilot.enable","nextEditSuggestionsSetting":"github.copilot.nextEditSuggestions.enabled","tokenEntitlementUrl":"https://api.github.com/copilot_internal/v2/token","managedSettingsUrl":"https://api.github.com/copilot_internal/managed_settings","mcpRegistryDataUrl":"https://api.github.com/copilot/mcp_registry","mcpConnectorsUrl":"https://api.github.com/copilot-connectors/api/v1"},"chatParticipantRegistry":"https://main.vscode-cdn.net/extensions/chat.json","remoteDefaultExtensionsIfInstalledLocally":["GitHub.copilot","GitHub.copilot-chat","GitHub.vscode-pull-request-github"],"extensionConfigurationPolicy":{"github.copilot.nextEditSuggestions.enabled":{"name":"CopilotNextEditSuggestions","minimumVersion":"1.99","category":"InteractiveSession","description":"Whether to enable next edit suggestions (NES). NES can propose a next edit based on your recent changes."},"github.copilot.chat.reviewSelection.enabled":{"name":"CopilotReviewSelection","minimumVersion":"1.104","category":"InteractiveSession","description":"Enables code review on current selection."},"github.copilot.chat.reviewAgent.enabled":{"name":"CopilotReviewAgent","minimumVersion":"1.104","category":"InteractiveSession","description":"Enables the code review agent."},"github.copilot.chat.claudeAgent.enabled":{"policyReference":{"name":"Claude3PIntegration"}}},"win32ContextMenu":{"x64":{"clsid":"1C6DF0C0-192A-4451-BE36-6A59A86A692E"},"arm64":{"clsid":"F5EA5883-1DA8-4A05-864A-D5DE2D2B2854"}},"chatSessionRecommendations":[{"extensionId":"openai.chatgpt","extensionName":"Codex - OpenAI's coding agent","displayName":"Codex Agent","name":"codex","description":"Codex is OpenAI's coding agent that helps you write, review, and ship code faster.","postInstallCommand":"chatgpt.newCodexPanel"},{"extensionId":"GitHub.copilot-chat","extensionName":"GitHub Copilot Chat","displayName":"Background Agent","name":"cli","description":"Delegate tasks to a background agent.","postInstallCommand":"workbench.action.chat.openNewSessionSidebar.copilotcli"},{"extensionId":"GitHub.copilot-chat","extensionName":"GitHub Copilot Chat","displayName":"Cloud Agent","name":"cloud","description":"Delegate tasks to the GitHub Copilot Cloud Agent. The agent works asynchronously in the cloud to implement changes, iterates via chat, and can create or update pull requests as needed.","postInstallCommand":"workbench.action.chat.openNewSessionSidebar.copilot-cloud-agent"}],"builtInExtensionsEnabledWithAutoUpdates":["GitHub.copilot-chat"],"sessionsWindowAllowedExtensions":["pkief.material-icon-theme","zhuangtongfa.material-theme","vscode-icons-team.vscode-icons","oderwat.indent-rainbow","formulahendry.auto-close-tag","pranaygp.vscode-css-peek","codezombiech.gitignore","usernamehw.errorlens","wayou.vscode-todo-highlight","bierner.markdown-mermaid","kisstkondoros.vscode-gutter-preview","tomoki1207.pdf","vscodevim.vim","ecmel.vscode-html-css","bradlc.vscode-tailwindcss","xabikos.JavaScriptSnippets","dsznajder.es7-react-js-snippets","formulahendry.auto-rename-tag","naumovs.color-highlight","streetsidesoftware.code-spell-checker","Vue.volar","dbaeumer.vscode-eslint","esbenp.prettier-vscode","redhat.vscode-xml","redhat.java","ms-vscode.kusto-client","ms-vscode.vscode-chat-customizations-evaluations","ms-vscode.vscode-team-tools"],"voiceWsUrl":"wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice","commit":"661626d0e72f97806550790a98fb87116c9db825","nlsMetadataHash":"cd24debb660918e445d8f883b3b051ba9ef4e0700355e5d5336da811208ed06c","date":"2026-11-24T11:26:34+01:00","checksums":{"vs/base/parts/sandbox/electron-browser/preload.js":"jsVbjnSbeyH8Y2lq1m3ba8RVL+lMbgRL1PnRDtOTe9U","vs/workbench/workbench.desktop.main.js":"xKJlIRvOGin4r5BHQOzAn3O8L2qlfr9sSWnc1uWM6QE","vs/workbench/workbench.desktop.main.css":"UlNn2oV0JJgEdnMEfroPW5aefA3KSTzJ00Fa958Mqbg","vs/workbench/api/node/extensionHostProcess.js":"UlQnU+oL7VcgrwVFBeg1obezu+aBTcChvxWV/rq1cS0","vs/code/electron-browser/workbench/workbench.html":"Jy2ZZdrDEOIkNVFIGQnt5xfjEHfc0fqlvjQnLx8V7ck","vs/code/electron-browser/workbench/workbench.js":"DLyv10kweKAqCgs26eGFbVi9p2UgZNVFs773wjwLfhc","vs/sessions/sessions.desktop.main.js":"Y7I747aNAJxl+BBayDUuXUwnIQVRs1J9CxjZk8EKAs0","vs/sessions/sessions.desktop.main.css":"Ct4EjuiaCrrsrPdkS+RsPhB6YAQ9acE4CoqssxxAOX8","vs/sessions/electron-browser/sessions.html":"7f+BbJmTO6KSccrHtFffDb49jdTPflphybFEV37cUD0","vs/sessions/electron-browser/sessions.js":"ihi2ZSdMIkJhrHUB77tgwU5iYaUMkgOEapNfbLmiiFQ"},"version":"1.148.0","copilotVersions":{"runtime":"1.0.114-unstable.r45286541461.g05667ac","sdk":"2.0.2-unstable.45286541461.g05667ac"},"agentSdks":{"claude":{"version":"0.3.304","urlTemplate":"https://main.vscode-cdn.net/agent-sdk/claude/0.3.304/{sdkTarget}.tgz"},"codex":{"version":"0.163.0","urlTemplate":"https://main.vscode-cdn.net/agent-sdk/codex/0.163.0/{sdkTarget}.tgz"}},"dictationRuntime":{"version":"2.2.1","urlTemplate":"https://main.vscode-cdn.net/dictation-runtime/foundry-local/2.2.1/{target}.tgz"}},"isInitialStartup":true,"perfMarks":[{"name":"code/timeOrigin","startTime":1796467552699.811},{"name":"code/didStartMain","startTime":1796467552923},{"name":"code/willLoadMainBundle","startTime":1796467552699},{"name":"code/didLoadMainBundle","startTime":1796467552923},{"name":"code/willConfigureCommandlineSwitches","startTime":1796467552923},{"name":"code/didConfigureCommandlineSwitches","startTime":1796467552924},{"name":"code/willGetUserDataPath","startTime":1796467552924},{"name":"code/didGetUserDataPath","startTime":1796467552924},{"name":"code/willStartCrashReporter","startTime":1796467552924},{"name":"code/didStartCrashReporter","startTime":1796467552924},{"name":"code/willRegisterSchemesAsPrivileged","startTime":1796467552924},{"name":"code/didRegisterSchemesAsPrivileged","startTime":1796467552924},{"name":"code/willRegisterListeners","startTime":1796467552924},{"name":"code/didRegisterListeners","startTime":1796467552924},{"name":"code/willGetPreferredSystemLanguages","startTime":1796467552924},{"name":"code/didGetPreferredSystemLanguages","startTime":1796467552924},{"name":"code/willWaitForAppReady","startTime":1796467552924},{"name":"code/didWaitForAppReady","startTime":1796467552969},{"name":"code/mainAppReady","startTime":1796467552969},{"name":"code/willResolveNlsConfiguration","startTime":1796467552970},{"name":"code/willGenerateNls","startTime":1796467552970},{"name":"code/didGenerateNls","startTime":1796467552970},{"name":"code/didResolveNlsConfiguration","startTime":1796467552970},{"name":"code/willBootstrapESM","startTime":1796467552972},{"name":"code/willLoadNls","startTime":1796467552972},{"name":"code/didLoadNls","startTime":1796467552980},{"name":"code/didBootstrapESM","startTime":1796467552980},{"name":"code/willRunMainBundle","startTime":1796467552980},{"name":"code/willCreateMainServices","startTime":1796467553007},{"name":"code/registerFilesystem/file","startTime":1796467553009},{"name":"code/registerFilesystem/vscode-userdata","startTime":1796467553010},{"name":"code/didCreateMainServices","startTime":1796467553013},{"name":"code/willInitMainServices","startTime":1796467553013},{"name":"code/didRunMainBundle","startTime":1796467553014},{"name":"code/didInitMainServices","startTime":1796467553020},{"name":"code/willStartMainServer","startTime":1796467553021},{"name":"code/didStartMainServer","startTime":1796467553021},{"name":"code/willStartCodeApplication","startTime":1796467553026},{"name":"code/willResolveMachineId","startTime":1796467553027},{"name":"code/didResolveMachineId","startTime":1796467553077},{"name":"code/willInitAppServices","startTime":1796467553077},{"name":"code/didInitAppServices","startTime":1796467553079},{"name":"code/willInitChannels","startTime":1796467553081},{"name":"code/didInitChannels","startTime":1796467553083},{"name":"code/willSetupProtocolUrlHandlers","startTime":1796467553083},{"name":"code/didSetupProtocolUrlHandlers","startTime":1796467553083},{"name":"code/willOpenFirstWindow","startTime":1796467553083},{"name":"code/willCreateCodeWindow","startTime":1796467553084},{"name":"code/willRestoreCodeWindowState","startTime":1796467553085},{"name":"code/didRestoreCodeWindowState","startTime":1796467553085},{"name":"code/willCreateCodeBrowserWindow","startTime":1796467553085},{"name":"code/didCreateCodeBrowserWindow","startTime":1796467553120},{"name":"code/didCreateCodeWindow","startTime":1796467553121},{"name":"code/willOpenNewWindow","startTime":1796467553121}],"os":{"release":"7.0.0-44-generic","hostname":"roglnx","arch":"x64"},"autoDetectHighContrast":true,"autoDetectColorScheme":false,"accessibilitySupport":false,"colorScheme":{"dark":false,"highContrast":false},"policiesData":{"UpdateMode":{"definition":{"type":"string"}},"UpdateRestartWhenIdle":{"definition":{"type":"boolean"}},"TelemetryLevel":{"definition":{"type":"string"}},"EnableFeedback":{"definition":{"type":"boolean"}},"AllowedExtensions":{"definition":{"type":"string"}},"ChatCanvases":{"definition":{"type":"boolean"}},"Claude3PIntegration":{"definition":{"type":"boolean","managedSettings":{"vscode.temporaryAllowLocalHarness":{"type":"boolean"},"vscode.allowedHarnesses":{"type":"string"}}}},"Codex3PIntegration":{"definition":{"type":"boolean","managedSettings":{"vscode.temporaryAllowLocalHarness":{"type":"boolean"},"vscode.allowedHarnesses":{"type":"string"}}}},"CopilotOtelEnabled":{"definition":{"type":"boolean","managedSettings":{"telemetry.enabled":{"type":"boolean"},"telemetry.filePath":{"type":"string"}}}},"CopilotOtelProtocol":{"definition":{"type":"string","managedSettings":{"telemetry.protocol":{"type":"string"}}}},"CopilotOtelEndpoint":{"definition":{"type":"string","managedSettings":{"telemetry.endpoint":{"type":"string"}}}},"CopilotOtelCaptureContent":{"definition":{"type":"boolean","managedSettings":{"telemetry.captureContent":{"type":"boolean"},"telemetry.lockCaptureContent":{"type":"boolean"}}}},"CopilotOtelOutfile":{"definition":{"type":"string","managedSettings":{"telemetry.endpoint":{"type":"string"},"telemetry.protocol":{"type":"string"},"telemetry.filePath":{"type":"string"}}}},"CopilotOtelOtlpProtocol":{"definition":{"type":"string","managedSettings":{"telemetry.protocol":{"type":"string"},"telemetry.filePath":{"type":"string"}}}},"CopilotOtelCaptureIdentity":{"definition":{"type":"boolean","managedSettings":{"telemetry.capture.identity":{"type":"boolean"}}}},"CopilotOtelServiceName":{"definition":{"type":"string","managedSettings":{"telemetry.serviceName":{"type":"string"}}}},"CopilotOtelResourceAttributes":{"definition":{"type":"string","managedSettings":{"telemetry.resourceAttributes":{"type":"string"}}}},"CopilotOtelHeaders":{"definition":{"type":"string","managedSettings":{"telemetry.headers":{"type":"string"}}}}},"isSessionsWindow":false,"handle":{"buffer":{"0":3,"1":0,"2":32,"3":0},"byteLength":4},"fullscreen":false,"maximized":false,"isCustomZoomLevel":false}
+AccountPolicyService#_updatePolicyDefinitions: Got 0 policy definitions
+Renderer->SharedProcess#connect
+[90m[main 2026-12-05T10:45:53.916Z][0m StorageMainService: creating workspace storage (ext-dev)
+PolicyConfiguration#initialize
+PolicyConfiguration#updatePolicyDefinitions [
+  '[plaintext]',
+  '[go]',
+  '[makefile]',
+  '[shellscript]',
+  '[yaml]',
+  'editor.tabSize',
+  'editor.indentSize',
+  'editor.insertSpaces',
+  'editor.detectIndentation',
+  'editor.trimAutoWhitespace',
+  'editor.largeFileOptimizations',
+  'editor.wordBasedSuggestions',
+  'editor.semanticHighlighting.enabled',
+  'editor.stablePeek',
+  'editor.maxTokenizationLineLength',
+  'editor.experimental.asyncTokenization',
+  'editor.experimental.asyncTokenizationLogging',
+  'editor.experimental.asyncTokenizationVerification',
+  'editor.experimental.treeSitterTelemetry',
+  'editor.experimental.preferTreeSitter.css',
+  'editor.experimental.preferTreeSitter.typescript',
+  'editor.experimental.preferTreeSitter.ini',
+  'editor.experimental.preferTreeSitter.regex',
+  'editor.language.brackets',
+  'editor.language.colorizedBracketPairs',
+  'diffEditor.maxComputationTime',
+  'diffEditor.maxFileSize',
+  'diffEditor.renderSideBySide',
+  'diffEditor.renderSideBySideInlineBreakpoint',
+  'diffEditor.useInlineViewWhenSpaceIsLimited',
+  'diffEditor.hideOriginalLineNumbers',
+  'diffEditor.renderMarginRevertIcon',
+  'diffEditor.renderGutterMenu',
+  'diffEditor.ignoreTrimWhitespace',
+  'diffEditor.renderIndicators',
+  'diffEditor.codeLens',
+  'diffEditor.wordWrap',
+  'diffEditor.diffAlgorithm',
+  'diffEditor.hideUnchangedRegions.enabled',
+  'diffEditor.hideUnchangedRegions.revealLineCount',
+  'diffEditor.hideUnchangedRegions.minimumLineCount',
+  'diffEditor.hideUnchangedRegions.contextLineCount',
+  'diffEditor.experimental.showMoves',
+  'diffEditor.experimental.showEmptyDecorations',
+  'diffEditor.experimental.useTrueInlineView',
+  'editor.acceptSuggestionOnCommitCharacter',
+  'editor.acceptSuggestionOnEnter',
+  'editor.accessibilitySupport',
+  'editor.accessibilityPageSize',
+  'editor.allowVariableLineHeights',
+  'editor.allowVariableFonts',
+  'editor.allowVariableFontsInAccessibilityMode',
+  'editor.autoClosingBrackets',
+  'editor.autoClosingComments',
+  'editor.screenReaderAnnounceInlineSuggestion',
+  'editor.autoClosingDelete',
+  'editor.autoClosingOvertype',
+  'editor.autoClosingQuotes',
+  'editor.autoIndent',
+  'editor.autoIndentOnPaste',
+  'editor.autoIndentOnPasteWithinString',
+  'editor.autoSurround',
+  'editor.bracketPairColorization.enabled',
+  'editor.bracketPairColorization.independentColorPoolPerBracketType',
+  'editor.guides.bracketPairs',
+  'editor.guides.bracketPairsHorizontal',
+  'editor.guides.highlightActiveBracketPair',
+  'editor.guides.indentation',
+  'editor.guides.highlightActiveIndentation',
+  'editor.codeLens',
+  'editor.codeLensFontFamily',
+  'editor.codeLensFontSize',
+  'editor.colorDecorators',
+  'editor.colorDecoratorsLimit',
+  'editor.columnSelection',
+  'editor.comments.insertSpace',
+  'editor.comments.ignoreEmptyLines',
+  'editor.copyWithSyntaxHighlighting',
+  'editor.cursorBlinking',
+  'editor.cursorSmoothCaretAnimation',
+  'editor.cursorStyle',
+  'editor.cursorSurroundingLines',
+  'editor.cursorSurroundingLinesStyle',
+  'editor.cursorWidth',
+  'editor.cursorHeight',
+  'editor.dragAndDrop',
+  'editor.dropIntoEditor.enabled',
+  'editor.dropIntoEditor.showDropSelector',
+  'editor.editContext',
+  'editor.emptySelectionClipboard',
+  'editor.experimentalGpuAcceleration',
+  'editor.experimentalWhitespaceRendering',
+  'editor.fastScrollSensitivity',
+  'editor.find.cursorMoveOnType',
+  'editor.find.seedSearchStringFromSelection',
+  'editor.find.autoFindInSelection',
+  'editor.find.addExtraSpaceOnTop',
+  'editor.find.loop',
+  'editor.find.closeOnResult',
+  'editor.find.history',
+  ... 1471 more items
+]
+AccountPolicyService#_updatePolicyDefinitions: Got 61 policy definitions
+Renderer->UtilityProcess#createWorker
+PolicyConfiguration#update [
+  'extensions.allowed',
+  'chat.editor.preferCopilotHarness',
+  'chat.canvases.enabled',
+  'chat.agentHost.claudeAgent.enabled',
+  'chat.agentHost.codexAgent.enabled',
+  'chat.agentHost.otel.enabled',
+  'chat.agentHost.otel.exporterType',
+  'chat.agentHost.otel.otlpEndpoint',
+  'chat.agentHost.otel.captureContent',
+  'chat.agentHost.otel.outfile',
+  'dictation.enabled',
+  'dictation.model',
+  'dictation.experimental.llmCleanup',
+  'chat.defaultConfiguration',
+  'chat.defaultModel',
+  'chat.tools.global.autoApprove',
+  'chat.sessionSync.enabled',
+  'chat.tools.eligibleForAutoApproval',
+  'chat.mcp.access',
+  'chat.extensionTools.enabled',
+  'chat.plugins.enabled',
+  'chat.plugins.enabledPlugins',
+  'chat.agent.enabled',
+  'chat.agent.networkFilter',
+  'chat.agent.sandbox.network.allowedDomains',
+  'chat.agent.sandbox.network.deniedDomains',
+  'chat.agentHost.customTerminalTool.enabled',
+  'chat.useHooks',
+  'chat.copilotCliCommand.enabled',
+  'chat.customizations.marketplace.enabled',
+  'chat.customizations.copilotConnectors.enabled',
+  'chat.agentHost.githubEnvironments.enabled',
+  'extensions.autoUpdate',
+  'extensions.autoUpdateDelay',
+  'agents.voice.enabled',
+  'chat.tools.terminal.enableAutoApprove',
+  'chat.agent.sandbox.enabled',
+  'chat.agent.sandbox.network.allowNetwork',
+  'chat.agent.sandbox.allowUnsandboxedCommands',
+  'update.mode',
+  'update.restartWhenIdle',
+  'telemetry.telemetryLevel',
+  'telemetry.feedback.enabled',
+  'workbench.browser.enableChatTools',
+  'chat.temporaryDefaultToLocalHarness',
+  'chat.agentHost.otel.otlpProtocol',
+  'chat.agentHost.otel.captureIdentity',
+  'chat.agentHost.otel.serviceName',
+  'chat.agentHost.otel.resourceAttributes',
+  'chat.agentHost.otel.headers',
+  'chat.mcp.allowedServers',
+  'chat.mcp.deniedServers',
+  'chat.mcp.allowManagedServersOnly',
+  'mcp.enterpriseManagedAuth.idp',
+  'chat.plugins.extraMarketplaces',
+  'chat.customizations.strictPluginOnlyCustomization',
+  'chat.hooks.allowManagedOnly',
+  'chat.mcp.gallery.serviceUrl',
+  'chat.approvedAccountOrganizations',
+  'extensions.gallery.serviceUrl',
+  'extensions.gallery.authProvider'
+]
+[lifecycle] starting up (startup kind: 1)
+lifecycle: phase changed (value: 2)
+Via 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Running builtin chat extension enablement migration
+[chat entitlement context] updateContext(): {"entitlement":1,"hidden":true}
+Disabling builtin chat extension as chat set up is not completed
+[DefaultAccount] Waiting for default account authentication provider to be available.
+[90m[main 2026-12-05T10:45:53.966Z][0m update#disable - updates are disabled by user preference
+[90m[main 2026-12-05T10:45:53.966Z][0m update#setState disabled
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[LM] Fetching chat control data from https://main.vscode-cdn.net/extensions/chat.json
+TimelineService#registerTimelineProvider: id=timeline.localHistory
+ConfigurationService#updateDefaults: begin
+Layout#layout, height: 800, width: 1200
+[Marketplace] Updating manifest available
+[90m[main 2026-12-05T10:45:54.048Z][0m window#load: window reported ready (id: 1)
+[90m[main 2026-12-05T10:45:54.048Z][0m ElectronURLListener#flush(): flushing URLs
+[Marketplace] Updating channels with manifest available
+lifecycle: phase changed (value: 3)
+Renderer->SharedProcess#connect: before acquirePort
+[90m[main 2026-12-05T10:45:54.050Z][0m [SharedProcess] onWindowConnection for: vscode:createSharedProcessChannelConnectionResult
+[90m[main 2026-12-05T10:45:54.051Z][0m [UtilityProcess type: shared-process, pid: <none>]: creating new...
+[90m[main 2026-12-05T10:45:54.056Z][0m [UtilityProcess type: shared-process, pid: <none>]: payload sent via postMessage()
+[90m[main 2026-12-05T10:45:54.057Z][0m [UtilityProcessWorker]: createWorker(window: 1, moduleId: vs/platform/files/node/watcher/watcherMain)
+[90m[main 2026-12-05T10:45:54.057Z][0m [UtilityProcess id: 1, type: fileWatcher, pid: <none>]: creating new...
+[90m[main 2026-12-05T10:45:54.063Z][0m [UtilityProcess type: shared-process, pid: 1616194]: successfully created
+[90m[main 2026-12-05T10:45:54.064Z][0m [UtilityProcess id: 1, type: fileWatcher, pid: 1616195]: successfully created
+Renderer->UtilityProcess#createWorkerChannel: connection established
+[90m[main 2026-12-05T10:45:54.087Z][0m [File Watcher (node.js)] [raw] ["rename"] chatLanguageModels.json
+[90m[main 2026-12-05T10:45:54.088Z][0m [File Watcher (node.js)] [raw] ["change"] chatLanguageModels.json
+[90m[main 2026-12-05T10:45:54.088Z][0m [File Watcher (node.js)] [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+Started scanning system extensions
+Started scanning user extensions {
+  '$mid': 1,
+  path: '/tmp/insrc-scratch-host-KrlHkY/ui/extensions/extensions.json',
+  scheme: 'vscode-userdata'
+}
+[text file model] resolve() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[text file model] resolveFromFile() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[90m[main 2026-12-05T10:45:54.099Z][0m [UtilityProcess id: 1, type: extensionHost, pid: <none>]: creating new...
+[90m[main 2026-12-05T10:45:54.104Z][0m [UtilityProcess id: 1, type: extensionHost, pid: 1616230]: successfully created
+Could not get workspace hash for forwarded ports storage key.
+Started local extension host with pid 1616230.
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json')
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json')
+[text file model] resolveFromContent() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[text file model] doCreateTextModel() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[text file model] dispose() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[backup tracker] discarding backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json 
+Started initializing default profile extensions in extensions installation folder. file:///tmp/insrc-scratch-host-KrlHkY/ui/extensions
+[90m[main 2026-12-05T10:45:54.163Z][0m [File Watcher (node.js)]  >> normalized [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[90m[main 2026-12-05T10:45:54.163Z][0m User data changed
+[90m[main 2026-12-05T10:45:54.164Z][0m [SharedProcess] IPC ready
+[90m[main 2026-12-05T10:45:54.164Z][0m Main->SharedProcess#connect: connection established
+ComputeTargetPlatform: linux-x64
+[90m[main 2026-12-05T10:45:54.175Z][0m [File Watcher (node.js)] Request to start watching: /tmp/insrc-scratch-host-KrlHkY/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[LM] Received chat control response [ 'version', 'restrictedChatParticipants', 'models' ]
+[LM] Updating models control manifest { freeCount: 14, paidCount: 13 }
+[90m[main 2026-12-05T10:45:54.177Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User'
+[90m[main 2026-12-05T10:45:54.177Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json'
+[90m[main 2026-12-05T10:45:54.187Z][0m [SharedProcess] Overall ready
+[90m[main 2026-12-05T10:45:54.189Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+Renderer->SharedProcess#connect: connection established
+Completed initializing default profile extensions in extensions installation folder. file:///tmp/insrc-scratch-host-KrlHkY/ui/extensions
+[90m[main 2026-12-05T10:45:54.209Z][0m resolveShellEnv(): running (macOS/Linux)
+Scanned system extensions: 95
+[GitHubService] Reusable GitHub service initialized
+Scanned user extensions: 0
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+[90m[main 2026-12-05T10:45:54.222Z][0m Terminal profile not validated zsh [ 'zsh' ]
+[90m[main 2026-12-05T10:45:54.222Z][0m Terminal profile not validated fish [ 'fish' ]
+[90m[main 2026-12-05T10:45:54.222Z][0m Terminal profile not validated tmux [ 'tmux' ]
+[90m[main 2026-12-05T10:45:54.222Z][0m Terminal profile not validated pwsh [ 'pwsh' ]
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+PolicyConfiguration#updatePolicyDefinitions [ 'chat.agent.maxRequests' ]
+PolicyConfiguration#updatePolicyDefinitions [ 'chat.newSession.defaultMode' ]
+PolicyConfiguration#update []
+PolicyConfiguration#update []
+Loading development extension at /tmp/insrc-scratch-host-KrlHkY/extension
+pickRunningLocation for insrc-test.scratch-lifecycle-fixture, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: Local => LocalProcess
+pickRunningLocation for TypeScriptTeam.jsts-chat-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.bat, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.clojure, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.coffeescript, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.configuration-editing, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.cpp, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.csharp, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.css, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.css-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.dart, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.debug-auto-launch, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.debug-server-ready, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.diff, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.docker, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.dotenv, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.emmet, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.extension-editing, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.fsharp, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.git, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.git-base, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.github, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.github-authentication, extension kinds: [ui, workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.go, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.groovy, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.grunt, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.gulp, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.handlebars, extension kinds: [ui, workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.hlsl, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.html, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.html-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.ini, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.ipynb, extension kinds: [workspace, ui], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.jake, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.java, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.javascript, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.json, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.json-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.julia, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.latex, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.less, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.log, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.lua, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.make, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.markdown, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.markdown-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.markdown-math, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.merge-conflict, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.mermaid-markdown-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.microsoft-authentication, extension kinds: [ui, workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for ms-vscode.js-debug, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for ms-vscode.js-debug-companion, extension kinds: [ui], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for ms-vscode.vscode-js-profile-table, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.builtin-notebook-renderers, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.npm, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.objective-c, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.perl, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.php, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.php-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.powershell, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.prompt, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.pug, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.python, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.r, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.razor, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.references-view, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.restructuredtext, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.ruby, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.rust, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.scss, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.search-result, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.shaderlab, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.shellscript, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.simple-browser, extension kinds: [ui, workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.sql, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.swift, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.terminal-suggest, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-abyss, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-defaults, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-kimbie-dark, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.vscode-modern-icons, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-monokai, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-monokai-dimmed, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-quietlight, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-red, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.vscode-theme-seti, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-solarized-dark, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-solarized-light, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.theme-tomorrow-night-blue, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.tunnel-forwarding, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.typescript, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.typescript-language-features, extension kinds: [workspace], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.vb, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.xml, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+pickRunningLocation for vscode.yaml, extension kinds: [ui, workspace, web], isInstalledLocally: true, isInstalledRemotely: false, preference: None => LocalProcess
+Found authentication providers. added: 2, removed: 0
+[DefaultAccount] Default account authentication provider is now available.
+Declared authentication provider: github
+[DefaultAccount] Default account authentication provider is now available.
+Declared authentication provider: github-enterprise
+[DefaultAccount] Default account authentication provider is now available.
+Declared authentication provider: microsoft
+[DefaultAccount] Default account authentication provider is now available.
+Declared authentication provider: microsoft-sovereign-cloud
+[90m[main 2026-12-05T10:45:54.253Z][0m [File Watcher (node.js)] Request to start watching: /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:54.253Z][0m [File Watcher (node.js)] ignoring a path for watching who's stat info failed to resolve: /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json (error: Error: ENOENT: no such file or directory, stat '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json')
+[90m[main 2026-12-05T10:45:54.253Z][0m [File Watcher (node.js)] starting fs.watchFile() on /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json (correlationId: undefined)
+[90m[main 2026-12-05T10:45:54.264Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/chatLanguageModels.json
+[90m[main 2026-12-05T10:45:54.264Z][0m User data changed
+PolicyConfiguration#updatePolicyDefinitions [
+  '[clojure]',
+  '[coffeescript]',
+  '[csharp]',
+  '[css]',
+  '[scss]',
+  '[less]',
+  '[dockerfile]',
+  '[fsharp]',
+  '[git-commit]',
+  '[git-rebase]',
+  '[go]',
+  '[html]',
+  '[handlebars]',
+  '[javascript]',
+  '[json]',
+  '[jsonc]',
+  '[snippets]',
+  '[julia]',
+  '[makefile]',
+  '[markdown]',
+  '[prompt]',
+  '[instructions]',
+  '[chatagent]',
+  '[skill]',
+  '[jade]',
+  '[python]',
+  '[ruby]',
+  '[search-result]',
+  '[shellscript]',
+  '[yaml]',
+  '[dockercompose]',
+  'jsts-chat-features.skills.enabled',
+  'jsts-chat-features.skills.typescriptUpdate.enabled',
+  'css.customData',
+  'css.completion.triggerPropertyValueCompletion',
+  'css.completion.completePropertyWithSemicolon',
+  'css.validate',
+  'css.hover.documentation',
+  'css.hover.references',
+  'css.lint.compatibleVendorPrefixes',
+  'css.lint.vendorPrefix',
+  'css.lint.duplicateProperties',
+  'css.lint.emptyRules',
+  'css.lint.importStatement',
+  'css.lint.boxModel',
+  'css.lint.universalSelector',
+  'css.lint.zeroUnits',
+  'css.lint.fontFaceProperties',
+  'css.lint.hexColorLength',
+  'css.lint.argumentsInColorFunction',
+  'css.lint.unknownProperties',
+  'css.lint.validProperties',
+  'css.lint.ieHack',
+  'css.lint.unknownVendorSpecificProperties',
+  'css.lint.propertyIgnoredDueToDisplay',
+  'css.lint.important',
+  'css.lint.float',
+  'css.lint.idSelector',
+  'css.lint.unknownAtRules',
+  'css.trace.server',
+  'css.format.enable',
+  'css.format.newlineBetweenSelectors',
+  'css.format.newlineBetweenRules',
+  'css.format.spaceAroundSelectorSeparator',
+  'css.format.braceStyle',
+  'css.format.preserveNewLines',
+  'css.format.maxPreserveNewLines',
+  'scss.completion.triggerPropertyValueCompletion',
+  'scss.completion.completePropertyWithSemicolon',
+  'scss.validate',
+  'scss.hover.documentation',
+  'scss.hover.references',
+  'scss.lint.compatibleVendorPrefixes',
+  'scss.lint.vendorPrefix',
+  'scss.lint.duplicateProperties',
+  'scss.lint.emptyRules',
+  'scss.lint.importStatement',
+  'scss.lint.boxModel',
+  'scss.lint.universalSelector',
+  'scss.lint.zeroUnits',
+  'scss.lint.fontFaceProperties',
+  'scss.lint.hexColorLength',
+  'scss.lint.argumentsInColorFunction',
+  'scss.lint.unknownProperties',
+  'scss.lint.validProperties',
+  'scss.lint.ieHack',
+  'scss.lint.unknownVendorSpecificProperties',
+  'scss.lint.propertyIgnoredDueToDisplay',
+  'scss.lint.important',
+  'scss.lint.float',
+  'scss.lint.idSelector',
+  'scss.lint.unknownAtRules',
+  'scss.format.enable',
+  'scss.format.newlineBetweenSelectors',
+  'scss.format.newlineBetweenRules',
+  'scss.format.spaceAroundSelectorSeparator',
+  'scss.format.braceStyle',
+  'scss.format.preserveNewLines',
+  'scss.format.maxPreserveNewLines',
+  'less.completion.triggerPropertyValueCompletion',
+  ... 512 more items
+]
+[90m[main 2026-12-05T10:45:54.280Z][0m [File Watcher (node.js)] Request to start watching: /tmp/insrc-scratch-host-KrlHkY/ui/extensions (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-KrlHkY/ui/extensions/extensions.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:54.280Z][0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:54.280Z][0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))
+[90m[main 2026-12-05T10:45:54.281Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/extensions'
+[90m[main 2026-12-05T10:45:54.281Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/extensions/extensions.json'
+PolicyConfiguration#update []
+[DefaultAccount] Starting initialization
+[DefaultAccount] Default account provider ID: github
+[DefaultAccount] Installed extensions registered.
+PolicyConfiguration#updatePolicyDefinitions [
+  'workbench.editor.autoLockGroups',
+  'workbench.editor.defaultBinaryEditor',
+  'workbench.editorAssociations',
+  'workbench.diffEditorAssociations',
+  'workbench.editorLargeFileConfirmation'
+]
+ConfigurationService#updateDefaults: resetting the defaults
+PolicyConfiguration#update []
+[DefaultAccount] Getting Default Account from authenticated sessions for provider: github
+PolicyConfiguration#updatePolicyDefinitions [
+  'terminal.integrated.defaultProfile.linux',
+  'terminal.integrated.defaultProfile.osx',
+  'terminal.integrated.defaultProfile.windows'
+]
+PolicyConfiguration#update []
+[mainThreadSecretState] Getting password for vscode.github-authentication extension:  github.auth
+[90m[main 2026-12-05T10:45:54.475Z][0m [EncryptionMainService] Checking if encryption is available...
+[90m[main 2026-12-05T10:45:54.497Z][0m [EncryptionMainService] Encryption is available:  true
+[chat entitlement context] update(): {"installed":true,"disabled":true,"untrusted":false,"disabledInWorkspace":false}
+[chat entitlement context] updateContext(): {"entitlement":1,"installed":true,"disabled":true,"untrusted":false,"disabledInWorkspace":false,"hidden":true}
+[chat entitlement]: acceptQuotas: {}
+[SecretStorageService] Encryption is available, using persisted storage
+[secrets] getting secret for key: secret://{"extensionId":"vscode.github-authentication","key":"github.auth"}
+[secrets] no secret found for key: secret://{"extensionId":"vscode.github-authentication","key":"github.auth"}
+[mainThreadSecretState] No password found for:  vscode.github-authentication github.auth
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[90m[main 2026-12-05T10:45:54.540Z][0m resolveShellEnv(): running (macOS/Linux)
+[worktree] shown: none
+Settings Sync: Updating due to initialize
+Settings Sync: Authentication providers updated [ 'github', 'microsoft' ]
+Settings Sync: Updating the current account
+Settings Sync: Updating the account status to unavailable
+Settings Sync: Account status changed from uninitialized to unavailable
+PolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]
+PolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]
+PolicyConfiguration#update []
+PolicyConfiguration#update []
+[DefaultAccount] No matching session found for provider: github
+[DefaultAccount] Initialization complete
+AccountPolicyService#_updatePolicyDefinitions: Got 61 policy definitions
+[chat entitlement context] update(): {"entitlement":1}
+PolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]
+PolicyConfiguration#updatePolicyDefinitions [
+  'settingsSync.keybindingsPerPlatform',
+  'settingsSync.ignoredExtensions',
+  'settingsSync.ignoredSettings'
+]
+PolicyConfiguration#update []
+PolicyConfiguration#update []
+[90m[main 2026-12-05T10:45:54.650Z][0m [File Watcher (node.js)] [raw] ["rename"] snippets
+[90m[main 2026-12-05T10:45:54.650Z][0m [File Watcher (node.js)] [raw] ["rename"] snippets
+PolicyConfiguration#updatePolicyDefinitions [ 'onboarding.developerMode', 'onboarding.developerModeVariations' ]
+[90m[main 2026-12-05T10:45:54.672Z][0m Setting background throttling for window 1 to 'true'
+[McpGateway][ToolBroker] Initialized
+PolicyConfiguration#update []
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+CommandService#executeCommand _setContext
+PolicyConfiguration#updatePolicyDefinitions [
+  'terminal.explorerKind',
+  'terminal.sourceControlRepositoriesKind',
+  'terminal.external.windowsExec',
+  'terminal.external.osxExec',
+  'terminal.external.linuxExec'
+]
+PolicyConfiguration#update []
+CommandService#executeCommand _setContext
+CommandService#executeCommand _workbench.openWith
+[90m[main 2026-12-05T10:45:54.750Z][0m [File Watcher (node.js)] [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets
+[90m[main 2026-12-05T10:45:54.750Z][0m [File Watcher (node.js)] [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets
+[text file model] resolve() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] resolveFromFile() file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[chat entitlement context] update(): {"installed":true,"disabled":true,"untrusted":false,"disabledInWorkspace":false}
+[text file model] resolveFromContent() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] doCreateTextModel() file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+No grammar found for scope source.scala
+No grammar found for scope source.erlang
+No grammar found for scope source.elixir
+No grammar found for scope source.twig
+No grammar found for scope source.yang
+No grammar found for scope source.abap
+[90m[main 2026-12-05T10:45:54.825Z][0m [File Watcher (node.js)]  >> normalized [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets
+[90m[main 2026-12-05T10:45:54.825Z][0m User data changed
+[90m[main 2026-12-05T10:45:54.825Z][0m [File Watcher (node.js)]  >> normalized [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/snippets
+No grammar found for scope source.postscript
+No grammar found for scope text.haml
+No grammar found for scope source.graphql
+No grammar found for scope source.js.jquery
+No grammar found for scope text.slim
+No grammar found for scope source.asm
+No grammar found for scope source.x86
+No grammar found for scope source.x86_64
+No grammar found for scope source.arm
+No grammar found for scope source.glsl
+No grammar found for scope text.html.javadoc
+No grammar found for scope source.sass
+No grammar found for scope source.less
+No grammar found for scope source.stylus
+No grammar found for scope source.gnuplot
+No grammar found for scope source.asy
+No grammar found for scope source.haskell
+No grammar found for scope source.asymptote
+No grammar found for scope source.dot
+No grammar found for scope source.cmake
+No grammar found for scope source.kconfig
+No grammar found for scope source.dts
+Webview(c9e87e13-6d34-4136-88ef-f3f56790fb67): will update content
+[History stack global-default]: notifyNavigation() (editor: file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md, event: <none>)
+[History stack global-default]: notifyNavigation() not ignoring (editor: file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md, event: <none>)
+[History stack global-default]: onNonSelectionAwareEditorNavigation() (editor: file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md, event: <none>)
+[History stack global-default]: add() (editor: file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md, event: <none>)
+[History stack global-default]: index: 0, navigating: false
+- group: 0, editor: file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md, selection: <none>
+			
+User data changed
+Webview(c9e87e13-6d34-4136-88ef-f3f56790fb67): webview ready
+Webview.loadLocalResource - trying to load resource. requestUri=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.css, resourceToLoad=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.css
+Webview.loadLocalResource - trying to load resource. requestUri=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.js, resourceToLoad=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.js
+Webview.loadLocalResource - Loaded. requestUri=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.css, resourceToLoad=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.css
+Webview.loadLocalResource - Loaded. requestUri=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.js, resourceToLoad=file:///tmp/insrc-scratch-host-KrlHkY/extension/out/scratch-editor/editor.js
+CommandService#executeCommand notifications.clearAll
+(node:1616230) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `exe --trace-deprecation ...` to show where the warning was created)
+KeybindingService#dispatch End [ No matching keybinding ]
+KeybindingService#dispatch End [ No matching keybinding ]
+[90m[main 2026-12-05T10:45:55.628Z][0m lifecycle (main): phase changed (value: 4)
+lifecycle: phase changed (value: 4)
+[Extensions]: Checking for updates
+Checking updates for extensions github.copilot-chat
+PolicyConfiguration#updatePolicyDefinitions [ 'window.newWindowProfile' ]
+PolicyConfiguration#update []
+[text file model] resolve() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] resolveFromFile() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] resolveFromContent() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] doCreateTextModel() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] onModelContentChanged() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] onModelContentChanged() - new versionId 1 vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] onModelContentChanged() - model content changed and marked as dirty vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[backup tracker] scheduling backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+[backup tracker] clearing pending backup creation vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+[backup tracker] scheduling backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+[text file model] save() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] doSave(1) - enter with versionId 1 vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] doSave(1) - before write() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.607Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.607Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.607Z][0m [File Watcher (node.js)] [raw] ["change"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["change"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["change"] settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["change"] settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json
+[90m[main 2026-12-05T10:45:56.608Z][0m [File Watcher (node.js)] [raw] ["rename"] settings.json
+[text file model] handleSaveSuccess(1) - setting dirty to false because versionId did not change vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[backup tracker] clearing pending backup creation vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+[backup tracker] discarding backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+[text file model] save() - exit vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] dispose() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[backup tracker] discarding backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json')
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json')
+Configuration keys changed in USER target extensions.autoUpdate
+[chat entitlement context] update(): {"installed":true,"disabled":true,"untrusted":false,"disabledInWorkspace":false}
+[text file model] resolve() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] resolveFromFile() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+RunAutomaticTasks: Trying to run tasks.
+RunAutomaticTasks: Found 1 automatic tasks
+RunAutomaticTasks: taskNames=[]
+[text file model] resolveFromContent() - enter vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] doCreateTextModel() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[text file model] dispose() vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[backup tracker] discarding backup vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json 
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json')
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json')
+[DEBOUNCE: DocumentSymbols] is disabled in developed mode
+[90m[main 2026-12-05T10:45:56.683Z][0m [File Watcher (node.js)]  >> normalized [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.683Z][0m User data changed
+[90m[main 2026-12-05T10:45:56.683Z][0m [File Watcher (node.js)]  >> normalized [ADDED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.683Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.683Z][0m User data changed
+[90m[main 2026-12-05T10:45:56.684Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+User data changed
+User data changed
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [DELETED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [DELETED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json'
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.708Z][0m [File Watcher (node.js)] Started watching: '/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json'
+MainThreadFileSystemEventService#$watch(): request to start watching uncorrelated (extension: vscode.json-language-features, path: vscode://schemas-associations/, recursive: false, session: 0.8592989688747729, excludes: [], includes: undefined)
+[90m[main 2026-12-05T10:45:56.783Z][0m [File Watcher (node.js)]  >> normalized [DELETED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.783Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.783Z][0m User data changed
+[90m[main 2026-12-05T10:45:56.783Z][0m [File Watcher (node.js)]  >> normalized [DELETED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json.vsctmp
+[90m[main 2026-12-05T10:45:56.783Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.783Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+[90m[main 2026-12-05T10:45:56.783Z][0m User data changed
+[90m[main 2026-12-05T10:45:56.784Z][0m [File Watcher (node.js)]  >> normalized [CHANGED] /tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json
+User data changed
+User data changed
+[chat entitlement context] update(): {"installed":true,"disabled":true,"untrusted":false,"disabledInWorkspace":false}
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/tasks.json')
+Error while resolving configuration file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json': Unable to read file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json' (Error: Unable to resolve nonexistent file 'vscode-userdata:/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/mcp.json')
+_performTextEdits [{"resource":{"$mid":1,"fsPath":"/tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md","external":"file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md","path":"/tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md","scheme":"file"},"textEdit":{"text":"x文\n\n```typescript\nconst value = 1;x文","range":{"startLineNumber":3,"startColumn":17,"endLineNumber":6,"endColumn":17}},"versionId":1}]
+[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - new versionId 1 file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+KeybindingService#dispatch PageDown [ No matching keybinding ]
+[text file model] save() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] doSave(1) - enter with versionId 1 file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] doSave(1) - before write() file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] handleSaveSuccess(1) - setting dirty to false because versionId did not change file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] discarding backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[text file model] save() - exit file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+CommandService#executeCommand workbench.action.focusActiveEditorGroup
+[text file model] resolve() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] resolveFromFile() file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+CommandService#executeCommand undo
+Executing Command 'undo' which has 8 bound.
+[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - new versionId 2 file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+Command 'undo' was handled by 'custom-editor'.
+CommandService#executeCommand workbench.action.focusActiveEditorGroup
+CommandService#executeCommand redo
+Executing Command 'redo' which has 8 bound.
+[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - new versionId 3 file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] onModelContentChanged() - model content changed back to last saved version file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[backup tracker] discarding backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+Command 'redo' was handled by 'custom-editor'.
+KeybindingService#dispatch Home [ No matching keybinding ]
+KeybindingService#dispatch Shift+RightArrow [ No matching keybinding ]
+KeybindingService#dispatch Shift+RightArrow [ No matching keybinding ]
+KeybindingService#dispatch Shift+RightArrow [ No matching keybinding ]
+[text file model] save() - enter file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] doSave(3) - enter with versionId 3 file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] doSave(3) - exit - because not dirty and/or versionId is different (this.isDirty: false, this.versionId: 3) file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[text file model] save() - exit file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+CommandService#executeCommand workbench.action.closeActiveEditor
+[History stack global-default]: notifyNavigation()
+[History stack global-default]: notifyNavigation() not ignoring
+[text file model] dispose() file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md
+[backup tracker] discarding backup file:///tmp/insrc-scratch-host-KrlHkY/ui/scratches/20261205-161554-native-typing-ui.md 
+[90m[main 2026-12-05T10:45:58.746Z][0m [UtilityProcess id: 1, type: extensionHost, pid: 1616230]: waiting to exit...
+onWillActivateByEvent:  onAuthenticationRequest:github
+Settings Sync: Updating due to authentication provider change
+Settings Sync: Authentication providers updated [ 'github', 'microsoft' ]
+Settings Sync: Updating the current account
+[DefaultAccount] Default account provider unregistered, updating default account
+[90m[main 2026-12-05T10:45:58.750Z][0m Lifecycle#kill()
+[90m[main 2026-12-05T10:45:58.750Z][0m Lifecycle#onWillShutdown.fire()
+[90m[main 2026-12-05T10:45:58.751Z][0m Lifecycle#onWillShutdown - begin 'instanceLockfile'
+[90m[main 2026-12-05T10:45:58.751Z][0m storageMainService#onWillShutdown()
+[90m[main 2026-12-05T10:45:58.751Z][0m Lifecycle#onWillShutdown - begin 'applicationStorage'
+[90m[main 2026-12-05T10:45:58.751Z][0m Lifecycle#onWillShutdown - begin 'applicationSharedStorage'
+[90m[main 2026-12-05T10:45:58.751Z][0m Lifecycle#onWillShutdown - begin 'workspaceStorage'
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - begin 'join.agentHost'
+[90m[main 2026-12-05T10:45:58.752Z][0m [UtilityProcess id: 1, type: extensionHost, pid: 1616230]: waiting to exit...
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - begin 'extHostStarter'
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - end 'join.agentHost'
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - end 'instanceLockfile'
+[90m[main 2026-12-05T10:45:58.752Z][0m StorageMainService: closed application storage
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - end 'applicationStorage'
+[90m[main 2026-12-05T10:45:58.752Z][0m StorageMainService: closed workspace storage (ext-dev)
+[90m[main 2026-12-05T10:45:58.752Z][0m Lifecycle#onWillShutdown - end 'workspaceStorage'
+[90m[main 2026-12-05T10:45:58.753Z][0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/vscode/policy.json (correlationId: undefined)
+[90m[main 2026-12-05T10:45:58.753Z][0m [File Watcher (node.js)] stopping fs.watchFile() on /etc/github-copilot/managed-settings.json (correlationId: undefined)
+[90m[main 2026-12-05T10:45:58.753Z][0m StorageMainService: closed application shared storage
+[90m[main 2026-12-05T10:45:58.753Z][0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'
+[90m[main 2026-12-05T10:45:58.754Z][0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-KrlHkY/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)
+[90m[main 2026-12-05T10:45:58.754Z][0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-KrlHkY/ui/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))
+[90m[main 2026-12-05T10:45:58.754Z][0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-KrlHkY/ui/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))
+[90m[main 2026-12-05T10:46:00.752Z][0m [UtilityProcess id: 1, type: extensionHost, pid: 1616230]: received exit event with code 0
+[90m[main 2026-12-05T10:46:00.753Z][0m Extension host with pid 1616230 exited with code: 0, signal: unknown.
+[90m[main 2026-12-05T10:46:00.753Z][0m Lifecycle#onWillShutdown - end 'extHostStarter'
+[90m[main 2026-12-05T10:46:00.755Z][0m IPC Object URL: Removed channel vscode:04d977c0-a087-4bfd-a63f-1d9a67a50229.
+[90m[main 2026-12-05T10:46:00.756Z][0m Lifecycle#window.on('closed') - window ID 1
+[90m[main 2026-12-05T10:46:00.756Z][0m [UtilityProcess id: 1, type: fileWatcher, pid: 1616195]: attempting to kill the process...
+[90m[main 2026-12-05T10:46:00.756Z][0m [UtilityProcess id: 1, type: fileWatcher, pid: 1616195]: successfully killed the process
+[90m[main 2026-12-05T10:46:00.756Z][0m Lifecycle#app.on(window-all-closed)
+[90m[main 2026-12-05T10:46:00.756Z][0m Lifecycle#app.on(before-quit)
+[90m[main 2026-12-05T10:46:00.756Z][0m Lifecycle#onBeforeShutdown.fire()
+[90m[main 2026-12-05T10:46:00.756Z][0m [WindowsStateHandler] onBeforeShutdown {
+  lastActiveWindow: undefined,
+  lastPluginDevelopmentHostWindow: undefined,
+  openedWindows: []
+}
+[90m[main 2026-12-05T10:46:00.757Z][0m Lifecycle#app.on(will-quit) - begin
+[90m[main 2026-12-05T10:46:00.757Z][0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown
+[90m[main 2026-12-05T10:46:00.757Z][0m Lifecycle#app.on(will-quit) - calling app.quit()
+[90m[main 2026-12-05T10:46:00.759Z][0m [UtilityProcess id: 1, type: fileWatcher, pid: 1616195]: received exit event with code 0
+[90m[main 2026-12-05T10:46:00.759Z][0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown

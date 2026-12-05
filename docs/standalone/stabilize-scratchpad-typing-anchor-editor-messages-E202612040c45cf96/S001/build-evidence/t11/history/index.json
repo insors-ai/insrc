@@ -1,0 +1,239 @@
+[
+  {
+    "runId": "a8e90d0d-baac-42ef-9a14-7d3de2996a40",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "d17a7513-3017-422d-9ff5-fa4604ea0bbf",
+        "log": ".insrc/tmp/test-harness/runs/a8e90d0d-baac-42ef-9a14-7d3de2996a40/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/a8e90d0d-baac-42ef-9a14-7d3de2996a40/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "8087f2dd-41cf-4b48-8719-85cf9588a959",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "a6c30232-7d49-482e-b6ca-7357211214c3",
+        "log": ".insrc/tmp/test-harness/runs/8087f2dd-41cf-4b48-8719-85cf9588a959/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/8087f2dd-41cf-4b48-8719-85cf9588a959/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "7018d089-6069-4f3a-bc81-2dc4d75ec8cb",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "c5afcbeb-bc9c-49d6-9a9e-1f44d236f240",
+        "log": ".insrc/tmp/test-harness/runs/7018d089-6069-4f3a-bc81-2dc4d75ec8cb/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/7018d089-6069-4f3a-bc81-2dc4d75ec8cb/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "5bce4949-2485-4f92-8bf1-28a38c281d70",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "0aaffe99-30cb-45e4-bb9c-70e104ddc200",
+        "log": ".insrc/tmp/test-harness/runs/5bce4949-2485-4f92-8bf1-28a38c281d70/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/5bce4949-2485-4f92-8bf1-28a38c281d70/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "83acf071-8550-46d7-82d9-52f2ed481fbf",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "fc373dc3-2e2c-46be-a571-812e40e32a8c",
+        "log": ".insrc/tmp/test-harness/runs/83acf071-8550-46d7-82d9-52f2ed481fbf/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/83acf071-8550-46d7-82d9-52f2ed481fbf/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "111232c7-c697-46f4-8824-cd20c95af4d3",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "6519a45c-e9b4-4eb9-a7d6-87c6c8bf240a",
+        "log": ".insrc/tmp/test-harness/runs/111232c7-c697-46f4-8824-cd20c95af4d3/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/111232c7-c697-46f4-8824-cd20c95af4d3/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "dcb03d84-922a-4d80-869e-53b7169a172e",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "f03c33d8-cd59-4822-9c2f-88970f42c382",
+        "log": ".insrc/tmp/test-harness/runs/dcb03d84-922a-4d80-869e-53b7169a172e/0-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/dcb03d84-922a-4d80-869e-53b7169a172e/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  },
+  {
+    "runId": "5431ee36-eac8-47bb-929f-ba4e31bca77f",
+    "results": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-corpus.test.ts",
+        "childId": "e6ecc555-7efa-4f28-ad7e-89282e367b84",
+        "log": ".insrc/tmp/test-harness/runs/5431ee36-eac8-47bb-929f-ba4e31bca77f/0-vscode-plugin_src_panels___tests___scratch-typing-native-corpus.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/5431ee36-eac8-47bb-929f-ba4e31bca77f/child-results.jsonl",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts",
+        "childId": "002c35e5-8f73-47c8-b0fa-dbe9b7ee5f4a",
+        "log": ".insrc/tmp/test-harness/runs/5431ee36-eac8-47bb-929f-ba4e31bca77f/1-vscode-plugin_src_panels___tests___scratch-typing-native-live.test.ts.log",
+        "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/5431ee36-eac8-47bb-929f-ba4e31bca77f/child-results.jsonl",
+        "code": 1,
+        "signal": null,
+        "timedOut": false,
+        "coverageIncomplete": false,
+        "coverage": {
+          "status": "reported",
+          "counts": {
+            "tests": 3,
+            "pass": 1,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      }
+    ],
+    "confirmedClosed": true
+  }
+]

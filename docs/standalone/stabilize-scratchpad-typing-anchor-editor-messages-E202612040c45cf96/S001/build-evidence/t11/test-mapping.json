@@ -1,0 +1,9 @@
+[
+  {
+    "name": "ScratchTypingNativeQualification",
+    "reported": {
+      "result": "pass",
+      "evidence": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t11/qualification.json; coordinator 7cff56a4-f532-46b4-bbcd-8765bb2ea414 (4 pass, 0 fail/skipped, confirmed closure). Exact 1MiB rich/dense sources, 20 trusted edits each, all 40 profiles, source/asset hashes and native UI checks in final/. Fresh task10 lifecycle/Find/authority compatibility retained only after verifying all275 source hashes unchanged. This private-display live suite requires INSRC_NATIVE_TYPING_TESTS=1 and is reported by builder, not represented as daemon-run."
+    }
+  }
+]

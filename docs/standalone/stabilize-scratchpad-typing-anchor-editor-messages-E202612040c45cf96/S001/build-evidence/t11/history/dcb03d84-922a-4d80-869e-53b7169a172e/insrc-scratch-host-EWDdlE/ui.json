@@ -1,0 +1,711 @@
+{
+  "passed": true,
+  "role": "ui",
+  "vscode": "1.148.0",
+  "privateDisplay": true,
+  "warnings": [],
+  "proof": [
+    {
+      "phase": "discard",
+      "at": 1196.535529
+    },
+    {
+      "phase": "discard",
+      "at": 1211.602559
+    },
+    {
+      "phase": "discard",
+      "at": 1244.604127
+    },
+    {
+      "phase": "discard",
+      "at": 1279.759258
+    },
+    {
+      "phase": "discard",
+      "at": 3319.056499
+    },
+    {
+      "phase": "start",
+      "at": 3320.798536,
+      "identity": {
+        "paneSessionId": "1b8b44df-49fa-48c6-b033-e05ae78e9528",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      }
+    },
+    {
+      "phase": "result",
+      "at": 3332.225391,
+      "identity": {
+        "paneSessionId": "1b8b44df-49fa-48c6-b033-e05ae78e9528",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "accept",
+      "at": 3333.570661,
+      "identity": {
+        "paneSessionId": "1b8b44df-49fa-48c6-b033-e05ae78e9528",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "discard",
+      "at": 3336.294553
+    },
+    {
+      "phase": "confirm",
+      "at": 3337.973824,
+      "identity": {
+        "paneSessionId": "1b8b44df-49fa-48c6-b033-e05ae78e9528",
+        "draftSeq": 4,
+        "editId": "edit_4",
+        "baseVersion": 1,
+        "baseDigest": "c3c7dd262618b143ce3aaf2ebc10a5dbd7a8af43ea7f79b38e3ec818520cc4c3"
+      },
+      "allowed": true,
+      "requestId": 1
+    },
+    {
+      "phase": "invalidate",
+      "at": 3858.290658
+    },
+    {
+      "phase": "invalidate",
+      "at": 4240.540585
+    }
+  ],
+  "timings": [
+    {
+      "kind": "native-apply",
+      "start": 3333.865469,
+      "elapsedMs": 3.9874500000000808
+    }
+  ],
+  "selections": [
+    "Sel"
+  ],
+  "openMs": 582.50944,
+  "positive": {
+    "observed": [
+      "parse",
+      "serialize",
+      "document-json",
+      "intent",
+      "hash",
+      "crypto-digest"
+    ],
+    "passed": true
+  },
+  "carets": [
+    {
+      "rects": [
+        {
+          "x": 190.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 192.75,
+          "bottom": 150,
+          "left": 190.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 191.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 191.75,
+        "bottom": 150,
+        "left": 191.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 206.75,
+          "y": 131,
+          "width": 2,
+          "height": 19,
+          "top": 131,
+          "right": 208.75,
+          "bottom": 150,
+          "left": 206.75
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 207.75,
+        "y": 131,
+        "width": 0,
+        "height": 19,
+        "top": 131,
+        "right": 207.75,
+        "bottom": 150,
+        "left": 207.75
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 248.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 249.875,
+          "bottom": 225,
+          "left": 248.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 249.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 249.453125,
+        "bottom": 225,
+        "left": 249.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    },
+    {
+      "rects": [
+        {
+          "x": 264.875,
+          "y": 206,
+          "width": 1,
+          "height": 19,
+          "top": 206,
+          "right": 265.875,
+          "bottom": 225,
+          "left": 264.875
+        }
+      ],
+      "colors": [
+        "rgb(187, 190, 191)"
+      ],
+      "expected": "rgb(187, 190, 191)",
+      "native": "rgba(0, 0, 0, 0)",
+      "port": {
+        "x": 12,
+        "y": 53,
+        "width": 1103,
+        "height": 588,
+        "top": 53,
+        "right": 1115,
+        "bottom": 641,
+        "left": 12
+      },
+      "range": {
+        "x": 265.453125,
+        "y": 206,
+        "width": 0,
+        "height": 19,
+        "top": 206,
+        "right": 265.453125,
+        "bottom": 225,
+        "left": 265.453125
+      }
+    }
+  ],
+  "uiStep": "native keyboard selection and explicit Send",
+  "lastCursor": {
+    "rects": [
+      {
+        "x": 264.875,
+        "y": 206,
+        "width": 1,
+        "height": 19,
+        "top": 206,
+        "right": 265.875,
+        "bottom": 225,
+        "left": 264.875
+      }
+    ],
+    "colors": [
+      "rgb(187, 190, 191)"
+    ],
+    "expected": "rgb(187, 190, 191)",
+    "native": "rgba(0, 0, 0, 0)",
+    "port": {
+      "x": 12,
+      "y": 53,
+      "width": 1103,
+      "height": 588,
+      "top": 53,
+      "right": 1115,
+      "bottom": 641,
+      "left": 12
+    },
+    "range": {
+      "x": 265.453125,
+      "y": 206,
+      "width": 0,
+      "height": 19,
+      "top": 206,
+      "right": 265.453125,
+      "bottom": 225,
+      "left": 265.453125
+    }
+  },
+  "sendSelection": {
+    "text": "Sel",
+    "phase": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "trace": {
+    "calls": [
+      {
+        "kind": "parse",
+        "at": 293.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 298.5,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 427.30000001192093,
+        "phase": "opening"
+      },
+      {
+        "kind": "serialize",
+        "at": 427.80000001192093,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 429.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 6544,
+        "at": 429.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "hash",
+        "at": 429.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 66,
+        "at": 429.90000000596046,
+        "phase": "opening"
+      },
+      {
+        "kind": "parse",
+        "at": 485.5,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "serialize",
+        "at": 486,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "document-json",
+        "at": 486.20000000298023,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "intent",
+        "at": 486.20000000298023,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "hash",
+        "at": 486.30000001192093,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "crypto-digest",
+        "bytes": 16,
+        "at": 486.30000001192093,
+        "phase": "positive-control"
+      },
+      {
+        "kind": "compile",
+        "at": 2622.7000000029802,
+        "phase": "waiting"
+      },
+      {
+        "kind": "proof",
+        "at": 2627.4000000059605,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3172.7000000029802,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3173.1000000089407,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3175.4000000059605,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3555,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "serialize",
+        "at": 3555.5,
+        "phase": "idle-work"
+      },
+      {
+        "kind": "parse",
+        "at": 3558.1000000089407,
+        "phase": "idle-work"
+      }
+    ],
+    "samples": [],
+    "messages": [
+      {
+        "type": "begin",
+        "at": 432
+      },
+      {
+        "type": "mirror",
+        "at": 506
+      },
+      {
+        "type": "mirror",
+        "at": 520.9000000059605
+      },
+      {
+        "type": "mirror",
+        "at": 554
+      },
+      {
+        "type": "mirror",
+        "at": 588.7000000029802
+      },
+      {
+        "type": "compile",
+        "at": 2622.7000000029802,
+        "sequence": 4
+      },
+      {
+        "type": "validate",
+        "at": 2627.4000000059605
+      },
+      {
+        "type": "begin",
+        "at": 2657.5
+      },
+      {
+        "type": "begin",
+        "at": 3179.800000011921
+      },
+      {
+        "type": "begin",
+        "at": 3560.7000000029802
+      }
+    ],
+    "inputs": [
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 501.30000001192093
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 516.2000000029802
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 530.5
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 549.1000000089407
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 585.6000000089407
+      },
+      {
+        "type": "insertCompositionText",
+        "trusted": true,
+        "composing": true,
+        "at": 621.3000000119209
+      },
+      {
+        "type": "insertText",
+        "trusted": true,
+        "composing": false,
+        "at": 3730.5
+      }
+    ],
+    "compositions": [
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": false,
+        "at": 516.1000000089407
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 516.2000000029802
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": false,
+        "at": 530.5
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": false,
+        "at": 530.6000000089407
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "code": true,
+        "at": 585.5
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 585.6000000089407
+      },
+      {
+        "type": "compositionupdate",
+        "trusted": true,
+        "code": true,
+        "at": 621.3000000119209
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "code": true,
+        "at": 621.5
+      }
+    ],
+    "positive": {
+      "observed": [
+        "parse",
+        "serialize",
+        "document-json",
+        "intent",
+        "hash",
+        "crypto-digest"
+      ],
+      "passed": true
+    },
+    "state": {
+      "sequence": 4,
+      "pending": false,
+      "phase": "applied",
+      "failed": false,
+      "epochChanging": false
+    }
+  },
+  "footer": {
+    "before": {
+      "height": 48,
+      "bottom": 689,
+      "root": 689,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "after": {
+      "height": 48,
+      "bottom": 689,
+      "root": 689,
+      "title": {
+        "x": 28,
+        "y": 65,
+        "width": 1071,
+        "height": 32,
+        "top": 65,
+        "right": 1099,
+        "bottom": 97,
+        "left": 28
+      },
+      "scroll": 0
+    },
+    "keyboardScroll": true
+  },
+  "saveUndoRedo": true,
+  "explicitSend": true,
+  "lockUnlock": true,
+  "actualClose": true
+}

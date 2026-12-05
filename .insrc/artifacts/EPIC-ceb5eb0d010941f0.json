@@ -12,7 +12,19 @@
     "envelope": {
       "description": "",
       "references": [],
-      "attachments": [],
+      "attachments": [
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md"
+          },
+          "revision": 1,
+          "at": "2026-12-05T12:59:32.875Z",
+          "externalId": "7438375246"
+        }
+      ],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#531",

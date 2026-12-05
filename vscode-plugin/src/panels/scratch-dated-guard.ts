@@ -63,6 +63,15 @@ export class ScratchDatedGuard {
     },
   });
   private refuse(): false { this.deps.rejected('Expand the day or use the text editor to change dated section boundaries.'); return false; }
+  /** Query the same exact whole-block normalization used by dispatch. This
+   * does not grant a later transaction any authority. */
+  canDeleteSelection(state: EditorState): boolean {
+    if (state.selection.empty) return false;
+    const candidate = this.prepareDeletion(state.tr.deleteSelection(), state);
+    const complete = this.prepared.has(candidate);
+    this.prepared.delete(candidate);
+    return complete;
+  }
   private hiddenEdit(tr: Transaction): boolean {
     let hidden = this.deps.hidden();
     for (const step of tr.steps) {
@@ -110,9 +119,10 @@ export class ScratchDatedGuard {
   private accept(tr: Transaction): boolean {
     if (!tr.docChanged || this.deps.canonical(tr) || scratchHeadingIdsOnly(tr)) return true;
     if (this.deps.creation?.matches(tr)) return true;
-    if (this.deps.busy?.() || this.deps.displaySelection?.() || this.hiddenEdit(tr)) return this.refuse();
+    if (this.deps.busy?.() || this.hiddenEdit(tr)) return this.refuse();
     const grant = this.prepared.get(tr);
     if (grant?.before === tr.before && grant.document === tr.doc && grant.steps === tr.steps.length) return true;
+    if (this.deps.displaySelection?.()) return this.refuse();
     const current = this.current;
     if (current?.document === tr.before && current.kind !== 'dated') return true;
     const only = tr.steps[0];

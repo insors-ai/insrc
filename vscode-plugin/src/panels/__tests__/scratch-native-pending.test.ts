@@ -76,6 +76,13 @@ test('native exact journal checkpoints retain original history across an older a
   const next={...f.header,epoch:'next_epoch',startSeq:2,baseVersion:3,baseDigest:scratchDigest(f.document.markdown),markdown:f.document.markdown};
   f.state.beginPendingEpoch(next);await f.controller.receive('pane',next);
   const after=await f.store.listJournals(f.header.documentUri);assert.equal(after.records.length,1);assert.equal(after.records[0]?.header.epoch,'next_epoch');assert.equal(after.records[0]?.frames.length,0);
+  // Native Undo/external replacement can close a clean, empty epoch. Its
+  // previous applied checkpoint belongs to another stream and cannot clear it.
+  f.external();const refreshed={...next,epoch:'external_epoch',baseVersion:f.document.version,baseDigest:scratchDigest(f.document.markdown),markdown:f.document.markdown};
+  f.state.beginPendingEpoch(refreshed);await f.controller.receive('pane',refreshed);
+  assert.equal(f.controller.conflicted,false);assert.equal(f.state.conflicted,false);assert.deepEqual(f.warnings,[]);
+  const refreshRecords=await f.store.listJournals(f.header.documentUri);assert.equal(refreshRecords.problems.length,0);assert.ok(refreshRecords.records.some(record=>record.header.epoch==='external_epoch'));
+  assert.ok(refreshRecords.records.every(record=>record.frames.length===0));
   assert.equal(f.messages.filter(m=>m.type==='apply-ack').length,2);assert.ok(f.messages.filter(m=>m.type==='journal-receipt').length>=3);
  }finally{applying.resolve();await f.close();}
 });

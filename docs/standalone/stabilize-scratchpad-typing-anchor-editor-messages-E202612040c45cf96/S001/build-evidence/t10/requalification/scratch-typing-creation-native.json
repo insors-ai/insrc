@@ -1,0 +1,364 @@
+{
+  "retainedRoot": "/tmp/insrc-scratch-host-p6qq5R",
+  "result": {
+    "passed": false,
+    "error": "Error: Native selector not found: .scratch-pane .scratch-new-entry:not(:disabled)",
+    "stack": "Error: Native selector not found: .scratch-pane .scratch-new-entry:not(:disabled)\n\tat nativeBrowserAction (/tmp/insrc-scratch-host-p6qq5R/extension/out/fixture.cjs:3502:11)\n\tat async Object.run (/tmp/insrc-scratch-host-p6qq5R/extension/out/fixture.cjs:3605:7)",
+    "warnings": [
+      "Scratchpad: Invalid journal clear ownership"
+    ],
+    "frames": [
+      {
+        "type": "document-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "version": 1,
+        "markdown": "# Native creation\n\n_legacy 🧪_\n",
+        "digest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047",
+        "locked": true
+      },
+      {
+        "type": "journal-capability",
+        "schemaVersion": 2,
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77"
+      },
+      {
+        "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047",
+        "baseVersion": 1,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "epoch": "bf3bceae-19b7-4a7c-a4fc-bf41cb624813",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "schemaVersion": 2,
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "type": "journal-receipt",
+        "durableThroughSeq": 0
+      },
+      {
+        "type": "lock-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "requestId": "lock_1",
+        "locked": false,
+        "success": true,
+        "message": ""
+      },
+      {
+        "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047",
+        "baseVersion": 1,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "epoch": "bf3bceae-19b7-4a7c-a4fc-bf41cb624813",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "schemaVersion": 2,
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "type": "journal-receipt",
+        "durableThroughSeq": 1
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 1,
+        "editId": "edit_1"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 1,
+        "editId": "edit_1",
+        "version": 2,
+        "markdown": "# Native creation\n\n## 2026-12-05\n\n### 2026-12-05T11:33:41.755+05:30\n\n<br />\n\n## Undated\n\n_legacy 🧪_\n",
+        "digest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811"
+      },
+      {
+        "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811",
+        "baseVersion": 2,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "epoch": "eb84f79a-3cb1-42ca-bcc8-fb23ac656957",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "schemaVersion": 2,
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "type": "journal-receipt",
+        "durableThroughSeq": 1
+      },
+      {
+        "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811",
+        "baseVersion": 2,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "epoch": "eb84f79a-3cb1-42ca-bcc8-fb23ac656957",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "schemaVersion": 2,
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "type": "journal-receipt",
+        "durableThroughSeq": 2
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 2,
+        "editId": "edit_2"
+      },
+      {
+        "type": "receipt",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 2,
+        "editId": "edit_2"
+      },
+      {
+        "type": "apply-ack",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 2,
+        "editId": "edit_2",
+        "version": 3,
+        "markdown": "# Native creation\n\n## 2026-12-05\n\n### 2026-12-05T11:33:41.755+05:30\n\nNew body\n\n## Undated\n\n_legacy 🧪_\n",
+        "digest": "484e24f6dfc36ae7c06a43948806c0c01a0e141ebc1ae0c335f8ad871e71244a"
+      },
+      {
+        "baseDigest": "484e24f6dfc36ae7c06a43948806c0c01a0e141ebc1ae0c335f8ad871e71244a",
+        "baseVersion": 3,
+        "codecFingerprint": "bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77",
+        "documentUri": "file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md",
+        "epoch": "37aec0aa-0a95-4a64-bd64-809ca86d270f",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "schemaVersion": 2,
+        "windowSessionId": "52163214-a5aa-42d1-8b27-295e4e823bf0",
+        "type": "journal-receipt",
+        "durableThroughSeq": 2
+      },
+      {
+        "type": "focus-request",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "requestId": "614ae3cf-a8ed-4890-a54c-8585cca0d30f",
+        "docVersion": 3,
+        "draftSeq": 2
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "version": 4,
+        "markdown": "# Native creation\n\n## 2026-12-05\n\n### 2026-12-05T11:33:41.755+05:30\n\n<br />\n\n## Undated\n\n_legacy 🧪_\n",
+        "digest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811",
+        "locked": false
+      },
+      {
+        "type": "conflict",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "draftSeq": 2,
+        "message": "Pending edits could not be confirmed durable; keep the pane open and copy its text."
+      },
+      {
+        "type": "action-error",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "requestId": "action",
+        "message": "Scratchpad: Invalid journal clear ownership"
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "version": 5,
+        "markdown": "# Native creation\n\n_legacy 🧪_\n",
+        "digest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047",
+        "locked": false
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "version": 6,
+        "markdown": "# Native creation\n\n## 2026-12-05\n\n### 2026-12-05T11:33:41.755+05:30\n\n<br />\n\n## Undated\n\n_legacy 🧪_\n",
+        "digest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811",
+        "locked": false
+      },
+      {
+        "type": "document-state",
+        "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+        "version": 7,
+        "markdown": "# Native creation\n\n## 2026-12-05\n\n### 2026-12-05T11:33:41.755+05:30\n\nNew body\n\n## Undated\n\n_legacy 🧪_\n",
+        "digest": "484e24f6dfc36ae7c06a43948806c0c01a0e141ebc1ae0c335f8ad871e71244a",
+        "locked": false
+      }
+    ],
+    "proofLifecycle": [
+      {
+        "phase": "discard",
+        "at": 1796450621758
+      },
+      {
+        "phase": "discard",
+        "at": 1796450621769
+      },
+      {
+        "phase": "start",
+        "at": 1796450621771,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796450621782,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "accept",
+        "at": 1796450621783,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796450621786
+      },
+      {
+        "phase": "confirm",
+        "at": 1796450621787,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 1,
+          "editId": "edit_1",
+          "baseVersion": 1,
+          "baseDigest": "a78f2d1aa0f16f2edc2a5728770a4ceed333ca93a5ba04fb9752b429dfe33047"
+        },
+        "allowed": true,
+        "requestId": 1
+      },
+      {
+        "phase": "discard",
+        "at": 1796450621826
+      },
+      {
+        "phase": "discard",
+        "at": 1796450623831
+      },
+      {
+        "phase": "start",
+        "at": 1796450623832,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811"
+        }
+      },
+      {
+        "phase": "result",
+        "at": 1796450623834,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "accept",
+        "at": 1796450623834,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "discard",
+        "at": 1796450623835
+      },
+      {
+        "phase": "confirm",
+        "at": 1796450623835,
+        "identity": {
+          "paneSessionId": "4f590c7d-fcd7-42bb-a495-6fb9f54ee6f9",
+          "draftSeq": 2,
+          "editId": "edit_2",
+          "baseVersion": 2,
+          "baseDigest": "0856dba349ef98c7241eb31f6a4fc2291ea62e03044e0540e982c3f22490e811"
+        },
+        "allowed": true,
+        "requestId": 2
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796450624257
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796450624263
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796450624308
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796450624373
+      },
+      {
+        "phase": "invalidate",
+        "at": 1796450624439
+      }
+    ],
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "27ac4666eb0168e92617c06fbc43eb915fac0267d5df3debfc74533966e90b8e",
+      "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+      "scratch-editor/editor.js": "5110d3bf1ba320f03feefae70f68fce5efe5876528d4893a2af667ea0896dbf0",
+      "scratch-editor/editor.css": "8229a8b53135869e4dd0f4c2c3fc9d0be2ddacebc7f0670b257ace15d462d084",
+      "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-p6qq5R",
+    "intentionalRestartCrash": false,
+    "commandTrace": [
+      "2026-12-05 11:33:44.256 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-05 11:33:44.257 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-05 11:33:44.308 [trace] Executing Command 'undo' which has 8 bound.",
+      "2026-12-05 11:33:44.309 [trace] Command 'undo' was handled by 'custom-editor'.",
+      "2026-12-05 11:33:44.372 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-05 11:33:44.374 [trace] Command 'redo' was handled by 'custom-editor'.",
+      "2026-12-05 11:33:44.439 [trace] Executing Command 'redo' which has 8 bound.",
+      "2026-12-05 11:33:44.440 [trace] Command 'redo' was handled by 'custom-editor'."
+    ],
+    "exitCode": -1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "entChanged() - model content changed back to last saved version file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[backup tracker] discarding backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \nCommand 'undo' was handled by 'custom-editor'.\nKeybindingService#dispatch Ctrl+Shift+Z [ Will dispatch command redo ]\nCommandService#executeCommand redo\nExecuting Command 'redo' which has 8 bound.\n[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[text file model] onModelContentChanged() - new versionId 5 file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \nCommand 'redo' was handled by 'custom-editor'.\nKeybindingService#dispatch Ctrl+Shift+Z [ Will dispatch command redo ]\nCommandService#executeCommand redo\nExecuting Command 'redo' which has 8 bound.\n[text file model] onModelContentChanged() - enter file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[text file model] onModelContentChanged() - new versionId 6 file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[text file model] onModelContentChanged() - model content changed and marked as dirty file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md\n[backup tracker] clearing pending backup creation file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[backup tracker] scheduling backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \nCommand 'redo' was handled by 'custom-editor'.\n[backup tracker] creating backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[backup tracker] storing backup file:///tmp/insrc-scratch-host-p6qq5R/scratches/20261205-113341-native-creation.md \n[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false\n[History stack global-default]: notifyNavigation()\n[History stack global-default]: notifyNavigation() not ignoring\n\nDevTools listening on ws://127.0.0.1:37235/devtools/browser/c913948d-ddbe-4006-bec4-f25107eb11de\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1244178) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

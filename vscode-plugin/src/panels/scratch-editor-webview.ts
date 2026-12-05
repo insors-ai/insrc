@@ -922,6 +922,22 @@ export class ScratchEditorPane {
   private readonly protectDateSelection = (event: Event): void => {
     if (!this.crepe || !(event.target instanceof Node) || !this.editorRoot.contains(event.target)) return;
     if (!this.dateSelectionActive()) return;
+    const deleting = event instanceof KeyboardEvent && ['Backspace','Delete'].includes(event.key) ||
+      event instanceof InputEvent && ['deleteContentBackward','deleteContentForward'].includes(event.inputType);
+    const selection = window.getSelection(), range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+    if (deleting && range && !range.collapsed && !scratchSelectionInDate(range.startContainer) && !scratchSelectionInDate(range.endContainer)) {
+      const complete = this.crepe.editor.action(ctx => {
+        const view = ctx.get(editorViewCtx);
+        try {
+          const from = view.posAtDOM(range.startContainer,range.startOffset), to = view.posAtDOM(range.endContainer,range.endOffset);
+          // PM text selections bias DOM block boundaries inward by one token.
+          if (view.state.selection.from < from || view.state.selection.from > from+1 ||
+              view.state.selection.to > to || view.state.selection.to < to-1) return false;
+          return this.datedGuard.canDeleteSelection(view.state);
+        } catch { return false; }
+      });
+      if (complete) return;
+    }
     event.preventDefault(); event.stopImmediatePropagation();
     this.dayStatus.textContent = 'Use the text editor to change dated section boundaries.'; this.dayStatus.hidden = false;
   };

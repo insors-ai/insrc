@@ -206,7 +206,7 @@ export class ScratchDocumentController {
     const covered=pane.acknowledgedCheckpoint,ack=pane.ack;
     return this.journalWrite(pane,async()=>{
       const receipt=await store.begin(header);
-      if(old&&covered&&ack){
+      if(old&&covered&&ack&&sameScratchJournalIdentity(old.header,covered)&&covered.draftSeq===old.throughSeq){
         await store.clear(old.header,covered,()=>pane.journal!==old&&pane.appliedSeq>=old.throughSeq&&pane.ack===ack&&this.known.version===ack.snapshot.version&&this.known.digest===ack.snapshot.digest);
       }
       if(old)await store.release(old.header);

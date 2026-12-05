@@ -224,6 +224,7 @@ interface OwnershipOptions {
   readonly prepareCleanupRetirement?: (
     claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
     ext4Uuid: string | undefined,
+    apfs: z.infer<typeof managedApfsBindingSchema> | undefined,
   ) => Promise<void>;
   readonly beforeClaimCommit?: () => void;
 }
@@ -998,6 +999,7 @@ export class ManagedTempOwnership {
   async withVacatedCleanupClaim(
     expected: ManagedTempCleanupClaim, ext4Uuid: string | undefined, settledRevision: number | undefined,
     retire: (revision: number) => Promise<void>,
+    apfs?: z.infer<typeof managedApfsBindingSchema>,
   ): Promise<boolean> {
     const key = keyOf(expected.scope);
     const token = leaseToken.exec(expected.claimId);
@@ -1008,8 +1010,9 @@ export class ManagedTempOwnership {
     return this.#withGuard(directory, async guard => {
       const registry = await this.#loadScope(directory, key, guard);
       // For an admitted ext4 scope the UUID reverified by #loadScope survives Linux device renumbering.
-      const sameVolume = registry.version === 4 ? registry.ext4Uuid === ext4Uuid
-        : ext4Uuid === undefined && registry.rootDevice === expected.rootIdentity.device;
+      const sameVolume = registry.version === 5 ? ext4Uuid === undefined && isDeepStrictEqual(registry.apfs, apfs)
+        : apfs === undefined && (registry.version === 4 ? registry.ext4Uuid === ext4Uuid
+          : ext4Uuid === undefined && registry.rootDevice === expected.rootIdentity.device);
       if (!sameVolume || !isDeepStrictEqual(registry.scope, expected.scope) || registry.rootInode !== expected.rootIdentity.inode
         || registry.claims.some(claim => claim.id === token[2])) return false;
       if (settledRevision === undefined) {
@@ -1066,7 +1069,7 @@ export class ManagedTempOwnership {
         throw new TempOwnershipError('Managed cleanup result does not match the verified target');
       }
       await this.options.prepareCleanupRetirement?.(recovery, registry.revision + 1, result,
-        registry.version === 4 ? registry.ext4Uuid : undefined);
+        registry.version === 4 ? registry.ext4Uuid : undefined, registry.version === 5 ? registry.apfs : undefined);
       if (removed) registry.entries = registry.entries.filter(entry => entry.id !== claim.target);
       registry.claims = registry.claims.filter(item => item.id !== id);
       await commitRegistry(directory, registry, guard);

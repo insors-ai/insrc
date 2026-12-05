@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { managedExt4Uuid } from '../shared/managed-temp-ext4.js';
+import { managedApfsBindingSchema } from '../shared/managed-temp-apfs.js';
 import { darwinControlPath, managedTempNativeAt } from '../shared/managed-temp-native.js';
 import { managedTempCleanupClaimSchema } from '../shared/managed-temp-ownership.js';
 import type { ManagedTempCleanupClaim } from '../shared/managed-temp-ownership.js';
@@ -20,12 +21,14 @@ export const manifestSchema = z.object({
   fingerprint: hex,
   manifestHash: hex,
   ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
+  apfs: z.never().optional(),
 }).strict();
 export const batchSchema = manifestSchema.omit({ fingerprint: true, manifestHash: true }).extend({
   version: z.literal(2),
   ext4Uuid: z.string().regex(managedExt4Uuid),
 });
-export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema]);
+export const apfsBatchSchema = batchSchema.extend({ version: z.literal(3), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema });
+export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema, apfsBatchSchema]);
 
 export function claimPaths(directory: string, id: string) {
   if (!cleanupIdPattern.test(id)) throw new Error('Invalid managed temp removal claim identifier');

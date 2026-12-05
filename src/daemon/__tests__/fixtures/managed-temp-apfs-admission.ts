@@ -35,6 +35,7 @@ if (mode === 'prepare') {
   const owner = currentManagedTempOwner();
   const lease = await storage.allocate(scope, 'cache', owner);
   await writeFile(join(lease.entry.path, 'data'), 'registered claim sentinel');
+  for (let i = 0; i < 320; i++) await writeFile(join(lease.entry.path, `batch-${i}`), 'bounded batch payload');
   await storage.release(lease.leaseId, owner);
   const observation = await storage.observe(scope, lease.entry.id);
   assert.equal(observation.kind, 'registered');
@@ -74,7 +75,7 @@ if (mode === 'prepare') {
   assert.equal(catalog.dedicatedApfs?.[0]?.scopeKey, scope.projectKey);
   assert.equal(catalog.dedicatedExt4, undefined);
   const page = await readManagedRootPage(state, scope, view);
-  assert.ok(page.names.includes(saved.target));
+  assert.ok(page.names.includes(saved.target) || page.names.includes(saved.quarantineTarget));
   assert.equal((await sampleManagedTempVolume(scope, view)).mode, 'normal');
   if (mode === 'sealed') {
     await assert.rejects(storage.allocate(scope, 'scratch', currentManagedTempOwner()), TempBusyError);
@@ -84,6 +85,22 @@ if (mode === 'prepare') {
     await storage.release(lease.leaseId, currentManagedTempOwner());
   }
   process.stdout.write(`PASS: APFS ${mode} authority reopens the original claim and observes its verified volume\n`);
+} else if (mode === 'recover') {
+  const saved = JSON.parse(await readFile(join(state, 'admission-claim.json'), 'utf8')) as ManagedTempCleanupClaim;
+  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  assert.equal(await removal.priorActorDrained(), true);
+  assert.equal((await removal.recover(saved, true)).kind, 'removed');
+  assert.deepEqual(await removal.storage.listCleanupClaims(scope), []);
+  assert.equal((await readManagedApfsScope(scope.root, state)).sealed, true, 'native success cannot reopen writers before durable settlement');
+  const retirement = await removal.retireSettled();
+  assert.deepEqual(retirement, { retired: 1, faults: [] });
+  assert.equal((await readManagedApfsScope(scope.root, state)).sealed, false);
+  for (const extension of ['json', 'progress', 'receipt']) {
+    await assert.rejects(readFile(join(state, `sweep-removal-${saved.claimId}.${extension}`)), { code: 'ENOENT' });
+  }
+  const lease = await storage.allocate(scope, 'scratch', currentManagedTempOwner());
+  await storage.release(lease.leaseId, currentManagedTempOwner());
+  process.stdout.write('PASS: APFS receipt recovery settles the original claim before unsealing and exact record retirement\n');
 } else {
   assert.equal(mode, 'unavailable');
   await assert.rejects(storage.listCleanupClaims(scope));

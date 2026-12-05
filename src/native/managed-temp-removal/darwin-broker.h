@@ -223,11 +223,14 @@ static int apfs_move(const struct apfs_scope *scope, int private_view) {
  return apfs_tool(mount) && apfs_scope_volume(scope, to);
 }
 
+static int apfs_valid_batch_seal(const struct apfs_scope *scope, const char *contents);
+
 static int apfs_seal_state(struct apfs_scope *scope) {
- char contents[64];
+ char contents[512];
  int result = apfs_root_record(scope->durable, scope->seal, contents, sizeof(contents));
- if (result < 0 || (result && strcmp(contents, "APFSFIXTURE1\n"))) return -1;
- return result;
+ if (result <= 0) return result;
+ if (!strcmp(contents, "APFSFIXTURE1\n")) return 1;
+ return apfs_valid_batch_seal(scope, contents) ? 2 : -1;
 }
 
 static int apfs_scope_live(const struct apfs_scope *scope) {
@@ -236,9 +239,14 @@ static int apfs_scope_live(const struct apfs_scope *scope) {
   || apfs_named_directory(scope->writer, scope->uid, scope->writer_inode, scope->writer_uuid));
 }
 
-static int apfs_observe(struct apfs_scope *scope, int argc, char **argv) {
+#include "darwin-batch.h"
+
+static int apfs_observe(struct apfs_scope *scope, int argc, char **argv, int client) {
  if (argc < 3 || strcmp(argv[2], scope->writer) || !apfs_scope_live(scope)) return 7;
  const char *active = scope->sealed ? scope->actor : scope->writer;
+ if (argc == 12 && !strcmp(argv[1], "batch-apfs")) return apfs_run_batch(scope, argv, client);
+ if (argc == 5 && !strcmp(argv[1], "settle-apfs") && !strcmp(argv[3], scope->state)) return apfs_settle_batch(scope, argv[4]);
+ if (argc == 4 && !strcmp(argv[1], "drain-apfs") && !strcmp(argv[3], scope->state)) return 0;
  if (argc == 4 && !strcmp(argv[1], "scope-apfs") && !strcmp(argv[3], scope->state)) {
   /* Qualification remains false until the payload actor and recovery exist. */
   int durable_seal = apfs_seal_state(scope);
@@ -262,7 +270,7 @@ static int apfs_observe(struct apfs_scope *scope, int argc, char **argv) {
    scope->sealed = 1;
    return 0;
   }
-  if (!strcmp(argv[1], "thaw-apfs") && scope->sealed) {
+  if (!strcmp(argv[1], "thaw-apfs") && scope->sealed && apfs_seal_state(scope) == 1) {
    if (!apfs_move(scope, 0)) return 7;
    if (unlinkat(scope->durable, scope->seal, 0) < 0 || fsync(scope->durable) < 0) return 7;
    scope->sealed = 0;
@@ -297,7 +305,7 @@ static void apfs_handle(struct apfs_scope *scope, int client) {
  FILE *saved = stdout, *memory = open_memstream(&output, &size);
  if (!memory) return;
  stdout = memory;
- int status = apfs_observe(scope, argc, argv);
+ int status = apfs_observe(scope, argc, argv, client);
  if (fclose(memory) < 0 || size > APFS_RESPONSE) status = 7;
  stdout = saved;
  uint32_t response[] = { htonl((uint32_t)status), htonl(status == 0 ? (uint32_t)size : 0) };
@@ -309,7 +317,8 @@ static void apfs_handle(struct apfs_scope *scope, int client) {
 
 static int apfs_client(int argc, char **argv, int *handled) {
  if (argc < 2) { *handled = 0; return 7; }
- int required = !strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs");
+ int required = !strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs")
+  || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "drain-apfs") || !strcmp(argv[1], "settle-apfs");
  char path[104];
  if (argc < 3 || !apfs_socket_path(path, getuid(), argv[2])) { *handled = required; return 7; }
  struct stat socket_info;

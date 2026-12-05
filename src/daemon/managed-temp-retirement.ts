@@ -3,9 +3,13 @@ import { constants } from 'node:fs';
 import { link, lstat, mkdir, open, unlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
 import { z } from 'zod';
 import type { ManagedTempAuthority } from '../shared/managed-temp-authority.js';
 import { managedExt4Uuid } from '../shared/managed-temp-ext4.js';
+import { managedApfsBindingSchema } from '../shared/managed-temp-apfs.js';
+import type { ManagedApfsBinding } from '../shared/managed-temp-apfs.js';
 import { managedTempNativeAt } from '../shared/managed-temp-native.js';
 import { managedTempCleanupClaimSchema } from '../shared/managed-temp-ownership.js';
 import type { ManagedTempCleanupClaim, ManagedTempOwnership, RemovalOutcome } from '../shared/managed-temp-ownership.js';
@@ -16,14 +20,18 @@ import { claimPaths, cleanupIdPattern, journalSchema, readRecoveryFile, recovery
 const pageSize = 64;
 const markerLimit = 32 * 1024;
 const identity = z.string().regex(/^\d+:\d+:-?\d+:[a-f0-9]{64}$/);
-const markerSchema = z.object({
+const markerFields = z.object({
   version: z.literal(1),
   settledRevision: z.number().int().positive().safe(),
   claim: managedTempCleanupClaimSchema,
   ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
+  apfs: z.never().optional(),
   files: z.object({ journal: identity.optional(), manifest: identity.optional(), progress: identity.optional(), receipt: identity.optional() })
     .strict().refine(files => Object.values(files).some(value => value !== undefined)),
 }).strict();
+const markerSchema = z.discriminatedUnion('version', [markerFields,
+  markerFields.extend({ version: z.literal(2), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema })]);
+const execute = promisify(execFile);
 type Marker = z.infer<typeof markerSchema>;
 const members = ['manifest', 'progress', 'receipt', 'journal'] as const;
 type Member = typeof members[number];
@@ -97,8 +105,9 @@ async function buildMarker(
     throw new Error('Managed temp retirement receipt does not match durable settlement');
   }
   return markerSchema.parse({
-    version: 1, claim: journal.claim, settledRevision: revision,
+    version: journal.version === 3 ? 2 : 1, claim: journal.claim, settledRevision: revision,
     ...(journal.ext4Uuid === undefined ? {} : { ext4Uuid: journal.ext4Uuid }),
+    ...(journal.apfs === undefined ? {} : { apfs: journal.apfs }),
     files: {
       journal: journalFile.identity,
       ...(manifest === undefined ? {} : { manifest: manifest.identity }),
@@ -164,7 +173,7 @@ async function publishMarker(queue: HeldDirectory, path: string, marker: Marker,
 
 export async function prepareManagedTempRetirement(
   directory: string, claim: ManagedTempCleanupClaim, settledRevision: number, result: Exclude<RemovalOutcome, 'unresolved'>,
-  ext4Uuid: string | undefined, boundary?: RetirementBoundary,
+  ext4Uuid: string | undefined, boundary?: RetirementBoundary, apfs?: ManagedApfsBinding,
 ): Promise<void> {
   const control = await openControl(directory);
   try {
@@ -173,7 +182,7 @@ export async function prepareManagedTempRetirement(
     let marker: Marker;
     if (journal) {
       marker = await buildMarker(files, journal, settledRevision, result !== 'unchanged');
-      if (!isDeepStrictEqual(marker.claim, claim) || marker.ext4Uuid !== ext4Uuid) {
+      if (!isDeepStrictEqual(marker.claim, claim) || marker.ext4Uuid !== ext4Uuid || !isDeepStrictEqual(marker.apfs, apfs)) {
         throw new Error('Managed temp retirement claim or volume differs from its journal');
       }
     } else {
@@ -202,6 +211,7 @@ export async function prepareManagedTempRetirement(
 
 async function retireRecords(
   control: HeldDirectory, queue: HeldDirectory, files: ReturnType<typeof claimPaths>, marker: Marker, boundary?: RetirementBoundary,
+  beforeRetire?: () => Promise<void>,
 ) {
   const markerPath = claimPaths(queue.anchored, marker.claim.claimId).retirement;
   const saved = await readRecoveryFile(markerPath, markerLimit);
@@ -215,6 +225,7 @@ async function retireRecords(
   };
   // Validate the full set before consuming any part of it, and keep the marker through the data fsync.
   for (const member of members) await check(member);
+  await beforeRetire?.();
   for (const member of members) {
     await control.verify();
     await queue.verify();
@@ -248,6 +259,12 @@ export async function reconcileManagedTempRetirement(
   const control = await openControl(directory);
   const faults: { scopeKey: string; reason: string }[] = [];
   let retired = 0;
+  const unseal = (marker: Marker) => async () => {
+    if (marker.apfs === undefined) return;
+    const hash = marker.files.journal?.split(':').at(-1);
+    if (!hash || !/^[a-f0-9]{64}$/.test(hash)) throw new Error('APFS retirement lacks its exact journal digest');
+    await execute(binary, ['settle-apfs', marker.claim.scope.root, directory, hash], { env: {}, timeout: 30_000, maxBuffer: 1024 });
+  };
   try {
     const queue = await openQueue(control);
     try {
@@ -275,7 +292,7 @@ export async function reconcileManagedTempRetirement(
               if (legacy) continue; // Its independent queue cursor owns the retry.
               const marker = readMarker(markerFile, id);
               if (await storage.withVacatedCleanupClaim(marker.claim, marker.ext4Uuid, marker.settledRevision,
-                () => retireRecords(control, queue, files, marker, boundary))) retired++;
+                () => retireRecords(control, queue, files, marker, boundary, unseal(marker)), marker.apfs)) retired++;
             } else if (legacy) {
               const journalFile = await readRecoveryFile(files.journal);
               if (!journalFile || !await readRecoveryFile(files.receipt, 256)) continue;
@@ -283,8 +300,8 @@ export async function reconcileManagedTempRetirement(
               if (await storage.withVacatedCleanupClaim(journal.claim, journal.ext4Uuid, undefined, async revision => {
                 const marker = await buildMarker(files, journalFile, revision, true);
                 await publishMarker(queue, markerPath, marker, boundary);
-                await retireRecords(control, queue, files, marker, boundary);
-              })) retired++;
+                await retireRecords(control, queue, files, marker, boundary, unseal(marker));
+              }, journal.apfs)) retired++;
             }
           } catch (error) {
             faults.push({ scopeKey: id.split('.')[0] ?? daemon.scopeKey, reason: error instanceof Error ? error.message : String(error) });

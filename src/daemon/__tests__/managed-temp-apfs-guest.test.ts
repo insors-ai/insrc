@@ -90,6 +90,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   const darwinDiscovery = await readFile(new URL('managed-temp-removal/darwin-discovery.h', base));
   const tree = await readFile(new URL('managed-temp-removal/darwin-tree.h', base));
   const broker = await readFile(new URL('managed-temp-removal/darwin-broker.h', base));
+  const batch = await readFile(new URL('managed-temp-removal/darwin-batch.h', base));
   const observer = await readFile(new URL('darwin-lifecycle/identity.c', base));
   const bundled = await build({
     entryPoints: [fileURLToPath(new URL('./fixtures/managed-temp-apfs-guest.ts', import.meta.url))],
@@ -97,7 +98,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   });
   const output = bundled.outputFiles[0];
   assert.ok(output);
-  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(tree).update(broker).update(observer).update(output.contents).digest('hex');
+  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(tree).update(broker).update(batch).update(observer).update(output.contents).digest('hex');
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const script = `set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
@@ -113,6 +114,7 @@ printf '%s' '${observer.toString('base64')}' | base64 -D > "$fixture/control/obs
 printf '%s' '${Buffer.from(output.contents).toString('base64')}' | base64 -D > "$fixture/work/shared/entry.mjs"
 printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
 printf '%s' '${broker.toString('base64')}' | base64 -D > "$fixture/control/darwin-broker.h"
+printf '%s' '${batch.toString('base64')}' | base64 -D > "$fixture/control/darwin-batch.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/out/bin/insrc-managed-temp-removal"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/observer.c" -o "$fixture/out/bin/insrc-darwin-lifecycle"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_FILLER "$fixture/container.dmg" >/dev/null
@@ -198,6 +200,7 @@ test('native APFS mount handoff refuses retained handles and foreign mounts with
   const darwinDiscovery = await readFile(new URL('../../native/managed-temp-removal/darwin-discovery.h', import.meta.url));
   const tree = await readFile(new URL('../../native/managed-temp-removal/darwin-tree.h', import.meta.url));
   const broker = await readFile(new URL('../../native/managed-temp-removal/darwin-broker.h', import.meta.url));
+  const batch = await readFile(new URL('../../native/managed-temp-removal/darwin-batch.h', import.meta.url));
   const evidence = await guestScript(`set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
 chmod 755 "$fixture"
@@ -210,6 +213,7 @@ printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/di
 printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
 printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
 printf '%s' '${broker.toString('base64')}' | base64 -D > "$fixture/control/darwin-broker.h"
+printf '%s' '${batch.toString('base64')}' | base64 -D > "$fixture/control/darwin-batch.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/probe"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_CONTAINER "$fixture/scope.dmg" >/dev/null
 hdiutil attach -nobrowse -owners on -mountpoint "$fixture/writer" -plist "$fixture/scope.dmg" > "$fixture/control/attach.plist"
@@ -294,7 +298,7 @@ test('native APFS broker retains a private seal across interruption without enab
 }, async t => {
   const base = new URL('../../native/managed-temp-removal/', import.meta.url);
   const sources: Array<{ name: string; contents: Buffer }> = [];
-  for (const name of ['darwin.c', 'darwin-control.h', 'discovery.h', 'darwin-discovery.h', 'darwin-tree.h', 'darwin-broker.h']) {
+  for (const name of ['darwin.c', 'darwin-control.h', 'discovery.h', 'darwin-discovery.h', 'darwin-tree.h', 'darwin-broker.h', 'darwin-batch.h']) {
     sources.push({ name, contents: await readFile(new URL(name, base)) });
   }
   const exercise = await readFile(new URL('./fixtures/managed-temp-apfs-broker.py', import.meta.url));

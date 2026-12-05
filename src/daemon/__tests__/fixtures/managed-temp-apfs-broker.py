@@ -5,7 +5,6 @@ import plistlib
 import signal
 import subprocess
 import time
-import uuid
 import hashlib
 
 root = os.environ['INSRC_APFS_FIXTURE_ROOT']
@@ -162,6 +161,51 @@ try:
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
     print('PASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed')
     print('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload')
+    claim = json.load(open(state + '/admission-claim.json'))
+    binding = json.load(open(state + '/scopes/' + key + '/entries.json'))['apfs']
+
+    def batch_view():
+        frame = client('scope-apfs', state)
+        assert frame.returncode == 0
+        fields = frame.stdout.split(b'\n')[1].decode().split(' ')
+        return fields[2], fields[3], str((int(fields[4]) << 32) | int(fields[5]))
+
+    dev, ino, mount = batch_view()
+    journal = json.dumps({'version': 3, 'claim': claim, 'mount': mount, 'apfs': binding}, separators=(',', ':')).encode()
+    journal_name = state + '/sweep-removal-' + claim['claimId'] + '.json'
+    os.seteuid(uid)
+    with open(journal_name, 'xb') as stream:
+        os.chmod(journal_name, 0o600)
+        stream.write(journal)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.seteuid(0)
+    digest = hashlib.sha256(journal).hexdigest()
+    statuses = []
+    for batch in range(3):
+        dev, ino, mount = batch_view()
+        result = client('batch-apfs', volume['VolumeUUID'].lower(), dev, ino, mount, claim['target'],
+                        claim['quarantineTarget'], digest, claim['identity']['inode'], claim['identity']['changeNs'])
+        statuses.append(result.returncode)
+        assert result.returncode == (9 if batch < 2 else 0), (batch, result.returncode, result.stdout, result.stderr)
+        assert not os.path.exists(writer + '/' + claim['target'])
+        if batch == 0:
+            assert len(os.listdir(actor + '/' + claim['quarantineTarget'])) == 193
+            stop(service)
+            service = None
+            service, recovered = start()
+            assert recovered.startswith(b'SCOPE1 1 0\n')
+            authority('sealed')
+    receipt = state + '/sweep-removal-' + claim['claimId'] + '.receipt'
+    assert open(receipt, 'rb').read() == ('REMOVED ' + digest + '\n').encode()
+    assert not os.path.exists(actor + '/' + claim['quarantineTarget'])
+    assert client('thaw-apfs', state).returncode == 7
+    assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
+    assert json.load(open(state + '/scopes/' + key + '/entries.json'))['claims'], 'native receipt cannot settle authority'
+    print('PASS: APFS native actor removes 321 files in 128-entry pages across restart and retains the authority seal')
+    authority('recover')
+    assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
+    assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
     print(json.dumps({'volumeUuid': volume['VolumeUUID'], 'writer': writer, 'state': state, 'socket': socket, 'actor': actor}))
 finally:
     os.seteuid(0)
@@ -175,5 +219,8 @@ finally:
         path = '/private/var/db/insrc-managed-temp-apfs/' + str(uid) + '-' + key + '.' + suffix
         if os.path.exists(path):
             os.rename(path, root + '/control/broker.' + suffix)
+    import glob
+    for path in glob.glob('/private/var/db/insrc-managed-temp-apfs/' + str(uid) + '-' + key + '.*.progress'):
+        os.rename(path, root + '/control/' + os.path.basename(path))
     if os.path.exists(socket):
         os.unlink(socket)

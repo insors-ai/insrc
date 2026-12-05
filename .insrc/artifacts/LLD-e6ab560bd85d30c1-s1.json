@@ -1,0 +1,705 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796466538792-exa3ov",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-05T10:35:20.440Z",
+    "epicCreatedAt": "2026-12-05T09:20:30.763Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 381226,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e6ab560bd85d30c1",
+    "epicSlug": "enable-exact-installer-candidate-qualification-before",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796466538792-exa3ov",
+    "hldEffectiveHash": "d820b7ae3bc9adaab9fb7d89e7dac619df84f2f3411a36441e1a6912df70ee03",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Enable exact installer candidate qualification before publication",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e5a5bd99d16d3b40bbffd3f496e11cc34c21e96144e5dd68fd1df5b684ae10db",
+        "at": "2026-12-05T10:35:20.587Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T10:51:38.306Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "269aba4c16dee38e989e580ecea81b95876d421a"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Prepare production installer bundles and IDE packages under a private owner before running native qualification. Publish only a detached record that binds verified qualification to the exact artifacts the guests used. The live runner must prove actual artifact consumption and successful cleanup before the publisher can promote the candidate."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Enable exact installer candidate qualification before publication"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "packageInstaller",
+          "signature": "packageInstaller(run: BuildRun, scope: ProcessScope, request: StageCandidateRequest | PromoteCandidateRequest): Promise<SealedInstallerCandidate | InstallerPublication>",
+          "parameters": [
+            {
+              "name": "run",
+              "type": "BuildRun",
+              "purpose": "Proves canonical native writer ownership.",
+              "optional": false
+            },
+            {
+              "name": "scope",
+              "type": "ProcessScope",
+              "purpose": "Owns packaging and probe subprocesses.",
+              "optional": false
+            },
+            {
+              "name": "request",
+              "type": "StageCandidateRequest | PromoteCandidateRequest",
+              "purpose": "Separates private staging from evidence-gated publication.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<SealedInstallerCandidate | InstallerPublication>",
+            "meaning": "A private immutable artifact inventory or the finalized publisher output for an admitted candidate."
+          },
+          "errors": [
+            {
+              "type": "InstallerError",
+              "condition": "Target is deferred, source/runtime differs, package identity changes, evidence is invalid or commit of output cannot be verified."
+            }
+          ],
+          "preconditions": [
+            "Build from committed, clean, exact native source with pinned Node/npm and separate owned work and output areas.",
+            "Staging uses the normal production input collector, ZIP limits, migration manifest validation and native dependency probes. It supplies no production admission record.",
+            "Promotion requires a native release operator and reverified receipt plus exact private bytes."
+          ],
+          "postconditions": [
+            "Sealing records every artifact's digest and size and source/target identity. Private output has no GitHub upload manifest or public descriptor.",
+            "Promotion revalidates target-native requirements, materializes the public descriptor and upload manifest atomically and copies sealed binaries, payloads, launcher and IDE archives without rebuilding, repacking, or mutation.",
+            "The existing native binding publisher is invoked only once promotion is authorized. Neither stage publishes to a remote service."
+          ]
+        },
+        {
+          "name": "bindQualificationCandidateInputs",
+          "signature": "bindQualificationCandidateInputs(spec: ExactCandidatePhaseSpec, checkout: string): Promise<BoundCandidateInputs>",
+          "parameters": [
+            {
+              "name": "spec",
+              "type": "ExactCandidatePhaseSpec",
+              "purpose": "Private sealed inventory, scenario, run identity and target expectations.",
+              "optional": false
+            },
+            {
+              "name": "checkout",
+              "type": "string",
+              "purpose": "Canonical checkout with the selected source identity.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<BoundCandidateInputs>",
+            "meaning": "Role-keyed verified file references and scoped access to exact bytes."
+          },
+          "errors": [
+            {
+              "type": "InstallerError",
+              "condition": "A role is missing, aliased, changed, outside the owned scope, of the wrong target or disagrees with the selected commit or baseline."
+            }
+          ],
+          "preconditions": [
+            "Candidate and compatible predecessor are distinct immutable release identities. Supply a real published predecessor or a privately staged compatible predecessor with independently pinned source and bytes.",
+            "Verify native environment, pinned runtime, protected installation sentinel, absence of competing actor and each role before any candidate program launches."
+          ],
+          "postconditions": [
+            "The driver sees only verified, role-bound inputs from the exact inventory. Retain observed byte identities again at consumption rather than counting a preflight check as live coverage."
+          ]
+        },
+        {
+          "name": "runInstallerQualificationPhase",
+          "signature": "runInstallerQualificationPhase(spec: ExactCandidatePhaseSpec): Promise<ExactCandidatePhaseResult>",
+          "parameters": [
+            {
+              "name": "spec",
+              "type": "ExactCandidatePhaseSpec",
+              "purpose": "One registered native scenario, bound candidate set and owned guest paths.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ExactCandidatePhaseResult>",
+            "meaning": "A retained phase receipt recording actual artifact consumption, outcomes and cleanup."
+          },
+          "errors": [
+            {
+              "type": "InstallerError",
+              "condition": "The phase has no trusted local admission, no exact live execution, unsafe target paths, missing evidence, timeout, or uncertain ownership."
+            }
+          ],
+          "preconditions": [
+            "Require a declarative registered native action and no caller-selected substitute test as the release proof.",
+            "The isolated driver provisions the private per-run delivery access before launching the same shipped installer and native IDE packages. A capability is scoped to the runner's actor, candidate digest, scenario, and owned home. A hint in arguments or environment cannot grant admission.",
+            "Use a runner-owned transport adapter at the existing request boundary. Any private provider is limited to the exact requested resolved roles. Run actual managers, daemon, terminal script, IDE packages and update through their installed candidate path with no rewrites or fixture stand-ins."
+          ],
+          "postconditions": [
+            "The receipt identifies actual downloads and installed/runtime identities, retains exit and readiness evidence, and proves the incumbent and candidate transitions with the real IDE terminal where selected.",
+            "The phase records fixture and exact candidate runs in distinct scopes. Only exact guest outcomes with complete owned closure and stable host sentinel are usable for promotion."
+          ]
+        },
+        {
+          "name": "parseReleaseDescriptor",
+          "signature": "parseReleaseDescriptor(input: unknown, expected: ReleaseDescriptorExpectation): ReleaseDescriptor",
+          "parameters": [
+            {
+              "name": "input",
+              "type": "unknown",
+              "purpose": "External release descriptor or an existing installed receipt's descriptor projection.",
+              "optional": false
+            },
+            {
+              "name": "expected",
+              "type": "ReleaseDescriptorExpectation",
+              "purpose": "Target, predecessor and, for newly promoted public discovery, a matching qualified publication record.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ReleaseDescriptor",
+            "meaning": "Verified consumer descriptor with exact release and asset identities."
+          },
+          "errors": [
+            {
+              "type": "InstallerError",
+              "condition": "Evidence or qualified publication record is missing or mismatched for new public delivery, schema invalid, or candidate-only input is supplied."
+            }
+          ],
+          "preconditions": [
+            "Public discovery continues to use the configured authenticated GitHub release authority and rejects drafts. Public installer bootstrap resolves promotion metadata from the same configured release authority before executing staged controls.",
+            "Keep the existing legacy published descriptor validator and installed receipt read path. The newer content and promotion records are explicitly versioned and never enter the legacy parser through fallback."
+          ],
+          "postconditions": [
+            "The same byte identity is recovered in public and privately admitted executions. Installed restart and local TUI need no new network admission when operating on an already verified installation."
+          ]
+        },
+        {
+          "name": "verifyInstallerAssets",
+          "signature": "verifyInstallerAssets(files: InstallerAssetBytes, expectedTarget: InstallerTarget): InstallerAssetVerification",
+          "parameters": [
+            {
+              "name": "files",
+              "type": "InstallerAssetBytes",
+              "purpose": "Exact immutable script, descriptor content and installer metadata embedded in an IDE package.",
+              "optional": false
+            },
+            {
+              "name": "expectedTarget",
+              "type": "InstallerTarget",
+              "purpose": "Native target selected for the packaged extension.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "InstallerAssetVerification",
+            "meaning": "Target and installer byte identity used by the existing terminal launcher."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "Unknown metadata version, wrong target, mismatched bytes or invalid script controls."
+            }
+          ],
+          "preconditions": [
+            "Use the same immutable content serializer and asset verifier for both VSIX and JetBrains ZIP staging. Prepublication archive production uses separate private writer admission; public export still requires promotion."
+          ],
+          "postconditions": [
+            "The final archives contain the same exact script and immutable content metadata exercised in guests. No promotion-time changes to IDE ZIP or VSIX bytes. The script independently checks the public admission boundary when started on a normal host."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "SealedInstallerCandidate",
+        "change": "new",
+        "details": "Publisher-owned immutable inventory. Each set binds exactly one native target including measured baseline, exact predecessor and successor IDs and commits, a pinned dev predecessor and successor commit plus repository/branch, and the verified runtime identity. Required role entries bind byte counts and SHA-256 for the two bundle archives, their content manifests, successor script/bootstrap/native control, runtime archive and executable, both actual IDE archives, and predecessor IDE packages when the IDE-upgrade row requires them. Each role has one owned canonical path. Derive the identity from canonical target, source, release and ordered role sizes/digests without workspace-specific paths. Keep actual source provenance and promotion lane separate from the immutable inventory.",
+        "callSites": [
+          "scripts/package-installer.mjs:194",
+          "scripts/run-installer-qualification.mjs:46",
+          "vscode-plugin/scripts/installer-package.ts:15",
+          "jetbrains-plugin/scripts/installer-package.ts:20"
+        ]
+      },
+      {
+        "entity": "ExactCandidatePhaseReceipt",
+        "change": "new",
+        "details": "One retained, versioned receipt per admitted run identity and selected target/mode/surface/scenario. Each references one sealed inventory digest and owns its observations and raw evidence references. Record native OS/kernel/architecture/baseline, selectable genuine artifacts and observed digests before launch and during consumption, runtime, actual predecessor and successor transitions, complete outcome, bounded deadlines, verified owner closure and before/after host sentinel. A set can have many phase receipts. Rechecks have distinct run IDs and preserve historical failures. Missing, skipped, incomplete, ambiguous or mixed-candidate rows have no promotion credit.",
+        "callSites": [
+          "scripts/run-installer-qualification.mjs:80",
+          "scripts/run-installer-qualification-cycle.mjs:38",
+          "scripts/__tests__/installer-qualification-preflight.test.ts"
+        ]
+      },
+      {
+        "entity": "InstallerPublication",
+        "change": "new",
+        "details": "The publisher owns an atomic promotion record for one exact set and one native target. It binds a complete required set of qualified receipts, selected release content digest, distributable file roles and controlled release authority. The public delivery record is external to the payload, immutable IDE archives, and installer script. Store the qualifying release object and inventory digests without recursion. Keep new content-only metadata recognizable and inadmissible as a legacy qualified descriptor. Publish metadata only through the normal operator's promotion output.",
+        "callSites": [
+          "scripts/package-installer.mjs:194",
+          "scripts/package-installer-control.mjs:9",
+          "src/installer/release-descriptor.ts:41",
+          "src/installer/bundle-delivery.ts:9",
+          "vscode-plugin/src/installer-assets.ts:49"
+        ]
+      },
+      {
+        "entity": "NativeQualification",
+        "change": "invariant-change",
+        "details": "Preserve native execution, lock exclusion, interrupted replacement, pinned runtime smoke and live install/upgrade obligations. Promotion derives these outcomes from verified owner-produced phase receipts for the exact target and native add-on. Legacy boolean-only declarations cannot promote staged candidate artifacts. Windows stays deferred.",
+        "callSites": [
+          "src/installer/native-qualification.ts:14",
+          "scripts/package-installer-control.mjs:9",
+          "scripts/package-installer.mjs:194"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Target, source, prerequisite or candidate member differs",
+          "detection": "Verify exact commit, branch and origin, target and ABI, required role coverage, owned canonical paths, file size and digest before launch and at consumption.",
+          "response": "Stop admission and retain the mismatched role and observed identity. Stage a new immutable candidate for intentional input changes.",
+          "userImpact": "The previously selected or published release stays available.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Private candidate arrives in a normal release or IDE launcher path",
+          "detection": "Compare distinct content and publication formats and require the normal authority's matching promotion record. Validate runner capability out of band for candidate execution.",
+          "response": "Reject candidate admission before normal managed control execution. Never retry through legacy parsing, public draft fetching or alternate trust.",
+          "userImpact": "The user sees that the release is unavailable or unqualified.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A test suite passes without executing the exact candidate",
+          "detection": "Require explicit per-role consumption and target outcome evidence for registered live rows. Reject missing evidence, fixture scope, generic test exit and caller Boolean assertions.",
+          "response": "Retain the phase as unavailable or failed and withhold promotion.",
+          "userImpact": "Fixture checks remain usable for diagnosis.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Timeout, interrupted process or cleanup uncertainty",
+          "detection": "Use retained supervisor, child closure records, native ready/exit evidence and host sentinel to distinguish final closure from unknown ownership.",
+          "response": "Record the actual partial result, keep any ambiguous ownership locked, and resume missing scenarios only after positive closure. Do not start a later writer over the same owned state.",
+          "userImpact": "The recheck can resume without rewriting successful or failed history.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Changed or inconsistent evidence at promotion",
+          "detection": "Revalidate exact candidate, runner provenance, signed-in or native baseline where required, phase/evidence digests, source cohort and copies inside staging. Use owner-controlled file handles and verify inodes and digests across copy and commit.",
+          "response": "Discard only the uncommitted promotion attempt if its owners have closed. Retain source candidate and both observations. Do not expose a partial release directory.",
+          "userImpact": "No public artifact becomes selectable from the failed attempt.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A real compatible predecessor is already published and has a legacy qualified descriptor.",
+          "expected": "Read its existing trusted descriptor and exact release bytes using the preserved legacy path. Carry its observed package and commit identities into the new candidate set."
+        },
+        {
+          "input": "The first controlled upgrade needs two staged production builds.",
+          "expected": "Build separate commits with compatible releases and pin their independent provenance. If either build cannot execute under the isolated transport or no real compatible predecessor exists, record the row unavailable."
+        },
+        {
+          "input": "A local host test fails on both old and candidate checkouts.",
+          "expected": "Retain the observed outcomes in the host baseline. Release-specific registered scenarios require actual positive evidence; unrelated baseline failure is not promotion evidence."
+        },
+        {
+          "input": "Repeated promotion of an identical fully qualified set or an attempted reuse of the same release ID for different bytes.",
+          "expected": "Idempotently reuse the same verified output when all identities match. Reject conflicts atomically."
+        },
+        {
+          "input": "Installed offline start and a legacy managed release already running.",
+          "expected": "Use its existing verified receipt/runtime paths. No new network or migration dependency is introduced for normal installed lifecycle."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Existing target-native execution, lock exclusion, interrupted replacement, pinned runtime and live install/upgrade requirements remain independently mandatory.",
+          "source": "c1"
+        },
+        {
+          "text": "Ordinary delivery does not admit private candidates. Preserve qualified legacy descriptor checks for already supported published/installed artifacts.",
+          "source": "c2"
+        },
+        {
+          "text": "Packaged IDEs select one canonical host-target launcher and retain installer asset identity through launch.",
+          "source": "c3"
+        },
+        {
+          "text": "Retained guest phases preserve host isolation, timing/cleanup ownership and immutable evidence.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Freeze the immutable candidate identity and enforce the distinct admission contracts.",
+          "subjects": [
+            "sealed-candidate-inventory-rejects-role-digest-and-target-mismatch",
+            "normal-installer-and-ide-reject-unpromoted-candidate",
+            "installed-legacy-offline-control-and-deferred-windows"
+          ],
+          "fixturesNeeded": [
+            "Versioned content and promotion records with exact and mismatching identities.",
+            "Previously verified installed receipt and representative draft release metadata."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Build private production-shaped artifacts while native qualification is absent, then prove promotion cannot expose changed or unqualified bytes.",
+          "subjects": [
+            "private-native-stage-uses-production-artifacts-without-publication-output",
+            "promotion-rejects-fixtures-boolean-evidence-and-incomplete-or-mixed-receipts",
+            "promotion-retains-exact-payload-launcher-and-ide-archive-digests",
+            "promotion-conflict-interruption-and-idempotent-retry"
+          ],
+          "fixturesNeeded": [
+            "Exact native publisher input with known source, verified runtime and two compatible release versions.",
+            "Local release authority and exact candidate verifier, with retained scope closure."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Run exact staged predecessors and successors on measurable native targets using real IDE and terminal behavior.",
+          "subjects": [
+            "native-macos-exact-candidate-predecessor-upgrade-and-ide-consumption",
+            "native-linux-exact-candidate-predecessor-upgrade-and-ide-consumption",
+            "native-receipt-rejects-preflight-only-execution-and-unclosed-actor"
+          ],
+          "fixturesNeeded": [
+            "Owned macOS UTM and Linux OrbStack guests, actual supported native baseline and full production archive/runtime/package inventory.",
+            "Private scoped artifact transport and real desktop sessions for VS Code and JetBrains."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "sealed-candidate-inventory-rejects-role-digest-and-target-mismatch",
+            "private-native-stage-uses-production-artifacts-without-publication-output"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "native-macos-exact-candidate-predecessor-upgrade-and-ide-consumption",
+            "native-linux-exact-candidate-predecessor-upgrade-and-ide-consumption",
+            "native-receipt-rejects-preflight-only-execution-and-unclosed-actor"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "normal-installer-and-ide-reject-unpromoted-candidate",
+            "promotion-rejects-fixtures-boolean-evidence-and-incomplete-or-mixed-receipts",
+            "installed-legacy-offline-control-and-deferred-windows"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "promotion-retains-exact-payload-launcher-and-ide-archive-digests",
+            "promotion-conflict-interruption-and-idempotent-retry"
+          ]
+        }
+      ],
+      "testFramework": "Use the existing TypeScript Node test runner, repository test-harness coordinator, publisher and retained qualification suites. Use packaged VS Code/JetBrains hosts in target guests for live cases, keeping their own prior fixture results. Focused tests accompany each task and full suites run at the story endpoint."
+    },
+    "migration": {
+      "stateBefore": "The publisher enters the live native evidence guard before package construction, and existing public descriptors and IDE metadata carry qualified publication markers. These boundaries are grounded in s1's publisher/native-evidence and delivery/IDE analysis.",
+      "stateAfter": "Private exact content exists before target execution. Promotion creates an external publication record and a qualified public descriptor using the existing consumer delivery shape. The exact payload, bootstrap and VSIX/ZIP files retain their sealed identities.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the private content inventory, exact candidate phase receipt and promotion writer, keeping active installations and published records in place.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Stage independent compatible predecessor and successor package sets and run each required native surface in disposable owned homes. Use versioned IDE content metadata for new archives and observe the real private admission path.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Enable public promotion only for the exact verified set. Emit an authoritative publication record and the qualified format-2 descriptor projection after evidence verification. Retain existing published and installed descriptors and permit delegating rollback to selection of the previous qualified release.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "The private content shape and the new publication record are additive and separate. Existing qualified format-2 release descriptors stay readable. A newly promoted compatible release may export the existing qualified descriptor projection from the same evidence-bound sealed bytes, after promotion only. Existing installed stores and receipts remain readable, and local restart still uses the verified installed runtime. Older or independently supplied predecessors are eligible only if their real compatible upgrade can be exercised with isolated delivery. Retain unavailable outcomes when that proof cannot be made.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Private candidate set with detached promotion",
+        "oneLineSummary": "Seal exact payloads and IDE packages once, then publish only after a matching guest receipt is verified.",
+        "approach": "Separate immutable byte identity from release admission. The publisher creates a private candidate set. An isolated target runner uses a narrowly scoped local admission for the same bytes, including the actual terminal script and both IDE archives. An authorized promotion operation emits the consumer-visible descriptor and publication record without repacking any tested binary or IDE archive.",
+        "pros": [
+          "Exact payload and IDE byte parity survives promotion.",
+          "Reuses target preflight, native checks and the retained S8 coordinator.",
+          "Leaves established installed receipt and ordinary daemon lifecycle behavior intact."
+        ],
+        "cons": [
+          "Requires a precise distinction between internal IDE content metadata and public release admission, plus a separate test execution proof for the bootstrap."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Dedicated prerelease authority",
+        "oneLineSummary": "Serve each frozen candidate through an independently configured private release authority and promote exact bytes with a qualified authority record.",
+        "approach": "Create a separately trusted prerelease authority and explicit operator admission for the guest feed, with matching normal release feed activation after native evidence. Make both surfaces verify exact immutable identity while the authority owns where candidate artifacts can be resolved.",
+        "pros": [
+          "Models network delivery with a real private feed.",
+          "Keeps promotion metadata outside exact binary and IDE bytes."
+        ],
+        "cons": [
+          "Adds private registry, credential and endpoint availability dependencies.",
+          "Requires additional operational trust configuration in the guest and in publisher tooling."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "A second authority would add provisioning and trust requirements before qualified artifacts can be built."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "exact-candidate-qualification",
+      "narrative": "The same sealed artifacts cross private staging, native guest execution and public promotion. The publisher creates a public descriptor only after it verifies receipts tied to the exact artifact inventory and approved target.",
+      "participants": [
+        {
+          "id": "operator",
+          "label": "Release operator",
+          "description": "Selects pinned predecessor and successor sources and requests separate staging and promotion."
+        },
+        {
+          "id": "publisher",
+          "label": "Installer publisher",
+          "description": "Builds and seals production artifacts, verifies live evidence and writes authoritative promotion output."
+        },
+        {
+          "id": "runner",
+          "label": "Owned native guest runner",
+          "description": "Admits exact candidate bytes, owns private per-run delivery and retains evidence."
+        },
+        {
+          "id": "clients",
+          "label": "Native installer and IDEs",
+          "description": "Execute the real sealed script, runtime, application artifacts and packaged IDE flows."
+        },
+        {
+          "id": "channel",
+          "label": "Public release channel",
+          "description": "Exposes admitted release descriptors and exact package bytes after operator publication."
+        }
+      ],
+      "messages": [
+        {
+          "from": "operator",
+          "to": "publisher",
+          "label": "Stage the pinned native candidate",
+          "kind": "call",
+          "description": "Request exact source and package sealing for one target."
+        },
+        {
+          "from": "publisher",
+          "to": "runner",
+          "label": "Hand off the sealed inventory and bytes",
+          "kind": "call",
+          "description": "The handoff is private and binds runtime, predecessor, successor, launcher and IDE roles."
+        },
+        {
+          "from": "runner",
+          "to": "clients",
+          "label": "Admit one isolated scenario",
+          "kind": "call",
+          "description": "Bind per-run transport access to the owned guest home and exact artifact roles."
+        },
+        {
+          "from": "clients",
+          "to": "runner",
+          "label": "Report consumed identities and live outcomes",
+          "kind": "return",
+          "description": "Record the actual installed release transition, IDE terminal behavior, outcomes, and process and lease closure."
+        },
+        {
+          "from": "runner",
+          "to": "publisher",
+          "label": "Retain exact guest receipts",
+          "kind": "return",
+          "description": "Receipts bind the same sealed candidate and independent native outcomes. Fixture, partial and unclosed runs cannot authorize promotion."
+        },
+        {
+          "from": "operator",
+          "to": "publisher",
+          "label": "Request promotion for the sealed set",
+          "kind": "call",
+          "description": "The publisher rehashes the artifacts and verifies the complete receipt set under its own writer."
+        },
+        {
+          "from": "publisher",
+          "to": "operator",
+          "label": "Return atomic promotion output",
+          "kind": "return",
+          "description": "Emit public descriptors and upload inventory after verification. Retain the exact tested archive and launcher bytes."
+        },
+        {
+          "from": "operator",
+          "to": "channel",
+          "label": "Publish the qualified set",
+          "kind": "call",
+          "description": "The explicit release action publishes the promotion record and the sealed artifact hashes."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone bugfix. S8 was inspected as consuming context.",
+      "storiesCovered": [],
+      "findings": "The existing fixture matrix and native evidence are inputs to the design and do not satisfy the new exact-release case.",
+      "sources": [
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/PLAN.md",
+        "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/evidence/t6-qualification.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/enable-exact-installer-candidate-qualification-before-E20261205e6ab560b/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/native-qualification.ts:14"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/installer/release-descriptor.ts:41"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/installer-assets.ts:49"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/run-installer-qualification-cycle.mjs:38"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "scripts/package-installer.mjs:194"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "scripts/run-installer-qualification.mjs:46"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/installer/installed-receipt.ts:29"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "jetbrains-plugin/scripts/installer-package.ts:20"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/enable-exact-installer-candidate-qualification-before-E20261205e6ab560b/ISSUE.md"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/PLAN.md"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/installer/bundle.ts:87"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "scripts/package-installer-control.mjs:9"
+    },
+    {
+      "id": "c13",
+      "kind": "code",
+      "ref": "src/installer/__tests__/publisher.test.ts"
+    },
+    {
+      "id": "c14",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-qualification-preflight.test.ts"
+    }
+  ]
+}

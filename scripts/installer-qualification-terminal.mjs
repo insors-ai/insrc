@@ -32,7 +32,11 @@ async function terminalTail(log) {
  * install, upgrade, consent and TUI-exit inputs are supplied. */
 export async function executeQualificationTerminal({ run, scope, launcher, location, mode, source, operationId, env, evidenceRoot, signal, upgrade, installOllama }) {
   const command = ['/bin/sh', launcher, '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId];
-  const args = process.platform === 'darwin' ? ['-q', '/dev/null', ...command]
+  const macos = process.platform === 'darwin';
+  // BSD script rejects Node's stdin socket. Forward its bytes through a pipe
+  // inside the owned group while passing the launcher arguments unchanged.
+  const terminal = macos ? '/bin/bash' : '/usr/bin/script';
+  const args = macos ? ['-c', 'exec /usr/bin/script "$@" < <(/bin/cat)', 'qualification-terminal', '-q', '/dev/null', ...command]
     : ['-q', '-e', '-c', command.map(quote).join(' '), '/dev/null'];
   const log = join(evidenceRoot, operationId + '.terminal.log');
   const prompts = new Map(upgrade ? [[/Upgrade [^\n]+ to [^\n]+\? \[y\/N\]/, 'y\n']]
@@ -42,7 +46,7 @@ export async function executeQualificationTerminal({ run, scope, launcher, locat
   prompts.set(/Install and start Ollama [^\n]+\? \[y\/N\]/, installOllama ? 'y\n' : 'n\n');
   prompts.set(/(?:Upgrade|Install) this installation at [^\n]+\? \[y\/N\]/, 'y\n');
   let write, finished = false, sawReady = false, sawTui = false;
-  const completion = scope.start('/usr/bin/script', args, { cwd: run.root, env, logPath: log, budgetMs: run.budgets.fileMs,
+  const completion = scope.start(terminal, args, { cwd: run.root, env, logPath: log, budgetMs: run.budgets.fileMs,
     ownerChannel: { initial: '', connect(channel) { write = channel.write; return () => { write = undefined; }; } },
   }).finally(() => { finished = true; });
   void completion.catch(() => {});

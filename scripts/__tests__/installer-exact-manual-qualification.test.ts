@@ -14,8 +14,44 @@ import { openInstallerPrivateDelivery, qualificationDeliveryLifetime } from '../
 import { assessExactManualObservation, finalizeExactQualificationPhase } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
+import { executeQualificationTerminal } from '../installer-qualification-terminal.mjs';
 import { createRun, recoverRun } from '../test-harness/context.mjs';
-import { actorsClosed, processScope, registerChild } from '../test-harness/process.mjs';
+import { actorsClosed, processScope, registerChild, withRun } from '../test-harness/process.mjs';
+
+test('manual qualification carries coordinator input into a native terminal and closes its owned group', {
+  skip: !['darwin', 'linux'].includes(process.platform),
+}, async t => {
+  const root = await mkdtemp(join(await realpath('/tmp'), 'iq-terminal-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const launcher = join(root, 'launcher with spaces.sh');
+  await writeFile(launcher, `#!/bin/sh
+set -e
+test -t 0 && test -t 1 && test -t 2 || exit 10
+test "$1" = --home && test "$2" = 'home with spaces' || exit 11
+printf 'Delivery mode: bundle or dev\n'
+IFS= read -r mode
+test "$mode" = bundle
+printf 'Install this installation at home? [y/N]\n'
+IFS= read -r consent
+test "$consent" = y
+stty -icanon min 1
+printf 'ready\nDaemon   Repos   Workflows\n'
+test "$(dd bs=1 count=1 2>/dev/null)" = q
+printf 'TUI exited\n'
+`);
+  const owner = createRun(root, { budgets: { fileMs: 8_000, cleanupMs: 3_000 } });
+  const run = { ...owner, get record() { return owner.record; },
+    environment: () => ({ ...owner.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
+  const report = await withRun(run, scope => executeQualificationTerminal({ run, scope, launcher,
+    location: { home: 'home with spaces', installationId: 'terminal-fixture' }, mode: 'bundle',
+    source: { repository: 'https://example.invalid/source', branch: 'installer' }, operationId: 'terminal-fixture',
+    env: { ...run.environment(), TERM: 'xterm-256color' }, evidenceRoot: root, signal: AbortSignal.timeout(8_000),
+    upgrade: false, installOllama: false }));
+  assert.match(await readFile(join(root, report.path), 'utf8'), /TUI exited/);
+  const cleanup = JSON.parse(await readFile(join(run.workspace, 'cleanup.json'), 'utf8'));
+  assert.equal(cleanup.closureMode, 'owned-groups');
+  assert.equal(cleanup.confirmedClosed, true);
+});
 
 test('evidence assessment requires actual transitions and positive actor closure', () => {
   const scenario = { id: 'install-upgrade', surface: 'manual', mode: 'bundle' };

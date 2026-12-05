@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, open, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -13,6 +13,7 @@ import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs'
 import { readInstallerIdeControls } from '../installer-qualification-archives.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { renderInstallerBootstrap } from '../render-installer-bootstrap.mjs';
+import { verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
 
 async function zip(files: Record<string, Buffer | string>) {
   const archive = new ZipFile();
@@ -24,7 +25,7 @@ async function zip(files: Record<string, Buffer | string>) {
 }
 
 for (const surface of ['vscode', 'jetbrains'] as const) {
-  test(`packaged-${surface}-consumes-exact-archive-and-terminal-script-in-both-modes`, async t => {
+  test(`packaged ${surface} script bytes require the live and correctly scoped owner`, async t => {
     const root = await mkdtemp(join(await realpath('/tmp'), 'iq-desktop-'));
     const previousHint = process.env['INSRC_EXACT_QUALIFICATION'];
     t.after(async () => {
@@ -122,6 +123,41 @@ for (const surface of ['vscode', 'jetbrains'] as const) {
         }
       } finally { await broker.close(); }
       if (surface === 'vscode') assert.equal((await resolveInstallerLaunchAsset(join(root, after), target, home, installationId)).kind, 'unavailable');
+    }
+  });
+
+  test(`packaged-${surface}-consumes-exact-archive-and-terminal-script-in-both-modes`, async t => {
+    const index = process.env['INSRC_DESKTOP_SMOKE_INDEX'] ?? '.insrc/tmp/desktop-host-smoke.json';
+    let files;
+    try { files = JSON.parse(await readFile(index, 'utf8')); }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      t.skip('An owned native desktop smoke has not been supplied');
+      return;
+    }
+    for (const mode of ['bundle', 'dev'] as const) {
+      const directory = files[surface]?.[mode]?.evidenceRoot;
+      assert.equal(typeof directory, 'string', `Missing the owned ${surface} ${mode} run`);
+      const phase = await verifyPhaseClosure(directory);
+      assert.deepEqual(phase.phase, files[surface][mode].phase);
+      assert.equal(phase.report.scope, 'host-smoke');
+      assert.equal(phase.report.resultCode, 0);
+      const receipt = JSON.parse(await readFile(join(directory, 'desktop-host-smoke.json'), 'utf8'));
+      assert.equal(receipt.kind, 'installer-exact-host-smoke');
+      assert.deepEqual(receipt.scenario, { id: 'install-upgrade', surface, mode });
+      assert.equal(receipt.outcome, 'passed');
+      assert.equal(receipt.cleanup, 'confirmed');
+      assert.equal(receipt.candidateSha256, files.candidateSha256);
+      const older = surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains';
+      const prior = JSON.parse(await readFile(join(directory, surface + '-install.desktop.json'), 'utf8'));
+      const next = JSON.parse(await readFile(join(directory, surface + '-upgrade.desktop.json'), 'utf8'));
+      assert.equal(prior.archive.sha256, receipt.consumed[older].sha256);
+      assert.equal(next.archive.sha256, receipt.consumed[surface].sha256);
+      assert.notEqual(prior.packageVersion, next.packageVersion);
+      assert.equal(prior.endpoint, next.endpoint);
+      assert.equal(prior.selected?.releaseId ?? prior.releaseId, receipt.transition.predecessor.releaseId);
+      assert.equal(next.selected?.releaseId ?? next.releaseId, receipt.transition.successor.releaseId);
+      assert.notEqual(prior.daemon?.instanceId ?? prior.instanceId, next.daemon?.instanceId ?? next.instanceId);
     }
   });
 }

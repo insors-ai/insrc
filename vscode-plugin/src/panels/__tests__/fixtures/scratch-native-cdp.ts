@@ -99,7 +99,11 @@ export async function nativeBrowserAction(port: number, selector: string, option
         const rect=found?.result?.value;if(!rect || ((options.click||options.hover||options.dropFile)&&(!rect.width||!rect.height)))continue;
         const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{...identity,returnByValue:true,awaitPromise:true,expression:`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)return null;${expression}})()`},context.sessionId);if(r.exceptionDetails)throw new Error(r.exceptionDetails.text+JSON.stringify(r.exceptionDetails.exception));return r.result?.value;};
         if(observing){
-          try{const value=await evaluate(options.expression??'return {text:el.textContent,value:el.value,focused:document.activeElement===el};');return {value,contextFence:context.uniqueId};}
+          try{
+            const value=await evaluate(options.expression??'return {text:el.textContent,value:el.value,focused:document.activeElement===el};');
+            if(options.screenshot){const shot=await call('Page.captureScreenshot',{format:'png'});await writeFile(options.screenshot,Buffer.from(shot.data,'base64'));}
+            return {value,contextFence:context.uniqueId};
+          }
           catch(error){
             // An unfenced observation may race initial navigation between its
             // existence probe and evaluation. No input was delivered to retry.

@@ -277,3 +277,11 @@ an error still keeps its record naming the reasons.
     language declares any other folder that is never entered, even when it holds committed files.
     This replaces the shared `node_modules` / `.venv` / `__pycache__` list of decision 22.
     DEF-6f54a58a76056a76, written before this, is replaced by a new definition.
+45. **How far a never-entered folder reaches:** (option A) a folder a language declares is skipped
+    only inside that language's own projects. Where another language shares such a project folder it
+    may still look inside, and files there that no language claims count as skipped and named. A
+    folder of the same name elsewhere is not skipped by that rule.
+46. **The two unproven assumptions:** (option A) the design proceeds now. Each sandbox platform stays
+    refused until proven on real machines. The Story on following tool versions trials generation
+    against a real model before generated patterns are relied on; if the trial fails, its design is
+    reworked.

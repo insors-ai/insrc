@@ -1,0 +1,121 @@
+import { existsSync } from 'node:fs';
+import { copyFile, lstat, open, readFile, readdir } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { parseInstaller, parseReleaseManifest } from '../out/installer/schemas.js';
+import { parseDevReleaseReceipt } from '../out/installer/dev.js';
+import { parseQualificationReleaseContent } from '../out/installer/release-descriptor.js';
+import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+
+const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+function requireSuccess(result, role) {
+  if (result.code !== 0 || result.signal || result.timedOut || result.interrupted || result.launchError) {
+    throw new Error(role + ' did not finish successfully: ' + result.log);
+  }
+}
+
+async function terminalTail(log) {
+  if (!existsSync(log)) return '';
+  const file = await open(log);
+  try {
+    const { size } = await file.stat();
+    const bytes = Buffer.alloc(Math.min(size, 256 * 1024));
+    const { bytesRead } = await file.read(bytes, 0, bytes.length, size - bytes.length);
+    return bytes.subarray(0, bytesRead).toString('utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replaceAll('\r', '');
+  } finally { await file.close(); }
+}
+
+/** Drive the unchanged released launcher in a real POSIX PTY. Only registered
+ * install, upgrade, consent and TUI-exit inputs are supplied. */
+export async function executeQualificationTerminal({ run, scope, launcher, location, mode, source, operationId, env, evidenceRoot, signal, upgrade, installOllama }) {
+  const command = ['/bin/sh', launcher, '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId];
+  const args = process.platform === 'darwin' ? ['-q', '/dev/null', ...command]
+    : ['-q', '-e', '-c', command.map(quote).join(' '), '/dev/null'];
+  const log = join(evidenceRoot, operationId + '.terminal.log');
+  const prompts = new Map(upgrade ? [[/Upgrade [^\n]+ to [^\n]+\? \[y\/N\]/, 'y\n']]
+    : [[/Delivery mode: bundle or dev/, mode + '\n'],
+      [/GitHub repository \[insors-ai\/insrc\]/, '\n'], [/Release channel \[stable\]/, '\n'],
+      [/Source repository URL:/, source.repository + '\n'], [/Source branch:/, source.branch + '\n']]);
+  prompts.set(/Install and start Ollama [^\n]+\? \[y\/N\]/, installOllama ? 'y\n' : 'n\n');
+  prompts.set(/(?:Upgrade|Install) this installation at [^\n]+\? \[y\/N\]/, 'y\n');
+  let write, finished = false, sawReady = false, sawTui = false;
+  const completion = scope.start('/usr/bin/script', args, { cwd: run.root, env, logPath: log, budgetMs: run.budgets.fileMs,
+    ownerChannel: { initial: '', connect(channel) { write = channel.write; return () => { write = undefined; }; } },
+  }).finally(() => { finished = true; });
+  void completion.catch(() => {});
+  while (!finished && !signal.aborted) {
+    const text = await terminalTail(log);
+    for (const [prompt, answer] of prompts) {
+      if (write && prompt.test(text)) { write(answer); prompts.delete(prompt); break; }
+    }
+    sawReady ||= /(?:^|\n)ready(?:\n|:)/.test(text);
+    if (!sawTui && sawReady && /Daemon.{0,80}Repos.{0,80}Workflows/s.test(text) && write) { sawTui = true; write('q'); }
+    await wait(100);
+  }
+  signal.throwIfAborted();
+  requireSuccess(await completion, 'Native terminal');
+  if (!sawReady || !sawTui) throw new Error('Native terminal did not observe readiness and launch the installed TUI');
+  return describeQualificationEvidence(evidenceRoot, relative(evidenceRoot, log), { singleLink: true });
+}
+
+async function readManagerOutput(result) {
+  requireSuccess(result, 'Installed manager');
+  const lines = (await readFile(result.log, 'utf8')).trim().split('\n');
+  return lines.filter(line => line.startsWith('{')).map(line => JSON.parse(line));
+}
+
+export async function observeExactInstallation({ run, scope, location, mode, expected, target, env, evidenceRoot, operationId }) {
+  const directory = join(location.home, 'releases', expected.releaseId);
+  const receiptName = mode === 'bundle' ? '.release.json' : '.dev-release.json';
+  const installed = JSON.parse(await readFile(join(directory, receiptName), 'utf8'));
+  const manifest = mode === 'bundle' ? parseQualificationReleaseContent(installed, { target }).manifest
+    : parseReleaseManifest(parseDevReleaseReceipt(installed).manifest, { target });
+  if (manifest.releaseId !== expected.releaseId || manifest.sourceCommit !== expected.sourceCommit
+    || (expected.payloadSha256 && manifest.payloadSha256 !== expected.payloadSha256)) throw new Error('Installed receipt differs from the exact selected release');
+  const executable = join(location.home, 'runtimes', manifest.runtime.version, [target.os, target.arch, target.baseline].join('-'),
+    manifest.runtime.sha256, 'distribution/bin/node');
+  const manager = join(directory, manifest.managerEntry);
+  const inspectionLog = expected.releaseId + '.inspect.log';
+  const result = await scope.start(executable, [manager, '--inspect', '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId],
+    { cwd: directory, env, logPath: join(evidenceRoot, inspectionLog), budgetMs: run.budgets.fileMs });
+  const observed = parseInstaller('installationInspection', (await readManagerOutput(result)).at(-1));
+  if (observed.status !== 'ready' || observed.selected?.releaseId !== expected.releaseId || observed.daemon?.releaseId !== expected.releaseId
+    || observed.launch?.operationId !== operationId || observed.launch.match !== 'last'
+    || observed.last?.operationId !== operationId || observed.last.phase !== 'ready'
+    || observed.selected.node !== executable || observed.selected.managerEntry !== manager || observed.daemon.endpoint.address !== location.daemonEndpoint.address) {
+    throw new Error('Actual installed manager did not verify the exact running daemon');
+  }
+  const copy = expected.releaseId + '.installed.json';
+  await copyFile(join(directory, receiptName), join(evidenceRoot, copy));
+  const runtime = await describeQualificationEvidence(location.home, relative(location.home, executable), { singleLink: true });
+  return {
+    executable, manager, instanceId: observed.daemon.instanceId, releaseId: manifest.releaseId, sourceCommit: manifest.sourceCommit, runtime,
+    evidence: await Promise.all([inspectionLog, copy].map(path => describeQualificationEvidence(evidenceRoot, path, { singleLink: true }))),
+  };
+}
+
+export async function retainExactExit(location, operationId, instanceId, evidenceRoot) {
+  const directory = join(location.home, 'install', 'shutdown-receipts', operationId);
+  const entries = await readdir(directory);
+  if (entries.length !== 1 || !/^[a-f0-9]{64}\.json$/.test(entries[0])) throw new Error('Expected one durable shutdown receipt for the exact operation');
+  const name = entries[0], completionNonce = name.slice(0, -5);
+  readShutdownExit(location, { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
+    completionEndpoint: location.daemonEndpoint.address }, { readOnly: true });
+  const copy = operationId + '.exit.json';
+  await copyFile(join(directory, name), join(evidenceRoot, copy));
+  return describeQualificationEvidence(evidenceRoot, copy, { singleLink: true });
+}
+
+export async function stopExactInstallation({ run, scope, location, observed, operationId, env, evidenceRoot }) {
+  const logPath = join(evidenceRoot, operationId + '.manager.log');
+  const frame = JSON.stringify({ protocolVersion: 1, operationId, installationId: location.installationId, action: 'stop', shutdownMode: 'graceful' }) + '\n';
+  const result = await scope.start(observed.executable, [observed.manager, '--home', location.home, '--installation-id', location.installationId],
+    { cwd: location.home, env, logPath, budgetMs: run.budgets.fileMs, ownerChannel: { initial: frame, connect(channel) { channel.end(); } } });
+  const event = parseInstaller('managerEvent', (await readManagerOutput(result)).at(-1));
+  if (event.operationId !== operationId || event.state.phase !== 'stopped' || event.state.errorCode) throw new Error('Installed manager did not confirm graceful stop');
+  try { await lstat(location.daemonEndpoint.address); throw new Error('Daemon endpoint remains after stop'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return [await describeQualificationEvidence(evidenceRoot, relative(evidenceRoot, logPath), { singleLink: true }),
+    await retainExactExit(location, operationId, observed.instanceId, evidenceRoot)];
+}

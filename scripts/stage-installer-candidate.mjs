@@ -120,6 +120,10 @@ export async function finishPrivateCandidate(run, directory, config, content, ve
   });
   await verifyCandidateInventory(directory, candidate);
   await writeJSON(join(directory, 'candidate.json'), candidate);
+  const provenance = { schemaVersion: 1, kind: 'installer-native-candidate-stage', candidateSha256: candidate.candidateSha256,
+    releaseId: endpoint.releaseId, sourceCommit: endpoint.sourceCommit, target: config.target, writerRunId: run.runId };
+  await writeJSON(join(directory, 'candidate-stage.json'), provenance);
+  await writeJSON(join(run.workspace, 'candidate-stage.json'), provenance);
   return { candidate };
 }
 

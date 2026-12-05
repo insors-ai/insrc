@@ -198,6 +198,13 @@ async function assertVerifiedInventoryCurrent(inventory) {
   }
 }
 
+/** Expose metadata only from this process's original file verification. */
+export async function verifiedCandidateContent(inventory) {
+  await assertVerifiedInventoryCurrent(inventory);
+  const { root, manifests, bundles } = verifiedInventories.get(inventory);
+  return { root, manifests: structuredClone(manifests), bundles: structuredClone(bundles) };
+}
+
 /** Verify each staged file through its original nofollow handle before it can be used. */
 export async function verifyCandidateInventory(candidateRoot, input) {
   const inventory = readCandidateInventory(input);
@@ -255,7 +262,7 @@ export async function verifyCandidateInventory(candidateRoot, input) {
     } : undefined;
     await verifyFile(root, reference, role, inspect, retained);
   }
-  verifiedInventories.set(freeze(inventory), { root, rootStat, retained });
+  verifiedInventories.set(freeze(inventory), { root, rootStat, retained, manifests, bundles });
   await assertVerifiedInventoryCurrent(inventory);
   return inventory;
 }

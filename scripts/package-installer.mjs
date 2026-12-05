@@ -288,6 +288,9 @@ export async function packageInstaller(run, scope, config) {
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const config = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const run = createRun(ROOT, { mode: 'build' });
+  const owner = createRun(ROOT, { mode: 'build' });
+  const run = config.operation === 'stage-candidate'
+    ? { ...owner, get record() { return owner.record; }, environment: () => ({ ...owner.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) }
+    : owner;
   await withRun(run, async scope => { await prepareBuild(run, scope); const result = await packageInstaller(run, scope, config); process.stdout.write(`${result.directory}\n`); });
 }

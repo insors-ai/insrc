@@ -78,6 +78,10 @@ async function verifyCheckoutIdentity(dev, checkout, commits) {
 
 /** Run one selected, owned guest phase and retain verifiable admission and cleanup evidence. */
 export async function runInstallerQualificationPhase(spec) {
+  if (spec.inventory !== undefined) {
+    const { runExactInstallerQualificationPhase } = await import('./run-exact-installer-qualification.mjs');
+    return runExactInstallerQualificationPhase(spec, observeQualificationEnvironment);
+  }
   return runPhase(spec, false);
 }
 

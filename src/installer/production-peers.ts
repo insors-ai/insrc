@@ -13,12 +13,14 @@ import { assertRuntimeBinding } from './runtime-binding.js';
 import { canonicalJson } from './release-descriptor.js';
 import { preflightMigration } from './migration-preflight.js';
 import { migrationPort } from './migration-port.js';
+import { qualificationDeliveryFor } from './qualification-delivery.js';
 /** Compose installed control peers without opening application stores. */
 export function productionPeers(target: Target, location: InstallationLocation, runtime: ResolvedPrivateRuntime): ManagerPeers {
   assertRuntimeBinding(location, runtime, false);
   if (canonicalJson(runtime.identity.target) !== canonicalJson(target)) throw new InstallerError('runtime-invalid', 'Dependency runtime target differs');
   const workerEntrypoint = join(dirname(fileURLToPath(import.meta.url)), 'bootstrap.mjs');
-  return { bundle: bundleDelivery(target), dev: devDelivery(target, { workerEntrypoint }),
+  const qualification = qualificationDeliveryFor(location.home, target, location.installationId);
+  return { bundle: bundleDelivery(target, { qualification }), dev: devDelivery(target, { workerEntrypoint }),
     dependencies: dependencyPort(target, location, { runtime, policies: ollamaPolicies, service: { workerEntrypoint } }),
     lifecycle: lifecyclePeer(location, target),
     migrations: migrationPort(location),

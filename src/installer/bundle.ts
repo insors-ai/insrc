@@ -7,7 +7,8 @@ import { parseInstaller } from './schemas.js';
 import { assertToken, assertLocalControlRoot } from './location.js';
 import { controlBinding } from './native.js';
 import { ControllerStore } from './controller-store.js';
-import { BUNDLE_LIMITS, canonicalJson, digest, parseReleaseDescriptor } from './release-descriptor.js';
+import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent, parseReleaseDescriptor } from './release-descriptor.js';
+import type { QualificationDeliveryClient } from './qualification-delivery.js';
 import { downloadJson, downloadVerifiedAsset } from './download.js';
 import type { DownloadTransport } from './download.js';
 import { extractSafeZip, readBoundedFile, verifyPublishedPayload } from './safe-zip.js';
@@ -27,6 +28,7 @@ export interface PrepareOptions {
   target: Target; predecessorId?: string | undefined; signal?: AbortSignal | undefined;
   transport?: DownloadTransport | undefined; limits?: Partial<ExtractionLimits> | undefined;
   integrity?: CandidateIntegrityOperation | undefined;
+  qualification?: QualificationDeliveryClient | undefined;
 }
 function local(directory: string): void { assertLocalControlRoot(directory, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined); }
 async function exists(path: string): Promise<boolean> { try { await lstat(path); return true; } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false; throw error; } }
@@ -42,7 +44,16 @@ async function prepareOwnedBundle(store: PreparationLease, input: unknown, optio
   if (current.kind === 'corrupt') throw new InstallerError('controller-corrupt', current.reason);
   const predecessor = current.kind === 'present' ? current.snapshot.installation.activeReleaseId : undefined;
   if (options.predecessorId !== undefined && options.predecessorId !== predecessor) throw new InstallerError('predecessor-mismatch', 'Controller predecessor differs from caller');
-  const descriptor = parseReleaseDescriptor(input, { target: options.target, predecessorId: predecessor });
+  const expected = { target: options.target, predecessorId: predecessor };
+  const metadata = input as { kind?: unknown } | null;
+  const descriptor = options.qualification && metadata?.kind === 'installer-release-content'
+    ? parseQualificationReleaseContent(input, expected) : parseReleaseDescriptor(input, expected);
+  if (options.qualification) {
+    if (options.qualification.scope.home !== store.location.home || options.qualification.scope.installationId !== store.location.installationId) {
+      throw new InstallerError('identity-mismatch', 'Qualification content targets another installation');
+    }
+    await options.qualification.assertContent(descriptor, options.signal);
+  }
   const releaseId = descriptor.manifest.releaseId; assertToken(releaseId);
   const descriptorBytes = canonicalJson(descriptor), descriptorSha256 = digest(descriptorBytes), destination = join(store.location.home, 'releases', releaseId);
   const candidate = (directory: string): PreparedCandidate => Object.freeze({ releaseId, directory, manifest: descriptor.manifest, descriptorSha256, payloadSha256: descriptor.payload.sha256, inventorySha256: descriptor.inventorySha256 });

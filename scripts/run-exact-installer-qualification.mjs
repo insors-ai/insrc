@@ -1,0 +1,320 @@
+import { execFile } from 'node:child_process';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { constants, existsSync } from 'node:fs';
+import { copyFile, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual, promisify } from 'node:util';
+import { createDevSourceOffer } from '../out/installer/dev.js';
+import { resolveInstallationLocation } from '../out/installer/location.js';
+import { privateRuntimeIdentity, runtimeArchive } from '../out/installer/runtime-policy.js';
+import { operationTimeBudgets } from '../src/installer/operation-time-budgets.mjs';
+import { createRun } from './test-harness/context.mjs';
+import { BUILD_INPUTS, npmEntrypoint } from './test-harness/build.mjs';
+import { processScope } from './test-harness/process.mjs';
+import { withQualificationDeadline } from './qualification-containment.mjs';
+import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
+import { verifiedCandidateContent, verifyCandidateInventory, verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { openInstallerPrivateDelivery } from './installer-private-delivery.mjs';
+
+const command = promisify(execFile);
+const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+const runtimeAssets = ['launcher', 'bootstrap', 'nativeBinding', 'runtimeArchive', 'runtimeExecutable'];
+const bundleAssets = ['predecessorBundle', 'predecessorManifest', 'successorBundle', 'successorManifest'];
+const childJournals = {
+  admissions: 'child-admissions.jsonl', closes: 'child-results.jsonl', disposals: 'child-disposals.jsonl',
+};
+
+async function writeJSON(path, value) {
+  await writeFile(path, JSON.stringify(value) + '\n', { flag: 'wx', mode: 0o600 });
+}
+async function git(repository, args) {
+  return (await command('git', args, { cwd: repository, timeout: 30_000 })).stdout.trim();
+}
+
+async function verifyFrozenCheckout(checkout, inventory) {
+  if (await git(checkout, ['rev-parse', 'HEAD']) !== inventory.successor.sourceCommit
+    || await git(checkout, ['status', '--porcelain', '--untracked-files=all', '--', ...BUILD_INPUTS, 'jetbrains-plugin', 'vscode-plugin'])) {
+    throw new Error('Exact qualification requires the clean frozen successor checkout');
+  }
+  for (const commit of [inventory.predecessor.sourceCommit, inventory.successor.sourceCommit]) {
+    if (await git(checkout, ['rev-parse', '--verify', commit + '^{commit}']) !== commit) throw new Error('Expected both exact source revisions in the qualification checkout');
+  }
+}
+
+async function verifyNativeProducer(checkout, candidateRoot, inventory) {
+  const provenance = JSON.parse(await readFile(join(candidateRoot, 'candidate-stage.json'), 'utf8'));
+  if (provenance?.schemaVersion !== 1 || provenance.kind !== 'installer-native-candidate-stage'
+    || !/^[a-f0-9-]{36}$/.test(provenance.writerRunId) || provenance.candidateSha256 !== inventory.candidateSha256
+    || provenance.releaseId !== inventory.successor.releaseId || provenance.sourceCommit !== inventory.successor.sourceCommit
+    || !isDeepStrictEqual(provenance.target, inventory.target)) throw new Error('Candidate has no matching native production staging record');
+  const producer = join(checkout, '.insrc/tmp/test-harness/runs', provenance.writerRunId);
+  if (await realpath(producer) !== producer) throw new Error('Native production staging journal is aliased');
+  const [retained, cleanup] = await Promise.all(['candidate-stage.json', 'cleanup.json'].map(async name =>
+    JSON.parse(await readFile(join(producer, name), 'utf8'))));
+  if (!isDeepStrictEqual(retained, provenance) || cleanup.confirmedClosed !== true || cleanup.closureMode !== 'owned-groups'
+    || cleanup.interrupted !== false || cleanup.cancellationErrors.length || cleanup.evidenceErrors.length) {
+    throw new Error('Candidate native writer provenance or closure could not be confirmed');
+  }
+}
+
+async function advanceDevSource(root, inventory, role) {
+  const repository = join(root, 'source.git'), ref = 'refs/heads/' + inventory.source.branch;
+  if (inventory.source.repository !== repository || await realpath(repository) !== repository
+    || await git(repository, ['rev-parse', '--is-bare-repository']) !== 'true') {
+    throw new Error('Exact dev qualification requires the owned source.git repository in its phase workspace');
+  }
+  const current = await git(repository, ['rev-parse', '--verify', ref]);
+  const predecessor = inventory.predecessor.sourceCommit, successor = inventory.successor.sourceCommit;
+  if (![predecessor, successor].includes(current) || (role === 'successor' && current !== predecessor)) {
+    throw new Error('The owned dev source ref moved outside the exact candidate transition');
+  }
+  await git(repository, ['update-ref', ref, inventory[role].sourceCommit, current]);
+}
+
+async function deliveryInputs(inventory) {
+  const { parseQualificationReleaseContent } = await import('../out/installer/release-descriptor.js');
+  const { root, manifests, bundles } = await verifiedCandidateContent(inventory);
+  const successor = parseQualificationReleaseContent(JSON.parse(await readFile(join(root, 'release.json'), 'utf8')), { target: inventory.target });
+  const artifacts = inventory.artifacts;
+  const forceIdentity = (asset, role) => {
+    if (asset.sha256 !== artifacts[role].sha256 || asset.bytes !== artifacts[role].bytes) throw new Error('Private content differs from the sealed ' + role);
+  };
+  forceIdentity(successor.payload, 'successorBundle');
+  forceIdentity(successor.bootstrap, 'bootstrap');
+  forceIdentity(successor.native, 'nativeBinding');
+  if (!isDeepStrictEqual(successor.manifest, manifests.get('successor')) || successor.inventorySha256 !== bundles.get('successor').inventorySha256) {
+    throw new Error('Private content manifest differs from the exact successor');
+  }
+  const before = bundles.get('predecessor'), prefix = 'https://qualification.invalid/' + inventory.predecessor.releaseId + '/';
+  const asset = ({ bytes, sha256 }, name) => ({ bytes, sha256, url: prefix + name });
+  const predecessor = parseQualificationReleaseContent({
+    schemaVersion: 3, kind: 'installer-release-content', manifest: manifests.get('predecessor'), inventorySha256: before.inventorySha256,
+    payload: asset(artifacts.predecessorBundle, 'payload.zip'), bootstrap: asset(before.bootstrap, 'bootstrap.mjs'),
+    native: asset(before.native, 'control.node'),
+  }, { target: inventory.target });
+  const descriptors = { predecessor: { content: predecessor, manifest: artifacts.predecessorManifest },
+    successor: { content: successor, manifest: artifacts.successorManifest } };
+  const assets = new Map();
+  for (const [url, role, endpoint] of [
+    [runtimeArchive(inventory.target).url, 'runtimeArchive', undefined], [successor.bootstrap.url, 'bootstrap', undefined],
+    [successor.native.url, 'nativeBinding', undefined], [predecessor.payload.url, 'predecessorBundle', 'predecessor'],
+    [successor.payload.url, 'successorBundle', 'successor'],
+  ]) {
+    if (assets.has(url)) throw new Error('Candidate delivery URLs alias distinct artifact roles');
+    assets.set(url, { role, endpoint, reference: artifacts[role] });
+  }
+  return { root, assets, descriptors };
+}
+
+function runtimeTransition(inventory, endpoint, mode) {
+  const release = inventory[endpoint];
+  if (mode === 'bundle') return { ...release, payloadSha256: inventory.artifacts[endpoint + 'Bundle'].sha256 };
+  return createDevSourceOffer({
+    kind: 'dev-source', delivery: { mode: 'dev', ...inventory.source }, sourceCommit: release.sourceCommit,
+    target: inventory.target, runtime: privateRuntimeIdentity(inventory.target), recipeVersion: 'dev-v2-app-only',
+  });
+}
+
+/** Trusted callers must have observed a real terminal, both installed manager
+ * readiness transitions, their owned exits and broker consumption. */
+export function assessExactManualObservation({ inventory, scenario, observed, cleanup }) {
+  if (!cleanup || cleanup.confirmedClosed !== true || cleanup.closureMode !== 'owned-groups'
+    || cleanup.transportClosed !== true || !observed?.terminals?.predecessor || !observed?.terminals?.successor
+    || !observed?.exits?.predecessor || !observed?.exits?.successor || !observed?.predecessor || !observed?.successor) {
+    throw new Error('Exact phase has no live install, upgrade and closed actor evidence');
+  }
+  const expected = scenario.mode === 'bundle' ? [...runtimeAssets, ...bundleAssets] : runtimeAssets;
+  for (const role of expected) {
+    const consumed = observed.consumed?.[role], reference = inventory.artifacts[role];
+    if (consumed?.sha256 !== reference.sha256 || consumed?.bytes !== reference.bytes) throw new Error('Exact phase did not consume its selected ' + role);
+  }
+  const transition = {};
+  for (const endpoint of ['predecessor', 'successor']) {
+    const witness = observed[endpoint], expectedRelease = runtimeTransition(inventory, endpoint, scenario.mode);
+    if (witness.releaseId !== expectedRelease.releaseId || witness.sourceCommit !== expectedRelease.sourceCommit
+      || witness.runtime.sha256 !== inventory.artifacts.runtimeExecutable.sha256 || witness.runtime.bytes !== inventory.artifacts.runtimeExecutable.bytes) {
+      throw new Error('Observed release or runtime is outside the candidate transition');
+    }
+    transition[endpoint] = { releaseId: witness.releaseId, sourceCommit: witness.sourceCommit };
+  }
+  if (observed.predecessor.instanceId === observed.successor.instanceId) throw new Error('The exact upgrade did not establish a distinct daemon instance');
+  return { transition, consumed: Object.fromEntries(expected.map(role => [role, observed.consumed[role]])) };
+}
+
+async function retainOwnerClosure(run, root, admission) {
+  const journals = {}, raw = [];
+  for (const [role, name] of Object.entries(childJournals)) {
+    const path = join(run.workspace, name);
+    await copyFile(path, join(root, name), constants.COPYFILE_EXCL);
+    raw.push(await describeQualificationEvidence(root, name, { singleLink: true }));
+    const data = (await readFile(path, 'utf8')).trim().split('\n').map(line => {
+      const item = JSON.parse(line);
+      if (item.runId !== run.runId) throw new Error('Actor journal belongs to another coordinator');
+      return JSON.stringify({ ...item, phaseRunId: admission.runId, candidateSha256: admission.candidateSha256,
+        actorNonce: admission.owner.actorNonce, scenario: admission.scenario });
+    }).join('\n') + '\n';
+    const bound = 'exact-' + name;
+    await writeFile(join(root, bound), data, { flag: 'wx', mode: 0o600 });
+    journals[role] = await describeQualificationEvidence(root, bound, { singleLink: true });
+  }
+  const { runId, owner, candidateSha256, scenario } = admission;
+  const path = 'exact-owner-closure.json';
+  await writeJSON(join(root, path), { schemaVersion: 1, kind: 'installer-exact-candidate-closure', runId, owner, candidateSha256, scenario,
+    confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [], journals });
+  return { reference: await describeQualificationEvidence(root, path, { singleLink: true }), raw };
+}
+
+/** One exact native manual row. Generic test selectors cannot enter this path. */
+export async function runExactInstallerQualificationPhase(spec, observeEnvironment) {
+  const { executeQualificationTerminal, observeExactInstallation, retainExactExit, stopExactInstallation } = await import('./installer-qualification-terminal.mjs');
+  const began = performance.now();
+  const { candidateRoot, inventory: sealed, expectedEnvironment, scenario } = spec;
+  if (!scenario || scenario.id !== 'install-upgrade' || scenario.surface !== 'manual' || !['bundle', 'dev'].includes(scenario.mode)
+    || spec.args !== undefined) throw new Error('Expected a registered exact manual installer scenario');
+  const checkout = await realpath(spec.checkout), root = await realpath(spec.root);
+  const evidenceRoot = await realpath(spec.evidenceRoot);
+  const inventory = await verifyCandidateInventory(candidateRoot, sealed);
+  await verifyFrozenCheckout(checkout, inventory);
+  await verifyNativeProducer(checkout, candidateRoot, inventory);
+  const environment = await observeEnvironment(root, expectedEnvironment);
+  if (environment.translation !== 'native' || !['utm', 'orbstack'].includes(environment.virtualization)
+    || inventory.target.baseline !== expectedEnvironment.baseline || inventory.target.os !== environment.platform || inventory.target.arch !== environment.kernelArchitecture) {
+    throw new Error('Exact manual qualification requires the measured target-native guest');
+  }
+  const executable = await describeQualificationEvidence(dirname(process.execPath), 'node', { singleLink: true });
+  if (executable.sha256 !== inventory.artifacts.runtimeExecutable.sha256 || executable.bytes !== inventory.artifacts.runtimeExecutable.bytes) {
+    throw new Error('Qualification coordinator executable differs from the sealed runtime');
+  }
+  const npm = (await command(process.execPath, [npmEntrypoint(process.env), '--version'], { timeout: 30_000 })).stdout.trim();
+  const policy = operationTimeBudgets();
+  const runtime = { nodeVersion: process.versions.node, npmVersion: npm, abi: process.versions.modules, sha256: inventory.artifacts.runtimeArchive.sha256 };
+  const phaseRoot = dirname(spec.installation.home), home = join(phaseRoot, 'home'), scratch = join(phaseRoot, 'scratch');
+  if (spec.installation.home !== home || dirname(phaseRoot) !== root) throw new Error('Expected a dedicated qualification phase directory');
+  const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
+  const timing = environment.virtualization === 'utm' ? {
+    ...spec.supervisor, coordinator: policy.qualification, concurrency: 1, scenariosPerFile: 1,
+    remainingMs: Math.floor((spec.supervisor?.remainingMs ?? spec.supervisor?.supervisorMs) - (performance.now() - began)),
+  } : undefined;
+  const proof = await preflightInstallerQualification({
+    root, installation: spec.installation, protectedInstallation: spec.protectedInstallation, evidenceRoot,
+    expectedEnvironment, environment, runtime, expectedRuntime: { ...inventory.runtime, sha256: inventory.artifacts.runtimeArchive.sha256 },
+    minimumFreeBytes: spec.minimumFreeBytes, previousActorsClosed: !existsSync(activeLease), manual: true,
+    readVerifiedArtifacts: async () => { await verifiedCandidateContent(inventory); return Object.values(inventory.artifacts); },
+    ...(timing && { usbMacosTiming: timing }),
+  });
+  if (proof.timing && policy.qualification.runMs + policy.qualification.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
+    throw new Error('Exact phase work, drain and evidence do not fit the remaining guest supervisor allowance');
+  }
+  const run = createRun(checkout, { budgets: policy.qualification });
+  const owned = { ...run, environment: () => ({ ...run.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
+  const commands = processScope(owned);
+  const admission = {
+    target: inventory.target, candidateSha256: inventory.candidateSha256, runId: randomUUID(), scenario,
+    environment: { ...environment, baseline: expectedEnvironment.baseline },
+    owner: { coordinatorRunId: run.runId, actorNonce: randomBytes(32).toString('hex') },
+    startedAt: new Date().toISOString(), deadlineAt: new Date(Date.now() + run.budgets.runMs + run.budgets.cleanupMs).toISOString(),
+    protectedHostSha256: proof.hostBefore,
+  };
+  const evidence = [], observed = { exits: {}, terminals: {} };
+  let broker, error, result, daemonClosed = true, transportClosed = true, actorClosed = false, ownerClosure = null;
+  try {
+    await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
+    await mkdir(phaseRoot, { mode: 0o700 });
+    await mkdir(home, { mode: 0o700 });
+    await mkdir(scratch, { mode: 0o700 });
+    const installationId = 'qualification-' + admission.runId.slice(0, 8);
+    const location = resolveInstallationLocation(installationId, { home });
+    const delivery = await deliveryInputs(inventory);
+    const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
+      candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
+    await withQualificationDeadline(async clock => {
+      clock.attach(commands);
+      broker = await openInstallerPrivateDelivery({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal });
+      transportClosed = false;
+      const tools = join(phaseRoot, 'bin');
+      await mkdir(tools, { mode: 0o700 });
+      const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
+      await writeFile(join(tools, 'curl'), '#!/bin/sh\nexec ' + quote(run.runtime.executable) + ' ' + quote(adapter) + ' "$@"\n', { flag: 'wx', mode: 0o700 });
+      const env = { ...owned.environment(), INSRC_HOME: home, INSRC_INSTALLATION_ID: installationId,
+        INSRC_EXACT_QUALIFICATION: broker.hint, TMPDIR: scratch, TERM: 'xterm-256color',
+        PATH: tools + ':' + owned.environment().PATH,
+        ONNXRUNTIME_NODE_INSTALL_CUDA: process.env.ONNXRUNTIME_NODE_INSTALL_CUDA ?? 'skip' };
+      const launcherRole = inventory.artifacts.launcher;
+      const launcher = join(delivery.root, launcherRole.path);
+      const shared = { run: owned, scope: commands, location, env, evidenceRoot, mode: scenario.mode, source: inventory.source,
+        target: inventory.target, signal: clock.signal, launcher, installOllama: spec.installOllama === true };
+      if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'predecessor');
+      daemonClosed = false;
+      observed.terminals.predecessor = await executeQualificationTerminal({ ...shared, operationId: 'initial-install', upgrade: false });
+      evidence.push(observed.terminals.predecessor);
+      observed.predecessor = await observeExactInstallation({ ...shared, operationId: 'initial-install', expected: runtimeTransition(inventory, 'predecessor', scenario.mode) });
+      evidence.push(...observed.predecessor.evidence);
+      await broker.observe();
+      broker.advance();
+      if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'successor');
+      observed.terminals.successor = await executeQualificationTerminal({ ...shared, operationId: 'selected-upgrade', upgrade: true });
+      evidence.push(observed.terminals.successor);
+      observed.successor = await observeExactInstallation({ ...shared, operationId: 'selected-upgrade', expected: runtimeTransition(inventory, 'successor', scenario.mode) });
+      evidence.push(...observed.successor.evidence);
+      observed.exits.predecessor = await retainExactExit(location, 'selected-upgrade', observed.predecessor.instanceId, evidenceRoot);
+      evidence.push(observed.exits.predecessor);
+      const [stopLog, successorExit] = await stopExactInstallation({ ...shared, observed: observed.successor, operationId: 'final-stop' });
+      daemonClosed = true;
+      observed.exits.successor = successorExit;
+      evidence.push(stopLog, successorExit);
+      const transferred = await broker.observe();
+      if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
+      const launcherBytes = await describeQualificationEvidence(delivery.root, launcherRole.path, { singleLink: true });
+      observed.consumed = { ...transferred.consumed, launcher: { bytes: launcherBytes.bytes, sha256: launcherBytes.sha256 },
+        runtimeExecutable: { bytes: observed.successor.runtime.bytes, sha256: observed.successor.runtime.sha256 } };
+      clock.finishWork();
+    }, { budgetMs: run.budgets.runMs });
+  } catch (cause) { error = cause; }
+  finally {
+    run.transition('draining');
+    try { await broker?.close(); transportClosed = true; } catch (cause) { error ??= cause; }
+    try { actorClosed = await commands.drain(); } catch (cause) { error ??= cause; }
+  }
+  const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed, closureMode: 'owned-groups',
+    transportClosed, cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors };
+  try {
+    await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
+    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
+    if (actorClosed) {
+      const retained = new Set(evidence.map(item => item.path));
+      for (const path of await readdir(evidenceRoot)) {
+        if (!retained.has(path) && /\.(?:terminal|manager|inspect)\.log$|\.installed\.json$|\.exit\.json$/.test(path)) {
+          evidence.push(await describeQualificationEvidence(evidenceRoot, path, { singleLink: true }));
+        }
+      }
+    }
+    const hostSentinel = { before: proof.hostBefore, after: await snapshotQualificationHost(spec.protectedInstallation) };
+    if (!error) {
+      try {
+        result = assessExactManualObservation({ inventory, scenario, observed, cleanup });
+        const closure = await retainOwnerClosure(run, evidenceRoot, admission);
+        ownerClosure = closure.reference;
+        evidence.push(...closure.raw);
+      } catch (cause) { error = cause; }
+    }
+    if (hostSentinel.before !== hostSentinel.after) error ??= new Error('Protected installation changed during exact qualification');
+    const receipt = {
+      schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
+      finishedAt: new Date().toISOString(), outcome: error ? 'failed' : 'passed',
+      cleanup: cleanup.confirmedClosed ? 'confirmed' : 'uncertain', ownerClosure, hostSentinel,
+      consumed: result?.consumed ?? observed.consumed ?? {}, transition: result?.transition ?? null, evidence: [...evidence],
+    };
+    if (!error) {
+      try { await verifyExactCandidatePhase(evidenceRoot, receipt, admission, inventory); }
+      catch (cause) { error = cause; receipt.outcome = 'failed'; }
+    }
+    await writeJSON(join(evidenceRoot, 'exact-receipt.json'), receipt);
+    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json', { singleLink: true }));
+    await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: 'guest-exact-candidate', hostSentinel,
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
+  } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
+  if (error) throw error;
+  return { code: 0 };
+}

@@ -3,7 +3,7 @@ import type { DependencyDecision, DependencyReport, Delivery, InstallationLocati
 import type { PreparedCandidate, PreparationLease } from './bundle.js';
 import type { DevSourceOffer, PreparationContext } from './dev.js';
 import type { IntegrityOperation } from './operation-integrity.js';
-import type { ReleaseDescriptor } from './release-descriptor.js';
+import type { BundleDescriptor } from './release-descriptor.js';
 export interface DaemonIdentity { instanceId: string; installationId: string; releaseId: string; protocolVersion: 1; state: 'ready' | 'draining' | 'migration-blocked' }
 export interface ImmediateStopStatus { operationId: string; identity: DaemonIdentity; eligible: boolean }
 export interface ShutdownRequest { operationId: string; expectedInstanceId: string; mode: 'graceful' | 'immediate'; completionEndpoint: string; completionNonce: string }
@@ -25,7 +25,7 @@ export interface DeliveryPort {
   open(location: InstallationLocation, releaseId: string, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<PreparedCandidate>;
   verify(candidate: PreparedCandidate, location: InstallationLocation, integrity?: import('./candidate-integrity.js').CandidateIntegrityOperation): Promise<void>;
 }
-export interface BundleReleaseOffer { kind: 'bundle'; manifest: ReleaseManifest; descriptorSha256: string; descriptor?: ReleaseDescriptor | undefined }
+export interface BundleReleaseOffer { kind: 'bundle'; manifest: ReleaseManifest; descriptorSha256: string; descriptor?: BundleDescriptor | undefined }
 export type PreparedReleaseOffer = BundleReleaseOffer | DevSourceOffer;
 /** Private TypeScript capabilities only; these are never accepted on the wire. */
 export interface DependencyProbeContext { signal?: AbortSignal | undefined }

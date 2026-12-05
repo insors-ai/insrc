@@ -9,10 +9,13 @@ import { assertApplicationPayload } from './application-payload.js';
 export interface ReleaseAsset { url: string; bytes: number; sha256: string }
 export interface InventoryFile { path: string; bytes: number; sha256: string; mode: number }
 export interface PayloadInventory { schemaVersion: 1; files: InventoryFile[] }
-export interface ReleaseDescriptor {
-  schemaVersion: 2; publication: 'qualified'; manifest: ReleaseManifest; inventorySha256: string;
+interface BundleContent {
+  manifest: ReleaseManifest; inventorySha256: string;
   payload: ReleaseAsset; bootstrap: ReleaseAsset; native: ReleaseAsset;
 }
+export interface ReleaseDescriptor extends BundleContent { schemaVersion: 2; publication: 'qualified' }
+export interface QualificationReleaseContent extends BundleContent { schemaVersion: 3; kind: 'installer-release-content' }
+export type BundleDescriptor = ReleaseDescriptor | QualificationReleaseContent;
 // The measured complete production closure is about 60k files. Keep a finite
 // archive cap including inventory.json, shared by publication and extraction.
 export const BUNDLE_LIMITS = Object.freeze({ compressed: 2 * 1024 ** 3, expanded: 4 * 1024 ** 3, entryBytes: 1024 ** 3, entries: 65_536, ratio: 2_000, inventoryBytes: 32 * 1024 ** 2, descriptorBytes: 2 * 1024 ** 2 });
@@ -21,7 +24,9 @@ const object = (properties: Record<string, object>) => ({ type: 'object', proper
 const path = { type: 'string', minLength: 1, maxLength: 1024 };
 const asset = object({ url: { type: 'string', minLength: 1, maxLength: 4096 }, bytes: { ...bytes, minimum: 1 }, sha256: hash });
 const ajv = new Ajv({ strict: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
-const descriptorValidator = ajv.compile<ReleaseDescriptor>(object({ schemaVersion: { const: 2 }, publication: { const: 'qualified' }, manifest: installerSchemas.manifest, inventorySha256: hash, payload: asset, bootstrap: asset, native: asset }));
+const contentFields = { manifest: installerSchemas.manifest, inventorySha256: hash, payload: asset, bootstrap: asset, native: asset };
+const descriptorValidator = ajv.compile<ReleaseDescriptor>(object({ schemaVersion: { const: 2 }, publication: { const: 'qualified' }, ...contentFields }));
+const qualificationContentValidator = ajv.compile<QualificationReleaseContent>(object({ schemaVersion: { const: 3 }, kind: { const: 'installer-release-content' }, ...contentFields }));
 const inventoryValidator = ajv.compile<PayloadInventory>(object({ schemaVersion: { const: 1 }, files: { type: 'array', maxItems: BUNDLE_LIMITS.entries - 1, items: object({ path, bytes: { type: 'integer', minimum: 0, maximum: BUNDLE_LIMITS.entryBytes }, sha256: hash, mode: { enum: [0o644, 0o755] } }) } }));
 export function httpsUrl(value: string): URL {
   let url: URL;
@@ -38,9 +43,20 @@ export function canonicalJson(input: unknown): string {
   }
   return JSON.stringify(order(input));
 }
-export function parseReleaseDescriptor(input: unknown, expected: { target: Target; predecessorId?: string | undefined }): ReleaseDescriptor {
+type DescriptorExpectation = { target: Target; predecessorId?: string | undefined };
+export function parseReleaseDescriptor(input: unknown, expected: DescriptorExpectation): ReleaseDescriptor {
   if (input && typeof input === 'object' && (input as Record<string, unknown>)['schemaVersion'] === 1) throw new InstallerError('manifest-invalid', 'Legacy embedded-runtime release descriptor format1 is unsupported; use an application-only release');
   if (Buffer.byteLength(JSON.stringify(input)) > BUNDLE_LIMITS.descriptorBytes || !descriptorValidator(input)) throw new InstallerError('manifest-invalid', 'Invalid or unqualified release descriptor');
+  return validateBundleContent(input, expected);
+}
+
+/** Format validation grants no publication or installation authority. */
+export function parseQualificationReleaseContent(input: unknown, expected: DescriptorExpectation): QualificationReleaseContent {
+  if (Buffer.byteLength(JSON.stringify(input)) > BUNDLE_LIMITS.descriptorBytes || !qualificationContentValidator(input)) throw new InstallerError('manifest-invalid', 'Invalid private release content');
+  return validateBundleContent(input, expected);
+}
+
+function validateBundleContent<T extends BundleDescriptor>(input: T, expected: DescriptorExpectation): T {
   const value = structuredClone(input);
   parseReleaseManifest(value.manifest, expected);
   for (const asset of [value.payload, value.bootstrap, value.native]) httpsUrl(asset.url);

@@ -43,7 +43,7 @@ export async function snapshotQualificationHost({ home, endpoint }) {
 /** Verify the planner's target and candidate expectations against the admitted guest inputs. */
 export async function preflightInstallerQualification({ root, installation, protectedInstallation, evidenceRoot, scratchRoot = root,
   expectedEnvironment, environment, expectedRuntime, runtime, artifacts, java, minimumFreeBytes, previousActorsClosed,
-  usbMacosTiming }) {
+  usbMacosTiming, readVerifiedArtifacts, manual = false }) {
   if (previousActorsClosed !== true) throw new Error('Previous qualification fixture ownership is unresolved');
   const workspace = await realpath(root);
   const protectedHome = await canonicalPath(protectedInstallation.home);
@@ -88,17 +88,24 @@ export async function preflightInstallerQualification({ root, installation, prot
     freeBytes[path] = capacity.bsize * capacity.bavail;
     if (freeBytes[path] < minimumFreeBytes) throw new Error(`Insufficient qualification headroom at ${path}`);
   }
-  if (!java?.version || !isAbsolute(java.executable)) throw new Error('Qualified IDE Java executable and version are required');
-  const javaPath = await realpath(java.executable);
-  await access(javaPath, constants.X_OK);
-  if (!(await lstat(javaPath)).isFile()) throw new Error('Qualified IDE Java path must resolve to a regular executable');
-  if (!Array.isArray(artifacts) || artifacts.length === 0) throw new Error('Expected verified candidate artifacts');
-  const verified = [];
-  for (const reference of artifacts) {
-    const observed = await describeQualificationEvidence(workspace, reference.path);
-    if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification prerequisite digest or size mismatch: ${reference.path}`);
-    verified.push(observed);
+  let verifiedJava;
+  if (!manual) {
+    if (!java?.version || !isAbsolute(java.executable)) throw new Error('Qualified IDE Java executable and version are required');
+    const javaPath = await realpath(java.executable);
+    await access(javaPath, constants.X_OK);
+    if (!(await lstat(javaPath)).isFile()) throw new Error('Qualified IDE Java path must resolve to a regular executable');
+    verifiedJava = { executable: javaPath, version: java.version };
   }
-  return { baseline, environment, runtime, java: { executable: javaPath, version: java.version }, artifacts: verified,
+  const verified = readVerifiedArtifacts ? await readVerifiedArtifacts() : [];
+  if (!readVerifiedArtifacts) {
+    if (!Array.isArray(artifacts) || artifacts.length === 0) throw new Error('Expected verified candidate artifacts');
+    for (const reference of artifacts) {
+      const observed = await describeQualificationEvidence(workspace, reference.path);
+      if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification prerequisite digest or size mismatch: ${reference.path}`);
+      verified.push(observed);
+    }
+  }
+  if (!verified.length) throw new Error('Expected verified candidate artifacts');
+  return { baseline, environment, runtime, ...(verifiedJava && { java: verifiedJava }), artifacts: verified,
     home, endpoint, evidenceDirectory, scratchDirectory, freeBytes, timing, hostBefore: await snapshotQualificationHost(protectedInstallation) };
 }

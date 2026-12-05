@@ -1,14 +1,15 @@
 /** Strict receipt-mode loading for the installed manager, without source tools. */
 import { lstatSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { InstallerError } from './contracts.js';
 import type { InstallationLocation } from './contracts.js';
 import type { PreparedCandidate } from './bundle.js';
 import type { ReleaseManifest, Target } from './contracts.js';
 import { installedReceiptMode, parseDevReleaseReceipt } from './dev.js';
 import type { DevReleaseReceipt } from './dev.js';
-import { BUNDLE_LIMITS, canonicalJson, digest, parseReleaseDescriptor } from './release-descriptor.js';
-import type { ReleaseDescriptor } from './release-descriptor.js';
+import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent, parseReleaseDescriptor } from './release-descriptor.js';
+import type { BundleDescriptor } from './release-descriptor.js';
+import { qualificationDeliveryFor } from './qualification-delivery.js';
 import { parseInstaller, parseReleaseManifest } from './schemas.js';
 import { readBoundedFile, validatePayloadEntries } from './safe-zip.js';
 import { assertLocalControlRoot, assertToken } from './location.js';
@@ -17,7 +18,7 @@ import { readInstalledInventory, verifyInstalledControl } from './installed-cont
 import { resolveOperationRuntime } from './runtime-binding.js';
 import { invalidateIntegrityOperation } from './operation-integrity.js';
 import type { IntegrityOperation } from './operation-integrity.js';
-export type InstalledReceipt = { mode: 'bundle'; manifest: ReleaseManifest; descriptor: ReleaseDescriptor }
+export type InstalledReceipt = { mode: 'bundle'; manifest: ReleaseManifest; descriptor: BundleDescriptor }
   | { mode: 'dev'; manifest: ReleaseManifest; receipt: DevReleaseReceipt };
 function present(file: string): boolean {
   try {
@@ -33,9 +34,22 @@ export async function readInstalledReceipt(directory: string, target: Target): P
   const input: unknown = JSON.parse(raw);
   const value: InstalledReceipt = mode === 'dev'
     ? (() => { const receipt = parseDevReleaseReceipt(input); return { mode: 'dev', manifest: parseReleaseManifest(receipt.manifest, { target }), receipt }; })()
-    : (() => { const descriptor = parseReleaseDescriptor(input, { target }); return { mode: 'bundle', manifest: descriptor.manifest, descriptor }; })();
+    : await readBundleReceipt(input, directory, target);
   if (raw !== canonicalJson(value.mode === 'dev' ? value.receipt : value.descriptor) || basename(directory) !== value.manifest.releaseId) throw new InstallerError('candidate-conflict', 'Installed receipt bytes or release directory differ');
   return value;
+}
+
+async function readBundleReceipt(input: unknown, directory: string, target: Target): Promise<InstalledReceipt> {
+  const metadata = input as { kind?: unknown } | null;
+  if (metadata?.kind === 'installer-release-content') {
+    const qualification = qualificationDeliveryFor(dirname(dirname(directory)), target);
+    if (qualification?.scope.mode !== 'bundle') throw new InstallerError('manifest-invalid', 'Private installed content requires its live qualification owner');
+    const descriptor = parseQualificationReleaseContent(input, { target });
+    await qualification.assertContent(descriptor);
+    return { mode: 'bundle', manifest: descriptor.manifest, descriptor };
+  }
+  const descriptor = parseReleaseDescriptor(input, { target });
+  return { mode: 'bundle', manifest: descriptor.manifest, descriptor };
 }
 
 /** One read-only installed launch operation; no acquisition, source build or app-tree scan. */

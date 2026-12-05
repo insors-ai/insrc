@@ -10,7 +10,7 @@ import { pipeline } from 'node:stream/promises';
 import { InstallerError } from './contracts.js';
 import { assertRelativeFile } from './location.js';
 import { BUNDLE_LIMITS, canonicalJson, digest, parseInventory, parseApplicationInventory } from './release-descriptor.js';
-import type { PayloadInventory, ReleaseDescriptor } from './release-descriptor.js';
+import type { BundleDescriptor, PayloadInventory } from './release-descriptor.js';
 import { closeOwnedFile } from './owned-file.js';
 import type { CandidateIntegrityOperation } from './candidate-integrity.js';
 const verifiedInventories = new WeakMap<PayloadInventory, { root: Stats; canonicalSha256: string; operation: CandidateIntegrityOperation | undefined; signal: AbortSignal | undefined }>();
@@ -28,7 +28,7 @@ export async function readBoundedFile(path: string, limit: number): Promise<Buff
     if (count > stat.size) throw unsafe('Record grew during read'); return bytes.subarray(0, count);
   } finally { await closeOwnedFile(file); }
 }
-export async function extractSafeZip(archive: string, destination: string, descriptor: ReleaseDescriptor, options: { signal?: AbortSignal | undefined; limits?: Partial<ExtractionLimits> | undefined } = {}): Promise<PayloadInventory> {
+export async function extractSafeZip(archive: string, destination: string, descriptor: BundleDescriptor, options: { signal?: AbortSignal | undefined; limits?: Partial<ExtractionLimits> | undefined } = {}): Promise<PayloadInventory> {
   const limits = { ...BUNDLE_LIMITS, ...options.limits };
   if (Object.values(limits).some(n => !Number.isSafeInteger(n) || n <= 0) || Object.entries(limits).some(([key, n]) => n > BUNDLE_LIMITS[key as keyof typeof BUNDLE_LIMITS])) throw unsafe('Extraction limits may only be tightened');
   const abort = new AbortController();
@@ -109,7 +109,7 @@ export async function extractSafeZip(archive: string, destination: string, descr
     options.signal?.removeEventListener('abort', cancel); zip.close(); await closed;
   }
 }
-export function validatePayloadEntries(inventory: PayloadInventory, descriptor: ReleaseDescriptor): void {
+export function validatePayloadEntries(inventory: PayloadInventory, descriptor: BundleDescriptor): void {
   const files = new Map(inventory.files.map(file => [file.path, file]));
   const manifest = descriptor.manifest;
   parseApplicationInventory(inventory);
@@ -117,7 +117,7 @@ export function validatePayloadEntries(inventory: PayloadInventory, descriptor: 
   for (const [name, asset] of [['bootstrap.mjs', descriptor.bootstrap], ['native/control.node', descriptor.native]] as const) { const file = files.get(name); if (!file || file.sha256 !== asset.sha256 || file.bytes !== asset.bytes) throw unsafe('Control asset identity differs from inventory'); }
 }
 /** Existing release retry is a full revalidation, never trust a success marker. */
-export async function verifyPublishedPayload(directory: string, descriptor: ReleaseDescriptor, signal?: AbortSignal, operation?: CandidateIntegrityOperation): Promise<PayloadInventory> {
+export async function verifyPublishedPayload(directory: string, descriptor: BundleDescriptor, signal?: AbortSignal, operation?: CandidateIntegrityOperation): Promise<PayloadInventory> {
   const root = await lstat(directory); if (!root.isDirectory() || root.isSymbolicLink()) throw unsafe('Unsafe immutable release root');
   const inventoryBytes = await readBoundedFile(join(directory, 'inventory.json'), BUNDLE_LIMITS.inventoryBytes);
   if (inventoryBytes.length > BUNDLE_LIMITS.inventoryBytes || digest(inventoryBytes) !== descriptor.inventorySha256) throw unsafe('Immutable inventory differs');

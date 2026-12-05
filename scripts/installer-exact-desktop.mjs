@@ -3,6 +3,7 @@ import { copyFile, mkdir, readFile, realpath, rename, writeFile } from 'node:fs/
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import yauzl from 'yauzl';
 import { assertRelativeFile } from '../out/installer/location.js';
@@ -138,7 +139,8 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs', enabledApiProposals: ['terminalDataWriteEvent'] }));
     await writeFile(join(sidecar, 'main.cjs'), 'exports.activate = () => {};\n');
     driver = join(sidecar, 'run.cjs');
-    await build({ entryPoints: [join(run.root, 'vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts')], bundle: true,
+    const suite = new URL('../vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts', import.meta.url);
+    await build({ entryPoints: [fileURLToPath(suite)], bundle: true,
       platform: 'node', format: 'cjs', external: ['vscode'], outfile: driver });
   } else {
     const checkout = join(run.root, 'jetbrains-plugin');

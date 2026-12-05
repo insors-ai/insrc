@@ -18,6 +18,8 @@ interface ExactIdeSpec {
  * and reads the production manager's public installation observation. */
 export async function run() {
   const spec = JSON.parse(readFileSync(process.env['INSRC_EXACT_IDE_SCENARIO']!, 'utf8')) as ExactIdeSpec;
+  const progress = (detail: string) => process.stdout.write('insrc desktop test: ' + detail + '\n');
+  progress('observing installed package for ' + spec.phase);
   const sleepUntil = async <T>(read: () => T | Promise<T>, message: string): Promise<NonNullable<T>> => {
     const end = performance.now() + spec.readinessMs;
     while (performance.now() < end) {
@@ -49,12 +51,14 @@ export async function run() {
   });
   try {
     const observedBefore = await inspect();
+    progress('packaged inspection returned ' + observedBefore.status);
     assert.equal(observedBefore.status, spec.phase === 'install' ? 'missing' : 'ready');
     if (spec.phase === 'upgrade') {
       assert.equal(observedBefore.selected?.releaseId, spec.previous);
       assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint);
     }
     await extension.activate();
+    progress('invoking the installed ' + spec.phase + ' command');
     const action = vscode.commands.executeCommand('insrc.daemon.' + spec.phase);
     if (spec.phase === 'upgrade') {
       let nextAttempt = 0;
@@ -70,7 +74,9 @@ export async function run() {
       }, 'The installed extension did not open a native terminal from its upgrade notification');
     }
     await action;
-    const tty = terminal = await sleepUntil(() => vscode.window.terminals.find(installerTerminal), 'The installed extension did not create its native terminal');
+    const tty = terminal = await sleepUntil(() => vscode.window.terminals.find(installerTerminal),
+      'The installed command returned without opening its native terminal');
+    progress('native terminal opened');
     const delivery: Array<[RegExp, string]> = spec.mode === 'bundle'
       ? [[/GitHub repository/, 'insors-ai/insrc'], [/Release channel/, 'stable']]
       : [[/Source repository URL:/, spec.source.repository], [/Source branch:/, spec.source.branch]];
@@ -87,6 +93,7 @@ export async function run() {
       tty.sendText(answer, true);
     };
     for (const [prompt, answer] of answers) await reply(prompt, answer);
+    progress('native terminal accepted the delivery prompts');
     const confirm = /(?:Upgrade|Install) this installation at [^\n]+\? \[y\/N\]/;
     const dependency = /Install and start Ollama [^\n]+\? \[y\/N\]/;
     const optional = await sleepUntil(() => {

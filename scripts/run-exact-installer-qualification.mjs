@@ -302,6 +302,9 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   if (!scenario || scenario.id !== 'install-upgrade' || !['manual', 'vscode', 'jetbrains'].includes(scenario.surface) || !['bundle', 'dev'].includes(scenario.mode)
     || spec.args !== undefined || (hostSmoke && scenario.surface === 'manual')) throw new Error('Expected a registered exact installer scenario');
   const checkout = await realpath(spec.checkout), root = await realpath(spec.root);
+  if (!hostSmoke && checkout !== await realpath(fileURLToPath(new URL('..', import.meta.url)))) {
+    throw new Error('Native release qualification must run from the frozen candidate checkout');
+  }
   const evidenceRoot = await realpath(spec.evidenceRoot);
   const inventory = await verifyCandidateInventory(candidateRoot, sealed);
   await verifyFrozenCheckout(checkout, inventory);

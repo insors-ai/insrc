@@ -1,11 +1,13 @@
+import { lstat, realpath } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import Ajv from 'ajv';
 import { createDevSourceOffer, parseDevDelivery } from '../out/installer/dev.js';
 import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-descriptor.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../out/installer/runtime-policy.js';
 import { parseReleaseManifest } from '../out/installer/schemas.js';
-import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
-import { readInstallerIdeManifest } from './installer-qualification-ide.mjs';
+import { describeQualificationEvidence, sameQualificationFile } from './installer-qualification-evidence.mjs';
+import { readInstallerIdeControls } from './installer-qualification-ide.mjs';
 
 const label = { type: 'string', minLength: 1, maxLength: 1024, pattern: '^[^\\u0000-\\u001f\\u007f]+$' };
 const token = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$' };
@@ -55,6 +57,7 @@ const environment = record({
 const owner = record({ coordinatorRunId: token, actorNonce: sha256 });
 const admission = {
   target, candidateSha256: sha256, runId: token, scenario, environment, owner, startedAt: timestamp, deadlineAt: timestamp,
+  protectedHostSha256: sha256,
 };
 const transition = record({
   predecessor: release, successor: release,
@@ -78,7 +81,7 @@ const validClosure = ajv.compile(record({
   confirmedClosed: { const: true }, closureMode: { const: 'owned-groups' }, cancellationErrors: { const: [] }, evidenceErrors: { const: [] },
   journals: record({ admissions: file, closes: file, disposals: file }),
 }));
-const verifiedInventories = new WeakSet();
+const verifiedInventories = new WeakMap();
 
 function checkSchema(validator, value, name) {
   if (!validator(value)) throw new Error(`Invalid ${name}: ${ajv.errorsText(validator.errors)}`);
@@ -147,14 +150,65 @@ function freeze(value) {
   return value;
 }
 
-async function verifyFile(root, reference, role, inspect) {
-  const observed = await describeQualificationEvidence(root, reference.path, { singleLink: true, inspect });
+async function verifyFile(root, reference, role, inspect, retained) {
+  const observed = await describeQualificationEvidence(root, reference.path, {
+    singleLink: true, inspect, retainIdentity: retained && (identity => retained.set(reference.path, identity)),
+  });
   if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification artifact digest or size mismatch: ${role}`);
 }
 
+function verifyPackagedControls({ descriptor, script }, target, artifactRoles) {
+  const targetBlock = /^case "\$target" in\n([\s\S]*?)^esac$/m.exec(script.toString('utf8'))?.[1];
+  if (!targetBlock || [...targetBlock.matchAll(/^([a-z0-9-]+)\)$/gm)].map(match => match[1]).join(',') !== `${target.os}-${target.arch}`) {
+    throw new Error('IDE installer script target does not match the candidate');
+  }
+  if (artifactRoles && (script.length !== artifactRoles.launcher.bytes || digest(script) !== artifactRoles.launcher.sha256)) {
+    throw new Error('IDE installer script differs from the sealed launcher');
+  }
+  for (const [field, role] of [['bootstrap', 'bootstrap'], ['native', 'nativeBinding']]) {
+    const control = descriptor[field];
+    const pin = new RegExp(`^${field}_sha='([a-f0-9]{64})'$`, 'm').exec(targetBlock)?.[1];
+    if (!pin || pin !== control?.sha256 || (artifactRoles
+      && (control.sha256 !== artifactRoles[role].sha256 || control.bytes !== artifactRoles[role].bytes))) {
+      throw new Error(`IDE installer control bytes do not match role: ${role}`);
+    }
+  }
+}
+
+async function verifyNativeHeader(handle, target) {
+  const header = Buffer.alloc(64);
+  const { bytesRead } = await handle.read(header, 0, header.length, 0);
+  const arm = target.arch === 'arm64';
+  const matches = target.os === 'darwin'
+    ? header.readUInt32LE(0) === 0xfeedfacf && header.readUInt32LE(4) === (arm ? 0x0100000c : 0x01000007)
+      && [6, 8].includes(header.readUInt32LE(12))
+    : header.subarray(0, 4).equals(Buffer.from([127, 69, 76, 70])) && header[4] === 2 && header[5] === 1
+      && header.readUInt16LE(16) === 3 && header.readUInt16LE(18) === (arm ? 183 : 62);
+  if (bytesRead !== header.length || !matches) throw new Error('Native binding is not a library for the sealed target');
+}
+
+async function assertVerifiedInventoryCurrent(inventory) {
+  const verification = verifiedInventories.get(inventory);
+  if (!verification) throw new Error('Exact candidate phase requires a verified staged inventory');
+  const { root, rootStat, retained } = verification;
+  const currentRoot = await lstat(root, { bigint: true });
+  if (!currentRoot.isDirectory() || currentRoot.ino !== rootStat.ino || currentRoot.dev !== rootStat.dev || await realpath(root) !== root) {
+    throw new Error('Verified candidate root changed');
+  }
+  for (const [path, identity] of retained) {
+    const file = join(root, path);
+    if (await realpath(dirname(file)) !== dirname(file) || !sameQualificationFile(identity, await lstat(file, { bigint: true }))) {
+      throw new Error(`Verified candidate staged file changed: ${path}`);
+    }
+  }
+}
+
 /** Verify each staged file through its original nofollow handle before it can be used. */
-export async function verifyCandidateInventory(root, input) {
+export async function verifyCandidateInventory(candidateRoot, input) {
   const inventory = readCandidateInventory(input);
+  const root = await realpath(candidateRoot);
+  const rootStat = await lstat(root, { bigint: true });
+  const retained = new Map();
   const { artifacts, predecessor, target } = inventory;
   const manifests = new Map();
   for (const endpoint of ['predecessor', 'successor']) {
@@ -174,26 +228,31 @@ export async function verifyCandidateInventory(root, input) {
         }
         manifests.set(endpoint, manifest);
       },
-    });
+    }, retained);
   }
   for (const [role, [ide, endpoint]] of ideRoles) {
     if (!artifacts[role]) continue;
     await verifyFile(root, artifacts[role], role, {
       maximumBytes: BUNDLE_LIMITS.compressed,
       async readHandle(handle, size) {
-        const input = await readInstallerIdeManifest(handle, size, ide, inventory.ide[ide][endpoint], `${target.os}-${target.arch}`);
-        const manifest = parseReleaseManifest(input, { target });
+        const controls = await readInstallerIdeControls(handle, size, ide, inventory.ide[ide][endpoint], `${target.os}-${target.arch}`);
+        const manifest = parseReleaseManifest(controls.descriptor.manifest, { target });
         if (!isDeepStrictEqual(manifest, manifests.get(endpoint))) {
           throw new Error(`Candidate IDE archive binds a different release: ${role}`);
         }
+        verifyPackagedControls(controls, target, endpoint === 'successor' ? artifacts : undefined);
       },
-    });
+    }, retained);
   }
   for (const [role, reference] of Object.entries(artifacts)) {
     if (role === 'predecessorManifest' || role === 'successorManifest' || ideRoles.has(role)) continue;
-    await verifyFile(root, reference, role);
+    const inspect = role === 'nativeBinding' ? {
+      maximumBytes: BUNDLE_LIMITS.entryBytes, readHandle: handle => verifyNativeHeader(handle, target),
+    } : undefined;
+    await verifyFile(root, reference, role, inspect, retained);
   }
-  verifiedInventories.add(freeze(inventory));
+  verifiedInventories.set(freeze(inventory), { root, rootStat, retained });
+  await assertVerifiedInventoryCurrent(inventory);
   return inventory;
 }
 
@@ -282,7 +341,8 @@ export async function verifyExactCandidatePhase(root, input, expected, sealedCan
   }
   const start = instant(startedAt), finish = instant(finishedAt), deadline = instant(deadlineAt);
   if (!(start <= finish && finish <= deadline && start < deadline)) throw new Error('Invalid exact phase timestamps or exceeded deadline');
-  if (input.outcome !== 'passed' || input.cleanup !== 'confirmed' || input.hostSentinel.before !== input.hostSentinel.after
+  if (input.outcome !== 'passed' || input.cleanup !== 'confirmed' || input.hostSentinel.before !== expected.protectedHostSha256
+    || input.hostSentinel.after !== expected.protectedHostSha256
     || !input.ownerClosure || !input.evidence.length) throw new Error('Exact candidate phase lacks a successful closed result and unchanged host sentinel');
   const required = expectedConsumedRoles(inventory, input.scenario);
   if (required.length !== Object.keys(input.consumed).length || required.some(role => !Object.hasOwn(input.consumed, role))) {
@@ -307,6 +367,6 @@ export async function verifyExactCandidatePhase(root, input, expected, sealedCan
   for (const reference of input.evidence) {
     await verifyFile(root, reference, reference.path);
   }
-  if (!verifiedInventories.has(sealedCandidate)) throw new Error('Exact candidate phase requires a verified staged inventory');
+  await assertVerifiedInventoryCurrent(sealedCandidate);
   return structuredClone(input);
 }

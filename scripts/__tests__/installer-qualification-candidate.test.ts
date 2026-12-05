@@ -41,14 +41,25 @@ async function fixture(t: TestContext) {
   });
   const before = manifest(predecessor, predecessorBundle.sha256, []);
   const after = manifest(successor, successorBundle.sha256, [predecessor.releaseId]);
+  const bootstrap = await file('bootstrap.mjs', 'export {};');
+  const nativeBytes = Buffer.alloc(64);
+  nativeBytes.writeUInt32LE(0xfeedfacf);
+  nativeBytes.writeUInt32LE(0x0100000c, 4);
+  nativeBytes.writeUInt32LE(6, 12);
+  const nativeBinding = await file('control.node', nativeBytes);
+  const launcherSource = `#!/bin/sh\ncase "$target" in\ndarwin-arm64)\nbootstrap_sha='${bootstrap.sha256}'\nnative_sha='${nativeBinding.sha256}'\n;;\nesac\n`;
+  const launcher = await file('install.sh', launcherSource);
+  const descriptor = (release: typeof before) => JSON.stringify({ manifest: release, bootstrap, native: nativeBinding });
   const vsix = (version: string, release: typeof before, platform: string = 'darwin-arm64') => zip({
     'extension.vsixmanifest': `<PackageManifest><Metadata><Identity Id="insrc-vscode" Publisher="insors" Version="${version}" TargetPlatform="${platform}" /></Metadata></PackageManifest>`,
     'extension/package.json': JSON.stringify({ name: 'insrc-vscode', publisher: 'insors', version }),
-    'extension/assets/installer/release.json': JSON.stringify({ manifest: release }),
+    'extension/assets/installer/release.json': descriptor(release),
+    'extension/assets/installer/install.sh': launcherSource,
   });
   const plugin = await zip({
     'META-INF/plugin.xml': '<idea-plugin><id>ai.insors.insrc</id><version>2.0</version></idea-plugin>',
-    'insrc/installer/release.json': JSON.stringify({ manifest: after }),
+    'insrc/installer/release.json': descriptor(after),
+    'insrc/installer/install.sh': launcherSource,
   });
   const runtimeProfileData = runtimeProfile(target);
   const content = {
@@ -58,9 +69,7 @@ async function fixture(t: TestContext) {
       predecessorBundle, successorBundle,
       predecessorManifest: await file('before.json', JSON.stringify(before)),
       successorManifest: await file('after.json', JSON.stringify(after)),
-      launcher: await file('install.sh', '#!/bin/sh'),
-      bootstrap: await file('bootstrap.mjs', 'export {};'),
-      nativeBinding: await file('control.node', 'control binding fixture'),
+      launcher, bootstrap, nativeBinding,
       runtimeArchive: { path: 'runtime.tar.gz', bytes: runtimeProfileData.archiveBytes, sha256: runtimeIdentity.sha256 },
       runtimeExecutable: { path: 'node', bytes: 1, sha256: runtimeProfileData.nodeSha256 },
       vscode: await file('after.vsix', await vsix('2.0', after)),
@@ -76,6 +85,7 @@ async function fixture(t: TestContext) {
       processArchitecture: target.arch, kernelArchitecture: target.arch, virtualization: 'utm', translation: 'native',
       filesystem: 'apfs', profile: 'slow-vm' },
     owner: { coordinatorRunId: 'coordinator-a', actorNonce: '3'.repeat(64) },
+    protectedHostSha256: '1'.repeat(64),
     startedAt: '2026-12-05T08:00:00Z', deadlineAt: '2026-12-05T12:00:00Z',
   };
   const consumed = Object.fromEntries(Object.entries(content.artifacts)
@@ -93,7 +103,7 @@ async function fixture(t: TestContext) {
   const receipt = {
     schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...expected, runtime,
     finishedAt: '2026-12-05T09:00:00Z', outcome: 'passed', cleanup: 'confirmed', ownerClosure: await file('owner.json', JSON.stringify(closure)),
-    hostSentinel: { before: '1'.repeat(64), after: '1'.repeat(64) },
+    hostSentinel: { before: expected.protectedHostSha256, after: expected.protectedHostSha256 },
     consumed, transition: { predecessor, successor }, evidence: [await file('observed.log', 'phase output fixture')],
   };
   return { root, content, sealed, expected, receipt, closure, file, manifest, after, vsix };
@@ -122,6 +132,9 @@ test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async
   const wrongTarget = await file('wrong.vsix', await vsix('2.0', after, 'linux-arm64'));
   const wrongIde = createCandidateInventory({ ...content, artifacts: { ...content.artifacts, vscode: wrongTarget } });
   await assert.rejects(verifyCandidateInventory(root, wrongIde), /VSIX identity, version or native target mismatch/);
+  const controlSwap = createCandidateInventory({ ...content, artifacts: { ...content.artifacts,
+    bootstrap: content.artifacts.nativeBinding, nativeBinding: content.artifacts.bootstrap } });
+  await assert.rejects(verifyCandidateInventory(root, controlSwap), /control bytes do not match role: bootstrap/);
 
   await writeFile(join(root, 'after.zip'), 'Replaced application bundle');
   await assert.rejects(verifyCandidateInventory(root, sealed), /digest or size mismatch: successorBundle/);
@@ -136,6 +149,8 @@ test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias'
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, runId: 'other-run' }, expected, sealed), /admission/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, finishedAt: '2026-12-05T13:00:00Z' }, expected, sealed), /deadline/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, cleanup: 'uncertain' }, expected, sealed), /closed result/);
+  await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, hostSentinel: { before: '9'.repeat(64), after: '9'.repeat(64) } },
+    expected, sealed), /unchanged host sentinel/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: null }, expected, sealed), /closed result/);
   const stale = await file('stale.json', JSON.stringify({ ...closure, owner: { ...closure.owner, actorNonce: '4'.repeat(64) } }));
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: stale }, expected, sealed), /owner closure identity mismatch/);

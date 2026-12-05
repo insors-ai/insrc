@@ -95,27 +95,29 @@ function verifyJetBrainsMetadata(xml, version) {
 }
 
 /** Inspect the same open file whose bytes are being sealed into the candidate. */
-export async function readInstallerIdeManifest(handle, size, ide, version, target) {
+export async function readInstallerIdeControls(handle, size, ide, version, target) {
   const reader = new yauzl.RandomAccessReader();
   reader._readStreamForRange = (start, end) => Readable.from(readRange(handle, start, end));
   const archive = await yauzl.fromRandomAccessReaderPromise(reader, size, zipOptions);
   const maxDescriptor = BUNDLE_LIMITS.descriptorBytes;
   if (ide === 'vscode') {
     const descriptor = 'extension/assets/installer/release.json';
+    const script = 'extension/assets/installer/install.sh';
     const files = await readEntries(archive, {
-      'extension.vsixmanifest': maxDescriptor, 'extension/package.json': maxDescriptor, [descriptor]: maxDescriptor,
+      'extension.vsixmanifest': maxDescriptor, 'extension/package.json': maxDescriptor, [descriptor]: maxDescriptor, [script]: maxDescriptor,
     });
     verifyVsixMetadata(files, version, target);
-    return JSON.parse(files.get(descriptor)).manifest;
+    return { descriptor: JSON.parse(files.get(descriptor)), script: files.get(script) };
   }
 
   const jar = 'insrc-jetbrains/lib/insrc-jetbrains-' + version + '.jar';
   const plugin = await readEntries(archive, { [jar]: 128 * 1024 * 1024 });
   const metadata = 'META-INF/plugin.xml';
   const descriptor = 'insrc/installer/release.json';
+  const script = 'insrc/installer/install.sh';
   const files = await readEntries(await yauzl.fromBufferPromise(plugin.get(jar), zipOptions), {
-    [metadata]: maxDescriptor, [descriptor]: maxDescriptor,
+    [metadata]: maxDescriptor, [descriptor]: maxDescriptor, [script]: maxDescriptor,
   });
   verifyJetBrainsMetadata(files.get(metadata), version);
-  return JSON.parse(files.get(descriptor)).manifest;
+  return { descriptor: JSON.parse(files.get(descriptor)), script: files.get(script) };
 }

@@ -77,7 +77,7 @@ const validReceipt = ajv.compile(record({
   evidence: { type: 'array', maxItems: 64, items: file },
 }));
 const validClosure = ajv.compile(record({
-  schemaVersion: { const: 1 }, kind: { const: 'installer-exact-candidate-closure' }, runId: token, candidateSha256: sha256, owner,
+  schemaVersion: { const: 1 }, kind: { const: 'installer-exact-candidate-closure' }, runId: token, candidateSha256: sha256, scenario, owner,
   confirmedClosed: { const: true }, closureMode: { const: 'owned-groups' }, cancellationErrors: { const: [] }, evidenceErrors: { const: [] },
   journals: record({ admissions: file, closes: file, disposals: file }),
 }));
@@ -300,7 +300,9 @@ async function verifyOwnerClosure(root, receipt) {
   });
   checkSchema(validClosure, closure, 'exact candidate owner closure');
   if (closure.runId !== receipt.runId || closure.candidateSha256 !== receipt.candidateSha256
-    || !isDeepStrictEqual(closure.owner, receipt.owner)) throw new Error('Exact candidate owner closure identity mismatch');
+    || !isDeepStrictEqual(closure.owner, receipt.owner) || !isDeepStrictEqual(closure.scenario, receipt.scenario)) {
+    throw new Error('Exact candidate owner closure identity mismatch');
+  }
   checkRelativePaths([receipt.ownerClosure, ...Object.values(closure.journals), ...receipt.evidence]);
   const started = instant(receipt.startedAt), finished = instant(receipt.finishedAt);
   const reconciled = new Map();
@@ -312,7 +314,10 @@ async function verifyOwnerClosure(root, receipt) {
         for (const line of data.toString('utf8').trimEnd().split('\n')) {
           const item = JSON.parse(line);
           const closed = kind === 'closes' ? instant(item?.closedAt) : undefined;
-          if (item?.runId !== receipt.owner.coordinatorRunId || !/^[a-f0-9-]{36}$/.test(item.childId)
+          if (item?.runId !== receipt.owner.coordinatorRunId || item.phaseRunId !== receipt.runId
+            || item.candidateSha256 !== receipt.candidateSha256 || item.actorNonce !== receipt.owner.actorNonce
+            || !isDeepStrictEqual(item.scenario, receipt.scenario)) throw new Error(`Exact candidate owner ${kind} journal is from a different phase`);
+          if (!/^[a-f0-9-]{36}$/.test(item.childId)
             || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed')
             || (kind === 'closes' && (!(started <= closed && closed <= finished) || item.timedOut !== false || item.launchError !== null))) {
             throw new Error(`Exact candidate owner ${kind} journal has invalid child evidence`);

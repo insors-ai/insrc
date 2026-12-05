@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, copyFile, link, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -102,23 +102,32 @@ async function fixture(t: TestContext) {
   };
   const consumed = Object.fromEntries(Object.entries(content.artifacts)
     .filter(([role]) => role !== 'jetbrains').map(([role, { bytes, sha256 }]) => [role, { bytes, sha256 }]));
-  const child = { runId: expected.owner.coordinatorRunId, childId: 'aa907e4a-aa42-4212-a924-95e9e4aa55ba' };
-  const closure = {
-    schemaVersion: 1, kind: 'installer-exact-candidate-closure', candidateSha256: sealed.candidateSha256, runId: expected.runId,
-    owner: expected.owner, confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [],
-    journals: {
-      admissions: await file('admitted.jsonl', JSON.stringify(child) + '\n'),
-      closes: await file('closed.jsonl', JSON.stringify({ ...child, closedAt: '2026-12-05T08:59:59Z', timedOut: false, launchError: null }) + '\n'),
-      disposals: await file('disposed.jsonl', JSON.stringify({ ...child, state: 'closed' }) + '\n'),
-    },
-  };
+  function childRecord(admission: typeof expected) {
+    return { runId: admission.owner.coordinatorRunId, childId: 'aa907e4a-aa42-4212-a924-95e9e4aa55ba', phaseRunId: admission.runId,
+      candidateSha256: admission.candidateSha256, actorNonce: admission.owner.actorNonce, scenario: admission.scenario };
+  }
+  async function retainClosure(name: string, admission: typeof expected) {
+    const child = childRecord(admission);
+    const { candidateSha256, runId, owner, scenario } = admission;
+    const closure = {
+      schemaVersion: 1, kind: 'installer-exact-candidate-closure', candidateSha256, runId, owner, scenario,
+      confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [],
+      journals: {
+        admissions: await file(name + '-admitted.jsonl', JSON.stringify(child) + '\n'),
+        closes: await file(name + '-closed.jsonl', JSON.stringify({ ...child, closedAt: '2026-12-05T08:59:59Z', timedOut: false, launchError: null }) + '\n'),
+        disposals: await file(name + '-disposed.jsonl', JSON.stringify({ ...child, state: 'closed' }) + '\n'),
+      },
+    };
+    return { closure, ownerClosure: await file(name + '-owner.json', JSON.stringify(closure)) };
+  }
+  const { closure, ownerClosure } = await retainClosure('bundle', expected);
   const receipt = {
     schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...expected, runtime,
-    finishedAt: '2026-12-05T09:00:00Z', outcome: 'passed', cleanup: 'confirmed', ownerClosure: await file('owner.json', JSON.stringify(closure)),
+    finishedAt: '2026-12-05T09:00:00Z', outcome: 'passed', cleanup: 'confirmed', ownerClosure,
     hostSentinel: { before: expected.protectedHostSha256, after: expected.protectedHostSha256 },
     consumed, transition: { predecessor, successor }, evidence: [await file('observed.log', 'phase output fixture')],
   };
-  return { root, content, sealed, expected, receipt, closure, file, manifest, after, bundle, vsix };
+  return { root, content, sealed, expected, receipt, closure, childRecord, retainClosure, file, manifest, after, bundle, vsix };
 }
 
 test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async t => {
@@ -167,7 +176,7 @@ test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async
 });
 
 test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias', async t => {
-  const { root, content, sealed, expected, receipt, closure, file } = await fixture(t);
+  const { root, content, sealed, expected, receipt, closure, childRecord, retainClosure, file } = await fixture(t);
   await assert.rejects(verifyExactCandidatePhase(root, receipt, expected, sealed), /requires a verified staged inventory/);
   const ambiguous = { ...receipt, scenario: { ...expected.scenario, surfaces: ['vscode', 'jetbrains'] } };
   await assert.rejects(verifyExactCandidatePhase(root, ambiguous, { ...expected, scenario: ambiguous.scenario }, sealed), /phase receipt/);
@@ -180,17 +189,21 @@ test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias'
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: null }, expected, sealed), /closed result/);
   const stale = await file('stale.json', JSON.stringify({ ...closure, owner: { ...closure.owner, actorNonce: '4'.repeat(64) } }));
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: stale }, expected, sealed), /owner closure identity mismatch/);
-  const unrelated = await file('unrelated.jsonl', JSON.stringify({ runId: closure.owner.coordinatorRunId,
+  const unrelated = await file('unrelated.jsonl', JSON.stringify({ ...childRecord(expected),
     childId: 'ed751e86-a421-41cc-ad80-3aea6ba86805', state: 'closed' }) + '\n');
   const reopened = await file('reopened.json', JSON.stringify({ ...closure, journals: { ...closure.journals, disposals: unrelated } }));
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: reopened }, expected, sealed), /missing matched child evidence/);
+  const sibling = await retainClosure('sibling', { ...expected, runId: 'sibling-phase', scenario: { ...expected.scenario, surface: 'manual' } });
+  const mixed = await file('mixed-owner.json', JSON.stringify({ ...closure, journals: sibling.closure.journals }));
+  await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: mixed }, expected, sealed), /journal is from a different phase/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, consumed: {} }, expected, sealed), /consumption/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt,
     consumed: { ...receipt.consumed, vscode: { bytes: content.artifacts.vscode.bytes, sha256: 'e'.repeat(64) } },
   }, expected, sealed), /different artifact: vscode/);
 
   const dev = { ...expected, scenario: { ...expected.scenario, mode: 'dev' } };
-  const devReceipt = { ...receipt, ...dev, consumed: Object.fromEntries(Object.entries(receipt.consumed)
+  const devScope = await retainClosure('dev', dev);
+  const devReceipt = { ...receipt, ...dev, ownerClosure: devScope.ownerClosure, consumed: Object.fromEntries(Object.entries(receipt.consumed)
     .filter(([role]) => !/(Bundle|Manifest)$/.test(role))) };
   await assert.rejects(verifyExactCandidatePhase(root, devReceipt, dev, sealed), /selected release transition/);
   const observed = ({ sourceCommit }: typeof predecessor) => {
@@ -205,4 +218,33 @@ test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias'
 
   await link(join(root, 'observed.log'), join(root, 'alias.log'));
   await assert.rejects(verifyExactCandidatePhase(root, receipt, expected, sealed), /hard link/);
+});
+
+test('current verified candidate accepts a positively closed receipt with the pinned runtime', async t => {
+  const archive = join(process.execPath, '../../../archive.tar.gz');
+  if (process.platform !== target.os || process.arch !== target.arch || process.versions.node !== runtime.nodeVersion) {
+    return t.skip('Requires the pinned macOS arm64 Node runtime fixture');
+  }
+  try { await access(archive); } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return t.skip('The verified private runtime archive is unavailable locally');
+  }
+  const { root, content, expected, receipt, retainClosure } = await fixture(t);
+  await copyFile(archive, join(root, 'runtime.tar.gz'));
+  await copyFile(process.execPath, join(root, 'node'));
+  const runtimeArchive = await describeQualificationEvidence(root, 'runtime.tar.gz');
+  const runtimeExecutable = await describeQualificationEvidence(root, 'node');
+  const sealed = createCandidateInventory({ ...content, artifacts: { ...content.artifacts, runtimeArchive, runtimeExecutable } });
+  const verified = await verifyCandidateInventory(root, sealed);
+  const admission = { ...expected, candidateSha256: verified.candidateSha256 };
+  const { ownerClosure } = await retainClosure('verified', admission);
+  const consumed = { ...receipt.consumed };
+  for (const role of ['runtimeArchive', 'runtimeExecutable'] as const) {
+    const { bytes, sha256 } = verified.artifacts[role];
+    consumed[role] = { bytes, sha256 };
+  }
+  const observed = { ...receipt, ...admission, consumed, ownerClosure };
+  assert.deepEqual(await verifyExactCandidatePhase(root, observed, admission, verified), observed);
+  await writeFile(join(root, verified.artifacts.successorBundle.path), 'Replaced application bundle');
+  await assert.rejects(verifyExactCandidatePhase(root, observed, admission, verified), /staged file changed/);
 });

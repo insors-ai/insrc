@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { constants, existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { constants, createWriteStream, existsSync } from 'node:fs';
+import { mkdir, open, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { createDevSourceOffer } from '../out/installer/dev.js';
@@ -143,13 +144,58 @@ export function assessExactManualObservation({ inventory, scenario, observed, cl
   return { transition, consumed: Object.fromEntries(expected.map(role => [role, observed.consumed[role]])) };
 }
 
-async function retainOwnerClosure(run, root, admission) {
-  const journals = {}, raw = [];
+async function snapshotDiagnostic(source, root, name) {
+  let file;
+  try { file = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
+  catch (error) { if (error.code === 'ENOENT') return { name, state: 'not-present' }; throw error; }
+  try {
+    const before = await file.stat();
+    if (!before.isFile() || before.nlink !== 1) throw new Error('Unsafe native diagnostic: ' + name);
+    const limit = Math.min(before.size, 64 * 1024 * 1024);
+    const path = 'diagnostics/' + name;
+    if (limit) await pipeline(file.createReadStream({ autoClose: false, end: limit - 1 }), createWriteStream(join(root, path), { flags: 'wx', mode: 0o600 }));
+    else await writeFile(join(root, path), '', { flag: 'wx', mode: 0o600 });
+    const after = await file.stat();
+    const reference = await describeQualificationEvidence(root, path, { singleLink: true });
+    return { name, state: 'snapshot', observedBytes: before.size, changedWhileReading: before.size !== after.size || before.ctimeMs !== after.ctimeMs,
+      truncated: limit !== before.size || reference.bytes !== limit, reference };
+  } finally { await file.close(); }
+}
+
+async function retainDiagnostics(run, root, admission, cleanup) {
+  await mkdir(join(root, 'diagnostics'), { mode: 0o700 });
+  const journals = {}, snapshots = [], evidence = [], captureErrors = [];
+  const save = async (source, name) => {
+    try {
+      const value = await snapshotDiagnostic(source, root, name);
+      snapshots.push(value);
+      if (value.reference?.bytes) evidence.push(value.reference);
+      return value;
+    } catch (error) { captureErrors.push({ name, reason: error.message }); }
+  };
+  for (const [role, name] of Object.entries(childJournals)) journals[role] = await save(join(run.workspace, name), name);
+  const actors = join(run.workspace, 'actors');
+  if (existsSync(actors)) {
+    for (const entry of await readdir(actors)) {
+      if (/^[a-f0-9-]{36}\.json$/.test(entry)) await save(join(actors, entry), 'actor-' + entry);
+    }
+  }
+  for (const name of await readdir(root)) {
+    if (/\.(?:terminal|manager|inspect)\.log$|\.installed\.json$|\.exit\.json$/.test(name)) await save(join(root, name), name);
+  }
+  const name = 'exact-owner-evidence.json';
+  await writeJSON(join(root, name), { schemaVersion: 1, kind: 'installer-exact-candidate-owner-evidence', owner: admission.owner,
+    phaseRunId: admission.runId, candidateSha256: admission.candidateSha256, scenario: admission.scenario, cleanup, snapshots, captureErrors });
+  evidence.push(await describeQualificationEvidence(root, name, { singleLink: true }));
+  return { evidence, journals, captureErrors };
+}
+
+async function retainOwnerClosure(run, root, admission, retained) {
+  const journals = {};
   for (const [role, name] of Object.entries(childJournals)) {
-    const path = join(run.workspace, name);
-    await copyFile(path, join(root, name), constants.COPYFILE_EXCL);
-    raw.push(await describeQualificationEvidence(root, name, { singleLink: true }));
-    const data = (await readFile(path, 'utf8')).trim().split('\n').map(line => {
+    const snapshot = retained[role];
+    if (!snapshot?.reference || snapshot.changedWhileReading || snapshot.truncated) throw new Error('Incomplete actor journal: ' + name);
+    const data = (await readFile(join(root, snapshot.reference.path), 'utf8')).trim().split('\n').map(line => {
       const item = JSON.parse(line);
       if (item.runId !== run.runId) throw new Error('Actor journal belongs to another coordinator');
       return JSON.stringify({ ...item, phaseRunId: admission.runId, candidateSha256: admission.candidateSha256,
@@ -163,7 +209,50 @@ async function retainOwnerClosure(run, root, admission) {
   const path = 'exact-owner-closure.json';
   await writeJSON(join(root, path), { schemaVersion: 1, kind: 'installer-exact-candidate-closure', runId, owner, candidateSha256, scenario,
     confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [], journals });
-  return { reference: await describeQualificationEvidence(root, path, { singleLink: true }), raw };
+  return describeQualificationEvidence(root, path, { singleLink: true });
+}
+
+/** Finish the same retained evidence boundary for a passed or failed native phase.
+ * Uncertain files are preserved as snapshots, never as positive closure. */
+export async function finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation, admission, inventory, observed,
+  evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors }) {
+  const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
+    closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
+  let result, ownerClosure = null;
+  try {
+    await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
+    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
+    const diagnostics = await retainDiagnostics(run, evidenceRoot, admission, cleanup);
+    evidence.push(...diagnostics.evidence);
+    let hostSentinel;
+    try {
+      hostSentinel = { before: admission.protectedHostSha256, after: await snapshotQualificationHost(protectedInstallation) };
+      if (hostSentinel.before !== hostSentinel.after) throw new Error('Protected installation changed during exact qualification');
+    } catch (cause) { error ??= cause; }
+    if (!error) {
+      try {
+        if (diagnostics.captureErrors.length) throw new Error('Exact phase diagnostic capture was incomplete');
+        result = assessExactManualObservation({ inventory, scenario: admission.scenario, observed, cleanup });
+        ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals);
+      } catch (cause) { error = cause; }
+    }
+    const receipt = {
+      schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
+      finishedAt: new Date().toISOString(), outcome: error ? 'failed' : 'passed',
+      cleanup: cleanup.confirmedClosed ? 'confirmed' : 'uncertain', ownerClosure, hostSentinel: hostSentinel ?? null,
+      consumed: result?.consumed ?? observed.consumed ?? {}, transition: result?.transition ?? null, evidence: [...evidence],
+    };
+    if (!error) {
+      try { await verifyExactCandidatePhase(evidenceRoot, receipt, admission, inventory); }
+      catch (cause) { error = cause; receipt.outcome = 'failed'; }
+    }
+    await writeJSON(join(evidenceRoot, 'exact-receipt.json'), receipt);
+    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json', { singleLink: true }));
+    await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: 'guest-exact-candidate', hostSentinel,
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
+  } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
+  if (error) throw error;
+  return { code: 0 };
 }
 
 /** One exact native manual row. Generic test selectors cannot enter this path. */
@@ -218,7 +307,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
     protectedHostSha256: proof.hostBefore,
   };
   const evidence = [], observed = { exits: {}, terminals: {} };
-  let broker, error, result, daemonClosed = true, transportClosed = true, actorClosed = false, ownerClosure = null;
+  let broker, error, daemonClosed = true, transportClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
     await mkdir(phaseRoot, { mode: 0o700 });
@@ -277,44 +366,7 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
     try { await broker?.close(); transportClosed = true; } catch (cause) { error ??= cause; }
     try { actorClosed = await commands.drain(); } catch (cause) { error ??= cause; }
   }
-  const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed, closureMode: 'owned-groups',
-    transportClosed, cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors };
-  try {
-    await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
-    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
-    if (actorClosed) {
-      const retained = new Set(evidence.map(item => item.path));
-      for (const path of await readdir(evidenceRoot)) {
-        if (!retained.has(path) && /\.(?:terminal|manager|inspect)\.log$|\.installed\.json$|\.exit\.json$/.test(path)) {
-          evidence.push(await describeQualificationEvidence(evidenceRoot, path, { singleLink: true }));
-        }
-      }
-    }
-    const hostSentinel = { before: proof.hostBefore, after: await snapshotQualificationHost(spec.protectedInstallation) };
-    if (!error) {
-      try {
-        result = assessExactManualObservation({ inventory, scenario, observed, cleanup });
-        const closure = await retainOwnerClosure(run, evidenceRoot, admission);
-        ownerClosure = closure.reference;
-        evidence.push(...closure.raw);
-      } catch (cause) { error = cause; }
-    }
-    if (hostSentinel.before !== hostSentinel.after) error ??= new Error('Protected installation changed during exact qualification');
-    const receipt = {
-      schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
-      finishedAt: new Date().toISOString(), outcome: error ? 'failed' : 'passed',
-      cleanup: cleanup.confirmedClosed ? 'confirmed' : 'uncertain', ownerClosure, hostSentinel,
-      consumed: result?.consumed ?? observed.consumed ?? {}, transition: result?.transition ?? null, evidence: [...evidence],
-    };
-    if (!error) {
-      try { await verifyExactCandidatePhase(evidenceRoot, receipt, admission, inventory); }
-      catch (cause) { error = cause; receipt.outcome = 'failed'; }
-    }
-    await writeJSON(join(evidenceRoot, 'exact-receipt.json'), receipt);
-    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json', { singleLink: true }));
-    await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: 'guest-exact-candidate', hostSentinel,
-      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
-  } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
-  if (error) throw error;
-  return { code: 0 };
+  return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
+    inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed,
+    cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors });
 }

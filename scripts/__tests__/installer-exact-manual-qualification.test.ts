@@ -1,16 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
-import { privateRuntimeIdentity } from '../../src/installer/runtime-policy.js';
+import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
 import type { QualificationDeliveryScope } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
-import { assessExactManualObservation } from '../run-exact-installer-qualification.mjs';
+import { assessExactManualObservation, finalizeExactQualificationPhase } from '../run-exact-installer-qualification.mjs';
+import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
+import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
+import { createRun, recoverRun } from '../test-harness/context.mjs';
+import { actorsClosed, processScope, registerChild } from '../test-harness/process.mjs';
 
-test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', () => {
+test('evidence assessment requires actual transitions and positive actor closure', () => {
   const scenario = { id: 'install-upgrade', surface: 'manual', mode: 'bundle' };
   const predecessor = { releaseId: 'before', sourceCommit: '1'.repeat(40) };
   const successor = { releaseId: 'after', sourceCommit: '2'.repeat(40) };
@@ -36,6 +42,76 @@ test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', () =>
   assert.deepEqual(assessExactManualObservation({ inventory, scenario, observed, cleanup }), {
     transition: { predecessor, successor }, consumed: artifacts,
   });
+});
+
+test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async t => {
+  const root = await mkdtemp(join(await realpath('/tmp'), 'iq-proof-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const target = { os: 'linux', arch: 'arm64', baseline: 'test-native' } as const;
+  const runtime = { nodeVersion: runtimePolicy.nodeVersion, npmVersion: runtimePolicy.npmVersion, abi: '127' };
+  const profile = runtimeProfile(target), identity = privateRuntimeIdentity(target);
+  const reference = (path: string) => ({ path, sha256: digest(path), bytes: path.length });
+  const inventory = createCandidateInventory({ schemaVersion: 1, kind: 'installer-qualification-candidate', target, runtime,
+    source: { repository: 'https://example.invalid/qualification.git', branch: 'installer' },
+    predecessor: { releaseId: 'before', sourceCommit: '1'.repeat(40) }, successor: { releaseId: 'after', sourceCommit: '2'.repeat(40) },
+    ide: { vscode: { successor: '2.0' }, jetbrains: { successor: '2.0' } },
+    artifacts: { ...Object.fromEntries(['predecessorBundle', 'predecessorManifest', 'successorBundle', 'successorManifest',
+      'launcher', 'bootstrap', 'nativeBinding', 'vscode', 'jetbrains'].map(role => [role, reference(role)])),
+    runtimeArchive: { path: 'node.tar.gz', bytes: profile.archiveBytes, sha256: identity.sha256 },
+    runtimeExecutable: { path: 'node', bytes: 1, sha256: profile.nodeSha256 } } });
+  const protectedInstallation = { home: join(root, 'protected'), endpoint: join(root, 'protected/daemon.sock') };
+  await mkdir(protectedInstallation.home);
+  const scenario = { id: 'install-upgrade', surface: 'manual', mode: 'bundle' };
+  for (const stall of [false, true]) {
+    const checkout = join(root, stall ? 'stalled' : 'preflight-only');
+    const evidenceRoot = join(checkout, 'evidence');
+    await mkdir(evidenceRoot, { recursive: true });
+    const run = createRun(checkout, { budgets: { cleanupMs: 250 } });
+    const commands = processScope({ ...run, environment: () => ({ ...run.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) });
+    const admission = { target, scenario, candidateSha256: inventory.candidateSha256, runId: stall ? 'stalled-run' : 'preflight-run',
+      owner: { coordinatorRunId: run.runId, actorNonce: '5'.repeat(64) }, environment: { platform: 'linux', osVersion: '22.04', kernelVersion: '6.12',
+        baseline: target.baseline, processArchitecture: 'arm64', kernelArchitecture: 'arm64', virtualization: 'orbstack', translation: 'native', filesystem: 'ext4', profile: 'normal' },
+      protectedHostSha256: await snapshotQualificationHost(protectedInstallation), startedAt: new Date().toISOString(),
+      deadlineAt: new Date(Date.now() + 60_000).toISOString() };
+    const preflight = await commands.start(run.runtime.executable, ['-e', 'process.stdout.write("preflight only\\n")'], {
+      logPath: join(evidenceRoot, 'preflight.inspect.log'),
+    });
+    assert.equal(preflight.code, 0);
+    const held = stall ? registerChild(spawn(run.runtime.executable,
+      ['-e', 'require("node:fs").writeFileSync(process.argv[1], "actor still owns the terminal\\n");process.stdin.resume();process.stdout.write("ready")',
+        join(evidenceRoot, 'running.terminal.log')], { stdio: ['pipe', 'pipe', 'ignore'] }), run) : undefined;
+    const closed = held && once(held, 'close');
+    try {
+      if (held) await once(held.stdout!, 'data');
+      run.transition('draining');
+      const actorClosed = await commands.drain();
+      assert.equal(actorClosed, !stall);
+      await assert.rejects(finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation, admission, inventory,
+        observed: {}, actorClosed, daemonClosed: true, transportClosed: true, cancellationErrors: commands.cancellationErrors,
+        evidenceErrors: commands.evidenceErrors }), stall ? /closure|closed/i : /no live install/);
+      const receipt = JSON.parse(await readFile(join(evidenceRoot, 'exact-receipt.json'), 'utf8'));
+      assert.equal(receipt.outcome, 'failed');
+      assert.equal(receipt.cleanup, stall ? 'uncertain' : 'confirmed');
+      await assert.rejects(verifyExactCandidatePhase(evidenceRoot, receipt, admission, inventory), /successful closed result/);
+      const owner = JSON.parse(await readFile(join(evidenceRoot, 'exact-owner-evidence.json'), 'utf8'));
+      assert.equal(owner.owner.coordinatorRunId, run.runId);
+      assert.ok(owner.snapshots.some((row: { name: string }) => row.name === 'child-admissions.jsonl'));
+      if (stall) {
+        assert.ok(owner.snapshots.some((row: { name: string }) => row.name.startsWith('actor-')));
+        const live = owner.snapshots.find((row: { name: string }) => row.name === 'running.terminal.log').reference;
+        assert.equal(digest(await readFile(join(evidenceRoot, live.path))), live.sha256);
+        assert.ok(receipt.evidence.some((row: { path: string }) => row.path === live.path));
+        assert.equal(JSON.parse(await readFile(join(run.active, 'run.json'), 'utf8')).phase, 'blocked');
+      }
+    } finally {
+      if (held) {
+        held.stdin!.end();
+        await closed;
+        assert.ok(actorsClosed(run));
+        recoverRun(checkout, { runId: run.runId, confirmedActorsEnded: true });
+      }
+    }
+  }
 });
 
 test('private-delivery-capability-rejects-other-owner-and-candidate-roles', async t => {

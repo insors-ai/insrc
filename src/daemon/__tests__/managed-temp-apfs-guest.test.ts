@@ -88,6 +88,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   const control = await readFile(new URL('managed-temp-removal/darwin-control.h', base));
   const discovery = await readFile(new URL('managed-temp-removal/discovery.h', base));
   const darwinDiscovery = await readFile(new URL('managed-temp-removal/darwin-discovery.h', base));
+  const tree = await readFile(new URL('managed-temp-removal/darwin-tree.h', base));
   const observer = await readFile(new URL('darwin-lifecycle/identity.c', base));
   const bundled = await build({
     entryPoints: [fileURLToPath(new URL('./fixtures/managed-temp-apfs-guest.ts', import.meta.url))],
@@ -95,7 +96,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   });
   const output = bundled.outputFiles[0];
   assert.ok(output);
-  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(observer).update(output.contents).digest('hex');
+  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(tree).update(observer).update(output.contents).digest('hex');
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const script = `set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
@@ -109,6 +110,7 @@ printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/di
 printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
 printf '%s' '${observer.toString('base64')}' | base64 -D > "$fixture/control/observer.c"
 printf '%s' '${Buffer.from(output.contents).toString('base64')}' | base64 -D > "$fixture/work/shared/entry.mjs"
+printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/out/bin/insrc-managed-temp-removal"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/observer.c" -o "$fixture/out/bin/insrc-darwin-lifecycle"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_FILLER "$fixture/container.dmg" >/dev/null
@@ -116,13 +118,16 @@ hdiutil attach -nobrowse -owners on -mountpoint "$fixture/filler" -plist "$fixtu
 device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
 trap 'hdiutil detach "$device" >/dev/null' EXIT
 container=$(diskutil info -plist "$fixture/filler" | /usr/bin/python3 -c 'import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())["APFSContainerReference"])')
-diskutil apfs addVolume "$container" APFS INSRC_T6_SCOPE -quota 64m -mountpoint "$fixture/scope" >/dev/null
+diskutil apfs addVolume "$container" APFSX INSRC_T6_SCOPE -quota 64m -mountpoint "$fixture/scope" >/dev/null
 diskutil enableOwnership "$fixture/scope" >/dev/null
 chown subho:staff "$fixture/scope"
 chmod 700 "$fixture/scope"
 dd if=/dev/urandom of="$fixture/scope/baseline" bs=1048576 count=4 2>/dev/null
 sample() { sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope"; }
 sample > "$fixture/control/healthy.json"
+chown subho:staff "$fixture/filler"
+chmod 700 "$fixture/filler"
+sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/filler" insensitive > "$fixture/control/insensitive.log"
 sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/control-home" control > "$fixture/control/descriptor-io.log"
 dd if=/dev/urandom of="$fixture/scope/quota-pressure" bs=1048576 count=52 2>/dev/null
 sync
@@ -146,6 +151,7 @@ sample > "$fixture/control/container.json"
 rm "$fixture/filler/sibling-pressure"
 sync
 sample > "$fixture/control/recovered.json"
+sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope" authority "$fixture/control-home" > "$fixture/control/authority.log"
 sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope" discovery-first "$fixture/control-home/discovery" > "$fixture/control/discovery-first.log"
 sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope" discovery-second "$fixture/control-home/discovery" > "$fixture/control/discovery-second.log"
 echo "FIXTURE=$fixture"
@@ -154,7 +160,7 @@ sw_vers
 uname -m
 '${guestNode}' --version
 shasum -a 256 "$fixture/out/bin/insrc-managed-temp-removal" "$fixture/out/bin/insrc-darwin-lifecycle"
-cat "$fixture/control/descriptor-io.log"
+cat "$fixture/control/descriptor-io.log" "$fixture/control/insensitive.log" "$fixture/control/authority.log"
 cat "$fixture/control/discovery-first.log" "$fixture/control/discovery-second.log"
 for phase in healthy quota container recovered; do echo "PHASE=$phase"; cat "$fixture/control/$phase.json"; done
 `;
@@ -176,6 +182,8 @@ for phase in healthy quota container recovered; do echo "PHASE=$phase"; cat "$fi
   assert.equal(quota.identity.volumeUuid, shared.identity.volumeUuid);
   assert.ok(evidence.includes('PASS: descriptor-relative recovery records preserve substituted files and namespace boundaries'));
   assert.ok(evidence.includes('PASS: APFS discovery-second validates bounded cursor progress'));
+  assert.ok(evidence.includes('PASS: APFS case-insensitive roots remain observation-only'));
+  assert.ok(evidence.includes('PASS: native APFS authority preserves aliases, claims, pins and replacement fences'));
 });
 
 test('native APFS mount handoff refuses retained handles and foreign mounts without exposing mutation', {
@@ -186,6 +194,7 @@ test('native APFS mount handoff refuses retained handles and foreign mounts with
   const control = await readFile(new URL('../../native/managed-temp-removal/darwin-control.h', import.meta.url));
   const discovery = await readFile(new URL('../../native/managed-temp-removal/discovery.h', import.meta.url));
   const darwinDiscovery = await readFile(new URL('../../native/managed-temp-removal/darwin-discovery.h', import.meta.url));
+  const tree = await readFile(new URL('../../native/managed-temp-removal/darwin-tree.h', import.meta.url));
   const evidence = await guestScript(`set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
 chmod 755 "$fixture"
@@ -196,13 +205,18 @@ printf '%s' '${source.toString('base64')}' | base64 -D > "$fixture/control/probe
 printf '%s' '${control.toString('base64')}' | base64 -D > "$fixture/control/darwin-control.h"
 printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/discovery.h"
 printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
+printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/probe"
-hdiutil create -size 512m -fs APFS -volname INSRC_T6_HANDOFF "$fixture/scope.dmg" >/dev/null
+hdiutil create -size 2g -fs APFS -volname INSRC_T6_CONTAINER "$fixture/scope.dmg" >/dev/null
 hdiutil attach -nobrowse -owners on -mountpoint "$fixture/writer" -plist "$fixture/scope.dmg" > "$fixture/control/attach.plist"
 device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
 foreign_device=''
 cleanup() { if [[ -n "$foreign_device" ]]; then hdiutil detach "$foreign_device" >/dev/null; fi; hdiutil detach "$device" >/dev/null; }
 trap cleanup EXIT
+container=$(diskutil info -plist "$fixture/writer" | /usr/bin/python3 -c 'import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())["APFSContainerReference"])')
+diskutil unmount "$fixture/writer" >/dev/null
+diskutil apfs addVolume "$container" APFSX INSRC_T6_HANDOFF -mountpoint "$fixture/writer" >/dev/null
+diskutil enableOwnership "$fixture/writer" >/dev/null
 chown subho:staff "$fixture/writer"
 chmod 700 "$fixture/writer"
 hdiutil create -size 512m -fs APFS -volname INSRC_T6_FOREIGN "$fixture/foreign.dmg" >/dev/null

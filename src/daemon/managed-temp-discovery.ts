@@ -95,7 +95,7 @@ export async function readManagedRootPage(
     const name = bytes.toString('utf8');
     if (!Buffer.from(name).equals(bytes) || name.includes('\\') || name.includes('/') || name.includes('\0')
       || name === '.' || name === '..') skippedNames++;
-    else names.push(name);
+    else names.push(process.platform === 'darwin' ? name.normalize('NFC') : name);
   }
   let next: Cursor | undefined;
   if (end !== 'END' && end !== 'LIMIT') {

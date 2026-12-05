@@ -26,6 +26,7 @@ export interface ManagedApfsRoot {
   readonly source: string;
   readonly mountpoint: string;
   readonly readOnly: boolean;
+  readonly caseSensitive: boolean;
 }
 
 /** Decode only the bounded, versioned native observation; this is never an admission grant. */
@@ -33,22 +34,23 @@ export function parseManagedApfsRoot(output: string): ManagedApfsRoot {
   const newline = output.indexOf('\n');
   const fields = output.slice(0, newline).split(' ');
   const [source, mountpoint, end, ...rest] = output.slice(newline + 1).split('\0');
-  if (newline < 0 || fields.length !== 11 || fields[0] !== 'APFS1'
+  if (newline < 0 || fields.length !== 12 || fields[0] !== 'APFS2'
     || fields.slice(2).some(value => !/^\d+$/.test(value))
     || !source || !/^\/dev\/disk\d+s\d+$/.test(source) || !mountpoint?.startsWith('/') || end !== '' || rest.length !== 0) {
     throw new Error('Invalid APFS native observation');
   }
   const values = fields.slice(2).map(value => BigInt(value));
-  const [device, inode, first, second, flags, blockSize, blocks, free, available] = values;
+  const [device, inode, first, second, flags, blockSize, blocks, free, available, caseSensitive] = values;
   if (device === undefined || inode === undefined || first === undefined || second === undefined || flags === undefined
     || blockSize === undefined || blocks === undefined || free === undefined || available === undefined
     || inode === 0n || first > 0xffffffffn || second > 0xffffffffn || flags > 0xffffffffn
-    || blockSize === 0n || blocks === 0n || free > blocks || available > free) throw new Error('Invalid APFS native counters');
+    || blockSize === 0n || blocks === 0n || free > blocks || available > free
+    || (caseSensitive !== 0n && caseSensitive !== 1n)) throw new Error('Invalid APFS native counters');
   const mount = (first << 32n) | second;
   if (mount === 0n) throw new Error('APFS mount identity is unavailable');
   return {
     volumeUuid: uuid.parse(fields[1]), device: String(device), inode: String(inode), mount: String(mount),
-    source, mountpoint, readOnly: (flags & 1n) !== 0n,
+    source, mountpoint, readOnly: (flags & 1n) !== 0n, caseSensitive: caseSensitive === 1n,
   };
 }
 
@@ -57,8 +59,123 @@ export async function readManagedApfsRoot(root: string, dedicated = true): Promi
   const { stdout } = await execute(binary, [dedicated ? 'probe-apfs' : 'inspect-apfs', root],
     { env: {}, maxBuffer: 16 * 1024, timeout: 2000 });
   const result = parseManagedApfsRoot(stdout);
-  if (dedicated && result.mountpoint !== root) throw new Error('Managed APFS scope is not an independent volume root');
+  if (dedicated && (result.mountpoint !== root || !result.caseSensitive)) {
+    throw new Error('Managed APFS scope is not an independent case-sensitive volume root');
+  }
   return result;
+}
+
+/** Metadata only: every path component is opened relative to a retained root. */
+export async function readManagedApfsTarget(
+  root: string, identity: { readonly device: string; readonly inode: string }, target: string,
+): Promise<{ device: string; inode: string; changeNs: string; type: 'directory' | 'file' } | undefined> {
+  if (process.platform !== 'darwin') throw new Error('Managed APFS target observation requires macOS');
+  if (target !== target.normalize('NFC') || Buffer.byteLength(target) >= 4096 || target.split('/').length > 33
+    || target.split('/').some(part => !part || part === '.' || part === '..' || part.includes('\\') || part.includes('\0'))) {
+    throw new Error('Invalid or noncanonical managed APFS target');
+  }
+  const { stdout } = await execute(binary, ['target-apfs', root, identity.device, identity.inode, target],
+    { env: {}, timeout: 2000, maxBuffer: 1024 });
+  if (stdout === 'ABSENT\n') return undefined;
+  const match = /^TARGET (\d+) (\d+) (-?\d+) (directory|file)\n$/.exec(stdout);
+  if (!match?.[1] || !match[2] || !match[3] || (match[4] !== 'directory' && match[4] !== 'file')
+    || match[1] !== identity.device) throw new Error('Invalid native APFS target observation');
+  return { device: match[1], inode: match[2], changeNs: match[3], type: match[4] };
+}
+
+export interface ManagedApfsTreeEntry {
+  readonly path: string;
+  readonly device: string;
+  readonly inode: string;
+  readonly changeNs: string;
+  readonly modifiedNs: string;
+  readonly size: string;
+  readonly blocks: string;
+  readonly links: string;
+  readonly mode: string;
+  readonly type: 'directory' | 'file';
+}
+
+function treePath(encoded: string): string {
+  if (encoded === '-') return '';
+  if (!/^(?:[a-f0-9]{2})+$/.test(encoded) || encoded.length > 8190) throw new Error('Invalid APFS tree name');
+  const bytes = Buffer.from(encoded, 'hex'), path = bytes.toString('utf8');
+  if (!Buffer.from(path).equals(bytes) || path.split('/').some(part => !part || part === '.' || part === '..'
+    || part.includes('\\') || part.includes('\0'))) throw new Error('Invalid APFS tree path');
+  return path;
+}
+
+/** Native observations carry no authority. Reject an incomplete or malformed frame. */
+export function parseManagedApfsTree(output: string, maximum: number) {
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > 4096 || !output.endsWith('\n')
+    || Buffer.byteLength(output) > 9 * 1024 * 1024) throw new Error('Invalid APFS tree bound');
+  const lines = output.slice(0, -1).split('\n');
+  if (lines.shift() !== 'TREE1') throw new Error('Invalid APFS tree protocol');
+  const end = lines.pop();
+  if (!end || (end !== 'END' && !end.startsWith('BOUND ')) || lines.length === 0 || lines.length > maximum) {
+    throw new Error('Invalid APFS tree completion');
+  }
+  const entries: ManagedApfsTreeEntry[] = [];
+  const names = new Map<string, 'directory' | 'file'>();
+  for (const line of lines) {
+    const fields = line.split(' ');
+    const [device, inode, changeNs, modifiedNs, size, blocks, links, mode, type, encoded] = fields;
+    if (fields.length !== 10 || !device || !inode || !changeNs || !modifiedNs || !size || !blocks || !links || !mode || !encoded
+      || !/^\d+ \d+ -?\d+ -?\d+ \d+ \d+ [1-9]\d* \d+$/.test(fields.slice(0, 8).join(' '))
+      || (type !== 'directory' && type !== 'file') || BigInt(inode) === 0n
+      || [changeNs, modifiedNs].some(value => BigInt(value) < -(1n << 63n) || BigInt(value) >= (1n << 63n))
+      || [device, inode, size, blocks, links].some(value => BigInt(value) >= (1n << 64n))
+      || BigInt(mode) > 0xffffffffn || (BigInt(mode) & 0o170000n) !== (type === 'directory' ? 0o040000n : 0o100000n)
+      || (type === 'file' && links !== '1')) throw new Error('Invalid APFS tree metadata');
+    const path = treePath(encoded);
+    if (names.has(path) || (entries.length === 0) !== (path === '')) throw new Error('Ambiguous APFS tree observation');
+    const parent = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+    if (path && names.get(parent) !== 'directory') throw new Error('APFS tree parent is missing');
+    names.set(path, type);
+    entries.push({ path, device, inode, changeNs, modifiedNs, size, blocks, links, mode, type });
+  }
+  const hint = end === 'END' ? undefined : treePath(end.slice(6));
+  return { entries, complete: end === 'END', hint };
+}
+
+export async function readManagedApfsTree(
+  root: string, identity: { readonly device: string; readonly inode: string }, mount: string, target: string, maximum: number,
+) {
+  if (process.platform !== 'darwin') throw new Error('Managed APFS subtree observation requires macOS');
+  const { stdout } = await execute(binary, ['tree-apfs', root, identity.device, identity.inode, mount, target, String(maximum)],
+    { env: {}, timeout: 10_000, maxBuffer: 9 * 1024 * 1024 });
+  return parseManagedApfsTree(stdout, maximum);
+}
+
+/** Routing hints for oversized unregistered trees; no hint grants eligibility. */
+export async function readManagedApfsChildren(
+  root: string, identity: { readonly device: string; readonly inode: string }, mount: string,
+  target: string, offset: number, maximum: number,
+) {
+  if (process.platform !== 'darwin') throw new Error('Managed APFS child observation requires macOS');
+  if (!Number.isInteger(offset) || offset < 0 || offset > 4096 || !Number.isInteger(maximum) || maximum < 1 || maximum > 256) {
+    throw new Error('Invalid APFS child observation bound');
+  }
+  const { stdout } = await execute(binary, ['children-apfs', root, identity.device, identity.inode, mount, target,
+    String(offset), String(maximum)], { env: {}, timeout: 10_000, maxBuffer: 1024 * 1024 });
+  if (!stdout.endsWith('\n')) throw new Error('Incomplete APFS child observation');
+  const lines = stdout.slice(0, -1).split('\n');
+  const header = /^CHILDREN1 (\d+) ([1-9]\d*) (-?\d+)$/.exec(lines.shift() ?? '');
+  const end = /^(END|MORE|LIMIT) (\d+)$/.exec(lines.pop() ?? '');
+  if (!header?.[1] || !header[2] || !header[3] || !end?.[1] || !end[2] || lines.length > maximum) {
+    throw new Error('Invalid APFS child observation');
+  }
+  const examined = Number(end[2]);
+  if (!Number.isSafeInteger(examined) || examined < lines.length || examined > 4096
+    || (end[1] === 'MORE' && (examined >= 4096 || lines.length !== maximum))
+    || (end[1] === 'LIMIT' && examined !== 4096)) throw new Error('Invalid APFS child continuation');
+  const names = lines.map(line => {
+    const name = treePath(line);
+    if (!name || name.includes('/')) throw new Error('Invalid APFS child name');
+    return name.normalize('NFC');
+  });
+  return { identity: { device: header[1], inode: header[2], changeNs: header[3], type: 'directory' as const },
+    names: [...new Set(names)], examined, more: end[1] !== 'END' };
 }
 
 /** Bind capacity to the same native volume on both sides of the telemetry read. */

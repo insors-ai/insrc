@@ -1,17 +1,171 @@
 import assert from 'node:assert/strict';
 import { constants } from 'node:fs';
-import { mkdir, open, readFile, rename, stat, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, open, readFile, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { createConnection, createServer } from 'node:net';
+import { managedTempSocketPeer } from '../../managed-temp-peer.js';
 import { sampleManagedTempVolume, managedTempMountId } from '../../managed-temp-policy.js';
 import { readRecoveryFile, unlinkRecoveryFile } from '../../managed-temp-recovery-records.js';
 import { readManagedRootPage, acknowledgeManagedRootPage } from '../../managed-temp-discovery.js';
 import { managedTempNativeAt } from '../../../shared/managed-temp-native.js';
-import { readManagedApfsRoot, sampleManagedApfsCapacity } from '../../../shared/managed-temp-apfs.js';
-import { currentManagedTempClock, currentManagedTempOwner, observeManagedTempOwner } from '../../../shared/managed-temp-ownership.js';
+import { readManagedApfsRoot, readManagedApfsTarget, sampleManagedApfsCapacity } from '../../../shared/managed-temp-apfs.js';
+import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../../shared/managed-temp-authority.js';
+import { ManagedTempRemoval } from '../../managed-temp-removal.js';
+import { completeManagedTempTraversalPage, readManagedTempStability, resumeManagedTempTraversal,
+  scanManagedTempSubtree, trackManagedTempStability, writeManagedTempStability } from '../../managed-temp-stability.js';
+import { currentManagedTempClock, currentManagedTempOwner, ManagedTempOwnership, observeManagedTempOwner, TempBusyError } from '../../../shared/managed-temp-ownership.js';
 
 const root = process.argv[2];
 assert.ok(root);
+if (process.argv[3] === 'insensitive') {
+  const identity = await readManagedApfsRoot(root, false);
+  assert.equal(identity.caseSensitive, false);
+  await writeFile(join(root, 'Case'), 'case alias sentinel', { mode: 0o600, flag: 'wx' });
+  assert.equal(await readFile(join(root, 'case'), 'utf8'), 'case alias sentinel');
+  await assert.rejects(readManagedApfsRoot(root));
+  await assert.rejects(readManagedApfsTarget(root, identity, 'Case'));
+  assert.equal(await readFile(join(root, 'Case'), 'utf8'), 'case alias sentinel');
+  process.stdout.write('PASS: APFS case-insensitive roots remain observation-only\n');
+  process.exit(0);
+}
+if (process.argv[3] === 'authority') {
+  const external = process.argv[4];
+  assert.ok(external);
+  assert.equal((await readManagedApfsRoot(root)).caseSensitive, true);
+  const payload = join(root, 'authority-payload'), state = join(external, 'authority-state');
+  const checkout = join(external, 'authority-project');
+  await mkdir(payload, { mode: 0o700 });
+  await mkdir(checkout, { mode: 0o700 });
+  const authority = await initializeManagedTempAuthority(payload, state);
+  const scope = await authority.resolve(checkout);
+  const storage = new ManagedTempOwnership(authority, { leaseMs: 60_000 });
+  const owner = currentManagedTempOwner();
+  let accepted!: (value: Awaited<ReturnType<typeof managedTempSocketPeer>>) => void;
+  let failed!: (error: unknown) => void;
+  const observedPeer = new Promise<Awaited<ReturnType<typeof managedTempSocketPeer>>>((resolve, reject) => {
+    accepted = resolve; failed = reject;
+  });
+  const server = createServer(connection => {
+    managedTempSocketPeer(connection).then(accepted, failed).finally(() => connection.end()).catch(failed);
+  });
+  const socketPath = join(external, 'authority-peer.sock');
+  await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(socketPath, resolve); });
+  const client = createConnection(socketPath);
+  client.once('error', failed);
+  try { assert.deepEqual(await observedPeer, owner); }
+  finally {
+    client.destroy();
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+  const lease = await storage.allocate(scope, 'cache', owner);
+  await writeFile(join(lease.entry.path, 'payload'), 'original payload sentinel', { mode: 0o600 });
+  await storage.release(lease.leaseId, owner);
+  let observation = await storage.observe(scope, lease.entry.id);
+  assert.equal(observation.kind, 'registered');
+  assert.ok(observation.kind === 'registered');
+  assert.equal(observation.protectedEntry, false);
+  const scopeInfo = await stat(scope.root, { bigint: true });
+  const held = await open(scope.root, constants.O_RDONLY | constants.O_DIRECTORY);
+  let observedMount: string;
+  try { observedMount = await managedTempMountId(held.fd); } finally { await held.close(); }
+  const volume = { device: String(scopeInfo.dev), mount: observedMount };
+  const scan = await scanManagedTempSubtree(observation, volume);
+  assert.ok(scan.kind === 'complete');
+  assert.equal(scan.proof.entries.length, 2);
+  assert.equal((await scanManagedTempSubtree(observation, volume, 1)).kind, 'bounded');
+  await writeFile(join(lease.entry.path, 'payload'), 'changed child', { mode: 0o600 });
+  const changed = await scanManagedTempSubtree(observation, volume);
+  assert.ok(changed.kind === 'complete');
+  assert.notEqual(changed.proof.fingerprint, scan.proof.fingerprint);
+  await writeFile(join(lease.entry.path, 'payload'), 'original payload sentinel', { mode: 0o600 });
+  await symlink(external, join(lease.entry.path, 'escape'));
+  observation = await storage.observe(scope, lease.entry.id);
+  assert.ok(observation.kind === 'registered');
+  assert.equal((await scanManagedTempSubtree(observation, volume)).kind, 'uncertain');
+  await rm(join(lease.entry.path, 'escape'));
+  observation = await storage.observe(scope, lease.entry.id);
+  assert.ok(observation.kind === 'registered');
+  const grant = await storage.compareAndClaim(observation);
+  assert.equal(grant.kind, 'granted');
+  assert.ok(grant.kind === 'granted');
+  await assert.rejects(storage.renew(lease.leaseId, owner), TempBusyError);
+  const reopened = new ManagedTempOwnership(await openManagedTempAuthority(state), { leaseMs: 60_000 });
+  assert.equal((await reopened.listCleanupClaims(scope))[0]?.claimId, grant.claimId);
+  await rename(scope.root, scope.root + '.held');
+  await mkdir(scope.root, { mode: 0o700 });
+  await writeFile(join(scope.root, 'substitute'), 'substitute sentinel', { mode: 0o600 });
+  assert.equal((await reopened.observe(scope, lease.entry.id)).kind, 'uncertain');
+  await assert.rejects(reopened.settleClaim(grant.claimId, 'unchanged'));
+  const registry = JSON.parse(await readFile(join(state, 'scopes', scope.projectKey, 'entries.json'), 'utf8'));
+  assert.equal(registry.claims.length, 1);
+  assert.equal(await readFile(join(scope.root, 'substitute'), 'utf8'), 'substitute sentinel');
+  assert.equal(await readFile(join(scope.root + '.held', lease.entry.id, 'payload'), 'utf8'), 'original payload sentinel');
+  await rm(scope.root, { recursive: true }); // Only the exact substitute created by this fixture.
+  await rename(scope.root + '.held', scope.root);
+  await reopened.settleClaim(grant.claimId, 'unchanged');
+
+  const decomposed = 'Cafe\u0301', canonical = decomposed.normalize('NFC');
+  await mkdir(join(scope.root, decomposed), { mode: 0o700 });
+  const alias = await reopened.observe(scope, decomposed);
+  assert.equal(alias.kind, 'proven-absent');
+  assert.ok(alias.kind === 'proven-absent');
+  assert.equal(alias.target, canonical);
+  const aliasGrant = await reopened.compareAndClaim(alias);
+  assert.ok(aliasGrant.kind === 'granted');
+  const sameAlias = await reopened.observe(scope, canonical);
+  assert.ok(sameAlias.kind === 'proven-absent');
+  assert.equal((await reopened.compareAndClaim(sameAlias)).kind, 'protected');
+  assert.equal((await reopened.listCleanupClaims(scope)).length, 1);
+  await reopened.settleClaim(aliasGrant.claimId, 'unchanged');
+  for (const name of ['Case', 'case']) await writeFile(join(scope.root, name), name, { mode: 0o600 });
+  const upper = await reopened.observe(scope, 'Case'), lower = await reopened.observe(scope, 'case');
+  assert.ok(upper.kind === 'proven-absent' && lower.kind === 'proven-absent');
+  assert.notEqual(upper.identity.inode, lower.identity.inode);
+  await symlink(external, join(scope.root, 'escape'));
+  assert.equal((await reopened.observe(scope, 'escape')).kind, 'uncertain');
+  await link(join(scope.root, 'Case'), join(scope.root, 'hard-link'));
+  assert.equal((await reopened.observe(scope, 'hard-link')).kind, 'uncertain');
+  const evidence = await reopened.allocate(scope, 'evidence', owner);
+  await reopened.pin(scope, evidence.entry.id, owner);
+  await reopened.release(evidence.leaseId, owner);
+  const pinned = await reopened.observe(scope, evidence.entry.id);
+  assert.ok(pinned.kind === 'registered');
+  assert.equal((await reopened.compareAndClaim(pinned)).kind, 'protected');
+  await mkdir(join(scope.root, 'oversized'), { mode: 0o700 });
+  for (let index = 0; index < 70; ++index) {
+    await writeFile(join(scope.root, 'oversized', `child-${index}`), '', { mode: 0o600 });
+  }
+  const oversized = await reopened.observe(scope, 'oversized');
+  assert.ok(oversized.kind === 'proven-absent');
+  const limited = await scanManagedTempSubtree(oversized, volume, 10);
+  assert.equal(limited.kind, 'bounded');
+  let checkpoint = await readManagedTempStability(state, volume);
+  assert.equal(trackManagedTempStability(checkpoint, scope.projectKey, oversized.target, limited).kind, 'protected');
+  assert.equal(checkpoint.endpoints.length, 0);
+  const children: string[] = [];
+  for (const size of [32, 32, 6]) {
+    const page = await resumeManagedTempTraversal(checkpoint, oversized);
+    assert.equal(page.targets.length, size);
+    children.push(...page.targets);
+    completeManagedTempTraversalPage(checkpoint, page);
+    await writeManagedTempStability(state, checkpoint);
+    checkpoint = await readManagedTempStability(state, volume);
+  }
+  assert.equal(new Set(children).size, 70);
+  assert.equal(checkpoint.endpoints.length, 0);
+  assert.equal(checkpoint.traversal[0]?.status, 'split');
+  process.stdout.write('PASS: native APFS subtree bounds and child pages preserve independent stability eligibility\n');
+  const scopeIdentity = await stat(scope.root, { bigint: true });
+  const directory = await open(scope.root, constants.O_RDONLY | constants.O_DIRECTORY);
+  let mount: string;
+  try { mount = await managedTempMountId(directory.fd); } finally { await directory.close(); }
+  const remover = new ManagedTempRemoval(authority);
+  assert.equal(await remover.available(scope, { device: String(scopeIdentity.dev), inode: String(scopeIdentity.ino) }, mount), false);
+  assert.equal(await remover.priorActorDrained(), false);
+  process.stdout.write('PASS: native APFS authority preserves aliases, claims, pins and replacement fences\n');
+  process.exit(0);
+}
 if (process.argv[3]?.startsWith('discovery-')) {
   const state = process.argv[4];
   assert.ok(state);

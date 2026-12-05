@@ -10,19 +10,26 @@ static int control_parent(struct stat *parent) {
 }
 
 static int64_t control_nanos(struct timespec value) {
- return (int64_t)value.tv_sec * INT64_C(1000000000) + value.tv_nsec;
+ return (int64_t)((__int128)value.tv_sec * INT64_C(1000000000) + value.tv_nsec);
+}
+
+static int control_time_valid(struct timespec value) {
+ __int128 nanos = (__int128)value.tv_sec * INT64_C(1000000000) + value.tv_nsec;
+ return value.tv_nsec >= 0 && value.tv_nsec < 1000000000L && nanos >= INT64_MIN && nanos <= INT64_MAX;
 }
 
 static int control_member(const struct stat *parent, const struct stat *file, size_t limit) {
  return S_ISREG(file->st_mode) && file->st_uid == getuid() && !(file->st_mode & 077)
-  && file->st_dev == parent->st_dev && file->st_nlink == 1 && file->st_size >= 0 && (uint64_t)file->st_size <= limit;
+  && file->st_dev == parent->st_dev && file->st_nlink == 1 && file->st_size >= 0 && (uint64_t)file->st_size <= limit
+  && control_time_valid(file->st_ctimespec) && control_time_valid(file->st_mtimespec);
 }
 
 static int control_unchanged(const struct stat *before, const struct stat *after) {
  return before->st_dev == after->st_dev && before->st_ino == after->st_ino
   && before->st_mode == after->st_mode && before->st_uid == after->st_uid && before->st_nlink == after->st_nlink
-  && before->st_size == after->st_size && control_nanos(before->st_ctimespec) == control_nanos(after->st_ctimespec)
-  && control_nanos(before->st_mtimespec) == control_nanos(after->st_mtimespec);
+  && before->st_size == after->st_size && before->st_ctimespec.tv_sec == after->st_ctimespec.tv_sec
+  && before->st_ctimespec.tv_nsec == after->st_ctimespec.tv_nsec
+  && before->st_mtimespec.tv_sec == after->st_mtimespec.tv_sec && before->st_mtimespec.tv_nsec == after->st_mtimespec.tv_nsec;
 }
 
 static int control_read(const char *name, const char *maximum) {

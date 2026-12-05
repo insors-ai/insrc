@@ -14,6 +14,7 @@ import { acquireRunFileGuard, runFileGuardConflict } from './daemon-run-files.js
 import type { RunFileGuard } from './daemon-run-files.js';
 import type { ManagedTempAuthority, ManagedTempScope, ManagedTempScopeDiscovery } from './managed-temp-authority.js';
 import { managedExt4Uuid, readManagedExt4Root } from './managed-temp-ext4.js';
+import { readManagedApfsTarget } from './managed-temp-apfs.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectKey = /^[a-f0-9]{64}$/;
@@ -399,6 +400,7 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     };
     if (new Set(result.entries.map(entry => entry.id)).size !== result.entries.length
       || new Set(result.claims.map(claim => claim.id)).size !== result.claims.length
+      || (process.platform === 'darwin' && result.claims.some(claim => claim.target !== claim.target.normalize('NFC')))
       || result.entries.some(entry => (entry.state === 'released' || entry.state === 'orphaned') !== (entry.inactiveAt !== null)
         || (entry.inactiveObservation !== undefined
           && (entry.inactiveAt === null || entry.inactiveObservation.boot === entry.inactiveAt.boot))
@@ -817,7 +819,9 @@ export class ManagedTempOwnership {
   }
 
   async #targetIdentity(registry: Registry, target: RelativeTarget) {
-    const identity = await candidateIdentity(registry, target, this.#readMounts());
+    const identity = process.platform === 'darwin'
+      ? await readManagedApfsTarget(registry.scope.root, { device: registry.rootDevice, inode: registry.rootInode }, target)
+      : await candidateIdentity(registry, target, this.#readMounts());
     const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4);
     await verifyRegistryRoot(registry, this.authority.stateDirectory, pin.rootDevice, pin.rootInode);
     if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
@@ -827,6 +831,7 @@ export class ManagedTempOwnership {
   }
 
   async #observeTarget(registry: Registry, target: RelativeTarget): Promise<EligibilityObservation> {
+    if (process.platform === 'darwin') target = target.normalize('NFC');
     if (registry.version === 4 && overlaps('lost+found', target)) {
       return { kind: 'uncertain', reason: 'Ext4 recovery directory is reserved' };
     }

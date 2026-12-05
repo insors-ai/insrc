@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { managedApfsCapacity, parseManagedApfsRoot } from '../managed-temp-apfs.js';
+import { managedApfsCapacity, parseManagedApfsRoot, parseManagedApfsTree } from '../managed-temp-apfs.js';
 import { managedTempVolumeUsage } from '../../daemon/managed-temp-policy.js';
 
 const volumeUuid = '81f8eed5-5243-41da-93b0-448a0243d450';
 const containerUuid = '1a6cb6f0-7399-4ddf-8286-2cd9e323d74a';
-const wire = `APFS1 ${volumeUuid} 16777236 2 16777236 26 0 4096 1000 900 900\n/dev/disk6s1\0/private/scope\0`;
+const wire = `APFS2 ${volumeUuid} 16777236 2 16777236 26 0 4096 1000 900 900 1\n/dev/disk6s1\0/private/scope\0`;
 const root = parseManagedApfsRoot(wire);
 function catalog(used = 10, quota = 100, free = 900) {
   return { Containers: [{ APFSContainerUUID: containerUuid, CapacityCeiling: 1000, CapacityFree: free, Volumes: [
@@ -96,8 +96,38 @@ test('APFS capacity preserves sibling reserves and handles exhausted quota or sh
 test('APFS native observations reject malformed counters, snapshots and trailing data', () => {
   assert.equal(root.device, '16777236');
   assert.equal(root.readOnly, false);
-  for (const changed of [wire + 'extra', wire.replace('APFS1', 'APFS2'), wire.replace('1000 900 900', '1000 900 901'),
+  assert.equal(root.caseSensitive, true);
+  assert.equal(parseManagedApfsRoot(wire.replace('900 900 1\n', '900 900 0\n')).caseSensitive, false);
+  for (const changed of [wire + 'extra', wire.replace('APFS2', 'APFS1'), wire.replace('1000 900 900', '1000 900 901'),
+    wire.replace('900 900 1\n', '900 900 2\n'),
     wire.replace('16777236 26 0', '4294967296 26 0'), wire.replace('/dev/disk6s1', 'snapshot@/dev/disk6s1')]) {
     assert.throws(() => parseManagedApfsRoot(changed));
   }
+});
+
+const treeRoot = `12 2 1000 2000 64 8 2 ${0o040700} directory -\n`;
+const treeFile = `12 3 1001 2001 7 8 1 ${0o100600} file 66696c65\n`;
+
+test('APFS tree frames distinguish complete observations from bounded prefixes', () => {
+  const complete = parseManagedApfsTree(`TREE1\n${treeRoot}${treeFile}END\n`, 2);
+  assert.equal(complete.complete, true);
+  assert.deepEqual(complete.entries.map(item => item.path), ['', 'file']);
+  assert.equal(complete.entries[1]?.blocks, '8');
+  const bounded = parseManagedApfsTree(`TREE1\n${treeRoot}BOUND 66696c65\n`, 1);
+  assert.equal(bounded.complete, false);
+  assert.equal(bounded.hint, 'file');
+  assert.throws(() => parseManagedApfsTree(`TREE1\n${treeRoot}${treeFile}END\n`, 1));
+});
+
+test('APFS tree frames refuse ambiguous paths, missing parents and invalid metadata', () => {
+  const valid = `TREE1\n${treeRoot}${treeFile}END\n`;
+  for (const malformed of [valid.slice(0, -1), valid + 'extra', valid.replace('TREE1', 'TREE2'),
+    `TREE1\n${treeRoot}${treeFile}${treeFile}END\n`, valid.replace('66696c65', '612f62'),
+    valid.replace('66696c65', 'ff'), valid.replace('66696c65', '2e2e'),
+    valid.replace('1001 2001', '9223372036854775808 2001'), valid.replace('7 8 1', '7 8 2'),
+    valid.replace(`file 66696c65`, 'directory 66696c65')]) {
+    assert.throws(() => parseManagedApfsTree(malformed, 4096));
+  }
+  assert.throws(() => parseManagedApfsTree(valid, 0));
+  assert.throws(() => parseManagedApfsTree(valid, 4097));
 });

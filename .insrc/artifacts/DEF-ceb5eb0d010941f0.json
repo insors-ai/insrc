@@ -53,6 +53,15 @@
       "description": "",
       "references": [],
       "attachments": []
+    },
+    "questionResolutions": {
+      "qa30f5285": {
+        "question": "Item a1: It is not stated whether a folder that a language declares as never entered is skipped everywhere in the repository or only inside that language's own projects. To be settled in the high-level design.",
+        "status": "resolved",
+        "choice": "Language-project exclusion",
+        "rationale": "A folder a language declares as never entered is skipped only inside that language's own projects. Where another language shares such a project folder, it may still look inside, and files there that no language claims count as skipped and named, not as unaccounted. A folder of the same name outside the declaring language's projects is not skipped by that rule: unless the ignore rules cover it, the review fails naming its files.",
+        "resolvedAt": "2026-12-05T12:30:23.022Z"
+      }
     }
   },
   "body": {

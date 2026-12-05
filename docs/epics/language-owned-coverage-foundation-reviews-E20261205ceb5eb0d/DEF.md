@@ -6,6 +6,7 @@
 
 **Flavor:** enhancement
 **Seeded from:** `SPEC-ce5d954691441e27`
+**Tracker:** [insors-ai/insrc#531](https://github.com/insors-ai/insrc/issues/531)
 
 Every review should say plainly what it checked and fail, with the reasons, when anything in its scope is not fully covered. This epic lays the shared groundwork: each language decides for itself which files are its own and follows the tools a project really uses, every file in a review must be accounted for, one complete audit runs on a fixed private copy of a stated scope, and one agreed bar says when a language counts as supported. The other tools that need to know about languages stop guessing once the first language is fully built.
 
@@ -402,3 +403,52 @@ The other tools give the same answer about languages as the review does and neve
 
 - Item a1: It is not stated whether a folder that a language declares as never entered is skipped everywhere in the repository or only inside that language's own projects. To be settled in the high-level design.
 - Item a2: Two low-confidence assumptions are unproven: that a language can obtain usable file patterns from a model, and that macOS and Windows Subsystem for Linux 2 sandboxes can meet the Linux guarantees on real machines.
+
+## Resolved questions
+
+- `qa30f5285` — Item a1: It is not stated whether a folder that a language declares as never entered is skipped everywhere in the repository or only inside that language's own projects. To be settled in the high-level design.
+  - **resolved**: Language-project exclusion — A folder a language declares as never entered is skipped only inside that language's own projects. Where another language shares such a project folder, it may still look inside, and files there that no language claims count as skipped and named, not as unaccounted. A folder of the same name outside the declaring language's projects is not skipped by that rule: unless the ignore rules cover it, the review fails naming its files. _(2026-12-05T12:30:23.022Z)_
+
+## Citations
+
+- **[[c1]]** `code` `src/workflow/security-review/dependency-advisories.ts:57-76` — "const MANIFEST_FILES: ReadonlyArray<readonly [string, Manager]> = ["
+- **[[c2]]** `code` `src/daemon/tools/builtins/pkg/index.ts:41-44` — "export type Manager ="
+- **[[c3]]** `code` `src/daemon/steps/build-step/validation-checks.ts:52` — "export type ProjectType = 'node' | 'python' | 'go' | 'rust' | 'jvm' | 'unknown';"
+- **[[c4]]** `code` `src/analyze/explore/test-locate.ts:47-48` — "const TEST_STEM_RX = /^(test_|spec_)|(_test|_spec)$/i;"
+- **[[c5]]** `code` `src/workflow/review-round/evidence-provider.ts:24` — "export type EvidenceProviderCategory = 'secret-scan' | 'sast' | 'dependency-sbom' | 'iac-c"
+- **[[c6]]** `doc` `docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md` — "Unsupported ecosystems or unresolved coverage gaps stop the review."
+- **[[c7]]** `stakeholder` `user confirmation in chat of the converged spec` — "Advisory source: online lookups; only public-registry coordinates are sent"
+- **[[c8]]** `code` `src/indexer/resolver.ts:365-368` — "return EXT_TO_LANG[ext] ?? 'config';"
+- **[[c9]]** `code` `src/workflow/security-review/handle-security-review-step.ts:353` — "const advisoryEvidence = await collectAdvisories(repoPath, targets);"
+- **[[c10]]** `stakeholder` `user statement in chat while defining 'private package'` — "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+- **[[c11]]** `stakeholder` `user decision in chat on git-URL dependencies and private proxies` — "I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code"
+- **[[c12]]** `stakeholder` `user decision in chat on when the stop is enforced` — "go with option 1"
+- **[[c13]]** `stakeholder` `user decision in chat that the security review needs no legacy support` — "review is disabled, no one calls the security review till the review orchestration is built"
+- **[[c14]]** `stakeholder` `user direction in chat on the review scope` — "a security review needs to have a defined scope, maybe setup a temp working tree if required"
+- **[[c15]]** `stakeholder` `user direction in chat on indexing` — "the code changeed in the working branch should already be indexed"
+- **[[c16]]** `doc` `docs/plans/language-coverage-decisions.md:26` — "**Uncommitted lockfiles** are read only when the request names them."
+- **[[c17]]** `doc` `docs/plans/language-coverage-decisions.md:32` — "**`.gitignore` decides what is skipped:**"
+- **[[c18]]** `doc` `docs/plans/language-coverage-decisions.md:62` — "**Private name patterns.**"
+- **[[c19]]** `doc` `docs/plans/language-coverage-decisions.md:71` — "**Cancellable.**"
+- **[[c20]]** `doc` `docs/plans/language-coverage-decisions.md:77` — "A language is declared complete only when every acceptance case passed"
+- **[[c21]]** `doc` `docs/plans/language-coverage-decisions.md:50` — "**Platforms:** Linux, macOS and WSL2."
+- **[[c23]]** `doc` `docs/plans/language-coverage-decisions.md:171` — "**Unknown file format versions are refused:**"
+- **[[c24]]** `doc` `docs/plans/language-coverage-decisions.md:177` — "**Default commands depend on the tool version:**"
+- **[[c25]]** `doc` `docs/plans/language-coverage-decisions.md:191` — "**Which names look like a lockfile (2026-12-05):**"
+- **[[c26]]** `doc` `docs/plans/language-coverage-decisions.md:198` — "**The review framework takes no language decisions:**"
+- **[[c27]]** `doc` `docs/plans/language-coverage-decisions.md:204` — "**The search regexes find file paths, and follow the installed tools:**"
+- **[[c28]]** `doc` `docs/plans/language-coverage-decisions.md:210` — "**How a handler inspects tools:**"
+- **[[c29]]** `doc` `docs/plans/language-coverage-decisions.md:216` — "**Pattern groups with defaults:**"
+- **[[c30]]** `doc` `docs/plans/language-coverage-decisions.md:222` — "**Files that would drop out hold the review:**"
+- **[[c31]]** `doc` `docs/plans/language-coverage-decisions.md:227` — "**Generated patterns are kept per repository, for a set of languages:**"
+- **[[c32]]** `doc` `docs/plans/language-coverage-decisions.md:235` — "**Each language builds its own generation prompt:**"
+- **[[c33]]** `doc` `docs/plans/language-coverage-decisions.md:241` — "**A language that is not fully supported is an error:**"
+- **[[c34]]** `doc` `docs/plans/language-coverage-decisions.md:247` — "**Every file must be accounted for:**"
+- **[[c35]]** `doc` `docs/plans/language-coverage-decisions.md:254` — "**Languages sharing a folder:**"
+- **[[c36]]** `doc` `docs/plans/language-coverage-decisions.md:258` — "**The build gate follows the same rule:**"
+- **[[c37]]** `doc` `docs/plans/language-coverage-decisions.md:263` — "**Analyzer and package tool:**"
+- **[[c39]]** `code` `src/workflow/security-review/content-identity.ts:100` — "export async function computeContentIdentity(repoPath: string, targets: ReviewTargets): Pr"
+- **[[c40]]** `code` `src/workflow/security-review/security-round-hooks.ts:85` — "{ cwd: repoPath, deadlineMs: 10 * 60_000, capabilityPolicy: 'strict-read-analyze'"
+- **[[c41]]** `code` `src/workflow/language-coverage/registry.ts:19` — "export const SHIPPED_LANGUAGE_UNITS: readonly LanguageUnit[] = Object.freeze([]);"
+- **[[c42]]** `stakeholder` `user confirmation in chat of the unresolved-version, narrowed-targets and marker-catalogue choices` — "yes, start with a new define. delete any redundant/superceded artifacts"
+- **[[c43]]** `doc` `docs/plans/language-coverage-decisions.md:276` — "**Folders never entered:** (option A) only the source-control folders stay shared; each"

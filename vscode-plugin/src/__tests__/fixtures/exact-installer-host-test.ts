@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 
 interface ExactIdeSpec {
-  home: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
+  home: string; userHome: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
   phase: 'install' | 'upgrade'; packageVersion: string; scriptSha256: string;
   source: { repository: string; branch: string }; previous: string; candidate: string; readinessMs: number; installOllama: boolean;
 }
@@ -18,7 +18,8 @@ interface ExactIdeSpec {
  * and reads the production manager's public installation observation. */
 export async function run() {
   const spec = JSON.parse(readFileSync(process.env['INSRC_EXACT_IDE_SCENARIO']!, 'utf8')) as ExactIdeSpec;
-  const progress = (detail: string) => process.stdout.write('insrc desktop test: ' + detail + '\n');
+  process.env['HOME'] = spec.userHome;
+  const progress = (detail: string) => console.info('insrc desktop test: ' + detail);
   progress('observing installed package for ' + spec.phase);
   const sleepUntil = async <T>(read: () => T | Promise<T>, message: string): Promise<NonNullable<T>> => {
     const end = performance.now() + spec.readinessMs;

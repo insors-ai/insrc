@@ -159,7 +159,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const phase = endpoint === 'predecessor' ? 'install' : 'upgrade';
       const output = join(project, surface + '-' + phase + '-result.json');
       const spec = { exactPhase: true, phase, project, cwd: project, home: location.home, output, scriptSha256: pkg.scriptSha256,
-        installationId: location.installationId, mode, source: inventory.source,
+        installationId: location.installationId, mode, source: inventory.source, userHome,
         endpoint: location.daemonEndpoint.address, packageVersion: pkg.version, previous: predecessor.releaseId,
         candidate: expected.releaseId, readinessMs: run.budgets.fileMs, installOllama,
         deliveryAnswers: [mode, mode === 'dev' ? inventory.source.repository : 'insors-ai/insrc',
@@ -169,7 +169,11 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
       let report;
       if (surface === 'vscode') {
-        const shell = { ...isolatedEnv, ELECTRON_RUN_AS_NODE: undefined, VSCODE_IPC_HOOK_CLI: undefined, NODE_OPTIONS: undefined, NODE_PATH: undefined };
+        // Electron resolves its macOS login session before it starts the
+        // extension test. Keep that environment and isolate the test host
+        // separately from the editor's native startup.
+        const editorEnv = process.platform === 'darwin' ? env : isolatedEnv;
+        const shell = { ...editorEnv, ELECTRON_RUN_AS_NODE: undefined, VSCODE_IPC_HOOK_CLI: undefined, NODE_OPTIONS: undefined, NODE_PATH: undefined };
         await execute(run, commands, native.cli, [...extensionProfile, '--install-extension', pkg.path, '--force'], shell,
           project, join(evidenceRoot, 'vsix-' + phase + '.manager.log'));
         try {

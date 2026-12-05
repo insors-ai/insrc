@@ -1,0 +1,161 @@
+"""Disposable native broker exercise. Invoked as root by the owned guest fixture."""
+import json
+import os
+import plistlib
+import signal
+import subprocess
+import time
+import uuid
+
+root = os.environ['INSRC_APFS_FIXTURE_ROOT']
+probe = root + '/probe'
+key = uuid.uuid4().hex * 2
+writer = root + '/' + key
+state = root + '/state'
+uid = int(subprocess.check_output(['/usr/bin/id', '-u', 'subho']))
+gid = int(subprocess.check_output(['/usr/bin/id', '-g', 'subho']))
+for path in [writer, state]:
+    os.mkdir(path, 0o700)
+    os.chown(path, uid, gid)
+
+
+def run(args):
+    return subprocess.run(args, capture_output=True, timeout=30)
+
+
+def info(path):
+    return plistlib.loads(subprocess.check_output(['/usr/sbin/diskutil', 'info', '-plist', path]))
+
+
+container = info(root + '/filler')['APFSContainerReference']
+subprocess.check_call(['/usr/sbin/diskutil', 'apfs', 'addVolume', container, 'APFSX', 'INSRC_T6_BROKER', '-nomount'])
+catalog = plistlib.loads(subprocess.check_output(['/usr/sbin/diskutil', 'apfs', 'list', '-plist', container]))
+created = [item for group in catalog['Containers'] for item in group['Volumes'] if item['Name'] == 'INSRC_T6_BROKER']
+assert len(created) == 1
+device = '/dev/' + created[0]['DeviceIdentifier']
+volume = {'DeviceNode': device, 'VolumeUUID': created[0]['APFSVolumeUUID']}
+os.chmod(device, 0o600)
+os.chmod('/dev/r' + device[5:], 0o600)
+socket = '/private/var/run/insrc/' + str(uid) + '/' + key + '.sock'
+actor = '/private/var/run/insrc/private/' + str(uid) + '-' + key
+service = None
+held = None
+
+
+def client(mode, *args):
+    return run(['/usr/bin/sudo', '-u', 'subho', probe, mode, writer, *args])
+
+
+def start():
+    process = subprocess.Popen([probe, 'serve-apfs', device, volume['VolumeUUID'], writer, state, str(uid), str(gid)], stdout=subprocess.DEVNULL, stderr=None)
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise AssertionError('broker startup refused: ' + str(process.returncode))
+        # A stale socket from the previous owned process is not readiness.
+        result = client('scope-apfs', state)
+        if result.returncode == 0:
+            return process, result.stdout
+        time.sleep(.05)
+    process.kill()
+    process.wait()
+    raise AssertionError('broker startup exceeded its bound')
+
+
+def stop(process):
+    process.send_signal(signal.SIGTERM)
+    process.wait(timeout=5)
+
+
+try:
+    arguments = ['serve-apfs', device, volume['VolumeUUID'], writer, state, str(uid), str(gid)]
+    assert run([root + '/release-probe', *arguments]).returncode == 7
+    assert run(['/usr/bin/sudo', '-u', 'subho', probe, *arguments]).returncode == 7
+    service, initial = start()
+    assert initial.startswith(b'SCOPE1 0 0\nAPFS2 '), initial
+    assert info(writer)['VolumeUUID'] == volume['VolumeUUID']
+    assert run([probe, *arguments]).returncode == 7
+    os.seteuid(uid)
+    with open(writer + '/sentinel', 'wb') as stream:
+        stream.write(b'original payload sentinel')
+    held = os.open(writer + '/sentinel', os.O_RDWR)
+    os.seteuid(0)
+    result = client('freeze-apfs', state)
+    assert result.returncode == 8, (result.returncode, result.stderr)
+    assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
+    assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
+    stop(service)
+    service = None
+    assert run([probe, *arguments]).returncode == 7
+    assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
+    os.close(held)
+    held = None
+    service, recovered_busy = start()
+    assert recovered_busy.startswith(b'SCOPE1 1 0\n'), recovered_busy
+    # Writer-root substitution cannot trick the broker into mounting over or
+    # observing the replacement, and refusal preserves both directories.
+    saved_writer = writer + '-saved'
+    os.rename(writer, saved_writer)
+    os.mkdir(writer, 0o700)
+    os.chown(writer, uid, gid)
+    with open(writer + '/substitute', 'wb') as stream:
+        stream.write(b'substitute sentinel')
+    assert client('scope-apfs', state).returncode != 0
+    assert open(writer + '/substitute', 'rb').read() == b'substitute sentinel'
+    os.unlink(writer + '/substitute')
+    os.rmdir(writer)
+    os.rename(saved_writer, writer)
+    os.rename(state, state + '-saved')
+    os.mkdir(state, 0o700)
+    os.chown(state, uid, gid)
+    assert client('scope-apfs', state).returncode != 0
+    os.rmdir(state)
+    os.rename(state + '-saved', state)
+    os.chmod(device, 0o660)
+    assert client('scope-apfs', state).returncode != 0
+    os.chmod(device, 0o600)
+    assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
+    assert not os.path.exists(writer + '/sentinel')
+    assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/cat', actor + '/sentinel']).returncode != 0
+    view = info(actor)
+    target = client('target-apfs', str(os.stat(actor).st_dev), str(os.stat(actor).st_ino), 'sentinel')
+    assert target.returncode == 0 and target.stdout.startswith(b'TARGET '), target
+    stop(service)
+    service = None
+    # The mounted writer path is empty: stale broker socket must refuse rather
+    # than fall back to an unrelated direct observation of that directory.
+    assert client('probe-apfs').returncode != 0
+    assert not os.path.exists(writer + '/sentinel')
+    # A foreign seal is preserved rather than interpreted as writer permission.
+    seal = '/private/var/db/insrc-managed-temp-apfs/' + str(uid) + '-' + key + '.seal'
+    with open(seal, 'wb') as stream:
+        stream.write(b'UNKNOWN-SEAL\n')
+    assert run([probe, *arguments]).returncode == 7
+    assert open(seal, 'rb').read() == b'UNKNOWN-SEAL\n'
+    assert not os.path.exists(writer + '/sentinel')
+    with open(seal, 'wb') as stream:
+        stream.write(b'APFSFIXTURE1\n')
+    service, recovered = start()
+    assert recovered.startswith(b'SCOPE1 1 0\n'), recovered
+    assert info(actor)['VolumeUUID'] == view['VolumeUUID']
+    assert not os.path.exists(writer + '/sentinel')
+    assert client('thaw-apfs', state).returncode == 0
+    assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
+    assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
+    print('PASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed')
+    print('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload')
+    print(json.dumps({'volumeUuid': volume['VolumeUUID'], 'writer': writer, 'state': state, 'socket': socket, 'actor': actor}))
+finally:
+    os.seteuid(0)
+    if held is not None:
+        os.close(held)
+    if service is not None:
+        stop(service)
+    # Keep durable records as fixture evidence, after the only owned server is
+    # drained. Their random scope cannot be reused by another fixture.
+    for suffix in ['cfg', 'seal', 'lock']:
+        path = '/private/var/db/insrc-managed-temp-apfs/' + str(uid) + '-' + key + '.' + suffix
+        if os.path.exists(path):
+            os.rename(path, root + '/control/broker.' + suffix)
+    if os.path.exists(socket):
+        os.unlink(socket)

@@ -17,7 +17,7 @@ static void target_close(struct apfs_target *target) {
 }
 
 static int target_regular(const struct stat *info) {
- if ((!S_ISREG(info->st_mode) && !S_ISDIR(info->st_mode)) || info->st_uid != getuid()
+ if ((!S_ISREG(info->st_mode) && !S_ISDIR(info->st_mode)) || info->st_uid != observation_uid
   || (S_ISREG(info->st_mode) && info->st_nlink != 1) || info->st_size < 0 || info->st_blocks < 0
   || !control_time_valid(info->st_ctimespec) || !control_time_valid(info->st_mtimespec)) return 0;
 #ifdef SF_FIRMLINK

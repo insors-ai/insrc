@@ -89,6 +89,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   const discovery = await readFile(new URL('managed-temp-removal/discovery.h', base));
   const darwinDiscovery = await readFile(new URL('managed-temp-removal/darwin-discovery.h', base));
   const tree = await readFile(new URL('managed-temp-removal/darwin-tree.h', base));
+  const broker = await readFile(new URL('managed-temp-removal/darwin-broker.h', base));
   const observer = await readFile(new URL('darwin-lifecycle/identity.c', base));
   const bundled = await build({
     entryPoints: [fileURLToPath(new URL('./fixtures/managed-temp-apfs-guest.ts', import.meta.url))],
@@ -96,7 +97,7 @@ test('native APFS sampling distinguishes scope quota and sibling-container exhau
   });
   const output = bundled.outputFiles[0];
   assert.ok(output);
-  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(tree).update(observer).update(output.contents).digest('hex');
+  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(tree).update(broker).update(observer).update(output.contents).digest('hex');
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const script = `set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
@@ -111,6 +112,7 @@ printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/cont
 printf '%s' '${observer.toString('base64')}' | base64 -D > "$fixture/control/observer.c"
 printf '%s' '${Buffer.from(output.contents).toString('base64')}' | base64 -D > "$fixture/work/shared/entry.mjs"
 printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
+printf '%s' '${broker.toString('base64')}' | base64 -D > "$fixture/control/darwin-broker.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/out/bin/insrc-managed-temp-removal"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/observer.c" -o "$fixture/out/bin/insrc-darwin-lifecycle"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_FILLER "$fixture/container.dmg" >/dev/null
@@ -195,6 +197,7 @@ test('native APFS mount handoff refuses retained handles and foreign mounts with
   const discovery = await readFile(new URL('../../native/managed-temp-removal/discovery.h', import.meta.url));
   const darwinDiscovery = await readFile(new URL('../../native/managed-temp-removal/darwin-discovery.h', import.meta.url));
   const tree = await readFile(new URL('../../native/managed-temp-removal/darwin-tree.h', import.meta.url));
+  const broker = await readFile(new URL('../../native/managed-temp-removal/darwin-broker.h', import.meta.url));
   const evidence = await guestScript(`set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
 chmod 755 "$fixture"
@@ -206,6 +209,7 @@ printf '%s' '${control.toString('base64')}' | base64 -D > "$fixture/control/darw
 printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/discovery.h"
 printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
 printf '%s' '${tree.toString('base64')}' | base64 -D > "$fixture/control/darwin-tree.h"
+printf '%s' '${broker.toString('base64')}' | base64 -D > "$fixture/control/darwin-broker.h"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/probe"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_CONTAINER "$fixture/scope.dmg" >/dev/null
 hdiutil attach -nobrowse -owners on -mountpoint "$fixture/writer" -plist "$fixture/scope.dmg" > "$fixture/control/attach.plist"
@@ -224,7 +228,7 @@ hdiutil attach -nobrowse -owners on -mountpoint "$fixture/foreign" -plist "$fixt
 foreign_device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/foreign-attach.plist")
 export INSRC_APFS_FIXTURE_ROOT="$fixture"
 /usr/bin/python3 - <<'PY'
-import os,subprocess,plistlib,json,mmap
+import os,subprocess,plistlib,json,mmap,ctypes
 root=os.environ['INSRC_APFS_FIXTURE_ROOT'];writer=root+'/writer';actor=root+'/private/actor';foreign=root+'/foreign'
 def run(args):return subprocess.run(args,capture_output=True,text=True)
 def info(path):return plistlib.loads(subprocess.check_output(['/usr/sbin/diskutil','info','-plist',path]))
@@ -241,6 +245,12 @@ os.close(directory)
 os.seteuid(uid);mapped_file=os.open(writer+'/original',os.O_RDWR)
 mapping=mmap.mmap(mapped_file,0,access=mmap.ACCESS_WRITE);os.close(mapped_file);os.seteuid(0)
 assert run(['/sbin/umount',writer]).returncode!=0
+address=ctypes.addressof(ctypes.c_char.from_buffer(mapping))
+protect=ctypes.CDLL(None,use_errno=True).mprotect
+protect.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_int]
+assert protect(address,len(mapping),1)==0
+assert run(['/sbin/umount',writer]).returncode!=0
+assert protect(address,len(mapping),3)==0
 mapping[0:1]=b'o';mapping.flush();mapping.close()
 assert run(['/sbin/umount',writer]).returncode==0
 assert run(['/sbin/mount_apfs','-o','owners,nobrowse,nodev,nosuid',device,actor]).returncode==0
@@ -276,4 +286,39 @@ shasum -a 256 "$fixture/probe"
 `);
   t.diagnostic(evidence);
   assert.ok(evidence.includes('PASS: Darwin mutation remains disabled'));
+});
+
+test('native APFS broker retains a private seal across interruption without enabling cleanup', {
+  skip: socket === undefined ? 'requires an explicitly selected native macOS guest agent' : false,
+  timeout: 180_000,
+}, async t => {
+  const base = new URL('../../native/managed-temp-removal/', import.meta.url);
+  const sources: Array<{ name: string; contents: Buffer }> = [];
+  for (const name of ['darwin.c', 'darwin-control.h', 'discovery.h', 'darwin-discovery.h', 'darwin-tree.h', 'darwin-broker.h']) {
+    sources.push({ name, contents: await readFile(new URL(name, base)) });
+  }
+  const exercise = await readFile(new URL('./fixtures/managed-temp-apfs-broker.py', import.meta.url));
+  const sourceFingerprint = createHash('sha256');
+  for (const source of sources) sourceFingerprint.update(source.name).update(source.contents);
+  sourceFingerprint.update(exercise);
+  const evidence = await guestScript(`set -euo pipefail
+fixture="$INSRC_APFS_FIXTURE_ROOT"
+chmod 755 "$fixture"
+mkdir -p "$fixture/control" "$fixture/filler" "$fixture/staging"
+${sources.map(source => `printf '%s' '${source.contents.toString('base64')}' | base64 -D > "$fixture/control/${source.name}"`).join('\n')}
+printf '%s' '${exercise.toString('base64')}' | base64 -D > "$fixture/control/exercise.py"
+clang -std=c11 -O2 -Wall -Wextra -Werror -DINSRC_MANAGED_TEMP_APFS_FIXTURE=1 "$fixture/control/darwin.c" -o "$fixture/probe"
+clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/darwin.c" -o "$fixture/release-probe"
+hdiutil create -size 2g -fs APFS -volname INSRC_T6_BROKER_CONTAINER "$fixture/container.dmg" >/dev/null
+hdiutil attach -nobrowse -owners on -mountpoint "$fixture/filler" -plist "$fixture/container.dmg" > "$fixture/control/attach.plist"
+device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
+trap 'hdiutil detach "$device" >/dev/null' EXIT
+/usr/bin/python3 "$fixture/control/exercise.py"
+echo "FIXTURE=$fixture"
+echo "SOURCE=${sourceFingerprint.digest('hex')}"
+sw_vers
+shasum -a 256 "$fixture/probe" "$fixture/release-probe"
+`);
+  t.diagnostic(evidence);
+  assert.ok(evidence.includes('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload'));
 });

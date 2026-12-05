@@ -20,6 +20,7 @@
 enum { MUTATION_DISABLED = 7 };
 enum { MAX_REL = 4096 };
 static uint64_t expected_mount;
+static uid_t observation_uid;
 
 static uint64_t mount_id(const struct statfs *volume) {
  return ((uint64_t)(uint32_t)volume->f_fsid.val[0] << 32) | (uint32_t)volume->f_fsid.val[1];
@@ -95,7 +96,7 @@ static int probe(const char *path, int dedicated) {
  uuid_t uuid, rechecked;
  int sensitive = 0, checked_sensitive = 0;
  if (!realpath(path, canonical) || strcmp(path, canonical) || lstat(path, &before) < 0
-  || !S_ISDIR(before.st_mode) || before.st_uid != getuid() || (before.st_mode & 077)) return 3;
+  || !S_ISDIR(before.st_mode) || before.st_uid != observation_uid || (before.st_mode & 077)) return 3;
  int fd = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
  if (fd < 0) return 3;
  int ok = fstat(fd, &held) == 0 && same_root(&before, &held)
@@ -124,8 +125,19 @@ static int probe(const char *path, int dedicated) {
 #define st_mtim st_mtimespec
 #include "discovery.h"
 #include "darwin-tree.h"
+#include "darwin-broker.h"
 
 int main(int argc, char **argv) {
+ observation_uid = getuid();
+ if (argc == 8 && !strcmp(argv[1], "serve-apfs"))
+  return serve_apfs(argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+ if (argc >= 3 && (!strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs")
+  || !strcmp(argv[1], "probe-apfs") || !strcmp(argv[1], "inspect-apfs") || !strcmp(argv[1], "target-apfs")
+  || !strcmp(argv[1], "tree-apfs") || !strcmp(argv[1], "children-apfs"))) {
+  int handled = 0;
+  int result = apfs_client(argc, argv, &handled);
+  if (handled) return result;
+ }
  if ((argc == 5 && (!strcmp(argv[1], "root-generation") || !strcmp(argv[1], "root-identity")))
   || ((argc == 8 || argc == 9) && (!strcmp(argv[1], "root-page") || !strcmp(argv[1], "retirement-page"))))
   return discover_scope(argc, argv);

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 55 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 65 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -238,7 +238,7 @@ Run at 2026-12-05T00:19:03.347Z on commit `61d6aade8`. Tests check: **passed**. 
 
 ## t10
 
-Run at 2026-12-05T04:51:47.851Z on commit `71eb7cfe5`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-05T09:54:18.043Z on commit `3ab583d8b`. Tests check: **passed**. 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: ScratchTypingRegression**
 
@@ -247,6 +247,13 @@ Run at 2026-12-05T04:51:47.851Z on commit `71eb7cfe5`. Tests check: **passed**. 
 | pass | ScratchDeferredCompile: production pane waits for two-second silence with zero main-thread codec work and real durable native proof | `vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts` |
 | pass | ScratchTypingIdleDeadline: full two-second silence composition and presentation retargeting share one deadline | `vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts` |
 | pass | ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation | `vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts` |
+| pass | dated creation native evidence binds current source and raw worker bytes to separate native history | `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` |
+| pass | dated guard native evidence binds current product and driver source to trusted independent history proof | `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` |
+| pass | dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation | `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` |
+| pass | final eleven-task audit binds unique named coverage current qualification and disclosed human exception | `vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts` |
+| pass | production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling | `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` |
+| pass | native observation is context fenced without bringing a window forward or delivering input | `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` |
+| pass | native performance diagnostics cannot use the input action path outside the explicit comparison mode | `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` |
 
 **integration: ScratchTypingCaret**
 
@@ -266,6 +273,8 @@ Run at 2026-12-05T04:51:47.851Z on commit `71eb7cfe5`. Tests check: **passed**. 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | ScratchMappedTypingPresentation: current mapped widgets drive Find copy and explicit Send after trusted typing | `vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts` |
+| pass | ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes | `vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts` |
+| pass | ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout | `vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts` |
 
 **integration: ScratchJournalRecovery**
 
@@ -274,15 +283,34 @@ Run at 2026-12-05T04:51:47.851Z on commit `71eb7cfe5`. Tests check: **passed**. 
 | pass | ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release | `vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts` |
 | pass | ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records | `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` |
 | pass | ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies | `vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts` |
+| pass | native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch | `vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts` | 0 | 3 | 5.4 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 44 | 7.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts` | 0 | 2 | 4.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts` | 0 | 1 | 0.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts` | 0 | 1 | 0.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts` | 0 | 1 | 0.3 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts` | 0 | 3 | 5.1 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts` | 0 | 44 | 7 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts` | 0 | 1 | 0.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts` | 0 | 2 | 0.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts` | 0 | 6 | 0.9 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts` | 0 | 1 | 1.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts` | 0 | 1 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts` | 0 | 1 | 1.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts` | 0 | 2 | 0.8 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts` | 0 | 8 | 1.3 s |  |
 | `vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts` | 0 | 2 | 6.8 s |  |
-| `vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts` | 0 | 3 | 7.9 s |  |
+| `vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts` | 0 | 3 | 8.1 s |  |
+
+## t11
+
+Run at 2026-12-05T10:47:33.630Z on commit `fe8c93fab`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**live: ScratchTypingNativeQualification**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t11/qualification.json; coordinator 7cff56a4-f532-46b4-bbcd-8765bb2ea414 (4 pass, 0 fail/skipped, confirmed closure). Exact 1MiB rich/dense sources, 20 trusted edits each, all 40 profiles, source/asset hashes and native UI checks in final/. Fresh task10 lifecycle/Find/authority compatibility retained only after verifying all275 source hashes unchanged. This private-display live suite requires INSRC_NATIVE_TYPING_TESTS=1 and is reported by builder, not represented as daemon-run.

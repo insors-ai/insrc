@@ -206,6 +206,38 @@ try:
     authority('recover')
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
+    authority('fault-prepare')
+    pause = int(os.environ.get('INSRC_APFS_ACTOR_PAUSE', '5'))
+    assert pause in range(1, 8)
+    with open(state + '/fault-stage.json', 'w') as stream:
+        json.dump(pause, stream)
+    os.chown(state + '/fault-stage.json', uid, gid)
+    os.chmod(state + '/fault-stage.json', 0o600)
+    assert client('pause-apfs', state, str(pause)).returncode == 0
+    actor_client = subprocess.Popen(['/usr/bin/sudo', '-u', 'subho', os.environ['INSRC_APFS_GUEST_NODE'], root + '/work/shared/entry.mjs', root, 'fault-start'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    deadline = time.monotonic() + 15
+    stopped = False
+    while time.monotonic() < deadline:
+        observed, status = os.waitpid(service.pid, os.WNOHANG | os.WUNTRACED)
+        if observed:
+            assert os.WIFSTOPPED(status), 'owned broker exited before the interruption barrier'
+            stopped = True
+            break
+        time.sleep(.01)
+    # Kill and drain the retained broker even if readiness failed. Its process
+    # contains the actor; there is no detached mutation child to outlive it.
+    service.kill()
+    service.wait(timeout=5)
+    service = None
+    output, errors = actor_client.communicate(timeout=10)
+    assert stopped, 'native actor did not reach the explicit unlink barrier'
+    assert actor_client.returncode == 0, output.decode() + errors.decode()
+    service, recovered = start()
+    assert recovered.startswith(b'SCOPE1 1 0\n')
+    authority('fault-recover')
+    remaining_view = writer if pause in [3, 7] else actor
+    assert open(remaining_view + '/sentinel', 'rb').read() == b'original payload sentinel'
+    print('ACTOR_PAUSE=' + str(pause))
     print(json.dumps({'volumeUuid': volume['VolumeUUID'], 'writer': writer, 'state': state, 'socket': socket, 'actor': actor}))
 finally:
     os.seteuid(0)

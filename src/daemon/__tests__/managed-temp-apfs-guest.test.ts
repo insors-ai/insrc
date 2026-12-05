@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createConnection } from 'node:net';
 import { test } from 'node:test';
+import type { TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
@@ -292,10 +293,7 @@ shasum -a 256 "$fixture/probe"
   assert.ok(evidence.includes('PASS: Darwin mutation remains disabled'));
 });
 
-test('native APFS broker retains a private seal across interruption without enabling cleanup', {
-  skip: socket === undefined ? 'requires an explicitly selected native macOS guest agent' : false,
-  timeout: 180_000,
-}, async t => {
+async function brokerFixture(t: TestContext, pause: number): Promise<void> {
   const base = new URL('../../native/managed-temp-removal/', import.meta.url);
   const sources: Array<{ name: string; contents: Buffer }> = [];
   for (const name of ['darwin.c', 'darwin-control.h', 'discovery.h', 'darwin-discovery.h', 'darwin-tree.h', 'darwin-broker.h', 'darwin-batch.h']) {
@@ -327,6 +325,7 @@ hdiutil attach -nobrowse -owners on -mountpoint "$fixture/filler" -plist "$fixtu
 device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
 trap 'hdiutil detach "$device" >/dev/null' EXIT
 export INSRC_APFS_GUEST_NODE='${guestNode}'
+export INSRC_APFS_ACTOR_PAUSE='${pause}'
 /usr/bin/python3 "$fixture/control/exercise.py"
 echo "FIXTURE=$fixture"
 echo "SOURCE=${sourceFingerprint.digest('hex')}"
@@ -335,4 +334,11 @@ shasum -a 256 "$fixture/probe" "$fixture/release-probe"
 `);
   t.diagnostic(evidence);
   assert.ok(evidence.includes('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload'));
-});
+}
+
+for (const pause of [1, 2, 3, 4, 5, 6, 7]) {
+  test(`native APFS broker and actor interruption phase ${pause} preserves authority`, {
+    skip: socket === undefined ? 'requires an explicitly selected native macOS guest agent' : false,
+    timeout: 180_000,
+  }, async t => brokerFixture(t, pause));
+}

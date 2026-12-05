@@ -7,6 +7,15 @@ struct apfs_batch_item { char path[MAX_REL]; struct stat identity; };
 struct apfs_batch_page { size_t length; struct apfs_batch_item items[APFS_BATCH_LIMIT]; };
 struct apfs_batch_seal { char digest[65], target[37], claim[37]; uint64_t inode; int64_t change; };
 
+/* Available only in the separately compiled disposable fixture. The guardian
+ * retains the server PID and kills/drains that exact process at this barrier. */
+static void apfs_batch_pause(struct apfs_scope *scope, unsigned stage) {
+ if (INSRC_MANAGED_TEMP_APFS_FIXTURE && scope->pause == stage) {
+  scope->pause = 0;
+  raise(SIGSTOP);
+ }
+}
+
 static int apfs_exact_uuid(const char *text) {
  uuid_t uuid;
  char canonical[37];
@@ -211,9 +220,13 @@ static int apfs_run_batch(struct apfs_scope *scope, char **argv, int client) {
  if (!phase) {
   if (!apfs_batch_target(root, target, target_inode, &change) || !apfs_batch_absent(root, quarantine)) goto done;
   snprintf(intent, sizeof(intent), "INTENT stage %s\n", digest);
-  if (!apfs_batch_publish(scope, scope->durable, progress, intent, NULL, 1, 0) || !apfs_batch_permitted(scope, client, root)
-   || renameatx_np(root, target, root, quarantine, RENAME_EXCL) < 0 || fsync(root) < 0 || fcntl(root, F_FULLFSYNC) < 0
-   || !apfs_batch_publish(scope, scope->durable, progress, ready, NULL, 1, 0)) goto done;
+  if (!apfs_batch_publish(scope, scope->durable, progress, intent, NULL, 1, 0)) goto done;
+  apfs_batch_pause(scope, 1);
+  if (!apfs_batch_permitted(scope, client, root) || renameatx_np(root, target, root, quarantine, RENAME_EXCL) < 0
+   || fsync(root) < 0 || fcntl(root, F_FULLFSYNC) < 0) goto done;
+  apfs_batch_pause(scope, 2);
+  if (!apfs_batch_publish(scope, scope->durable, progress, ready, NULL, 1, 0)) goto done;
+  apfs_batch_pause(scope, 3);
  } else if (phase != 1 || strcmp(saved, ready)) goto done;
  if (!apfs_batch_absent(root, target) || !apfs_batch_target(root, quarantine, target_inode, NULL)) goto done;
  struct apfs_batch_page *page = calloc(1, sizeof(*page));
@@ -221,18 +234,26 @@ static int apfs_run_batch(struct apfs_scope *scope, char **argv, int client) {
  snprintf(intent, sizeof(intent), "INTENT unlink %s\n", digest);
  ok = apfs_batch_select(root, quarantine, quarantine, 0, page) && page->length
   && apfs_batch_publish(scope, scope->durable, progress, intent, page, 1, 0);
+ if (ok) apfs_batch_pause(scope, 4);
  /* The daemon-visible intent is immutable publication evidence. Recovery
   * advances only the canonical progress in the independent root-owned store. */
  int external_state = apfs_user_record(scope, external, saved, sizeof(saved));
  if (!external_state) ok = ok && apfs_batch_publish(scope, scope->control, external, intent, NULL, 0, 1);
  else ok = ok && external_state == 1 && !strcmp(saved, intent);
- for (size_t i = 0; ok && i < page->length; ++i) ok = apfs_batch_unlink(scope, client, &page->items[i]);
+ for (size_t i = 0; ok && i < page->length; ++i) {
+  ok = apfs_batch_unlink(scope, client, &page->items[i]);
+  if (ok && i == 0) apfs_batch_pause(scope, 5);
+ }
  int final = page->length && !strcmp(page->items[page->length - 1].path, quarantine);
  free(page);
  if (!ok || fsync(root) < 0 || fcntl(root, F_FULLFSYNC) < 0 || !apfs_batch_permitted(scope, client, root)
   || !apfs_batch_absent(root, target)) goto done;
  if (final) {
-  if (apfs_batch_absent(root, quarantine) && apfs_batch_publish(scope, scope->control, receipt, removed, NULL, 0, 1)) result = 0;
+  apfs_batch_pause(scope, 6);
+  if (apfs_batch_absent(root, quarantine) && apfs_batch_publish(scope, scope->control, receipt, removed, NULL, 0, 1)) {
+   apfs_batch_pause(scope, 7);
+   result = 0;
+  }
  } else if (apfs_batch_target(root, quarantine, target_inode, NULL)
   && apfs_batch_publish(scope, scope->durable, progress, ready, NULL, 1, 0)) result = 9;
 done:

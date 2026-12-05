@@ -22,6 +22,7 @@ struct apfs_scope {
  uid_t uid;
  gid_t gid;
  int control, durable, lock, sealed;
+ unsigned pause;
  uint64_t inode, writer_inode, control_inode;
  char uuid[37], writer_uuid[37], control_uuid[37];
  char key[65], actor[MAX_REL], socket[104], config[128], seal[128];
@@ -244,6 +245,12 @@ static int apfs_scope_live(const struct apfs_scope *scope) {
 static int apfs_observe(struct apfs_scope *scope, int argc, char **argv, int client) {
  if (argc < 3 || strcmp(argv[2], scope->writer) || !apfs_scope_live(scope)) return 7;
  const char *active = scope->sealed ? scope->actor : scope->writer;
+ if (INSRC_MANAGED_TEMP_APFS_FIXTURE && argc == 5 && !strcmp(argv[1], "pause-apfs") && !strcmp(argv[3], scope->state)) {
+  uint64_t stage;
+  if (!parse_id(argv[4], &stage) || !stage || stage > 7) return 7;
+  scope->pause = (unsigned)stage;
+  return 0;
+ }
  if (argc == 12 && !strcmp(argv[1], "batch-apfs")) return apfs_run_batch(scope, argv, client);
  if (argc == 5 && !strcmp(argv[1], "settle-apfs") && !strcmp(argv[3], scope->state)) return apfs_settle_batch(scope, argv[4]);
  if (argc == 4 && !strcmp(argv[1], "drain-apfs") && !strcmp(argv[3], scope->state)) return 0;
@@ -318,7 +325,7 @@ static void apfs_handle(struct apfs_scope *scope, int client) {
 static int apfs_client(int argc, char **argv, int *handled) {
  if (argc < 2) { *handled = 0; return 7; }
  int required = !strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs")
-  || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "drain-apfs") || !strcmp(argv[1], "settle-apfs");
+  || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "drain-apfs") || !strcmp(argv[1], "settle-apfs") || !strcmp(argv[1], "pause-apfs");
  char path[104];
  if (argc < 3 || !apfs_socket_path(path, getuid(), argv[2])) { *handled = required; return 7; }
  struct stat socket_info;

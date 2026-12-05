@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../../shared/managed-temp-authority.js';
-import { readManagedApfsScope } from '../../../shared/managed-temp-apfs.js';
+import { readManagedApfsScope, readManagedApfsTarget, readManagedApfsTree } from '../../../shared/managed-temp-apfs.js';
 import { currentManagedTempOwner, ManagedTempOwnership, TempBusyError } from '../../../shared/managed-temp-ownership.js';
-import type { ManagedTempCleanupClaim } from '../../../shared/managed-temp-ownership.js';
+import type { ManagedTempCleanupClaim, RegisteredObservation } from '../../../shared/managed-temp-ownership.js';
 import { ManagedTempRemoval } from '../../managed-temp-removal.js';
 import { sampleManagedTempVolume } from '../../managed-temp-policy.js';
 import { readManagedRootPage } from '../../managed-temp-discovery.js';
@@ -20,6 +20,55 @@ const scope = await authority.resolve(join(fixture, 'project'));
 const storage = new ManagedTempOwnership(authority, { leaseMs: 60_000 });
 if (mode === 'prepare') {
   process.stdout.write(scope.root + '\n');
+} else if (mode.startsWith('fault-')) {
+  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  if (mode === 'fault-prepare') {
+    const owner = currentManagedTempOwner();
+    const lease = await storage.allocate(scope, 'cache', owner);
+    for (let i = 0; i < 4; i++) await writeFile(join(lease.entry.path, `survivor-${i}`), 'interrupted payload sentinel');
+    await storage.release(lease.leaseId, owner);
+    const observation = await storage.observe(scope, lease.entry.id);
+    assert.equal(observation.kind, 'registered');
+    await writeFile(join(state, 'fault-observation.json'), JSON.stringify(observation), { mode: 0o600, flag: 'wx' });
+  } else if (mode === 'fault-start') {
+    const observation = JSON.parse(await readFile(join(state, 'fault-observation.json'), 'utf8')) as RegisteredObservation;
+    const view = await readManagedApfsScope(scope.root, state);
+    const result = await removal.removeRegisteredBatch(observation, view.mount);
+    assert.equal(result.kind, 'unresolved');
+    await writeFile(join(state, 'fault-result.json'), JSON.stringify(result), { mode: 0o600, flag: 'wx' });
+  } else {
+    assert.equal(mode, 'fault-recover');
+    const claims = await storage.listCleanupClaims(scope);
+    const claim = claims[0];
+    assert.ok(claim);
+    assert.equal(claims.length, 1);
+    const stage = Number(await readFile(join(state, 'fault-stage.json'), 'utf8'));
+    const view = await readManagedApfsScope(scope.root, state);
+    assert.equal(view.sealed, true);
+    const target = stage === 1 ? claim.target : claim.quarantineTarget;
+    const before = stage <= 5 ? await readManagedApfsTree(scope.root, view, view.mount, target, 32) : undefined;
+    if (before) assert.equal(before.entries.length, stage === 5 ? 4 : 5);
+    else {
+      assert.equal(await readManagedApfsTarget(scope.root, view, claim.target), undefined);
+      assert.equal(await readManagedApfsTarget(scope.root, view, claim.quarantineTarget), undefined);
+    }
+    assert.equal(await removal.priorActorDrained(), true);
+    const recoverable = stage === 3 || stage === 7;
+    assert.equal((await removal.recover(claim, true)).kind, recoverable ? 'removed' : 'unresolved');
+    if (recoverable) {
+      assert.deepEqual(await storage.listCleanupClaims(scope), []);
+      assert.equal((await readManagedApfsScope(scope.root, state)).sealed, true);
+      assert.deepEqual(await removal.retireSettled(), { retired: 1, faults: [] });
+      assert.equal((await readManagedApfsScope(scope.root, state)).sealed, false);
+      process.stdout.write(`PASS: APFS actor phase ${stage} recovers durable progress or receipt before settlement and retirement\n`);
+    } else {
+      assert.deepEqual(await storage.listCleanupClaims(scope), claims);
+      if (before) assert.deepEqual(await readManagedApfsTree(scope.root, view, view.mount, target, 32), before);
+      await assert.rejects(storage.allocate(scope, 'scratch', currentManagedTempOwner()), TempBusyError);
+      assert.deepEqual(await removal.retireSettled(), { retired: 0, faults: [] });
+      process.stdout.write(`PASS: APFS actor phase ${stage} interruption preserves ambiguous intent, the same claim and every remaining file\n`);
+    }
+  }
 } else if (mode === 'admit') {
   const view = await readManagedApfsScope(scope.root, state);
   assert.equal(view.sealed, false);

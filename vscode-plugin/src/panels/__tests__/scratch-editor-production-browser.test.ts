@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {scratchJournalBootstrap} from './fixtures/scratch-journal-bootstrap.js';
 import { runScratchBrowser } from './fixtures/scratch-browser-runner.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,12 +18,13 @@ test('scratch production browser bundle boots under local CSP with no initial wr
     // Chrome has no vscode-webview scheme. Only resource locations are adapted;
     // the emitted JS/CSS, nonce policy and bootstrap are the production ones.
     let html = scratchEditorHtml({ script: 'vscode-webview://fixture/editor.js', style: 'vscode-webview://fixture/editor.css', cspSource: 'vscode-webview://fixture' }, 'fixture_nonce', 'production');
-    const driver = `
+    const source='# Production\n\nSelected paragraph.\n',digest=createHash('sha256').update(source).digest('hex');
+    const driver = `${scratchJournalBootstrap}
 const frames = [], violations = [];
 document.addEventListener('securitypolicyviolation', e => violations.push(e.violatedDirective));
 window.acquireVsCodeApi = () => ({ postMessage: message => {
-  frames.push(message);
-  if (message.type === 'editor-ready') setTimeout(() => window.dispatchEvent(new MessageEvent('message', {data:{type:'document-state',paneSessionId:'production',version:1,digest:'a'.repeat(64),markdown:'# Production\\n\\nSelected paragraph.\\n',locked:true}})), 0);
+  frames.push(message);if(scratchFixtureJournal(message))return;
+  if (message.type === 'editor-ready') setTimeout(() => window.dispatchEvent(new MessageEvent('message', {data:{type:'document-state',paneSessionId:'production',version:1,digest:${JSON.stringify(digest)},markdown:${JSON.stringify(source)},locked:true}})), 0);
   if (message.type === 'editor-initialized') setTimeout(() => {
     const editor = document.querySelector('.ProseMirror'), range = document.createRange();
     range.selectNodeContents(editor.querySelector('p'));

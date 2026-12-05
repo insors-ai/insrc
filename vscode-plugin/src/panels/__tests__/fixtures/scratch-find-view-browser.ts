@@ -1,4 +1,5 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import type { Crepe } from '@milkdown/crepe';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { Plugin } from '@milkdown/kit/prose/state';
@@ -18,7 +19,7 @@ void(async()=>{
   let session:ScratchFindSession|undefined;
   try {
     const markdown='# release\n\nre**lea**se\n\n'+('release '.repeat(1200))+'\n\n'+Array.from({length:60},(_,i)=>`Paragraph ${i} for scroll and layout.`).join('\n\n')+'\n\n![hidden release](data:image/png;base64,iVBORw0KGgo= "prefix release suffix")\n';
-    await pane.receive({type:'document-state',paneSessionId:'find_view',version:1,digest:'a'.repeat(64),locked:true,markdown});
+    await pane.receive({type:'document-state',paneSessionId:'find_view',version:1,digest:await scratchBrowserDigest(markdown),locked:true,markdown});
     // Fixture-only access to our pane's Crepe instance; no vendor nodeview fields.
     const crepe=Reflect.get(pane,'crepe') as Crepe;ensure(crepe,'Actual pane must initialize');
     const view=crepe.editor.action(ctx=>ctx.get(editorViewCtx)),scrollport=pane['scrollport'];

@@ -1,4 +1,5 @@
-import type {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {scratchFixtureJournalPost} from './scratch-journal-fixture-post.js';
+import type {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {EditorView as CMView} from '@codemirror/view';
 import {scratchBrowserDigest} from './scratch-browser-digest.js';
 import {SCRATCH_NOTE_BYTES} from '../../scratch-editor-protocol.js';
@@ -8,7 +9,7 @@ const wait=async(predicate:()=>boolean,label:string)=>{const until=performance.n
 void(async()=>{
  let scans=0;const NativeWorker=Worker;globalThis.Worker=class extends NativeWorker{override postMessage(message:any,transfer:Transferable[]=[]):void{if(message?.channel==='scratch-find-v1'&&message.kind==='scan')scans++;super.postMessage(message,transfer);}};
  const root=document.createElement('main');document.body.append(root);const frames:any[]=[];
- const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:'rejected_find',post:(message:any)=>frames.push(message)});
+ const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:'rejected_find',post:scratchFixtureJournalPost(message=>frames.push(message),value=>{void pane.receive(value);})});
  try{
   const source='```text\nrelease code\n```\n';await pane.receive({type:'document-state',paneSessionId:'rejected_find',version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
   const view=pane['crepe']!.editor.ctx.get('editorView') as any,doc=view.state.doc;

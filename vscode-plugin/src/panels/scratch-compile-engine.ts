@@ -75,7 +75,8 @@ export function scratchCompileEngine(createCodec: () => Promise<ScratchConfigure
         // No Markdown parse/serialize, full intent/roundtrip, or Doc JSON here.
         send(requestId,'mirrored',{epoch:journal.header.epoch,throughSeq:journal.throughSeq}); return;
       }
-      if (!['compile','recover'].includes(String(message.type)) || !fields(message, [...common,'checkpoint', ...(message.type === 'recover' ? ['format'] : [])])) throw new Error('Unknown compiler operation');
+      if (!['compile','recover'].includes(String(message.type)) || !fields(message, [...common,'checkpoint', ...(message.type === 'recover' ? ['format'] : Object.hasOwn(message,'preferredMarkdown')?['preferredMarkdown']:[])])) throw new Error('Unknown compiler operation');
+      if(Object.hasOwn(message,'preferredMarkdown')&&(typeof message.preferredMarkdown!=='string'||scratchUtf8Bytes(message.preferredMarkdown)>SCRATCH_NOTE_BYTES))throw new Error('Invalid explicit Markdown');
       if (active) throw new Error('Only one compiler job may be active');
       const checkpoint = currentCheckpoint(message.checkpoint), capturedDoc = document!, capturedJournal = journal!, executingCodec = codec;
       if (message.type === 'recover' && !['markdown','plain-text'].includes(String(message.format))) throw new Error('Unknown recovery format');
@@ -104,7 +105,8 @@ export function scratchCompileEngine(createCodec: () => Promise<ScratchConfigure
           }
           send(requestId,'recovered',{checkpoint,format,chunks:ordinal,bytes:bytes.length,checksum}); return;
         }
-        const markdown = preserveScratchEol(capturedJournal.header.markdown, executingCodec.serialize(capturedDoc));
+        const markdown = typeof message.preferredMarkdown==='string'?message.preferredMarkdown:preserveScratchEol(capturedJournal.header.markdown, executingCodec.serialize(capturedDoc));
+        if(message.preferredMarkdown!==undefined){const checked=checkScratchMarkdownEdit(capturedJournal.header.markdown,markdown,executingCodec,capturedDoc);if(!checked.allowed)throw new Error(checked.reason);}
         if (scratchUtf8Bytes(markdown) > SCRATCH_NOTE_BYTES) {
           if (current()) send(requestId,'compiled',{result:{allowed:false,checkpoint,reason:'Compiled note exceeds the rich editor note limit; journal and local text retained.'}});
           else send(requestId,'superseded'); return;

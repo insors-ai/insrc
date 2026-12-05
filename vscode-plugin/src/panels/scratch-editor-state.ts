@@ -63,6 +63,13 @@ export class ScratchRendererState {
     if (header.paneSessionId !== this.paneSessionId || header.startSeq !== this.sequence || header.baseVersion !== this.canonical.version || header.baseDigest !== this.canonical.digest || header.markdown !== this.canonical.markdown) throw new Error('Pending journal base does not match the canonical source');
     this.journal = journal; this.pendingMode = true; this.durableSequence = this.sequence; this.pendingDocument = undefined;
   }
+  checkFrame(value:unknown):void{
+    if(!this.journal||this.frozen||this.journal.check(value)!=='accepted')throw new Error('Pending journal is unavailable or frame is not new');
+  }
+  canCompile(sequence:number,baseVersion:number,baseDigest:string):boolean{
+    return !this.frozen&&!this.inFlight&&this.hasPending&&sequence===this.sequence&&baseVersion===this.canonical.version&&baseDigest===this.canonical.digest;
+  }
+  retargetPendingDoc(before:object,after:object):void{if(this.hasPending&&this.pendingDocument===before)this.pendingDocument=after;}
   /** Reserve identity immediately, with the exact immutable live Doc reference.
    * No Markdown compilation, snapshot hashing or source application occurs. */
   reserve(frame: unknown, document: object): number {

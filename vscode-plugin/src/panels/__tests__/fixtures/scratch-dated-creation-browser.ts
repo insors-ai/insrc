@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import type { EditorView } from '@milkdown/kit/prose/view';
@@ -57,7 +57,13 @@ async function run() {
   const rejected = refused.proposals()[0]!;
   await refused.pane.receive({type:'conflict',paneSessionId:'creation_refused',draftSeq:rejected.draftSeq,message:'qualification refusal'});
   await wait(() => !refused.pane['creating'], 'refused creation released');
-  ensure(refused.pane['state']!.snapshot.markdown === '# Refusal\n' && refused.pane['state']!.markdown === rejected.markdown && !refused.root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')!.hidden, 'complete rejected draft retained');
+  ensure(refused.pane['state']!.snapshot.markdown === '# Refusal\n' && refused.pane['state']!.markdown === rejected.markdown && refused.pane['state']!.capturePendingJournal()?.throughSeq===rejected.draftSeq, 'complete rejected journal retained');
+  ensure(refused.pane['retainedDraft'].hidden,'failure does not expose an older Markdown checkpoint as recovery');refused.pane['recoveryMarkdown'].click();await wait(()=>!refused.pane['retainedDraft'].hidden,'explicit current rejected recovery');
+  ensure(refused.pane['retainedDraft'].value===refused.pane['crepe']!.getMarkdown(),'complete rejected current Doc recovered');
+  const typedLegacy=await make('creation_typed_legacy','# Title\n');
+  typedLegacy.view.dispatch(typedLegacy.view.state.tr.insert(typedLegacy.view.state.doc.content.size,typedLegacy.view.state.schema.nodes['paragraph']!.create(null,typedLegacy.view.state.schema.text('Typed legacy body.'))));
+  typedLegacy.button.click();await wait(()=>typedLegacy.proposals().length===1,'creation first flushes uncompiled legacy typing');await typedLegacy.ack(typedLegacy.proposals()[0]!);
+  await wait(()=>typedLegacy.proposals().length===2,'creation after confirmed legacy typing');const kept=typedLegacy.proposals()[1]!;ensure(kept.markdown.includes('## Undated')&&kept.markdown.includes('Typed legacy body.'),'fresh creation classification preserves new legacy text');await typedLegacy.ack(kept);await wait(()=>!typedLegacy.pane['creating'],'typed legacy creation confirmed');
   return { toolbarIconCreation: true, legacySourceAndHistoryDelivery: true, confirmationFreeze: true, emptyAndIme: true, externalAndRefusal: true, noSaveSend: true, stamp };
  } finally { for (const pane of panes) await pane.dispose(); }
 }

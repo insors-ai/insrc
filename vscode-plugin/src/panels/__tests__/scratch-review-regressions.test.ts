@@ -30,6 +30,6 @@ test('scratch bounds reject local and CodeMirror edits safely and link field pas
     for(const row of data.rejected){assert.equal(row.after,row.before,row.kind);assert.equal(row.afterSequence,row.sequence,row.kind);assert.equal(row.afterDrafts,row.drafts,row.kind);assert.equal(row.failed,false,row.kind);assert.match(row.status,/not inserted/,row.kind);if(row.kind==='code')assert.equal(row.innerAfter,row.innerBefore,'CodeMirror must also revert a rejected edit');}
     assert.deepEqual(data.beforeCancel,{prevented:false,focused:true,visible:true,input:'https://new.test',markdown:data.source,drafts:0});
     assert.equal(data.afterCancel,data.source);assert.deepEqual(data.beforeConfirm,{input:'https://new.test',markdown:data.source,drafts:0});
-    assert.equal(data.afterConfirm,'[Before](https://new.test)\n');assert.equal(data.drafts,1);
+    assert.equal(data.afterConfirm,'[Before](https://new.test)\n');assert.equal(data.drafts,0);assert.equal(data.reserved,1);assert.equal(data.frames,1);assert.equal(data.uncompiled,true);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });

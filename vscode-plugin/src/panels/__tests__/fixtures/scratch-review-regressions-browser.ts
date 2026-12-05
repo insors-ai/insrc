@@ -1,4 +1,5 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { EditorView as CodeMirrorView } from '@codemirror/view';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { linkTooltipAPI } from '@milkdown/kit/component/link-tooltip';
@@ -12,7 +13,7 @@ async function bounds(){
     const pane=new ScratchEditorPane(root,{paneSessionId:id,post:message=>sent.push(message)});
     try {
       const source=kind==='code'?'```text\nBefore\n```\n':'# Before\n';
-      await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:'a'.repeat(64),markdown:source,locked:false});
+      await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
       const crepe=pane['crepe']!,view=crepe.editor.action(ctx=>ctx.get(editorViewCtx));
       if(pending)view.dispatch(view.state.tr.insertText(' retained',2));
       const before=crepe.getMarkdown(),sequence=pane['state']!.draftSeq,drafts=sent.filter(m=>m.type==='draft').length;
@@ -34,7 +35,7 @@ async function run(){
   const pane=new ScratchEditorPane(root,{paneSessionId:'review_link',post:message=>messages.push(message)});
   try {
     const source='[Before](https://old.test)\n';
-    await pane.receive({type:'document-state',paneSessionId:'review_link',version:1,digest:'a'.repeat(64),markdown:source,locked:false});
+    await pane.receive({type:'document-state',paneSessionId:'review_link',version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
     const crepe=pane['crepe']!;
     const open=async()=>{crepe.editor.action(ctx=>ctx.get(linkTooltipAPI.key).addLink(1,7));await frame();};
     const paste=()=>{
@@ -54,7 +55,7 @@ async function run(){
     await open();const confirmed=paste();await frame();
     const beforeConfirm={input:confirmed.input.value,markdown:crepe.getMarkdown(),drafts:messages.filter(m=>m.type==='draft').length};
     confirmed.input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
-    return {rejected,source,beforeCancel,afterCancel,beforeConfirm,afterConfirm:crepe.getMarkdown(),drafts:messages.filter(m=>m.type==='draft'&&m.apply===false).length};
+    return {rejected,source,beforeCancel,afterCancel,beforeConfirm,afterConfirm:crepe.getMarkdown(),drafts:messages.filter(m=>m.type==='draft'&&m.apply===false).length,reserved:pane['state']!.draftSeq,frames:pane['state']!.capturePendingJournal()?.frames.length,uncompiled:pane['state']!.compiledMarkdown===undefined};
   } finally {await pane.dispose();}
 }
 void run().then(result=>{const pre=document.createElement('pre');pre.id='scratch-result';pre.textContent=JSON.stringify(result);document.body.append(pre);}).catch(error=>{const pre=document.createElement('pre');pre.id='scratch-error';pre.textContent=String(error)+'\n'+error?.stack;document.body.append(pre);});

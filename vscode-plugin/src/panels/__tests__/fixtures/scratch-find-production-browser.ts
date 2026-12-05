@@ -1,4 +1,5 @@
-import type {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {scratchFixtureJournalPost} from './scratch-journal-fixture-post.js';
+import type {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {scratchBrowserDigest} from './scratch-browser-digest.js';
 declare const InsrcScratchEditor:{ScratchEditorPane:new(root:HTMLElement,options:any)=>ScratchEditorPane};
 const delay=(ms=16)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -9,7 +10,7 @@ void(async()=>{
  const violations:string[]=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.violatedDirective));
  const make=async(id:string,source:string,locked=true)=>{
   const root=document.createElement('main');document.body.append(root);const frames:any[]=[];
-  const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:id,post:(message:any)=>frames.push(message)});
+  const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:id,post:scratchFixtureJournalPost(message=>frames.push(message),value=>{void pane.receive(value);})});
   await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked});
   ensure(frames.some(m=>m.type==='editor-initialized'&&m.success),'Production initialization: '+root.textContent?.slice(0,600));
   const view=pane['crepe']!.editor.ctx.get('editorView') as any;

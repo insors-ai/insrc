@@ -1,6 +1,6 @@
 import { editorViewCtx } from '@milkdown/kit/core';
 import type { ScratchDraftProposal, ScratchEditorToHost } from '../../scratch-editor-protocol.js';
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { createScratchCrepe } from '../../scratch-editor-webview.js';
 import { scratchMilkdownCodec } from '../../scratch-markdown-milkdown.js';
 import { scratchIntentDigest } from '../../scratch-markdown-codec.js';
@@ -72,9 +72,9 @@ async function run(){
       await pane.receive(ack1);if(pane['candidateProof']!==held)throw new Error('Duplicate old ack consumed current proof');
       await pane.receive({type:'admission-superseded',paneSessionId:'pane-proof',draftSeq:1,editId:'edit_1',baseVersion:2,baseDigest:firstDigest});if(pane['candidateProof']!==held)throw new Error('Ignored cancellation consumed current proof');
       const second=auth(2)!,secondDigest=await digest(second.markdown);await pane.receive({type:'document-state',paneSessionId:'pane-proof',version:3,digest:secondDigest,markdown:second.markdown,locked:false});
-      edit('newer');const visible=pane['state']!.markdown;if(pane['candidateProof']!==held)throw new Error('New typing revoked accepted handoff');
+      edit('newer');const visible=pane['crepe']!.getMarkdown(),pendingDoc=pane['state']!.pendingDoc;if(pane['candidateProof']!==held)throw new Error('New typing revoked accepted handoff');
       await pane.receive({type:'apply-ack',paneSessionId:'pane-proof',draftSeq:2,editId:'edit_2',version:3,digest:secondDigest,markdown:second.markdown});
-      if(pane['state']!.conflicted||pane['state']!.markdown!==visible||!pane['state']!.hasPending||pane['state']!.snapshot.version!==3)throw new Error('Accepted old ack replaced or authorized newer text');
+      if(pane['state']!.conflicted||pane['crepe']!.getMarkdown()!==visible||pane['state']!.pendingDoc!==pendingDoc||!pane['state']!.hasPending||pane['state']!.snapshot.version!==3)throw new Error('Accepted old ack replaced or authorized newer text');
       paneChecks={provisional:true,ignoredDuplicate:true,ignoredCancellation:true,newerTextRetained:true,baseConfirmed:true};
     }finally{pane.dispose();}
     stage='real retired worker and cold full-size base';
@@ -100,8 +100,8 @@ async function run(){
     try{
       const original='# Retained\n';await failurePane.receive({type:'document-state',paneSessionId:'accept-failure',version:1,digest:await digest(original),markdown:original,locked:false});
       refuseAccept=true;failurePane['crepe']!.editor.action(ctx=>{const view=ctx.get(editorViewCtx);view.dispatch(view.state.tr.insertText('staged ',2));});
-      const retained=failurePane['state']!.markdown;await until(()=>failurePane['failed']);
-      if(failureSent.some(m=>m.type==='draft'&&m.apply===true)||failurePane['state']!.snapshot.markdown!==original||failurePane['state']!.markdown!==retained||!failurePane['state']!.hasPending)throw new Error('Failed proof acceptance authorized or discarded text');
+      const retained=failurePane['crepe']!.getMarkdown(),retainedDoc=failurePane['state']!.pendingDoc;if(failurePane['state']!.compiledMarkdown!==undefined)throw Error('Uncompiled input incorrectly reports current Markdown');await until(()=>failurePane['failed']);
+      if(failureSent.some(m=>m.type==='draft'&&m.apply===true)||failurePane['state']!.snapshot.markdown!==original||failurePane['crepe']!.getMarkdown()!==retained||failurePane['state']!.pendingDoc!==retainedDoc||!failurePane['state']!.hasPending)throw new Error('Failed proof acceptance authorized or discarded text');
       acceptanceFailure={noApply:true,canonicalUnchanged:true,draftRetained:true,visibleFailure:failureRoot.textContent!.includes('proof acceptance failed')};if(!acceptanceFailure.visibleFailure)throw new Error('Failure was hidden');
     }finally{refuseAccept=false;failurePane.dispose();}
     return{rows,corpus,violations,paneChecks,retirementChecks,acceptanceFailure};

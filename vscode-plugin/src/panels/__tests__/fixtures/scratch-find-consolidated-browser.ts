@@ -1,5 +1,5 @@
 import {ScratchFindBar} from '../../scratch-find-bar.js';
-import {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {editorViewCtx} from '@milkdown/kit/core';
 import {scratchBrowserDigest} from './scratch-browser-digest.js';
 const wait=async(predicate:()=>boolean)=>{const until=performance.now()+8000;while(!predicate()){if(performance.now()>until)throw Error('Consolidated Find browser deadline');await new Promise(r=>setTimeout(r,10));}};
@@ -17,10 +17,10 @@ void(async()=>{
  // The day pre-reveal adapter is asynchronous. Observe the actual completed
  // reveal, retaining the same current-result/before-next-window boundary.
  find['deps'].observe=event=>{if(event.phase!=='reveal-complete')return;const p=find.current;if(replay||!p?.reveal||!find.isCurrent(p)||find['reveal'])return;
-  const originallyScrolled=window.scrollY;window.scrollTo({top:0,behavior:'instant'});root.querySelector('.ProseMirror p')!.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
-  const before=window.scrollY,revoked=find['reveal']===false,presentationStillRequestsReveal=p.reveal;
+  const scrollport=root.querySelector<HTMLElement>('.scratch-content')!;const originallyScrolled=scrollport.scrollTop;scrollport.scrollTo({top:0,behavior:'instant'});root.querySelector('.ProseMirror p')!.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+  const before=scrollport.scrollTop,revoked=find['reveal']===false,presentationStillRequestsReveal=p.reveal;
   // A readonly refresh in the current-result / before-next-viewport-response window.
-  replay={originallyScrolled,before,after:0,revoked,presentationStillRequestsReveal};pane['setLocked'](false);replay.after=window.scrollY;
+  replay={originallyScrolled,before,after:0,revoked,presentationStillRequestsReveal};pane['setLocked'](false);replay.after=scrollport.scrollTop;
  };
  root.querySelector<HTMLInputElement>('.scratch-find-bar input')!.focus();query.value='alpha';query.dispatchEvent(new Event('input',{bubbles:true}));
  await wait(()=>replay!==undefined);find['deps'].observe=undefined;

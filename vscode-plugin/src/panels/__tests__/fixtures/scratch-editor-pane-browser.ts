@@ -1,5 +1,5 @@
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { ScratchLockPreference } from '../../scratch-editor-lock.js';
 import type { ScratchEditorToHost, ScratchDraftProposal } from '../../scratch-editor-protocol.js';
 import { editorViewCtx } from '@milkdown/kit/core';
@@ -57,7 +57,7 @@ async function run(): Promise<unknown> {
     await first.pane.receive({ type: 'apply-ack', paneSessionId: 'first', draftSeq: old.draftSeq, editId: old.editId, version: 2, digest: await scratchBrowserDigest(old.markdown), markdown: old.markdown });
     for (let i = 0; drafts(first.sent).filter(d => d.apply).length < 2 && i < 1000; i++) await new Promise(resolve => setTimeout(resolve, 10));
     const lateAck = { before, after: first.pane['crepe']!.getMarkdown(), drafts: drafts(first.sent) };
-    await third.pane.receive({ type: 'document-state', paneSessionId: 'third', version: 2, digest: 'c'.repeat(64), markdown: '# Host change\n', locked: true });
+    await third.pane.receive({ type: 'document-state', paneSessionId: 'third', version: 2, digest: await scratchBrowserDigest('# Host change\n'), markdown: '# Host change\n', locked: true });
     const host = { markdown: third.pane['crepe']!.getMarkdown(), drafts: drafts(third.sent) };
     const bad = await create('unsupported', '---\ntitle: keep this\n---\n\n# Original\n');
     const unsupported = { alert: bad.root.querySelector('[role=alert]')?.textContent, fallback: !bad.root.querySelector<HTMLButtonElement>('button[aria-label="Open this file in the text editor"]')!.hidden, drafts: drafts(bad.sent), readonly: bad.pane['crepe']?.readonly };

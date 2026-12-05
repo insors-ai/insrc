@@ -1,4 +1,4 @@
-import {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {editorViewCtx} from '@milkdown/kit/core';
 import {foldEffect} from '@codemirror/language';
 import {EditorView as CMView} from '@codemirror/view';
@@ -22,8 +22,8 @@ void(async()=>{
   cm.dispatch({effects:CMView.scrollIntoView(target,{y:'center'})});await delay(300);
   const request=pane.find.current?.result.requestId;pane.find.viewportChanged();await wait(()=>pane.find.current?.result.requestId>request,'viewport response');await delay(100);
   const probe=()=>{
-   const top=root.querySelector('.scratch-find-bar')!.getBoundingClientRect().bottom;
-   const lines=[...cm.contentDOM.querySelectorAll('.cm-line')].filter(line=>{const rect=line.getBoundingClientRect();return rect.top>=top&&rect.bottom<=innerHeight&&line.textContent?.includes('release');});
+   const clip=root.querySelector('.scratch-content')!.getBoundingClientRect(),top=Math.max(clip.top,root.querySelector('.scratch-find-bar')!.getBoundingClientRect().bottom),bottom=Math.min(clip.bottom,innerHeight);
+   const lines=[...cm.contentDOM.querySelectorAll('.cm-line')].filter(line=>{const rect=line.getBoundingClientRect();return rect.top>=top&&rect.bottom<=bottom&&line.textContent?.includes('release');});
    return {total:pane.find.current?.result.total,viewport:pane.findView.viewport(),visible:cm.visibleRanges,
     visibleMatches:lines.map(line=>line.textContent),highlighted:lines.filter(line=>line.querySelector('.scratch-find-match')?.textContent==='release').map(line=>line.textContent),
     phase:pane.find.state.phase,sourceUnchanged:pane.crepe.getMarkdown()===source};

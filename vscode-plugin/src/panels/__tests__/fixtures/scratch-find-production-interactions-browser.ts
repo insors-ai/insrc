@@ -1,4 +1,5 @@
-import type {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {scratchFixtureJournalPost} from './scratch-journal-fixture-post.js';
+import type {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {EditorView as CMView} from '@codemirror/view';
 import {scratchBrowserDigest} from './scratch-browser-digest.js';
 declare const InsrcScratchEditor:{ScratchEditorPane:new(root:HTMLElement,options:any)=>ScratchEditorPane};
@@ -8,7 +9,7 @@ const ensure=(value:unknown,label:string)=>{if(!value)throw Error(label);};
 const key=(element:Element,key:string,extra:KeyboardEventInit={})=>element.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...extra}));
 void(async()=>{
  const make=async(id:string,source:string,locked:boolean)=>{
-  const root=document.createElement('main');document.body.append(root);const frames:any[]=[];const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:id,post:(m:any)=>frames.push(m)});
+  const root=document.createElement('main');document.body.append(root);const frames:any[]=[];const pane=new InsrcScratchEditor.ScratchEditorPane(root,{paneSessionId:id,post:scratchFixtureJournalPost(message=>frames.push(message),value=>{void pane.receive(value);})});
   await pane.receive({type:'document-state',paneSessionId:id,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked});
   ensure(frames.some(m=>m.type==='editor-initialized'&&m.success),'Real emitted pane initialization');
   const view=pane['crepe']!.editor.ctx.get('editorView') as any,query=root.querySelector<HTMLInputElement>('.scratch-find-bar input')!,bar=root.querySelector<HTMLElement>('.scratch-find-bar')!;

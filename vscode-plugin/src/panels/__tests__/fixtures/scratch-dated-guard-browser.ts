@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { syncHeadingIdPlugin } from '@milkdown/kit/preset/commonmark';
@@ -42,16 +42,16 @@ async function run() {
     first.view.dispatch(first.view.state.tr.setSelection(TextSelection.create(first.view.state.doc, stamp.headerTo + 2)));
     ensure(first.drafts().length === beforeSelection, 'selection does not stage'); result['selectionNoop'] = true;
     first.view.dispatch(first.view.state.tr.insertText('A', stamp.headerTo + 2).setMeta(SCRATCH_HOST_TRANSACTION, true));
-    ensure(first.drafts().at(-1)?.apply === false, 'forged host metadata must still stage recovery');
+    ensure(first.pane['state']!.draftSeq===1&&first.pane['state']!.capturePendingJournal()?.frames.length===1&&first.drafts().length===0,'forged host metadata must reserve recovery steps without eager Markdown');
     first.view.dispatch(first.view.state.tr.insertText('B', stamp.headerTo + 3).setMeta(syncHeadingIdPlugin.key(), true));
-    ensure(first.drafts().filter(draft => !draft.apply).length >= 2, 'forged heading-id flag still stages source');
+    ensure(first.pane['state']!.draftSeq===2&&first.pane['state']!.capturePendingJournal()?.frames.length===2,'forged heading-id flag still reserves source');
     first.view.dispatch(first.view.state.tr.split(stamp.headerTo + 4));
     let codeAt = -1;
     first.view.state.doc.descendants((node, at) => { if (node.type.spec.code) codeAt = at; });
     ensure(codeAt >= 0, 'real configured code block');
-    const beforeAttribute = first.drafts().length;
+    const beforeAttribute = first.pane['state']!.draftSeq;
     first.view.dispatch(first.view.state.tr.setNodeAttribute(codeAt, 'language', 'python'));
-    ensure(first.drafts().length > beforeAttribute, 'ordinary body attribute edit stages');
+    ensure(first.pane['state']!.draftSeq===beforeAttribute+1,'ordinary body attribute edit reserves a journal frame');
     first.view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
     ensure(first.view.composing, 'actual PM composition');
     first.view.dispatch(first.view.state.tr.insertText('ime', stamp.headerTo + 2));
@@ -87,8 +87,8 @@ async function run() {
     const history = await create('history'), day = history.shape().days[1]!, entry = day.entries[0]!;
     history.view.dispatch(history.view.state.tr.setSelection(TextSelection.create(history.view.state.doc, entry.from + 1, entry.to - 1)));
     history.view.dispatch(history.view.state.tr.deleteSelection());
-    ensure(!history.pane['state']!.markdown.includes('2026-11-30'), 'last entry deletes its day in same operation');
-    ensure(history.drafts().filter(draft => !draft.apply).length === 1, 'one staged operation');
+    ensure(!history.pane['crepe']!.getMarkdown().includes('2026-11-30'), 'last entry deletes its day in same operation');
+    ensure(history.pane['state']!.draftSeq===1&&history.pane['state']!.capturePendingJournal()?.frames.length===1,'one reserved operation containing the complete deletion');
     await wait(() => history.drafts().some(draft => draft.apply), 'deletion renderer proof');
     const proposal = history.drafts().find(draft => draft.apply)!;
     const deleted = proposal.markdown;
@@ -117,7 +117,7 @@ async function run() {
     })] }));
     const external = source.replace('Legacy', 'Externally delivered legacy');
     await appended.pane.receive({ type: 'document-state', paneSessionId: 'appended', version: 2, digest: await scratchBrowserDigest(external), markdown: external, locked: false });
-    ensure(injected && appended.drafts().some(draft => !draft.apply && draft.markdown.includes('appended-source-proof')), 'genuine-root appended source must stage');
+    ensure(injected&&appended.pane['state']!.hasPending&&appended.pane['state']!.pendingDoc===appended.view.state.doc&&appended.pane['crepe']!.getMarkdown().includes('appended-source-proof'),'genuine-root appended source must reserve its own bounded recovery identity');
     await wait(() => appended.drafts().some(draft => draft.apply), 'appended source independently validates');
     ensure(appended.sent.some(message => message.type === 'validate-draft'), 'appended source host preparation');
     result['genuineRootAppendProved'] = true;

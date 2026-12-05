@@ -44,9 +44,9 @@ test('pinned public editor seams support view-only PM CM folding and precise own
     const output = await runScratchBrowser(chrome,dir), match = /<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(output); assert.ok(match, output.slice(-2000));
     const data = JSON.parse(match[1]!.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'));
     assert.equal(data.outerDocChanges,0); assert.equal(data.modes.length,2);
-    for (const mode of data.modes) { assert.equal(mode.readonly,mode.locked); assert.equal(mode.extensionValue,17); assert.equal(mode.folded,1); assert.equal(mode.unfolded,0); for (const key of ['sameInnerDoc','sameInnerSelection','sameOuterDoc','sameOuterSelection','textUnchanged','nodeDecoration','exactCodeText']) assert.equal(mode[key],true,key); }
+    for (const mode of data.modes) { assert.equal(mode.readonly,mode.locked); assert.equal(mode.extensionValue,17); assert.equal(mode.folded,1); assert.equal(mode.unfolded,0); for (const key of ['sameInnerDoc','sameInnerSelection','sameOuterDoc','sameOuterSelection','textUnchanged','nodeDecoration','exactCodeText']) assert.equal(mode[key],true,key+' '+JSON.stringify(mode)); }
     assert.equal(data.caption.text,'release');
-    for (const key of ['cssHighlight','preciseOverlay','outsideEditor','inert','captionUnchanged','selectionUnchanged','initialized']) assert.equal(data.caption[key],true,key);
+    for (const key of ['cssHighlight','preciseOverlay','outsideEditor','inert','captionUnchanged','selectionUnchanged','initialized']) assert.equal(data.caption[key],true,key+' '+JSON.stringify(data.caption));
     assert.deepEqual(data.caption.unauthorized,[]);
   } finally { rmSync(dir,{recursive:true,force:true}); }
 });

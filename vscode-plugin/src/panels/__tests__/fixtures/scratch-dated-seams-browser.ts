@@ -1,5 +1,6 @@
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
 /** S004/t1 fixed public-API feasibility probe, not the dated-entry feature. */
-import { createScratchCrepe, ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { createScratchCrepe, ScratchEditorPane } from './scratch-pane-fixture.js';
 import { CrepeFeature, type Crepe } from '@milkdown/crepe';
 import { ScratchFindView } from '../../scratch-find-view.js';
 import { projectScratchFind, SCRATCH_FIND } from '../../scratch-find.js';
@@ -156,7 +157,7 @@ async function captionProbe() {
   let layer: ScratchFindView | undefined;
   try {
     const markdown = '# Caption day\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\n![alt](data:image/png;base64,iVBORw0KGgo= "Caption release")\n';
-    await pane.receive({ type: 'document-state', paneSessionId: 'dated_caption_probe', version: 1, digest: 'a'.repeat(64), locked: true, markdown });
+    await pane.receive({ type: 'document-state', paneSessionId: 'dated_caption_probe', version: 1, digest: await scratchBrowserDigest(markdown), locked: true, markdown });
     // Access only our embedding instance, as existing pane fixtures do. All
     // vendor view/schema/transaction operations below use their public APIs.
     const crepe = Reflect.get(pane, 'crepe') as Crepe; ensure(crepe, 'Actual production pane initialized');

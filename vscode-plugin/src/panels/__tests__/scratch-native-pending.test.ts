@@ -9,11 +9,11 @@ import { ScratchRecoveryStore } from '../scratch-editor-recovery.js';
 import { ScratchRendererState } from '../scratch-editor-state.js';
 import { createScratchHostValidator } from '../scratch-validation-host.js';
 import { scratchHostWorkerBytes } from './fixtures/scratch-host-worker-bundle.js';
-import { type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalCheckpoint } from '../scratch-pending-journal.js';
+import { parseScratchJournalFrame,type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalCheckpoint } from '../scratch-pending-journal.js';
 import { parseScratchEditorMessage, type ScratchHostToEditor, type ScratchDraftProposal } from '../scratch-editor-protocol.js';
 const gate=()=>{let resolve!:()=>void;return{promise:new Promise<void>(r=>resolve=r),resolve:()=>resolve()};};
 async function until(check:()=>boolean){const end=Date.now()+5000;while(!check()){assert.ok(Date.now()<end,'controller checkpoint');await new Promise(r=>setTimeout(r,5));}}
-async function fixture(options:{appendGate?:Promise<void>;applyGate?:Promise<void>;dropReceipt?:boolean;admitGate?:Promise<void>}={}){
+async function fixture(options:{appendGate?:Promise<void>;applyGate?:Promise<void>;dropReceipt?:boolean;admitGate?:Promise<void>;ackDeliveryGate?:Promise<void>;beginGate?:Promise<void>}={}){
  const dir=await mkdtemp(join(tmpdir(),'scratch-native-pending-')),uri=pathToFileURL(join(dir,'note.md')).href;
  const store=new ScratchRecoveryStore(join(dir,'recovery'),{windowSessionId:'window'});
  const worker=join(dir,'host.cjs');await writeFile(worker,await scratchHostWorkerBytes());const validator=createScratchHostValidator(worker);await validator.client.ready;
@@ -21,10 +21,10 @@ async function fixture(options:{appendGate?:Promise<void>;applyGate?:Promise<voi
  const messages:ScratchHostToEditor[]=[],drafts:ScratchDraftProposal[]=[],warnings:string[]=[];
  const state=new ScratchRendererState('pane',{...document,digest:scratchDigest(document.markdown)},d=>drafts.push(d));
  const controller=new ScratchDocumentController({read:()=>{reads++;return document;},retainDraft:d=>store.retain(uri,d),draftApplied:async d=>{await store.clearApplied(uri,d);},validation:validator.client,
-  journal:{documentUri:uri,windowSessionId:'window',begin:h=>store.beginJournal(h),append:async f=>{if(options.appendGate)await options.appendGate;return store.appendJournal(f);},release:h=>store.releaseJournal(h),clear:(h,c,owns)=>store.clearAppliedJournal(h,c,owns)},
+  journal:{documentUri:uri,windowSessionId:'window',begin:async h=>{if(options.beginGate)await options.beginGate;return store.beginJournal(h);},append:async f=>{if(options.appendGate)await options.appendGate;return store.appendJournal(f);},release:h=>store.releaseJournal(h),clear:(h,c,owns)=>store.clearAppliedJournal(h,c,owns)},
   admit:async(source,draft,base,identity)=>{validating=true;if(options.admitGate)await options.admitGate;return validator.client.run({source,draft,baseKey:`${base.version}:${base.digest}`,identity});},warn:m=>warnings.push(m),
   applyEdit:async edit=>{applying=true;if(options.applyGate)await options.applyGate;applies++;document={version:document.version+1,markdown:document.markdown.slice(0,edit.start)+edit.text+document.markdown.slice(edit.end)};controller.documentChanged();return true;}});
- controller.addPane('pane',m=>{messages.push(m);if(m.type==='journal-receipt'){state.receipt(m);return !options.dropReceipt;}state.receive(m);},false);
+ controller.addPane('pane',async m=>{messages.push(m);if(m.type==='journal-receipt'){state.receipt(m);return !options.dropReceipt;}state.receive(m);if(m.type==='apply-ack'&&options.ackDeliveryGate)await options.ackDeliveryGate;},false);
  const header:ScratchJournalHeader={type:'journal-open',schemaVersion:2,documentUri:uri,windowSessionId:'window',paneSessionId:'pane',epoch:'epoch',codecFingerprint:'f'.repeat(64),baseVersion:1,baseDigest:scratchDigest(document.markdown),markdown:document.markdown,startSeq:0};
  const identity=()=>{const{type:_,markdown:__,startSeq:___,...identity}=header;return identity;};
  const frame=(sequence:number):ScratchJournalFrame=>({...identity(),type:'journal-frame',fromSeq:sequence-1,toSeq:sequence,editId:`edit_${sequence}`,steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]});
@@ -107,4 +107,34 @@ test('ScratchExplicitFlush: native captured actions refuse immediately when newe
   await f.reserve(2,{});await refused;
   assert.equal(f.applies,0);assert.equal(f.controller.hasPending,true);assert.equal(f.state.compiledMarkdown,undefined);
  }finally{await f.close();}
+});
+
+test('ScratchNativePendingOwnership: rollover frames reserve immediately behind a delivered acknowledgement and persist after detach',async()=>{
+ const delivery=gate(),f=await fixture({ackDeliveryGate:delivery.promise});
+ try{
+  await f.open();const doc1={};await f.reserve(1,doc1);assert.equal(f.state.checkpoint(f.checkpoint(1),doc1,'xA\n'),true);await f.postDraft(f.drafts.shift()!);
+  assert.equal(f.state.authorize(1,1,f.header.baseDigest,scratchDigest('xA\n')),true);await f.postDraft(f.drafts.shift()!);await until(()=>!f.state.hasPending);
+  assert.equal(f.document.markdown,'xA\n');
+  const next={...f.header,epoch:'queued_epoch',startSeq:1,baseVersion:2,baseDigest:scratchDigest(f.document.markdown),markdown:f.document.markdown};f.state.beginPendingEpoch(next);
+  const opening=f.controller.receive('pane',next),{type:_type,markdown:_markdown,startSeq:_startSeq,...identity}=next;
+  const frame:ScratchJournalFrame={...identity,type:'journal-frame',fromSeq:1,toSeq:2,editId:'edit_2',steps:[{stepType:'replace',from:1,to:1,slice:{content:[{type:'text',text:'x'}]}}]};
+  f.state.reserve(frame,{});const saved=f.controller.receive('pane',frame),duplicate=f.controller.receive('pane',frame);
+  assert.equal(f.controller.latestSequence('pane'),2,'opening-epoch reservation is synchronous');assert.equal(f.controller.hasPending,true);assert.equal(f.applies,1);
+  await assert.rejects(f.controller.receive('pane',{...frame,fromSeq:3,toSeq:4,editId:'edit_4'}),/gap/);
+  f.controller.removePane('pane');delivery.resolve();await Promise.all([opening,saved,duplicate]);await f.controller.flush();
+  const recovered=await new ScratchRecoveryStore(f.recoveryPath).listJournals(f.header.documentUri),record=recovered.records.find(r=>r.header.epoch==='queued_epoch');
+  assert.equal(recovered.problems.length,0);assert.ok(record);assert.equal(record.header.markdown,'xA\n');assert.equal(record.durableThroughSeq,2);assert.equal(record.frames.length,1,'duplicate queued frame is inert');assert.deepEqual(record.frames[0],parseScratchJournalFrame(frame));
+  assert.equal(f.document.markdown,'xA\n','uncompiled queued edit never applies');assert.equal(f.controller.hasPending,true,'detached queued text stays pending');
+ }finally{delivery.resolve();await f.close();}
+});
+
+test('opening base IO and queued frames drain before controller disposal releases their recovery ownership',async()=>{
+ const storage=gate(),f=await fixture({beginGate:storage.promise});
+ try{
+  await f.controller.receive('pane',{type:'journal-negotiate',schemaVersion:2,paneSessionId:'pane',codecFingerprint:f.header.codecFingerprint});f.state.beginPendingEpoch(f.header);
+  const opening=f.controller.receive('pane',f.header),frame=f.frame(1);f.state.reserve(frame,{});const saved=f.controller.receive('pane',frame);
+  assert.equal(f.controller.latestSequence('pane'),1);assert.equal(f.controller.hasPending,true);let disposed=false;
+  const closing=f.controller.dispose().then(()=>{disposed=true;});await Promise.resolve();assert.equal(disposed,false,'disposal owns unfinished base and frame IO');storage.resolve();await Promise.all([opening,saved,closing]);
+  const recovered=await new ScratchRecoveryStore(f.recoveryPath).listJournals(f.header.documentUri);assert.equal(recovered.problems.length,0);assert.equal(recovered.records[0]?.durableThroughSeq,1);assert.equal(recovered.records[0]?.frames.length,1);assert.equal(f.document.markdown,'A\n');assert.equal(f.applies,0);
+ }finally{storage.resolve();await f.close();}
 });

@@ -47,6 +47,7 @@ interface Pane {
   journal?: ScratchPendingJournal | undefined;
   journalWrites?: Promise<void> | undefined;
   journalDurable?: number | undefined;
+  openingJournal?: {readonly ledger:ScratchPendingJournal;promise:Promise<void>;readonly frames:Map<number,Promise<void>>} | undefined;
   checkpoint?: ScratchJournalCheckpoint | undefined;
   acknowledgedCheckpoint?: ScratchJournalCheckpoint | undefined;
   latest?: ScratchDraftProposal | undefined;
@@ -83,7 +84,7 @@ export class ScratchDocumentController {
   private journalJobs = 0;
   private detachedPending = false;
   private readonly releases = new Set<Promise<void>>();
-  private paneSequence(pane: Pane): number { return Math.max(pane.latest?.draftSeq ?? 0, pane.journal?.throughSeq ?? 0); }
+  private paneSequence(pane: Pane): number { return Math.max(pane.latest?.draftSeq ?? 0, pane.journal?.throughSeq ?? 0,pane.openingJournal?.ledger.throughSeq??0); }
 
   constructor(private readonly deps: ScratchDocumentControllerDeps) { this.known = this.read(); }
   private read(): ScratchSnapshot { const value = this.deps.read(); return { ...value, digest: scratchDigest(value.markdown) }; }
@@ -135,7 +136,12 @@ export class ScratchDocumentController {
   get snapshot(): ScratchSnapshot { return this.read(); }
 
   private releasePaneJournal(pane: Pane): void {
-    const header=pane.journal?.header,store=this.deps.journal;if(!header||!store)return;
+    const opening=pane.openingJournal,store=this.deps.journal;
+    if(opening&&store){
+      const release=Promise.all([opening.promise.catch(()=>{}),...Array.from(opening.frames.values(),promise=>promise.catch(()=>{}))]).then(()=>store.release(opening.ledger.header)).catch(()=>this.deps.warn('Scratchpad journal memory could not be released; durable recovery retained.'));
+      this.releases.add(release);void release.finally(()=>this.releases.delete(release));
+    }
+    const header=pane.journal?.header;if(!header||!store||opening&&sameScratchJournalIdentity(opening.ledger.header,header))return;
     const release=(pane.journalWrites??Promise.resolve()).catch(()=>{}).then(()=>store.release(header)).catch(()=>this.deps.warn('Scratchpad journal memory could not be released; durable recovery retained.'));
     this.releases.add(release);void release.finally(()=>this.releases.delete(release));
   }
@@ -158,19 +164,45 @@ export class ScratchDocumentController {
     pane.journalWrites=write;void write.catch(()=>{});
     this.receipts=Promise.all([this.receipts,write.catch(()=>{})]).then(()=>{});return write;
   }
-  private async openJournal(pane: Pane, header: ScratchJournalHeader): Promise<void> {
+  /** Accept a bounded next stream before awaiting old acknowledgement/IO tails.
+   * Recovery ownership survives detach; it never authorizes source changes. */
+  private startJournal(pane:Pane,header:ScratchJournalHeader):Promise<void>{
+    const opening=pane.openingJournal;
+    if(opening){
+      if(sameScratchJournalIdentity(opening.ledger.header,header)&&opening.ledger.header.startSeq===header.startSeq&&opening.ledger.header.markdown===header.markdown)return opening.promise;
+      return Promise.reject(new Error('Another journal epoch is opening'));
+    }
+    const cap=pane.capability,store=this.deps.journal,old=pane.journal;
+    if(!cap||!store||this.frozen||pane.failure||header.documentUri!==cap.documentUri||header.windowSessionId!==cap.windowSessionId||header.codecFingerprint!==cap.codecFingerprint||header.baseVersion!==this.known.version||header.baseDigest!==this.known.digest||header.markdown!==this.known.markdown||scratchDigest(header.markdown)!==header.baseDigest||header.startSeq!==this.paneSequence(pane))return Promise.reject(new Error('Journal does not own the canonical base'));
+    if(old&&old.throughSeq>pane.appliedSeq)return Promise.reject(new Error('Cannot replace an unapplied journal epoch'));
+    if(old&&sameScratchJournalIdentity(old.header,header))return this.openJournal(pane,header);
+    const owner={ledger:new ScratchPendingJournal(header),promise:Promise.resolve(),frames:new Map<number,Promise<void>>()};
+    pane.openingJournal=owner;this.journalJobs++;this.notify();
+    owner.promise=this.openJournal(pane,header,owner.ledger).finally(()=>{if(pane.openingJournal===owner)pane.openingJournal=undefined;this.journalJobs--;this.notify();});
+    void owner.promise.catch(()=>{});this.receipts=Promise.all([this.receipts,owner.promise.catch(()=>{})]).then(()=>{});return owner.promise;
+  }
+  private queueJournalFrame(pane:Pane,frame:ScratchJournalFrame):Promise<void>{
+    const opening=pane.openingJournal;if(!opening)return this.appendJournal(pane,frame);
+    if(this.frozen||pane.failure||pane.locked)return Promise.reject(new Error('Pending journal is unavailable or locked'));
+    let status:'accepted'|'duplicate';try{status=opening.ledger.admit(frame);}catch(error){return Promise.reject(error);}
+    if(status==='accepted'){this.cancelPreparations(pane);this.deps.validation?.discardCandidate(false,pane.id);pane.reportedBaseVersion=this.known.version;}this.notify();
+    const previous=opening.frames.get(frame.toSeq);if(previous)return previous;
+    const write=opening.promise.then(()=>this.appendJournal(pane,frame,true));opening.frames.set(frame.toSeq,write);void write.catch(()=>{});
+    this.receipts=Promise.all([this.receipts,write.catch(()=>{})]).then(()=>{});return write;
+  }
+  private async openJournal(pane: Pane, header: ScratchJournalHeader,prepared?:ScratchPendingJournal): Promise<void> {
     if(pane.journalWrites)await pane.journalWrites;
     if(this.inFlight?.pane===pane&&this.worker)await this.worker;
-    if(!pane.attached||this.disposed)throw new Error('Journal pane closed before epoch admission');
+    if(!prepared&&(!pane.attached||this.disposed))throw new Error('Journal pane closed before epoch admission');
     const cap=pane.capability,store=this.deps.journal;
-    if(!cap||!store||this.frozen||pane.failure||header.documentUri!==cap.documentUri||header.windowSessionId!==cap.windowSessionId||header.codecFingerprint!==cap.codecFingerprint||header.baseVersion!==this.known.version||header.baseDigest!==this.known.digest||header.markdown!==this.known.markdown||scratchDigest(header.markdown)!==header.baseDigest||header.startSeq!==this.paneSequence(pane))return Promise.reject(new Error('Journal does not own the canonical base'));
+    if(!store||!prepared&&(!cap||this.frozen||pane.failure||header.documentUri!==cap.documentUri||header.windowSessionId!==cap.windowSessionId||header.codecFingerprint!==cap.codecFingerprint||header.baseVersion!==this.known.version||header.baseDigest!==this.known.digest||header.markdown!==this.known.markdown||scratchDigest(header.markdown)!==header.baseDigest||header.startSeq!==this.paneSequence(pane)))return Promise.reject(new Error('Journal does not own the canonical base'));
     const old=pane.journal;
     if(old&&sameScratchJournalIdentity(old.header,header)){
       if(old.header.startSeq!==header.startSeq||old.header.markdown!==header.markdown)return Promise.reject(new Error('Conflicting journal base'));
       return this.journalWrite(pane,()=>store.begin(header));
     }
-    if(old&&(old.throughSeq>pane.appliedSeq||this.inFlight?.pane===pane||old.throughSeq>old.header.startSeq&&(!pane.acknowledgedCheckpoint||pane.acknowledgedCheckpoint.draftSeq!==old.throughSeq)))return Promise.reject(new Error('Cannot replace an unapplied journal epoch'));
-    pane.journal=new ScratchPendingJournal(header);pane.journalDurable=header.startSeq;
+    if(!prepared&&old&&(old.throughSeq>pane.appliedSeq||this.inFlight?.pane===pane||old.throughSeq>old.header.startSeq&&(!pane.acknowledgedCheckpoint||pane.acknowledgedCheckpoint.draftSeq!==old.throughSeq)))return Promise.reject(new Error('Cannot replace an unapplied journal epoch'));
+    pane.journal=prepared??new ScratchPendingJournal(header);pane.journalDurable=header.startSeq;
     const covered=pane.acknowledgedCheckpoint,ack=pane.ack;
     return this.journalWrite(pane,async()=>{
       const receipt=await store.begin(header);
@@ -181,9 +213,9 @@ export class ScratchDocumentController {
       return receipt;
     });
   }
-  private appendJournal(pane: Pane, frame: ScratchJournalFrame): Promise<void> {
+  private appendJournal(pane: Pane, frame: ScratchJournalFrame, reserved=false): Promise<void> {
     const journal=pane.journal,store=this.deps.journal;
-    if(!journal||!store||this.frozen||pane.locked||pane.failure)return Promise.reject(new Error('Pending journal is unavailable or locked'));
+    if(!journal||!store||!reserved&&(this.frozen||pane.locked||pane.failure))return Promise.reject(new Error('Pending journal is unavailable or locked'));
     let status:'accepted'|'duplicate';
     try{status=journal.admit(frame);}catch(error){return Promise.reject(error);} // reserves ownership synchronously
     if(status==='accepted'){
@@ -196,8 +228,8 @@ export class ScratchDocumentController {
     const message=parseScratchEditorMessage(value),pane=this.panes.get(id);
     if(!pane?.attached||this.disposed||!message||message.paneSessionId!==id)return Promise.reject(new Error('Invalid scratchpad message/session'));
     if(message.type==='journal-negotiate')return this.negotiateJournal(pane,message.codecFingerprint);
-    if(message.type==='journal-open')return this.openJournal(pane,message);
-    if(message.type==='journal-frame')return this.appendJournal(pane,message);
+    if(message.type==='journal-open')return this.startJournal(pane,message);
+    if(message.type==='journal-frame')return this.queueJournalFrame(pane,message);
     if(message.type==='journal-draft'){
       const journal=pane.journal,checkpoint=message.checkpoint;
       if(!journal||!sameScratchJournalIdentity(journal.header,checkpoint)||checkpoint.draftSeq!==journal.throughSeq||checkpoint.draftSeq!==(pane.journalDurable??-1)||checkpoint.admissionVersion!==this.known.version||checkpoint.admissionDigest!==this.known.digest)return Promise.reject(new Error('Compiled checkpoint is not the exact durable reserved generation'));

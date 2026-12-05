@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { EditorView as CMView } from '@codemirror/view';

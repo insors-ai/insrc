@@ -70,15 +70,15 @@ export class ScratchDatedProjection {
     view: () => ({ destroy: () => this.clear() }),
   });
   constructor(private readonly changed: (state: ScratchDatedProjectionState) => void = () => {},
-    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined; mappedBody?: (()=>boolean)|undefined; slice?: ((milliseconds: number) => void) | undefined } = {}) {}
+    private readonly timing: { now?: (() => number) | undefined; delayMs?: number | undefined; mappedBody?: (()=>boolean)|undefined; deferRebuild?:((transaction:Transaction)=>boolean)|undefined; slice?: ((milliseconds: number) => void) | undefined } = {}) {}
   get state(): ScratchDatedProjectionState { return this.value; }
   get mappingReady():boolean{return this.bodyMap!==undefined;}
   /** The single typing-idle owner calls this; mapping starts no second timer. */
-  compact():void{
+  async compact():Promise<void>{
     const document=this.value.document;if(this.stopped||!document)return;
     this.cancel();const generation=++this.version;
     this.value={...this.value,generation};
-    void this.run(document,generation).catch(()=>{
+    await this.run(document,generation).catch(()=>{
       if(!this.stopped&&this.version===generation){this.value={generation,document,shape:undefined,error:'Day sections could not be prepared. All content remains visible.'};this.changed(this.value);}
     });
   }
@@ -98,6 +98,7 @@ export class ScratchDatedProjection {
     this.cancel();
     const generation = ++this.version;
     this.value = { generation, document, shape: undefined }; this.changed(this.value);
+    if(transaction&&this.timing.deferRebuild?.(transaction))return;
     this.timer = setTimeout(() => {
       this.timer = undefined;
       void this.run(document, generation, base, transaction).catch(() => {

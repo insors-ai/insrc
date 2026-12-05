@@ -1,5 +1,5 @@
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { imageBlockConfig } from '@milkdown/kit/component/image-block';
 import { inlineImageConfig } from '@milkdown/kit/component/image-inline';
@@ -81,7 +81,7 @@ async function run() {
     const pendingPane = new ScratchEditorPane(pendingRoot, { paneSessionId: 'pending_asset', post: message => { pendingMessages.push(message); } });
     let finishRead!: (bytes: ArrayBuffer) => void;
     try {
-      await pendingPane.receive({ type: 'document-state', paneSessionId: 'pending_asset', version: 1, digest: 'b'.repeat(64), markdown: '# Pending image\n', locked: false });
+      await pendingPane.receive({ type: 'document-state', paneSessionId: 'pending_asset', version: 1, digest: await scratchBrowserDigest('# Pending image\n'), markdown: '# Pending image\n', locked: false });
       const delayedFile = new File([file], 'delayed.png', { type: 'image/png' });
       Object.defineProperty(delayedFile, 'arrayBuffer', { value: () => new Promise<ArrayBuffer>(resolve => { finishRead = resolve; }) });
       const delayedData = new DataTransfer(); delayedData.items.add(delayedFile);

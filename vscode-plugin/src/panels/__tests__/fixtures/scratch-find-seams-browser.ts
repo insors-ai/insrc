@@ -1,4 +1,5 @@
-import { createScratchCrepe, ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import { createScratchCrepe, ScratchEditorPane } from './scratch-pane-fixture.js';
 import { CrepeFeature } from '@milkdown/crepe';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { $prose } from '@milkdown/kit/utils';
@@ -39,6 +40,9 @@ async function run(): Promise<unknown> {
   try {
     for (const locked of [true, false]) {
       editor.setReadonly(locked);
+      // Mode propagation crosses one microtask to avoid reentering a CM->PM
+      // update, and completes before the next native input task.
+      await Promise.resolve();
       view.dispatch(view.state.tr.setMeta(key, true).setMeta('addToHistory', false));
       const cmDoc = cm.state.doc, cmSelection = cm.state.selection;
       cm.dispatch({ effects: [effect.of(17), foldEffect.of({ from: 5, to: 20 })] });
@@ -56,8 +60,9 @@ async function run(): Promise<unknown> {
   const messages: ScratchEditorToHost[] = [];
   const pane = new ScratchEditorPane(captionRoot, { paneSessionId: 'caption_seam', post: m => messages.push(m) });
   try {
-    await pane.receive({ type: 'document-state', paneSessionId: 'caption_seam', version: 1, digest: 'a'.repeat(64), locked: true,
-      markdown: '![alt](data:image/png;base64,iVBORw0KGgo= "Caption release")\n' });
+    const captionSource='![alt](data:image/png;base64,iVBORw0KGgo= "Caption release")\n';
+    await pane.receive({ type: 'document-state', paneSessionId: 'caption_seam', version: 1, digest: await scratchBrowserDigest(captionSource), locked: true,markdown:captionSource });
+    if(!messages.some(m=>m.type==='editor-initialized'&&m.success))throw Error('Caption initialization: '+JSON.stringify(messages.filter(m=>m.type==='editor-initialized'))+' '+pane['status'].textContent);
     const caption = captionRoot.querySelector<HTMLElement>('.scratch-owned-image figcaption');
     if (!caption || caption.textContent !== 'Caption release' || !caption.firstChild) throw new Error('Actual owned caption did not render');
     const selected = window.getSelection(), anchor = selected?.anchorNode, anchorOffset = selected?.anchorOffset;

@@ -1,3 +1,4 @@
+import {scratchFixtureJournalPost} from './scratch-journal-fixture-post.js';
 import {datedRollbackSources} from './scratch-dated-rollback-source.js';
 import {scratchBrowserDigest} from './scratch-browser-digest.js';
 declare const InsrcScratchEditor:any, RollbackScratchEditor:any, LegacyScratchEditor:any;
@@ -9,7 +10,7 @@ void(async()=>{
  const rows=[];
  for(const [name,library,expected] of [['current',InsrcScratchEditor,true],['rollbackFind',RollbackScratchEditor,true],['oldCodec',LegacyScratchEditor,scenario.oldCodec],['restored',InsrcScratchEditor,true]] as const){
   const root=document.createElement('main'); document.body.append(root);const frames:any[]=[];
-  const pane=new library.ScratchEditorPane(root,{paneSessionId:'rollback_'+scenario.name+'_'+name,post:(message:any)=>frames.push(message)});
+  const pane=new library.ScratchEditorPane(root,{paneSessionId:'rollback_'+scenario.name+'_'+name,post:scratchFixtureJournalPost(message=>frames.push(message),value=>{void pane.receive(value);})});
   try{
    await pane.receive({type:'document-state',paneSessionId:'rollback_'+scenario.name+'_'+name,version:1,digest:await scratchBrowserDigest(scenario.source),markdown:scenario.source,locked:true});
    const initialized=frames.find(m=>m.type==='editor-initialized');

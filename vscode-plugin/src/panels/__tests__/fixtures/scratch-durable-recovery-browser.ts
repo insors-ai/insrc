@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { ScratchRecoveryAssembly, scratchRecoveryPackets } from '../../scratch-recovery-transfer.js';
 void (async () => {
   const records = JSON.parse(document.getElementById('durable-records')!.textContent!);

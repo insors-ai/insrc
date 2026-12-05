@@ -1,10 +1,10 @@
 import {editorViewCtx} from '@milkdown/kit/core';
-import {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {ScratchEditorPane} from './scratch-pane-fixture.js';
 import type {ScratchEditorToHost} from '../../scratch-editor-protocol.js';
 const send=(value:unknown)=>parent.postMessage(value,'*');
 const NativeWorker=Worker;
 let executor:Worker|undefined;
-globalThis.Worker=class extends NativeWorker{constructor(url:string|URL,options?:WorkerOptions){super(url,options);executor=this;this.addEventListener('message',e=>{if(e.data?.type==='configured-held')send({qa:'configured-held'});});}};
+globalThis.Worker=class extends NativeWorker{constructor(url:string|URL,options?:WorkerOptions){super(url,options);this.addEventListener('message',e=>{if(e.data?.type==='configured-held')send({qa:'configured-held'});});}override postMessage(message:any,transfer:Transferable[]=[]){if(message?.type==='validate')executor=this;super.postMessage(message,transfer);}};
 const root=document.createElement('main');document.body.append(root);
 const sent:ScratchEditorToHost[]=[];let changedAt=0;
 const pane=new ScratchEditorPane(root,{paneSessionId:'overlap',post:message=>{sent.push(message);send({message,elapsed:performance.now()-changedAt});}});

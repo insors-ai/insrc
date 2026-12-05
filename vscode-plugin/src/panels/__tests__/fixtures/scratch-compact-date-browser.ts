@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { undoDepth, redoDepth } from '@milkdown/kit/prose/history';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';

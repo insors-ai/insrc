@@ -54,7 +54,7 @@ test('actual configured and independent workers overlap and captured Save waits 
         await until(()=>qa('initialized'),'Real Crepe initialized');outgoing.push({qa:'edit',save:order==='configured-first'});
         await until(()=>hostHeld&&qa('configured-held'),'Both independent production engines reached actual result barriers');
         assert.equal(hostChecks,1);assert.equal(edits,0);assert.equal(auth(),false);assert.equal(saved(),false);
-        const intent=events.find(v=>v.message?.type==='validate-draft');assert.ok(intent);assert.ok(order!=='configured-first'?intent.elapsed>=290:intent.elapsed<300,`Same idle/expedite boundary: ${intent.elapsed}`);
+        const intent=events.find(v=>v.message?.type==='validate-draft');assert.ok(intent);assert.ok(order!=='configured-first'?intent.elapsed>=2000:intent.elapsed<300,`Same idle/expedite boundary: ${intent.elapsed}`);
         if(order==='resumed'){
           outgoing.push({qa:'edit',save:false});await until(()=>events.some(v=>v.qa==='rendered'&&v.seq===2),'Resumed real Crepe render while independent and configured workers are held');const render=events.find(v=>v.qa==='rendered'&&v.seq===2);assert.ok(render.text.includes('changed changed'));assert.equal(edits,0);assert.equal(auth(),false);assert.equal(hostChecks,1);
           Atomics.store(signal,0,1);Atomics.notify(signal,0);outgoing.push({qa:'release'});await until(()=>hostHeld===2&&events.filter(v=>v.qa==='configured-held').length===2,'Latest generation independently reaches both real result barriers');assert.equal(edits,0);assert.equal(auth(),false);Atomics.store(signal,0,1);Atomics.notify(signal,0);outgoing.push({qa:'release'});

@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { scratchBrowserDigest } from './scratch-browser-digest.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
@@ -79,10 +79,11 @@ async function run() {
   ensure(!b.root.querySelector('.scratch-day-status')!.textContent!.includes('repair'), 'repaired source clears owned stale diagnostic');
   b.root.querySelector<HTMLButtonElement>('.scratch-lock-toggle')!.focus(); b.pane['datedView'].toggle(day); await wait(() => b.button(day).getAttribute('aria-expanded') === 'false', 'pre-edit preference');
   const tail = b.shape().undated!.headerTo + 2;
+  const hiddenBefore=b.pane['datedHidden'].ranges.length,hiddenNodes=b.root.querySelectorAll('.scratch-day-hidden').length;
   b.view.dom.dispatchEvent(new CompositionEvent('compositionstart', { bubbles:true, data:'' }));
   b.view.dispatch(b.view.state.tr.insertText('x', tail));
-  ensure(b.pane['datedHidden'].ranges.length === 0 && b.root.querySelectorAll('.scratch-day-hidden').length === 0, 'pending projection removes stale hiding immediately');
-  ensure(!b.root.querySelector<HTMLParagraphElement>('.scratch-day-status')!.hidden && b.root.querySelector('.scratch-day-status')!.textContent!.includes('Preparing day sections'), 'pending day status is visible alongside draft validation');
+  ensure(!!b.pane['dated'].state.mapped&&b.pane['datedHidden'].ranges.length===hiddenBefore&&b.root.querySelectorAll('.scratch-day-hidden').length===hiddenNodes,'safe body mapping keeps exact-Doc hidden intervals and collapse paint');
+  ensure(!b.root.querySelector('.scratch-day-status')!.textContent!.includes('Preparing day sections'),'safe body mapping does not flash a classification placeholder');
   await wait(() => !!b.pane['dated'].state.shape && b.button(day)?.getAttribute('aria-expanded') === 'false', 'surviving pane preference during unrelated composition');
   b.view.dom.dispatchEvent(new CompositionEvent('compositionend', { bubbles:true, data:'' }));
   await wait(() => b.frames.some(frame => frame.type === 'draft' && frame.apply), 'body proof');

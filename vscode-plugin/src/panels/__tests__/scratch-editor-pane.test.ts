@@ -33,7 +33,7 @@ test('scratch pane uses actual Crepe remembered locks and click-only locked sele
     assert.equal(data.lateAck.drafts.length, 4); assert.equal(data.lateAck.drafts[2].apply, false); assert.equal(data.lateAck.drafts[3].apply, true);
     assert.match(data.host.markdown, /Host change/); assert.deepEqual(data.host.drafts, []);
     assert.equal(data.unsupported.fallback, true); assert.equal(data.unsupported.readonly, true); assert.ok(data.unsupported.alert); assert.deepEqual(data.unsupported.drafts, []);
-    assert.deepEqual(data.fallback, { type: 'open-text', paneSessionId: 'unsupported' });
+    assert.equal(data.fallback.type,'open-text');assert.equal(data.fallback.paneSessionId,'unsupported');assert.match(data.fallback.requestId,/^[a-zA-Z0-9_-]+$/);
     assert.deepEqual(data.lockedShortcuts, ['save']);
     assert.deepEqual(data.shortcuts, { childKeys: 0, actions: ['undo', 'redo', 'save'], drafts: [] });
     for (const selection of data.selectionChecks) {

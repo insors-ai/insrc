@@ -1,9 +1,11 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { scratchBrowserDigest } from './scratch-browser-digest.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { linkTooltipAPI } from '@milkdown/kit/component/link-tooltip';
 import type { ScratchEditorToHost } from '../../scratch-editor-protocol.js';
 const frame=()=>new Promise<void>(r=>requestAnimationFrame(()=>r()));
 const delay=(n:number)=>new Promise<void>(r=>setTimeout(r,n));
+async function until(check:()=>boolean,label:string){const end=performance.now()+20000;while(!check()){if(performance.now()>end)throw Error(label);await delay(10);}}
 async function run(){
  const results:any={};
  for(const kind of ['inputUndo','inputSave','inputImagePaste','inputImageDrop','failedRecoveryFallback','failedDeliveryFallback']){
@@ -14,15 +16,17 @@ async function run(){
    if(m.type==='asset-request')queueMicrotask(()=>{void pane.receive({type:'asset-result',paneSessionId:m.paneSessionId,requestId:m.requestId,href:'assets/probe.png',displayUrl:''});});
   }});
   try{
-   await pane.receive({type:'document-state',paneSessionId:'round2_'+kind,version:1,digest:'a'.repeat(64),markdown:source,locked:false});
+   await pane.receive({type:'document-state',paneSessionId:'round2_'+kind,version:1,digest:await scratchBrowserDigest(source),markdown:source,locked:false});
    const crepe=pane['crepe']!;
    if(kind.startsWith('failed')){
     crepe.editor.action(ctx=>{const view=ctx.get(editorViewCtx);view.dispatch(view.state.tr.insertText(' LOCAL ONLY',2));});
     // Production host recovery-failure message, without a durable receipt.
     if(kind==='failedRecoveryFallback')await pane.receive({type:'conflict',paneSessionId:'round2_'+kind,draftSeq:1,message:'Recovery could not be persisted; draft was not applied.'});
+    await until(()=>pane['failed'],'pending transport/recovery failure');
+    pane['recoveryMarkdown'].click();await until(()=>!pane['retainedDraft'].hidden,'explicit complete pending recovery');
     const local=crepe.getMarkdown(),pending=pane['state']!.hasPending,fallback=root.querySelector<HTMLButtonElement>('[aria-label="Open this file in the text editor"]')!;
     fallback.click();
-    const copy=root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft');results[kind]={source:source.slice(0,100),local:local.slice(0,100),localLength:local.length,copyLength:copy?.value.length,fullCopyExact:copy?.value===local,pending,failed:pane['failed'],fallbackVisible:!fallback.hidden,fallbackEnabled:!fallback.disabled,copy:root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')?.value.slice(0,100),copyReadonly:root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')?.readOnly,openTextSent:sent.some(m=>m.type==='open-text'),receipts:0};
+    const copy=root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft');results[kind]={source:source.slice(0,100),local:local.slice(0,100),localLength:local.length,copyLength:copy?.value.length,fullCopyExact:copy?.value===local,pending,failed:pane['failed'],fallbackVisible:!fallback.hidden,fallbackEnabled:!fallback.disabled,copy:root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')?.value.slice(0,100),copyReadonly:root.querySelector<HTMLTextAreaElement>('.scratch-retained-draft')?.readOnly,openTextSent:sent.some(m=>m.type==='open-text'),receiptEvidence:'in-memory fixture only'};
     await pane.dispose();results[kind].localAfterDispose=root.textContent;continue;
    }
    crepe.editor.action(ctx=>ctx.get(linkTooltipAPI.key).addLink(1,7));await frame();

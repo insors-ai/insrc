@@ -9,6 +9,7 @@ interface Control { readonly type: 'begun' | 'mirrored'; readonly epoch: string;
 interface Job {
   readonly id: number; readonly revision: number; readonly header: ScratchJournalHeader; readonly checkpoint: ScratchJournalCheckpoint;
   readonly kind: 'compile' | 'recover'; readonly format?: ScratchRecoveryCopy['format'];
+  readonly preferredMarkdown?:string|undefined;
   readonly resolve: (value: ScratchCompileResult | ScratchRecoveryCopy) => void; readonly reject: (error: Error) => void;
   settled: boolean; completing: boolean; readonly parts: string[]; bytes: number; timer?: ReturnType<typeof setTimeout>;
 }
@@ -85,21 +86,22 @@ export class ScratchCompileClient {
     const queued=this.queued;this.queued=undefined;if(queued)this.reject(queued,superseded());
     if(this.active){this.reject(this.active,superseded());this.active.parts.length=0;this.active.bytes=0;}
   }
-  compile(checkpoint:ScratchJournalCheckpoint):Promise<ScratchCompileResult>{return this.job('compile',checkpoint) as Promise<ScratchCompileResult>;}
+  compile(checkpoint:ScratchJournalCheckpoint,preferredMarkdown?:string):Promise<ScratchCompileResult>{return this.job('compile',checkpoint,undefined,preferredMarkdown) as Promise<ScratchCompileResult>;}
   recover(checkpoint:ScratchJournalCheckpoint,format:ScratchRecoveryCopy['format']='markdown'):Promise<ScratchRecoveryCopy>{return this.job('recover',checkpoint,format) as Promise<ScratchRecoveryCopy>;}
-  private job(kind:Job['kind'],value:ScratchJournalCheckpoint,format?:ScratchRecoveryCopy['format']):Promise<ScratchCompileResult|ScratchRecoveryCopy>{
+  private job(kind:Job['kind'],value:ScratchJournalCheckpoint,format?:ScratchRecoveryCopy['format'],preferredMarkdown?:string):Promise<ScratchCompileResult|ScratchRecoveryCopy>{
     const checkpoint=parseScratchJournalCheckpoint(value),header=this.header;
     if(this.closed||!header||this.opening||!checkpoint||!sameScratchJournalIdentity(header,checkpoint)||checkpoint.draftSeq!==this.latest||format!==undefined&&!['markdown','plain-text'].includes(format))return Promise.reject(this.closed??new Error('Compiler candidate is not current'));
+    if(preferredMarkdown!==undefined&&(typeof preferredMarkdown!=='string'||scratchUtf8Bytes(preferredMarkdown)>SCRATCH_NOTE_BYTES))return Promise.reject(new Error('Explicit Markdown exceeds its bound'));
     return new Promise((resolve,reject)=>{
       if(this.queued)this.reject(this.queued,superseded());
-      this.queued={id:this.nextId(),revision:this.revision,header,checkpoint,kind,...(format?{format}:{}),resolve,reject,settled:false,completing:false,parts:[],bytes:0};this.pump();
+      this.queued={id:this.nextId(),revision:this.revision,header,checkpoint,kind,...(format?{format}:{}),...(preferredMarkdown!==undefined?{preferredMarkdown}:{}),resolve,reject,settled:false,completing:false,parts:[],bytes:0};this.pump();
     });
   }
   private pump():void{
     if(this.closed||this.active||!this.queued||this.opening)return;
     const job=this.queued;this.queued=undefined;this.active=job;
     job.timer=setTimeout(()=>this.stop(new Error('Configured compilation timed out; journal retained.')),this.timeoutMs);
-    try{this.post(job.id,job.kind,{checkpoint:job.checkpoint,...(job.format?{format:job.format}:{})});}catch(error){this.stop(error);}
+    try{this.post(job.id,job.kind,{checkpoint:job.checkpoint,...(job.format?{format:job.format}:{}),...(job.preferredMarkdown!==undefined?{preferredMarkdown:job.preferredMarkdown}:{})});}catch(error){this.stop(error);}
   }
   private current(job:Job):boolean{return !this.closed&&!job.settled&&job.header===this.header&&job.revision===this.revision&&job.checkpoint.draftSeq===this.latest;}
   private reject(job:Job,error:Error):void{if(!job.settled){job.settled=true;job.reject(error);}}

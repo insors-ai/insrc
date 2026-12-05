@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {scratchJournalBootstrap} from './fixtures/scratch-journal-bootstrap.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -15,7 +17,7 @@ test('production scratchpad preserves usable text bounds across narrow and wide 
   await bundleScratchEditor(dir);
   const source = '# Dirty\n\nEditable body.\n';
   let frame = scratchEditorHtml({ script: 'vscode-webview://fixture/editor.js', style: 'vscode-webview://fixture/editor.css', cspSource: 'vscode-webview://fixture', workerSource: readFileSync(join(dir, 'validator.js'), 'utf8'), findWorkerSource: readFileSync(join(dir, 'find-worker.js'), 'utf8') }, 'responsive_nonce', 'responsive');
-  const driver = `window.framesSent=[];window.acquireVsCodeApi=()=>({postMessage:m=>{framesSent.push(m);if(m.type==='editor-ready')setTimeout(()=>window.dispatchEvent(new MessageEvent('message',{data:{type:'document-state',paneSessionId:'responsive',version:1,digest:'a'.repeat(64),markdown:${JSON.stringify(source)},locked:false}})),0);}});`;
+  const driver = `${scratchJournalBootstrap}window.framesSent=[];window.acquireVsCodeApi=()=>({postMessage:m=>{framesSent.push(m);if(scratchFixtureJournal(m))return;if(m.type==='editor-ready')setTimeout(()=>window.dispatchEvent(new MessageEvent('message',{data:{type:'document-state',paneSessionId:'responsive',version:1,digest:${JSON.stringify(createHash('sha256').update(source).digest('hex'))},markdown:${JSON.stringify(source)},locked:false}})),0);}});`;
   frame = frame.replace('<main id="scratch-editor"', `<script nonce="responsive_nonce">${driver}</script><main id="scratch-editor"`);
   writeFileSync(join(dir, 'index.html'), `<!doctype html><iframe id="pane" style="border:0;width:222px;height:800px"></iframe><script>
   (async()=>{try{const pane=document.getElementById('pane');await new Promise(r=>{pane.onload=r;pane.srcdoc=${JSON.stringify(frame).replaceAll('<', '\\u003c')};});const w=pane.contentWindow;
@@ -37,6 +39,6 @@ test('production scratchpad preserves usable text bounds across narrow and wide 
     assert.ok(row.bodyWidth >= 120, JSON.stringify(row));
     assert.ok(row.left >= 0 && row.right <= row.viewport, JSON.stringify(row));
     assert.equal(row.source, 'Dirty|Editable body.');
-    if (row.width > 600) assert.equal(row.padding, '120px', 'Existing wider layout is retained');
+    assert.equal(row.padding,'16px','Approved compact scratchpad inset remains constant at every width');
   }
 });

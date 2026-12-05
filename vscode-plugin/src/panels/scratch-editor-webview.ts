@@ -20,7 +20,7 @@ export function createScratchCrepe(config: CrepeConfig): Crepe {
   return crepe;
 }
 
-import { editorViewCtx } from '@milkdown/kit/core';
+import { editorViewCtx, schemaCtx } from '@milkdown/kit/core';
 import { Fragment, Slice } from '@milkdown/kit/prose/model';
 import { TextSelection, type Transaction } from '@milkdown/kit/prose/state';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
@@ -36,7 +36,8 @@ import { checkScratchMarkdown } from './scratch-markdown.js';
 import { observeScratchMarkdown, scratchMilkdownCodec, SCRATCH_HOST_TRANSACTION } from './scratch-markdown-milkdown.js';
 import { createScratchBrowserValidator, type ScratchValidator, type ScratchValidationTicket } from './scratch-validation-client.js';
 import { ScratchActionFlush } from './scratch-action-flush.js';
-import { configureScratchSchema } from './scratch-markdown-codec.js';
+import { configureScratchSchema, scratchJournalCodecFingerprint } from './scratch-markdown-codec.js';
+import { sameScratchJournalIdentity, type ScratchJournalCapability, type ScratchJournalHeader } from './scratch-pending-journal.js';
 import { ScratchFindSession, createScratchFindWorker } from './scratch-find-client.js';
 import { ScratchFindView } from './scratch-find-view.js';
 import { ScratchFindBar } from './scratch-find-bar.js';
@@ -47,7 +48,7 @@ import { captureScratchDatedStamp } from './scratch-dated-model.js';
 import { ScratchDatedGuard } from './scratch-dated-guard.js';
 import { ScratchDatedView } from './scratch-dated-view.js';
 import { extractScratchVisibleSelection, scratchRangeTouchesDate, scratchSelectionInDate } from './scratch-visible-selection.js';
-import type { ScratchDateLabelProjection } from './scratch-date-labels.js';
+import {sameScratchDateLabels,type ScratchDateLabelProjection} from './scratch-date-labels.js';
 import { ScratchDatedHiddenRanges } from './scratch-dated-hidden.js';
 
 export interface ScratchPaneOptions {
@@ -73,6 +74,17 @@ export class ScratchEditorPane {
   private readonly newEntry: HTMLButtonElement;
   private creating = false;
   private sourceEpoch = 0;
+  private compiler:ScratchCompileClient|undefined;
+  private compilerEpochReady:Promise<void>=Promise.resolve();
+  private journalCapability:ScratchJournalCapability|undefined;
+  private capabilityWait:{fingerprint:string;resolve:(value:ScratchJournalCapability)=>void;reject:(error:Error)=>void;timer:ReturnType<typeof setTimeout>}|undefined;
+  private journalWait:{header:ScratchJournalHeader;resolve:()=>void;reject:(error:Error)=>void;timer:ReturnType<typeof setTimeout>}|undefined;
+  private journalReceiptTimer:ReturnType<typeof setTimeout>|undefined;
+  private readonly journalSent=new Map<number,number>();
+  private epochChanging=true;
+  private typingPending=false;
+  private captureActive=false;
+  private replacingSource=false;
   private unlockEntry: ((success: boolean) => void) | undefined;
   private readonly creation = new ScratchDatedCreation();
   private readonly retainedSelection: HTMLTextAreaElement;
@@ -113,7 +125,7 @@ export class ScratchEditorPane {
   private readonly datedView: ScratchDatedView;
   private readonly datedHidden = new ScratchDatedHiddenRanges();
   private readonly datedGuard = new ScratchDatedGuard({ canonical: this.isCanonicalEdit, creation: this.creation, busy: () => this.creating, displaySelection: () => this.dateSelectionActive(), hidden: () => this.datedHidden.ranges, rejected: message => { if (this.observer) this.observer.reject(message); else this.assetError(new Error(message)); } });
-  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape && !value.error); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); });
+  private readonly dated = new ScratchDatedProjection(value => { this.root.classList.toggle('scratch-dated-pending', !value.shape && !value.error); this.datedHidden.update(value); this.datedGuard.projection(value); this.datedView?.project(value); this.updateEntryButton(); },{mappedBody:()=>true,deferRebuild:transaction=>this.captureActive&&!this.replacingSource&&!this.isCanonicalEdit(transaction)&&!this.creation.matches(transaction)});
   private readonly find: ScratchFindSession;
   private readonly findView: ScratchFindView;
   private readonly findBar: ScratchFindBar;
@@ -161,6 +173,7 @@ export class ScratchEditorPane {
     this.send = this.button('Send selection to chat', 'Send', () => {
       if (this.closing || this.switching || this.creating || this.pendingSelection) return;
       const selectedLabels = this.selected?.dateLabels;
+      const selectedDoc=this.selected?.doc;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
       if (!captured) return;
       this.clearActionFailure();
@@ -175,7 +188,7 @@ export class ScratchEditorPane {
       }, 30_000);
       this.hideSend();
       void this.flusher.flush().then(result => {
-        if (result.draftSeq !== captured.draftSeq || this.state!.draftSeq !== captured.draftSeq || this.disposed || this.failed || selectedLabels && selectedLabels !== this.dateLabels) throw new Error('Selection source changed; reselect and retry Send.');
+        if (result.draftSeq !== captured.draftSeq || this.state!.draftSeq !== captured.draftSeq || this.disposed || this.failed || selectedDoc&&this.crepe?.editor.action(ctx=>ctx.get(editorViewCtx).state.doc)!==selectedDoc || selectedLabels && !sameScratchDateLabels(selectedLabels,this.dateLabels)) throw new Error('Selection source changed; reselect and retry Send.');
         this.post(captured);
       }).catch(error => {
         if (this.pendingSelection !== captured || this.disposed) return;
@@ -202,22 +215,26 @@ export class ScratchEditorPane {
     this.findBar.setEnabled(false);
     this.findBar.query.addEventListener('focus', () => this.openFind(false));
     this.toolbar.prepend(this.findBar.element);
-    this.findView = new ScratchFindView({ root, scrollport: this.scrollport, hiddenRanges: () => this.datedHidden.ranges,
+    this.findView = new ScratchFindView({ root, scrollport: this.scrollport, hiddenRanges: () => this.datedHidden.ranges,deferDocumentScan:()=>this.typingPending,
       beforeReveal: (p, target, signal, deadline) => this.datedView.reveal(target.kind === 'text' ? target.from : target.nodePosition, p.projection.document, () => this.find.isCurrent(p) && this.find.canReveal(p), signal, deadline), current: p => this.find.isCurrent(p), canReveal: p => this.find.canReveal(p), unavailable: () => this.find.unavailable(),
       viewportChanged: () => this.find.viewportChanged(), documentChanged: (map, owner) => this.find.documentChanged(map, owner), revealed: p => this.find.revealed(p), painted: p => this.find.observe('paint', p) });
     this.find = new ScratchFindSession({ session: options.paneSessionId,
       document: () => this.crepe?.editor.action(ctx => ctx.get(editorViewCtx).state.doc),
       dateLabels: () => this.dateLabels,
+      deferDocumentScan:()=>this.typingPending,
       caret: () => this.findView.caret(this.findOrigin),
       viewport: () => this.findView.viewport(), createWorker: () => {
         const source: unknown = JSON.parse(document.head.querySelector('#scratch-find-source')?.textContent ?? 'null');
         if (typeof source !== 'string' || !source) throw new Error('Find worker is unavailable.');
         return createScratchFindWorker(source);
       }, changed: (state, presentation) => { this.findBar.update(state); this.findView.show(presentation, state.phase === 'searching' && state.previous !== undefined); } });
-    this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,
+    this.datedView = new ScratchDatedView({ root: this.editorRoot, hidden: this.datedHidden, locked: () => this.locked,mappedBody:()=>true,
       busy: () => this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined || !!this.state?.conflicted,
       labelsChanged: labels => {
-        this.dateLabels = labels; this.hideSend();
+        const previous=this.dateLabels;this.dateLabels = labels;
+        if(previous&&labels&&sameScratchDateLabels(previous,labels)){
+          if(this.selected?.dateLabels===previous)this.selected={...this.selected,dateLabels:labels};
+        }else this.hideSend();
         // Projection invalidation also occurs in state.apply: never dispatch
         // Find decorations until that transaction has finished.
         queueMicrotask(() => { if (!this.disposed) this.find.dateLabelsChanged(); });
@@ -269,7 +286,7 @@ export class ScratchEditorPane {
   private updateEntryButton(): void {
     if (!this.newEntry) return;
     const shape = this.dated.state.shape;
-    this.newEntry.disabled = this.closing || this.switching || this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined ||
+    this.newEntry.disabled = this.epochChanging || this.closing || this.switching || this.creating || this.failed || this.disposed || !!this.lockTransition || this.deleting !== undefined ||
       !this.crepe || !this.state || this.state.conflicted || !shape || shape.kind === 'invalid';
     this.newEntry.setAttribute('aria-busy', String(this.creating));
   }
@@ -278,9 +295,9 @@ export class ScratchEditorPane {
     if (this.closing || this.switching || this.creating || !state || !crepe || this.failed || this.disposed || this.lockTransition || this.deleting !== undefined || state.conflicted || this.pendingSelection || this.assetWork || this.assetRequests.size) return;
     const view = crepe.editor.action(ctx => ctx.get(editorViewCtx));
     if (view.composing || this.dated.state.shape?.document !== view.state.doc || this.dated.state.shape.kind === 'invalid') return;
-    const document = view.state.doc, sequence = state.draftSeq, source = state.markdown, epoch = this.sourceEpoch;
+    const document = view.state.doc, sequence = state.draftSeq, epoch = this.sourceEpoch;
     const current = () => !this.disposed && !this.failed && this.deleting === undefined && !state.conflicted &&
-      this.sourceEpoch === epoch && state.draftSeq === sequence && state.markdown === source && view.state.doc === document && !view.composing;
+      this.sourceEpoch === epoch && state.draftSeq === sequence && view.state.doc === document && !view.composing;
     this.creating = true; this.clearActionFailure(); this.hideSend(); this.findSuppressSend = true; this.setLocked(this.locked);
     try {
       if (this.locked) {
@@ -289,16 +306,21 @@ export class ScratchEditorPane {
         if (!await unlocked || !current() || this.locked || this.lockTransition) throw new Error('Scratchpad changed while unlocking; retry creating the entry.');
       }
       const flushed = await this.flusher.flush();
-      if (flushed.draftSeq !== sequence || !current() || state.hasPending || state.snapshot.markdown !== source || this.locked || this.lockTransition) throw new Error('Scratchpad changed while confirming the draft; retry creating the entry.');
+      if (flushed.draftSeq !== sequence || !current() || state.hasPending || this.locked || this.lockTransition) throw new Error('Scratchpad changed while confirming the draft; retry creating the entry.');
+      const source=state.snapshot.markdown;
+      // Creation uses current structural facts (including empty/nonempty
+      // legacy content), never a typing baseline's deferred count.
+      await this.dated.compact();
+      if(!current()||state.snapshot.markdown!==source)throw new Error('Scratchpad changed while preparing dated sections; retry.');
       const shape = this.dated.state.shape;
       if (!shape || shape.document !== document) throw new Error('Wait for the current dated sections before creating an entry.');
       const created = this.creation.create(source, view.state, shape, () => captureScratchDatedStamp(new Date()));
       try {
-        if (!state.canStage(created.draft)) throw new Error('New entry exceeds the note or transport limit; original text is retained.');
+        if (!parseScratchEditorMessage({type:'draft',paneSessionId:this.options.paneSessionId,draftSeq:sequence+1,editId:scratchEditId(sequence+1),baseVersion:state.snapshot.version,baseDigest:state.snapshot.digest,markdown:created.draft,apply:false})) throw new Error('New entry exceeds the note or transport limit; original text is retained.');
         this.datedView.expand(created.day); this.datedHidden.show(created.day);
         view.dispatch(created.transaction);
       } finally { this.creation.forget(created.transaction); }
-      if (state.draftSeq !== sequence + 1 || state.markdown !== created.draft) throw new Error('Entry was not inserted; original text is retained.');
+      if (state.draftSeq !== sequence + 1 || state.pendingDoc!==view.state.doc) throw new Error('Entry was not inserted; original text is retained.');
       this.status.textContent = 'Creating entry…';
       const confirmation = await this.flusher.flush();
       if (this.disposed || this.failed || state.conflicted || this.deleting !== undefined || view.composing ||
@@ -319,15 +341,18 @@ export class ScratchEditorPane {
     button.title = label; button.setAttribute('aria-label', label); button.addEventListener('click', action); return button;
   }
   private post(message: ScratchEditorToHost): void {
-    if (this.disposed || !parseScratchEditorMessage(message)) return;
+    if (this.disposed) return;
+    if(!parseScratchEditorMessage(message)){this.fail('Editor message exceeds its supported shape or transport limit. Source and pending edits are retained.');return;}
     try { this.options.post(message); } catch { if (this.pendingSelection) this.retainedSelection.hidden = false; this.fail('Message delivery failed. Keep this pane open; the local draft may not be stored.'); }
   }
   private fail(message: string): void {
+    this.captureActive=false;
     this.closeFind(false);
     clearTimeout(this.selectionTimer);
     if (this.pendingSelection) this.retainedSelection.hidden = false;
     this.flusher.cancel(message); this.cancelLock(message);
     this.observer?.deactivate(); this.validator?.dispose();
+    this.compiler?.dispose();clearTimeout(this.journalReceiptTimer);this.journalReceiptTimer=undefined;this.journalSent.clear();
     this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.failed = true; this.fallback.hidden = false; this.toggle.disabled = true;
     this.status.textContent = message; this.status.setAttribute('role', 'alert'); this.setLocked(this.locked); this.hideSend();
@@ -349,6 +374,44 @@ export class ScratchEditorPane {
     const trusted=JSON.parse(document.head.querySelector('#scratch-validator-source')?.textContent??'null') as unknown;
     if(typeof trusted!=='string'||!trusted)throw new Error('Packaged recovery codec is unavailable; journal retained.');
     return createScratchBrowserCompiler(trusted);
+  }
+  private watchJournalReceipt():void{
+    clearTimeout(this.journalReceiptTimer);this.journalReceiptTimer=undefined;
+    const oldest=this.journalSent.values().next();
+    if(!oldest.done)this.journalReceiptTimer=setTimeout(()=>this.fail('Pending edits were not confirmed durable; keep this pane open and recover its text.'),Math.max(0,Math.ceil(oldest.value+15_000-performance.now())));
+  }
+  private async openPendingEpoch():Promise<void>{
+    const state=this.state,compiler=this.compiler,capability=this.journalCapability;
+    if(!state||!compiler||!capability||state.hasPending||this.disposed||this.failed)throw new Error('Cannot open a clean pending epoch');
+    this.epochChanging=true;this.setLocked(this.locked);
+    const snapshot=state.snapshot;
+    const header:ScratchJournalHeader={...capability,type:'journal-open',epoch:crypto.randomUUID(),startSeq:state.draftSeq,baseVersion:snapshot.version,baseDigest:snapshot.digest,markdown:snapshot.markdown};
+    state.beginPendingEpoch(header);
+    const durable=new Promise<void>((resolve,reject)=>{this.journalWait={header,resolve,reject,timer:setTimeout(()=>{this.journalWait=undefined;reject(new Error('Pending journal could not be opened durably'));},15_000)};});
+    void durable.catch(()=>{});
+    try{
+      // Header/frame messages retain order in the native lane. A clean epoch
+      // rollover is synchronous admission; its base parse runs off-thread.
+      // Later accepted deltas queue behind that parse without disabling typing.
+      const ready=this.compilerEpochReady.then(()=>compiler.begin(header));
+      this.compilerEpochReady=ready;void ready.catch(()=>{});
+      this.post(header);
+      if(this.captureActive){this.epochChanging=false;this.setLocked(this.locked);}
+      await ready;await durable;
+      if(this.disposed||this.failed||state!==this.state)throw new Error('Journal source changed while opening');
+      if(state.journalHeader?.epoch!==header.epoch)return; // a newer explicit source owns readiness
+      if(state.snapshot!==snapshot)throw new Error('Journal source changed while opening');
+      this.epochChanging=false;this.setLocked(this.locked);
+    }catch(error){if(this.journalWait?.header===header){clearTimeout(this.journalWait.timer);this.journalWait.reject(error instanceof Error?error:new Error('Journal opening failed'));this.journalWait=undefined;}throw error;}
+  }
+  private async preparePendingCapture():Promise<void>{
+    this.compiler??=this.trustedCompiler();
+    const fingerprint=await this.compiler.ready;
+    const live=await this.crepe!.editor.action(ctx=>scratchJournalCodecFingerprint(ctx.get(schemaCtx)));
+    if(fingerprint!==live)throw new Error('Configured editor/compiler fingerprint mismatch');
+    const ready=new Promise<ScratchJournalCapability>((resolve,reject)=>{this.capabilityWait={fingerprint,resolve,reject,timer:setTimeout(()=>{this.capabilityWait=undefined;reject(new Error('Native pending-journal capability was not confirmed'));},15_000)};});
+    this.post({type:'journal-negotiate',schemaVersion:2,paneSessionId:this.options.paneSessionId,codecFingerprint:fingerprint});
+    this.journalCapability=await ready;await this.openPendingEpoch();
   }
   private async recoverLocalDraft(format:'markdown'|'plain-text'):Promise<void>{
     const state=this.state,checkpoint=state?.pendingCheckpoint,record=state?.capturePendingJournal(),document=state?.pendingDoc;
@@ -396,11 +459,11 @@ export class ScratchEditorPane {
   private setLocked(value: boolean): void {
     this.locked = value;
     this.updateEntryButton(); this.datedView?.modeChanged();
-    this.root.dataset['locked'] = String(this.closing || this.switching || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
-    this.crepe?.setReadonly(this.closing || this.switching || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.root.dataset['locked'] = String(this.epochChanging || this.closing || this.switching || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
+    this.crepe?.setReadonly(this.epochChanging || this.closing || this.switching || this.creating || value || !!this.lockTransition || this.failed || this.deleting !== undefined);
     this.findBar.setEnabled(this.findReady && !this.failed && !this.disposed && this.deleting === undefined);
     if (this.find.current) this.findView.show(this.find.current);
-    this.toggle.disabled = this.closing || this.switching || this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
+    this.toggle.disabled = this.epochChanging || this.closing || this.switching || this.creating || this.failed || !!this.lockTransition || this.deleting !== undefined || !this.crepe;
     setScratchIcon(this.toggle, value ? 'lock' : 'unlock');
     this.toggle.title = value ? 'Unlock scratchpad' : 'Lock scratchpad';
     this.toggle.setAttribute('aria-description', value ? 'Locked, read-only' : 'Unlocked, editing enabled');
@@ -422,6 +485,22 @@ export class ScratchEditorPane {
       if (pending) { clearTimeout(pending.timer); this.assetRequests.delete(msg.requestId); if (msg.type === 'asset-result') pending.resolve(msg); else pending.reject(new Error(msg.message)); }
       return;
     }
+    if(msg.type==='journal-capability'){
+      const pending=this.capabilityWait;if(!pending||msg.codecFingerprint!==pending.fingerprint)return;
+      clearTimeout(pending.timer);this.capabilityWait=undefined;pending.resolve(msg);return;
+    }
+    if(msg.type==='journal-receipt'){
+      const prior=this.state?.durableThroughSeq;
+      if(!this.state?.receipt(msg))return;
+      const pending=this.journalWait;if(pending&&sameScratchJournalIdentity(pending.header,msg)&&msg.durableThroughSeq===pending.header.startSeq){clearTimeout(pending.timer);this.journalWait=undefined;pending.resolve();}
+      if(prior!==this.state.durableThroughSeq){for(let seq=(prior??0)+1;seq<=this.state.durableThroughSeq;seq++)this.journalSent.delete(seq);this.watchJournalReceipt();}this.observer?.refresh();return;
+    }
+    if(msg.type==='conflict'&&(this.capabilityWait||this.journalWait)){
+      const error=new Error(msg.message);
+      if(this.capabilityWait){clearTimeout(this.capabilityWait.timer);this.capabilityWait.reject(error);this.capabilityWait=undefined;}
+      if(this.journalWait){clearTimeout(this.journalWait.timer);this.journalWait.reject(error);this.journalWait=undefined;}
+      this.state?.receive(msg);this.fail(msg.message);return;
+    }
     if(msg.type==='journal-recovery-input'){await this.receiveJournalRecovery(msg);return;}
     if (this.initialization) {
       if (this.inbound.length >= 32) { this.fail('Too many updates while opening. Original source is retained; reopen the pane.'); return; }
@@ -429,7 +508,7 @@ export class ScratchEditorPane {
     }
     if (!this.state) {
       if (msg.type !== 'document-state') { if (msg.type === 'conflict') { this.fail(msg.message); this.post({ type: 'editor-initialized', paneSessionId: this.options.paneSessionId, success: false, message: msg.message }); } return; }
-      this.state = new ScratchRendererState(this.options.paneSessionId, msg, draft => this.post(draft));
+      this.state = new ScratchRendererState(this.options.paneSessionId, msg, draft => {const checkpoint=this.state?.pendingCheckpoint;if(checkpoint)this.post({type:'journal-draft',paneSessionId:this.options.paneSessionId,checkpoint,draft});else this.post(draft);});
       this.setLocked(msg.locked);
       this.initialization = this.initialize(msg.markdown);
       await this.initialization; this.initialization = undefined;
@@ -507,14 +586,20 @@ export class ScratchEditorPane {
       this.hideSend();
       const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(result.replace!, scratchMilkdownCodec(ctx)));
       if (!checked.allowed) { this.fail(checked.reason ?? 'Source cannot be safely edited. Open this file in the text editor.'); return; }
+      this.typingPending=false;
+      const epochReady=this.compiler?this.openPendingEpoch():Promise.resolve();void epochReady.catch(()=>{});
       this.crepe.editor.action(ctx => {
         const view = ctx.get(editorViewCtx), parsed = scratchMilkdownCodec(ctx).parse(result.replace!);
         const transaction = view.state.tr.replaceWith(0, view.state.doc.content.size, parsed.content).setMeta(SCRATCH_HOST_TRANSACTION, true);
         this.canonicalEdit = { transaction, before: transaction.before, document: transaction.doc, steps: transaction.steps.length };
-        try { view.dispatch(transaction); } finally { this.canonicalEdit = undefined; }
+        this.replacingSource=true;
+        try { view.dispatch(transaction); } finally { this.canonicalEdit = undefined;this.replacingSource=false; }
       });
+      await epochReady;
     }
+    if(msg.type==='apply-ack'&&!this.state.hasPending&&!this.failed&&this.compiler){this.typingPending=false;await this.openPendingEpoch();}
     if (msg.type === 'receipt' && !this.failed && !this.actionFailure && msg.draftSeq === this.state.draftSeq && this.state.hasPending) this.status.textContent = this.state.phase === 'authorized' ? 'Draft retained; waiting for document update.' : 'Draft retained; waiting for validation.';
+    this.flusher.changed();
     if (msg.type === 'apply-ack' && !this.failed && !this.actionFailure && !this.state.hasPending) this.status.textContent = ''; // applied is not saved
   }
   private async initialize(markdown: string): Promise<void> {
@@ -569,6 +654,7 @@ export class ScratchEditorPane {
       const trusted = JSON.parse(document.head.querySelector('#scratch-validator-source')?.textContent ?? 'null') as unknown;
       if (typeof trusted !== 'string' || !trusted) throw new Error('Missing packaged validator');
       this.validator = createScratchBrowserValidator(trusted);
+      this.compiler=this.trustedCompiler();
       this.observer = await observeScratchMarkdown(this.crepe.editor, {
         source: () => this.state!.snapshot,
         canonical: this.isCanonicalEdit,
@@ -576,6 +662,12 @@ export class ScratchEditorPane {
         paneSessionId: this.options.paneSessionId,
         prepare: (sequence, base) => this.post({ type: 'validate-draft', paneSessionId: this.options.paneSessionId, draftSeq: sequence, editId: scratchEditId(sequence), baseVersion: base.version, baseDigest: base.digest }),
         validator: this.validator,
+        pending:{state:this.state!,compiler:this.compiler,ready:()=>!this.epochChanging&&!this.failed&&!this.disposed,
+          frame:frame=>{this.journalSent.set(frame.toSeq,performance.now());this.post(frame);if(!this.journalReceiptTimer)this.watchJournalReceipt();},
+          mirror:frame=>this.compilerEpochReady.then(()=>this.compiler!.mirror(frame)),
+          staged:()=>{this.typingPending=true;this.hideSend();this.validator?.discardCandidate();this.flusher.changed();if(!this.actionFailure&&this.status.textContent!=='Waiting for a typing gap…')this.status.textContent='Waiting for a typing gap…';},
+          idle:document=>{if(this.crepe?.editor.action(ctx=>ctx.get(editorViewCtx).state.doc)!==document)return;this.typingPending=false;void this.dated.compact();this.find.typingIdle();},
+        },
         stage: draft => {
           this.hideSend();
           const sequence = this.state!.stage(draft); this.validator?.discardCandidate(); this.flusher.changed();
@@ -585,7 +677,7 @@ export class ScratchEditorPane {
         canStage: draft => this.state!.canStage(draft),
         rejected: message => this.assetError(new Error(message)),
         eligible: (sequence, base) => !this.disposed && !this.failed && !this.locked && this.deleting === undefined &&
-          this.state!.hasPending && this.state!.validating(sequence, base.version, base.digest),
+          this.state!.hasPending && this.state!.canCompile(sequence, base.version, base.digest),
         failed: message => this.fail(message),
       }, result => {
         if (this.disposed || this.failed) return;
@@ -608,8 +700,9 @@ export class ScratchEditorPane {
       const checked = this.crepe.editor.action(ctx => checkScratchMarkdown(markdown, scratchMilkdownCodec(ctx)));
       this.setLocked(this.locked);
       if (!checked.allowed) { this.fail(checked.reason ?? 'Markdown cannot be safely edited. Open this file in the text editor.'); return; }
-      if (!this.failed) { this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findBar.setEnabled(true); }
-    } catch { this.fail('Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
+      await this.preparePendingCapture();
+      if (!this.failed) { this.captureActive=true;this.observer.activate(); this.toggle.disabled = false; this.findReady = true; this.findBar.setEnabled(true); }
+    } catch(error) { this.fail(error instanceof Error?`${error.message}. Original source and pending text are retained.`:'Scratchpad could not be initialized. Original source is unchanged. Open this file in the text editor.'); }
   }
   private assetError(error: unknown): void {
     this.actionError(error instanceof Error ? error.message : 'Image or link could not be inserted.');
@@ -886,6 +979,9 @@ export class ScratchEditorPane {
     this.unlockEntry?.(false); this.unlockEntry = undefined;
     this.localRecovery?.dispose();this.localRecovery=undefined;
     if(this.recoveryTransfer){this.recoveryTransfer.cancelled=true;this.recoveryTransfer.compiler?.dispose();clearTimeout(this.recoveryTransfer.timer);this.recoveryTransfer=undefined;}
+    this.compiler?.dispose();clearTimeout(this.journalReceiptTimer);this.journalSent.clear();
+    if(this.capabilityWait){clearTimeout(this.capabilityWait.timer);this.capabilityWait.reject(new Error('Pane closed during negotiation'));this.capabilityWait=undefined;}
+    if(this.journalWait){clearTimeout(this.journalWait.timer);this.journalWait.reject(new Error('Pane closed during journal opening'));this.journalWait=undefined;}
     this.flusher.dispose(); clearTimeout(this.lockTransition?.timer); this.lockTransition = undefined;
     this.datedView.dispose(); this.dated.dispose(); this.find.dispose(); this.findView.dispose();
     this.editorRoot.removeEventListener('focusin', this.rememberFindOrigin);

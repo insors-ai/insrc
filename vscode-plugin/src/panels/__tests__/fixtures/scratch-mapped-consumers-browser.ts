@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 import { editorViewCtx } from '@milkdown/kit/core';
 import { extractScratchVisibleSelection } from '../../scratch-visible-selection.js';
 import { scratchDateLabelOwner } from '../../scratch-date-labels.js';

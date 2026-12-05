@@ -1,4 +1,4 @@
-import { ScratchEditorPane } from '../../scratch-editor-webview.js';
+import { ScratchEditorPane } from './scratch-pane-fixture.js';
 
 import { editorViewCtx } from '@milkdown/kit/core';
 import type { Transaction } from '@milkdown/kit/prose/state';
@@ -35,7 +35,7 @@ void(async()=>{
   try{
    await pane.receive({type:'document-state',paneSessionId:`fixture_${index}`,version:1,digest:header.baseDigest,markdown:item.source,locked:false});
    const crepe=pane['crepe'];ensure(crepe&&!pane['failed'],'actual pane opening '+pane['status'].textContent);
-   pane['observer']!.deactivate(); // isolate the inactive compiler foundation from the legacy eager observer
+   pane['observer']!.deactivate();pane['compiler']?.dispose();pane['compiler']=undefined;pane['captureActive']=false; // isolate the foundation's explicitly owned manual epoch from production rollover
    const view=crepe!.editor.action(ctx=>ctx.get(editorViewCtx)),dispatch=view.props.dispatchTransaction;
    view.setProps({dispatchTransaction:transaction=>{const before=view.state.doc;if(dispatch)dispatch.call(view,transaction);else view.updateState(view.state.applyTransaction(transaction).state);if(view.state.doc!==before)mirror(transaction);}});ensure(await scratchJournalCodecFingerprint(view.state.schema)===fingerprint,'live configured schema fingerprint');
    await compiler.begin(header);await production.begin(header);await validator.ready;pane['state']!.beginPendingEpoch(header);

@@ -1,4 +1,4 @@
-import {ScratchEditorPane} from '../../scratch-editor-webview.js';
+import {ScratchEditorPane} from './scratch-pane-fixture.js';
 import {ScratchFindBar} from '../../scratch-find-bar.js';
 import {editorViewCtx} from '@milkdown/kit/core';
 import type {ScratchEditorToHost,ScratchDraftProposal} from '../../scratch-editor-protocol.js';

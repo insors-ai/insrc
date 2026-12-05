@@ -39,3 +39,15 @@ test('Trailing-gap scheduler continuous typing supersession and disposal', async
   assert.equal(jobs[3]!.current(), false); jobs[3]!.reject(new Error('Disposed')); await settle(); await advance(1000);
   assert.equal(disposed, 1); assert.deepEqual(failed, []); assert.equal(started.length, 4);
 });
+
+test('ScratchTypingIdleDeadline: full two-second silence composition and presentation retargeting share one deadline',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});let now=0,disposed=0;const starts:number[]=[];
+ const scheduler=new ScratchIdleValidation<number,boolean>({delayMs:2000,now:()=>now,source:()=>({version:1,digest:'base',markdown:'source'}),eligible:()=>true,validate:async value=>{starts.push(value);return true;},complete:()=>{},failed:error=>{throw error;},dispose:()=>disposed++});
+ const advance=async(ms:number)=>{now+=ms;t.mock.timers.tick(ms);await settle();};
+ for(let i=0;i<50;i++){scheduler.stage(i);await advance(1900);scheduler.refresh();}
+ assert.deepEqual(starts,[],'continuous input has no max-wait');await advance(99);assert.deepEqual(starts,[]);await advance(1);assert.deepEqual(starts,[49]);
+ scheduler.compositionStart();scheduler.stage(50);await advance(10000);scheduler.refresh();assert.equal(scheduler.expedite(v=>v===50),false);assert.deepEqual(starts,[49]);
+ scheduler.compositionEnd();await advance(1999);assert.deepEqual(starts,[49]);await advance(1);assert.deepEqual(starts,[49,50]);
+ scheduler.stage(51);await advance(1500);scheduler.retarget(v=>v===51,()=>52);await advance(499);assert.deepEqual(starts,[49,50]);await advance(1);assert.deepEqual(starts,[49,50,52],'presentation retarget does not restart the typing gap');
+ scheduler.stage(53);assert.equal(scheduler.expedite(v=>v===52),false);assert.equal(scheduler.expedite(v=>v===53),true);await advance(0);assert.deepEqual(starts,[49,50,52,53]);scheduler.refresh();await advance(3000);assert.equal(starts.length,4,'host refresh cannot duplicate checked work');scheduler.dispose();assert.equal(disposed,1);
+});

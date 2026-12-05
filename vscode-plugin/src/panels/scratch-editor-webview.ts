@@ -172,6 +172,7 @@ export class ScratchEditorPane {
     this.retainedDraft.setAttribute('aria-label', 'Unapplied scratchpad Markdown retained for copying');
     this.send = this.button('Send selection to chat', 'Send', () => {
       if (this.closing || this.switching || this.creating || this.pendingSelection) return;
+      if (!this.captured) this.selectionChanged();
       const selectedLabels = this.selected?.dateLabels;
       const selectedDoc=this.selected?.doc;
       const captured = this.captured ?? this.captureSelection(); this.captured = undefined;
@@ -203,6 +204,7 @@ export class ScratchEditorPane {
     });
     this.send.addEventListener('pointerdown', e => {
       e.preventDefault(); // capture before pointer focus can collapse the selection
+      this.selectionChanged(); // A native selectionchange notification may still be queued.
       this.captured = this.captureSelection();
     });
     this.newEntry = this.button('New dated entry', '', () => { void this.createEntry(); });
@@ -971,6 +973,7 @@ export class ScratchEditorPane {
       return;
     }
     if (event.key === 'Tab' && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && !this.send.hidden && document.activeElement !== this.send) {
+      this.selectionChanged();
       this.captured = this.captureSelection();
       if (this.captured) { event.preventDefault(); event.stopPropagation(); this.send.focus(); }
       return;

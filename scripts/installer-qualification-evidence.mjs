@@ -62,7 +62,7 @@ function keyedScenarios(scenarios) {
 }
 
 /** Describe one regular, already closed log or evidence file below the run root. */
-export async function describeQualificationEvidence(root, path) {
+export async function describeQualificationEvidence(root, path, { singleLink = false, inspect } = {}) {
   const parts = path.split('/');
   if (/[\\:\u0000-\u001f\u007f]/.test(path) || parts.some(part => !part || part === '.' || part === '..')) {
     throw new Error(`Invalid qualification evidence path: ${path}`);
@@ -80,19 +80,24 @@ export async function describeQualificationEvidence(root, path) {
   try {
     const before = await handle.stat();
     if (!before.isFile()) throw new Error(`Qualification evidence is not a regular file: ${path}`);
+    if (singleLink && before.nlink !== 1) throw new Error(`Qualification evidence path contains a hard link: ${path}`);
+    if (inspect && before.size > inspect.maximumBytes) throw new Error(`Qualification file exceeds its size limit: ${path}`);
     const hash = createHash('sha256');
+    const chunks = inspect ? [] : undefined;
     let size = 0;
     for await (const chunk of handle.createReadStream({ autoClose: false, end: Math.max(0, before.size - 1) })) {
       hash.update(chunk);
       size += chunk.length;
+      chunks?.push(chunk);
     }
     const after = await handle.stat();
     const current = await lstat(file);
     if (size !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs
       || after.ctimeMs !== before.ctimeMs || current.ino !== before.ino || current.dev !== before.dev
-      || current.ctimeMs !== after.ctimeMs) {
+      || current.ctimeMs !== after.ctimeMs || (singleLink && (after.nlink !== 1 || current.nlink !== 1))) {
       throw new Error(`Qualification evidence changed during verification: ${path}`);
     }
+    if (inspect) inspect.read(Buffer.concat(chunks));
     return { path, bytes: size, sha256: hash.digest('hex') };
   } finally {
     await handle.close();

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: explicit journal recovery transport preserves bounded Unicode chunks and direction without source authority
+ok 1 - explicit journal recovery transport preserves bounded Unicode chunks and direction without source authority
+  ---
+  duration_ms: 18.933543
+  type: 'test'
+  ...
+# Subtest: explicit recovery refuses foreign owners gaps duplicates oversized chunks and corrupt completions
+ok 2 - explicit recovery refuses foreign owners gaps duplicates oversized chunks and corrupt completions
+  ---
+  duration_ms: 0.92057
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.223841

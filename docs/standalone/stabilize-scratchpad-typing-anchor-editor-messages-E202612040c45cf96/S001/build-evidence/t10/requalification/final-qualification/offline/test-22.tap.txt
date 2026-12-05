@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: public code mode propagation preserves source selection focus theme and lazy lifetimes
+ok 1 - public code mode propagation preserves source selection focus theme and lazy lifetimes
+  ---
+  duration_ms: 6407.637123
+  type: 'test'
+  ...
+# Retained code mode: /tmp/insrc-code-mode-2ovTjN
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6548.963559

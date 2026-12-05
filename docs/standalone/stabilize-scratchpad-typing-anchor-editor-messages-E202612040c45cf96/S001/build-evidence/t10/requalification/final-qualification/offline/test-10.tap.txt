@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: shared scratch identity and plugin compatibility export preserve the existing home scope and basename type
+ok 1 - shared scratch identity and plugin compatibility export preserve the existing home scope and basename type
+  ---
+  duration_ms: 2.122552
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.686162

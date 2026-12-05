@@ -1,0 +1,91 @@
+{
+  "runId": "d024a832-7d5d-4a82-81da-83fa975e6039",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [
+    "DEBUG"
+  ],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+      "childId": "0dc590cb-7e35-4b98-aeaa-a88f37ca6ba6",
+      "log": ".insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/0-vscode-plugin_src_panels___tests___scratch-list-browser.test.ts.log",
+      "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts",
+      "childId": "43219809-9008-4049-aa6f-ebcba69f65fe",
+      "log": ".insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/1-vscode-plugin_src_panels___tests___scratch-list-native-live.test.ts.log",
+      "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+      "childId": "0f14e659-f37e-4904-896d-a5eec6a42a3a",
+      "log": ".insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/2-vscode-plugin_src_panels___tests___scratch-native-observer.test.ts.log",
+      "closeJournal": "/tmp/.insrc/scratch-typing-qual-gutggcuq/.insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/d024a832-7d5d-4a82-81da-83fa975e6039/cleanup.json",
+  "incomplete": false
+}

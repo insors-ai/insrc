@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+not ok 1 - ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes
+  ---
+  duration_ms: 2271.609005
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:1:5784'
+  failureType: 'testCodeFailure'
+  error: '{"name":"dark","events":[{"kind":"scroll","target":"scratch-content","at":987},{"kind":"scroll","target":"scratch-content","at":1038.4000000059605},{"kind":"scroll","target":"scratch-content","at":1088.3000000044703},{"kind":"scroll","target":"scratch-content","at":1171.7000000029802},{"kind":"scroll","target":"scratch-content","at":1221.7000000029802},{"kind":"scroll","target":"scratch-content","at":1572.1000000014901}],"copies":[{"trusted":true,"text":"December","types":["text/plain"]},{"trusted":true,"text":"December","types":["text/plain"]}],"frames":["editor-initialized","send-selection"],"selected":"Decembe","table":4,"suppressed":false,"selection":"December","anchor":"<span class=\\"scratch-date-label ProseMirror-widget\\" contenteditable=\\"false\\" data-scratch-date-owner=\\"date_1:entry:2026-12-04T14:50:59.999+05:30\\" data-scratch-date-label=\\"79\\" data-scratch-date-generation=\\"4\\">04, December 2026 14:50</span>","send":"<button type=\\"button\\" title=\\"Send selection to chat\\" aria-label=\\"Send selection to chat\\" class=\\"scratch-selection-send scratch-themed-button\\" style=\\"left: 37px; top: 142.797px;\\"><svg viewBox=\\"0 0 16 16\\" width=\\"16\\" height=\\"16\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.5\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\" aria-hidden=\\"true\\" focusable=\\"false\\" data-icon=\\"send\\"><path d=\\"m2 2 12 6-12 6 2-6-2-6ZM4 8h10\\"></path></svg> Send</button>","phase":"applied"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    <anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:28:117)
+    async <anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:42:5)
+    async runScratchBrowser (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:45:20)
+    async qualify (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:16:16)
+    async TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:47:140)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+not ok 2 - ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout
+  ---
+  duration_ms: 0.574689
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:1:6026'
+  failureType: 'testCodeFailure'
+  error: '{"name":"dark","events":[{"kind":"scroll","target":"scratch-content","at":987},{"kind":"scroll","target":"scratch-content","at":1038.4000000059605},{"kind":"scroll","target":"scratch-content","at":1088.3000000044703},{"kind":"scroll","target":"scratch-content","at":1171.7000000029802},{"kind":"scroll","target":"scratch-content","at":1221.7000000029802},{"kind":"scroll","target":"scratch-content","at":1572.1000000014901}],"copies":[{"trusted":true,"text":"December","types":["text/plain"]},{"trusted":true,"text":"December","types":["text/plain"]}],"frames":["editor-initialized","send-selection"],"selected":"Decembe","table":4,"suppressed":false,"selection":"December","anchor":"<span class=\\"scratch-date-label ProseMirror-widget\\" contenteditable=\\"false\\" data-scratch-date-owner=\\"date_1:entry:2026-12-04T14:50:59.999+05:30\\" data-scratch-date-label=\\"79\\" data-scratch-date-generation=\\"4\\">04, December 2026 14:50</span>","send":"<button type=\\"button\\" title=\\"Send selection to chat\\" aria-label=\\"Send selection to chat\\" class=\\"scratch-selection-send scratch-themed-button\\" style=\\"left: 37px; top: 142.797px;\\"><svg viewBox=\\"0 0 16 16\\" width=\\"16\\" height=\\"16\\" fill=\\"none\\" stroke=\\"currentColor\\" stroke-width=\\"1.5\\" stroke-linecap=\\"round\\" stroke-linejoin=\\"round\\" aria-hidden=\\"true\\" focusable=\\"false\\" data-icon=\\"send\\"><path d=\\"m2 2 12 6-12 6 2-6-2-6ZM4 8h10\\"></path></svg> Send</button>","phase":"applied"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    <anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:28:117)
+    async <anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:42:5)
+    async runScratchBrowser (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:45:20)
+    async qualify (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:16:16)
+    async TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts:47:140)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2413.328049

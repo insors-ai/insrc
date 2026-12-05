@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: dated old-client refusal uses actual native text fallback and current restore without losing source or recovery
+ok 1 - dated old-client refusal uses actual native text fallback and current restore without losing source or recovery
+  ---
+  duration_ms: 5773.477428
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5908.903677

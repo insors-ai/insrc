@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling
+ok 1 - production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling
+  ---
+  duration_ms: 1476.457475
+  type: 'test'
+  ...
+# Retained browser evidence: /tmp/scratch-list-browser-j5PeXQ
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1628.72759

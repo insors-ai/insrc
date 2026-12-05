@@ -1,0 +1,107 @@
+[
+  {
+    "name": "ScratchTypingRegression",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts",
+        "title": "ScratchDeferredCompile: production pane waits for two-second silence with zero main-thread codec work and real durable native proof"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts",
+        "title": "ScratchTypingIdleDeadline: full two-second silence composition and presentation retargeting share one deadline"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts",
+        "title": "ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+        "title": "dated creation native evidence binds current source and raw worker bytes to separate native history"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+        "title": "dated guard native evidence binds current product and driver source to trusted independent history proof"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+        "title": "dated rollback evidence binds actual native fallback and fresh restore to current package source and complete recovery preservation"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+        "title": "final eleven-task audit binds unique named coverage current qualification and disclosed human exception"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts",
+        "title": "production Chromium list debounces clear preserves input focus and caret clamps twenty inert cards and keyboard actions without delete bubbling"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+        "title": "native observation is context fenced without bringing a window forward or delivering input"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts",
+        "title": "native performance diagnostics cannot use the input action path outside the explicit comparison mode"
+      }
+    ]
+  },
+  {
+    "name": "ScratchTypingCaret",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts",
+        "title": "ScratchTypingCaret: trusted prose code and IME typing keeps one theme cursor through focus and lock"
+      }
+    ]
+  },
+  {
+    "name": "ScratchBottomMessageRail",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts",
+        "title": "ScratchBottomMessageRail: fixed accessible footer preserves document geometry and recovery placement"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts",
+        "title": "ScratchBottomMessageRail: Find reveals prose dates and real code inside the inner scrollport"
+      }
+    ]
+  },
+  {
+    "name": "ScratchMappedTypingPresentation",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts",
+        "title": "ScratchMappedTypingPresentation: current mapped widgets drive Find copy and explicit Send after trusted typing"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts",
+        "title": "ScratchDateLabelSelection: trusted pointer selection keyboard copy and explicit Send preserve source under themes"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts",
+        "title": "ScratchCompactDateLayout: trusted block handles and theme screenshots preserve compact layout"
+      }
+    ]
+  },
+  {
+    "name": "ScratchJournalRecovery",
+    "cases": [
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts",
+        "title": "ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts",
+        "title": "ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts",
+        "title": "ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies"
+      },
+      {
+        "file": "vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts",
+        "title": "native exact journal checkpoints retain original history across an older apply ack and clear only a closed fully applied epoch"
+      }
+    ]
+  }
+]

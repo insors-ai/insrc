@@ -2,7 +2,7 @@ import json, hashlib, shutil, re, sys, datetime
 from pathlib import Path
 ROOT=Path('/home/subho/work/dev/insors/insrc'); QUAL=Path('/tmp/.insrc/scratch-typing-qual-gutggcuq'); TMP=Path('/tmp/.insrc/scratch-typing-requalification')
 BASE=ROOT/'docs/epics/linked-scratchpads-vs-code-E202611162846f076'
-DEST=BASE/'S003/qualification/typing-0c45cf96-qualification'
+DEST=ROOT/'docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/requalification/final-qualification'
 def read(p): return json.loads(Path(p).read_text())
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def rel(p): return str(Path(p).relative_to(ROOT))

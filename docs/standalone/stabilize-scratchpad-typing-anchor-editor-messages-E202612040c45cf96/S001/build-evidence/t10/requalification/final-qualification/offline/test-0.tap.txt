@@ -1,0 +1,87 @@
+TAP version 13
+# [09:30:09] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 26
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-rpc-home-RMCCc9/.insrc/graph.lmdb"
+# [09:30:10] [32mINFO[39m: [36m[ipc] listening on /tmp/scratch-rpc-home-RMCCc9/daemon.sock[39m
+#     [35mmodule[39m: "ipc"
+# [09:30:10] [32mINFO[39m: [36m[daemon:model-catalog] model definitions validated[39m
+#     [35mmodule[39m: "daemon:model-catalog"
+#     [35mdir[39m: "/tmp/.insrc/scratch-typing-qual-gutggcuq/out/assets/models"
+#     [35mversion[39m: 1
+#     [35mmodels[39m: {
+#       "cli-claude": 6,
+#       "cli-codex": 9,
+#       "cli-vibe": 5,
+#       "ollama": 2,
+#       "ollama-claude": 6
+#     }
+# [09:30:10] [32mINFO[39m: [36m[daemon:model-catalog] model definitions validated[39m
+#     [35mmodule[39m: "daemon:model-catalog"
+#     [35mdir[39m: "/tmp/.insrc/scratch-typing-qual-gutggcuq/out/assets/models"
+#     [35mversion[39m: 1
+#     [35mmodels[39m: {
+#       "cli-claude": 6,
+#       "cli-codex": 9,
+#       "cli-vibe": 5,
+#       "ollama": 2,
+#       "ollama-claude": 6
+#     }
+# [09:30:10] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 7
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-rpc-home-RMCCc9/.insrc/graph.lmdb"
+# [09:30:10] [32mINFO[39m: [36m[daemon:model-catalog] model definitions validated[39m
+#     [35mmodule[39m: "daemon:model-catalog"
+#     [35mdir[39m: "/tmp/.insrc/scratch-typing-qual-gutggcuq/out/assets/models"
+#     [35mversion[39m: 1
+#     [35mmodels[39m: {
+#       "cli-claude": 6,
+#       "cli-codex": 9,
+#       "cli-vibe": 5,
+#       "ollama": 2,
+#       "ollama-claude": 6
+#     }
+# [09:30:10] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 6
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-rpc-home-RMCCc9/.insrc/graph.lmdb"
+# Subtest: compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation
+ok 1 - compiled daemon workers and real sockets enforce protocol capabilities complete partial degraded queries and owner-only cancellation
+  ---
+  duration_ms: 644.561965
+  type: 'test'
+  ...
+# Subtest: compiled private worker assets ship and RPC read paths contain no note or query logging
+ok 2 - compiled private worker assets ship and RPC read paths contain no note or query logging
+  ---
+  duration_ms: 0.359748
+  type: 'test'
+  ...
+# Subtest: private list methods are main-owned registry entries and daemon-store audit never requires home repo registration
+ok 3 - private list methods are main-owned registry entries and daemon-store audit never requires home repo registration
+  ---
+  duration_ms: 0.477787
+  type: 'test'
+  ...
+# Subtest: structured errors retain private-session masking without exposing error detail
+ok 4 - structured errors retain private-session masking without exposing error detail
+  ---
+  duration_ms: 0.192858
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1465.918895

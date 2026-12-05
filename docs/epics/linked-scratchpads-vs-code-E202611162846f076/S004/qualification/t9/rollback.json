@@ -11,7 +11,7 @@
     "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
     "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
   },
-  "legacyAssetSha256": "1b0d1b8b71742a6d0c5357e9e5a99dd5c63db6eb973fb46a4f2b6944e0f8246c",
+  "legacyAssetSha256": "8d99b09b69960a106aab451130c8c1c4e12b175aca74ab0ffd716287b45afcc3",
   "result": {
     "rows": [
       {
@@ -121,7 +121,7 @@
   "recovery": [
     {
       "schemaVersion": 1,
-      "documentUri": "file:///home/subho/.insrc/q28094975/insrc-package-rollback-zQPxx3/note.md",
+      "documentUri": "file:///tmp/insrc-package-rollback-xqLCPZ/note.md",
       "windowSessionId": "rollback_window",
       "draft": {
         "type": "draft",

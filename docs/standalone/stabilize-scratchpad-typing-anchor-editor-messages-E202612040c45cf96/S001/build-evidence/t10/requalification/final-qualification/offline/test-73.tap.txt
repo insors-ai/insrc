@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: trusted input rejects occluded and unfocused targets before altering source
+ok 1 - trusted input rejects occluded and unfocused targets before altering source
+  ---
+  duration_ms: 598.625708
+  type: 'test'
+  ...
+# Retained input contract: /tmp/insrc-input-contract-3Yk1J6
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 731.533228

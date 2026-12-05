@@ -1,0 +1,54 @@
+TAP version 13
+# (node:1514564) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals
+ok 1 - scheduler enforces two active thirty-two queued jobs Busy and connection-owned cancellation without duplicate terminals
+  ---
+  duration_ms: 2.833012
+  type: 'test'
+  ...
+# Subtest: scheduler keeps one active and only the newest queued request per connection and refuses outstanding id reuse
+ok 2 - scheduler keeps one active and only the newest queued request per connection and refuses outstanding id reuse
+  ---
+  duration_ms: 0.470614
+  type: 'test'
+  ...
+# Subtest: five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace
+ok 3 - five second admission deadline includes queue wait and recycles only nonresponsive read executors after five hundred millisecond grace
+  ---
+  duration_ms: 0.564449
+  type: 'test'
+  ...
+# Subtest: disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown
+ok 4 - disconnect cancellation and late replies isolate other clients and remove connection listeners on shutdown
+  ---
+  duration_ms: 0.366019
+  type: 'test'
+  ...
+# Subtest: result-before-cancel wins once while malformed replies and worker failures remain explicit errors
+ok 5 - result-before-cancel wins once while malformed replies and worker failures remain explicit errors
+  ---
+  duration_ms: 0.573405
+  type: 'test'
+  ...
+# Subtest: cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately
+ok 6 - cancel-before-run does not dispatch a reader and queued cancellation releases capacity immediately
+  ---
+  duration_ms: 0.356211
+  type: 'test'
+  ...
+# Subtest: freshness preparation shares the admission deadline and never starts or recycles a reader after timeout
+ok 7 - freshness preparation shares the admission deadline and never starts or recycles a reader after timeout
+  ---
+  duration_ms: 0.47928
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 239.003928

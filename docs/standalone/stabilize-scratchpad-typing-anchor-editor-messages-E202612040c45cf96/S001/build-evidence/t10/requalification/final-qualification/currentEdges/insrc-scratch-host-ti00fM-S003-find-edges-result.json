@@ -1,0 +1,1276 @@
+{
+  "target": "current",
+  "result": {
+    "passed": true,
+    "vscode": "1.148.0",
+    "privateDisplay": true,
+    "shortcuts": [
+      {
+        "locked": true,
+        "selector": ".ProseMirror p",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-v"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 535.8589870000001
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".cm-content",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\" aria-readonly=\"true\"><div class=\"cm"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 512.1022639999996
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".scratch-find-bar input",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 510.86177
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".ProseMirror p",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-v"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 335.4108470000001
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 515.0116789999993
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".cm-content",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\" aria-readonly=\"true\"><div class=\"cm"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 313.87257599999975
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 532.6556060000003
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": true,
+        "selector": ".scratch-find-bar input",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 324.3275480000002
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 521.0430230000002
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".ProseMirror p",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-vi"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 520.4990619999999
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".cm-content",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\"><div class=\"cm-line cm-activeLine\">"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 505.461107000001
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8977.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".scratch-find-bar input",
+        "timing": "rapid",
+        "origin": {
+          "focused": true,
+          "active": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd"
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 503.47649099999944
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8977.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 9625.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".ProseMirror p",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-vi"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 327.95389499999874
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 518.2147889999997
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8977.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 9625.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 10613.09999999404,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".cm-content",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\"><div class=\"cm-line cm-activeLine\">"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 325.91150000000016
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 522.2523099999999
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8977.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 9625.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 10613.09999999404,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 11628.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      },
+      {
+        "locked": false,
+        "selector": ".scratch-find-bar input",
+        "timing": "settled",
+        "origin": {
+          "focused": true,
+          "active": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd"
+        },
+        "originReady": {
+          "inner": {
+            "focused": true,
+            "documentFocus": true
+          },
+          "outer": {
+            "webview": true,
+            "documentFocus": true
+          },
+          "stableMs": 313.7464920000002
+        },
+        "search": {
+          "visible": true,
+          "focused": true,
+          "active": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+          "stableMs": 505.6459500000001
+        },
+        "afterClose": {
+          "active": "<iframe name=\"152337e4-42f9-4fe4-ab85-3419dfd14680\" class=\"webview ready\" sandbox=\"allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads\" allow=\"cross-origin-isolated; autoplay; clipboard-read; clipboard-write\" src=",
+          "focusEvents": [
+            {
+              "at": 3202,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 3895.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 4559.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 5572.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 6580.0999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 7610.5999999940395,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8311.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 8977.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 9625.69999999553,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 10613.09999999404,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 11628.79999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            },
+            {
+              "at": 12635.29999999702,
+              "target": "<textarea class=\"input empty\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Search: Type Search Term and press Enter to search\" placeholder=\"Search\" style=\"background-color: inherit; color: var(--vscode-input-foregro",
+              "trusted": true
+            }
+          ]
+        }
+      }
+    ],
+    "composition": {
+      "before": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true,
+        "scroll": 0
+      },
+      "afterPointer": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true,
+        "scroll": 0
+      },
+      "composing": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": true,
+        "scroll": 0
+      },
+      "committed": {
+        "count": "1 of 4",
+        "phase": "ready",
+        "disabled": false,
+        "scroll": 0
+      },
+      "method": "Trusted Chromium composition and pointer/key input; disabled-button click may commit composition, keyboard tested in fresh composition; no OS IME engine claim"
+    },
+    "pointerAfterCommit": true,
+    "cancelledReveal": {
+      "beforeScroll": 952,
+      "afterWheel": 952,
+      "userScroll": 464,
+      "afterUnlock": 464,
+      "afterLock": 464
+    },
+    "rendererFocus": [
+      {
+        "at": 1422.6999999955297,
+        "target": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-v",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at Bse (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:81:15471)\n    at Eo.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:9530)\n    at t.dom.addEventListener.t.input.eventHandlers.<computed> (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:3919)"
+      },
+      {
+        "at": 2139.2999999970198,
+        "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\" aria-readonly=\"true\"><div class=\"cm",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at AY (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:7:7935)\n    at https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78975\n    at cX.ignore (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:119295)\n    at Ls.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78963)\n    at B4.runHandlers (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72358)\n    at B4.handleEvent (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72193)"
+      },
+      {
+        "at": 2804.10000000149,
+        "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)"
+      },
+      {
+        "at": 3471.89999999851,
+        "target": "<div contenteditable=\"false\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-v",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at Bse (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:81:15471)\n    at Eo.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:9530)\n    at t.dom.addEventListener.t.input.eventHandlers.<computed> (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:3919)"
+      },
+      {
+        "at": 4487.60000000149,
+        "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\" aria-readonly=\"true\"><div class=\"cm",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at AY (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:7:7911)\n    at https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78975\n    at cX.ignore (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:119295)\n    at Ls.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78963)\n    at B4.runHandlers (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72358)\n    at B4.handleEvent (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72193)"
+      },
+      {
+        "at": 5521.39999999851,
+        "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)"
+      },
+      {
+        "at": 6507.89999999851,
+        "target": "<button type=\"button\" title=\"Unlock scratchpad\" aria-label=\"Lock scratchpad\" class=\"scratch-lock-toggle scratch-icon-button\" aria-description=\"Locked, read-only\" aria-pressed=\"true\" aria-busy=\"false\"><svg viewBox=\"0 0 16 16\" width=\"16\" heig",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)"
+      },
+      {
+        "at": 6555.5,
+        "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-vi",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at Bse (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:81:15471)\n    at Eo.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:9530)\n    at t.dom.addEventListener.t.input.eventHandlers.<computed> (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:3919)"
+      },
+      {
+        "at": 7221.29999999702,
+        "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\"><div class=\"cm-line cm-activeLine\">",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at AY (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:7:7911)\n    at https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78975\n    at cX.ignore (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:119295)\n    at Ls.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78963)\n    at B4.runHandlers (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72358)\n    at B4.handleEvent (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72193)"
+      },
+      {
+        "at": 7871,
+        "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)"
+      },
+      {
+        "at": 8521.5,
+        "target": "<div contenteditable=\"true\" tabindex=\"0\" translate=\"no\" class=\"ProseMirror virtual-cursor-enabled editor ProseMirror-focused\" role=\"textbox\" data-dragging=\"false\"><div contenteditable=\"false\" class=\"prosemirror-virtual-cursor prosemirror-vi",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at Bse (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:81:15471)\n    at Eo.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:9530)\n    at t.dom.addEventListener.t.input.eventHandlers.<computed> (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:85:3919)"
+      },
+      {
+        "at": 9537.79999999702,
+        "target": "<div spellcheck=\"false\" autocorrect=\"off\" autocapitalize=\"off\" writingsuggestions=\"false\" translate=\"no\" contenteditable=\"true\" class=\"cm-content\" role=\"textbox\" aria-multiline=\"true\" style=\"tab-size: 4;\"><div class=\"cm-line cm-activeLine\">",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)\n    at AY (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:7:7911)\n    at https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78975\n    at cX.ignore (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:119295)\n    at Ls.mousedown (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:78963)\n    at B4.runHandlers (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72358)\n    at B4.handleEvent (https://file+.vscode-resource.vscode-cdn.net/tmp/insrc-scratch-host-ti00fM/extension/out/scratch-editor/editor.js:9:72193)"
+      },
+      {
+        "at": 10554.69999999553,
+        "target": "<input type=\"text\" aria-label=\"Find in note\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"Search scratchpad…\" aria-description=\"Literal, case-insensitive search of note text, code and image captions. Markdown formatting, URLs and hidd",
+        "stack": "Error\n    at HTMLDocument.<anonymous> (<anonymous>:1:265)"
+      }
+    ],
+    "events": [
+      {
+        "type": "keydown",
+        "key": "a",
+        "composing": false,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "compositionstart",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Next match (Enter)",
+        "disabled": true
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "a",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Escape",
+        "composing": true,
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "compositionend",
+        "trusted": false,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Next match (Enter)",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Next match (Enter)",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": true,
+        "target": "Previous match (Shift+Enter)",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Previous match (Shift+Enter)",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "Enter",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "wheel",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "PageUp",
+        "composing": false,
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Lock scratchpad",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": null
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": null
+      },
+      {
+        "type": "pointerdown",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "click",
+        "trusted": true,
+        "prevented": false,
+        "target": "Find in note",
+        "disabled": false
+      },
+      {
+        "type": "keydown",
+        "key": "F",
+        "composing": false,
+        "trusted": true,
+        "prevented": true,
+        "target": "Find in note",
+        "disabled": false
+      }
+    ],
+    "sourceSha256": "75c4dd16bc3d49f38f58e1470c87c4f34fd6645c3c64382322c5c6e9e77cfea5",
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "109bec8692c0c8e0329d91a885fc22c6b198677a435cb57e5320404b85a145ff",
+      "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+      "scratch-editor/editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+      "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+      "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-ti00fM",
+    "intentionalRestartCrash": false,
+    "commandTrace": [],
+    "exitCode": 0,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "thub-copilot/managed-settings.json (correlationId: undefined)\n\u001b[90m[main 2026-12-05T09:36:23.655Z]\u001b[0m [File Watcher (node.js)] Request to stop watching: /tmp/insrc-scratch-host-ti00fM/find-edges/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>),/tmp/insrc-scratch-host-ti00fM/find-edges/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>)\n\u001b[90m[main 2026-12-05T09:36:23.655Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-ti00fM/find-edges/profile/User (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-05T09:36:23.655Z]\u001b[0m [File Watcher (node.js)] stopping file watcher (/tmp/insrc-scratch-host-ti00fM/find-edges/profile/User/settings.json (excludes: <none>, includes: <all>, filter: <none>, correlationId: <none>))\n\u001b[90m[main 2026-12-05T09:36:23.655Z]\u001b[0m StorageMainService: closed application shared storage\n\u001b[90m[main 2026-12-05T09:36:23.655Z]\u001b[0m Lifecycle#onWillShutdown - end 'applicationSharedStorage'\n\u001b[90m[main 2026-12-05T09:36:25.653Z]\u001b[0m [UtilityProcess id: 1, type: extensionHost, pid: 1534931]: received exit event with code 0\n\u001b[90m[main 2026-12-05T09:36:25.653Z]\u001b[0m Extension host with pid 1534931 exited with code: 0, signal: unknown.\n\u001b[90m[main 2026-12-05T09:36:25.653Z]\u001b[0m Lifecycle#onWillShutdown - end 'extHostStarter'\n\u001b[90m[main 2026-12-05T09:36:25.655Z]\u001b[0m IPC Object URL: Removed channel vscode:490586ff-6ebf-4d52-a061-259eb4e2805a.\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m Lifecycle#window.on('closed') - window ID 1\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1534900]: attempting to kill the process...\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1534900]: successfully killed the process\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m Lifecycle#app.on(window-all-closed)\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m Lifecycle#app.on(before-quit)\n\u001b[90m[main 2026-12-05T09:36:25.656Z]\u001b[0m Lifecycle#onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-05T09:36:25.657Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-05T09:36:25.657Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-05T09:36:25.657Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-05T09:36:25.657Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-05T09:36:25.662Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 1534900]: received exit event with code 0\n\u001b[90m[main 2026-12-05T09:36:25.662Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:36573/devtools/browser/84c5694d-b173-45c7-9823-9b07816e7174\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nVia 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\nVia 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.\n(node:1534931) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `exe --trace-deprecation ...` to show where the warning was created)\n"
+  }
+}

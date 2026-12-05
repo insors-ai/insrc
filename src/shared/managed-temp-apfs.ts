@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { basename } from 'node:path';
 import { z } from 'zod';
 
 const execute = promisify(execFile);
@@ -17,6 +18,12 @@ const containerSchema = z.object({
   Volumes: z.array(volumeSchema),
 });
 const catalogSchema = z.object({ Containers: z.array(z.unknown()) });
+
+export const managedApfsBindingSchema = z.object({
+  volumeUuid: uuid, containerUuid: uuid, quota: z.string()
+    .refine(value => /^[1-9]\d{0,15}$/.test(value) && BigInt(value) <= BigInt(Number.MAX_SAFE_INTEGER)),
+}).strict();
+export type ManagedApfsBinding = z.infer<typeof managedApfsBindingSchema>;
 
 export interface ManagedApfsRoot {
   readonly volumeUuid: string;
@@ -63,6 +70,39 @@ export async function readManagedApfsRoot(root: string, dedicated = true): Promi
     throw new Error('Managed APFS scope is not an independent case-sensitive volume root');
   }
   return result;
+}
+
+/** Authenticated broker observation, not a mutation grant. A pending busy seal
+ * may still have its public mount; a completed seal must name its private view. */
+export function parseManagedApfsScope(output: string, root: string, uid: number) {
+  const newline = output.indexOf('\n');
+  const match = /^SCOPE1 ([01]) ([01])$/.exec(output.slice(0, newline));
+  const key = basename(root);
+  if (!match || newline < 0 || !Number.isSafeInteger(uid) || uid <= 0 || uid >= 0xffffffff
+    || !/^(?:[a-f0-9]{64}|daemon-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.test(key)) {
+    throw new Error('Invalid managed APFS broker observation');
+  }
+  const identity = parseManagedApfsRoot(output.slice(newline + 1));
+  const sealed = match[1] === '1';
+  const privateMount = `/private/var/run/insrc/private/${uid}-${key}`;
+  if (!identity.caseSensitive || identity.readOnly
+    || (identity.mountpoint !== root && (!sealed || identity.mountpoint !== privateMount))) {
+    throw new Error('Managed APFS broker returned an unrelated or unsupported volume');
+  }
+  return { ...identity, sealed, mutationQualified: match[2] === '1' };
+}
+
+export async function readManagedApfsScope(root: string, state: string) {
+  if (process.platform !== 'darwin') throw new Error('Dedicated managed APFS scopes require macOS');
+  const read = async () => {
+    const { stdout } = await execute(binary, ['scope-apfs', root, state], { env: {}, maxBuffer: 16 * 1024, timeout: 2000 });
+    return parseManagedApfsScope(stdout, root, process.getuid?.() ?? -1);
+  };
+  const before = await read();
+  const capacity = managedApfsCapacity(before, await readApfsCatalog(), await read());
+  const binding = managedApfsBindingSchema.parse({ volumeUuid: before.volumeUuid,
+    containerUuid: capacity.containerUuid, quota: String(capacity.quota) });
+  return { ...before, binding };
 }
 
 /** Metadata only: every path component is opened relative to a retained root. */
@@ -226,6 +266,11 @@ export async function sampleManagedApfsCapacity(root: string, identity?: { reado
   if (identity !== undefined && (before.device !== identity.device || before.inode !== identity.inode)) {
     throw new Error('Managed APFS root changed before sampling');
   }
+  const capacity = managedApfsCapacity(before, await readApfsCatalog(), await readManagedApfsRoot(root, false));
+  return { ...capacity, device: before.device, mount: before.mount };
+}
+
+async function readApfsCatalog(): Promise<unknown> {
   const { stdout: plist } = await execute('/usr/sbin/diskutil', ['apfs', 'list', '-plist'],
     { env: {}, maxBuffer: 1024 * 1024, timeout: 5000 });
   const json = await new Promise<string>((resolve, reject) => {
@@ -234,6 +279,5 @@ export async function sampleManagedApfsCapacity(root: string, identity?: { reado
     converter.stdin?.on('error', () => {});
     converter.stdin?.end(plist);
   });
-  const capacity = managedApfsCapacity(before, JSON.parse(json), await readManagedApfsRoot(root, false));
-  return { ...capacity, device: before.device, mount: before.mount };
+  return JSON.parse(json);
 }

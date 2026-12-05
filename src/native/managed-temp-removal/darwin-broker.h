@@ -249,6 +249,11 @@ static int apfs_observe(struct apfs_scope *scope, int argc, char **argv) {
  if (argc == 6 && !strcmp(argv[1], "target-apfs")) return inspect_target(active, argv[3], argv[4], argv[5]);
  if (argc == 8 && !strcmp(argv[1], "tree-apfs")) return inspect_tree(active, argv[3], argv[4], argv[5], argv[6], argv[7]);
  if (argc == 9 && !strcmp(argv[1], "children-apfs")) return inspect_children(active, argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
+ if ((argc == 5 && !strcmp(argv[1], "root-generation"))
+  || ((argc == 8 || argc == 9) && !strcmp(argv[1], "root-page"))) {
+  argv[2] = (char *)active;
+  return discover_scope(argc, argv);
+ }
  if (INSRC_MANAGED_TEMP_APFS_FIXTURE && argc == 4 && !strcmp(argv[3], scope->state)) {
   if (!strcmp(argv[1], "freeze-apfs") && !scope->sealed) {
    int saved = apfs_seal_state(scope);
@@ -345,7 +350,7 @@ static int apfs_client(int argc, char **argv, int *handled) {
  unsigned status = ok ? ntohl(response[0]) : 7;
  size_t output_size = ok ? ntohl(response[1]) : 0;
  char *output = output_size && output_size <= APFS_RESPONSE ? malloc(output_size) : NULL;
- ok = ok && status <= 10 && output_size <= APFS_RESPONSE && (!output_size || (output
+ ok = ok && status <= 22 && output_size <= APFS_RESPONSE && (!output_size || (output
   && apfs_io(fd, output, output_size, 0, deadline) && fwrite(output, 1, output_size, stdout) == output_size));
  free(output);
  close(fd);

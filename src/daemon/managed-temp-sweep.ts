@@ -44,6 +44,7 @@ export interface TempSweepAttempt {
     readonly mode: ManagedTempVolumeSample['mode'];
     readonly pressurePersists: boolean;
   }[];
+  readonly dedicatedApfs?: TempSweepAttempt['dedicatedExt4'];
   readonly blockedReason?: string;
 }
 
@@ -82,6 +83,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
   const incompleteKeys = new Set<string>();
   const faults: Array<{ scopeKey: string; reason: string }> = [];
   const dedicatedExt4: NonNullable<TempSweepAttempt['dedicatedExt4']>[number][] = [];
+  const dedicatedApfs: NonNullable<TempSweepAttempt['dedicatedExt4']>[number][] = [];
+  const apfsKeys = new Set<string>();
   const fault = (scopeKey: string, reason: string) => {
     incomplete = true;
     incompleteKeys.add(scopeKey);
@@ -90,8 +93,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
   const attempt = () => ({ sweepId, filesystemId, observedAt, coveredScopeKeys, faults });
   const reportDedicatedVolume = async (key: string, scope: ManagedTempScope, volume: ManagedTempVolumeSample) => {
     const after = await sample(scope);
-    if (!sameManagedTempVolume(volume, after)) throw new Error('Managed ext4 scope mount changed during sweep');
-    dedicatedExt4.push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
+    if (!sameManagedTempVolume(volume, after)) throw new Error('Managed dedicated scope mount changed during sweep');
+    (apfsKeys.has(key) ? dedicatedApfs : dedicatedExt4).push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
       mode: volume.mode, pressurePersists: after.mode === 'pressure' });
   };
 
@@ -113,7 +116,9 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     }
     const checkpoint = await readManagedTempStability(authority.stateDirectory, before);
     const scopes = new Map(discovered.scopes.map(scope => [keyOf(scope), scope]));
-    const dedicated = new Map(discovered.dedicatedExt4?.map(binding => [binding.scopeKey, binding]));
+    for (const binding of discovered.dedicatedApfs ?? []) apfsKeys.add(binding.scopeKey);
+    const dedicated = new Map([...(discovered.dedicatedExt4 ?? []), ...(discovered.dedicatedApfs ?? [])]
+      .map(binding => [binding.scopeKey, binding]));
     const eligible = new Map<string, SweepScope>();
     const previousFirst = checkpoint.cursor;
     const order = rotateManagedTempScopes([...scopes.keys()], previousFirst);
@@ -286,6 +291,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       await writeManagedTempStability(authority.stateDirectory, checkpoint);
     }
     return { ...attempt(), ...(dedicatedExt4.length > 0 ? { dedicatedExt4 } : {}),
+      ...(dedicatedApfs.length > 0 ? { dedicatedApfs } : {}),
       coverage: incomplete ? 'partial' : 'complete', report: {
       mode: before.mode, beforePct: before.usedPct, afterPct: after.usedPct,
       reclaimedBytes, skippedEntries, pressurePersists: after.mode === 'pressure',

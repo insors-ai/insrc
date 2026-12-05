@@ -14,7 +14,7 @@ import { acquireRunFileGuard, runFileGuardConflict } from './daemon-run-files.js
 import type { RunFileGuard } from './daemon-run-files.js';
 import type { ManagedTempAuthority, ManagedTempScope, ManagedTempScopeDiscovery } from './managed-temp-authority.js';
 import { managedExt4Uuid, readManagedExt4Root } from './managed-temp-ext4.js';
-import { readManagedApfsTarget } from './managed-temp-apfs.js';
+import { managedApfsBindingSchema, readManagedApfsScope, readManagedApfsTarget } from './managed-temp-apfs.js';
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const projectKey = /^[a-f0-9]{64}$/;
@@ -83,6 +83,7 @@ const registrySchema = z.discriminatedUnion('version', [
   registryFields.extend({ version: z.literal(2), entries: z.array(legacyEntrySchema) }),
   registryFields.extend({ version: z.literal(3), entries: z.array(entrySchema) }),
   registryFields.extend({ version: z.literal(4), entries: z.array(entrySchema), ext4Uuid: z.string().regex(managedExt4Uuid) }),
+  registryFields.extend({ version: z.literal(5), entries: z.array(entrySchema), apfs: managedApfsBindingSchema }),
 ]);
 
 export type TempClass = z.infer<typeof retentionClass>;
@@ -91,7 +92,7 @@ export type TempInactivityAnchor = z.infer<typeof anchorSchema>;
 type EntryRecord = z.infer<typeof entrySchema>;
 type LaunchRecord = EntryRecord['launches'][number];
 type Registry = z.infer<typeof registryFields> & { entries: EntryRecord[] } & (
-  { version: 1 | 2 | 3 } | { version: 4; ext4Uuid: string }
+  { version: 1 | 2 | 3 } | { version: 4; ext4Uuid: string } | { version: 5; apfs: z.infer<typeof managedApfsBindingSchema> }
 );
 
 export interface TempEntry {
@@ -391,7 +392,7 @@ async function readRegistry(directory: string): Promise<Registry | undefined> {
     const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
     if (bytesRead !== info.size) throw new TempOwnershipError('Managed temp registry changed while reading');
     const parsed = registrySchema.parse(JSON.parse(bytes.subarray(0, bytesRead).toString('utf8')));
-    const result: Registry = parsed.version === 3 || parsed.version === 4 ? parsed : {
+    const result: Registry = parsed.version === 3 || parsed.version === 4 || parsed.version === 5 ? parsed : {
       ...parsed,
       entries: parsed.entries.map(entry => ({
         ...entry,
@@ -460,6 +461,7 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
   const scopes: ManagedTempScope[] = [];
   const faults: ManagedTempScopeDiscovery['faults'][number][] = [];
   const dedicatedExt4: NonNullable<ManagedTempScopeDiscovery['dedicatedExt4']>[number][] = [];
+  const dedicatedApfs: NonNullable<ManagedTempScopeDiscovery['dedicatedApfs']>[number][] = [];
   for (const key of (await readdir(catalog)).sort()) {
     try {
       if (!projectKey.test(key) && !daemonKey.test(key)) throw new TempOwnershipError('Invalid managed temp scope key');
@@ -470,9 +472,12 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
       const scope = registry.scope;
       const expected = scope.kind === 'project' ? await authority.resolve(scope.canonicalPath) : await authority.daemonScope();
       if (!isDeepStrictEqual(scope, expected)) throw new TempOwnershipError('Managed temp scope does not match the authority');
-      const root = await privateDirectory(scope.root, false);
-      const ext4 = await verifyRegistryRoot(registry, authority.stateDirectory, String(root.dev), String(root.ino));
-      if (ext4 !== undefined) dedicatedExt4.push({ scopeKey: key, device: ext4.device, mount: ext4.mount });
+      const root = registry.version === 5 ? await readManagedApfsScope(scope.root, authority.stateDirectory) : undefined;
+      const pin = root === undefined ? await privateDirectory(scope.root, false)
+        : { dev: BigInt(root.device), ino: BigInt(root.inode) };
+      const volume = await verifyRegistryRoot(registry, authority.stateDirectory, String(pin.dev), String(pin.ino));
+      if (volume !== undefined) (registry.version === 5 ? dedicatedApfs : dedicatedExt4)
+        .push({ scopeKey: key, device: volume.device, mount: volume.mount });
       scopes.push(scope);
     } catch (error) {
       const reason = error instanceof TempOwnershipError ? error.message : 'Managed temp scope metadata is unreadable or invalid';
@@ -484,11 +489,26 @@ export async function listManagedTempScopes(authority: ManagedTempAuthority): Pr
     throw new TempOwnershipError('Managed temp scope catalog changed during discovery');
   }
   await authority.daemonScope();
-  return dedicatedExt4.length > 0 ? { scopes, faults, dedicatedExt4 } : { scopes, faults };
+  return { scopes, faults, ...(dedicatedExt4.length ? { dedicatedExt4 } : {}), ...(dedicatedApfs.length ? { dedicatedApfs } : {}) };
 }
 
 async function verifyRegistryRoot(registry: Registry, state: string, device: string, inode: string) {
   if (registry.rootInode !== inode) throw new TempOwnershipError('Managed temp payload scope identity changed');
+  if (registry.version === 5) {
+    try {
+      const apfs = await readManagedApfsScope(registry.scope.root, state);
+      if (!isDeepStrictEqual(apfs.binding, registry.apfs) || apfs.device !== device || apfs.inode !== inode) {
+        throw new Error('The live APFS scope differs from its recorded volume, container or quota');
+      }
+      if (registry.rootDevice !== device && registry.claims.length > 0) {
+        throw new TempOwnershipError('Managed APFS device changed with unresolved cleanup claims');
+      }
+      return apfs;
+    } catch (cause) {
+      if (cause instanceof TempOwnershipError) throw cause;
+      throw new TempOwnershipError('Managed temp scope cannot verify its bound APFS volume', { cause });
+    }
+  }
   if (registry.version === 4) {
     try {
       const ext4 = await readManagedExt4Root(registry.scope.root, state);
@@ -557,7 +577,7 @@ export class ManagedTempOwnership {
     try { return await fn(guard); } finally { guard.release(); }
   }
 
-  async #payloadRoot(scope: ManagedTempScope, create: boolean, dedicated = false) {
+  async #payloadRoot(scope: ManagedTempScope, create: boolean, dedicated = false, apfs = false) {
     const base = await lstat(this.authority.payloadBase, { bigint: true });
     const insrc = join(this.authority.payloadBase, '.insrc');
     // Existing .insrc may hold diagnostics, so allow owner-controlled shared read permissions.
@@ -572,7 +592,10 @@ export class ManagedTempOwnership {
     }
     const managed = join(insrc, 'temp');
     const parent = await privateDirectory(managed, create);
-    const root = await privateDirectory(scope.root, create);
+    const observed = apfs ? await readManagedApfsScope(scope.root, this.authority.stateDirectory) : undefined;
+    if (apfs && create) throw new TempOwnershipError('APFS admission requires an existing broker');
+    const root = observed === undefined ? await privateDirectory(scope.root, create)
+      : { dev: BigInt(observed.device), ino: BigInt(observed.inode) };
     if (parent.dev !== base.dev || (root.dev !== base.dev) !== dedicated) {
       throw new TempOwnershipError('Managed temp scope crosses a filesystem boundary or its dedicated volume is missing');
     }
@@ -588,7 +611,7 @@ export class ManagedTempOwnership {
     const registry = await readRegistry(directory);
     if (registry === undefined || keyOf(registry.scope) !== key) throw new TempOwnershipError('Managed temp registry scope is missing or inconsistent');
     await this.#verifyScope(registry.scope);
-    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4);
+    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4 || registry.version === 5, registry.version === 5);
     await verifyRegistryRoot(registry, this.authority.stateDirectory, pin.rootDevice, pin.rootInode);
     const upgrade = registry.version === 1 || registry.version === 2;
     if (upgrade || registry.rootDevice !== pin.rootDevice) {
@@ -651,6 +674,39 @@ export class ManagedTempOwnership {
     });
   }
 
+  /** Admit a brokered APFS scope for ownership/writers. Destructive capability
+   * has its own qualification gate and is never inferred from this registry. */
+  async provisionDedicatedApfs(scope: ManagedTempScope, expected: z.infer<typeof managedApfsBindingSchema>): Promise<void> {
+    await this.#verifyScope(scope);
+    const binding = managedApfsBindingSchema.parse(expected);
+    const key = keyOf(scope);
+    const directory = await this.#scopeStorage(key, true);
+    await this.#withGuard(directory, async guard => {
+      const existing = await readRegistry(directory);
+      if (existing !== undefined) {
+        if (existing.version !== 5 || !isDeepStrictEqual(existing.apfs, binding) || !isDeepStrictEqual(existing.scope, scope)) {
+          throw new TempOwnershipError('Managed temp scope already has a different registry binding');
+        }
+        await this.#loadScope(directory, key, guard);
+        return;
+      }
+      const view = await readManagedApfsScope(scope.root, this.authority.stateDirectory);
+      if (view.sealed || !isDeepStrictEqual(view.binding, binding)) {
+        throw new TempOwnershipError('APFS admission cannot verify the expected unsealed volume, container and quota');
+      }
+      const pin = await this.#payloadRoot(scope, false, true, true);
+      const registry: Registry = { version: 5, apfs: binding, revision: 0, scope, ...pin, entries: [], claims: [] };
+      await verifyRegistryRoot(registry, this.authority.stateDirectory, pin.rootDevice, pin.rootInode);
+      if ((await readdir(scope.root)).some(name => name !== '.fseventsd')) {
+        throw new TempOwnershipError('Dedicated managed APFS scope must be empty before admission');
+      }
+      const checked = await readManagedApfsScope(scope.root, this.authority.stateDirectory);
+      if (checked.sealed || checked.device !== pin.rootDevice || checked.inode !== pin.rootInode
+        || !isDeepStrictEqual(checked.binding, binding)) throw new TempOwnershipError('APFS scope changed during admission');
+      await commitRegistry(directory, registry, guard);
+    });
+  }
+
   /** Register an already staged private directory before producer writes begin. */
   async registerExisting(scope: ManagedTempScope, entryId: string, category: TempClass, owner: TempOwner): Promise<TempLease> {
     if (!uuid.test(entryId)) throw new TempOwnershipError('Invalid staged managed temp entry');
@@ -671,6 +727,13 @@ export class ManagedTempOwnership {
         ? { version: 3 as const, revision: 0, scope, ...await this.#payloadRoot(scope, true), entries: [], claims: [] }
         : await this.#loadScope(directory, key, guard);
       if (!isDeepStrictEqual(scope, registry.scope)) throw new TempOwnershipError('Managed temp registry belongs to a different checkout');
+      if (registry.version === 5) {
+        const view = await readManagedApfsScope(scope.root, this.authority.stateDirectory);
+        if (view.sealed || !isDeepStrictEqual(view.binding, registry.apfs)
+          || view.device !== registry.rootDevice || view.inode !== registry.rootInode) {
+          throw new TempBusyError('Managed APFS scope cannot currently admit writers');
+        }
+      }
       if (registry.version === 4) {
         try {
           const view = await readManagedExt4Root(scope.root, this.authority.stateDirectory);
@@ -822,7 +885,7 @@ export class ManagedTempOwnership {
     const identity = process.platform === 'darwin'
       ? await readManagedApfsTarget(registry.scope.root, { device: registry.rootDevice, inode: registry.rootInode }, target)
       : await candidateIdentity(registry, target, this.#readMounts());
-    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4);
+    const pin = await this.#payloadRoot(registry.scope, false, registry.version === 4 || registry.version === 5, registry.version === 5);
     await verifyRegistryRoot(registry, this.authority.stateDirectory, pin.rootDevice, pin.rootInode);
     if (pin.rootDevice !== registry.rootDevice || pin.rootInode !== registry.rootInode) {
       throw new TempOwnershipError('Managed cleanup root changed during observation');
@@ -832,6 +895,9 @@ export class ManagedTempOwnership {
 
   async #observeTarget(registry: Registry, target: RelativeTarget): Promise<EligibilityObservation> {
     if (process.platform === 'darwin') target = target.normalize('NFC');
+    if (registry.version === 5 && overlaps('.fseventsd', target)) {
+      return { kind: 'uncertain', reason: 'APFS system metadata is reserved' };
+    }
     if (registry.version === 4 && overlaps('lost+found', target)) {
       return { kind: 'uncertain', reason: 'Ext4 recovery directory is reserved' };
     }

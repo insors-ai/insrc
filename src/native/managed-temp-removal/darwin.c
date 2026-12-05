@@ -133,7 +133,8 @@ int main(int argc, char **argv) {
   return serve_apfs(argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
  if (argc >= 3 && (!strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs")
   || !strcmp(argv[1], "probe-apfs") || !strcmp(argv[1], "inspect-apfs") || !strcmp(argv[1], "target-apfs")
-  || !strcmp(argv[1], "tree-apfs") || !strcmp(argv[1], "children-apfs"))) {
+  || !strcmp(argv[1], "tree-apfs") || !strcmp(argv[1], "children-apfs")
+  || !strcmp(argv[1], "root-page") || !strcmp(argv[1], "root-generation"))) {
   int handled = 0;
   int result = apfs_client(argc, argv, &handled);
   if (handled) return result;

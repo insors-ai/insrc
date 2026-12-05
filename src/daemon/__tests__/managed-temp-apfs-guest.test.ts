@@ -298,21 +298,31 @@ test('native APFS broker retains a private seal across interruption without enab
     sources.push({ name, contents: await readFile(new URL(name, base)) });
   }
   const exercise = await readFile(new URL('./fixtures/managed-temp-apfs-broker.py', import.meta.url));
+  const observer = await readFile(new URL('../../native/darwin-lifecycle/identity.c', import.meta.url));
+  const bundled = await build({ entryPoints: [fileURLToPath(new URL('./fixtures/managed-temp-apfs-admission.ts', import.meta.url))],
+    bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false });
+  const driver = bundled.outputFiles[0];
+  assert.ok(driver);
   const sourceFingerprint = createHash('sha256');
   for (const source of sources) sourceFingerprint.update(source.name).update(source.contents);
-  sourceFingerprint.update(exercise);
+  sourceFingerprint.update(exercise).update(observer).update(driver.contents);
   const evidence = await guestScript(`set -euo pipefail
 fixture="$INSRC_APFS_FIXTURE_ROOT"
 chmod 755 "$fixture"
-mkdir -p "$fixture/control" "$fixture/filler" "$fixture/staging"
+mkdir -p "$fixture/control" "$fixture/filler" "$fixture/staging" "$fixture/out/bin" "$fixture/work/shared"
 ${sources.map(source => `printf '%s' '${source.contents.toString('base64')}' | base64 -D > "$fixture/control/${source.name}"`).join('\n')}
 printf '%s' '${exercise.toString('base64')}' | base64 -D > "$fixture/control/exercise.py"
+printf '%s' '${observer.toString('base64')}' | base64 -D > "$fixture/control/observer.c"
+printf '%s' '${Buffer.from(driver.contents).toString('base64')}' | base64 -D > "$fixture/work/shared/entry.mjs"
 clang -std=c11 -O2 -Wall -Wextra -Werror -DINSRC_MANAGED_TEMP_APFS_FIXTURE=1 "$fixture/control/darwin.c" -o "$fixture/probe"
 clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/darwin.c" -o "$fixture/release-probe"
+clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/observer.c" -o "$fixture/out/bin/insrc-darwin-lifecycle"
+cp "$fixture/probe" "$fixture/out/bin/insrc-managed-temp-removal"
 hdiutil create -size 2g -fs APFS -volname INSRC_T6_BROKER_CONTAINER "$fixture/container.dmg" >/dev/null
 hdiutil attach -nobrowse -owners on -mountpoint "$fixture/filler" -plist "$fixture/container.dmg" > "$fixture/control/attach.plist"
 device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
 trap 'hdiutil detach "$device" >/dev/null' EXIT
+export INSRC_APFS_GUEST_NODE='${guestNode}'
 /usr/bin/python3 "$fixture/control/exercise.py"
 echo "FIXTURE=$fixture"
 echo "SOURCE=${sourceFingerprint.digest('hex')}"

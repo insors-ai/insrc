@@ -1,12 +1,35 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { managedApfsCapacity, parseManagedApfsRoot, parseManagedApfsTree } from '../managed-temp-apfs.js';
+import { managedApfsBindingSchema, managedApfsCapacity, parseManagedApfsRoot, parseManagedApfsScope, parseManagedApfsTree } from '../managed-temp-apfs.js';
 import { managedTempVolumeUsage } from '../../daemon/managed-temp-policy.js';
 
 const volumeUuid = '81f8eed5-5243-41da-93b0-448a0243d450';
 const containerUuid = '1a6cb6f0-7399-4ddf-8286-2cd9e323d74a';
 const wire = `APFS2 ${volumeUuid} 16777236 2 16777236 26 0 4096 1000 900 900 1\n/dev/disk6s1\0/private/scope\0`;
 const root = parseManagedApfsRoot(wire);
+
+test('APFS broker frames distinguish sealed observations from destructive qualification', () => {
+  const path = '/private/temp/' + 'a'.repeat(64);
+  const publicWire = wire.replace('/private/scope', path);
+  assert.equal(parseManagedApfsScope('SCOPE1 0 0\n' + publicWire, path, 501).mutationQualified, false);
+  assert.equal(parseManagedApfsScope('SCOPE1 1 0\n' + publicWire, path, 501).sealed, true);
+  const privateWire = wire.replace('/private/scope', '/private/var/run/insrc/private/501-' + 'a'.repeat(64));
+  assert.equal(parseManagedApfsScope('SCOPE1 1 0\n' + privateWire, path, 501).sealed, true);
+  for (const frame of ['SCOPE1 0 0\n' + privateWire, 'SCOPE1 2 0\n' + publicWire,
+    'SCOPE1 1 0\n' + wire, 'SCOPE1 1 0\n' + privateWire.replace('/501-', '/502-')]) {
+    assert.throws(() => parseManagedApfsScope(frame, path, 501));
+  }
+  assert.throws(() => parseManagedApfsScope('SCOPE1 1 0\n' + privateWire.replace('900 900 1\n', '900 900 0\n'), path, 501));
+});
+
+test('APFS persistent bindings require exact UUIDs and a positive safe quota', () => {
+  assert.deepEqual(managedApfsBindingSchema.parse({ volumeUuid, containerUuid, quota: '64000000' }),
+    { volumeUuid, containerUuid, quota: '64000000' });
+  for (const quota of ['0', '-1', '1.5', '9007199254740992', '01']) {
+    assert.equal(managedApfsBindingSchema.safeParse({ volumeUuid, containerUuid, quota }).success, false);
+  }
+  assert.equal(managedApfsBindingSchema.safeParse({ volumeUuid: 'substitute', containerUuid, quota: '1' }).success, false);
+});
 function catalog(used = 10, quota = 100, free = 900) {
   return { Containers: [{ APFSContainerUUID: containerUuid, CapacityCeiling: 1000, CapacityFree: free, Volumes: [
     { APFSVolumeUUID: volumeUuid, DeviceIdentifier: 'disk6s1', CapacityInUse: used, CapacityQuota: quota, CapacityReserve: 0 },

@@ -15,7 +15,13 @@ enum { DISCOVERY_ENCODED = DISCOVERY_NAME_BYTES * 2 + 1 };
 static int directory_generation(int fd, uint64_t device, char out[DISCOVERY_GENERATION], int *seekable) {
  struct stat info;
  if (!same_mount(fd) || fstat(fd, &info) < 0 || !S_ISDIR(info.st_mode)
-  || info.st_uid != getuid() || (info.st_mode & 077) || (uint64_t)info.st_dev != device) return 0;
+  || info.st_uid !=
+#ifdef __APPLE__
+    observation_uid
+#else
+    getuid()
+#endif
+  || (info.st_mode & 077) || (uint64_t)info.st_dev != device) return 0;
  uint64_t unique = 0;
 #if defined(__APPLE__)
  struct statfs volume;

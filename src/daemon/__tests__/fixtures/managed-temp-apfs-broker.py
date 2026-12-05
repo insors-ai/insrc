@@ -6,15 +6,16 @@ import signal
 import subprocess
 import time
 import uuid
+import hashlib
 
 root = os.environ['INSRC_APFS_FIXTURE_ROOT']
 probe = root + '/probe'
-key = uuid.uuid4().hex * 2
-writer = root + '/' + key
+key = hashlib.sha256((root + '/project').encode()).hexdigest()
+writer = root + '/payload-base/.insrc/temp/' + key
 state = root + '/state'
 uid = int(subprocess.check_output(['/usr/bin/id', '-u', 'subho']))
 gid = int(subprocess.check_output(['/usr/bin/id', '-g', 'subho']))
-for path in [writer, state]:
+for path in [root + '/payload-base', root + '/payload-base/.insrc', root + '/payload-base/.insrc/temp', writer, state, root + '/project']:
     os.mkdir(path, 0o700)
     os.chown(path, uid, gid)
 
@@ -28,7 +29,7 @@ def info(path):
 
 
 container = info(root + '/filler')['APFSContainerReference']
-subprocess.check_call(['/usr/sbin/diskutil', 'apfs', 'addVolume', container, 'APFSX', 'INSRC_T6_BROKER', '-nomount'])
+subprocess.check_call(['/usr/sbin/diskutil', 'apfs', 'addVolume', container, 'APFSX', 'INSRC_T6_BROKER', '-quota', '64m', '-nomount'])
 catalog = plistlib.loads(subprocess.check_output(['/usr/sbin/diskutil', 'apfs', 'list', '-plist', container]))
 created = [item for group in catalog['Containers'] for item in group['Volumes'] if item['Name'] == 'INSRC_T6_BROKER']
 assert len(created) == 1
@@ -44,6 +45,12 @@ held = None
 
 def client(mode, *args):
     return run(['/usr/bin/sudo', '-u', 'subho', probe, mode, writer, *args])
+
+
+def authority(mode):
+    result = run(['/usr/bin/sudo', '-u', 'subho', os.environ['INSRC_APFS_GUEST_NODE'], root + '/work/shared/entry.mjs', root, mode])
+    assert result.returncode == 0, result.stdout.decode() + result.stderr.decode()
+    print(result.stdout.decode(), end='')
 
 
 def start():
@@ -68,6 +75,7 @@ def stop(process):
 
 
 try:
+    authority('prepare')
     arguments = ['serve-apfs', device, volume['VolumeUUID'], writer, state, str(uid), str(gid)]
     assert run([root + '/release-probe', *arguments]).returncode == 7
     assert run(['/usr/bin/sudo', '-u', 'subho', probe, *arguments]).returncode == 7
@@ -75,6 +83,7 @@ try:
     assert initial.startswith(b'SCOPE1 0 0\nAPFS2 '), initial
     assert info(writer)['VolumeUUID'] == volume['VolumeUUID']
     assert run([probe, *arguments]).returncode == 7
+    authority('admit')
     os.seteuid(uid)
     with open(writer + '/sentinel', 'wb') as stream:
         stream.write(b'original payload sentinel')
@@ -101,6 +110,7 @@ try:
     with open(writer + '/substitute', 'wb') as stream:
         stream.write(b'substitute sentinel')
     assert client('scope-apfs', state).returncode != 0
+    authority('unavailable')
     assert open(writer + '/substitute', 'rb').read() == b'substitute sentinel'
     os.unlink(writer + '/substitute')
     os.rmdir(writer)
@@ -115,6 +125,7 @@ try:
     assert client('scope-apfs', state).returncode != 0
     os.chmod(device, 0o600)
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
+    authority('sealed')
     assert not os.path.exists(writer + '/sentinel')
     assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/cat', actor + '/sentinel']).returncode != 0
     forced = run(['/usr/bin/sudo', '-u', 'subho', '/usr/sbin/diskutil', 'unmount', 'force', device])
@@ -127,6 +138,7 @@ try:
     # The mounted writer path is empty: stale broker socket must refuse rather
     # than fall back to an unrelated direct observation of that directory.
     assert client('probe-apfs').returncode != 0
+    authority('unavailable')
     assert not os.path.exists(writer + '/sentinel')
     forced = run(['/usr/bin/sudo', '-u', 'subho', '/usr/sbin/diskutil', 'unmount', 'force', device])
     assert forced.returncode != 0, 'sealed restart gap allowed an unprivileged forced unmount: ' + repr(forced.stdout)
@@ -141,10 +153,12 @@ try:
         stream.write(b'APFSFIXTURE1\n')
     service, recovered = start()
     assert recovered.startswith(b'SCOPE1 1 0\n'), recovered
+    authority('sealed')
     assert info(actor)['VolumeUUID'] == view['VolumeUUID']
     assert not os.path.exists(writer + '/sentinel')
     assert client('thaw-apfs', state).returncode == 0
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
+    authority('thawed')
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
     print('PASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed')
     print('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload')

@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "47731b4fd3164e0e0cea6fef8c3fbcb5d67f803c8ef0ba648cd6047767bb74a8",
+        "at": "2026-12-05T10:58:53.192Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-2dbf4c54-f4c8-4921-b8e1-da6a150c8b91",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T10:51:51.906Z",
+    "epicCreatedAt": "2026-12-05T10:37:16.860Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0eb00c171c3ce21f",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Approved small bugfix ISSUE-0eb00c171c3ce21f. Remove redundant runtime asset copies in the shared candidate stager and Linux fixture; retain the existing copier and safeguards.",
+    "epicSlug": "stage-shared-runtime-assets-once-daemon",
+    "updatedAt": "2026-12-05T10:58:09.460Z"
+  },
+  "body": {
+    "focus": "Make the shared runtime asset copier the single source of its required assets for Darwin and Linux candidate staging and for the affected Linux fixture. Preserve staged asset bytes, strict non-overwrite behavior, runtime policy checks, missing-entrypoint rejection and escaping-link rejection. Keep existing Darwin, Linux, development and runtime packaging coverage and verify it through the supported test coordinator. No release target or runtime policy enablement changes are included.",
+    "producesLld": false,
+    "commit": "48e8b8b71",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Commit 48e8b8b71 removes the redundant source-selection-env.sh copies from both production staging lists and the Linux fixture, and checks every staged shared asset byte-for-byte for both targets. Host coordinator run 3c543cd6-c85a-4385-bd39-8dc55f0a75c8 passes all six candidate cases plus two runtime packaging cases; two native opt-in runtime cases skip. Both development archive tests pass on the macOS 15.8.3 VM with Node 22.22.1 after their host Linux run hit macOS-only tar flags. Portable logs, exact source hashes and limitations are in docs/standalone/stage-shared-runtime-assets-once-daemon-E202612050eb00c17/S001/VALIDATION.md. No installed runtime or release target is enabled.",
+    "testRecord": {
+      "md": "docs/standalone/stage-shared-runtime-assets-once-daemon-E202612050eb00c17/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-0eb00c171c3ce21f.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-0eb00c171c3ce21f.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stage-shared-runtime-assets-once-daemon-E202612050eb00c17/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/package-daemon-candidate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/package-linux-daemon-candidate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      },
+      {
+        "target": {
+          "file": "scripts/package-daemon-candidate.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:58:09.460Z"
+      }
+    ]
+  },
+  "citations": []
+}

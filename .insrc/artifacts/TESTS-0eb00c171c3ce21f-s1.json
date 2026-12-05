@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "00a5fba03466de54fc9aefc7ebcaaeb541db2ad3872ca1c620a58bdeab63d0e5",
+        "at": "2026-12-05T10:58:09.579Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "0eb00c171c3ce21f",
+    "storyId": "s1",
+    "createdAt": "2026-12-05T10:58:09.460Z",
+    "updatedAt": "2026-12-05T10:58:09.460Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-05T10:37:16.860Z",
+    "epicSlug": "stage-shared-runtime-assets-once-daemon",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "48e8b8b71",
+        "ranAt": "2026-12-05T10:58:09.460Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "scripts/__tests__/package-daemon-candidate.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/package-daemon-candidate.test.ts"
+            ]
+          },
+          {
+            "name": "scripts/__tests__/package-linux-daemon-candidate.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/package-linux-daemon-candidate.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/package-daemon-candidate.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 424,
+            "titles": [
+              {
+                "title": "packager emits candidate metadata and the upload name for each lane",
+                "result": "pass"
+              },
+              {
+                "title": "candidate layout survives moving the runtime and rejects external links",
+                "result": "pass"
+              },
+              {
+                "title": "candidate workflow accepts only the protected dispatch revision and has no test or publish jobs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/package-linux-daemon-candidate.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 422,
+            "titles": [
+              {
+                "title": "Linux packaging rejects wrong ELF architecture and runtime ABI floors",
+                "result": "pass"
+              },
+              {
+                "title": "Linux native dependency inventory rejects missing libraries and escaping ELF search paths",
+                "result": "pass"
+              },
+              {
+                "title": "Linux staging requires Linux entry points, retains matching native dependencies and refuses escaping links",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,47 @@
+FIXTURE=/private/var/tmp/insrc-development-regression-JgFO5jWA
+ARCHIVE_SHA256=6fcbc739b17a3209692da2ccdc23f66587251fc07a012f0ec0a8d77cd79ba8d3
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+x86_64
+v22.22.1
+TAP version 13
+# Subtest: development archives omit overlong SDK metadata and reject lost runtime files
+ok 1 - development archives omit overlong SDK metadata and reject lost runtime files
+  ---
+  duration_ms: 59.442793
+  type: 'test'
+  ...
+# : Pathname too longSwitched to a new branch 'unrelated'
+# From /tmp/insrc-development-candidate-test-vb8Jla/upstream
+#  * branch            preview/next -> FETCH_HEAD
+# Preparing worktree (detached HEAD 360a93a)
+# fatal: '/tmp/insrc-development-candidate-test-vb8Jla/absent' does not appear to be a git repository
+# fatal: Could not read from remote repository.
+# Please make sure you have the correct access rights
+# and the repository exists.
+# From /tmp/insrc-development-candidate-test-vb8Jla/upstream
+#  * branch            preview/next -> FETCH_HEAD
+# fatal: Not a valid commit name ffe03e62eaeb5fbbaaf582315d50eba99d31e2ce
+# From /tmp/insrc-development-candidate-test-vb8Jla/upstream
+#  * branch            preview/next -> FETCH_HEAD
+# fatal: Not a valid commit name 0000000000000000000000000000000000000000
+# fatal: couldn't find remote ref refs/heads/preview/deleted
+# From /tmp/insrc-development-candidate-test-vb8Jla/upstream
+#  * branch            preview/next -> FETCH_HEAD
+# Preparing worktree (detached HEAD 360a93a)
+# Subtest: local development packaging pins a configured ref and measures candidate bytes
+ok 2 - local development packaging pins a configured ref and measures candidate bytes
+  ---
+  duration_ms: 875.963996
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1005.154769

@@ -408,6 +408,8 @@ The other tools give the same answer about languages as the review does and neve
 
 - `qa30f5285` — Item a1: It is not stated whether a folder that a language declares as never entered is skipped everywhere in the repository or only inside that language's own projects. To be settled in the high-level design.
   - **resolved**: Language-project exclusion — A folder a language declares as never entered is skipped only inside that language's own projects. Where another language shares such a project folder, it may still look inside, and files there that no language claims count as skipped and named, not as unaccounted. A folder of the same name outside the declaring language's projects is not skipped by that rule: unless the ignore rules cover it, the review fails naming its files. _(2026-12-05T12:30:23.022Z)_
+- `q36d333b6` — Item a2: Two low-confidence assumptions are unproven: that a language can obtain usable file patterns from a model, and that macOS and Windows Subsystem for Linux 2 sandboxes can meet the Linux guarantees on real machines.
+  - **resolved**: Proceed with gated capabilities — Design proceeds now. Each sandbox platform stays refused until its protections are proven on real machines, as the definition already requires. The Story on following tool versions (s3) must trial generation against a real model before model-generated patterns are relied on; if the trial fails, that Story's design is reworked. _(2026-12-05T12:35:42.947Z)_
 
 ## Citations
 

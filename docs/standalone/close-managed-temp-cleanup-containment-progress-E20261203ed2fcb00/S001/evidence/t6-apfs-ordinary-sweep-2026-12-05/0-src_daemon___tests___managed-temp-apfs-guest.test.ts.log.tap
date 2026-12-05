@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: native APFS broker and actor interruption phase 5 preserves authority
+ok 1 - native APFS broker and actor interruption phase 5 preserves authority
+  ---
+  duration_ms: 34207.699161
+  type: 'test'
+  ...
+# Will export new APFS (Case-sensitive) Volume "INSRC_T6_BROKER" from APFS Container Reference disk6 with a 64000000-byte quota\\nStarted APFS operation on disk6\\nPreparing to add APFS Volume to APFS Container disk6\\nCreating APFS Volume\\nCreated new APFS Volume disk6s2\\nDisk from APFS operation: disk6s2\\nFinished APFS operation on disk6\\n/private/var/tmp/insrc-apfs-qualification-f_gr4587/payload-base/.insrc/temp/d04d0c3438d8064933380e11d9026d1ad8e23c77780940a1480f56dfde5acabe\\nPASS: APFS v5 admission binds quota/container and preserves a durable claim without enabling removal\\nPASS: unavailable or substituted APFS authority retains its claim and refuses writers\\nPASS: APFS sealed authority reopens the original claim and observes its verified volume\\nPASS: unavailable or substituted APFS authority retains its claim and refuses writers\\nPASS: APFS sealed authority reopens the original claim and observes its verified volume\\nPASS: APFS thawed authority reopens the original claim and observes its verified volume\\nPASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed\\nPASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload\\nPASS: APFS sealed authority reopens the original claim and observes its verified volume\\nPASS: APFS native actor removes 321 files in 128-entry pages across restart and retains the authority seal\\nPASS: APFS receipt recovery settles the original claim before unsealing and exact record retirement\\nPASS: ordinary APFS sweep removes an expired registered cache and retires its seal in the same pass\\nPASS: APFS actor phase 5 interruption preserves ambiguous intent, the same claim and every remaining file\\nACTOR_PAUSE=5\\n{"volumeUuid": "07C19F5C-ADE3-428D-934B-6B0DBC4428BE", "writer": "/private/var/tmp/insrc-apfs-qualification-f_gr4587/payload-base/.insrc/temp/d04d0c3438d8064933380e11d9026d1ad8e23c77780940a1480f56dfde5acabe", "state": "/private/var/tmp/insrc-apfs-qualification-f_gr4587/state", "socket": "/private/var/run/insrc/501/d04d0c3438d8064933380e11d9026d1ad8e23c77780940a1480f56dfde5acabe.sock", "actor": "/private/var/run/insrc/private/501-d04d0c3438d8064933380e11d9026d1ad8e23c77780940a1480f56dfde5acabe"}\\nFIXTURE=/private/var/tmp/insrc-apfs-qualification-f_gr4587\\nSOURCE=7d75aa8cdc43fff3e1cd97883c59f9534346f14e88830746f4af9642319fdeed\\nProductName:\\t\\tmacOS\\nProductVersion:\\t\\t15.8.3\\nBuildVersion:\\t\\t24H241\\nba004a2e5ce4eab4ebab8d18611a900155d0088a8d0feee2aec75339ab827078  /private/var/tmp/insrc-apfs-qualification-f_gr4587/probe\\n965d43f69a6dad7765bec869ac83e24a97ef910f5382e4849a42db7815a472e5  /private/var/tmp/insrc-apfs-qualification-f_gr4587/release-probe\\n
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34309.786174

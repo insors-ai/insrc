@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "a689468fb789d3182982ed6124eeff3935b19fd95c8d2451574fddd2bb072c6a",
+        "at": "2026-12-05T10:57:44.722Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-d630d68d-3da2-4a13-8b22-b67f9064a795",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T10:33:25.693Z",
+    "epicCreatedAt": "2026-12-05T10:28:50.811Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "56d12aaaf9957c6e",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Small bugfix approved in ISSUE-56d12aaaf9957c6e; one duplicate dummy asset entry in scripts/__tests__/package-daemon-candidate.test.ts, no production behavior changes.",
+    "epicSlug": "remove-duplicate-candidate-packaging-fixture-asset",
+    "updatedAt": "2026-12-05T10:57:11.605Z"
+  },
+  "body": {
+    "focus": "Have the fixture obtain this required runtime asset once through the existing real asset copier, while preserving strict production non-overwrite behavior. Keep the relocation and external-link rejection assertions and rerun the existing candidate packaging suite.",
+    "producesLld": false,
+    "commit": "2202ec7cf",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Removed the duplicate source-selection-env.sh dummy fixture in commit 2202ec7cf. After the separately approved production staging correction in 48e8b8b71, all three candidate packaging tests pass, including relocation and escaping-link rejection. Evidence: docs/standalone/stage-shared-runtime-assets-once-daemon-E202612050eb00c17/S001/VALIDATION.md. The broader development archive tests pass on native macOS; their Linux tar limitation and two unrelated native opt-in runtime skips are recorded.",
+    "testRecord": {
+      "md": "docs/standalone/remove-duplicate-candidate-packaging-fixture-asset-E2026120556d12aaa/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-56d12aaaf9957c6e.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:57:11.605Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-56d12aaaf9957c6e.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:57:11.605Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/remove-duplicate-candidate-packaging-fixture-asset-E2026120556d12aaa/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:57:11.605Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/package-daemon-candidate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T10:57:11.605Z"
+      }
+    ]
+  },
+  "citations": []
+}

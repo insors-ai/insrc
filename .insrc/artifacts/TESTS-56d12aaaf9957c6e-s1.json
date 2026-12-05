@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "725d578922dfb94ed2abb985c076e3d5f96141809ca9c74227806c0101cbc747",
+        "at": "2026-12-05T10:57:11.730Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "56d12aaaf9957c6e",
+    "storyId": "s1",
+    "createdAt": "2026-12-05T10:57:11.605Z",
+    "updatedAt": "2026-12-05T10:57:11.605Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-05T10:28:50.811Z",
+    "epicSlug": "remove-duplicate-candidate-packaging-fixture-asset",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "48e8b8b71",
+        "ranAt": "2026-12-05T10:57:11.605Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "scripts/__tests__/package-daemon-candidate.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/package-daemon-candidate.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/package-daemon-candidate.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 423,
+            "titles": [
+              {
+                "title": "packager emits candidate metadata and the upload name for each lane",
+                "result": "pass"
+              },
+              {
+                "title": "candidate layout survives moving the runtime and rejects external links",
+                "result": "pass"
+              },
+              {
+                "title": "candidate workflow accepts only the protected dispatch revision and has no test or publish jobs",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

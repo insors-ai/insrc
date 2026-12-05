@@ -3,6 +3,7 @@ import { link, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { ZipFile } from 'yazl';
 import { parseReleaseDescriptor } from '../../src/installer/release-descriptor.js';
 import { createDevSourceOffer } from '../../src/installer/dev.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
@@ -16,10 +17,19 @@ const source = { repository: 'https://example.invalid/qualification.git', branch
 const predecessor = { releaseId: 'bundle-1', sourceCommit: 'a'.repeat(40) };
 const successor = { releaseId: 'bundle-2', sourceCommit: 'b'.repeat(40) };
 
+async function zip(files: Record<string, string | Buffer>): Promise<Buffer> {
+  const archive = new ZipFile();
+  for (const [name, value] of Object.entries(files)) archive.addBuffer(Buffer.from(value), name);
+  archive.end();
+  const chunks: Buffer[] = [];
+  for await (const chunk of archive.outputStream) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks);
+}
+
 async function fixture(t: TestContext) {
   const root = await mkdtemp(join(tmpdir(), 'insrc-candidate-contract-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  async function file(path: string, body: string) {
+  async function file(path: string, body: string | Buffer) {
     await writeFile(join(root, path), body);
     return describeQualificationEvidence(root, path);
   }
@@ -29,22 +39,33 @@ async function fixture(t: TestContext) {
     schemaVersion: 1, ...release, target, runtime: runtimeIdentity, payloadSha256, daemonEntry: 'out/daemon/index.js',
     managerEntry: 'manager.mjs', tuiEntry: 'out/cli/index.js', protocolVersion: 1, compatiblePredecessors, migrations: [],
   });
+  const before = manifest(predecessor, predecessorBundle.sha256, []);
+  const after = manifest(successor, successorBundle.sha256, [predecessor.releaseId]);
+  const vsix = (version: string, release: typeof before, platform: string = 'darwin-arm64') => zip({
+    'extension.vsixmanifest': `<PackageManifest><Metadata><Identity Id="insrc-vscode" Publisher="insors" Version="${version}" TargetPlatform="${platform}" /></Metadata></PackageManifest>`,
+    'extension/package.json': JSON.stringify({ name: 'insrc-vscode', publisher: 'insors', version }),
+    'extension/assets/installer/release.json': JSON.stringify({ manifest: release }),
+  });
+  const plugin = await zip({
+    'META-INF/plugin.xml': '<idea-plugin><id>ai.insors.insrc</id><version>2.0</version></idea-plugin>',
+    'insrc/installer/release.json': JSON.stringify({ manifest: after }),
+  });
   const runtimeProfileData = runtimeProfile(target);
   const content = {
     schemaVersion: 1, kind: 'installer-qualification-candidate', target, runtime, source, predecessor, successor,
     ide: { vscode: { predecessor: '1.0', successor: '2.0' }, jetbrains: { successor: '2.0' } },
     artifacts: {
       predecessorBundle, successorBundle,
-      predecessorManifest: await file('before.json', JSON.stringify(manifest(predecessor, predecessorBundle.sha256, []))),
-      successorManifest: await file('after.json', JSON.stringify(manifest(successor, successorBundle.sha256, [predecessor.releaseId]))),
+      predecessorManifest: await file('before.json', JSON.stringify(before)),
+      successorManifest: await file('after.json', JSON.stringify(after)),
       launcher: await file('install.sh', '#!/bin/sh'),
       bootstrap: await file('bootstrap.mjs', 'export {};'),
       nativeBinding: await file('control.node', 'control binding fixture'),
       runtimeArchive: { path: 'runtime.tar.gz', bytes: runtimeProfileData.archiveBytes, sha256: runtimeIdentity.sha256 },
       runtimeExecutable: { path: 'node', bytes: 1, sha256: runtimeProfileData.nodeSha256 },
-      vscode: await file('after.vsix', 'VS Code successor archive'),
-      predecessorVscode: await file('before.vsix', 'VS Code predecessor archive'),
-      jetbrains: await file('idea.zip', 'JetBrains successor archive'),
+      vscode: await file('after.vsix', await vsix('2.0', after)),
+      predecessorVscode: await file('before.vsix', await vsix('1.0', before)),
+      jetbrains: await file('idea.zip', await zip({ 'insrc-jetbrains/lib/insrc-jetbrains-2.0.jar': plugin })),
     },
   };
   const sealed = createCandidateInventory(content);
@@ -54,21 +75,32 @@ async function fixture(t: TestContext) {
     environment: { platform: target.os, osVersion: '15.7', kernelVersion: '24.6.0', baseline: target.baseline,
       processArchitecture: target.arch, kernelArchitecture: target.arch, virtualization: 'utm', translation: 'native',
       filesystem: 'apfs', profile: 'slow-vm' },
+    owner: { coordinatorRunId: 'coordinator-a', actorNonce: '3'.repeat(64) },
     startedAt: '2026-12-05T08:00:00Z', deadlineAt: '2026-12-05T12:00:00Z',
   };
   const consumed = Object.fromEntries(Object.entries(content.artifacts)
     .filter(([role]) => role !== 'jetbrains').map(([role, { bytes, sha256 }]) => [role, { bytes, sha256 }]));
+  const child = { runId: expected.owner.coordinatorRunId, childId: 'aa907e4a-aa42-4212-a924-95e9e4aa55ba' };
+  const closure = {
+    schemaVersion: 1, kind: 'installer-exact-candidate-closure', candidateSha256: sealed.candidateSha256, runId: expected.runId,
+    owner: expected.owner, confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [],
+    journals: {
+      admissions: await file('admitted.jsonl', JSON.stringify(child) + '\n'),
+      closes: await file('closed.jsonl', JSON.stringify({ ...child, closedAt: '2026-12-05T08:59:59Z', timedOut: false, launchError: null }) + '\n'),
+      disposals: await file('disposed.jsonl', JSON.stringify({ ...child, state: 'closed' }) + '\n'),
+    },
+  };
   const receipt = {
     schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...expected, runtime,
-    finishedAt: '2026-12-05T09:00:00Z', outcome: 'passed', cleanup: 'confirmed',
+    finishedAt: '2026-12-05T09:00:00Z', outcome: 'passed', cleanup: 'confirmed', ownerClosure: await file('owner.json', JSON.stringify(closure)),
     hostSentinel: { before: '1'.repeat(64), after: '1'.repeat(64) },
     consumed, transition: { predecessor, successor }, evidence: [await file('observed.log', 'phase output fixture')],
   };
-  return { root, content, sealed, expected, receipt, file, manifest };
+  return { root, content, sealed, expected, receipt, closure, file, manifest, after, vsix };
 }
 
 test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async t => {
-  const { root, content, sealed, file, manifest } = await fixture(t);
+  const { root, content, sealed, file, manifest, after, vsix } = await fixture(t);
   const relocated = createCandidateInventory({
     ...content, artifacts: Object.fromEntries(Object.entries(content.artifacts)
       .reverse().map(([role, item]) => [role, { ...item, path: 'other/' + item.path }])),
@@ -84,18 +116,33 @@ test('sealed-candidate-inventory-rejects-role-digest-and-target-mismatch', async
   const wrongManifest = await file('wrong.json', JSON.stringify(manifest(successor, 'c'.repeat(64), [predecessor.releaseId])));
   const wrong = createCandidateInventory({ ...content, artifacts: { ...content.artifacts, successorManifest: wrongManifest } });
   await assert.rejects(verifyCandidateInventory(root, wrong), /does not bind/);
+  const swapped = createCandidateInventory({ ...content, artifacts: { ...content.artifacts,
+    vscode: content.artifacts.jetbrains, jetbrains: content.artifacts.vscode } });
+  await assert.rejects(verifyCandidateInventory(root, swapped), /missing extension\.vsixmanifest/);
+  const wrongTarget = await file('wrong.vsix', await vsix('2.0', after, 'linux-arm64'));
+  const wrongIde = createCandidateInventory({ ...content, artifacts: { ...content.artifacts, vscode: wrongTarget } });
+  await assert.rejects(verifyCandidateInventory(root, wrongIde), /VSIX identity, version or native target mismatch/);
 
   await writeFile(join(root, 'after.zip'), 'Replaced application bundle');
   await assert.rejects(verifyCandidateInventory(root, sealed), /digest or size mismatch: successorBundle/);
 });
 
 test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias', async t => {
-  const { root, content, sealed, expected, receipt } = await fixture(t);
-  assert.deepEqual(await verifyExactCandidatePhase(root, receipt, expected, sealed), receipt);
+  const { root, content, sealed, expected, receipt, closure, file } = await fixture(t);
+  await assert.rejects(verifyExactCandidatePhase(root, receipt, expected, sealed), /requires a verified staged inventory/);
+  const ambiguous = { ...receipt, scenario: { ...expected.scenario, surfaces: ['vscode', 'jetbrains'] } };
+  await assert.rejects(verifyExactCandidatePhase(root, ambiguous, { ...expected, scenario: ambiguous.scenario }, sealed), /phase receipt/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, kind: 'legacy' }, expected, sealed), /phase receipt/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, runId: 'other-run' }, expected, sealed), /admission/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, finishedAt: '2026-12-05T13:00:00Z' }, expected, sealed), /deadline/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, cleanup: 'uncertain' }, expected, sealed), /closed result/);
+  await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: null }, expected, sealed), /closed result/);
+  const stale = await file('stale.json', JSON.stringify({ ...closure, owner: { ...closure.owner, actorNonce: '4'.repeat(64) } }));
+  await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: stale }, expected, sealed), /owner closure identity mismatch/);
+  const unrelated = await file('unrelated.jsonl', JSON.stringify({ runId: closure.owner.coordinatorRunId,
+    childId: 'ed751e86-a421-41cc-ad80-3aea6ba86805', state: 'closed' }) + '\n');
+  const reopened = await file('reopened.json', JSON.stringify({ ...closure, journals: { ...closure.journals, disposals: unrelated } }));
+  await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, ownerClosure: reopened }, expected, sealed), /missing matched child evidence/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt, consumed: {} }, expected, sealed), /consumption/);
   await assert.rejects(verifyExactCandidatePhase(root, { ...receipt,
     consumed: { ...receipt.consumed, vscode: { bytes: content.artifacts.vscode.bytes, sha256: 'e'.repeat(64) } },
@@ -113,7 +160,7 @@ test('retained-exact-receipt-rejects-ambiguous-scenario-and-legacy-format-alias'
     return { sourceCommit, releaseId };
   };
   devReceipt.transition = { predecessor: observed(predecessor), successor: observed(successor) };
-  assert.deepEqual(await verifyExactCandidatePhase(root, devReceipt, dev, sealed), devReceipt);
+  await assert.rejects(verifyExactCandidatePhase(root, devReceipt, dev, sealed), /requires a verified staged inventory/);
 
   await link(join(root, 'observed.log'), join(root, 'alias.log'));
   await assert.rejects(verifyExactCandidatePhase(root, receipt, expected, sealed), /hard link/);

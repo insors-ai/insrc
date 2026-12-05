@@ -5,6 +5,7 @@ import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-d
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../out/installer/runtime-policy.js';
 import { parseReleaseManifest } from '../out/installer/schemas.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { readInstallerIdeManifest } from './installer-qualification-ide.mjs';
 
 const label = { type: 'string', minLength: 1, maxLength: 1024, pattern: '^[^\\u0000-\\u001f\\u007f]+$' };
 const token = { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$' };
@@ -21,7 +22,11 @@ const runtime = record({
   nodeVersion: { const: runtimePolicy.nodeVersion }, npmVersion: { const: runtimePolicy.npmVersion }, abi: { const: '127' },
 });
 const timestamp = { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{3})?Z$' };
-const ideVersions = record({ predecessor: label, successor: label }, ['successor']);
+const ideVersions = record({ predecessor: token, successor: token }, ['successor']);
+const ideRoles = new Map([
+  ['vscode', ['vscode', 'successor']], ['predecessorVscode', ['vscode', 'predecessor']],
+  ['jetbrains', ['jetbrains', 'successor']], ['predecessorJetbrains', ['jetbrains', 'predecessor']],
+]);
 const requiredRoles = [
   'predecessorBundle', 'successorBundle', 'predecessorManifest', 'successorManifest',
   'launcher', 'bootstrap', 'nativeBinding', 'runtimeArchive', 'runtimeExecutable', 'vscode', 'jetbrains',
@@ -47,8 +52,9 @@ const environment = record({
   virtualization: { enum: ['utm', 'orbstack'] }, translation: { const: 'native' }, filesystem: label,
   profile: { enum: ['normal', 'slow-vm'] },
 });
+const owner = record({ coordinatorRunId: token, actorNonce: sha256 });
 const admission = {
-  target, candidateSha256: sha256, runId: token, scenario, environment, startedAt: timestamp, deadlineAt: timestamp,
+  target, candidateSha256: sha256, runId: token, scenario, environment, owner, startedAt: timestamp, deadlineAt: timestamp,
 };
 const transition = record({
   predecessor: release, successor: release,
@@ -61,11 +67,18 @@ const validReceipt = ajv.compile(record({
   schemaVersion: { const: 1 }, kind: { const: 'installer-exact-candidate-phase' },
   ...admission, runtime, finishedAt: timestamp, outcome: { enum: ['passed', 'failed', 'unavailable', 'deferred'] },
   cleanup: { enum: ['confirmed', 'uncertain', 'not-run'] },
+  ownerClosure: { anyOf: [file, { type: 'null' }] },
   hostSentinel: record({ before: sha256, after: sha256 }),
   consumed: record(Object.fromEntries(roles.map(role => [role, record({ bytes, sha256 })])), []),
   transition: { anyOf: [transition, { type: 'null' }] },
   evidence: { type: 'array', maxItems: 64, items: file },
 }));
+const validClosure = ajv.compile(record({
+  schemaVersion: { const: 1 }, kind: { const: 'installer-exact-candidate-closure' }, runId: token, candidateSha256: sha256, owner,
+  confirmedClosed: { const: true }, closureMode: { const: 'owned-groups' }, cancellationErrors: { const: [] }, evidenceErrors: { const: [] },
+  journals: record({ admissions: file, closes: file, disposals: file }),
+}));
+const verifiedInventories = new WeakSet();
 
 function checkSchema(validator, value, name) {
   if (!validator(value)) throw new Error(`Invalid ${name}: ${ajv.errorsText(validator.errors)}`);
@@ -126,37 +139,61 @@ function readCandidateInventory(input) {
   return structuredClone(input);
 }
 
+function freeze(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+async function verifyFile(root, reference, role, inspect) {
+  const observed = await describeQualificationEvidence(root, reference.path, { singleLink: true, inspect });
+  if (!isDeepStrictEqual(observed, reference)) throw new Error(`Qualification artifact digest or size mismatch: ${role}`);
+}
+
 /** Verify each staged file through its original nofollow handle before it can be used. */
 export async function verifyCandidateInventory(root, input) {
   const inventory = readCandidateInventory(input);
   const { artifacts, predecessor, target } = inventory;
+  const manifests = new Map();
   for (const endpoint of ['predecessor', 'successor']) {
     const manifestRole = endpoint + 'Manifest';
     const identity = inventory[endpoint];
     const manifestFile = artifacts[manifestRole];
-    const observed = await describeQualificationEvidence(root, manifestFile.path, {
-      singleLink: true,
-      inspect: {
-        maximumBytes: BUNDLE_LIMITS.descriptorBytes,
-        read(data) {
-          const manifest = parseReleaseManifest(JSON.parse(data.toString('utf8')), {
-            target, ...(endpoint === 'successor' && { predecessorId: predecessor.releaseId }),
-          });
-          if (manifest.releaseId !== identity.releaseId || manifest.sourceCommit !== identity.sourceCommit
-            || manifest.payloadSha256 !== artifacts[endpoint + 'Bundle'].sha256
-            || manifest.runtime.sha256 !== artifacts.runtimeArchive.sha256) {
-            throw new Error(`Candidate ${endpoint} manifest does not bind its release and artifact identities`);
-          }
-        },
+    await verifyFile(root, manifestFile, manifestRole, {
+      maximumBytes: BUNDLE_LIMITS.descriptorBytes,
+      read(data) {
+        const manifest = parseReleaseManifest(JSON.parse(data.toString('utf8')), {
+          target, ...(endpoint === 'successor' && { predecessorId: predecessor.releaseId }),
+        });
+        if (manifest.releaseId !== identity.releaseId || manifest.sourceCommit !== identity.sourceCommit
+          || manifest.payloadSha256 !== artifacts[endpoint + 'Bundle'].sha256
+          || manifest.runtime.sha256 !== artifacts.runtimeArchive.sha256) {
+          throw new Error(`Candidate ${endpoint} manifest does not bind its release and artifact identities`);
+        }
+        manifests.set(endpoint, manifest);
       },
     });
-    if (!isDeepStrictEqual(observed, manifestFile)) throw new Error(`Candidate ${manifestRole} differs from its sealed digest`);
+  }
+  for (const [role, [ide, endpoint]] of ideRoles) {
+    if (!artifacts[role]) continue;
+    await verifyFile(root, artifacts[role], role, {
+      maximumBytes: BUNDLE_LIMITS.compressed,
+      async readHandle(handle, size) {
+        const input = await readInstallerIdeManifest(handle, size, ide, inventory.ide[ide][endpoint], `${target.os}-${target.arch}`);
+        const manifest = parseReleaseManifest(input, { target });
+        if (!isDeepStrictEqual(manifest, manifests.get(endpoint))) {
+          throw new Error(`Candidate IDE archive binds a different release: ${role}`);
+        }
+      },
+    });
   }
   for (const [role, reference] of Object.entries(artifacts)) {
-    if (role === 'predecessorManifest' || role === 'successorManifest') continue;
-    const observed = await describeQualificationEvidence(root, reference.path, { singleLink: true });
-    if (!isDeepStrictEqual(observed, reference)) throw new Error(`Candidate artifact digest or size mismatch: ${role}`);
+    if (role === 'predecessorManifest' || role === 'successorManifest' || ideRoles.has(role)) continue;
+    await verifyFile(root, reference, role);
   }
+  verifiedInventories.add(freeze(inventory));
   return inventory;
 }
 
@@ -186,9 +223,47 @@ function observedRelease(inventory, role, mode) {
 }
 
 function instant(value) {
+  if (typeof value !== 'string') return NaN;
   const parsed = new Date(value);
   const canonical = value.includes('.') ? value : value.slice(0, -1) + '.000Z';
   return Number.isFinite(parsed.getTime()) && parsed.toISOString() === canonical ? parsed.getTime() : NaN;
+}
+
+async function verifyOwnerClosure(root, receipt) {
+  let closure;
+  await verifyFile(root, receipt.ownerClosure, 'owner closure', {
+    maximumBytes: BUNDLE_LIMITS.descriptorBytes,
+    read(data) { closure = JSON.parse(data); },
+  });
+  checkSchema(validClosure, closure, 'exact candidate owner closure');
+  if (closure.runId !== receipt.runId || closure.candidateSha256 !== receipt.candidateSha256
+    || !isDeepStrictEqual(closure.owner, receipt.owner)) throw new Error('Exact candidate owner closure identity mismatch');
+  checkRelativePaths([receipt.ownerClosure, ...Object.values(closure.journals), ...receipt.evidence]);
+  const started = instant(receipt.startedAt), finished = instant(receipt.finishedAt);
+  const reconciled = new Map();
+  for (const [kind, reference] of Object.entries(closure.journals)) {
+    const ids = new Set();
+    await verifyFile(root, reference, `owner ${kind}`, {
+      maximumBytes: BUNDLE_LIMITS.descriptorBytes,
+      read(data) {
+        for (const line of data.toString('utf8').trimEnd().split('\n')) {
+          const item = JSON.parse(line);
+          const closed = kind === 'closes' ? instant(item?.closedAt) : undefined;
+          if (item?.runId !== receipt.owner.coordinatorRunId || !/^[a-f0-9-]{36}$/.test(item.childId)
+            || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed')
+            || (kind === 'closes' && (!(started <= closed && closed <= finished) || item.timedOut !== false || item.launchError !== null))) {
+            throw new Error(`Exact candidate owner ${kind} journal has invalid child evidence`);
+          }
+          ids.add(item.childId);
+        }
+      },
+    });
+    reconciled.set(kind, ids);
+  }
+  const admitted = reconciled.get('admissions');
+  if (!admitted.size || !isDeepStrictEqual(admitted, reconciled.get('closes')) || !isDeepStrictEqual(admitted, reconciled.get('disposals'))) {
+    throw new Error('Exact candidate owner closure is missing matched child evidence');
+  }
 }
 
 /** Verify a successful exact receipt against the independent admission from an owned coordinator. */
@@ -208,7 +283,7 @@ export async function verifyExactCandidatePhase(root, input, expected, sealedCan
   const start = instant(startedAt), finish = instant(finishedAt), deadline = instant(deadlineAt);
   if (!(start <= finish && finish <= deadline && start < deadline)) throw new Error('Invalid exact phase timestamps or exceeded deadline');
   if (input.outcome !== 'passed' || input.cleanup !== 'confirmed' || input.hostSentinel.before !== input.hostSentinel.after
-    || !input.evidence.length) throw new Error('Exact candidate phase lacks a successful closed result and unchanged host sentinel');
+    || !input.ownerClosure || !input.evidence.length) throw new Error('Exact candidate phase lacks a successful closed result and unchanged host sentinel');
   const required = expectedConsumedRoles(inventory, input.scenario);
   if (required.length !== Object.keys(input.consumed).length || required.some(role => !Object.hasOwn(input.consumed, role))) {
     throw new Error('Exact candidate phase has missing or unregistered artifact consumption');
@@ -228,11 +303,10 @@ export async function verifyExactCandidatePhase(root, input, expected, sealedCan
   } else if (input.transition !== null) {
     throw new Error('Unexpected release transition on native control scope');
   }
-  checkRelativePaths(input.evidence);
+  await verifyOwnerClosure(root, input);
   for (const reference of input.evidence) {
-    if (!isDeepStrictEqual(await describeQualificationEvidence(root, reference.path, { singleLink: true }), reference)) {
-      throw new Error(`Exact candidate phase evidence differs from its sealed digest: ${reference.path}`);
-    }
+    await verifyFile(root, reference, reference.path);
   }
+  if (!verifiedInventories.has(sealedCandidate)) throw new Error('Exact candidate phase requires a verified staged inventory');
   return structuredClone(input);
 }

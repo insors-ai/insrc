@@ -83,13 +83,15 @@ export async function describeQualificationEvidence(root, path, { singleLink = f
     if (singleLink && before.nlink !== 1) throw new Error(`Qualification evidence path contains a hard link: ${path}`);
     if (inspect && before.size > inspect.maximumBytes) throw new Error(`Qualification file exceeds its size limit: ${path}`);
     const hash = createHash('sha256');
-    const chunks = inspect ? [] : undefined;
+    const chunks = inspect?.read ? [] : undefined;
     let size = 0;
     for await (const chunk of handle.createReadStream({ autoClose: false, end: Math.max(0, before.size - 1) })) {
       hash.update(chunk);
       size += chunk.length;
       chunks?.push(chunk);
     }
+    if (chunks) await inspect.read(Buffer.concat(chunks));
+    if (inspect?.readHandle) await inspect.readHandle(handle, before.size);
     const after = await handle.stat();
     const current = await lstat(file);
     if (size !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs
@@ -97,7 +99,6 @@ export async function describeQualificationEvidence(root, path, { singleLink = f
       || current.ctimeMs !== after.ctimeMs || (singleLink && (after.nlink !== 1 || current.nlink !== 1))) {
       throw new Error(`Qualification evidence changed during verification: ${path}`);
     }
-    if (inspect) inspect.read(Buffer.concat(chunks));
     return { path, bytes: size, sha256: hash.digest('hex') };
   } finally {
     await handle.close();

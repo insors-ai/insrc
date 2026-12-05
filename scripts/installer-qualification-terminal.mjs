@@ -5,6 +5,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { parseInstaller, parseReleaseManifest } from '../out/installer/schemas.js';
 import { parseDevReleaseReceipt } from '../out/installer/dev.js';
 import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
+import { managerInspectionFlag } from '../out/installer/manager-observation.js';
 import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 
@@ -78,7 +79,7 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
     manifest.runtime.sha256, 'distribution/bin/node');
   const manager = join(directory, manifest.managerEntry);
   const inspectionLog = expected.releaseId + '.inspect.log';
-  const result = await scope.start(executable, [manager, '--inspect', '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId],
+  const result = await scope.start(executable, [manager, managerInspectionFlag, '--home', location.home, '--installation-id', location.installationId, '--operation-id', operationId],
     { cwd: directory, env, logPath: join(evidenceRoot, inspectionLog), budgetMs: run.budgets.fileMs });
   const observed = parseInstaller('installationInspection', (await readManagerOutput(result)).at(-1));
   if (observed.status !== 'ready' || observed.selected?.releaseId !== expected.releaseId || observed.daemon?.releaseId !== expected.releaseId

@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: native APFS broker retains a private seal across interruption without enabling cleanup
+ok 1 - native APFS broker retains a private seal across interruption without enabling cleanup
+  ---
+  duration_ms: 4472.647094
+  type: 'test'
+  ...
+# Will export new APFS (Case-sensitive) Volume "INSRC_T6_BROKER" from APFS Container Reference disk6\\nStarted APFS operation on disk6\\nPreparing to add APFS Volume to APFS Container disk6\\nCreating APFS Volume\\nCreated new APFS Volume disk6s2\\nDisk from APFS operation: disk6s2\\nFinished APFS operation on disk6\\nPASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed\\nPASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload\\n{"volumeUuid": "E49E56D1-BADB-4CA1-BBD8-D914C7C74B9A", "writer": "/private/var/tmp/insrc-apfs-qualification-h350ofq1/95c99ae25d2a4259b61a71f606cf188695c99ae25d2a4259b61a71f606cf1886", "state": "/private/var/tmp/insrc-apfs-qualification-h350ofq1/state", "socket": "/private/var/run/insrc/501/95c99ae25d2a4259b61a71f606cf188695c99ae25d2a4259b61a71f606cf1886.sock", "actor": "/private/var/run/insrc/private/501-95c99ae25d2a4259b61a71f606cf188695c99ae25d2a4259b61a71f606cf1886"}\\nFIXTURE=/private/var/tmp/insrc-apfs-qualification-h350ofq1\\nSOURCE=c853d81cd448692090a070d1696b60c9b1cc6044771ba19887e74bd3e597d6d4\\nProductName:\\t\\tmacOS\\nProductVersion:\\t\\t15.8.3\\nBuildVersion:\\t\\t24H241\\nd16e10f081fea97aed210e9c9c2a0a68d70f4eea505452fdb4234fa98ce65bdf  /private/var/tmp/insrc-apfs-qualification-h350ofq1/probe\\ne00bc4ff24f18700fa93a6cb9384bd5da52d33befb5201e5ade1de4c99b7f0a1  /private/var/tmp/insrc-apfs-qualification-h350ofq1/release-probe\\n
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4574.98752

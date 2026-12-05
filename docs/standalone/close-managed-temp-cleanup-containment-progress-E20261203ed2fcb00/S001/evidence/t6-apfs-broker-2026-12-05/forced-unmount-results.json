@@ -1,0 +1,45 @@
+{
+  "runId": "4d0eb276-7d00-4769-af0c-c616017cbd0d",
+  "runtime": {
+    "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "src/daemon/__tests__/managed-temp-apfs-guest.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "src/daemon/__tests__/managed-temp-apfs-guest.test.ts",
+      "childId": "ac552c7e-c177-40ba-8dd7-79afb3608d22",
+      "log": ".insrc/tmp/test-harness/runs/4d0eb276-7d00-4769-af0c-c616017cbd0d/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/4d0eb276-7d00-4769-af0c-c616017cbd0d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/4d0eb276-7d00-4769-af0c-c616017cbd0d/cleanup.json",
+  "incomplete": false
+}

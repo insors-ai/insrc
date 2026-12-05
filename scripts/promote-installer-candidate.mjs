@@ -4,8 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { controlBinding } from '../out/installer/native.js';
 import { flushDirectory, flushFile } from '../out/installer/durability.js';
-import { canonicalJson, digest, parseQualificationReleaseContent } from '../out/installer/release-descriptor.js';
-import { launcherAdmission, publicationPrefix, readInstallerPublication } from '../out/installer/release-publication.js';
+import { canonicalJson, digest } from '../out/installer/release-descriptor.js';
 import { assertPrivateCandidateOutput, assertPrivateCandidateWriter } from './stage-installer-candidate.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 import { assertPromotionEvidence, readPromotionRecord, verifyPromotionEvidence } from './installer-promotion-evidence.mjs';
@@ -77,6 +76,8 @@ export async function promoteInstallerCandidate(run, scope, config) {
   await assertCommittedSource(run, scope, inventory.successor.sourceCommit, ['vscode-plugin', 'jetbrains-plugin']);
   await verifyNativeProducer(run.root, candidateRoot, inventory);
   const proof = await verifyPromotionEvidence(run, inventory, config.phases);
+  const { launcherAdmission, publicationPrefix, readInstallerPublication } = await import('../out/installer/release-publication.js');
+  const { parseQualificationReleaseContent } = await import('../out/installer/release-descriptor.js');
   const staged = await readPromotionRecord(candidateRoot, 'release.json');
   const content = parseQualificationReleaseContent(staged.value, { target: inventory.target, predecessorId: inventory.predecessor.releaseId });
   const { manifests, bundles } = await verifiedCandidateContent(inventory);

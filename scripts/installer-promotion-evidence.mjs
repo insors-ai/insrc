@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { realpath } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
-import { installationCoverage } from '../out/installer/release-publication.js';
+import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
@@ -18,12 +18,6 @@ export async function readPromotionRecord(root, name) {
     inspect: { maximumBytes: BUNDLE_LIMITS.descriptorBytes, read(bytes) { value = JSON.parse(bytes); } },
   });
   return { value, reference };
-}
-
-function requiredScenario(key) {
-  if (key === 'native-control') return { id: key, mode: 'bundle', surface: 'manual' };
-  const [surface, mode] = key.split('-');
-  return { id: 'install-upgrade', mode, surface };
 }
 
 async function verifyRawNativeEvidence(root, receipt) {
@@ -83,7 +77,7 @@ async function verifyRetainedPhase(run, inventory, key, directory) {
   if (bound.kind !== 'installer-exact-owned-phase' || bound.schemaVersion !== 1 || bound.evidenceRoot !== directory
     || !isDeepStrictEqual(bound.report, phase) || !isDeepStrictEqual(bound.receipt, reference)
     || !isDeepStrictEqual(bound.admission, admission) || !isDeepStrictEqual(retainedAdmission, admission)
-    || admission.owner?.coordinatorRunId !== report.runId || !isDeepStrictEqual(admission.scenario, requiredScenario(key))
+    || admission.owner?.coordinatorRunId !== report.runId || !isDeepStrictEqual(admission.scenario, qualificationScenario(key))
     || ownerEvidence.kind !== 'installer-exact-candidate-owner-evidence' || ownerEvidence.phaseRunId !== admission.runId
     || ownerEvidence.candidateSha256 !== admission.candidateSha256 || !isDeepStrictEqual(ownerEvidence.owner, admission.owner)
     || !isDeepStrictEqual(ownerEvidence.cleanup, report.cleanup) || ownerEvidence.captureErrors.length) {

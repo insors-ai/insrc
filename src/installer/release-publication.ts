@@ -2,8 +2,9 @@ import { InstallerError } from './contracts.js';
 import type { Target } from './contracts.js';
 import { canonicalJson, digest, parseQualificationReleaseContent, parseReleaseDescriptor } from './release-descriptor.js';
 import type { QualificationReleaseContent, ReleaseDescriptor } from './release-descriptor.js';
+import { installationCoverage } from './qualification-scenarios.mjs';
 
-export const installationCoverage = ['manual-bundle', 'manual-dev', 'vscode-bundle', 'vscode-dev', 'jetbrains-bundle', 'jetbrains-dev', 'native-control'] as const;
+export { installationCoverage };
 export const publicationAssets = ['launcher', 'vscode', 'jetbrains'] as const;
 type Identity = { bytes: number; sha256: string };
 export type InstallationCoverage = typeof installationCoverage[number];

@@ -136,8 +136,13 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
   let driver;
   if (surface === 'vscode') {
     await writeFile(join(sidecar, 'package.json'), JSON.stringify({ name: 'installer-host-test', publisher: 'insrc-fixture',
-      version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs', enabledApiProposals: ['terminalDataWriteEvent'] }));
-    await writeFile(join(sidecar, 'main.cjs'), 'exports.activate = () => {};\n');
+      version: '0.0.0', engines: { vscode: '^1.141.0' }, main: './main.cjs', activationEvents: ['*'],
+      enabledApiProposals: ['terminalDataWriteEvent'] }));
+    await writeFile(join(sidecar, 'main.cjs'), 'exports.activate = () => { process.env.HOME = ' + JSON.stringify(userHome) + '; };\n');
+    const settings = join(profile, 'user-data', 'User');
+    await mkdir(settings, { recursive: true, mode: 0o700 });
+    await writeFile(join(settings, 'settings.json'), JSON.stringify({ 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false }),
+      { flag: 'wx', mode: 0o600 });
     driver = join(sidecar, 'run.cjs');
     const suite = new URL('../vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts', import.meta.url);
     await build({ entryPoints: [fileURLToPath(suite)], bundle: true,

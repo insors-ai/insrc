@@ -9,6 +9,7 @@ import { ZipFile } from 'yazl';
 import { privateRuntimeIdentity, runtimePolicy } from '../../src/installer/runtime-policy.js';
 import { digest, parseReleaseDescriptor } from '../../src/installer/release-descriptor.js';
 import { migrationPublicationEntries } from '../../src/installer/migration-control.js';
+import { extractSafeZip } from '../../src/installer/safe-zip.js';
 import type { Target } from '../../src/installer/contracts.js';
 import { readQualifiedInstallerAssets, stageVsCodeInstallerAssets, verifyVsCodeInstallerVsix } from '../../vscode-plugin/scripts/installer-package.js';
 import { stageJetBrainsInstallerAssets, verifyJetBrainsInstallerZip } from '../../jetbrains-plugin/scripts/installer-package.js';
@@ -74,7 +75,7 @@ async function fixture(t: TestContext) {
 }
 
 test('private-native-stage-uses-production-artifacts-without-publication-output', async t => {
-  const { root, run, release, content, host, target } = await fixture(t);
+  const { root, run, release, content, files, host, target } = await fixture(t);
   assert.equal(content.kind, 'installer-release-content');
   assert.equal(content.schemaVersion, 3);
   assert.equal(Object.hasOwn(content, 'publication'), false);
@@ -93,7 +94,11 @@ test('private-native-stage-uses-production-artifacts-without-publication-output'
   assert.deepEqual(await readdir(final), []);
   await rmdir(final);
   await commitPrivateStage(run, release, final);
-  assert.equal(content.payload.sha256, digest(await readFile(join(final, 'payload.zip'))));
+  const payload = join(final, 'payload.zip');
+  assert.equal(content.payload.sha256, digest(await readFile(payload)));
+  const extraction = join(root, 'consumer-extraction');
+  await mkdir(extraction);
+  assert.equal((await extractSafeZip(payload, extraction, content)).files.length, files.size);
 });
 
 test('private-staging-uses-canonical-script-and-ide-package-bytes', async t => {

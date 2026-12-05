@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { isBuiltin } from 'node:module';
 import { basename, dirname, join, resolve } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { ZipFile } from 'yazl';
 import policy from '../src/installer/runtime-policy.json' with { type: 'json' };
 import { collectTree, productionClosure, inventoryFor, sha256, validateEntrypoints, isContainedPath } from './installer-payload.mjs';
+import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 import { renderInstallerBootstrap } from './render-installer-bootstrap.mjs';
 import { createRun } from './test-harness/context.mjs';
 import { prepareBuild, BUILD_INPUTS } from './test-harness/build.mjs';
@@ -36,11 +38,25 @@ export async function bundleControlEntrypoint(run, scope, entry, output, target)
   if (result.code !== 0 || result.timedOut || result.interrupted || result.launchError) throw new Error('Control bootstrap bundle failed');
   const metadata = JSON.parse(readFileSync(meta, 'utf8')); assertManagerBoundary(metadata); rmSync(meta); return metadata;
 }
+function* fileChunks(bytes) {
+  const chunkSize = 64 * 1024;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) yield bytes.subarray(offset, offset + chunkSize);
+}
+
 async function zipFiles(files, output) {
   const zip = new ZipFile();
+  zip.on('error', error => zip.outputStream.destroy(error));
+  // Open each captured input when the writer reaches it. This bounds the
+  // compression queue even when a native payload contains thousands of files.
+  const mtime = new Date('2026-01-01T00:00:00Z');
+  for (const [path, value] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
+    zip.addReadStreamLazy(path, { mode: 0o100000 | value.mode, mtime, size: value.bytes.length,
+      compress: !path.endsWith('.tar.gz') && !path.endsWith('.zip') },
+    open => open(null, Readable.from(fileChunks(value.bytes), { objectMode: false })));
+  }
   const pending = pipeline(zip.outputStream, createWriteStream(output, { flags: 'wx', mode: 0o600 }));
-  for (const [path, value] of [...files].sort(([a], [b]) => a.localeCompare(b))) zip.addBuffer(value.bytes, path, { mode: 0o100000 | value.mode, mtime: new Date('2026-01-01T00:00:00Z'), compress: !path.endsWith('.tar.gz') && !path.endsWith('.zip') });
-  zip.end(); await pending;
+  zip.end();
+  await pending;
 }
 /** Low-level fixture-capable assembler. A fixture descriptor is explicitly NOT a
  * qualified consumer release; production entry below never accepts fixture input. */
@@ -65,11 +81,13 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
   mkdirSync(directory, { recursive: false, mode: 0o700 });
   const payload = join(directory, 'payload.zip'); await zipFiles(payloadFiles, payload);
   if (statSync(payload).size > BUNDLE_LIMITS.compressed) throw new Error('Release exceeds consumer compressed bound');
-  const digest = sha256(readFileSync(payload));
+  const { sha256: digest, bytes: payloadBytes } = await describeQualificationEvidence(directory, 'payload.zip', {
+    singleLink: true, inspect: { maximumBytes: BUNDLE_LIMITS.compressed },
+  });
   const completeManifest = { ...manifest, payloadSha256: digest }; parseReleaseManifest(completeManifest);
   const prefix = `insrc-${manifest.releaseId}-${manifest.target.os}-${manifest.target.arch}`;
   const recordType = candidate ? { schemaVersion: 3, kind: 'installer-release-content' } : { schemaVersion: 2, publication: 'fixture' };
-  const descriptor = { ...recordType, manifest: completeManifest, inventorySha256: sha256(inventoryBytes), payload: { url: `${baseUrl}/${prefix}.zip`, bytes: statSync(payload).size, sha256: digest }, bootstrap: { url: `${baseUrl}/${prefix}.bootstrap.mjs`, bytes: bootstrap.length, sha256: sha256(bootstrap) }, native: { url: `${baseUrl}/${prefix}.control.node`, bytes: native.length, sha256: sha256(native) } };
+  const descriptor = { ...recordType, manifest: completeManifest, inventorySha256: sha256(inventoryBytes), payload: { url: `${baseUrl}/${prefix}.zip`, bytes: payloadBytes, sha256: digest }, bootstrap: { url: `${baseUrl}/${prefix}.bootstrap.mjs`, bytes: bootstrap.length, sha256: sha256(bootstrap) }, native: { url: `${baseUrl}/${prefix}.control.node`, bytes: native.length, sha256: sha256(native) } };
   writeFileSync(join(directory, 'bootstrap.mjs'), bootstrap, { flag: 'wx', mode: 0o600 });
   writeFileSync(join(directory, 'control.node'), native, { flag: 'wx', mode: 0o600 });
   writeFileSync(join(directory, 'release.json'), JSON.stringify(descriptor, null, 2) + '\n', { flag: 'wx', mode: 0o600 });

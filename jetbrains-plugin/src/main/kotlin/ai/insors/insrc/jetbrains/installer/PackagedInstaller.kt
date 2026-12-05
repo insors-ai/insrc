@@ -1,5 +1,8 @@
 package ai.insors.insrc.jetbrains.installer
 
+import com.google.gson.JsonObject
+import java.net.HttpURLConnection
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
@@ -53,7 +56,13 @@ internal class PackagedInstaller(private val loader: ClassLoader = PackagedInsta
             val embedded = Regex("(?m)^${name}_sha='([a-f0-9]{64})'$").find(targetBlock)?.groupValues?.get(1)
             if (embedded != control) invalid()
         }
-        val qualification = if (privateContent) InstallerQualification.authorize(target, version, digest) else null
+        val qualification = if (privateContent) {
+            if (System.getenv("INSRC_EXACT_QUALIFICATION") != null) InstallerQualification.authorize(target, version, digest)
+            else {
+                verifyPublicAuthority(release, target, version, digest)
+                null
+            }
+        } else null
         val directory = privateInstallerDirectory("insrc-jb-script-")
         val path = directory.resolve("install.sh")
         directory.toFile().deleteOnExit()
@@ -67,6 +76,38 @@ internal class PackagedInstaller(private val loader: ClassLoader = PackagedInsta
     }
 
     private fun invalid(): Nothing = throw InstallerControlException("installer-asset-invalid", "The packaged installer failed verification")
+
+    private fun verifyPublicAuthority(release: JsonObject, target: InstallerTarget, version: String, digest: String) {
+        val bootstrap = release.getAsJsonObject("bootstrap")
+        val native = release.getAsJsonObject("native")
+        val prefix = "insrc-$version-${target.os}-${target.arch}"
+        val suffix = "/$prefix.bootstrap.mjs"
+        val url = bootstrap["url"]?.asString ?: invalid()
+        val base = url.removeSuffix(suffix)
+        if (base == url || !Regex("https://github\\.com/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*/releases/download/[A-Za-z0-9][A-Za-z0-9._-]*").matches(base)
+            || native["url"]?.asString != "$base/$prefix.control.node") invalid()
+        val expected = listOf("insrc-public-launch-v1", version, digest, bootstrap["sha256"].asString,
+            native["sha256"].asString, "").joinToString("\n")
+        var authority = URI("$base/$prefix.launch-authority")
+        repeat(6) {
+            if (authority.scheme != "https" || authority.userInfo != null || authority.fragment != null) invalid()
+            val connection = authority.toURL().openConnection() as HttpURLConnection
+            try {
+                connection.instanceFollowRedirects = false
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 10_000
+                when (connection.responseCode) {
+                    200 -> {
+                        if (connection.inputStream.use { it.readNBytes(4097).decodeToString() } != expected) invalid()
+                        return
+                    }
+                    in 300..399 -> authority = authority.resolve(connection.getHeaderField("Location") ?: invalid())
+                    else -> invalid()
+                }
+            } finally { connection.disconnect() }
+        }
+        invalid()
+    }
 
     companion object { const val MAX_SCRIPT_BYTES = 2 * 1024 * 1024 }
 }

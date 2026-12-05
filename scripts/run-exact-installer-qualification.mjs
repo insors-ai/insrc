@@ -4,7 +4,7 @@ import { constants, createWriteStream, existsSync } from 'node:fs';
 import { mkdir, open, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { createDevSourceOffer } from '../out/installer/dev.js';
 import { resolveInstallationLocation } from '../out/installer/location.js';
@@ -44,7 +44,7 @@ async function verifyFrozenCheckout(checkout, inventory) {
   }
 }
 
-async function verifyNativeProducer(checkout, candidateRoot, inventory) {
+export async function verifyNativeProducer(checkout, candidateRoot, inventory) {
   const provenance = JSON.parse(await readFile(join(candidateRoot, 'candidate-stage.json'), 'utf8'));
   if (provenance?.schemaVersion !== 1 || provenance.kind !== 'installer-native-candidate-stage'
     || !/^[a-f0-9-]{36}$/.test(provenance.writerRunId) || provenance.candidateSha256 !== inventory.candidateSha256
@@ -58,6 +58,44 @@ async function verifyNativeProducer(checkout, candidateRoot, inventory) {
     || cleanup.interrupted !== false || cleanup.cancellationErrors.length || cleanup.evidenceErrors.length) {
     throw new Error('Candidate native writer provenance or closure could not be confirmed');
   }
+}
+
+const nativeControlCases = [
+  'OS lock excludes another writer and releases on owned fixture self exit',
+  'atomic replacement crash points preserve one valid snapshot',
+];
+
+/** Run the existing controlled crash points against the exact native binding,
+ * using the verified runtime acquired from this candidate's sealed archive. */
+async function executeExactNativeControl({ run, commands, inventory, phaseRoot, evidenceRoot, signal }) {
+  const { root } = await verifiedCandidateContent(inventory);
+  const binding = await describeQualificationEvidence(run.root, 'out/installer/native/control.node', { singleLink: true });
+  const expected = inventory.artifacts.nativeBinding;
+  if (binding.sha256 !== expected.sha256 || binding.bytes !== expected.bytes) throw new Error('Native probes do not use the sealed control binding');
+  const { preparePublisherRuntime } = await import('./package-installer.mjs');
+  const { privateRuntimePaths } = await import('../out/installer/runtime-policy.js');
+  const archive = inventory.artifacts.runtimeArchive;
+  const runtimeHome = await preparePublisherRuntime(run, join(root, archive.path), join(phaseRoot, 'native-runtime'), inventory.target, signal);
+  const runtime = await privateRuntimePaths(runtimeHome.location, runtimeHome.identity);
+  const selectedNode = await describeQualificationEvidence(dirname(runtime.node), 'node', { singleLink: true });
+  if (selectedNode.sha256 !== inventory.artifacts.runtimeExecutable.sha256 || selectedNode.bytes !== inventory.artifacts.runtimeExecutable.bytes) {
+    throw new Error('Native probes did not acquire the sealed private runtime');
+  }
+  const log = 'native-control.inspect.log';
+  const pattern = '^(?:' + nativeControlCases.join('|') + ')$';
+  const result = await commands.start(runtime.node, ['--import', 'tsx', '--test', '--test-concurrency=1', '--test-reporter=tap',
+    '--test-name-pattern=' + pattern, 'src/installer/__tests__/controller-store.test.ts'], { logPath: join(evidenceRoot, log), budgetMs: run.budgets.fileMs,
+    env: { ...run.environment(), PATH: dirname(runtime.node) + ':' + run.environment().PATH } });
+  const { parseTapRun, resultOfTitle } = await import(pathToFileURL(join(run.root, 'out/daemon/steps/build-step/tap-results.js')).href);
+  const tap = parseTapRun(await readFile(result.log, 'utf8'));
+  if (result.code !== 0 || result.signal || result.timedOut || result.interrupted || result.launchError
+    || nativeControlCases.some(title => resultOfTitle(tap, title) !== 'pass')) throw new Error('Exact native exclusion or interrupted replacement probe failed');
+  await verifiedCandidateContent(inventory);
+  return {
+    consumed: { nativeBinding: { bytes: binding.bytes, sha256: binding.sha256 }, runtimeArchive: { bytes: archive.bytes, sha256: archive.sha256 },
+      runtimeExecutable: { bytes: selectedNode.bytes, sha256: selectedNode.sha256 } },
+    evidence: await describeQualificationEvidence(evidenceRoot, log, { singleLink: true }),
+  };
 }
 
 async function advanceDevSource(root, inventory, role) {
@@ -129,6 +167,20 @@ async function deliveryInputs(inventory, scenario, phaseRoot) {
     if (assets.has(url)) throw new Error('Candidate delivery URLs alias distinct artifact roles');
     assets.set(url, { role, endpoint, sharedControl: role === 'bootstrap' || role === 'nativeBinding', reference: artifacts[role] });
   }
+  const grants = join(phaseRoot, 'launcher-authority');
+  await mkdir(grants, { mode: 0o700 });
+  async function admitLauncher(endpoint, descriptor, scriptSha256) {
+    const url = descriptor.bootstrap.url.replace(/\.bootstrap\.mjs$/, '.launch-authority');
+    if (url === descriptor.bootstrap.url) return;
+    if (assets.has(url)) throw new Error('Candidate launcher authority aliases another artifact role');
+    const role = endpoint + '-launcher-authority';
+    await writeFile(join(grants, role), ['insrc-qualification-launch-v1', descriptor.manifest.releaseId, scriptSha256,
+      descriptor.bootstrap.sha256, descriptor.native.sha256, ''].join('\n'), { flag: 'wx', mode: 0o600 });
+    assets.set(url, { root: grants, role, endpoint: ideScripts ? endpoint : undefined, sharedControl: true,
+      reference: await describeQualificationEvidence(grants, role, { singleLink: true }) });
+  }
+  if (ideScripts) await admitLauncher('predecessor', predecessor, ideScripts.predecessor.sha256);
+  await admitLauncher('successor', successor, artifacts.launcher.sha256);
   return { root, assets, descriptors, ideScripts };
 }
 
@@ -258,7 +310,12 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     if (!error) {
       try {
         if (diagnostics.captureErrors.length) throw new Error('Exact phase diagnostic capture was incomplete');
-        result = assessExactManualObservation({ inventory, scenario: admission.scenario, observed, cleanup });
+        if (admission.scenario.id === 'native-control') {
+          if (!cleanup.confirmedClosed || !observed.nativeControl) throw new Error('Native control observations have no confirmed owner closure');
+          result = { transition: null, consumed: observed.nativeControl.consumed };
+        } else {
+          result = assessExactManualObservation({ inventory, scenario: admission.scenario, observed, cleanup });
+        }
         ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals);
       } catch (cause) { error = cause; }
     }
@@ -275,9 +332,17 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     }
     const receiptFile = hostSmoke ? 'desktop-host-smoke.json' : 'exact-receipt.json';
     await writeJSON(join(evidenceRoot, receiptFile), receipt);
-    evidence.push(await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true }));
+    const receiptRef = await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true });
+    evidence.push(receiptRef);
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
       runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
+    if (!hostSmoke) {
+      run.assertOwner();
+      await writeJSON(join(run.workspace, 'exact-phase-bound.json'), {
+        schemaVersion: 1, kind: 'installer-exact-owned-phase', admission, evidenceRoot, receipt: receiptRef,
+        report: await describeQualificationEvidence(evidenceRoot, 'phase.json', { singleLink: true }),
+      });
+    }
   } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
   if (error?.code === 'qualification-unavailable' && cleanup.confirmedClosed) return { code: 1, status: 'unavailable', reason: error.message, retained: true };
   if (error) throw error;
@@ -299,8 +364,11 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   const { executeQualificationTerminal, observeExactInstallation, retainExactExit, stopExactInstallation } = await import('./installer-qualification-terminal.mjs');
   const began = performance.now();
   const { candidateRoot, inventory: sealed, expectedEnvironment, scenario } = spec;
-  if (!scenario || scenario.id !== 'install-upgrade' || !['manual', 'vscode', 'jetbrains'].includes(scenario.surface) || !['bundle', 'dev'].includes(scenario.mode)
-    || spec.args !== undefined || (hostSmoke && scenario.surface === 'manual')) throw new Error('Expected a registered exact installer scenario');
+  const nativeControl = scenario?.id === 'native-control';
+  if (!scenario || !['install-upgrade', 'native-control'].includes(scenario.id)
+    || !['manual', 'vscode', 'jetbrains'].includes(scenario.surface) || !['bundle', 'dev'].includes(scenario.mode)
+    || spec.args !== undefined || (hostSmoke && scenario.surface === 'manual')
+    || (nativeControl && (scenario.surface !== 'manual' || scenario.mode !== 'bundle'))) throw new Error('Expected a registered exact installer scenario');
   const checkout = await realpath(spec.checkout), root = await realpath(spec.root);
   if (!hostSmoke && checkout !== await realpath(fileURLToPath(new URL('..', import.meta.url)))) {
     throw new Error('Native release qualification must run from the frozen candidate checkout');
@@ -368,16 +436,23 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   let error, daemonClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
+    if (!hostSmoke) await writeJSON(join(run.workspace, 'exact-phase-start.json'), admission);
     await mkdir(phaseRoot, { mode: 0o700 });
-    await mkdir(home, { mode: 0o700 });
-    await mkdir(scratch, { mode: 0o700 });
-    const installationId = 'qualification-' + admission.runId.slice(0, 8);
-    const location = resolveInstallationLocation(installationId, { home });
-    const delivery = await deliveryInputs(inventory, scenario, phaseRoot);
-    const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
-      candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
     await withQualificationDeadline(async clock => {
       clock.attach(commands);
+      if (nativeControl) {
+        observed.nativeControl = await executeExactNativeControl({ run: owned, commands, inventory, phaseRoot, evidenceRoot, signal: clock.signal });
+        evidence.push(observed.nativeControl.evidence);
+        clock.finishWork();
+        return;
+      }
+      await mkdir(home, { mode: 0o700 });
+      await mkdir(scratch, { mode: 0o700 });
+      const installationId = 'qualification-' + admission.runId.slice(0, 8);
+      const location = resolveInstallationLocation(installationId, { home });
+      const delivery = await deliveryInputs(inventory, scenario, phaseRoot);
+      const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
+        candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
       const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });

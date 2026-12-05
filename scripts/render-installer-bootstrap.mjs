@@ -5,7 +5,7 @@ const quotePs = value => "'" + value.replaceAll("'", "''") + "'";
 const publisher = readFileSync(new URL('./bootstrap-publish.cjs', import.meta.url), 'utf8');
 /** Pure publisher helper. runtime policy overrides are deliberately not accepted.
  * Test fixtures replace download tools/bytes, never product URL/hash overrides. */
-export function renderInstallerBootstrap(platform, assets, inspectionSource) {
+export function renderInstallerBootstrap(platform, assets, inspectionSource, admission) {
   if (!['posix', 'powershell'].includes(platform)) throw new Error('unknown bootstrap platform');
   const windows = platform === 'powershell', quote = windows ? quotePs : quoteSh;
   const cases = [];
@@ -18,8 +18,11 @@ export function renderInstallerBootstrap(platform, assets, inspectionSource) {
     const baseline = asset.target?.baseline;
     if (typeof baseline !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(baseline) || `${asset.target.os}-${asset.target.arch}` !== target) throw new Error('invalid bootstrap target identity');
     const profile = policy.profiles[target], headers = policy.supplemental.headers, library = policy.supplemental.libraries[target.endsWith('-arm64') ? 'arm64' : 'x64'];
+    if (admission && (windows || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(admission.releaseId)
+      || !/^https:\/\/[^\s\u0000-\u001f]+$/.test(admission.url))) throw new Error('Invalid detached launcher admission');
     const values = { runtime_url: `https://nodejs.org/download/release/v${policy.nodeVersion}/${root}.${windows ? 'zip' : 'tar.gz'}`, runtime_sha: policy.archives[target], runtime_bytes: String(profile.archiveBytes), runtime_root: root, node_sha: profile.nodeSha256, baseline,
       ...(!windows ? { runtime_expanded_bytes: String(profile.expandedBytes) } : {}),
+      ...(admission && { authority_url: admission.url, authority_release: admission.releaseId }),
       headers_url: headers.url, headers_sha: headers.sha256, headers_bytes: String(headers.bytes), library_url: library.url, library_sha: library.sha256, library_bytes: String(library.bytes),
       bootstrap_url: asset.bootstrap.url, bootstrap_sha: asset.bootstrap.sha256, native_url: asset.native.url, native_sha: asset.native.sha256 };
     const assignments = Object.entries(values).map(([name, value]) => `${windows ? '$' + name.replace(/_([a-z])/g, (_, c) => c.toUpperCase()) : name}=${quote(value)}`).join(windows ? '; ' : '\n');

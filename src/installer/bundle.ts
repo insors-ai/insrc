@@ -20,6 +20,7 @@ import type { CandidateIntegrityOperation } from './candidate-integrity.js';
 import { closedRuntimeOperation } from './runtime-acquire.js';
 import { closeOwnedFile } from './owned-file.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import { installedPublicationDescriptor, publicationBase, publicationPrefix, readInstallerPublication } from './release-publication.js';
 export interface PreparedCandidate {
   releaseId: string; directory: string; manifest: ReleaseManifest; descriptorSha256: string; payloadSha256: string; inventorySha256: string;
 }
@@ -100,12 +101,38 @@ export async function resolveBundleDelivery(delivery: Delivery, target: Target, 
   parseInstaller('delivery', delivery); parseInstaller('target', target);
   assertToken(delivery.channel);
   const tag = delivery.channel === 'stable' ? 'latest' : `tags/${encodeURIComponent(delivery.channel)}`;
-  const release = await downloadJson(`https://api.github.com/repos/${delivery.repository}/releases/${tag}`, options) as { draft?: unknown; assets?: unknown };
+  const release = await downloadJson(`https://api.github.com/repos/${delivery.repository}/releases/${tag}`, options) as {
+    draft?: unknown; assets?: unknown; tag_name?: unknown;
+  };
   if (!release || release.draft !== false || !Array.isArray(release.assets) || release.assets.length > 512) throw new InstallerError('manifest-invalid', 'Invalid GitHub release metadata');
   const suffix = `-${target.os}-${target.arch}.release.json`;
   const assets = release.assets.filter((asset: unknown): asset is { name: string; browser_download_url: string } => !!asset && typeof asset === 'object' && 'name' in asset && typeof asset.name === 'string' && asset.name.endsWith(suffix) && 'browser_download_url' in asset && typeof asset.browser_download_url === 'string');
   if (assets.length !== 1) throw new InstallerError('target-unavailable', 'No unique release descriptor for target');
-  return downloadJson(assets[0]!.browser_download_url, options);
+  const selected = assets[0]!;
+  const descriptor = await downloadJson(selected.browser_download_url, options);
+  const identity = descriptor as { schemaVersion?: unknown; kind?: unknown } | null;
+  if (identity?.schemaVersion !== 4 && identity?.kind !== 'installer-publication') return descriptor;
+  if (typeof release.tag_name !== 'string' || (delivery.channel !== 'stable' && delivery.channel !== release.tag_name)) {
+    throw new InstallerError('manifest-invalid', 'Published installer tag differs from the configured GitHub release');
+  }
+  const publication = readInstallerPublication(descriptor, { repository: delivery.repository, tag: release.tag_name, target });
+  const prefix = publicationPrefix(publication.content.manifest.releaseId, target);
+  const base = publicationBase(delivery.repository, release.tag_name);
+  if (selected.name !== prefix + '.release.json' || selected.browser_download_url !== base + '/' + selected.name) {
+    throw new InstallerError('manifest-invalid', 'Published installer descriptor is outside its GitHub release');
+  }
+  const { payload, bootstrap, native } = publication.content;
+  for (const [suffix, bytes] of [['.zip', payload.bytes], ['.bootstrap.mjs', bootstrap.bytes], ['.control.node', native.bytes],
+    ['.install.sh', publication.assets.launcher.bytes], ['.vsix', publication.assets.vscode.bytes], ['.jetbrains.zip', publication.assets.jetbrains.bytes],
+    ['.launch-authority', undefined]] as const) {
+    const name = prefix + suffix;
+    const matches = (release.assets as Array<{ name?: unknown; browser_download_url?: unknown; size?: unknown } | null>)
+      .filter(item => item?.name === name);
+    if (matches.length !== 1 || matches[0]?.browser_download_url !== base + '/' + name || (bytes !== undefined && matches[0]?.size !== bytes)) {
+      throw new InstallerError('manifest-invalid', 'Published installer asset differs from its GitHub release: ' + name);
+    }
+  }
+  return installedPublicationDescriptor(publication);
 }
 
 /** Read-only opening of an already selected immutable release. Unlike preparing

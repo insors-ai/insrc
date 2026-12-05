@@ -217,6 +217,31 @@ verify() {
   actual=${actual%% *}; [ "$actual" = "$2" ] || fail 'asset digest mismatch'
 }
 verify_size() { count=$(wc -c < "$1"); [ "$count" -eq "$2" ] || fail 'asset size mismatch'; }
+verify_launcher_admission() (
+  [ -n "${authority_url:-}" ] || exit 0
+  [ -f "$0" ] && [ ! -L "$0" ] || fail 'Use the downloaded installer script as a file'
+  admission_kind=insrc-public-launch-v1
+  if [ -n "${INSRC_EXACT_QUALIFICATION:-}" ]; then
+    admission_kind=insrc-qualification-launch-v1
+    admission_curl=$(command -v curl)
+  else
+    case "$authority_url" in https://github.com/*/releases/download/*) ;; *) fail 'Installer release has no public authority';; esac
+    if [ -x /usr/bin/curl ]; then admission_curl=/usr/bin/curl
+    else admission_curl=$(command -v curl); fi
+  fi
+  [ -n "$admission_curl" ] || fail 'prerequisite missing: curl (install it as your user)'
+  admission_temp=$(cd -P "${TMPDIR:-/tmp}" && pwd -P) || fail 'temporary directory unavailable'
+  admission_dir=$(mktemp -d "$admission_temp/insrc-admission.XXXXXXXX")
+  trap 'rm -rf "$admission_dir"' EXIT
+  "$admission_curl" --fail --silent --show-error --location --max-redirs 8 --proto '=https' --proto-redir '=https' \
+    --connect-timeout 20 --max-time 60 --max-filesize 4096 "$authority_url" -o "$admission_dir/authority" ||
+    fail 'Installer release authority is unavailable'
+  if [ "$hash_kind" = shasum ]; then launcher_digest=$(shasum -a 256 < "$0")
+  else launcher_digest=$(sha256sum < "$0"); fi
+  printf '%s\n' "$admission_kind" "$authority_release" "${launcher_digest%% *}" "$bootstrap_sha" "$native_sha" > "$admission_dir/expected"
+  cmp -s "$admission_dir/expected" "$admission_dir/authority" || fail 'Installer release authority differs from the exact launcher'
+)
+verify_launcher_admission || exit "$?"
 control="$home/install/bootstrap/$bootstrap_sha-$native_sha"
 run_terminal() {
   terminal_control=$1

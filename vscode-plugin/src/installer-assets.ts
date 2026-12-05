@@ -63,7 +63,18 @@ export function verifyInstallerContentAssets(files: InstallerAssetBytes, expecte
     || metadata.schemaVersion !== 2 || metadata.kind !== 'installer-script-content' || Object.hasOwn(metadata, 'publication')) {
     throw new Error('Expected private installer content assets');
   }
-  return verifyInstallerAssetBytes(files, expectedTarget, descriptor, metadata);
+  const asset = verifyInstallerAssetBytes(files, expectedTarget, descriptor, metadata);
+  const bootstrap = object(descriptor.bootstrap), native = object(descriptor.native);
+  const prefix = `insrc-${asset.scriptVersion}-${expectedTarget}`;
+  const url = typeof bootstrap.url === 'string' ? bootstrap.url : '';
+  const suffix = '/' + prefix + '.bootstrap.mjs';
+  const base = url.slice(0, -suffix.length);
+  const authority = /^https:\/\/github\.com\/[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*\/releases\/download\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(base)
+    && url.endsWith(suffix) && native.url === base + '/' + prefix + '.control.node'
+    ? { url: base + '/' + prefix + '.launch-authority',
+      document: ['insrc-public-launch-v1', asset.scriptVersion, asset.scriptSha256, bootstrap.sha256, native.sha256, ''].join('\n') }
+    : undefined;
+  return { ...asset, authority };
 }
 
 function verifyInstallerAssetBytes(files: InstallerAssetBytes, expectedTarget: InstallerTarget,
@@ -113,16 +124,58 @@ export function resolveInstallerAsset(extensionPath: string, selection: string, 
   }
 }
 
-/** Private packaged bytes may be used only after the native owner admits this
- * exact script for the same IDE surface and installation. */
+const verifiedPublicAuthorities = new Set<string>();
+
+async function verifyPublicAuthority(authority: { url: string; document: string }): Promise<void> {
+  const key = authority.url + '\n' + authority.document;
+  if (verifiedPublicAuthorities.has(key)) return;
+  const signal = AbortSignal.timeout(10_000);
+  let url = new URL(authority.url), response = await fetch(url, { signal, redirect: 'manual' });
+  for (let redirects = 0; response.status >= 300 && response.status < 400; redirects++) {
+    const next = response.headers.get('location');
+    await response.body?.cancel();
+    if (!next || redirects >= 5) throw new Error('Published installer authority redirected outside its bound');
+    url = new URL(next, url);
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash) throw new Error('Published installer authority requires HTTPS');
+    response = await fetch(url, { signal, redirect: 'manual' });
+  }
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    throw new Error('Published installer authority is unavailable');
+  }
+  const reader = response.body.getReader();
+  try {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for (;;) {
+      const result = await reader.read();
+      if (result.done) break;
+      size += result.value.byteLength;
+      if (size > 4096) throw new Error('Published installer authority exceeds its bound');
+      chunks.push(Buffer.from(result.value));
+    }
+    if (Buffer.concat(chunks).toString('utf8') !== authority.document) throw new Error('Published installer authority differs');
+    verifiedPublicAuthorities.add(key);
+  } finally { await reader.cancel(); }
+}
+
+/** Select the embedded legacy release, a published immutable launcher, or an exact
+ * package admitted by its live native qualification owner. */
 export async function resolveInstallerLaunchAsset(extensionPath: string, target: string, home: string, installationId: string) {
   const ordinary = resolveInstallerAsset(extensionPath, target, `${process.platform}-${process.arch}`);
   const emptyEnv: NodeJS.ProcessEnv = {};
   const hint = process.env['INSRC_EXACT_QUALIFICATION'];
-  if (ordinary.kind === 'available' || !hint || !isInstallerTarget(target) || `${process.platform}-${process.arch}` !== target) {
+  if (ordinary.kind === 'available' || !isInstallerTarget(target) || `${process.platform}-${process.arch}` !== target) {
     return { ...ordinary, qualificationEnv: emptyEnv };
   }
   try {
+    const directory = join(extensionPath, 'assets', 'installer');
+    const { authority, ...asset } = verifyInstallerContentAssets(readInstallerAssets(directory), target);
+    if (!hint) {
+      if (!authority) throw new Error('Published installer authority is unavailable');
+      await verifyPublicAuthority(authority);
+      return { kind: 'available' as const, ...asset, scriptPath: join(directory, 'install.sh'), qualificationEnv: emptyEnv };
+    }
     if (Buffer.byteLength(hint) > 8192) throw new Error('Invalid qualification scope');
     const { scope, scopeHeader, secret } = JSON.parse(hint) as {
       scope: { home: string; scratch: string; installationId: string; surface: string; target: { os: string; arch: string } };
@@ -134,8 +187,6 @@ export async function resolveInstallerLaunchAsset(extensionPath: string, target:
     const socketPath = join(dirname(home), 'qualification.sock');
     const socket = lstatSync(socketPath);
     if (!socket.isSocket() || socket.uid !== process.getuid?.() || (socket.mode & 0o077) !== 0) throw new Error('Private installer owner unavailable');
-    const directory = join(extensionPath, 'assets', 'installer');
-    const asset = verifyInstallerContentAssets(readInstallerAssets(directory), target);
     await new Promise<void>((resolve, reject) => {
       const request = get({ socketPath, agent: false, path: `/ide/${asset.scriptVersion}/${asset.scriptSha256}`,
         signal: AbortSignal.timeout(10_000), headers: { 'x-insrc-qualification-secret': secret, 'x-insrc-qualification-scope': scopeHeader } }, response => {

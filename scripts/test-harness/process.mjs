@@ -196,7 +196,9 @@ export async function withRun(run, work) {
 		clearTimeout(deadline);
 		try {
 			run.transition('draining');
-			const closed = await scope.drain();
+			const actorScopesClosed = await scope.drain();
+			const resourceClosureUncertain = error?.code === 'resource-close-uncertain' || error?.cause?.code === 'resource-close-uncertain';
+			const closed = actorScopesClosed && !resourceClosureUncertain;
 			writeFileSync(join(run.workspace, 'cleanup.json'), JSON.stringify({ confirmedClosed: closed, interrupted, cancellationErrors: scope.cancellationErrors, evidenceErrors: scope.evidenceErrors, childCloseJournal: 'child-results.jsonl', closureMode: run.environment().INSRC_BUILD_CONFIRM_CLOSURE === '1' ? 'owned-groups' : 'legacy' }) + '\n');
 			run.release({ confirmedClosed: closed });
 		} catch (cause) { error ??= cause; }

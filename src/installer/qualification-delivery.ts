@@ -10,7 +10,7 @@ import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent,
 import type { BundleDescriptor } from './release-descriptor.js';
 import { assertLocalControlRoot } from './location.js';
 import { parseReleaseManifest } from './schemas.js';
-import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import { admitQualification, operationTimeBudgets } from './operation-time-budgets.mjs';
 
 export const qualificationDeliveryHint = 'INSRC_EXACT_QUALIFICATION';
 export const qualificationDeliverySocket = 'qualification.sock';
@@ -29,6 +29,7 @@ export interface QualificationDeliveryScope {
   scratch: string;
 }
 interface Reference { scope: QualificationDeliveryScope; secret: string }
+type QualificationControlRole = 'bootstrap-publication' | 'terminal' | 'manager' | 'dev-preparation' | 'ollama-service';
 const token = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const unavailable = (cause?: unknown) => new InstallerError('admission-unavailable', 'Exact qualification delivery has no matching live owner', { cause });
@@ -61,6 +62,7 @@ export interface QualificationDeliveryClient {
   readonly transport: DownloadTransport;
   resolve(releaseId?: string, signal?: AbortSignal): Promise<BundleDescriptor>;
   assertContent(descriptor: BundleDescriptor, signal?: AbortSignal): Promise<void>;
+  admitTiming(role: QualificationControlRole): Promise<void>;
 }
 
 /** The hint names an actor, but every use requires authorization from its live socket. */
@@ -128,5 +130,24 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
     async assertContent(descriptor: BundleDescriptor, signal?: AbortSignal) {
       if (canonicalJson(await resolve(descriptor.manifest.releaseId, signal)) !== canonicalJson(descriptor)) throw unavailable();
     },
+    async admitTiming(role: QualificationControlRole) {
+      const response = await request('/timing/' + role);
+      try {
+        if (response.status === 204) { response.body.resume(); return; }
+        if (response.status !== 200) throw unavailable();
+        let profile = '';
+        for await (const chunk of response.body) {
+          profile += String(chunk);
+          if (profile.length > 7) throw unavailable();
+        }
+        if (profile !== 'slow-vm' || target.os !== 'darwin') throw unavailable();
+        admitQualification(profile);
+      } finally { response.body.destroy(); await response.closed; }
+    },
   });
+}
+
+export async function admitOwnedQualificationTiming(home: string, target: Target, installationId: string | undefined,
+  role: QualificationControlRole): Promise<void> {
+  await qualificationDeliveryFor(home, target, installationId)?.admitTiming(role);
 }

@@ -13,6 +13,7 @@ import { InstallerManager } from './manager.js';
 import { productionPeers } from './production-peers.js';
 import { managerInspectionFlag, observeInstallation } from './manager-observation.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
+import { admitOwnedQualificationTiming } from './qualification-delivery.js';
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 async function readManagerRequest() {
   let bytes = '';
@@ -36,6 +37,7 @@ export async function managerMain(args: readonly string[] = process.argv.slice(2
   const location = resolveInstallationLocation(installationId, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
   if (typeof __INSRC_INSTALLER_TARGET__ === 'undefined') throw new InstallerError('target-unqualified', 'Use the installed manager for this platform');
   const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
+  await admitOwnedQualificationTiming(location.home, target, installationId, 'manager');
   const entry = fileURLToPath(import.meta.url);
   if (!request) {
     const manager = new InstallerManager(location, target, {});

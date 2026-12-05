@@ -14,6 +14,7 @@ import { ensurePrivateRuntime } from './runtime-install.js';
 import type { DownloadTransport } from './download.js';
 import { closedRuntimeOperation } from './runtime-acquire.js';
 import { RUNTIME_LIMITS } from './runtime-metadata.js';
+import { admitOwnedQualificationTiming } from './qualification-delivery.js';
 
 export async function publishBootstrapFoundation(targetInput: Target, args: string[], signal?: AbortSignal): Promise<void> {
   const target = structuredClone(parseInstaller('target', targetInput));
@@ -25,6 +26,7 @@ export async function publishBootstrapFoundation(targetInput: Target, args: stri
   const location = resolveInstallationLocation(id, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
   if (dirname(work) !== join(location.home, 'install') || !/^bootstrap-stage\.[A-Za-z0-9-]+$/.test(basename(work))) throw new InstallerError('path-invalid', 'Bootstrap work must be its private script stage');
   assertLocalControlRoot(work, process.platform === 'win32' ? path => controlBinding().localVolume(path) : undefined);
+  await admitOwnedQualificationTiming(location.home, target, id, 'bootstrap-publication');
   const control = dirname(fileURLToPath(import.meta.url)), hashes = { bootstrap: bootstrapHash, native: nativeHash };
   const deadline = AbortSignal.timeout(RUNTIME_LIMITS.verificationMs), verification = signal ? AbortSignal.any([deadline, signal]) : deadline;
   // The shell verifies both files before execution. Read the helper's own

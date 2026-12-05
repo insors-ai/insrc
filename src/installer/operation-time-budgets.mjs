@@ -27,7 +27,8 @@ export function operationTimeBudgets() {
   return policies[globalThis[contextKey]?.profile ?? 'normal'];
 }
 export function qualificationAdmitted() { return globalThis[contextKey] !== undefined; }
-/** Internal preloader admission, never called by production entrypoints. */
+/** Admission comes from the explicit harness preloader or an authenticated
+ * private qualification phase. Private control children authenticate anew. */
 export function admitQualification(profile, preload) {
   if (!Object.hasOwn(policies, profile)) throw invalid('INSRC_QUALIFICATION_PROFILE must be normal or slow-vm');
   const previous = globalThis[contextKey];
@@ -39,7 +40,7 @@ export function admitQualification(profile, preload) {
  * Each fresh Node process executes the same trusted preloader before its entry. */
 export function qualificationNodeArguments(args) {
   const context = globalThis[contextKey];
-  if (!context || (args[0] === '--import' && args[1] === context.preload)) return args;
+  if (!context?.preload || (args[0] === '--import' && args[1] === context.preload)) return args;
   return ['--import', context.preload, ...args];
 }
 

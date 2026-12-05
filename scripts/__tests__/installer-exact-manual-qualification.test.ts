@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
@@ -187,7 +188,7 @@ test('private-delivery-capability-rejects-other-owner-and-candidate-roles', asyn
   for await (const chunk of allowed.body) chunks.push(Buffer.from(chunk as Uint8Array));
   await allowed.closed;
   assert.deepEqual(Buffer.concat(chunks), archive);
-  assert.deepEqual(await broker.observe(), { consumed: {
+  assert.deepEqual(await broker.observe(), { timing: [], consumed: {
     predecessorManifest: { bytes: Buffer.byteLength(manifestBytes), sha256: digest(manifestBytes) },
     predecessorBundle: { bytes: archive.length, sha256: digest(archive) },
   }, errors: [] });
@@ -216,4 +217,36 @@ test('uncertain private transport startup survives cleanup without a broker hand
   await assert.rejects(rejected.open({}), /Bind failed/);
   await rejected.close();
   assert.equal(rejected.confirmedClosed, true);
+});
+
+test('private control timing requires a live broker and survives a fresh Node process', async t => {
+  const root = await mkdtemp(join(await realpath('/tmp'), 'iq-timing-'));
+  const home = join(root, 'home'), scratch = join(root, 'scratch');
+  await mkdir(home, { mode: 0o700 });
+  await mkdir(scratch, { mode: 0o700 });
+  const timingProfile = process.platform === 'darwin' ? 'slow-vm' : 'normal';
+  const target = { os: process.platform, arch: process.arch, baseline: 'private-timing-test' };
+  const scope = { target, home, scratch, installationId: 'proof', scenarioId: 'install-upgrade', mode: 'bundle', surface: 'manual',
+    runId: 'phase', coordinatorRunId: 'coordinator', actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
+  const broker = await openInstallerPrivateDelivery({ root, scope, assertOwner() {}, assets: new Map(), descriptors: {}, timingProfile });
+  t.after(async () => { await broker.close(); await rm(root, { recursive: true, force: true }); });
+  const source = new URL('../../src/installer/qualification-delivery.ts', import.meta.url).href;
+  const policy = new URL('../../src/installer/operation-time-budgets.mjs', import.meta.url).href;
+  const child = `const { admitOwnedQualificationTiming } = await import(${JSON.stringify(source)});
+    const { operationTimeBudgets } = await import(${JSON.stringify(policy)});
+    await admitOwnedQualificationTiming(${JSON.stringify(home)}, ${JSON.stringify(target)}, 'proof', 'dev-preparation');
+    process.stdout.write(JSON.stringify(operationTimeBudgets()));`;
+  function invoke(hint?: string) {
+    const env: NodeJS.ProcessEnv = { ...process.env, INSRC_QUALIFICATION_PROFILE: 'slow-vm' };
+    if (hint) env[qualificationDeliveryHint] = hint;
+    else delete env[qualificationDeliveryHint];
+    return promisify(execFile)(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', child], { env, timeout: 15_000 });
+  }
+  assert.equal(JSON.parse((await invoke()).stdout).profile, 'normal');
+  const granted = JSON.parse((await invoke(broker.hint)).stdout);
+  assert.equal(granted.profile, timingProfile);
+  if (timingProfile === 'slow-vm') assert.equal(granted.manager.buildMs, 40 * 60_000);
+  assert.deepEqual((await broker.observe()).timing, [{ endpoint: 'predecessor', role: 'dev-preparation', profile: timingProfile }]);
+  await broker.close();
+  await assert.rejects(invoke(broker.hint), /no matching live owner/);
 });

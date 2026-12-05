@@ -13,6 +13,7 @@ import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 const sha256 = /^[a-f0-9]{64}$/;
 const publishLock = 'qualification.lock';
 const deliverySocket = 'qualification.sock';
+const timingRoles = new Set(['bootstrap-publication', 'terminal', 'manager', 'dev-preparation', 'ollama-service']);
 
 /** Track ownership from before the first startup action, including a failure
  * before the broker handle can be returned to the caller. */
@@ -72,8 +73,11 @@ async function serveAsset(root, role, reference, response) {
 }
 
 /** Local only. Each artifact URL maps to one sealed role for this live owner. */
-export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, signal }) {
+export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile = 'normal', signal }) {
   assertOwner();
+  if (timingProfile !== 'normal' && (timingProfile !== 'slow-vm' || scope.target.os !== 'darwin')) {
+    throw new Error('Invalid private qualification timing profile');
+  }
   const phaseRoot = dirname(scope.home);
   const binding = controlBinding();
   if (signal?.aborted || scope.home !== join(phaseRoot, 'home') || scope.scratch !== join(phaseRoot, 'scratch')
@@ -88,6 +92,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   const handle = binding.acquire(join(phaseRoot, publishLock));
   let active = 'predecessor', closing = false, closePromise;
   const sockets = new Set(), inFlight = new Set(), consumed = new Map(), authorizedIde = new Map(), errors = [];
+  const timing = [];
   async function recordTransfer(role, transfer, response) {
     inFlight.add(transfer);
     try {
@@ -106,6 +111,14 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       if (!binding.held(handle)) throw new Error('Private delivery lost its native owner lock');
       if (inFlight.size >= 8) { refuse(503); return; }
       const paths = request.url?.split('/') ?? [];
+      if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(paths[2])) {
+        if (timing.length >= 128) { refuse(503); return; }
+        timing.push({ role: paths[2], endpoint: active, profile: timingProfile });
+        if (timingProfile === 'normal') { refuse(204); return; }
+        response.writeHead(200, { 'content-type': 'text/plain', 'content-length': timingProfile.length });
+        response.end(timingProfile);
+        return;
+      }
       if (paths[1] === 'ide' && paths.length === 4) {
         const selected = ideScripts?.[active];
         if (!selected || scope.surface === 'manual' || paths[2] !== selected.releaseId || paths[3] !== selected.sha256) { refuse(403); return; }
@@ -187,7 +200,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       },
       async observe() {
         await Promise.allSettled([...inFlight]);
-        return { consumed: Object.fromEntries(consumed), errors: [...errors],
+        return { consumed: Object.fromEntries(consumed), errors: [...errors], timing: structuredClone(timing),
           ...(ideScripts && { authorizedIde: Object.fromEntries(authorizedIde) }) };
       },
       close,

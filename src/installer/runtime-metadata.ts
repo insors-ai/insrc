@@ -10,8 +10,8 @@ export const RUNTIME_LIMITS = Object.freeze({
   entryBytes: 128 * 1024 ** 2,
   expandedBytes: 1024 ** 3,
   compressedBytes: 256 * 1024 ** 2,
-  networkMs: operationTimeBudgets().runtime.acquisitionMs,
-  verificationMs: operationTimeBudgets().runtime.verificationMs,
+  get networkMs() { return operationTimeBudgets().runtime.acquisitionMs; },
+  get verificationMs() { return operationTimeBudgets().runtime.verificationMs; },
 });
 
 /** Internal pure-verifier lane; never accepted from IPC or a receipt. */

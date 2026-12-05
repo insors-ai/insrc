@@ -19,6 +19,7 @@ import { terminalAbort } from './terminal-abort.js';
 import { InstallerManager } from './manager.js';
 import { executeOllamaServiceWorker } from './ollama-service-worker.js';
 import { launchInstalledTui, selectInstalledTui } from './installed-launcher.js';
+import { admitOwnedQualificationTiming } from './qualification-delivery.js';
 /** Substituted only by the digest-bound release publisher, never wire/env input. */
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 export async function terminalMain(args = process.argv.slice(2)): Promise<void> {
@@ -42,6 +43,7 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
     const target = parseInstaller('target', __INSRC_INSTALLER_TARGET__);
     assertToken(args[2]);
     const location = resolveInstallationLocation(args[2], { home: args[1], ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
+    await admitOwnedQualificationTiming(location.home, target, location.installationId, 'ollama-service');
     const integrity = createIntegrityOperation(location, randomUUID(), () => {});
     try {
       await resolveControlRuntime(location, privateRuntimeIdentity(target), { integrity });
@@ -59,6 +61,7 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
       const launch = await channel.launch, record = launch.checkpoint;
       if (canonicalJson(record.sourceOffer.target) !== canonicalJson(target)) throw new InstallerError('identity-mismatch', 'Worker checkpoint targets another control build');
       const location = resolveInstallationLocation(record.installationId, { home: args[1], ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
+      await admitOwnedQualificationTiming(location.home, target, location.installationId, 'dev-preparation');
       integrity = createIntegrityOperation(location, record.operationId, () => channel.controller.signal.throwIfAborted(), channel.controller.signal);
       await resolveControlRuntime(location, record.sourceOffer.runtime, { signal: channel.controller.signal, integrity });
       const predecessor = record.predecessorId ? (await readDevPayloadMetadata(join(location.home, 'releases', record.predecessorId), target, { signal: channel.controller.signal })).receipt : undefined;
@@ -87,6 +90,7 @@ export async function terminalMain(args = process.argv.slice(2)): Promise<void> 
   if (expectedOfferId !== undefined && (retry || target.os === 'win32')) throw new InstallerError('schema-invalid', 'Expected offer requires the POSIX interactive upgrade path');
   assertToken(installationId); if (operationId) assertToken(operationId);
   const location = resolveInstallationLocation(installationId, { home, ...(process.platform === 'win32' ? { userSid: controlBinding().userSid() } : {}) });
+  await admitOwnedQualificationTiming(location.home, target, installationId, 'terminal');
   const runtime = await resolveControlRuntime(location, privateRuntimeIdentity(target));
   const peers = productionPeers(target, location, runtime);
   if (retry) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { test, type TestContext } from 'node:test';
@@ -10,6 +10,7 @@ import { readInstalledReceipt } from '../../src/installer/installed-receipt.js';
 import { requireEnabledNativeTarget } from '../../src/installer/native-qualification.js';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
 import { installationCoverage, launcherAdmission, publicationBase, publicationPrefix, readInstallerPublication } from '../../src/installer/release-publication.js';
+import { qualificationScenario } from '../../src/installer/qualification-scenarios.mjs';
 import { privateRuntimeIdentity } from '../../src/installer/runtime-policy.js';
 import { resolveInstallerLaunchAsset } from '../../vscode-plugin/src/installer-assets.js';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
@@ -94,6 +95,54 @@ test('promotion-rejects-fixtures-boolean-evidence-and-incomplete-or-mixed-receip
     await assert.rejects(verifyPromotionEvidence(run, { target }, paths), /passed exact guest phase/);
     await writeFile(join(fixture, 'phase.json'), JSON.stringify({ ...report, scope: 'guest-exact-candidate' }));
     await assert.rejects(verifyPromotionEvidence(run, { target }, paths), { code: 'ENOENT' });
+
+    const candidateSha256 = digest('candidate set');
+    const inventory = { target, candidateSha256 };
+    const rows = Object.fromEntries(await Promise.all(installationCoverage.map(async (key, index) => {
+      const directory = join(root, key), coordinatorRunId = '3dbd3652-6919-4697-8955-ec5552f255a' + index;
+      const coordinator = join(root, '.insrc/tmp/test-harness/runs', coordinatorRunId);
+      await mkdir(directory, { mode: 0o700 });
+      await mkdir(coordinator, { recursive: true, mode: 0o700 });
+      const scenario = qualificationScenario(key);
+      const admission = { target, candidateSha256: index === 0 ? digest('foreign candidate') : candidateSha256,
+        runId: '3abb3652-6919-4697-8955-ec5552f255a' + index,
+        scenario, startedAt: '2026-12-05T13:00:00.000Z', deadlineAt: '2026-12-05T17:00:00.000Z',
+        owner: { coordinatorRunId, actorNonce: digest(coordinatorRunId) }, protectedHostSha256: sentinel,
+        environment: { platform: target.os, baseline: target.baseline, processArchitecture: target.arch,
+          kernelArchitecture: target.arch, virtualization: target.os === 'darwin' ? 'utm' : 'orbstack', translation: 'native' } };
+      const observationName = 'terminal.log';
+      await writeFile(join(directory, observationName), 'Test-controlled observation');
+      const observation = await describeQualificationEvidence(directory, observationName);
+      const initial = { ...admission, schemaVersion: 1, kind: 'installer-exact-candidate-phase',
+        runtime: content.manifest.runtime, finishedAt: '2026-12-05T14:00:00.000Z', outcome: 'passed', cleanup: 'confirmed',
+        hostSentinel: report.hostSentinel, ownerClosure: observation, evidence: [observation], consumed: {},
+        transition: scenario.id === 'native-control' ? null : {
+          predecessor: { releaseId: 'candidate-one', sourceCommit: 'b'.repeat(40) }, successor: { releaseId, sourceCommit: content.manifest.sourceCommit },
+        } };
+      const phase = { ...report, scope: 'guest-exact-candidate', runId: coordinatorRunId, evidence: [observation] };
+      async function save(receipt: typeof initial) {
+        await writeFile(join(directory, 'exact-receipt.json'), JSON.stringify(receipt));
+        const receiptRef = await describeQualificationEvidence(directory, 'exact-receipt.json');
+        await writeFile(join(directory, 'phase.json'), JSON.stringify({ ...phase, evidence: [...phase.evidence, receiptRef] }));
+      }
+      await save(initial);
+      return [key, { directory, coordinator, initial, admission, save, observationName }] as const;
+    })));
+    const completePaths = Object.fromEntries(Object.entries(rows).map(([key, row]) => [key, row.directory]));
+    await assert.rejects(verifyPromotionEvidence(run, inventory, completePaths), /mixed candidate or target receipts/);
+    const first = rows[installationCoverage[0]]!;
+    await first.save({ ...first.initial, candidateSha256 });
+    await appendFile(join(first.directory, first.observationName), '\nchanged');
+    await assert.rejects(verifyPromotionEvidence(run, inventory, completePaths), /Retained qualification evidence changed/);
+    await writeFile(join(first.directory, first.observationName), 'Test-controlled observation');
+    const partial = { ...first.admission, candidateSha256 };
+    await writeFile(join(first.directory, 'exact-phase-start.json'), JSON.stringify(partial));
+    await writeFile(join(first.directory, 'exact-owner-evidence.json'), '{}');
+    await writeFile(join(first.coordinator, 'exact-phase-start.json'), JSON.stringify(partial));
+    await writeFile(join(first.coordinator, 'exact-phase-bound.json'), '{}');
+    await writeFile(join(first.coordinator, 'exact-phase-coordinator.json'), JSON.stringify(run.record));
+    await assert.rejects(verifyPromotionEvidence(run, inventory, completePaths),
+      (error: NodeJS.ErrnoException) => error.code === 'ENOENT' && error.path?.endsWith('/exact-phase-released.json') === true);
   });
 });
 

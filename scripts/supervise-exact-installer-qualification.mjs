@@ -1,0 +1,85 @@
+import { spawn } from 'node:child_process';
+import { open, readFile, realpath, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { USB_MACOS_PHASE_MS } from './installer-qualification-timing.mjs';
+
+const suite = fileURLToPath(new URL('./run-installer-qualification-cycle.mjs', import.meta.url));
+const minute = 60_000;
+const id = /^[a-z0-9][a-z0-9-]{0,95}$/;
+
+async function supervise(planPath, phaseId) {
+  const config = JSON.parse(await readFile(planPath, 'utf8'));
+  const row = config.phases?.find(phase => phase.id === phaseId);
+  if (![phaseId, config.cycle, config.target].every(value => typeof value === 'string' && id.test(value)) || !row || row.kind !== 'candidate'
+    || !['utm', 'orbstack'].includes(row.spec?.expectedEnvironment?.virtualization) || !row.spec.inventory) {
+    throw new Error('Expected an exact native guest qualification phase');
+  }
+  const root = await realpath(row.spec.evidenceRoot);
+  const outcomePath = join(await realpath(config.root), config.cycle, config.target, phaseId + '.outcome.json');
+  const macos = row.spec.expectedEnvironment.virtualization === 'utm';
+  const profile = macos ? 'slow-vm' : 'normal';
+  const supervisorMs = macos ? USB_MACOS_PHASE_MS : 240 * minute;
+  const began = performance.now();
+  const record = { kind: 'installer-exact-guest-supervisor', phaseId, profile, supervisorMs,
+    startedAt: new Date().toISOString() };
+  await writeFile(join(root, 'supervisor-start.json'), JSON.stringify(record) + '\n', { flag: 'wx', mode: 0o600 });
+  const log = await open(join(root, 'supervisor.log'), 'wx', 0o600);
+  try {
+    const remainingMs = Math.floor(supervisorMs - (performance.now() - began));
+    if (macos && remainingMs < 315 * minute) throw new Error('Insufficient independent macOS supervisor headroom');
+    const admitted = { ...record, remainingMs, admittedAt: new Date().toISOString() };
+    await writeFile(join(root, 'supervisor-admission.json'), JSON.stringify(admitted) + '\n', { flag: 'wx', mode: 0o600 });
+    const env = { ...process.env, INSRC_QUALIFICATION_PROFILE: profile };
+    const child = spawn(process.execPath, [suite, planPath, phaseId, '--guest-supervisor'], {
+      cwd: row.spec.checkout, env, stdio: ['ignore', log.fd, log.fd],
+    });
+    let cancelled = false, expired = false, launchError;
+    const cancel = () => {
+      if (!cancelled) { cancelled = true; child.kill('SIGTERM'); }
+    };
+    child.once('error', error => { launchError = error.message; });
+    const closed = new Promise(accept => child.once('close', (code, signal) => accept([code, signal])));
+    const cooperative = setTimeout(cancel, Math.max(1, remainingMs - 10 * minute));
+    const hard = setTimeout(() => {
+      expired = true;
+      child.kill('SIGKILL');
+    }, remainingMs);
+    process.once('SIGINT', cancel);
+    process.once('SIGTERM', cancel);
+    let result;
+    try { result = await closed; }
+    finally {
+      process.removeListener('SIGINT', cancel);
+      process.removeListener('SIGTERM', cancel);
+      clearTimeout(cooperative);
+      clearTimeout(hard);
+    }
+    let outcome;
+    try { outcome = JSON.parse(await readFile(outcomePath, 'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    const [code, signal] = result;
+    const summary = { ...record, remainingMs, finishedAt: new Date().toISOString(),
+      elapsedMs: Math.round(performance.now() - began), code, signal, launchError, cancelled, expired,
+      closure: !expired && outcome?.closure === 'confirmed' ? 'confirmed' : outcome?.closure === 'not-run' && !expired ? 'not-run' : 'uncertain',
+      status: outcome?.status ?? 'missing' };
+    await writeFile(join(root, 'supervisor-outcome.json'), JSON.stringify(summary) + '\n', { flag: 'wx', mode: 0o600 });
+    return summary;
+  } finally { await log.close(); }
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  try {
+    const [, , plan, ...phases] = process.argv;
+    if (!plan || phases.length === 0) throw new Error('Supply a frozen qualification plan and its exact phase IDs');
+    for (const phaseId of phases) {
+      const result = await supervise(plan, phaseId);
+      process.stdout.write(JSON.stringify(result) + '\n');
+      if (result.status !== 'passed') process.exitCode = 1;
+      if (result.closure === 'uncertain') break;
+    }
+  } catch (error) {
+    process.stderr.write(error.message + '\n');
+    process.exitCode = 1;
+  }
+}

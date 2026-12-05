@@ -9,10 +9,10 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 import { createDevSourceOffer } from '../out/installer/dev.js';
 import { resolveInstallationLocation } from '../out/installer/location.js';
 import { privateRuntimeIdentity, runtimeArchive } from '../out/installer/runtime-policy.js';
-import { operationTimeBudgets } from '../src/installer/operation-time-budgets.mjs';
+import { operationTimeBudgets, qualificationNodeArguments } from '../src/installer/operation-time-budgets.mjs';
 import { createRun } from './test-harness/context.mjs';
 import { BUILD_INPUTS, npmEntrypoint } from './test-harness/build.mjs';
-import { processScope } from './test-harness/process.mjs';
+import { actorsClosed, processScope } from './test-harness/process.mjs';
 import { withQualificationDeadline } from './qualification-containment.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
 import { verifiedCandidateContent, verifyCandidateInventory, verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
@@ -83,9 +83,14 @@ async function executeExactNativeControl({ run, commands, inventory, phaseRoot, 
   }
   const log = 'native-control.inspect.log';
   const pattern = '^(?:' + nativeControlCases.join('|') + ')$';
-  const result = await commands.start(runtime.node, ['--import', 'tsx', '--test', '--test-concurrency=1', '--test-reporter=tap',
-    '--test-name-pattern=' + pattern, 'src/installer/__tests__/controller-store.test.ts'], { logPath: join(evidenceRoot, log), budgetMs: run.budgets.fileMs,
-    env: { ...run.environment(), PATH: dirname(runtime.node) + ':' + run.environment().PATH } });
+  const args = qualificationNodeArguments(['--import', 'tsx', '--test', '--test-concurrency=1', '--test-reporter=tap',
+    '--test-name-pattern=' + pattern, 'src/installer/__tests__/controller-store.test.ts']);
+  // The coordinator was checked against the same sealed executable above
+  // admission. Use its path here so nested native fixtures can join that lease.
+  const result = await commands.start(run.runtime.executable, args, {
+    logPath: join(evidenceRoot, log), budgetMs: run.budgets.fileMs,
+    env: { ...run.environment(), TMPDIR: phaseRoot },
+  });
   const { parseTapRun, resultOfTitle } = await import(pathToFileURL(join(run.root, 'out/daemon/steps/build-step/tap-results.js')).href);
   const tap = parseTapRun(await readFile(result.log, 'utf8'));
   if (result.code !== 0 || result.signal || result.timedOut || result.interrupted || result.launchError
@@ -296,7 +301,7 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
   evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors, hostSmoke = false }) {
   const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
     closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
-  let result, ownerClosure = null;
+  let result, ownerClosure = null, bound;
   try {
     await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
     evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
@@ -338,12 +343,22 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
       runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
     if (!hostSmoke) {
       run.assertOwner();
-      await writeJSON(join(run.workspace, 'exact-phase-bound.json'), {
+      bound = {
         schemaVersion: 1, kind: 'installer-exact-owned-phase', admission, evidenceRoot, receipt: receiptRef,
+        coordinator: run.record,
         report: await describeQualificationEvidence(evidenceRoot, 'phase.json', { singleLink: true }),
-      });
+      };
+      await writeJSON(join(run.workspace, 'exact-phase-bound.json'), bound);
     }
   } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
+  if (bound && !error) {
+    if (!actorsClosed(run)) throw new Error('Qualification actors appeared after the coordinator drained');
+    await writeJSON(join(run.workspace, 'exact-phase-released.json'), {
+      schemaVersion: 1, kind: 'installer-exact-released-coordinator',
+      runId: run.runId, actorsRemaining: 0, releasedAt: new Date().toISOString(),
+      bound: await describeQualificationEvidence(run.workspace, 'exact-phase-bound.json', { singleLink: true }),
+    });
+  }
   if (error?.code === 'qualification-unavailable' && cleanup.confirmedClosed) return { code: 1, status: 'unavailable', reason: error.message, retained: true };
   if (error) throw error;
   return { code: 0 };
@@ -404,11 +419,13 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     java = { executable: native.java, version: /version "([^"]+)"/.exec(output.stderr + output.stdout)?.[1] };
   }
   const runtime = { nodeVersion: process.versions.node, npmVersion: npm, abi: process.versions.modules, sha256: inventory.artifacts.runtimeArchive.sha256 };
+  const usbGuest = environment.virtualization === 'utm';
+  const budgets = usbGuest ? policy.coordinator : policy.qualification;
   const phaseRoot = dirname(spec.installation.home), home = join(phaseRoot, 'home'), scratch = join(phaseRoot, 'scratch');
   if (spec.installation.home !== home || dirname(phaseRoot) !== root) throw new Error('Expected a dedicated qualification phase directory');
   const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
-  const timing = environment.virtualization === 'utm' ? {
-    ...spec.supervisor, coordinator: policy.qualification, concurrency: 1, scenariosPerFile: 1,
+  const timing = usbGuest ? {
+    ...spec.supervisor, coordinator: budgets, concurrency: 1, scenariosPerFile: 1,
     remainingMs: Math.floor((spec.supervisor?.remainingMs ?? spec.supervisor?.supervisorMs) - (performance.now() - began)),
   } : undefined;
   const proof = await preflightInstallerQualification({
@@ -418,10 +435,10 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     readVerifiedArtifacts: async () => { await verifiedCandidateContent(inventory); return Object.values(inventory.artifacts); },
     ...(timing && { usbMacosTiming: timing }),
   });
-  if (proof.timing && policy.qualification.runMs + policy.qualification.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
+  if (proof.timing && budgets.runMs + budgets.cleanupMs + policy.manager.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
     throw new Error('Exact phase work, drain and evidence do not fit the remaining guest supervisor allowance');
   }
-  const run = createRun(checkout, { budgets: policy.qualification });
+  const run = createRun(checkout, { budgets });
   const owned = { ...run, environment: () => ({ ...run.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
   const commands = processScope(owned);
   const admission = {
@@ -436,8 +453,18 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   let error, daemonClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
-    if (!hostSmoke) await writeJSON(join(run.workspace, 'exact-phase-start.json'), admission);
+    if (!hostSmoke) {
+      await writeJSON(join(run.workspace, 'exact-phase-start.json'), admission);
+      run.assertOwner();
+      await writeJSON(join(run.workspace, 'exact-phase-coordinator.json'), run.record);
+    }
     await mkdir(phaseRoot, { mode: 0o700 });
+    const timingLog = 'exact-timing.json';
+    await writeJSON(join(evidenceRoot, timingLog), {
+      policy, coordinator: run.budgets, supervisor: proof.timing ?? null, filesystem: environment.filesystem, scratch,
+      workingDeadlineAt: new Date(Date.parse(admission.startedAt) + budgets.runMs).toISOString(),
+    });
+    evidence.push(await describeQualificationEvidence(evidenceRoot, timingLog, { singleLink: true }));
     await withQualificationDeadline(async clock => {
       clock.attach(commands);
       if (nativeControl) {
@@ -453,7 +480,8 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const delivery = await deliveryInputs(inventory, scenario, phaseRoot);
       const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
         candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
-      const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal });
+      const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal,
+        timingProfile: usbGuest ? policy.profile : 'normal' });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
@@ -489,7 +517,8 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const second = await execute('successor', transitionAfter);
       observed.terminals.successor = second.evidence;
       evidence.push(observed.terminals.successor);
-      observed.successor = await observeExactInstallation({ ...shared, operationId: second.operationId, expected: transitionAfter });
+      observed.successor = await observeExactInstallation({ ...shared, operationId: second.operationId,
+        expected: transitionAfter, predecessorId: observed.predecessor.releaseId });
       if (second.instanceId && second.instanceId !== observed.successor.instanceId) throw new Error('Packaged IDE observed a different successor instance');
       evidence.push(...observed.successor.evidence);
       observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot);
@@ -500,6 +529,18 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       evidence.push(stopLog, successorExit);
       const transferred = await broker.observe();
       if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
+      if (usbGuest) {
+        const requested = transferred.timing;
+        for (const endpoint of ['predecessor', 'successor']) {
+          const roles = scenario.mode === 'dev' ? ['terminal', 'manager', 'dev-preparation'] : ['terminal', 'manager'];
+          if (!roles.every(role => requested.some(item => item.role === role && item.endpoint === endpoint && item.profile === policy.profile))) {
+            throw new Error('Exact USB qualification lacks an admitted nested timing profile for ' + endpoint);
+          }
+        }
+        const name = 'exact-private-child-timing.json';
+        await writeJSON(join(evidenceRoot, name), { scope, requested });
+        evidence.push(await describeQualificationEvidence(evidenceRoot, name, { singleLink: true }));
+      }
       if (ide && !isDeepStrictEqual(transferred.authorizedIde, delivery.ideScripts)) {
         throw new Error('The desktop adapters did not authorize both exact packaged scripts');
       }

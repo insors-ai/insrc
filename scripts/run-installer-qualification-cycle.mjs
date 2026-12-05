@@ -35,7 +35,7 @@ export async function verifyPhaseClosure(evidenceRoot) {
 }
 
 /** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */
-export async function runRetainedQualificationPhase(config, phaseId) {
+export async function runRetainedQualificationPhase(config, phaseId, supervisor) {
   if (!validId(config.cycle) || !validId(config.target) || !validId(phaseId) || !Array.isArray(config.phases)
     || config.phases.some(phase => !validId(phase.id)) || new Set(config.phases.map(phase => phase.id)).size !== config.phases.length) {
     throw new Error('Invalid qualification cycle identity');
@@ -85,7 +85,8 @@ export async function runRetainedQualificationPhase(config, phaseId) {
     if (!suffix || suffix === '..' || suffix.startsWith('../')) throw new Error('Qualification evidence must be under its owned cycle root');
     let failed, observed;
     try {
-      observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(phase.spec);
+      const spec = supervisor && phase.kind === 'candidate' && phase.spec.inventory ? { ...phase.spec, supervisor } : phase.spec;
+      observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(spec);
     } catch (error) { failed = error.message; }
     if (observed?.status === 'unavailable' && !observed.retained) {
       result = { status: 'unavailable', closure: 'not-run', reason: observed.reason };
@@ -106,7 +107,15 @@ export async function runRetainedQualificationPhase(config, phaseId) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const config = JSON.parse(await readFile(process.argv[2], 'utf8'));
-    const outcome = await runRetainedQualificationPhase(config, process.argv[3]);
+    const row = config.phases?.find(phase => phase.id === process.argv[3]);
+    let supervisor;
+    if (process.argv[4] === '--guest-supervisor') {
+      const start = await readOptional(join(row.spec.evidenceRoot, 'supervisor-admission.json'));
+      if (start?.phaseId !== row.id || start.kind !== 'installer-exact-guest-supervisor') throw new Error('Missing exact guest supervisor admission');
+      const remainingMs = start.remainingMs - (Date.now() - Date.parse(start.admittedAt));
+      supervisor = { supervisorMs: start.supervisorMs, remainingMs };
+    }
+    const outcome = await runRetainedQualificationPhase(config, process.argv[3], supervisor);
     process.stdout.write(JSON.stringify(outcome) + '\n');
     process.exitCode = outcome.status === 'failed' ? 1 : 0;
   } catch (error) {

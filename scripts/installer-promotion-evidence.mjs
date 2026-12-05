@@ -1,14 +1,15 @@
 import { join } from 'node:path';
-import { realpath } from 'node:fs/promises';
+import { readdir, realpath } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
 import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
+import { parseManagerRequest } from '../out/installer/schemas.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
 import { verifyPhaseClosure } from './run-installer-qualification-cycle.mjs';
 
-const uuid = /^[a-f0-9-]{36}$/;
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const phasesDir = '.insrc/tmp/test-harness/runs';
 const witnessed = new WeakMap();
 
@@ -56,6 +57,56 @@ async function verifyRawNativeEvidence(root, receipt) {
       file.path.endsWith('.exit.json') && !file.path.includes('/') && file.path !== 'final-stop.exit.json')) {
     throw new Error('Missing exact installed or graceful exit observations');
   }
+  const intentName = receipt.transition.successor.releaseId + '.upgrade-intent.json';
+  if (!contains(intentName)) throw new Error('Missing exact accepted upgrade intent');
+  const { value } = await readPromotionRecord(root, intentName);
+  const intent = parseManagerRequest(value.intent);
+  if (intent.action !== 'upgrade' || value.result?.operationId !== intent.operationId || value.result.phase !== 'ready'
+    || value.result.errorCode || value.result.predecessorId !== receipt.transition.predecessor.releaseId
+    || value.result.candidateId !== receipt.transition.successor.releaseId || !contains(intent.operationId + '.exit.json')) {
+    throw new Error('Retained upgrade intent does not bind the exact installed transition and graceful exit');
+  }
+}
+
+async function readJournal(root, path) {
+  let records;
+  const reference = await describeQualificationEvidence(root, path, { singleLink: true,
+    inspect: { maximumBytes: BUNDLE_LIMITS.descriptorBytes, read(bytes) {
+      records = bytes.toString('utf8').trimEnd().split('\n').map(line => JSON.parse(line));
+    } },
+  });
+  return { records, reference };
+}
+
+async function verifyCoordinatorActors(coordinator, directory, receipt, snapshots) {
+  const actors = join(coordinator, 'actors');
+  if (await realpath(actors) !== actors || (await readdir(actors)).length) throw new Error('Retained coordinator still has admitted actor markers');
+  const { value: closure, reference: closureRef } = await readPromotionRecord(directory, receipt.ownerClosure.path);
+  if (!isDeepStrictEqual(closureRef, receipt.ownerClosure)) throw new Error('Exact actor closure changed');
+  const identity = { phaseRunId: receipt.runId, candidateSha256: receipt.candidateSha256,
+    actorNonce: receipt.owner.actorNonce, scenario: receipt.scenario };
+  const rawNames = { admissions: 'child-admissions.jsonl', closes: 'child-results.jsonl', disposals: 'child-disposals.jsonl' };
+  for (const [role, name] of Object.entries(rawNames)) {
+    const snapshot = snapshots.find(item => item.name === name);
+    const raw = await readJournal(coordinator, name);
+    if (snapshot?.state !== 'snapshot' || snapshot.changedWhileReading || snapshot.truncated
+      || !isDeepStrictEqual(snapshot.reference, { ...raw.reference, path: 'diagnostics/' + name })) {
+      throw new Error('Raw coordinator actor records differ: ' + name);
+    }
+    const bound = await readJournal(directory, closure.journals[role].path);
+    if (!isDeepStrictEqual(bound.reference, closure.journals[role])
+      || !isDeepStrictEqual(bound.records, raw.records.map(item => ({ ...item, ...identity })))) {
+      throw new Error('Bound actor records differ from the admitted coordinator: ' + name);
+    }
+    if (role === 'closes' && receipt.scenario.id === 'native-control') {
+      const log = join(directory, 'native-control.inspect.log');
+      const probes = raw.records.filter(row => row.log === log);
+      if (probes.length !== 1 || probes[0].code !== 0 || probes[0].signal !== null
+        || probes[0].timedOut !== false || probes[0].launchError !== null) {
+        throw new Error('Native control output has no successful retained child result');
+      }
+    }
+  }
 }
 
 async function verifyRetainedPhase(run, inventory, key, directory) {
@@ -65,14 +116,23 @@ async function verifyRetainedPhase(run, inventory, key, directory) {
     || report.cleanup.transportClosed !== true || report.cleanup.actorClosed !== true || report.cleanup.daemonClosed !== true) {
     throw new Error('Production promotion requires a passed exact guest phase and owned closure');
   }
+  const { value: input, reference } = await readPromotionRecord(directory, 'exact-receipt.json');
+  if (input.candidateSha256 !== inventory.candidateSha256 || !isDeepStrictEqual(input.target, inventory.target)) {
+    throw new Error('Promotion contains mixed candidate or target receipts');
+  }
+  if (!isDeepStrictEqual(input.scenario, qualificationScenario(key)) || !report.evidence.some(item => isDeepStrictEqual(item, reference))) {
+    throw new Error('Exact receipt was not retained in its registered phase report');
+  }
   const coordinator = join(run.root, phasesDir, report.runId);
   if (await realpath(coordinator) !== coordinator) throw new Error('Qualified coordinator journal is aliased');
-  const [{ value: bound }, { value: admission }, { value: retainedAdmission }, { value: input, reference }, { value: ownerEvidence }] = await Promise.all([
+  const [{ value: bound, reference: boundRef }, { value: admission }, { value: retainedAdmission },
+    { value: ownerEvidence }, { value: prepared }, { value: released }] = await Promise.all([
     readPromotionRecord(coordinator, 'exact-phase-bound.json'),
     readPromotionRecord(coordinator, 'exact-phase-start.json'),
     readPromotionRecord(directory, 'exact-phase-start.json'),
-    readPromotionRecord(directory, 'exact-receipt.json'),
     readPromotionRecord(directory, 'exact-owner-evidence.json'),
+    readPromotionRecord(coordinator, 'exact-phase-coordinator.json'),
+    readPromotionRecord(coordinator, 'exact-phase-released.json'),
   ]);
   if (bound.kind !== 'installer-exact-owned-phase' || bound.schemaVersion !== 1 || bound.evidenceRoot !== directory
     || !isDeepStrictEqual(bound.report, phase) || !isDeepStrictEqual(bound.receipt, reference)
@@ -80,16 +140,22 @@ async function verifyRetainedPhase(run, inventory, key, directory) {
     || admission.owner?.coordinatorRunId !== report.runId || !isDeepStrictEqual(admission.scenario, qualificationScenario(key))
     || ownerEvidence.kind !== 'installer-exact-candidate-owner-evidence' || ownerEvidence.phaseRunId !== admission.runId
     || ownerEvidence.candidateSha256 !== admission.candidateSha256 || !isDeepStrictEqual(ownerEvidence.owner, admission.owner)
-    || !isDeepStrictEqual(ownerEvidence.cleanup, report.cleanup) || ownerEvidence.captureErrors.length) {
+    || !isDeepStrictEqual(ownerEvidence.scenario, admission.scenario)
+    || !isDeepStrictEqual(ownerEvidence.cleanup, report.cleanup) || ownerEvidence.captureErrors.length
+    || !isDeepStrictEqual(report.hostSentinel, input.hostSentinel)) {
     throw new Error('Exact phase does not match the retained coordinator admission and scope');
   }
-  for (const name of ['child-admissions.jsonl', 'child-results.jsonl', 'child-disposals.jsonl']) {
-    const snapshot = ownerEvidence.snapshots.find(item => item.name === name);
-    const actual = await describeQualificationEvidence(coordinator, name, { singleLink: true });
-    if (snapshot?.state !== 'snapshot' || snapshot.changedWhileReading || snapshot.truncated
-      || !isDeepStrictEqual(snapshot.reference, { ...actual, path: 'diagnostics/' + name })) throw new Error('Raw coordinator actor records differ: ' + name);
+  if (prepared.version !== 1 || prepared.phase !== 'preparing' || prepared.runId !== report.runId
+    || prepared.canonicalRoot !== run.root || prepared.workspace !== coordinator || prepared.mode !== 'test'
+    || prepared.runtimeVersion !== 'v' + inventory.runtime.nodeVersion
+    || !isDeepStrictEqual(bound.coordinator, { ...prepared, phase: 'draining' })
+    || released.schemaVersion !== 1 || released.kind !== 'installer-exact-released-coordinator'
+    || released.runId !== report.runId || released.actorsRemaining !== 0 || !isDeepStrictEqual(released.bound, boundRef)
+    || !(Date.parse(input.finishedAt) <= Date.parse(released.releasedAt))) {
+    throw new Error('Exact coordinator did not retain its preparing, draining and released lifecycle');
   }
   const receipt = await verifyExactCandidatePhase(directory, input, admission, inventory);
+  await verifyCoordinatorActors(coordinator, directory, receipt, ownerEvidence.snapshots);
   await verifyRawNativeEvidence(directory, receipt);
   run.assertOwner();
   return { reference, phase, coordinator: report.runId, runId: receipt.runId };
@@ -103,7 +169,10 @@ export async function verifyPromotionEvidence(run, inventory, paths) {
   }
   const phaseFiles = {};
   const identities = new Set();
+  const directories = new Set();
   for (const key of installationCoverage) {
+    if (directories.has(paths[key])) throw new Error('Promotion reused a qualification evidence directory');
+    directories.add(paths[key]);
     const phase = await verifyRetainedPhase(run, inventory, key, paths[key]);
     if (identities.has(phase.runId) || identities.has(phase.coordinator)) throw new Error('Promotion reused a qualification owner');
     identities.add(phase.runId);

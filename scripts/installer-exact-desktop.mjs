@@ -62,8 +62,8 @@ export async function exactDesktopHost(surface, nativeOptions, target) {
     boot: ['-classpath', launch.bootClassPathJarNames.map(name => join(root, 'lib', name)).join(delimiter), launch.mainClass] };
 }
 
-async function execute(run, commands, name, args, env, cwd, logPath) {
-  const result = await commands.start(name, args, { cwd, env, logPath, budgetMs: run.budgets.fileMs });
+async function execute(run, commands, name, args, env, cwd, logPath, budgetMs = run.budgets.fileMs) {
+  const result = await commands.start(name, args, { cwd, env, logPath, budgetMs });
   if (result.code !== 0 || result.signal || result.timedOut || result.interrupted || result.launchError) {
     throw new Error('Native IDE operation failed: ' + result.log);
   }
@@ -150,7 +150,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
   } else {
     const checkout = join(run.root, 'jetbrains-plugin');
     await execute(run, commands, join(checkout, 'gradlew'), ['--no-daemon', '--console=plain',
-      '-PinsrcInstallerHostSdk=' + native.root, 'installerHostDriverJar'], env, checkout, join(evidenceRoot, 'jetbrains-driver.log'));
+      '-PinsrcInstallerHostSdk=' + native.root, 'installerHostDriverJar'], env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);
     const library = join(pluginRoot, 'insrc-installer-host-driver', 'lib');
     await mkdir(library, { recursive: true, mode: 0o700 });
     const jar = await readFile(join(checkout, 'build/installer-host/insrc-installer-host-driver.jar'));

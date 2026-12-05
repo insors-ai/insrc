@@ -1,12 +1,13 @@
 import { existsSync } from 'node:fs';
-import { copyFile, lstat, open, readFile, readdir } from 'node:fs/promises';
+import { copyFile, lstat, open, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { parseInstaller, parseReleaseManifest } from '../out/installer/schemas.js';
+import { parseInstaller, parseManagerRequest, parseReleaseManifest } from '../out/installer/schemas.js';
 import { parseDevReleaseReceipt } from '../out/installer/dev.js';
 import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
 import { managerInspectionFlag } from '../out/installer/manager-observation.js';
 import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
+import { inspectController, readPrivateOperationData } from '../out/installer/controller-store.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
 
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
@@ -66,7 +67,7 @@ async function readManagerOutput(result) {
   return lines.filter(line => line.startsWith('{')).map(line => JSON.parse(line));
 }
 
-export async function observeExactInstallation({ run, scope, location, mode, expected, target, env, evidenceRoot, operationId }) {
+export async function observeExactInstallation({ run, scope, location, mode, expected, target, env, evidenceRoot, operationId, predecessorId }) {
   const directory = join(location.home, 'releases', expected.releaseId);
   const receiptName = mode === 'bundle' ? '.release.json' : '.dev-release.json';
   const installed = JSON.parse(await readFile(join(directory, receiptName), 'utf8'));
@@ -83,17 +84,35 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
     { cwd: directory, env, logPath: join(evidenceRoot, inspectionLog), budgetMs: run.budgets.fileMs });
   const observed = parseInstaller('installationInspection', (await readManagerOutput(result)).at(-1));
   if (observed.status !== 'ready' || observed.selected?.releaseId !== expected.releaseId || observed.daemon?.releaseId !== expected.releaseId
-    || observed.launch?.operationId !== operationId || observed.launch.match !== 'last'
+    || observed.launch?.operationId !== operationId || (predecessorId === undefined && observed.launch.match !== 'last')
     || observed.last?.operationId !== operationId || observed.last.phase !== 'ready'
     || observed.selected.node !== executable || observed.selected.managerEntry !== manager || observed.daemon.endpoint.address !== location.daemonEndpoint.address) {
     throw new Error('Actual installed manager did not verify the exact running daemon');
+  }
+  const evidenceNames = [inspectionLog];
+  if (predecessorId !== undefined) {
+    // The installer projection intentionally correlates only fresh installs.
+    // Upgrade correlation comes from this operation's durable intent and selection.
+    const state = inspectController(location);
+    const result = state.kind === 'present' ? state.snapshot.lastResult : undefined;
+    const intent = parseManagerRequest(readPrivateOperationData(location, operationId, 'intent'));
+    if (state.kind !== 'present' || state.snapshot.revision !== observed.revision || state.snapshot.operation
+      || result?.operationId !== operationId || result.phase !== 'ready' || result.errorCode
+      || result.predecessorId !== predecessorId || result.candidateId !== expected.releaseId
+      || intent.action !== 'upgrade' || intent.operationId !== operationId || intent.installationId !== location.installationId) {
+      throw new Error('Actual installed manager did not observe the accepted upgrade transition');
+    }
+    const transition = expected.releaseId + '.upgrade-intent.json';
+    await writeFile(join(evidenceRoot, transition), JSON.stringify({ intent, result, revision: observed.revision }) + '\n',
+      { flag: 'wx', mode: 0o600 });
+    evidenceNames.push(transition);
   }
   const copy = expected.releaseId + '.installed.json';
   await copyFile(join(directory, receiptName), join(evidenceRoot, copy));
   const runtime = await describeQualificationEvidence(location.home, relative(location.home, executable), { singleLink: true });
   return {
     executable, manager, instanceId: observed.daemon.instanceId, releaseId: manifest.releaseId, sourceCommit: manifest.sourceCommit, runtime,
-    evidence: await Promise.all([inspectionLog, copy].map(path => describeQualificationEvidence(evidenceRoot, path, { singleLink: true }))),
+    evidence: await Promise.all([...evidenceNames, copy].map(path => describeQualificationEvidence(evidenceRoot, path, { singleLink: true }))),
   };
 }
 

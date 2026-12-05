@@ -7,7 +7,10 @@ export const scratchListBootstrap = String.raw`
  const pending=new Set(),sessionId=crypto.randomUUID();
  const send=payload=>vs.postMessage({v:1,payload:{...payload,sessionId}});
  const countBytes=s=>new TextEncoder().encode(s).length;
- function enable(){cards.querySelectorAll('button').forEach(button=>{button.disabled=busy||pending.has(button.getAttribute('data-id'));});}
+ // Keep a pending action's keyboard focus in place. Disabling its DOM node
+ // blurs it and requires an asynchronous focus() on completion, which can
+ // reactivate this retained webview after another editor has opened.
+ function enable(){cards.querySelectorAll('button').forEach(button=>{button.disabled=busy;button.setAttribute('aria-disabled',String(busy||pending.has(button.getAttribute('data-id'))));});}
  function loading(){busy=true;enable();status.textContent='Searching saved notes…';status.setAttribute('data-state','loading');retry.hidden=true;}
  function search(){clearTimeout(timer);timer=undefined;version++;active='q_'+version;const query=input.value;
   if(countBytes(query)>512||query.normalize('NFKC').toLowerCase().trim().split(/\s+/u).filter(Boolean).length>16){active='';busy=true;enable();status.textContent='Search supports up to 512 bytes and 16 terms. Shorten the query or clear it.';status.setAttribute('data-state','error');return;}
@@ -21,7 +24,7 @@ export const scratchListBootstrap = String.raw`
  function focusKey(){const el=document.activeElement;return document.hasFocus()&&el&&cards.contains(el)?{id:el.getAttribute('data-id'),role:el.classList.contains('scratch-delete')?'scratch-delete':'scratch-open'}:null;}
  function restore(key){if(!key||!document.hasFocus())return;const found=[...cards.querySelectorAll('.'+key.role)].find(el=>el.getAttribute('data-id')===key.id);if(found)found.focus();else input.focus();}
  cards.addEventListener('click',event=>{
-  const button=event.target.closest('button');if(!button||!cards.contains(button)||button.disabled||!active)return;
+  const button=event.target.closest('button');if(!button||!cards.contains(button)||button.disabled||button.getAttribute('aria-disabled')==='true'||!active)return;
   const id=button.getAttribute('data-id');if(!id)return;
   if(button.classList.contains('scratch-delete')){event.stopPropagation();pending.add(id);enable();notice.textContent='Deleting note…';send({type:'scratch-delete',id,requestId:active,queryGeneration:version});}
   else if(button.classList.contains('scratch-open'))send({type:'scratch-open',id,requestId:active,queryGeneration:version});
@@ -44,7 +47,6 @@ export const scratchListBootstrap = String.raw`
    if(typeof m.id!=='string'||!['deleted','cancelled','error'].includes(m.outcome)||typeof m.message!=='string'||countBytes(m.message)>1024)return;
    pending.delete(m.id);enable();notice.textContent=m.message;
    if(m.outcome==='deleted'){if(!Number.isSafeInteger(m.viewRevision))return;viewRevision=Math.max(viewRevision,m.viewRevision);const key=focusKey();[...cards.querySelectorAll('.scratch-card')].filter(card=>card.getAttribute('data-id')===m.id).forEach(card=>card.remove());restore(key);}
-   else if(m.outcome==='cancelled'){const button=[...cards.querySelectorAll('.scratch-delete')].find(el=>el.getAttribute('data-id')===m.id);if(document.hasFocus()&&button&&(document.activeElement===document.body||document.activeElement===button||cards.contains(document.activeElement)&&document.activeElement.getAttribute('data-id')===m.id))button.focus();}
   }
  });
  send({type:'scratch-list-ready'});search();

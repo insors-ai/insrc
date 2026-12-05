@@ -8,7 +8,7 @@ import { currentManagedTempOwner, ManagedTempOwnership, observeManagedTempOwner 
 import type { ClaimResult, ManagedTempCleanupClaim, ProvenAbsentObservation, RegisteredObservation } from '../shared/managed-temp-ownership.js';
 import type { TempSubtreeProof } from './managed-temp-stability.js';
 import { sampleManagedTempVolume } from './managed-temp-policy.js';
-import { apfsBatchSchema, batchSchema, claimPaths, manifestSchema, readJournal, readPrivate, recoveryDigest as digest, writeRecord }
+import { apfsBatchSchema, apfsManifestSchema, batchSchema, claimPaths, manifestSchema, readJournal, readPrivate, recoveryDigest as digest, writeRecord }
   from './managed-temp-recovery-records.js';
 import { prepareManagedTempRetirement, reconcileManagedTempRetirement } from './managed-temp-retirement.js';
 import type { ManagedTempRetirementReport, RetirementBoundary } from './managed-temp-retirement.js';
@@ -127,7 +127,8 @@ export class ManagedTempRemoval {
     await this.storage.applyCleanupClaim(claim, async () => {
       const record = await readJournal(claim, paths);
       if (record === undefined) return 'unchanged';
-      const apfs = record.journal.version === 3 ? await readManagedApfsScope(claim.scope.root, this.#directory) : undefined;
+      const apfs = record.journal.version === 3 || record.journal.version === 4
+        ? await readManagedApfsScope(claim.scope.root, this.#directory) : undefined;
       if (apfs !== undefined && ((!this.#apfsFixture && !apfs.mutationQualified)
         || !isDeepStrictEqual(record.journal.apfs, apfs.binding) || claim.rootIdentity.device !== apfs.device
         || claim.rootIdentity.inode !== apfs.inode)) throw new Error('Managed APFS journal cannot verify its qualified volume');
@@ -140,7 +141,15 @@ export class ManagedTempRemoval {
       const receipt = await readPrivate(paths.receipt);
       if (receipt === undefined || record.journal.version !== 1) {
         let command: string[];
-        if (record.journal.version === 3) {
+        if (record.journal.version === 4) {
+          const manifest = await readPrivate(paths.manifest);
+          if (manifest === undefined) return 'unchanged';
+          if (apfs === undefined || claim.identity === null || digest(manifest) !== record.journal.manifestHash) {
+            throw new Error('Managed APFS complete proof cannot verify its manifest');
+          }
+          command = ['proof-apfs', claim.scope.root, apfs.volumeUuid, apfs.device, apfs.inode, apfs.mount,
+            claim.target, claim.quarantineTarget, record.hash, claim.identity.inode, claim.identity.changeNs, record.journal.manifestHash];
+        } else if (record.journal.version === 3) {
           if (apfs === undefined || claim.identity?.type !== 'directory') throw new Error('APFS batch claim lacks its volume grant');
           command = ['batch-apfs', claim.scope.root, apfs.volumeUuid, apfs.device, apfs.inode, apfs.mount,
             claim.target, claim.quarantineTarget, record.hash, claim.identity.inode, claim.identity.changeNs];
@@ -175,7 +184,13 @@ export class ManagedTempRemoval {
         } catch (error) {
           if (ext4 === undefined && apfs === undefined) throw error;
           const status = (error as { code?: number | string }).code;
-          if (status === 9 && record.journal.version !== 1) {
+          if (status === 10 && record.journal.version === 4) {
+            // Native refusal before stage intent proves no actor mutation.
+            // Authority must still verify the unchanged original identity.
+            result = { kind: 'unchanged', claimId: claim.claimId };
+            return 'unchanged';
+          }
+          if (status === 9 && (record.journal.version === 2 || record.journal.version === 3)) {
             result = { kind: 'pending', claimId: claim.claimId, reason: 'Verified managed temp cleanup batch is complete' };
             return 'unresolved';
           }
@@ -217,9 +232,8 @@ export class ManagedTempRemoval {
     if (!await this.available(observation.scope, observation.rootIdentity, mount)) {
       return { kind: 'blocked', reason: mutationDisabled };
     }
-    // APFS unregistered removal still requires its complete proof protocol.
-    if (process.platform === 'darwin' && proof !== undefined) return { kind: 'blocked', reason: 'APFS complete-proof mutation is not qualified' };
     const apfs = process.platform === 'darwin' ? await readManagedApfsScope(observation.scope.root, this.#directory) : undefined;
+    if (apfs?.sealed) return { kind: 'blocked', reason: 'Managed APFS scope retains a cleanup seal' };
     const ext4 = this.#legacyFixture || apfs !== undefined ? undefined
       : await readManagedExt4Root(observation.scope.root, this.#directory, proof === undefined).catch(() => undefined);
     if (!this.#legacyFixture && ext4 === undefined && apfs === undefined) return { kind: 'blocked', reason: mutationDisabled };
@@ -231,9 +245,10 @@ export class ManagedTempRemoval {
       const paths = claimPaths(this.#directory, claim.claimId);
       if (proof !== undefined) {
         const manifest = renderManifest(proof);
-        const record = manifestSchema.parse({
-          version: 1, claim, mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
+        const record = (apfs === undefined ? manifestSchema : apfsManifestSchema).parse({
+          version: apfs === undefined ? 1 : 4, claim, mount, fingerprint: proof.fingerprint, manifestHash: digest(manifest),
           ...(ext4 === undefined ? {} : { ext4Uuid: ext4.uuid }),
+          ...(apfs === undefined ? {} : { apfs: apfs.binding }),
         });
         await writeRecord(paths.journal, JSON.stringify(record), paths.directory);
         await writeRecord(paths.manifest, manifest, paths.directory);
@@ -245,7 +260,7 @@ export class ManagedTempRemoval {
       return await this.#apply(claim, paths);
     } catch (error) {
       return { kind: 'unresolved', claimId: grant.claimId, reason: error instanceof Error ? error.message : String(error),
-        ...(proof === undefined ? { batch: true } : {}) };
+        ...(proof === undefined || apfs !== undefined ? { batch: true } : {}) };
     }
   }
 
@@ -260,7 +275,7 @@ export class ManagedTempRemoval {
     try {
       const paths = claimPaths(this.#directory, claim.claimId);
       const version = (await readJournal(claim, paths))?.journal.version;
-      batch = version === 2 || version === 3;
+      batch = version === 2 || version === 3 || version === 4;
       const claimant = claim.claimant;
       if (!priorNativeDrained || claimant === null) return unresolved('Prior managed temp removal actor is not proven drained');
       const alive = observeManagedTempOwner(claimant);

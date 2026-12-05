@@ -6,6 +6,8 @@ import signal
 import subprocess
 import time
 import hashlib
+import stat
+import ctypes
 
 root = os.environ['INSRC_APFS_FIXTURE_ROOT']
 probe = root + '/probe'
@@ -40,6 +42,7 @@ socket = '/private/var/run/insrc/' + str(uid) + '/' + key + '.sock'
 actor = '/private/var/run/insrc/private/' + str(uid) + '-' + key
 service = None
 held = None
+underlying = None
 
 
 def client(mode, *args):
@@ -75,12 +78,31 @@ def stop(process):
 
 try:
     authority('prepare')
+    before_guard = os.stat(writer)
+    with open(root + '/control/writer-guard.json', 'w') as stream:
+        json.dump({'path': writer, 'device': before_guard.st_dev, 'inode': before_guard.st_ino, 'uid': before_guard.st_uid,
+                   'gid': before_guard.st_gid, 'mode': stat.S_IMODE(before_guard.st_mode), 'flags': before_guard.st_flags}, stream)
+    os.seteuid(uid)
+    underlying = os.open(writer, os.O_RDONLY)
+    os.seteuid(0)
     arguments = ['serve-apfs', device, volume['VolumeUUID'], writer, state, str(uid), str(gid)]
     assert run([root + '/release-probe', *arguments]).returncode == 7
     assert run(['/usr/bin/sudo', '-u', 'subho', probe, *arguments]).returncode == 7
     service, initial = start()
     assert initial.startswith(b'SCOPE1 0 0\nAPFS2 '), initial
     assert info(writer)['VolumeUUID'] == volume['VolumeUUID']
+    guarded = os.fstat(underlying)
+    assert guarded.st_uid == 0 and stat.S_IMODE(guarded.st_mode) == 0 and guarded.st_flags & stat.SF_IMMUTABLE
+    os.seteuid(uid)
+    try:
+        try:
+            os.mkdir('underlying-bypass', dir_fd=underlying)
+            raise AssertionError('retained underlying FD accepted a writer')
+        except PermissionError:
+            pass
+        assert ctypes.CDLL(None, use_errno=True).fchflags(underlying, 0) != 0
+    finally:
+        os.seteuid(0)
     assert run([probe, *arguments]).returncode == 7
     authority('admit')
     os.seteuid(uid)
@@ -103,6 +125,12 @@ try:
     # Writer-root substitution cannot trick the broker into mounting over or
     # observing the replacement, and refusal preserves both directories.
     saved_writer = writer + '-saved'
+    guarded_flags = os.stat(writer).st_flags
+    assert guarded_flags & stat.SF_IMMUTABLE
+    assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/mkdir', writer + '/blocked']).returncode != 0
+    assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/mv', writer, saved_writer]).returncode != 0
+    assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/chflags', 'noschg', writer]).returncode != 0
+    os.chflags(writer, guarded_flags & ~stat.SF_IMMUTABLE)
     os.rename(writer, saved_writer)
     os.mkdir(writer, 0o700)
     os.chown(writer, uid, gid)
@@ -114,6 +142,7 @@ try:
     os.unlink(writer + '/substitute')
     os.rmdir(writer)
     os.rename(saved_writer, writer)
+    os.chflags(writer, guarded_flags)
     os.rename(state, state + '-saved')
     os.mkdir(state, 0o700)
     os.chown(state, uid, gid)
@@ -126,6 +155,7 @@ try:
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
     authority('sealed')
     assert not os.path.exists(writer + '/sentinel')
+    assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/mkdir', writer + '/restart-bypass']).returncode != 0
     assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/cat', actor + '/sentinel']).returncode != 0
     forced = run(['/usr/bin/sudo', '-u', 'subho', '/usr/sbin/diskutil', 'unmount', 'force', device])
     assert forced.returncode != 0, 'sealed service allowed an unprivileged forced unmount: ' + repr(forced.stdout)
@@ -161,6 +191,7 @@ try:
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
     print('PASS: release and unprivileged provisioning, competing brokers, substitution and unknown seals fail closed')
     print('PASS: APFS broker refuses retained writers, persists seals, recovers privately and preserves payload')
+    print('PASS: immutable public mountpoint denies underlying FD writes, rename and flag clearing across broker restart')
     claim = json.load(open(state + '/admission-claim.json'))
     binding = json.load(open(state + '/scopes/' + key + '/entries.json'))['apfs']
 
@@ -207,6 +238,13 @@ try:
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 0 0\n')
     assert open(writer + '/sentinel', 'rb').read() == b'original payload sentinel'
     authority('sweep')
+    authority('unregistered')
+    if os.environ.get('INSRC_APFS_RETIREMENT_FAULTS') == '1':
+        authority('retirement-faults')
+    with open(state + '/fault-protocol.json', 'w') as stream:
+        json.dump(os.environ.get('INSRC_APFS_PROOF_FAULT') == '1', stream)
+    os.chown(state + '/fault-protocol.json', uid, gid)
+    os.chmod(state + '/fault-protocol.json', 0o600)
     authority('fault-prepare')
     pause = int(os.environ.get('INSRC_APFS_ACTOR_PAUSE', '5'))
     assert pause in range(1, 8)
@@ -244,6 +282,8 @@ finally:
     os.seteuid(0)
     if held is not None:
         os.close(held)
+    if underlying is not None:
+        os.close(underlying)
     if service is not None:
         stop(service)
     # Keep durable records as fixture evidence, after the only owned server is

@@ -950,6 +950,10 @@ export class ManagedTempOwnership {
           || registry.claims.some(claim => overlaps(claim.target, current.target))) {
           return { kind: 'protected', reason: 'Managed entry or overlapping claim is protected' };
         }
+        if (registry.version === 5 && (registry.claims.length > 0
+          || (await readManagedApfsScope(registry.scope.root, this.authority.stateDirectory)).sealed)) {
+          return { kind: 'protected', reason: 'Managed APFS scope retains another cleanup claim or seal' };
+        }
         const id = randomUUID();
         const claim = { id, claimant: currentManagedTempOwner(), target: current.target, identity: current.identity };
         const { claimId, quarantineTarget } = cleanupClaim(registry, claim);

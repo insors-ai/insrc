@@ -15,13 +15,13 @@
 
 #define APFS_RUNTIME "/private/var/run/insrc"
 #define APFS_STATE "/private/var/db/insrc-managed-temp-apfs"
-enum { APFS_REQUEST = 32768, APFS_RESPONSE = 9 * 1024 * 1024, APFS_FIELDS = 12 };
+enum { APFS_REQUEST = 32768, APFS_RESPONSE = 9 * 1024 * 1024, APFS_FIELDS = 14, APFS_SEAL_LIMIT = 2 * MAX_REL + 512 };
 
 struct apfs_scope {
  const char *source, *writer, *state;
  uid_t uid;
  gid_t gid;
- int control, durable, lock, sealed;
+ int control, durable, lock, sealed, writer_control;
  unsigned pause;
  uint64_t inode, writer_inode, control_inode;
  char uuid[37], writer_uuid[37], control_uuid[37];
@@ -190,6 +190,63 @@ static int apfs_mounted(const char *path, const char *source) {
  return statfs(path, &view) == 0 && !strcmp(view.f_mntonname, path) && !strcmp(view.f_mntfromname, source);
 }
 
+static int apfs_writer_empty(int fd) {
+ int copy = dup(fd);
+ DIR *directory = copy < 0 ? NULL : fdopendir(copy);
+ if (!directory) { if (copy >= 0) close(copy); return 0; }
+ /* Reopening "." can cross the public mount. Rewind the retained underlying
+  * file description itself so this check never inspects the payload view. */
+ rewinddir(directory);
+ int ok = 1;
+ for (;;) {
+  errno = 0;
+  struct dirent *entry = readdir(directory);
+  if (!entry) { ok = errno == 0; break; }
+  if (strcmp(entry->d_name, ".") && strcmp(entry->d_name, "..")) { ok = 0; break; }
+ }
+ closedir(directory);
+ return ok;
+}
+
+static int apfs_writer_anchor(const struct apfs_scope *scope) {
+ int fd = open(scope->writer, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+ struct stat info;
+ char uuid[37], canonical[MAX_REL];
+ int ok = fd >= 0 && realpath(scope->writer, canonical) && !strcmp(canonical, scope->writer) && fstat(fd, &info) == 0
+  && (uint64_t)info.st_ino == scope->writer_inode && apfs_file_uuid(fd, uuid) && !strcmp(uuid, scope->writer_uuid)
+  && ((info.st_uid == scope->uid && !(info.st_mode & 077))
+   || (info.st_uid == 0 && !(info.st_mode & 0777) && (info.st_flags & SF_IMMUTABLE)));
+ if (fd >= 0) close(fd);
+ return ok;
+}
+
+static int apfs_writer_guard(const struct apfs_scope *scope) {
+ struct stat info, named;
+ char uuid[37];
+ if (scope->writer_control < 0 || fstat(scope->writer_control, &info) < 0 || !S_ISDIR(info.st_mode)
+  || info.st_uid != 0 || (info.st_mode & 0777) || !(info.st_flags & SF_IMMUTABLE)
+  || (uint64_t)info.st_ino != scope->writer_inode || !apfs_file_uuid(scope->writer_control, uuid)
+  || strcmp(uuid, scope->writer_uuid) || !apfs_writer_empty(scope->writer_control)) return 0;
+ return apfs_mounted(scope->writer, scope->source) || (lstat(scope->writer, &named) == 0
+  && named.st_dev == info.st_dev && named.st_ino == info.st_ino && named.st_uid == 0
+  && !(named.st_mode & 0777) && (named.st_flags & SF_IMMUTABLE));
+}
+
+static int apfs_prepare_writer_guard(struct apfs_scope *scope) {
+ if (!apfs_writer_anchor(scope)) return 0;
+ scope->writer_control = open(scope->writer, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+ struct stat info;
+ if (scope->writer_control < 0 || fstat(scope->writer_control, &info) < 0 || !apfs_writer_empty(scope->writer_control)) return 0;
+ if (info.st_uid != 0 || (info.st_mode & 0777) || !(info.st_flags & SF_IMMUTABLE)) {
+  if (fchown(scope->writer_control, 0, 0) < 0 || fchmod(scope->writer_control, 0) < 0
+   || fchflags(scope->writer_control, info.st_flags | SF_IMMUTABLE) < 0 || fsync(scope->writer_control) < 0
+   || fcntl(scope->writer_control, F_FULLFSYNC) < 0) return 0;
+ }
+ /* Keep this guard even under the public mount. A directory FD retained from
+  * before provisioning must never become a writable alternate payload root. */
+ return apfs_writer_guard(scope);
+}
+
 static int apfs_source_safe(const char *source);
 
 static int apfs_scope_volume(const struct apfs_scope *scope, const char *path) {
@@ -216,31 +273,34 @@ static int apfs_scope_volume(const struct apfs_scope *scope, const char *path) {
 static int apfs_move(const struct apfs_scope *scope, int private_view) {
  const char *from = private_view ? scope->writer : scope->actor;
  const char *to = private_view ? scope->actor : scope->writer;
- if (!apfs_scope_volume(scope, from)) return 0;
+ if (!apfs_scope_volume(scope, from) || !apfs_writer_guard(scope)) return 0;
  char *unmount[] = { "/sbin/umount", (char *)from, NULL };
  if (!apfs_tool(unmount)) return 0;
- if (!apfs_named_directory(scope->writer, scope->uid, scope->writer_inode, scope->writer_uuid)) return 0;
+ if (!apfs_writer_guard(scope)) return 0;
  char *mount[] = { "/sbin/mount_apfs", "-o", "owners,nobrowse,nodev,nosuid", (char *)scope->source, (char *)to, NULL };
- return apfs_tool(mount) && apfs_scope_volume(scope, to);
+ return apfs_tool(mount) && apfs_scope_volume(scope, to) && apfs_writer_guard(scope);
 }
 
 static int apfs_valid_batch_seal(const struct apfs_scope *scope, const char *contents);
+static int apfs_valid_proof_seal(const struct apfs_scope *scope, const char *contents);
+static int apfs_settle_proof(struct apfs_scope *scope, const char *contents, const char *digest);
 
 static int apfs_seal_state(struct apfs_scope *scope) {
- char contents[512];
+ char contents[APFS_SEAL_LIMIT];
  int result = apfs_root_record(scope->durable, scope->seal, contents, sizeof(contents));
  if (result <= 0) return result;
  if (!strcmp(contents, "APFSFIXTURE1\n")) return 1;
- return apfs_valid_batch_seal(scope, contents) ? 2 : -1;
+ if (apfs_valid_batch_seal(scope, contents)) return 2;
+ return apfs_valid_proof_seal(scope, contents) ? 3 : -1;
 }
 
 static int apfs_scope_live(const struct apfs_scope *scope) {
  const char *active = scope->sealed ? scope->actor : scope->writer;
- return apfs_scope_volume(scope, active) && (!scope->sealed
-  || apfs_named_directory(scope->writer, scope->uid, scope->writer_inode, scope->writer_uuid));
+ return apfs_scope_volume(scope, active) && apfs_writer_guard(scope);
 }
 
 #include "darwin-batch.h"
+#include "darwin-proof.h"
 
 static int apfs_observe(struct apfs_scope *scope, int argc, char **argv, int client) {
  if (argc < 3 || strcmp(argv[2], scope->writer) || !apfs_scope_live(scope)) return 7;
@@ -252,6 +312,7 @@ static int apfs_observe(struct apfs_scope *scope, int argc, char **argv, int cli
   return 0;
  }
  if (argc == 12 && !strcmp(argv[1], "batch-apfs")) return apfs_run_batch(scope, argv, client);
+ if (argc == 13 && !strcmp(argv[1], "proof-apfs")) return apfs_run_proof(scope, argv, client);
  if (argc == 5 && !strcmp(argv[1], "settle-apfs") && !strcmp(argv[3], scope->state)) return apfs_settle_batch(scope, argv[4]);
  if (argc == 4 && !strcmp(argv[1], "drain-apfs") && !strcmp(argv[3], scope->state)) return 0;
  if (argc == 4 && !strcmp(argv[1], "scope-apfs") && !strcmp(argv[3], scope->state)) {
@@ -325,7 +386,8 @@ static void apfs_handle(struct apfs_scope *scope, int client) {
 static int apfs_client(int argc, char **argv, int *handled) {
  if (argc < 2) { *handled = 0; return 7; }
  int required = !strcmp(argv[1], "scope-apfs") || !strcmp(argv[1], "freeze-apfs") || !strcmp(argv[1], "thaw-apfs")
-  || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "drain-apfs") || !strcmp(argv[1], "settle-apfs") || !strcmp(argv[1], "pause-apfs");
+  || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "proof-apfs") || !strcmp(argv[1], "drain-apfs")
+  || !strcmp(argv[1], "settle-apfs") || !strcmp(argv[1], "pause-apfs");
  char path[104];
  if (argc < 3 || !apfs_socket_path(path, getuid(), argv[2])) { *handled = required; return 7; }
  struct stat socket_info;
@@ -464,7 +526,7 @@ static int serve_apfs(const char *source, const char *uuid_text, const char *wri
   || !realpath(writer, canonical) || strcmp(writer, canonical) || !realpath(state, canonical) || strcmp(state, canonical)
   || !strncmp(state, writer, strlen(writer)) || !strncmp(writer, state, strlen(state))) return 7;
  struct apfs_scope scope = { .source = source, .writer = writer, .state = state, .uid = (uid_t)uid, .gid = (gid_t)gid,
-  .control = -1, .durable = -1, .lock = -1 };
+  .control = -1, .durable = -1, .lock = -1, .writer_control = -1 };
  uuid_unparse_lower(uuid, scope.uuid);
  strcpy(scope.key, key);
  scope.control = open(state, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
@@ -504,7 +566,7 @@ static int serve_apfs(const char *source, const char *uuid_text, const char *wri
   char *unmount[] = { "/sbin/umount", (char *)writer, NULL };
   if (!apfs_tool(unmount)) APFS_REFUSE;
  }
- if (!apfs_named_directory(writer, scope.uid, scope.writer_inode, scope.writer_uuid)) APFS_REFUSE;
+ if (!apfs_writer_anchor(&scope)) APFS_REFUSE;
  if (!apfs_mounted(scope.actor, source)) {
   if (!apfs_directory(scope.actor, 0700)) APFS_REFUSE;
   char *mount[] = { "/sbin/mount_apfs", "-o", "owners,nobrowse,nodev,nosuid", (char *)source, scope.actor, NULL };
@@ -524,7 +586,7 @@ static int serve_apfs(const char *source, const char *uuid_text, const char *wri
   if (fd >= 0) close(fd);
   if (!ok || !apfs_write_config(&scope)) APFS_REFUSE;
  }
- if (!apfs_scope_volume(&scope, scope.actor)) APFS_REFUSE;
+ if (!apfs_scope_volume(&scope, scope.actor) || !apfs_prepare_writer_guard(&scope)) APFS_REFUSE;
  scope.sealed = 1;
  if (!sealed) {
   if (!apfs_move(&scope, 0)) APFS_REFUSE;
@@ -555,6 +617,7 @@ refused:
  if (scope.lock >= 0) close(scope.lock);
  if (scope.durable >= 0) close(scope.durable);
  if (scope.control >= 0) close(scope.control);
+ if (scope.writer_control >= 0) close(scope.writer_control);
  /* Preserve mounted views and durable records on every ambiguous failure. */
  return 7;
 }

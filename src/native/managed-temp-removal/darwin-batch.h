@@ -58,23 +58,26 @@ static int apfs_user_record(const struct apfs_scope *scope, const char *name, ch
  return 1;
 }
 
-static int apfs_journal_matches(const struct apfs_scope *scope, const char *name, const char *digest) {
- char *data = malloc(APFS_RECORD_LIMIT + 1);
- if (!data) return 0;
- int ok = apfs_user_record(scope, name, data, APFS_RECORD_LIMIT + 1) == 1;
+static int apfs_digest_matches(const char *data, const char *digest) {
+ int ok;
  unsigned char hash[CC_SHA256_DIGEST_LENGTH];
- if (ok) {
   /* CommonCrypto supplies the system SHA-256 implementation on our Darwin
    * target; its legacy C declaration is deprecated but remains available. */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
   ok = CC_SHA256(data, (CC_LONG)strlen(data), hash) != NULL;
 #pragma clang diagnostic pop
- }
  char encoded[65];
  for (size_t i = 0; ok && i < sizeof(hash); ++i) snprintf(encoded + i * 2, 3, "%02x", hash[i]);
- free(data);
  return ok && !strcmp(encoded, digest);
+}
+
+static int apfs_journal_matches(const struct apfs_scope *scope, const char *name, const char *digest) {
+ char *data = malloc(APFS_RECORD_LIMIT + 1);
+ if (!data) return 0;
+ int ok = apfs_user_record(scope, name, data, APFS_RECORD_LIMIT + 1) == 1 && apfs_digest_matches(data, digest);
+ free(data);
+ return ok;
 }
 
 static int apfs_batch_publish(const struct apfs_scope *scope, int directory, const char *name,
@@ -152,7 +155,7 @@ static int apfs_batch_permitted(const struct apfs_scope *scope, int client, int 
  if (count >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK)) return 0;
  struct stat info;
  return scope->sealed && apfs_scope_live(scope) && fstat(root, &info) == 0
-  && (uint64_t)info.st_ino == scope->inode && same_mount(root) && apfs_seal_state((struct apfs_scope *)scope) == 2;
+  && (uint64_t)info.st_ino == scope->inode && same_mount(root) && apfs_seal_state((struct apfs_scope *)scope) >= 2;
 }
 
 static int apfs_batch_unlink(const struct apfs_scope *scope, int client, const struct apfs_batch_item *item) {
@@ -175,10 +178,9 @@ static int apfs_run_batch(struct apfs_scope *scope, char **argv, int client) {
  if (!INSRC_MANAGED_TEMP_APFS_FIXTURE || strcmp(argv[3], scope->uuid)) return MUTATION_DISABLED;
  uint64_t device, inode, mount, target_inode;
  int64_t change;
- char extra;
  const char *target = argv[7], *quarantine = argv[8], *digest = argv[9];
  if (!parse_id(argv[4], &device) || !parse_id(argv[5], &inode) || inode != scope->inode || !parse_id(argv[6], &mount)
-  || !parse_id(argv[10], &target_inode) || !target_inode || sscanf(argv[11], "%" SCNd64 "%c", &change, &extra) != 1
+  || !parse_id(argv[10], &target_inode) || !target_inode || !parse_change(argv[11], &change)
   || !apfs_exact_uuid(target) || strlen(quarantine) != 54 || strncmp(quarantine, ".insrc-quarantine-", 18)
   || !apfs_exact_uuid(quarantine + 18) || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 7;
  const char *claim = quarantine + 18;
@@ -263,9 +265,10 @@ done:
 
 static int apfs_settle_batch(struct apfs_scope *scope, const char *digest) {
  if (!INSRC_MANAGED_TEMP_APFS_FIXTURE || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 7;
- char contents[512], quarantine[64], progress[160], receipt[160], saved[128], removed[96];
+ char contents[APFS_SEAL_LIMIT], quarantine[64], progress[160], receipt[160], saved[128], removed[96];
  int prior = apfs_root_record(scope->durable, scope->seal, contents, sizeof(contents));
  if (!prior) return 0;
+ if (prior == 1 && apfs_valid_proof_seal(scope, contents)) return apfs_settle_proof(scope, contents, digest);
  struct apfs_batch_seal seal;
  if (prior < 0 || !apfs_parse_batch_seal(scope, contents, &seal) || strcmp(digest, seal.digest)) return 7;
  snprintf(quarantine, sizeof(quarantine), ".insrc-quarantine-%s", seal.claim);

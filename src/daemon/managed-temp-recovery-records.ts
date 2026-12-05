@@ -28,7 +28,8 @@ export const batchSchema = manifestSchema.omit({ fingerprint: true, manifestHash
   ext4Uuid: z.string().regex(managedExt4Uuid),
 });
 export const apfsBatchSchema = batchSchema.extend({ version: z.literal(3), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema });
-export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema, apfsBatchSchema]);
+export const apfsManifestSchema = manifestSchema.extend({ version: z.literal(4), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema });
+export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema, apfsBatchSchema, apfsManifestSchema]);
 
 export function claimPaths(directory: string, id: string) {
   if (!cleanupIdPattern.test(id)) throw new Error('Invalid managed temp removal claim identifier');

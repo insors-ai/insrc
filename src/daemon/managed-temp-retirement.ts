@@ -94,7 +94,7 @@ async function buildMarker(
   const [manifest, progress, receipt] = await Promise.all([
     readRecoveryFile(files.manifest), readRecoveryFile(files.progress), readRecoveryFile(files.receipt, 256),
   ]);
-  if (journal.version === 1) {
+  if (journal.version === 1 || journal.version === 4) {
     if ((manifest ? recoveryDigest(manifest.contents) !== journal.manifestHash : removed) || progress !== undefined) {
       throw new Error('Managed temp retirement manifest or progress does not match its journal');
     }
@@ -105,7 +105,7 @@ async function buildMarker(
     throw new Error('Managed temp retirement receipt does not match durable settlement');
   }
   return markerSchema.parse({
-    version: journal.version === 3 ? 2 : 1, claim: journal.claim, settledRevision: revision,
+    version: journal.apfs === undefined ? 1 : 2, claim: journal.claim, settledRevision: revision,
     ...(journal.ext4Uuid === undefined ? {} : { ext4Uuid: journal.ext4Uuid }),
     ...(journal.apfs === undefined ? {} : { apfs: journal.apfs }),
     files: {

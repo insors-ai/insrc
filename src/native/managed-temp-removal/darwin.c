@@ -36,6 +36,17 @@ static int parse_id(const char *value, uint64_t *number) {
  return 1;
 }
 
+static int parse_change(const char *value, int64_t *number) {
+ const char *digits = *value == '-' ? value + 1 : value;
+ if (*digits < '0' || *digits > '9') return 0;
+ char *end;
+ errno = 0;
+ long long parsed = strtoll(value, &end, 10);
+ if (errno || *end) return 0;
+ *number = (int64_t)parsed;
+ return 1;
+}
+
 static int same_mount(int fd) {
  struct statfs volume;
  return fstatfs(fd, &volume) == 0 && mount_id(&volume) == expected_mount;
@@ -135,6 +146,7 @@ int main(int argc, char **argv) {
   || !strcmp(argv[1], "probe-apfs") || !strcmp(argv[1], "inspect-apfs") || !strcmp(argv[1], "target-apfs")
   || !strcmp(argv[1], "tree-apfs") || !strcmp(argv[1], "children-apfs")
   || !strcmp(argv[1], "batch-apfs") || !strcmp(argv[1], "drain-apfs") || !strcmp(argv[1], "settle-apfs")
+  || !strcmp(argv[1], "proof-apfs")
   || !strcmp(argv[1], "pause-apfs")
   || !strcmp(argv[1], "root-page") || !strcmp(argv[1], "root-generation"))) {
   int handled = 0;

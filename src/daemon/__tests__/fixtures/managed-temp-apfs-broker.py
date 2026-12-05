@@ -117,6 +117,8 @@ try:
     assert client('scope-apfs', state).stdout.startswith(b'SCOPE1 1 0\n')
     assert not os.path.exists(writer + '/sentinel')
     assert run(['/usr/bin/sudo', '-u', 'subho', '/bin/cat', actor + '/sentinel']).returncode != 0
+    forced = run(['/usr/bin/sudo', '-u', 'subho', '/usr/sbin/diskutil', 'unmount', 'force', device])
+    assert forced.returncode != 0, 'sealed service allowed an unprivileged forced unmount: ' + repr(forced.stdout)
     view = info(actor)
     target = client('target-apfs', str(os.stat(actor).st_dev), str(os.stat(actor).st_ino), 'sentinel')
     assert target.returncode == 0 and target.stdout.startswith(b'TARGET '), target
@@ -126,6 +128,8 @@ try:
     # than fall back to an unrelated direct observation of that directory.
     assert client('probe-apfs').returncode != 0
     assert not os.path.exists(writer + '/sentinel')
+    forced = run(['/usr/bin/sudo', '-u', 'subho', '/usr/sbin/diskutil', 'unmount', 'force', device])
+    assert forced.returncode != 0, 'sealed restart gap allowed an unprivileged forced unmount: ' + repr(forced.stdout)
     # A foreign seal is preserved rather than interpreted as writer permission.
     seal = '/private/var/db/insrc-managed-temp-apfs/' + str(uid) + '-' + key + '.seal'
     with open(seal, 'wb') as stream:

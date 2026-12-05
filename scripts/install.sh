@@ -175,7 +175,11 @@ inspect_installation() {
   # argv byte limit and large here-documents being spooled by some shells.
   load_inspection_program || { inspect_result unsupported inspection-unsupported; return; }
   watch_owned_child
-  printf '%s' "$inspection_program" | /usr/bin/env -i "$canonical_node" --input-type=module - "$home" "$identity" "$operation" &
+  if [ -n "${INSRC_EXACT_QUALIFICATION:-}" ]; then
+    printf '%s' "$inspection_program" | /usr/bin/env -i "INSRC_EXACT_QUALIFICATION=$INSRC_EXACT_QUALIFICATION" "$canonical_node" --input-type=module - "$home" "$identity" "$operation" &
+  else
+    printf '%s' "$inspection_program" | /usr/bin/env -i "$canonical_node" --input-type=module - "$home" "$identity" "$operation" &
+  fi
   wait_owned_child
 }
 LC_ALL=C inspect_token "$identity" || fail 'schema-invalid: invalid installation identity'

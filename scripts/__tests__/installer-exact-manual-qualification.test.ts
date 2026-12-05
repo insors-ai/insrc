@@ -77,6 +77,8 @@ test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async
       logPath: join(evidenceRoot, 'preflight.inspect.log'),
     });
     assert.equal(preflight.code, 0);
+    await writeFile(join(evidenceRoot, 'jetbrains-install.desktop.json'), JSON.stringify({ ok: false, terminal: 'Delivery mode: bundle or dev' }));
+    await writeFile(join(evidenceRoot, 'jetbrains-install-progress.terminal.log'), 'Started native installer action\n');
     const held = stall ? registerChild(spawn(run.runtime.executable,
       ['-e', 'require("node:fs").writeFileSync(process.argv[1], "actor still owns the terminal\\n");process.stdin.resume();process.stdout.write("ready")',
         join(evidenceRoot, 'running.terminal.log')], { stdio: ['pipe', 'pipe', 'ignore'] }), run) : undefined;
@@ -96,6 +98,11 @@ test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async
       const owner = JSON.parse(await readFile(join(evidenceRoot, 'exact-owner-evidence.json'), 'utf8'));
       assert.equal(owner.owner.coordinatorRunId, run.runId);
       assert.ok(owner.snapshots.some((row: { name: string }) => row.name === 'child-admissions.jsonl'));
+      for (const name of ['jetbrains-install.desktop.json', 'jetbrains-install-progress.terminal.log']) {
+        const retained = owner.snapshots.find((row: { name: string }) => row.name === name).reference;
+        assert.deepEqual(await readFile(join(evidenceRoot, retained.path)), await readFile(join(evidenceRoot, name)));
+        assert.ok(receipt.evidence.some((row: { path: string }) => row.path === retained.path));
+      }
       if (stall) {
         assert.ok(owner.snapshots.some((row: { name: string }) => row.name.startsWith('actor-')));
         const live = owner.snapshots.find((row: { name: string }) => row.name === 'running.terminal.log').reference;

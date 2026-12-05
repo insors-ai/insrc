@@ -120,6 +120,12 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
   await mkdir(profile, { mode: 0o700 });
   await mkdir(project, { mode: 0o700 });
   await checkNativeGraphics(run, commands, native, scenario.surface, project, env, evidenceRoot);
+  const userHome = join(profile, 'user');
+  await mkdir(userHome, { mode: 0o700 });
+  const isolatedEnv = { ...env, HOME: userHome };
+  if (process.platform === 'linux' && !isolatedEnv.XAUTHORITY && existsSync(join(homedir(), '.Xauthority'))) {
+    isolatedEnv.XAUTHORITY = join(homedir(), '.Xauthority');
+  }
   const { root, ideControls } = await verifiedCandidateContent(inventory);
   const { surface, mode } = scenario;
   const sidecar = join(profile, 'driver');
@@ -161,7 +167,7 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
       const logPath = join(evidenceRoot, surface + '-' + phase + '.terminal.log');
       let report;
       if (surface === 'vscode') {
-        const shell = { ...env, ELECTRON_RUN_AS_NODE: undefined, VSCODE_IPC_HOOK_CLI: undefined, NODE_OPTIONS: undefined, NODE_PATH: undefined };
+        const shell = { ...isolatedEnv, ELECTRON_RUN_AS_NODE: undefined, VSCODE_IPC_HOOK_CLI: undefined, NODE_OPTIONS: undefined, NODE_PATH: undefined };
         await execute(run, commands, native.cli, [...extensionProfile, '--install-extension', pkg.path, '--force'], shell,
           project, join(evidenceRoot, 'vsix-' + phase + '.manager.log'));
         try {
@@ -181,23 +187,31 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
         await rename(join(extracted, 'insrc-jetbrains'), plugin);
         const vm = (await readFile(native.config, 'utf8')).split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
         try {
-          await execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + profile,
+          await execute(run, commands, native.java, [...vm, ...native.args, '-Didea.home.path=' + native.root, '-Duser.home=' + userHome,
             '-Didea.config.path=' + join(profile, 'config'), '-Didea.system.path=' + join(profile, 'system'),
             '-Didea.plugins.path=' + pluginRoot, '-Didea.log.path=' + join(profile, 'log'), '-Didea.trust.all.projects=true',
             '-Dide.no.platform.update=true', '-Didea.initially.ask.config=never', '-Djb.consents.confirmation.enabled=false',
             ...(process.platform === 'linux' ? ['-Djb.privacy.policy.text=<!--999.999-->Disposable installer qualification'] : []),
-            ...native.boot, project], { ...env, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath);
+            ...native.boot, project], { ...isolatedEnv, INSRC_JETBRAINS_HOST_SCENARIO: specFile }, project, logPath);
         } catch (error) {
           if (existsSync(output)) await copyFile(output, join(evidenceRoot, surface + '-' + phase + '.desktop.json'));
           throw error;
+        } finally {
+          for (const [source, name] of [[join(project, 'jetbrains-' + phase + '-screen.log'), 'screen'],
+            [join(project, 'jetbrains-host-progress'), 'progress'], [join(profile, 'log', 'idea.log'), 'idea']]) {
+            if (existsSync(source)) {
+              const saved = join(evidenceRoot, surface + '-' + phase + '-' + name + '.terminal.log');
+              await copyFile(source, saved);
+            }
+          }
         }
         const result = JSON.parse(await readFile(output, 'utf8'));
-        report = { ...result.evidence, ok: result.ok };
+        report = { ...result.evidence, ok: result.ok, ...(result.error && { error: result.error }) };
       }
-      const observed = verifyExactIdeObservation(report, { endpoint: spec.endpoint, releaseId: spec.candidate,
-        packageVersion: pkg.version, scriptSha256: pkg.scriptSha256 });
       const evidenceName = surface + '-' + phase + '.desktop.json';
       await writeFile(join(evidenceRoot, evidenceName), JSON.stringify({ ...report, archive: pkg.reference }) + '\n', { flag: 'wx', mode: 0o600 });
+      const observed = verifyExactIdeObservation(report, { endpoint: spec.endpoint, releaseId: spec.candidate,
+        packageVersion: pkg.version, scriptSha256: pkg.scriptSha256 });
       return { ...observed, role, package: { bytes: pkg.reference.bytes, sha256: pkg.reference.sha256 },
         evidence: await describeQualificationEvidence(evidenceRoot, evidenceName, { singleLink: true }) };
     },

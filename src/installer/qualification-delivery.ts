@@ -10,7 +10,6 @@ import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent,
 import type { BundleDescriptor } from './release-descriptor.js';
 import { assertLocalControlRoot } from './location.js';
 import { parseReleaseManifest } from './schemas.js';
-import { controlBinding } from './native.js';
 import { operationTimeBudgets } from './operation-time-budgets.mjs';
 
 export const qualificationDeliveryHint = 'INSRC_EXACT_QUALIFICATION';
@@ -34,6 +33,11 @@ const token = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const unavailable = (cause?: unknown) => new InstallerError('admission-unavailable', 'Exact qualification delivery has no matching live owner', { cause });
 
+function ownerDirectory(path: string): boolean {
+  const info = lstatSync(path);
+  return info.isDirectory() && info.uid === process.getuid?.() && (info.mode & 0o077) === 0 && realpathSync(path) === path;
+}
+
 function readReference(raw: string, home: string, target: Target, installationId?: string): Reference {
   if (Buffer.byteLength(raw) > 8192) throw unavailable();
   let input: Reference;
@@ -46,9 +50,8 @@ function readReference(raw: string, home: string, target: Target, installationId
     || !['install-upgrade', 'native-control'].includes(scope.scenarioId)
     || !['manual', 'vscode', 'jetbrains'].includes(scope.surface) || !['bundle', 'dev'].includes(scope.mode)) throw unavailable();
   const directory = dirname(home);
-  const binding = controlBinding();
-  if (home !== join(directory, 'home') || scope.scratch !== join(directory, 'scratch') || !binding.safePath(directory, true, true)
-    || !binding.safePath(home, true, true) || realpathSync(directory) !== directory) throw unavailable();
+  if (home !== join(directory, 'home') || scope.scratch !== join(directory, 'scratch')
+    || !ownerDirectory(directory) || !ownerDirectory(home) || !ownerDirectory(scope.scratch)) throw unavailable();
   assertLocalControlRoot(home);
   return input;
 }
@@ -73,12 +76,10 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
       readReference(hint, home, target, installationId);
       const socket = lstatSync(socketPath);
       if (!socket.isSocket() || socket.uid !== process.getuid?.() || (socket.mode & 0o077) !== 0) throw unavailable();
-      const binding = controlBinding();
-      if (!binding.safePath(lockPath, false, true)) throw unavailable();
-      let probe: object | undefined;
-      try { probe = binding.acquire(lockPath); }
-      catch (error) { if ((error as { code?: unknown }).code !== 'busy') throw error; }
-      if (probe) { binding.close(probe); throw unavailable(); }
+      const lock = lstatSync(lockPath);
+      if (!lock.isFile() || lock.nlink !== 1 || lock.uid !== socket.uid || (lock.mode & 0o077) !== 0) throw unavailable();
+      // The broker checks its native lock and coordinator lease on every
+      // request. The embedded read-only inspector loads no native code here.
     } catch (cause) { return Promise.reject(unavailable(cause)); }
     const deadline = AbortSignal.timeout(operationTimeBudgets().runtime.acquisitionMs);
     return new Promise((resolve, reject) => {

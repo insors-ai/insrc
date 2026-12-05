@@ -5,13 +5,13 @@ import type { ControllerSnapshot, DependencyDecision, Delivery, ImmediateStopEli
 import { ControllerStore, inspectController, readPrivateOperationData } from './controller-store.js';
 import type { ControllerInspection } from './controller-store.js';
 import { parseInstaller, parseManagerRequest, parseReleaseManifest } from './schemas.js';
-import { canonicalJson, digest, parseReleaseDescriptor } from './release-descriptor.js';
+import { BUNDLE_LIMITS, canonicalJson, digest, parseQualificationReleaseContent, parseReleaseDescriptor } from './release-descriptor.js';
 import type { PreparedCandidate, PreparationLease } from './bundle.js';
 import type { DeliveryPort, DependencyOperationContext, LaunchAdmission, ManagerPeers, MigrationEvidence, PreparedReleaseOffer, ReadyEvidence, ShutdownCompletion, ShutdownRequest } from './peer-contracts.js';
 import { createDependencyOperationContext, createDependencyRetryContext, RETAINED_DEPENDENCY_NOTICE } from './dependency-context.js';
 import { acceptResolvedDevSource, devUpgradeOfferId, parseDevDelivery, parseDevPreparation, parseDevReleaseReceipt, parseDevSourceOffer } from './dev.js';
 import type { DevPreparationRecord, DevSourceOffer, PreparationContext } from './dev.js';
-import { BUNDLE_LIMITS } from './release-descriptor.js';
+import { qualificationDeliveryFor } from './qualification-delivery.js';
 import { readBoundedFile } from './safe-zip.js';
 import { assertTerminalAdmission } from './terminal-admission.js';
 import type { TerminalAdmission } from './terminal-admission.js';
@@ -158,6 +158,17 @@ export class InstallerManager {
       for (const method of methods) if (typeof (port as unknown as Record<string, unknown>)[method] !== 'function') fail('capability-unavailable', `Required capability ${method} is unavailable`);
     }
   }
+  #bundleDescriptor(input: unknown, predecessorId?: string) {
+    const expected = { target: this.target, predecessorId };
+    const metadata = input as { kind?: unknown } | null;
+    if (metadata?.kind === 'installer-release-content'
+      && qualificationDeliveryFor(this.location.home, this.target, this.location.installationId)?.scope.mode === 'bundle') {
+      // The delivery port resolves and reauthorizes these bytes at the broker
+      // before preparation. Parsing an operation record alone grants no access.
+      return parseQualificationReleaseContent(input, expected);
+    }
+    return parseReleaseDescriptor(input, expected);
+  }
   #offer(input: PreparedReleaseOffer, delivery: Delivery, predecessorId?: string): PreparedReleaseOffer {
     if (input.kind === 'dev-source' && delivery.mode === 'dev') {
       const offer = parseDevSourceOffer(input);
@@ -168,7 +179,7 @@ export class InstallerManager {
     const manifest = parseReleaseManifest(input.manifest, { target: this.target, predecessorId });
     if (!hash(input.descriptorSha256)) fail('manifest-invalid', 'Offer lacks exact descriptor identity');
     if (input.descriptor !== undefined) {
-      const descriptor = parseReleaseDescriptor(input.descriptor, { target: this.target, predecessorId });
+      const descriptor = this.#bundleDescriptor(input.descriptor, predecessorId);
       if (digest(canonicalJson(descriptor)) !== input.descriptorSha256 || canonicalJson(descriptor.manifest) !== canonicalJson(manifest)) fail('offer-stale', 'Bundle descriptor differs from accepted identity');
       return { kind: 'bundle', manifest, descriptorSha256: input.descriptorSha256, descriptor };
     }
@@ -308,7 +319,7 @@ export class InstallerManager {
     const value = read('release-offer') as { schemaVersion?: unknown; offer?: unknown; kind?: unknown; descriptor?: unknown; descriptorSha256?: unknown } | undefined;
     if (value?.schemaVersion === 2) {
       if (value.kind !== 'bundle' || Object.keys(value).sort().join(',') !== 'descriptor,descriptorSha256,kind,schemaVersion') fail('dependency-uncertain', 'Durable complete bundle descriptor is unavailable');
-      const descriptor = parseReleaseDescriptor(value.descriptor, { target: this.target, predecessorId: activeReleaseId });
+      const descriptor = this.#bundleDescriptor(value.descriptor, activeReleaseId);
       return this.#offer({ kind: 'bundle', manifest: descriptor.manifest, descriptor, descriptorSha256: value.descriptorSha256 as string }, delivery, activeReleaseId);
     }
     if (!value || value.schemaVersion !== 1 || Object.keys(value).sort().join(',') !== 'offer,schemaVersion') fail('dependency-uncertain', 'Original release offer is unavailable');

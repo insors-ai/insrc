@@ -19,6 +19,7 @@ import { readBoundedFile } from './safe-zip.js';
 import { parseInstaller } from './schemas.js';
 import { bundleDelivery } from './bundle-delivery.js';
 import { devDelivery } from './dev-delivery.js';
+import { qualificationDeliveryFor, qualificationDeliveryHint } from './qualification-delivery.js';
 
 declare const __INSRC_INSTALLER_TARGET__: unknown;
 type Selected = NonNullable<InstallationInspection['selected']>;
@@ -33,7 +34,8 @@ async function inspectManager(location: InstallationLocation, selected: Selected
   const bytes = await new Promise<Buffer>((resolve, reject) => {
     // This read-only manager has no process children. Keep it in the script's
     // group so terminating an owned inspection also terminates the manager.
-    const child = spawn(selected.node, args, { env: {}, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(selected.node, args, { env: { [qualificationDeliveryHint]: process.env[qualificationDeliveryHint] },
+      stdio: ['ignore', 'pipe', 'pipe'] });
     const chunks: Buffer[] = [];
     let size = 0, invalidOutput = false;
     const cancel = () => { child.kill('SIGKILL'); };
@@ -139,7 +141,7 @@ async function checkExpectedOffer(location: InstallationLocation, target: Target
   if (installed.mode !== delivery.mode ||
     (installed.mode === 'dev' && canonicalJson(installed.receipt.sourceOffer.delivery) !== canonicalJson(parseDevDelivery(delivery)))) throw invalid();
   const manager = new InstallerManager(location, target, {
-    bundle: bundleDelivery(target),
+    bundle: bundleDelivery(target, { qualification: qualificationDeliveryFor(location.home, target, location.installationId) }),
     dev: devDelivery(target, { workerEntrypoint: join(candidate.directory, 'bootstrap.mjs') }),
   });
   const offer = await manager.checkUpgrade(signal);

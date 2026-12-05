@@ -87,7 +87,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   const endpoint = join(phaseRoot, deliverySocket);
   const handle = binding.acquire(join(phaseRoot, publishLock));
   let active = 'predecessor', closing = false, closePromise;
-  const sockets = new Set(), inFlight = new Set(), consumed = new Map(), errors = [];
+  const sockets = new Set(), inFlight = new Set(), consumed = new Map(), authorizedIde = new Map(), errors = [];
   async function recordTransfer(role, transfer, response) {
     inFlight.add(transfer);
     try {
@@ -109,6 +109,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       if (paths[1] === 'ide' && paths.length === 4) {
         const selected = ideScripts?.[active];
         if (!selected || scope.surface === 'manual' || paths[2] !== selected.releaseId || paths[3] !== selected.sha256) { refuse(403); return; }
+        authorizedIde.set(active, selected);
         response.writeHead(204);
         response.end();
         return;
@@ -186,7 +187,8 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       },
       async observe() {
         await Promise.allSettled([...inFlight]);
-        return { consumed: Object.fromEntries(consumed), errors: [...errors] };
+        return { consumed: Object.fromEntries(consumed), errors: [...errors],
+          ...(ideScripts && { authorizedIde: Object.fromEntries(authorizedIde) }) };
       },
       close,
     };

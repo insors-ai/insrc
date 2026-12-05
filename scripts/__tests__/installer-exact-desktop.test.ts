@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, open, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { promisify } from 'node:util';
 import { ZipFile } from 'yazl';
 import { resolveInstallerLaunchAsset } from '../../vscode-plugin/src/installer-assets.js';
 import { digest } from '../../src/installer/release-descriptor.js';
@@ -10,6 +12,7 @@ import { bindExactIdePackage, verifyExactIdeObservation } from '../installer-exa
 import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
 import { readInstallerIdeControls } from '../installer-qualification-archives.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
+import { renderInstallerBootstrap } from '../render-installer-bootstrap.mjs';
 
 async function zip(files: Record<string, Buffer | string>) {
   const archive = new ZipFile();
@@ -32,14 +35,13 @@ for (const surface of ['vscode', 'jetbrains'] as const) {
     const host = { os: process.platform, arch: process.arch, baseline: 'test-native' };
     const target = host.os + '-' + host.arch;
     const before = 'release-a', after = 'release-b';
-    const native = { sha256: 'a'.repeat(64) }, bootstrap = { sha256: 'b'.repeat(64) };
     async function makePackage(releaseId: string, version: string) {
       const sourceCommit = digest(releaseId).slice(0, 40);
+      const endpoint = 'https://qualification.invalid/' + releaseId + '/';
+      const native = { sha256: 'a'.repeat(64), url: endpoint + 'control.node' };
+      const bootstrap = { sha256: 'b'.repeat(64), url: endpoint + 'bootstrap.mjs' };
       const descriptor = { schemaVersion: 3, kind: 'installer-release-content', manifest: { target: host, releaseId, sourceCommit }, bootstrap, native };
-      const script = [
-        '#!/bin/sh', 'case "$target" in', target + ')', `bootstrap_sha='${bootstrap.sha256}'`, `native_sha='${native.sha256}'`, ';;', 'esac',
-        '# ' + releaseId,
-      ].join('\n');
+      const script = renderInstallerBootstrap('posix', { [target]: { target: host, bootstrap, native } });
       const metadata = { schemaVersion: 2, kind: 'installer-script-content', scriptVersion: releaseId, sourceCommit,
         assets: { 'install.sh': { bytes: Buffer.byteLength(script), sha256: digest(script) } } };
       const resources = { 'install.sh': script, 'release.json': JSON.stringify(descriptor), 'installer-assets.json': JSON.stringify(metadata) };
@@ -64,7 +66,9 @@ for (const surface of ['vscode', 'jetbrains'] as const) {
       assert.deepEqual(controls.script, Buffer.from(script));
       const directory = join(root, releaseId, 'assets/installer');
       await mkdir(directory, { recursive: true });
-      for (const [name, content] of Object.entries(resources)) await writeFile(join(directory, name), content);
+      for (const [name, content] of Object.entries(resources)) {
+        await writeFile(join(directory, name), name === 'install.sh' ? controls.script : content);
+      }
       return { reference, controls: { ...controls, scriptSha256: digest(controls.script) }, version };
     }
     const older = await makePackage(before, '1.0.0'), newer = await makePackage(after, '2.0.0');
@@ -94,11 +98,18 @@ for (const surface of ['vscode', 'jetbrains'] as const) {
           assert.equal((await resolveInstallerLaunchAsset(join(root, before), target, home, 'wrong-installation')).kind, 'unavailable');
           assert.equal((await resolveInstallerLaunchAsset(join(root, before), target, home, installationId)).kind, 'available');
         } else assert.equal(await request(olderScript), 204);
+        for (const releaseId of [before, after]) {
+          const script = join(root, releaseId, 'assets/installer/install.sh');
+          const { stdout } = await promisify(execFile)('/bin/sh', [script, '--inspect', '--home', home, '--installation-id', installationId],
+            { env: { INSRC_EXACT_QUALIFICATION: broker.hint } });
+          assert.deepEqual(JSON.parse(stdout), { schemaVersion: 1, installationId, target: host, status: 'missing' });
+        }
         broker.advance();
         assert.equal(await request(olderScript), 403);
         if (surface === 'vscode') {
           assert.equal((await resolveInstallerLaunchAsset(join(root, after), target, home, installationId)).kind, 'available');
         } else assert.equal(await request(newerScript), 204);
+        assert.deepEqual((await broker.observe()).authorizedIde, { predecessor: olderScript, successor: newerScript });
         for (const [role, pkg] of [['predecessor', older], ['successor', newer]] as const) {
           const bound = await bindExactIdePackage(root, pkg.reference, role, pkg.controls, pkg.version);
           await assert.rejects(bindExactIdePackage(root, { ...pkg.reference, sha256: 'f'.repeat(64) }, role, pkg.controls, pkg.version), /sealed archive/);

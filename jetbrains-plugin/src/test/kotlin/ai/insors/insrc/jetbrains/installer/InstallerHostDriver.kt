@@ -43,7 +43,8 @@ class InstallerHostDriver : ProjectActivity {
             val root = scenario.parent
             val phase = spec["phase"].asString
             val result = runCatching { Scenario(project, root, spec).run(phase) }
-            Files.writeString(root.resolve("jetbrains-$phase-result.json"), Gson().toJson(result.fold(
+            val output = spec.get("output")?.asString?.let(Path::of) ?: root.resolve("jetbrains-$phase-result.json")
+            Files.writeString(output, Gson().toJson(result.fold(
                 onSuccess = { mapOf("ok" to true, "evidence" to it) },
                 onFailure = { mapOf("ok" to false, "error" to it.stackTraceToString()) },
             )))
@@ -101,35 +102,42 @@ class InstallerHostDriver : ProjectActivity {
                 await("accepted offer opens the native terminal") { widgets().singleOrNull { widget -> before.none { it === widget } } }
             }
             fun screen(): String = edt { ShellTerminalWidget.asShellJediTermWidget(terminal)?.text.orEmpty() }
+            val capture = root.resolve("jetbrains-$phase-screen.log")
+            fun retainScreen() { Files.writeString(capture, screen().takeLast(256 * 1024)) }
             fun answer(prompt: Regex, value: String) {
                 await("native installer asks ${prompt.pattern}") { screen().takeIf { prompt.containsMatchIn(it) } }
+                retainScreen()
                 send(terminal, "$value\r")
             }
-            if (phase == "install") {
-                val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
-                answer(Regex("Delivery mode: bundle or dev"), answers[0])
-                answer(Regex(if (mode == "bundle") "GitHub repository" else "Source repository URL:"), answers[1])
-                answer(Regex(if (mode == "bundle") "Release channel" else "Source branch:"), answers[2])
-            } else answer(Regex("Upgrade [^\\n]+ to [^\\n]+\\? \\[y/N]"), "yes")
-            val dependency = Regex("Install and start Ollama")
-            val confirm = Regex("(?:Upgrade|Install) this installation at .*\\? \\[y/N]")
-            val prompt = await("native terminal asks for consent") {
-                val text = screen()
-                if (confirm.containsMatchIn(text)) "confirm" else if (dependency.containsMatchIn(text)) "dependency" else null
+            try {
+                if (phase == "install") {
+                    val answers = spec["deliveryAnswers"].asJsonArray.map { it.asString }
+                    answer(Regex("Delivery mode: bundle or dev"), answers[0])
+                    answer(Regex(if (mode == "bundle") "GitHub repository" else "Source repository URL:"), answers[1])
+                    answer(Regex(if (mode == "bundle") "Release channel" else "Source branch:"), answers[2])
+                } else answer(Regex("Upgrade [^\\n]+ to [^\\n]+\\? \\[y/N]"), "yes")
+                val dependency = Regex("Install and start Ollama")
+                val confirm = Regex("(?:Upgrade|Install) this installation at .*\\? \\[y/N]")
+                val prompt = await("native terminal asks for consent") {
+                    val text = screen()
+                    if (confirm.containsMatchIn(text)) "confirm" else if (dependency.containsMatchIn(text)) "dependency" else null
+                }
+                if (prompt == "dependency") answer(dependency, if (spec["installOllama"]?.asBoolean == true) "yes" else "no")
+                answer(confirm, "yes")
+                val terminalText = await("original native terminal displays the installed TUI") {
+                    screen().takeIf { Regex("Daemon.{0,80}Repos.{0,80}Workflows", RegexOption.DOT_MATCHES_ALL).containsMatchIn(it) }
+                }
+                val ready = selected(InstallerStatus.READY, expected)
+                val operation = requireNotNull(ready.last?.takeIf { it.phase == "ready" })
+                val instance = requireNotNull(ready.daemon?.instanceId)
+                connected(expected)
+                send(terminal, "q")
+                keepShell(terminal, "exact")
+                return mapOf("operationId" to operation.operationId, "releaseId" to expected, "instanceId" to instance,
+                    "sawTui" to true, "consent" to true, "terminal" to terminalText)
+            } finally {
+                retainScreen()
             }
-            if (prompt == "dependency") answer(dependency, if (spec["installOllama"]?.asBoolean == true) "yes" else "no")
-            answer(confirm, "yes")
-            val terminalText = await("original native terminal displays the installed TUI") {
-                screen().takeIf { Regex("Daemon.{0,80}Repos.{0,80}Workflows", RegexOption.DOT_MATCHES_ALL).containsMatchIn(it) }
-            }
-            val ready = selected(InstallerStatus.READY, expected)
-            val operation = requireNotNull(ready.last?.takeIf { it.phase == "ready" })
-            val instance = requireNotNull(ready.daemon?.instanceId)
-            connected(expected)
-            send(terminal, "q")
-            keepShell(terminal, "exact")
-            return mapOf("operationId" to operation.operationId, "releaseId" to expected, "instanceId" to instance,
-                "sawTui" to true, "consent" to true, "terminal" to terminalText)
         }
 
         private fun install(): Map<String, Any> {

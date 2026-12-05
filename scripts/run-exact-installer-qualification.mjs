@@ -410,6 +410,19 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
       evidence.push(stopLog, successorExit);
       const transferred = await broker.observe();
       if (transferred.errors.length) throw new Error('Exact private delivery recorded a failed transfer');
+      if (ide && !isDeepStrictEqual(transferred.authorizedIde, delivery.ideScripts)) {
+        throw new Error('The desktop adapters did not authorize both exact packaged scripts');
+      }
+      if (ide) {
+        // A verified predecessor can populate the same content-addressed
+        // bootstrap cache. Both scripts recheck cached control bytes at launch.
+        for (const [role, predecessorRole] of [['bootstrap', 'predecessor-bootstrap'], ['nativeBinding', 'predecessor-native']]) {
+          const cached = transferred.consumed[predecessorRole], exact = inventory.artifacts[role];
+          if (!transferred.consumed[role] && cached?.sha256 === exact.sha256 && cached.bytes === exact.bytes) {
+            transferred.consumed[role] = cached;
+          }
+        }
+      }
       const launcherBytes = await describeQualificationEvidence(delivery.root, launcherRole.path, { singleLink: true });
       observed.consumed = { ...transferred.consumed, launcher: { bytes: launcherBytes.bytes, sha256: launcherBytes.sha256 },
         runtimeExecutable: { bytes: observed.successor.runtime.bytes, sha256: observed.successor.runtime.sha256 },

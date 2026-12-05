@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { promisify } from 'node:util';
 import * as vscode from 'vscode';
-import { InstallerControl } from '../../installer-control.js';
-import { resolveInstallerLaunchAsset } from '../../installer-assets.js';
-import { registerInstallerTerminalCommands } from '../../installer-terminal.js';
-import { createCommandRegistry } from '../../surfaces/command-registry.js';
+import type { InstallationInspection } from '../../../../src/installer/manager-observation.js';
 
 interface ExactIdeSpec {
   home: string; installationId: string; endpoint: string; cwd: string; output: string; mode: 'bundle' | 'dev';
@@ -30,47 +31,52 @@ export async function run() {
   assert.ok(extension);
   assert.equal(vscode.env.uiKind, vscode.UIKind.Desktop);
   assert.equal(extension.packageJSON.version, spec.packageVersion);
-  await extension.activate();
-  const control = new InstallerControl(extension.extensionPath, { home: spec.home, installationId: spec.installationId });
-  assert.equal(control.location.daemonEndpoint.address, spec.endpoint);
-  const host = process.platform + '-' + process.arch;
-  const asset = await resolveInstallerLaunchAsset(extension.extensionPath, host, spec.home, spec.installationId);
-  assert.equal(asset.kind, 'available');
-  assert.equal(asset.scriptSha256, spec.scriptSha256);
-  const prefix = 'insrc.exactHarness.';
-  const subscriptions: { dispose(): unknown }[] = [];
-  const commands = createCommandRegistry((id, operation) => vscode.commands.registerCommand(prefix + id, operation), subscriptions);
-  let terminal: vscode.Terminal | undefined, text = '', accepted = false;
+  const script = join(extension.extensionPath, 'assets/installer/install.sh');
+  const scriptDigest = () => createHash('sha256').update(readFileSync(script)).digest('hex');
+  assert.equal(scriptDigest(), spec.scriptSha256);
+  const inspect = async () => {
+    const result = await promisify(execFile)('/bin/sh', [script, '--inspect', '--home', spec.home, '--installation-id', spec.installationId],
+      { timeout: spec.readinessMs, maxBuffer: 1024 * 1024 });
+    return JSON.parse(result.stdout) as InstallationInspection;
+  };
+  const initialTerminals = new Set(vscode.window.terminals);
+  const installerTerminal = (terminal: vscode.Terminal) => terminal.name === 'Insrc Installation' && !initialTerminals.has(terminal);
+  let terminal: vscode.Terminal | undefined, text = '';
   const terminalData = (vscode.window as typeof vscode.window & {
     onDidWriteTerminalData: vscode.Event<{ terminal: vscode.Terminal; data: string }>;
   }).onDidWriteTerminalData(event => {
-    if (event.terminal === terminal) text = (text + event.data).slice(-256 * 1024).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replaceAll('\r', '');
-  });
-  const errors: string[] = [];
-  const actions = registerInstallerTerminalCommands({ commands, extensionPath: extension.extensionPath,
-    createControl: () => control, isLocal: true, cwd: spec.cwd,
-    host: {
-      createTerminal(options) { terminal = vscode.window.createTerminal(options); return terminal; },
-      onDidCloseTerminal: listener => vscode.window.onDidCloseTerminal(listener),
-    },
-    acceptOffer: async offer => {
-      accepted = offer.currentReleaseId === spec.previous && offer.candidateReleaseId === spec.candidate && offer.delivery.mode === spec.mode;
-      return accepted;
-    },
-    confirmImmediate: async () => false, showFailure: message => errors.push(message), noUpgrade: () => errors.push('Expected a real upgrade offer'), refresh() {},
+    if (installerTerminal(event.terminal)) text = (text + event.data).slice(-256 * 1024).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replaceAll('\r', '');
   });
   try {
-    const observedBefore = await control.inspect();
+    const observedBefore = await inspect();
     assert.equal(observedBefore.status, spec.phase === 'install' ? 'missing' : 'ready');
-    if (spec.phase === 'upgrade') assert.equal(observedBefore.selected?.releaseId, spec.previous);
-    await vscode.commands.executeCommand(prefix + 'insrc.daemon.' + spec.phase);
-    const tty = terminal, operationId = actions.operationId();
-    assert.ok(tty && operationId, errors.join('\n'));
+    if (spec.phase === 'upgrade') {
+      assert.equal(observedBefore.selected?.releaseId, spec.previous);
+      assert.equal(observedBefore.daemon?.endpoint.address, spec.endpoint);
+    }
+    await extension.activate();
+    const action = vscode.commands.executeCommand('insrc.daemon.' + spec.phase);
+    if (spec.phase === 'upgrade') {
+      let nextAttempt = 0;
+      await sleepUntil(async () => {
+        const opened = vscode.window.terminals.find(installerTerminal);
+        if (opened) return opened;
+        if (performance.now() >= nextAttempt) {
+          nextAttempt = performance.now() + 1_000;
+          await vscode.commands.executeCommand('notifications.focusLastToast');
+          await vscode.commands.executeCommand('notification.acceptPrimaryAction');
+        }
+        return undefined;
+      }, 'The installed extension did not open a native terminal from its upgrade notification');
+    }
+    await action;
+    const tty = terminal = await sleepUntil(() => vscode.window.terminals.find(installerTerminal), 'The installed extension did not create its native terminal');
     const delivery: Array<[RegExp, string]> = spec.mode === 'bundle'
       ? [[/GitHub repository/, 'insors-ai/insrc'], [/Release channel/, 'stable']]
       : [[/Source repository URL:/, spec.source.repository], [/Source branch:/, spec.source.branch]];
+    const literal = (value: string) => value.replace(/[.*+?^$${}()|[\]\\]/g, '\\$&');
     const answers: Array<[RegExp, string]> = spec.phase === 'upgrade'
-      ? [[/Upgrade [^\n]+ to [^\n]+\? \[y\/N\]/, 'yes']]
+      ? [[new RegExp('Upgrade ' + literal(spec.previous) + ' to ' + literal(spec.candidate) + '\\? \\[y/N\\]'), 'yes']]
       : [[/Delivery mode: bundle or dev/, spec.mode], ...delivery];
     let cursor = 0;
     const reply = async (prompt: RegExp, answer: string) => {
@@ -91,21 +97,22 @@ export async function run() {
     await reply(confirm, 'yes');
     await sleepUntil(() => /Daemon.{0,80}Repos.{0,80}Workflows/s.test(text), 'The original native terminal did not display the installed TUI');
     const observation = await sleepUntil(async () => {
-      const value = await control.inspect({ operationId });
-      return value.status === 'ready' && value.selected?.releaseId === spec.candidate && value.daemon?.instanceId ? value : undefined;
+      const value = await inspect();
+      return value.status === 'ready' && value.selected?.releaseId === spec.candidate && value.daemon?.instanceId
+        && value.daemon.endpoint.address === spec.endpoint && value.last?.phase === 'ready'
+        && value.last.operationId !== observedBefore.last?.operationId ? value : undefined;
     }, 'The installed manager did not report the exact active release');
     tty.sendText('q', false);
-    if (spec.phase === 'upgrade') assert.equal(accepted, true);
-    writeFileSync(spec.output, JSON.stringify({ ok: true, operationId, packageVersion: spec.packageVersion, scriptSha256: spec.scriptSha256,
+    assert.equal(scriptDigest(), spec.scriptSha256);
+    writeFileSync(spec.output, JSON.stringify({ ok: true, operationId: observation.last?.operationId,
+      packageVersion: extension.packageJSON.version, scriptSha256: scriptDigest(),
       endpoint: spec.endpoint, selected: observation.selected, daemon: observation.daemon, sawTui: true, consent: true, terminal: text }) + '\n', { flag: 'wx', mode: 0o600 });
   } catch (error) {
     writeFileSync(spec.output, JSON.stringify({ ok: false, terminal: text,
       error: error instanceof Error ? error.message : String(error) }) + '\n', { flag: 'wx', mode: 0o600 });
     throw error;
   } finally {
-    actions.dispose();
     terminalData.dispose();
-    subscriptions.forEach(item => item.dispose());
     terminal?.dispose();
   }
 }

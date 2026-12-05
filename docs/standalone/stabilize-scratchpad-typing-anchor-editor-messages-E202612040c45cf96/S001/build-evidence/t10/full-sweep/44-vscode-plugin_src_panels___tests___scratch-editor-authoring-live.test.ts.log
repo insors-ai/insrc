@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch real native rich authoring explicit Send picker and note actions
+ok 1 - scratch real native rich authoring explicit Send picker and note actions # SKIP
+  ---
+  duration_ms: 0.406655
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 132.47956

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release
+ok 1 - ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release
+  ---
+  duration_ms: 97.627918
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: independent origins duplicates and exact current coverage preserve newer frames
+ok 2 - ScratchJournalRecovery: independent origins duplicates and exact current coverage preserve newer frames
+  ---
+  duration_ms: 41.862206
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: failed publication never returns receipt and retains the last available contiguous record
+ok 3 - ScratchJournalRecovery: failed publication never returns receipt and retains the last available contiguous record
+  ---
+  duration_ms: 35.328588
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader
+ok 4 - ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader
+  ---
+  duration_ms: 38.4951
+  type: 'test'
+  ...
+# Subtest: ScratchPendingJournalBounds: persisted admission refuses oversized step counts and epoch bytes without mutating the durable head
+ok 5 - ScratchPendingJournalBounds: persisted admission refuses oversized step counts and epoch bytes without mutating the durable head
+  ---
+  duration_ms: 338.554765
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: private roots and no-follow immutable targets refuse unsafe publication
+ok 6 - ScratchJournalRecovery: private roots and no-follow immutable targets refuse unsafe publication
+  ---
+  duration_ms: 3.764333
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 684.030377

@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: upstream-unadapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+ok 1 - upstream-unadapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle # SKIP
+  ---
+  duration_ms: 0.365639
+  type: 'test'
+  ...
+# Subtest: upstream-adapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+ok 2 - upstream-adapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle # SKIP
+  ---
+  duration_ms: 0.088184
+  type: 'test'
+  ...
+# Subtest: downstream-adapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle
+ok 3 - downstream-adapted: fixed public code focus compatibility preserves source selection callback styling and lifecycle # SKIP
+  ---
+  duration_ms: 0.040485
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 0
+# duration_ms 135.431945

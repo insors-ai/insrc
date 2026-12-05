@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch recorded native full-bound keystroke render and acknowledgement performance
+ok 1 - scratch recorded native full-bound keystroke render and acknowledgement performance # SKIP
+  ---
+  duration_ms: 0.478408
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 132.092531

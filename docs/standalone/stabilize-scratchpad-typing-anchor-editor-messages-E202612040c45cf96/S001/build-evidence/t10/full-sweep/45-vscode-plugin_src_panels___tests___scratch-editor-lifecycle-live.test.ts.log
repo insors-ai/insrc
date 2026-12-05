@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch real VS Code lifecycle multipane second-window conflicts and delayed-close restart recovery
+ok 1 - scratch real VS Code lifecycle multipane second-window conflicts and delayed-close restart recovery # SKIP
+  ---
+  duration_ms: 0.424238
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 131.200714

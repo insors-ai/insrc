@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: pinned component admission binds clean installed bytes and rejects drift without repair
+    # Subtest: changed archive
+    ok 1 - changed archive
+      ---
+      duration_ms: 122.335406
+      type: 'test'
+      ...
+    # Subtest: changed patch
+    ok 2 - changed patch
+      ---
+      duration_ms: 117.869059
+      type: 'test'
+      ...
+    # Subtest: missing provenance
+    ok 3 - missing provenance
+      ---
+      duration_ms: 114.350362
+      type: 'test'
+      ...
+    # Subtest: changed ESM
+    ok 4 - changed ESM
+      ---
+      duration_ms: 132.584635
+      type: 'test'
+      ...
+    # Subtest: changed recipe
+    ok 5 - changed recipe
+      ---
+      duration_ms: 116.096316
+      type: 'test'
+      ...
+    # Subtest: changed source
+    ok 6 - changed source
+      ---
+      duration_ms: 131.634019
+      type: 'test'
+      ...
+    # Subtest: stale published map
+    ok 7 - stale published map
+      ---
+      duration_ms: 135.249396
+      type: 'test'
+      ...
+    # Subtest: duplicate CM identity
+    ok 8 - duplicate CM identity
+      ---
+      duration_ms: 127.454084
+      type: 'test'
+      ...
+    # Subtest: shared install symlink
+    ok 9 - shared install symlink
+      ---
+      duration_ms: 114.917596
+      type: 'test'
+      ...
+    # Subtest: wrong locked integrity
+    ok 10 - wrong locked integrity
+      ---
+      duration_ms: 118.244155
+      type: 'test'
+      ...
+    1..10
+ok 1 - pinned component admission binds clean installed bytes and rejects drift without repair
+  ---
+  duration_ms: 1341.242284
+  type: 'test'
+  ...
+# Subtest: actual editor and worker bundles bind dependency inputs, output bytes and retained license
+ok 2 - actual editor and worker bundles bind dependency inputs, output bytes and retained license
+  ---
+  duration_ms: 364.907529
+  type: 'test'
+  ...
+# Subtest: backend preparation stays independent of plugin installs while editor readers fail closed
+ok 3 - backend preparation stays independent of plugin installs while editor readers fail closed
+  ---
+  duration_ms: 82.865475
+  type: 'test'
+  ...
+1..3
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1903.437363

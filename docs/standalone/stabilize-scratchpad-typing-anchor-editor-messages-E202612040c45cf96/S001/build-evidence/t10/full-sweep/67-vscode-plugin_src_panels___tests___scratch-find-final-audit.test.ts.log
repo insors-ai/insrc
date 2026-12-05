@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: final eleven-task audit binds unique named coverage current qualification and disclosed human exception
+not ok 1 - final eleven-task audit binds unique named coverage current qualification and disclosed human exception
+  ---
+  duration_ms: 8.755153
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts:1:709'
+  failureType: 'testCodeFailure'
+  error: |-
+    frozen qualification source vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts
+    + actual - expected
+    
+    + '5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7'
+    - '403cfdbccd97c2d0602c4d1d095e837e111c8c2b756f1bfa7b287370f860519f'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '403cfdbccd97c2d0602c4d1d095e837e111c8c2b756f1bfa7b287370f860519f'
+  actual: '5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts:47:59)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.762337

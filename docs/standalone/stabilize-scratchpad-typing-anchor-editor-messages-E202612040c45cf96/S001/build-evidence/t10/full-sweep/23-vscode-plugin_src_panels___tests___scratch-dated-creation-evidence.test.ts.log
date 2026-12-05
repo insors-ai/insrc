@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: dated creation native evidence binds current source and raw worker bytes to separate native history
+not ok 1 - dated creation native evidence binds current source and raw worker bytes to separate native history
+  ---
+  duration_ms: 3.930402
+  type: 'test'
+  location: '/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts:1:703'
+  failureType: 'testCodeFailure'
+  error: |-
+    Native qualification stale: vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-browser.ts
+    + actual - expected
+    
+    + '787ad27d30a3af94b026193ea61e8b9646a6a7c89977fa4c8a462f1085451cb8'
+    - 'aba9e679cbc2162fc8d5e648848328593834cbf2ed80b7f2f5d8a620131b2402'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'aba9e679cbc2162fc8d5e648848328593834cbf2ed80b7f2f5d8a620131b2402'
+  actual: '787ad27d30a3af94b026193ea61e8b9646a6a7c89977fa4c8a462f1085451cb8'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/.insrc/scratch-typing-qual-gutggcuq/vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts:24:71)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124.12481

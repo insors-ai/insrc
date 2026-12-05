@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: ScratchDateLabelFormat: exact English labels preserve original wall time across host timezones
+ok 1 - ScratchDateLabelFormat: exact English labels preserve original wall time across host timezones
+  ---
+  duration_ms: 0.900663
+  type: 'test'
+  ...
+# Subtest: ScratchDateLabelFormat: reuse canonical grammar and reject invalid calendar precision and offsets
+ok 2 - ScratchDateLabelFormat: reuse canonical grammar and reject invalid calendar precision and offsets
+  ---
+  duration_ms: 0.097801
+  type: 'test'
+  ...
+# Subtest: ScratchDateLabelProjection: exact immutable header ownership leaves configured source unchanged
+ok 3 - ScratchDateLabelProjection: exact immutable header ownership leaves configured source unchanged
+  ---
+  duration_ms: 25.201705
+  type: 'test'
+  ...
+# Subtest: ScratchDateLabelProjection: duplicate visible minutes stay distinct and literal examples stay literal
+ok 4 - ScratchDateLabelProjection: duplicate visible minutes stay distinct and literal examples stay literal
+  ---
+  duration_ms: 2.513028
+  type: 'test'
+  ...
+# Subtest: ScratchDateLabelProjection: cancellation stale shapes and invalid ownership never publish labels
+ok 5 - ScratchDateLabelProjection: cancellation stale shapes and invalid ownership never publish labels
+  ---
+  duration_ms: 14.205509
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 540.734604

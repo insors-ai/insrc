@@ -1,0 +1,18 @@
+TAP version 13
+# (node:1032326) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Captured Save Send Undo Redo lock barriers and native Save reentrancy
+ok 1 - Captured Save Send Undo Redo lock barriers and native Save reentrancy
+  ---
+  duration_ms: 1.871166
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.256855

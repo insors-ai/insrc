@@ -1,0 +1,274 @@
+TAP version 13
+# Subtest: scratch native adapter drains captured save and routes undo redo to the exact active custom document
+ok 1 - scratch native adapter drains captured save and routes undo redo to the exact active custom document
+  ---
+  duration_ms: 169.959965
+  type: 'test'
+  ...
+# Subtest: scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft
+ok 2 - scratch native adapter awaits asynchronous receipt delivery and retains a dropped draft
+  ---
+  duration_ms: 17.583804
+  type: 'test'
+  ...
+# Subtest: scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work
+ok 3 - scratch native adapter rejects unrelated URIs and disposes listeners without cancelling accepted work
+  ---
+  duration_ms: 102.657261
+  type: 'test'
+  ...
+# Subtest: scratch native save hook drains pending source and idle external changes broadcast without edits
+ok 4 - scratch native save hook drains pending source and idle external changes broadcast without edits
+  ---
+  duration_ms: 126.911768
+  type: 'test'
+  ...
+# Subtest: scratch editor HTML accepts the production nonce and only a bounded opaque pane session
+ok 5 - scratch editor HTML accepts the production nonce and only a bounded opaque pane session
+  ---
+  duration_ms: 0.25255
+  type: 'test'
+  ...
+# Subtest: scratch native adapter refuses commands when source changes during asynchronous validation
+ok 6 - scratch native adapter refuses commands when source changes during asynchronous validation
+  ---
+  duration_ms: 19.01837
+  type: 'test'
+  ...
+# Subtest: scratch native adapter requires a matching renderer focus acknowledgement before Undo
+ok 7 - scratch native adapter requires a matching renderer focus acknowledgement before Undo
+  ---
+  duration_ms: 18.64695
+  type: 'test'
+  ...
+# Subtest: scratch native adapter drains pending edits before both Undo and Redo
+ok 8 - scratch native adapter drains pending edits before both Undo and Redo
+  ---
+  duration_ms: 266.792436
+  type: 'test'
+  ...
+# Subtest: scratch native adapter rejects a waiting resolve when shutdown starts
+ok 9 - scratch native adapter rejects a waiting resolve when shutdown starts
+  ---
+  duration_ms: 125.793911
+  type: 'test'
+  ...
+# Subtest: scratch native selection Send drains its captured draft and inserts once despite duplicate messages
+ok 10 - scratch native selection Send drains its captured draft and inserts once despite duplicate messages
+  ---
+  duration_ms: 144.367594
+  type: 'test'
+  ...
+# Subtest: scratch native selection refuses external source changes before Send and during chat readiness
+ok 11 - scratch native selection refuses external source changes before Send and during chat readiness
+  ---
+  duration_ms: 121.627781
+  type: 'test'
+  ...
+# Subtest: scratch native selection refuses newer typing or pane disposal during chat readiness
+ok 12 - scratch native selection refuses newer typing or pane disposal during chat readiness
+  ---
+  duration_ms: 34.825453
+  type: 'test'
+  ...
+# Subtest: scratch native selection bounds concurrent requests and reports dropped confirmation without resending
+ok 13 - scratch native selection bounds concurrent requests and reports dropped confirmation without resending
+  ---
+  duration_ms: 39.853774
+  type: 'test'
+  ...
+# Subtest: scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads
+ok 14 - scratch native assets persist portable bytes correlate failure cancellation and forbid locked uploads
+  ---
+  duration_ms: 26.39934
+  type: 'test'
+  ...
+# Subtest: scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure
+ok 15 - scratch native deletion closes only exact URI tabs across groups before guarded unlink and isolates refresh failure
+  ---
+  duration_ms: 6.639254
+  type: 'test'
+  ...
+# Subtest: scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink
+ok 16 - scratch native deletion cancels dirty pending recovery unconfirmed panes and close cancellation without unlink
+  ---
+  duration_ms: 2170.732973
+  type: 'test'
+  ...
+# Subtest: scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure
+ok 17 - scratch native deletion excludes reopen until close settles and attempts reopen on unlink failure
+  ---
+  duration_ms: 44.31419
+  type: 'test'
+  ...
+# Subtest: scratch save refresh admission is exact URI scoped and activation owns one disposable save listener
+ok 18 - scratch save refresh admission is exact URI scoped and activation owns one disposable save listener
+  ---
+  duration_ms: 1.681002
+  type: 'test'
+  ...
+# Subtest: scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file
+ok 19 - scratch native open awaits renderer initialization and reports failed or disposed initialization without changing the file
+  ---
+  duration_ms: 102.108701
+  type: 'test'
+  ...
+# Subtest: scratch rich-editor off path explicitly opens the same native file in the text editor
+ok 20 - scratch rich-editor off path explicitly opens the same native file in the text editor
+  ---
+  duration_ms: 1.543056
+  type: 'test'
+  ...
+# Subtest: scratch initialization failure offers explicit same-file text fallback and never auto-opens it
+ok 21 - scratch initialization failure offers explicit same-file text fallback and never auto-opens it
+  ---
+  duration_ms: 67.338001
+  type: 'test'
+  ...
+# Subtest: scratch native duplicate deletion requests share one close unlink and refresh operation
+ok 22 - scratch native duplicate deletion requests share one close unlink and refresh operation
+  ---
+  duration_ms: 17.46272
+  type: 'test'
+  ...
+# Subtest: scratch native locked panes refuse Undo Redo including a lock acquired during command drain
+ok 23 - scratch native locked panes refuse Undo Redo including a lock acquired during command drain
+  ---
+  duration_ms: 28.543924
+  type: 'test'
+  ...
+# Subtest: scratch native Save flush is bounded and explicit Save never re-enters its own queue
+ok 24 - scratch native Save flush is bounded and explicit Save never re-enters its own queue
+  ---
+  duration_ms: 1009.995023
+  type: 'test'
+  ...
+# Subtest: scratch native Save flush can promote the captured pending draft without entering the command queue
+ok 25 - scratch native Save flush can promote the captured pending draft without entering the command queue
+  ---
+  duration_ms: 98.168432
+  type: 'test'
+  ...
+# Subtest: scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock
+ok 26 - scratch native captured lock keeps admission permitted until acknowledgement and cancels without a late lock
+  ---
+  duration_ms: 213.468959
+  type: 'test'
+  ...
+# Subtest: scratch lock requests are idempotent while pending and stale replay never changes the preference
+ok 27 - scratch lock requests are idempotent while pending and stale replay never changes the preference
+  ---
+  duration_ms: 111.099944
+  type: 'test'
+  ...
+# Subtest: scratch lock cancellation restores provisional preference before a later request commits
+ok 28 - scratch lock cancellation restores provisional preference before a later request commits
+  ---
+  duration_ms: 17.56008
+  type: 'test'
+  ...
+# Subtest: scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation
+ok 29 - scratch lost lock confirmation resynchronizes the actual committed mode and delayed original cannot execute after cancellation
+  ---
+  duration_ms: 17.628487
+  type: 'test'
+  ...
+# Subtest: scratch lock preference rollback also covers source changes and close during persistence
+ok 30 - scratch lock preference rollback also covers source changes and close during persistence
+  ---
+  duration_ms: 39.460474
+  type: 'test'
+  ...
+# Subtest: scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree
+ok 31 - scratch reopening uses the exact active initialized pane when tab-group and panel columns disagree
+  ---
+  duration_ms: 17.982685
+  type: 'test'
+  ...
+# Subtest: scratch reopening waits for active exact-document identity and preserves pinned-session disposal
+ok 32 - scratch reopening waits for active exact-document identity and preserves pinned-session disposal
+  ---
+  duration_ms: 226.016418
+  type: 'test'
+  ...
+# Subtest: scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless
+ok 33 - scratch same-panel renderer restart rotates host session and rejects old messages while duplicate readiness is harmless
+  ---
+  duration_ms: 122.548843
+  type: 'test'
+  ...
+# Subtest: scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence
+ok 34 - scratch same-panel renderer restart retains the old pending draft and gives the new renderer an independent sequence
+  ---
+  duration_ms: 124.218083
+  type: 'test'
+  ...
+# Subtest: scratch same-panel renderer restart drains accepted native work before its new canonical snapshot
+ok 35 - scratch same-panel renderer restart drains accepted native work before its new canonical snapshot
+  ---
+  duration_ms: 147.473263
+  type: 'test'
+  ...
+# Subtest: scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains
+ok 36 - scratch disposing the physical panel during renderer restart cannot attach a replacement after accepted work drains
+  ---
+  duration_ms: 126.325648
+  type: 'test'
+  ...
+# Subtest: scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes
+ok 37 - scratch native fallback refuses pending drafts after recovery failure across direct disabled and failure-notice routes
+  ---
+  duration_ms: 19.805141
+  type: 'test'
+  ...
+# Subtest: scratch native fallback also refuses a durable but unapplied draft
+ok 38 - scratch native fallback also refuses a durable but unapplied draft
+  ---
+  duration_ms: 17.961466
+  type: 'test'
+  ...
+# Subtest: scratch open readiness ignores stale hidden text-editor state without granting Undo authority
+ok 39 - scratch open readiness ignores stale hidden text-editor state without granting Undo authority
+  ---
+  duration_ms: 16.888232
+  type: 'test'
+  ...
+# Subtest: native adapter negotiates journal capture only on explicit worker readiness and routes reserved checkpoints through native proof
+ok 40 - native adapter negotiates journal capture only on explicit worker readiness and routes reserved checkpoints through native proof
+  ---
+  duration_ms: 123.652793
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records
+ok 41 - ScratchJournalRecovery: native reopened journal recovery opens only an explicit untitled copy and retains source and records
+  ---
+  duration_ms: 42.3603
+  type: 'test'
+  ...
+# Subtest: native deletion remains blocked by durable uncompiled journal edits after pane disposal
+ok 42 - native deletion remains blocked by durable uncompiled journal edits after pane disposal
+  ---
+  duration_ms: 134.931185
+  type: 'test'
+  ...
+# Subtest: ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged
+ok 43 - ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged
+  ---
+  duration_ms: 123.147735
+  type: 'test'
+  ...
+# Subtest: ScratchJournalRecovery: text fallback rechecks pending frames and source changes after awaited journal discovery
+ok 44 - ScratchJournalRecovery: text fallback rechecks pending frames and source changes after awaited journal discovery
+  ---
+  duration_ms: 268.704197
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6821.061848

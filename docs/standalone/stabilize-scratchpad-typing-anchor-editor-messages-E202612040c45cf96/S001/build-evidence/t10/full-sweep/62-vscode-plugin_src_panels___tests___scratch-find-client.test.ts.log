@@ -1,0 +1,42 @@
+TAP version 13
+# (node:1041250) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Find session fences live Docs queries navigation worker lifetimes timeout Retry and close
+ok 1 - Find session fences live Docs queries navigation worker lifetimes timeout Retry and close
+  ---
+  duration_ms: 4.36543
+  type: 'test'
+  ...
+# Subtest: ScratchMappedTypingPresentation: Find invalidates immediately and resumes only on shared idle or explicit query and navigation
+ok 2 - ScratchMappedTypingPresentation: Find invalidates immediately and resumes only on shared idle or explicit query and navigation
+  ---
+  duration_ms: 1.657038
+  type: 'test'
+  ...
+# Subtest: Find client rejects stale identities and creation failures with independent pane ownership
+ok 3 - Find client rejects stale identities and creation failures with independent pane ownership
+  ---
+  duration_ms: 0.583023
+  type: 'test'
+  ...
+# Subtest: fixed packaged Find worker boots under production CSP and releases its own resources
+ok 4 - fixed packaged Find worker boots under production CSP and releases its own resources
+  ---
+  duration_ms: 1113.788915
+  type: 'test'
+  ...
+# Subtest: source edits and note interaction retain complete Find counts without stealing scrolling
+ok 5 - source edits and note interaction retain complete Find counts without stealing scrolling
+  ---
+  duration_ms: 0.713255
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1269.959004

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs
+ok 1 - compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs
+  ---
+  duration_ms: 18.114901
+  type: 'test'
+  ...
+# Subtest: compiler rejects wrong bases unsupported steps and worker failure without an apply authorization
+ok 2 - compiler rejects wrong bases unsupported steps and worker failure without an apply authorization
+  ---
+  duration_ms: 4.374747
+  type: 'test'
+  ...
+# Subtest: compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work
+ok 3 - compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work
+  ---
+  duration_ms: 15.742594
+  type: 'test'
+  ...
+# Subtest: compiler disposal during an awaiting epoch open does not leave a control promise or timer behind
+ok 4 - compiler disposal during an awaiting epoch open does not leave a control promise or timer behind
+  ---
+  duration_ms: 0.762106
+  type: 'test'
+  ...
+# Subtest: compiler recovers an exact maximum-size journal frame without enlarging its payload bound
+ok 5 - compiler recovers an exact maximum-size journal frame without enlarging its payload bound
+  ---
+  duration_ms: 78.280437
+  type: 'test'
+  ...
+# Subtest: durable recovery refuses missing duplicate and unacknowledged tails before starting replay
+ok 6 - durable recovery refuses missing duplicate and unacknowledged tails before starting replay
+  ---
+  duration_ms: 6.559064
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 592.646758

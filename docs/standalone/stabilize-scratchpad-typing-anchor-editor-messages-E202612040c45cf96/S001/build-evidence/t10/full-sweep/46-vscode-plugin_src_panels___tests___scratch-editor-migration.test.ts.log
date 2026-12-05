@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: scratch migration removes every legacy document channel consumer and retains six chat intents with rich default
+ok 1 - scratch migration removes every legacy document channel consumer and retains six chat intents with rich default
+  ---
+  duration_ms: 3.806932
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.671598

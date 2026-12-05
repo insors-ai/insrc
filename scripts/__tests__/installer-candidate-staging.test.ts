@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { createWriteStream } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, mkdtemp, readdir, readFile, realpath, rm, rmdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { test, type TestContext } from 'node:test';
 import { ZipFile } from 'yazl';
-import { privateRuntimeIdentity } from '../../src/installer/runtime-policy.js';
+import { privateRuntimeIdentity, runtimePolicy } from '../../src/installer/runtime-policy.js';
 import { digest, parseReleaseDescriptor } from '../../src/installer/release-descriptor.js';
 import { migrationPublicationEntries } from '../../src/installer/migration-control.js';
 import type { Target } from '../../src/installer/contracts.js';
@@ -14,8 +14,9 @@ import { readQualifiedInstallerAssets, stageVsCodeInstallerAssets, verifyVsCodeI
 import { stageJetBrainsInstallerAssets, verifyJetBrainsInstallerZip } from '../../jetbrains-plugin/scripts/installer-package.js';
 import { readInstallerAssets, installerAssetNames, isInstallerTarget } from '../../vscode-plugin/src/installer-assets.js';
 import { createRun } from '../test-harness/context.mjs';
-import { assemblePrivateInstallerContent, collectProductionPayload } from '../package-installer.mjs';
-import { commitPrivateStage } from '../stage-installer-candidate.mjs';
+import { processScope } from '../test-harness/process.mjs';
+import { assemblePrivateInstallerContent, bundleControlEntrypoint, collectProductionPayload } from '../package-installer.mjs';
+import { commitPrivateStage, finishPrivateCandidate, stageCandidateIdePackages } from '../stage-installer-candidate.mjs';
 
 async function zip(path: string, files: Record<string, Buffer>) {
   const archive = new ZipFile();
@@ -28,13 +29,11 @@ async function zip(path: string, files: Record<string, Buffer>) {
 async function fixture(t: TestContext) {
   const root = await mkdtemp(join(await realpath(tmpdir()), 'insrc-private-stage-'));
   const run = createRun(root, { mode: 'build' });
+  const scope = processScope(run);
   t.after(async () => {
-    try {
-      run.transition('draining');
-      run.release({ confirmedClosed: true });
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
+    run.transition('draining');
+    run.release({ confirmedClosed: await scope.drain() });
+    await rm(root, { recursive: true, force: true });
   });
   const host = process.platform + '-' + process.arch;
   if (!isInstallerTarget(host)) throw new Error('Staging fixture needs a supported native target');
@@ -52,19 +51,24 @@ async function fixture(t: TestContext) {
     await copyFile(name, output);
   }
   await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'private-candidate-fixture', type: 'module', version: '1.0.0' }));
-  const bootstrap = Buffer.from('export {};');
   const native = await readFile('out/installer/native/control.node');
-  const bootstrapInput = join(root, 'bootstrap.mjs'), nativeInput = join(root, 'control.node');
-  await writeFile(bootstrapInput, bootstrap);
+  const esbuild = 'node_modules/@esbuild/' + host + '/bin/esbuild';
+  await mkdir(dirname(join(root, esbuild)), { recursive: true });
+  await copyFile(esbuild, join(root, esbuild));
+  const bootstrapInput = join(root, 'bootstrap.mjs'), managerInput = join(root, 'manager.mjs');
+  const nativeInput = join(root, 'control.node');
+  await bundleControlEntrypoint(run, scope, resolve('out/installer/terminal-entry.js'), bootstrapInput, target);
+  await bundleControlEntrypoint(run, scope, resolve('out/installer/manager-entry.js'), managerInput, target);
+  const bootstrap = await readFile(bootstrapInput);
   await writeFile(nativeInput, native);
   const files = collectProductionPayload(root);
-  files.set('manager.mjs', { bytes: bootstrap, mode: 0o644, source: bootstrapInput });
+  files.set('manager.mjs', { bytes: await readFile(managerInput), mode: 0o644, source: managerInput });
   files.set('bootstrap.mjs', { bytes: bootstrap, mode: 0o644, source: bootstrapInput });
   files.set('native/control.node', { bytes: native, mode: 0o755, source: nativeInput });
   const release = join(root, 'candidate');
   const content = await assemblePrivateInstallerContent(run, {
     files, directory: release, manifest, baseUrl: 'https://example.invalid/insrc',
-    bootstrap, native, generatedInputs: [bootstrapInput, nativeInput],
+    bootstrap, native, generatedInputs: [bootstrapInput, managerInput, nativeInput],
   });
   return { root, run, release, content, files, host, target };
 }
@@ -81,51 +85,93 @@ test('private-native-stage-uses-production-artifacts-without-publication-output'
   assert.throws(() => parseReleaseDescriptor(content, { target }), /unqualified/);
   assert.throws(() => readQualifiedInstallerAssets(release, host), /qualified release/);
   const final = join(root, 'private-stage');
+  await chmod(root, 0o755);
+  await assert.rejects(commitPrivateStage(run, release, final), /owned and accessible only/);
+  await chmod(root, 0o700);
+  await mkdir(final, { mode: 0o700 });
+  await assert.rejects(commitPrivateStage(run, release, final), { code: 'candidate-exists' });
+  assert.deepEqual(await readdir(final), []);
+  await rmdir(final);
   await commitPrivateStage(run, release, final);
-  await assert.rejects(commitPrivateStage(run, release, final), /already exists/);
   assert.equal(content.payload.sha256, digest(await readFile(join(final, 'payload.zip'))));
 });
 
 test('private-staging-uses-canonical-script-and-ide-package-bytes', async t => {
-  const { root, run, release, host } = await fixture(t);
+  const { root, run, release, content, host, target } = await fixture(t);
   const files = readInstallerAssets(release);
-  const env = Object.fromEntries(['INSRC_TEST_ROOT', 'INSRC_TEST_RUN_ID'].map(key => [key, process.env[key]]));
+  const saved = Object.fromEntries(['INSRC_TEST_ROOT', 'INSRC_TEST_RUN_ID'].map(key => [key, process.env[key]]));
   t.after(() => {
-    for (const [key, value] of Object.entries(env)) {
+    for (const [key, value] of Object.entries(saved)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
   });
-  process.env['INSRC_TEST_ROOT'] = run.root;
-  process.env['INSRC_TEST_RUN_ID'] = run.runId;
-  await writeFile(join(run.workspace, 'private-installer-assets.json'), JSON.stringify({
-    schemaVersion: 1, runId: run.runId, directory: release, target: host,
-    sha256: Object.fromEntries(installerAssetNames.map(name => [name, digest(files[name])])),
-  }), { flag: 'wx', mode: 0o600 });
-
-  const extensionRoot = join(root, 'vscode-plugin'), resources = join(root, 'jetbrains-resources');
-  stageVsCodeInstallerAssets(extensionRoot, release, host, true);
-  stageJetBrainsInstallerAssets(resources, release, host, true);
-  const vsixEntries: Record<string, Buffer> = {
-    'extension.vsixmanifest': Buffer.from('<PackageManifest><Metadata><Identity Id="insrc-vscode" TargetPlatform="' + host + '" /></Metadata></PackageManifest>'),
+  const extension = join(root, 'vscode-plugin'), jetbrains = join(root, 'jetbrains-plugin');
+  const version = '0.5.0';
+  await mkdir(extension);
+  await mkdir(join(jetbrains, 'build/distributions'), { recursive: true });
+  const pkg = JSON.stringify({ name: 'insrc-vscode', publisher: 'insors', version });
+  await writeFile(join(extension, 'package.json'), pkg);
+  await writeFile(join(jetbrains, 'gradle.properties'), 'pluginVersion = ' + version + '\n');
+  const vsix = join(release, 'insrc.vsix');
+  const jetbrainsZip = join(jetbrains, 'build/distributions', 'insrc-jetbrains-' + version + '.zip');
+  const log = join(run.workspace, 'packaging.log');
+  const calls: string[] = [];
+  // Substitute archive production at the external build-tool boundary. The
+  // publisher's real staging, lease checks and both archive readers still run.
+  const packageTool = {
+    async start(command: string, args: string[], options: { env: NodeJS.ProcessEnv; cwd: string }) {
+      const commandRole = args[1] === '--version' ? 'npm-version' : args[2];
+      assert.equal(options.env['INSRC_INSTALLER_CANDIDATE'], '1');
+      assert.equal(options.env['INSRC_INSTALLER_ASSETS'], release);
+      assert.equal(options.env['INSRC_INSTALLER_TARGET'], host);
+      process.env['INSRC_TEST_ROOT'] = options.env['INSRC_TEST_ROOT'];
+      process.env['INSRC_TEST_RUN_ID'] = options.env['INSRC_TEST_RUN_ID'];
+      if (commandRole === 'npm-version') {
+        calls.push(commandRole);
+        await writeFile(log, runtimePolicy.npmVersion + '\n');
+      } else if (commandRole === 'package') {
+        calls.push('vsce-package');
+        assert.equal(options.cwd, extension);
+        assert.deepEqual(args.slice(3), ['--', '--target', host, '--out', vsix]);
+        stageVsCodeInstallerAssets(extension, release, host, true);
+        const packaged: Record<string, Buffer> = {
+          'extension.vsixmanifest': Buffer.from('<PackageManifest><Metadata><Identity Id="insrc-vscode" Publisher="insors" Version="' + version + '" TargetPlatform="' + host + '" /></Metadata></PackageManifest>'),
+          'extension/package.json': Buffer.from(pkg),
+        };
+        for (const name of installerAssetNames) packaged['extension/assets/installer/' + name] = await readFile(join(extension, 'assets/installer', name));
+        await zip(vsix, packaged);
+      } else if (commandRole === 'verify-installer-vsix') {
+        calls.push('verify-vsix');
+        await verifyVsCodeInstallerVsix(vsix, release, host, true);
+      } else {
+        calls.push('build-plugin');
+        assert.equal(command, join(jetbrains, 'gradlew'));
+        assert.deepEqual(args, ['--no-daemon', 'buildPlugin']);
+        const resources = join(root, 'jetbrains-resources');
+        stageJetBrainsInstallerAssets(resources, release, host, true);
+        const entries: Record<string, Buffer> = {
+          'META-INF/plugin.xml': Buffer.from('<idea-plugin><id>ai.insors.insrc</id><version>' + version + '</version></idea-plugin>'),
+        };
+        for (const name of installerAssetNames) entries['insrc/installer/' + name] = await readFile(join(resources, 'installer', name));
+        const jar = join(root, 'insrc-jetbrains.jar');
+        await zip(jar, entries);
+        await zip(jetbrainsZip, { ['insrc-jetbrains/lib/insrc-jetbrains-' + version + '.jar']: await readFile(jar) });
+        await verifyJetBrainsInstallerZip(jetbrainsZip, release, host, true);
+      }
+      return { code: 0, log };
+    },
   };
-  const jarEntries: Record<string, Buffer> = {};
-  for (const name of installerAssetNames) {
-    const vsixAsset = await readFile(join(extensionRoot, 'assets/installer', name));
-    const jetbrainsAsset = await readFile(join(resources, 'installer', name));
-    assert.deepEqual(vsixAsset, files[name]);
-    assert.deepEqual(jetbrainsAsset, files[name]);
-    vsixEntries['extension/assets/installer/' + name] = vsixAsset;
-    jarEntries['insrc/installer/' + name] = jetbrainsAsset;
-  }
-  const vsix = join(root, 'extension.vsix'), jar = join(root, 'insrc-jetbrains.jar'), plugin = join(root, 'plugin.zip');
-  await zip(vsix, vsixEntries);
-  await zip(jar, jarEntries);
-  await zip(plugin, { 'insrc-jetbrains/lib/insrc-jetbrains.jar': await readFile(jar) });
-  await verifyVsCodeInstallerVsix(vsix, release, host, true);
-  await verifyJetBrainsInstallerZip(plugin, release, host, true);
+  const versions = await stageCandidateIdePackages(run, packageTool, release, target);
+  assert.deepEqual(calls, ['npm-version', 'vsce-package', 'verify-vsix', 'build-plugin']);
+  assert.deepEqual(versions, { vscode: version, jetbrains: version });
+  const { component } = await finishPrivateCandidate(run, release, { stage: 'predecessor' }, content, versions, process.execPath);
+  assert.ok(component);
+  assert.equal(component.vscode.sha256, digest(await readFile(vsix)));
+  assert.equal(component.jetbrains.sha256, digest(await readFile(jetbrainsZip)));
+  assert.deepEqual(await readFile(join(release, 'install.sh')), files['install.sh']);
   await assert.rejects(verifyVsCodeInstallerVsix(vsix, release, host), /qualified release/);
-  await assert.rejects(verifyJetBrainsInstallerZip(plugin, release, host), /qualified release/);
+  await assert.rejects(verifyJetBrainsInstallerZip(jetbrainsZip, release, host), /qualified release/);
   await writeFile(join(release, 'install.sh'), 'other launcher');
-  assert.throws(() => stageVsCodeInstallerAssets(extensionRoot, release, host, true), /writer admission/);
+  assert.throws(() => stageVsCodeInstallerAssets(extension, release, host, true), /writer admission/);
 });

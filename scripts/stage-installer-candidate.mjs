@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { copyFile, lstat, mkdir, readFile, realpath, rename, rmdir, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { createCandidateInventory, verifyCandidateInventory } from './installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
@@ -7,6 +7,7 @@ import { npmEntrypoint } from './test-harness/build.mjs';
 import { BUNDLE_LIMITS, digest } from '../out/installer/release-descriptor.js';
 import { parseReleaseManifest } from '../out/installer/schemas.js';
 import { runtimePolicy } from '../out/installer/runtime-policy.js';
+import { controlBinding } from '../out/installer/native.js';
 
 const stagedAssets = ['release.json', 'installer-assets.json', 'install.sh'];
 
@@ -14,6 +15,12 @@ export function assertPrivateCandidateWriter(run) {
   run.assertOwner();
   if (run.record.mode !== 'build' || !['preparing', 'mutating'].includes(run.record.phase)
     || run.runtime.version !== 'v' + runtimePolicy.nodeVersion) throw new Error('Private staging requires the pinned native build writer');
+}
+
+export async function assertPrivateCandidateOutput(directory) {
+  if (await realpath(directory) !== directory || !controlBinding().safePath(directory, true, true)) {
+    throw new Error('Private candidate output must be a canonical directory owned and accessible only by its user');
+  }
 }
 
 async function runCommand(run, scope, command, args, cwd, env) {
@@ -41,7 +48,7 @@ export async function stageCandidateIdePackages(run, scope, directory, target) {
   const version = await runCommand(run, scope, node, [npm, '--version'], run.root, env);
   if ((await readFile(version.log, 'utf8')).trim() !== runtimePolicy.npmVersion) throw new Error('Private staging requires the Node release-owned npm');
   const vscodeVersion = JSON.parse(await readFile(join(vscode, 'package.json'), 'utf8')).version;
-  const jetbrainsVersion = /^pluginVersion=([^\r\n]+)$/m.exec(await readFile(join(jetbrains, 'gradle.properties'), 'utf8'))?.[1];
+  const jetbrainsVersion = /^pluginVersion[ \t]*=[ \t]*([^\s]+)[ \t]*\r?$/m.exec(await readFile(join(jetbrains, 'gradle.properties'), 'utf8'))?.[1];
   if (![vscodeVersion, jetbrainsVersion].every(value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(value))) {
     throw new Error('Invalid committed IDE package version');
   }
@@ -118,14 +125,15 @@ export async function finishPrivateCandidate(run, directory, config, content, ve
 
 export async function commitPrivateStage(run, stage, destination) {
   assertPrivateCandidateWriter(run);
-  const reservation = destination + '.writer';
-  await mkdir(reservation, { mode: 0o700 });
+  await assertPrivateCandidateOutput(dirname(destination));
+  await assertPrivateCandidateOutput(stage);
+  const binding = controlBinding();
+  const owner = binding.acquire(join(run.workspace, 'private-candidate-publish.lock'));
   try {
-    const existing = await lstat(destination).catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-    });
-    if (existing) throw new Error('Immutable private installer stage already exists');
     run.assertOwner();
-    await rename(stage, destination);
-  } finally { await rmdir(reservation); }
+    binding.publishDirectory(owner, stage, destination);
+  } finally {
+    try { binding.close(owner); }
+    catch (cause) { throw Object.assign(new Error('Private candidate publication lock closure is uncertain', { cause }), { code: 'resource-close-uncertain' }); }
+  }
 }

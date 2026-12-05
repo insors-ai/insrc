@@ -92,10 +92,11 @@ async function assembleRelease({ files, directory, manifest, baseUrl, bootstrap,
 export const assembleFixtureRelease = options => assembleRelease({ ...options, fixture: true });
 /** Assemble immutable content while the native producer holds its build lease. */
 export async function assemblePrivateInstallerContent(run, options) {
-  const { assertPrivateCandidateWriter } = await import('./stage-installer-candidate.mjs');
+  const { assertPrivateCandidateOutput, assertPrivateCandidateWriter } = await import('./stage-installer-candidate.mjs');
   assertPrivateCandidateWriter(run);
   if (options.manifest.target.os !== process.platform || options.manifest.target.arch !== process.arch
     || options.manifest.target.os === 'win32') throw new Error('Private staging must run on the enabled native target');
+  await assertPrivateCandidateOutput(dirname(options.directory));
   return assembleRelease({ ...options, sourceRoot: run.root, fixture: false, candidate: true });
 }
 /** Actual source provenance survives destination-key renaming. Unknown compressed
@@ -239,6 +240,7 @@ export async function packageInstaller(run, scope, config) {
   mkdirSync(parent, { recursive: true, mode: 0o700 });
   parent = realpathSync(parent);
   for (const input of outputExcluded) if (isContainedPath(join(root, input), parent)) throw new Error('Release output cannot alias source inputs');
+  if (stageCandidate) await stageCandidate.assertPrivateCandidateOutput(parent);
   const stage = join(parent, `.release-${randomUUID()}`); mkdirSync(stage, { mode: 0o700 });
   let runtimeContext, retain = false;
   try {
@@ -279,7 +281,8 @@ export async function packageInstaller(run, scope, config) {
     if (existsSync(final)) throw new Error('Immutable release already exists');
     renameSync(releaseRoot, final); return { directory: final, descriptor };
   } catch (error) {
-    retain = error?.code === 'resource-close-uncertain' || error?.cause?.code === 'resource-close-uncertain' || !!scope.cancellationErrors?.length || !!scope.evidenceErrors?.length;
+    retain = error?.code === 'resource-close-uncertain' || error?.cause?.code === 'resource-close-uncertain'
+      || error?.code === 'candidate-publish-uncertain' || !!scope.cancellationErrors?.length || !!scope.evidenceErrors?.length;
     throw error;
   } finally { if (!retain) { runtimeContext?.cleanup(); rmSync(stage, { recursive: true, force: true }); } }
 }

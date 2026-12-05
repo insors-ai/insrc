@@ -530,7 +530,7 @@ export class ScratchEditorPane {
       this.unlockEntry?.(msg.success && !msg.locked); this.unlockEntry = undefined;
       this.actionFailure = !msg.success; this.status.textContent = msg.message; this.status.setAttribute('role',msg.success ? 'status' : 'alert'); return;
     }
-    const oldBase = this.state.snapshot;
+    const oldBase = this.state.snapshot, wasPending = this.state.hasPending;
     const result = this.state.receive(msg);
     if (result.replace !== undefined) { this.sourceEpoch++; this.datedView.documentReplaced(); }
     // An exact late acknowledgement may make same-file fallback safe. A
@@ -597,7 +597,7 @@ export class ScratchEditorPane {
       });
       await epochReady;
     }
-    if(msg.type==='apply-ack'&&!this.state.hasPending&&!this.failed&&this.compiler){this.typingPending=false;await this.openPendingEpoch();}
+    if(msg.type==='apply-ack'&&wasPending&&!this.state.hasPending&&!this.failed&&this.compiler){this.typingPending=false;await this.openPendingEpoch();}
     if (msg.type === 'receipt' && !this.failed && !this.actionFailure && msg.draftSeq === this.state.draftSeq && this.state.hasPending) this.status.textContent = this.state.phase === 'authorized' ? 'Draft retained; waiting for document update.' : 'Draft retained; waiting for validation.';
     this.flusher.changed();
     if (msg.type === 'apply-ack' && !this.failed && !this.actionFailure && !this.state.hasPending) this.status.textContent = ''; // applied is not saved

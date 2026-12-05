@@ -26,13 +26,13 @@ async function qualify(){
   await writeFile(join(dir,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script type="application/json" id="scratch-compile-probe">'+JSON.stringify(probe).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
   const worker=join(dir,'host.cjs');await writeFile(worker,await scratchHostWorkerBytes());host=createScratchHostValidator(worker);await host.client.ready;
   const source='# Notes\n\n## 2026-12-04\n\n### 2026-12-04T14:50:59.999+05:30\n\nBody paragraph.\n\n```text\ncodeValue\n```\n\n| Name | Value |\n| --- | --- |\n| row | cellValue |\n';
-  let native={version:1,markdown:source},applies=0,holdAcks=false,proofs=0;const messages:ScratchHostToEditor[]=[],held:ScratchHostToEditor[]=[],warnings:string[]=[],posted:ScratchEditorToHost[]=[];
+  let native={version:1,markdown:source},applies=0,holdAcks=false,proofs=0,lastAck:ScratchHostToEditor|undefined;const messages:ScratchHostToEditor[]=[],held:ScratchHostToEditor[]=[],warnings:string[]=[],posted:ScratchEditorToHost[]=[];
   const uri=pathToFileURL(join(dir,'note.md')).href,store=new ScratchRecoveryStore(join(dir,'recovery'),{windowSessionId:'production_window'}),validator=host.client;
   controller=new ScratchDocumentController({read:()=>native,retainDraft:d=>store.retain(uri,d),draftApplied:d=>store.clearApplied(uri,d),validation:validator,
    journal:{documentUri:uri,windowSessionId:'production_window',begin:h=>store.beginJournal(h),append:f=>store.appendJournal(f),release:h=>store.releaseJournal(h),clear:(h,c,owns)=>store.clearAppliedJournal(h,c,owns)},
    admit:(original,draft,base,identity)=>{proofs++;return validator.run({source:original,draft,baseKey:`${base.version}:${base.digest}`,identity});},warn:m=>warnings.push(m),
    applyEdit:async edit=>{applies++;native={version:native.version+1,markdown:native.markdown.slice(0,edit.start)+edit.text+native.markdown.slice(edit.end)};controller!.documentChanged();return true;},});
-  controller.addPane('production_idle',message=>{if(holdAcks&&message.type==='apply-ack')held.push(message);else messages.push(message);},false);
+  controller.addPane('production_idle',message=>{if(message.type==='apply-ack')lastAck=message;if(holdAcks&&message.type==='apply-ack')held.push(message);else messages.push(message);},false);
   const output=await runScratchBrowser(chrome,dir,'scratch-result','',async port=>{
    const act=(selector:string,options:Parameters<typeof nativeBrowserAction>[2])=>nativeBrowserAction(port,selector,options);
    const observe=async(expression:string)=>(await act('body',{mode:'observe',expression})).value;
@@ -59,6 +59,12 @@ async function qualify(){
    const before=await observe('return {events:globalThis.productionEvents,audit:globalThis.productionAudits.at(-1),state:globalThis.productionState()};');assert.equal(before.audit.counts.serialize,0);assert.equal(before.audit.counts.intent,0);assert.equal(before.audit.counts.parse,1);assert.equal(before.state.pending,true);
    await until(async()=>{await pump();return applies===1&&await observe('return !globalThis.productionState().pending&&!globalThis.productionState().epochChanging&&globalThis.productionHeldBegun.length===1;');},'idle source acknowledgement with next worker base still opening');
    const idle=await observe("return {events:globalThis.productionEvents,counts:globalThis.productionCounts,audits:globalThis.productionAudits};");const first=idle.events.find((e:any)=>e.type==='compile-start'),last=idle.events.filter((e:any)=>e.type==='input').at(-1);assert.ok(first.at-last.at>=2000,'actual worker dispatch follows the full measured input gap');assert.equal(idle.events.filter((e:any)=>e.type==='compile-start').length,1);assert.equal(proofs,1);assert.equal(applies,1);assert.equal(idle.counts.serialize,0);assert.equal(idle.counts.parse,0);assert.equal(idle.counts.hash,0);assert.equal(idle.counts.proof,1);assert.ok(native.markdown.includes('x'.repeat(20)));assert.ok(native.markdown.includes('codeTyped'));assert.ok(native.markdown.includes('tableTyped'));
+   // Replayed acknowledgements cannot replace the newly opened epoch or its
+   // readiness waiter while the configured worker's base parse is still held.
+   const opens=posted.filter(m=>m.type==='journal-open').length;assert.ok(lastAck);
+   await act('body',{expression:`globalThis.productionReceive(${JSON.stringify(lastAck)});return true;`});await pump();
+   assert.equal(posted.filter(m=>m.type==='journal-open').length,opens,'duplicate ack must not open another epoch');
+   assert.equal((await observe('return globalThis.productionState();')).failed,false);
    // An explicit Save bypasses idle, while its actual native ack remains held.
    holdAcks=true;await act('.ProseMirror > p',{click:true,keys:[{key:'End'}],text:' explicit'});await act('.ProseMirror',{keys:[{key:'s',ctrl:true}]});
    await pump();const rollover=await observe('return {state:globalThis.productionState(),editable:document.querySelector(".ProseMirror").getAttribute("contenteditable"),held:globalThis.productionHeldBegun.length};');assert.equal(rollover.editable,'true');assert.equal(rollover.state.sequence,23,'trusted input is reserved while the worker base is opening');assert.equal(rollover.held,1);

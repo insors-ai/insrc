@@ -1,0 +1,524 @@
+{
+  "counts": {
+    "serialize": 0,
+    "parse": 0,
+    "hash": 0,
+    "proof": 2
+  },
+  "events": [
+    {
+      "type": "input",
+      "at": 601.3999999985099,
+      "sequence": 1
+    },
+    {
+      "type": "input",
+      "at": 747.6000000014901,
+      "sequence": 2
+    },
+    {
+      "type": "input",
+      "at": 888.2999999970198,
+      "sequence": 3
+    },
+    {
+      "type": "input",
+      "at": 1028.2000000029802,
+      "sequence": 4
+    },
+    {
+      "type": "input",
+      "at": 1169.2000000029802,
+      "sequence": 5
+    },
+    {
+      "type": "input",
+      "at": 1311.5,
+      "sequence": 6
+    },
+    {
+      "type": "input",
+      "at": 1452.2999999970198,
+      "sequence": 7
+    },
+    {
+      "type": "input",
+      "at": 1595,
+      "sequence": 8
+    },
+    {
+      "type": "input",
+      "at": 1741.7999999970198,
+      "sequence": 9
+    },
+    {
+      "type": "input",
+      "at": 1883.5,
+      "sequence": 10
+    },
+    {
+      "type": "input",
+      "at": 2024.3999999985099,
+      "sequence": 11
+    },
+    {
+      "type": "input",
+      "at": 2165.7000000029802,
+      "sequence": 12
+    },
+    {
+      "type": "input",
+      "at": 2306.60000000149,
+      "sequence": 13
+    },
+    {
+      "type": "input",
+      "at": 2448.89999999851,
+      "sequence": 14
+    },
+    {
+      "type": "input",
+      "at": 2590.2000000029802,
+      "sequence": 15
+    },
+    {
+      "type": "input",
+      "at": 2731.60000000149,
+      "sequence": 16
+    },
+    {
+      "type": "input",
+      "at": 2876.7999999970198,
+      "sequence": 17
+    },
+    {
+      "type": "input",
+      "at": 3018.10000000149,
+      "sequence": 18
+    },
+    {
+      "type": "input",
+      "at": 3162,
+      "sequence": 19
+    },
+    {
+      "type": "input",
+      "at": 3301.10000000149,
+      "sequence": 20
+    },
+    {
+      "type": "input",
+      "at": 3451.7000000029802,
+      "sequence": 21
+    },
+    {
+      "type": "input",
+      "at": 3470,
+      "sequence": 22
+    },
+    {
+      "type": "compile-start",
+      "at": 5472.70000000298,
+      "sequence": 22
+    },
+    {
+      "type": "proof-start",
+      "at": 5476.39999999851
+    },
+    {
+      "type": "input",
+      "at": 5560.5,
+      "sequence": 23
+    },
+    {
+      "type": "compile-start",
+      "at": 5581.20000000298,
+      "sequence": 23
+    },
+    {
+      "type": "proof-start",
+      "at": 5582.39999999851
+    }
+  ],
+  "audits": [
+    {
+      "type": "compile-audit",
+      "after": "ready",
+      "requestId": 0,
+      "counts": {
+        "parse": 0,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 2
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "begun",
+      "requestId": 1,
+      "throughSeq": 0,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 2,
+      "throughSeq": 1,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 3,
+      "throughSeq": 2,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 4,
+      "throughSeq": 3,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 5,
+      "throughSeq": 4,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 6,
+      "throughSeq": 5,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 7,
+      "throughSeq": 6,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 8,
+      "throughSeq": 7,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 9,
+      "throughSeq": 8,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 10,
+      "throughSeq": 9,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 11,
+      "throughSeq": 10,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 12,
+      "throughSeq": 11,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 13,
+      "throughSeq": 12,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 14,
+      "throughSeq": 13,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 15,
+      "throughSeq": 14,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 16,
+      "throughSeq": 15,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 17,
+      "throughSeq": 16,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 18,
+      "throughSeq": 17,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 19,
+      "throughSeq": 18,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 20,
+      "throughSeq": 19,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 21,
+      "throughSeq": 20,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 22,
+      "throughSeq": 21,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 23,
+      "throughSeq": 22,
+      "counts": {
+        "parse": 1,
+        "serialize": 0,
+        "equivalent": 0,
+        "intent": 0,
+        "digest": 3
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "compiled",
+      "requestId": 24,
+      "counts": {
+        "parse": 1,
+        "serialize": 1,
+        "equivalent": 0,
+        "intent": 1,
+        "digest": 4
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "begun",
+      "requestId": 25,
+      "throughSeq": 22,
+      "counts": {
+        "parse": 2,
+        "serialize": 1,
+        "equivalent": 0,
+        "intent": 1,
+        "digest": 5
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "mirrored",
+      "requestId": 26,
+      "throughSeq": 23,
+      "counts": {
+        "parse": 2,
+        "serialize": 1,
+        "equivalent": 0,
+        "intent": 1,
+        "digest": 5
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "compiled",
+      "requestId": 27,
+      "counts": {
+        "parse": 2,
+        "serialize": 2,
+        "equivalent": 0,
+        "intent": 2,
+        "digest": 6
+      }
+    },
+    {
+      "type": "compile-audit",
+      "after": "begun",
+      "requestId": 28,
+      "throughSeq": 23,
+      "counts": {
+        "parse": 3,
+        "serialize": 2,
+        "equivalent": 0,
+        "intent": 2,
+        "digest": 7
+      }
+    }
+  ],
+  "applies": 2,
+  "proofs": 2,
+  "explicitSave": true,
+  "rolloverTyping": true,
+  "durablePrefix": 22
+}

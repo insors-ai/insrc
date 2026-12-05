@@ -54,9 +54,9 @@ export interface ScratchObservationOptions {
 }
 export function scratchMilkdownCodec(ctx: Ctx): ScratchMarkdownCodec<ProseNode> { return scratchConfiguredCodec(ctx); }
 
-/** Install before create(), activate after opening admission. Input dispatch
- * captures one immutable document and serializes once for recovery. Parsing,
- * roundtrip and inventories run only after a real typing gap, in the worker. */
+/** Install before create(), activate after opening admission. Production input
+ * captures bounded steps and an immutable Doc; full compilation runs only
+ * after a typing gap or an explicit action, in the configured worker. */
 export async function observeScratchMarkdown(editor: Editor, options: ScratchObservationOptions, onDraft: (draft: ScratchObservedDraft) => void): Promise<{ activate(): void; deactivate(): void; refresh(): void; expedite(sequence: number): boolean; reject(message: string): void }> {
   let active = false;
   let textBytes=0;

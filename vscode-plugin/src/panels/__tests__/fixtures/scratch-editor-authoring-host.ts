@@ -137,7 +137,7 @@ export async function run() {
     pane=await open(note.id); // Restore the exact native editor after the disposed chat.
     await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'ArrowLeft'}],afterInputExpression:'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));'}); // Collapse the retained selection so its formatting toolbar does not cover the heading.
     await observe(pane, "window.__scratchNativeEvents=[];for(const type of ['paste','drop'])document.addEventListener(type,e=>window.__scratchNativeEvents.push({type, trusted:e.isTrusted, files:(e.clipboardData??e.dataTransfer)?.files.length??0}),true);return true;");
-    await act(`${pane} .ProseMirror h1`,{click:true,afterInputExpression:'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));'});
+    await act(`${pane} .scratch-content`,{wheel:{deltaY:-10000},afterInputExpression:'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));'});
     checks['imagePasteInputPrecondition']=await observe(`${pane} .ProseMirror h1`,"const r=el.getBoundingClientRect(),port=el.closest('.scratch-content');return {heading:r.toJSON(),port:port?.getBoundingClientRect().toJSON(),scrollTop:port?.scrollTop,atPoint:document.elementFromPoint(r.left+8,r.top+r.height/2)?.outerHTML.slice(0,300),active:document.activeElement?.outerHTML.slice(0,180)};");
     await act(`${pane} .ProseMirror h1`,{click:true});await clipboardData('image/png',png);await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});
     const doc=await vscode.workspace.openTextDocument(uri);await until(()=>doc.getText().includes('assets/'),'Real image paste produced portable source');

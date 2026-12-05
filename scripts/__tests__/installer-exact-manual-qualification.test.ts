@@ -3,6 +3,7 @@ import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
@@ -17,6 +18,10 @@ import { snapshotQualificationHost } from '../installer-qualification-preflight.
 import { executeQualificationTerminal } from '../installer-qualification-terminal.mjs';
 import { createRun, recoverRun } from '../test-harness/context.mjs';
 import { actorsClosed, processScope, registerChild, withRun } from '../test-harness/process.mjs';
+
+// macOS needs a short Unix socket path. Linux needs its configured local
+// test directory when /tmp is tmpfs and cannot host installer control files.
+const brokerScratch = process.platform === 'linux' ? tmpdir() : '/tmp';
 
 test('manual qualification carries coordinator input into a native terminal and closes its owned group', {
   skip: !['darwin', 'linux'].includes(process.platform),
@@ -159,7 +164,7 @@ test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async
 });
 
 test('private-delivery-capability-rejects-other-owner-and-candidate-roles', async t => {
-  const root = await mkdtemp(join(await realpath('/tmp'), 'iq-'));
+  const root = await mkdtemp(join(await realpath(brokerScratch), 'iq-'));
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   await mkdir(home, { mode: 0o700 });
   await mkdir(scratch, { mode: 0o700 });
@@ -256,7 +261,7 @@ test('uncertain private transport startup survives cleanup without a broker hand
 });
 
 test('private control timing requires a live broker and survives a fresh Node process', async t => {
-  const root = await mkdtemp(join(await realpath('/tmp'), 'iq-timing-'));
+  const root = await mkdtemp(join(await realpath(brokerScratch), 'iq-timing-'));
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   await mkdir(home, { mode: 0o700 });
   await mkdir(scratch, { mode: 0o700 });

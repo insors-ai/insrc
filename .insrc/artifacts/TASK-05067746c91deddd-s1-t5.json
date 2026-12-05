@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e5313fdd-c087-48b5-998c-ad4351721fa6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.888Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Publish typed cleanup observations and recoverable claims",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#468",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "5bbe43ec9e96061272a6d055d913dbdb50f73b626d248e0f88d55e832c52a709",
+        "at": "2026-12-02T09:16:19.888Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.889Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Publish typed cleanup observations and recoverable claims",
+    "summary": "Expose scope enumeration and registered, proven-absent and uncertain observations with normalized target and identity. Acquire and settle versioned, overlapping claims through the writer and pin transaction. Keep Story 2 containment and eligibility policy outside this task.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "A stale generation, ambiguous metadata or protection conflict cannot grant a claim.",
+      "When payload space is exhausted, writable authority storage still grants claims. Authority exhaustion blocks deletion; interrupted claims remain fenced until verified settlement."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Registration, renewal and pin races against cleanup claims on overlapping paths."
+      },
+      {
+        "level": "integration",
+        "name": "Symlink, mount and root replacement fail closed."
+      },
+      {
+        "level": "integration",
+        "name": "Payload and authority exhaustion, claim conflict and interrupted claim settlement."
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b60e9816-9901-4e0e-aaa7-5750713b0925",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.893Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify the ownership contract for consumers",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#470",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "8e5cd056231df2fd9a5e141e083fda7c0788fca42927ae205a68e5d9f2444bc9",
+        "at": "2026-12-02T09:16:19.893Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.895Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify the ownership contract for consumers",
+    "summary": "Exercise separately launched processes with an isolated authority and payload, including authority/payload exhaustion, filesystem identity replacement and restart recovery. Publish contract test evidence for S2 and S3.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "No interrupted or corrupt state degrades into proven absence.",
+      "Consumer-facing tests cover scope discovery, reservation and borrower lifecycle, pin/claim races and typed error propagation.",
+      "Record the supported platform and authority conditions, contract outcome fixtures, and operator-visible blocked reasons alongside qualification."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Authority contract qualification across guarded processes and filesystems."
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

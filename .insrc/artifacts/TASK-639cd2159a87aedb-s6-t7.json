@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f396a5fb-b7fb-4a62-9c14-1292432b2d03",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.539Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Verify the sc3 provenAgainst HLD amendment is correctly persisted",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#414",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5533f5cad38a2414ab8317a6b99c6860e1838660dc3d1e68ce1e142ac9b33a3e",
+        "at": "2026-11-29T12:42:06.539Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.541Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify the sc3 provenAgainst HLD amendment is correctly persisted",
+    "summary": "Confirm AMD-639cd2159a87aedb-1 (type sharedContract.fieldRemove, contractId sc3, fieldName provenAgainst) exists on disk, is correctly typed per applyFieldRemove's own requirements (breaking:true, non-empty migrationCue), and is readable via the workflow's own amendment listing -- superseding round 2's silently-dropped sharedContract.rename attempt. This Task does not re-file the amendment (already filed during design.story); it verifies persistence, since an amendment's acceptance into an LLD body is not itself proof it was validly filed.",
+    "size": "S",
+    "order": 7,
+    "acceptanceChecks": [
+      "ac4 (amendment smoke check): the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "the filed amendment exists as a tracked AMD-* artifact for sc3's provenAgainst rename and is readable via the workflow's own amendment listing"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

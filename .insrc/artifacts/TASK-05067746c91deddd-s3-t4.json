@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4b974da7-085b-4634-807c-02a75fcc31ca",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:28:14.580Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Qualify live and mixed-version readiness with package smoke",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4945b34d5a2342e5c880855e9de949570ae4fa1a37aac91f7d897db3f22ddca6",
+        "at": "2026-12-02T09:28:14.580Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:28:14.581Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify live and mixed-version readiness with package smoke",
+    "summary": "Exercise old and current MCP/daemon combinations, denied repo scopes, timeout and operation failure. Publish keyed action assertions for Story 4 to reuse when qualifying actual producer launch behavior.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Smoke checks show deployed steering matches the canonical block and real admitted tool behavior.",
+      "A managed operation encountering failure creates no unmanaged output.",
+      "Assert observed delivery from both packaged artifacts and a refreshed opted-in repo with a live admitted MCP connection."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Mixed MCP and daemon versions, missing host setup, admission denial, timeout and post-readiness operation errors."
+      },
+      {
+        "level": "integration",
+        "name": "Daemon refresh and packaged host parity preserve user text with refresh repeated."
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

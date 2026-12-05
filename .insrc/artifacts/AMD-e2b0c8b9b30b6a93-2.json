@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-34a2b60c-79f9-4a69-af40-955ed35af896",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T19:51:09.912Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "ed89f73d28091eef9119ec3e1df5ec21a3bc434aec0ac0b3b879b7297e71363b",
+        "at": "2026-12-04T19:51:09.912Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-e2b0c8b9b30b6a93-2",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc1",
+      "field": {
+        "name": "toolDefaults",
+        "type": "ToolDefaults | null",
+        "optional": false,
+        "purpose": "Per-tool-version default commands on LanguageDescriptor, replacing typecheckCommand and testCommand. The same Story also adds ClaimRule.formatVersions, LanguageDescriptor.lockfileLookalikes and the LanguageHooks.statedFormat hook; the Story s11 low-level design gives their shapes."
+      },
+      "breaking": false
+    },
+    "rationale": "Decisions 26 to 30 need the language description to state readable file format versions, lookalike lockfile names and commands per tool version. No language unit is shipped, so nothing registered has to be migrated.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796412982301-7ec8kr",
+      "storyId": "s11",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-04T19:51:09.908Z"
+  },
+  "citations": []
+}

@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-22ebf994-2168-448c-abee-c06b765942df",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:28:14.573Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Define the canonical action and readiness contract",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#476",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ca0ca2bcf0148750c3fc7ee57b52c6dd5d9e522d9ba7aeeeefdff569f6626657",
+        "at": "2026-12-02T09:28:14.574Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:28:14.575Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Define the canonical action and readiness contract",
+    "summary": "Consume the qualified Story 1 tool names and admitted readiness outcomes. Add an ordered action section covering resolve, allocate, supervised launch, renewal, quiescence, evidence and release; include authorized pin retirement and managed failure behavior.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "The action oracle obligates allocation before writes and protected launch before child access.",
+      "Ready alone enables the managed requirement. Missing tools, old backend, scope denial, offline and failed operation have explicit outcomes."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Guidance actions and capability matrix"
+      },
+      {
+        "level": "integration",
+        "name": "Exact ordered action oracle including reserve, quiescence, evidence hold and retirement."
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

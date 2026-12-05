@@ -311,6 +311,12 @@
             "default": 4194304,
             "markdownDescription": "maximum serialized bytes for historical review records; positive safe integer; raise to read larger retained histories",
             "scope": "machine"
+          },
+          "insrc.vibe.enabledToolsDenialWording": {
+            "type": "string",
+            "default": "denied|not enabled",
+            "markdownDescription": "regex (case-insensitive) matching the installed vibe CLI's own denial wording for a tool call blocked by --enabled-tools filtering, used to confirm the Vibe read-only MCP-tool qualification's structural-denial check; live-confirmed against vibe 3.1.4 ('Tool call denied: ...', '...needs approval, which a headless run cannot give') -- override only if an installed vibe version's wording differs; an empty value disables the check (qualification then stays unavailable)",
+            "scope": "machine"
           }
         }
       },

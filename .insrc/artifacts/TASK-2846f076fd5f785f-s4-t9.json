@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 3"
+          "fragment": "revision 7"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t8",
@@ -44,9 +44,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "01b8d51eb23b734336a56362b213a3521aa394bf7c194b738b56552485023626",
-        "at": "2026-12-01T17:47:55.875Z",
+        "number": 6,
+        "contentHash": "ce0f5fa03f0c704c059ce7be9302146349c94fb11d6d7cd06fcaf4ef24936bba",
+        "at": "2026-12-02T18:30:52.949Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,7 +64,7 @@
         "at": "2026-12-01T14:37:05.307Z"
       }
     },
-    "revision": 2
+    "revision": 6
   },
   "body": {
     "title": "Verify packaged runtime and portable rollback",
@@ -76,7 +76,10 @@
       "Portable SHA/provenance source fixtures demonstrate old-version read without open-time rewrite and new-version return without data loss; no dependency on worktree-only Git commits.",
       "Document rollback leaves date headings as standard Markdown; no automated timestamp removal or data rewrite and refused syntax keeps complete source/draft.",
       "Freeze final product/runtime/corpus/tool hashes before native/performance cohorts; any later source change invalidates affected downstream evidence and triggers only necessary requalification.",
-      "Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration."
+      "Bind actual current packaged renderer/configured-worker and raw independent host-worker bytes; qualify old rich-client refusal/fallback preserving all bytes. No marker stripping or automatic migration.",
+      "A product focus change invalidates affected old runtime/package/native evidence. Following affected Task8 safety refresh, audit a new actual VSIX, portable rollback/fallback/return and exact raw host-worker/runtime/source provenance, then freeze new product/tool/corpus bytes before FINAL Task10 integrated correctness cohorts. Fixed compatibility prototypes have their own pre-cohort candidate/tool freeze and are not package or product acceptance. Revisit Task9 while Task10 remains open; preserve the acyclic original dependency graph and all historical records. Qualify the actual bundled public export/state contract and retain original configured renderer/libraries without shipped fixture hooks; package inspection alone cannot establish selection/lazy behavior.",
+      "HLD11/LLD5 forward refresh remains conditional on complete Task10 public ownership feasibility and bounded production integration. Bind this affected safety/package evidence to the exact final runtime; retain all historical outcomes and r3failures. This revisit changes neither task IDs/dependency order nor prior recorded execution; it is explicitly sequenced inside open Task10 before final both-host validation.",
+      "HLD12/LLD6forward refresh must inspect actual downstream VSIX/editor/source+ESM/resolution/receipt bytes and notices, exclude archives/recipe/patch/test instrumentation, prove clean install/prepublish binding and portable prior-artifact rollback/new return without Markdown rewrites or draft loss. No package/receipt-only pass substitutes for actual emitted runtime/native behavior."
     ],
     "tests": [
       {

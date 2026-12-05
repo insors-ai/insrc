@@ -1,0 +1,1310 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 106,
+        "contentHash": "9470419555c477f0c2a4725380e4ef4e4b0219fd60d3a76a4d7eaccbd1ef2e7d",
+        "at": "2026-12-01T18:58:57.971Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b16c94b48deb035a",
+    "storyId": "s1",
+    "createdAt": "2026-11-30T11:01:07.173Z",
+    "updatedAt": "2026-12-01T18:58:57.805Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-30T10:40:35.307Z",
+    "epicSlug": "chat-history-dropdown-shows-sessions-from",
+    "revision": 106
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "925b58370",
+        "ranAt": "2026-12-01T18:58:57.805Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/attachment-store.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/attachment-store.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/project-local-store.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/project-local-store.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/session-file-store.integration.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/session-file-store.integration.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/session-file-store.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/session-output.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/session-output.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/attachment-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 382,
+            "titles": [
+              {
+                "title": "attachment store: addBytes and addFile write into the session's own directory under a safe numbered name and return id, original name, kind, size and path",
+                "result": "pass"
+              },
+              {
+                "title": "attachment store: an oversize paste or file, a mime outside the image list and a source that is not a regular file are refused with AttachmentRefused and nothing is written",
+                "result": "pass"
+              },
+              {
+                "title": "attachment store: remove ignores an id that is not a plain file name in the session's directory, and remove and removeSession succeed when the target is gone",
+                "result": "pass"
+              },
+              {
+                "title": "attachment store: sweep removes only directories of sessions not kept whose files are all older than the age",
+                "result": "pass"
+              },
+              {
+                "title": "attachment store: a failed write leaves no partial file",
+                "result": "pass"
+              },
+              {
+                "title": "attachment store: a sweep keeps a waiting message when explicitly retained",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 768,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts gates the chat command on insrc.chat.enabled (config read)",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts constructs createChatPanelHost with the real injected vscode seams + memento store",
+                "result": "pass"
+              },
+              {
+                "title": "the chat host + protocol + store modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes the chat command + the insrc.chat.enabled config (default on)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: package.json contributes insrc.chat.diffView (string enum chat|editor, default chat)",
+                "result": "pass"
+              },
+              {
+                "title": "S006: extension.ts reads insrc.chat.diffView (full dotted key) + injects editGovernance seams",
+                "result": "pass"
+              },
+              {
+                "title": "chat wiring: the governance deps carry relPath and no computeDiff, and git is run with the given environment",
+                "result": "pass"
+              },
+              {
+                "title": "S006: the edit-governor module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: package.json contributes insrc.chat.lockGroup (boolean, default true, machine scope)",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: extension.ts wires thin seams into createChatGroupLock and attaches it in the one panel adapter",
+                "result": "pass"
+              },
+              {
+                "title": "group-lock: the module is vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "S007: package.json contributes the insrc.chat.docsReview command",
+                "result": "pass"
+              },
+              {
+                "title": "S007: extension.ts wires the docs-review host inside the chat gate over the shared client",
+                "result": "pass"
+              },
+              {
+                "title": "S007: the docs-review host + client modules are vscode-free",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the chat opens from an editor/title icon, NOT an Activity Bar container",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: the real insrc icon SVGs exist, are non-empty, and ship in the .vsix",
+                "result": "pass"
+              },
+              {
+                "title": "editor-title: extension.ts opens the chat as an editor-tab panel + gates the icon, docs-review intact",
+                "result": "pass"
+              },
+              {
+                "title": "the extension passes a file-backed lock registry and the turnLockTimeoutMs setting",
+                "result": "pass"
+              },
+              {
+                "title": "package.json contributes insrc.chat.turnLockTimeoutMs (number, default 600000, minimum 1000)",
+                "result": "pass"
+              },
+              {
+                "title": "the extension builds a session output on ~/.insrc/chat-output, passes it to the provider registry, and reclaims shared assets only through onEvict",
+                "result": "pass"
+              },
+              {
+                "title": "extension.ts runs the migration before it builds the file store over join(PATHS.insrc, 'chat-sessions') with the session cap and the onEvict",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the store is built on ~/.insrc/chat-attachments, the picker and opener are injected, onEvict removes a session's attachments",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: without a queue the chat command, the chat-ready context, the chat tab serializer and the review host's notifyChat are not set up, and with a queue they are",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: package.json lists insrc.chat.open in menus.commandPalette only when insrc.chat.ready",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: a restored chat tab gets the chat's current title, since VS Code keeps the title a tab was saved with",
+                "result": "pass"
+              },
+              {
+                "title": "extension wiring: the repo-config panel probes mcp.status WITH the selected repo path, so the project-layer .vibe/config.toml counts for vibe",
+                "result": "pass"
+              },
+              {
+                "title": "extension scratch wiring binds native editor browse host and one scoped save refresh",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new title acquisition end-to-end — prompt cancelled -> no create + unchanged list; prompt answered -> create + list refresh + document open",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-new with a FAILING create still re-sends the list but WITH the error field (the menu must not look healthy after a failed create)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: ISSUE-3183af2a defect 1 — a FAILING browse refresh does NOT skip opening the new document; a failed open is logged, not silent",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-delete with a FAILING delete still re-sends the list but WITH the delete error field; the panels are still closed/refreshed; a later successful delete clears it (t7 delete-failure surfacing)",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: scratch-list error field renders the unavailable row and a later success recovers; host switch cases for all six webview->host messages and both host->webview pushes",
+                "result": "pass"
+              },
+              {
+                "title": "extension-chat-wiring.test.ts: send-to-chat reveals the chat panel, awaits the ready handshake, then pushes insert-into-input capped at 65,536 UTF-8 bytes; disposed chat drops silently",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 436,
+            "titles": [
+              {
+                "title": "new sessions (create/draft + first save) go only to the project-local primary",
+                "result": "pass"
+              },
+              {
+                "title": "list() merges legacy + primary, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "get()/hasMessages() fall back to the legacy store",
+                "result": "pass"
+              },
+              {
+                "title": "writes to an existing legacy session stay in the legacy store (no copy into the project)",
+                "result": "pass"
+              },
+              {
+                "title": "writes to a primary-owned session stay in the primary store",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats() merges both stores, deduplicated by id with the primary winning",
+                "result": "pass"
+              },
+              {
+                "title": "hasMessages is owner-routed: a legacy copy does not add messages to a primary-owned id",
+                "result": "pass"
+              },
+              {
+                "title": "activeChats precedence: a legacy active record does not resurface a primary-owned (purged) id",
+                "result": "pass"
+              },
+              {
+                "title": "list() is ordered by updatedAt descending across both stores",
+                "result": "pass"
+              },
+              {
+                "title": "nested merge (write target > other project-side candidate > legacy global): continuity across a root flip",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: writes go to the local root while git verification holds, else to the private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id does not resurface from the stale local copy after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: continuation keeps every row; local root byte-identical when unsafe",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted session keeps the fallback as its home after the local root verifies safe again",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: seeding out of an UNSAFE local root does not repair (truncate) its torn rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: get -> append -> save(original object) keeps the appended row (no whole-write drop)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a session-specific write-guard refusal on the (root-safe) local root redirects to the fallback — never dropped",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a refused append on an existing local session redirects WITHOUT duplicating the row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an unsafe append handoff UNIONS divergent rows from both stores — no source-only row is lost",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: if the fallback cannot persist the session, the handoff is NOT recorded (the local source stays readable)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: rows with the same fields in a different property order are ONE row (stable key)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a FAILED union seed followed by a successful fallback append does NOT promote (incomplete copy must not hide local-only rows)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an UNREADABLE local source (listed but get() fails) blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: a corrupted (unreadable, unlisted) local head blocks promotion of an incomplete copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over REAL file stores: intact local head with a MISSING rows file is damaged, not empty — blocks promotion",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id still unions local-only rows added after promotion, but stays suppressed after fallback eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: appending a row identical to an existing one persists TWO rows (multiplicity); a cross-writer retry of the same row is still deduped at the disk level",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted id with a transiently UNREADABLE fallback still reads the local copy (only positive eviction suppresses it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: suppression needs BOTH a positive eviction record AND fallback-list omission — a partial record or an orphan marker never hides local history",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a write-ahead eviction RECORD on an unreadable-but-present fallback head does NOT suppress the local copy — only a truly deleted fallback copy does",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promotion whose durable append FAILED is not trusted, is retried on the next write, and only a durable promotion survives a reload to suppress an evicted fallback copy",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save options (replaceFrom) survive a forwarding wrapper like extension noteIds — a replay cut through it does not resurrect discarded rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut saved into the FALLBACK home also trims the stale local copy (promoted reads must not resurrect the discarded segment)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): ordinary incremental saves through the verified wrapper re-read the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut into the fallback home is NOT resurrected by promoted reads even when the local trim is refused (git guard)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut during the INITIAL fallback handoff does not resurrect discarded rows (seed honors the cut, read honors the persisted replayFrom)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: the persisted replayFrom marker survives a later ordinary save (cut == baseLen does not clear it)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: successive replay cuts keep the EARLIEST replayFrom — a later cut at a larger index does not resurrect the first discarded region",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: after a replay handoff, a later ORDINARY save does not seed the discarded rows back (seed honors the persisted replayFrom, not just the current option)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: local-root RECOVERY after a failed promotion does not resurrect discarded rows (write side honors the persisted marker)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: with conflicting persisted markers (local cut 1, fallback cut 2) the EARLIEST cut wins on reads",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an authoritative LOCAL replacement (local marker set, stale fallback) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: completeness is by OCCURRENCE COUNT — local [r,r] vs fallback [r] is incomplete, the eviction is refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store: ordinary incremental saves through the verified wrapper do not re-read the rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore + file store: an explicit replay cut (save with replaceFrom) replaces the discarded segment without resurrecting it, keeping the concurrent suffix",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a fallback-created id stays in the fallback for its lifetime — after the local root recovers, get() and list() agree on the same head",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: across a reload the guard still refuses an undurable promotion, then evicts only with a durable promotion + write-ahead eviction record",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: an INCOMPLETE fallback copy (local-only rows missing) is never evicted behind a local sibling",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a local head that is PRESENT but UNREADABLE (get() undefined) still blocks the eviction",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: save() preserves row multiplicity in the supplied object (identical chunks stay two rows) and merges destination-surplus rows into it once",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a promoted read preserves multiplicity in a fallback copy even when the local copy is absent",
+                "result": "pass"
+              },
+              {
+                "title": "merged history feed: one list() + N hasMessages costs O(1) head scans per store",
+                "result": "pass"
+              },
+              {
+                "title": "shouldRemoveAssetsOnEvict: assets go only when NO owner retains the head",
+                "result": "pass"
+              },
+              {
+                "title": "merged history (list + hasMessages) never reads/truncates rows files — ownership comes from heads",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: append/setStatus while local is safe never resurrect fallback rows beyond the local replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over file stores (fake fs): incremental saves with a RETAINED dual copy re-read neither rows file",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay saved to the fallback while promotion recording FAILS is still the authoritative copy on reads (both copies marked, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: continuation after root recovery keeps the fallback replay replacement (both copies marked, equal marker, fallback newer)",
+                "result": "pass"
+              },
+              {
+                "title": "createFallbackEvictionGuard: a NEWER marked local copy vs stale marked fallback (equal replayFrom) is NOT complete — eviction refused",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay authority on equal markers uses the persisted SAVE time, not row timestamps (concurrent suffix ties)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of a retained PRE-REPLAY object does not resurrect the discarded row (destination marker cuts the supplied copy)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an already-MARKED stale clone does not overwrite a newer marked replacement (equal replayFrom, destination saved later)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained object saved after ANOTHER window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows, same root): a retained MARKED object saved after another window replayed does not resurrect the discarded row",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary save of an unmarked stale clone LONGER than the destination does not resurrect discarded rows beyond the replay cut",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): get() after a handoff-seeded save re-reads the rows file ZERO times",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh message appended to the retained object AFTER another window replayed survives reconciliation",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): fresh append survives a LONGER cross-window replay; and a cross-window append is not hidden by the lastSaved fast path",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: saving a stale pre-replay clone does not clear the persisted replayFrom marker",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its ADVANCED checkpoint fields while forcing the earliest replayFrom",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh append on a merely LOADED (never saved here) object survives another window replay",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replay tail keeps the multiplicity of a fresh row identical to a pre-cut row; intervening get() does not orphan the retained baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a repeated get() of the same grown object does not reclassify the fresh append as baseline",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a retained object SAVED SHORTER keeps the shrunk baseline — a later fresh append survives",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a fresh row identical to the destination row at the SAME index keeps its multiplicity",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): concurrent appends keep disk order in the saved object (no cache/disk divergence)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed transfers the AUTHORITATIVE copy checkpoint (newer generation/offset on equal markers), not the destination stale one",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: recovery seed persists an advanced checkpoint even when transcript and replayFrom are identical",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save cannot regress the authoritative checkpoint cursor (gen/offset)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save does not resurrect consumed optional checkpoint fields (selectionBuffer)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an explicit replay save keeps its new checkpoint even when the persisted lastActivityAt is newer",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: an ordinary stale save never regresses the persisted replayFrom marker (earliest wins)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a damaged destination (rows lost, head kept) is re-seeded from the intact fallback instead of silently dropping an append",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: a replay cut at exactly the retained object tracked count truncates disk rows another window appended (replaceFrom == count)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore: replaceFrom beyond a retained object tracked count still truncates externally appended disk rows",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore (two windows): a get() between another window append and a save does not mask the divergence (no cached incomplete history)",
+                "result": "pass"
+              },
+              {
+                "title": "createVerifiedStore over a file store (fake fs): after a cross-window reconciliation, incremental saves keep zero rereads",
+                "result": "pass"
+              },
+              {
+                "title": "a later replay turn owns the full transcript, checkpoint and summary in either root",
+                "result": "pass"
+              },
+              {
+                "title": "an unmarked done local head owns its id before the active purge and suppresses a running fallback",
+                "result": "pass"
+              },
+              {
+                "title": "merged history and its message filter read the durable promotion file once per batch",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/project-local-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 762,
+            "titles": [
+              {
+                "title": "projectChatSessionsRoot is <project>/.insrc/chat-sessions",
+                "result": "pass"
+              },
+              {
+                "title": "chatSessionsExcludePattern is anchored to the repo root and names ONLY the chat-session dir",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude writes the anchored pattern; tracked .insrc/artifacts stays addable, chat-sessions ignored (real git)",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude is idempotent and preserves existing lines",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude walks up: a workspace on a repo SUBDIRECTORY gets the subdir-anchored pattern at the repo root",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude follows a worktree gitdir file + RELATIVE commondir",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude honours an ABSOLUTE commondir path (not nested under the worktree gitdir)",
+                "result": "pass"
+              },
+              {
+                "title": "ensureGitInfoExclude is a no-op outside a git repo and never throws",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: project-local path when git verifiably ignores it",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: a tracked .gitignore negation that overrides info/exclude falls back to the private root",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: a head-only ignore leaves transcripts stageable -> private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: an unignored HEAD temp file (the writeWhole rename source) is stageable -> private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "a stageable replay recovery file refuses project-local writes",
+                "result": "pass"
+              },
+              {
+                "title": "a filename-specific gitignore exception evades the random probes but is caught by the write-time guard on the REAL names",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: a root with ALREADY-TRACKED transcripts is unsafe -> private fallback",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: when the anchored info/exclude install FAILS, the private fallback is used even though check-ignore probes pass via .gitignore",
+                "result": "pass"
+              },
+              {
+                "title": "isLocalRootContractHeld: re-checked per write — false the moment the anchored rule is removed or a transcript becomes tracked (no 30 s cache lag)",
+                "result": "pass"
+              },
+              {
+                "title": "resolveProjectSessionsRoot: outside a git repo the PRIVATE FALLBACK is used (the exclusion cannot be verified)",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: a FAILED append marks the registry unhealthy (the durable record must not be trusted while incomplete)",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: one failed append is NOT masked by a later successful one (per-id tracking)",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: note() appends once per id, persists, and a new instance reads them back",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: a FAILED append is retried on the next note, not skipped",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: ids() re-reads the file, so another window's LATER note is visible without a restart",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: a failed FRESH read marks unhealthy but keeps previously discovered ids cached",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: an unreadable registry at startup is unhealthy (keep a partial keep-set out of sweeps)",
+                "result": "pass"
+              },
+              {
+                "title": "known session ids: a missing file starts empty and healthy, and a note failure only warns",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/session-file-store.integration.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 336,
+            "titles": [
+              {
+                "title": "over a real temporary directory with two store instances on one session: each appends, then the first saves its held object twice more with a get between; the rows file holds every row of both, was never replaced, and a torn last line written by hand is dropped and cut back",
+                "result": "pass"
+              },
+              {
+                "title": "an explicit output sweep can retain a session the migration kept in globalState",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 613,
+            "titles": [
+              {
+                "title": "session progress persists and a stale checkpoint cannot overwrite a newer turn",
+                "result": "pass"
+              },
+              {
+                "title": "a save of a session with new rows appends exactly those rows to the rows file and replaces the head; the bytes written do not grow with the rows already stored (1,000 stored rows, one new row)",
+                "result": "pass"
+              },
+              {
+                "title": "a save with no new rows writes the head only",
+                "result": "pass"
+              },
+              {
+                "title": "a draft writes nothing until its first save, which writes its rows and then its head; create() saves at once",
+                "result": "pass"
+              },
+              {
+                "title": "get returns the saved session with every row variant, editMode, mode, nativeSessionId and liveTurn unchanged, and the same object on a second call without reading the files again",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: hasMessages is true only for a stored session with a row, never reads a file, and counts an unreadable rows file as having messages",
+                "result": "pass"
+              },
+              {
+                "title": "list reads head files only, never a rows file, and returns id, provider, title and updatedAt sorted by updatedAt descending",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged head reads as no session and is left out of list; a rows file with a torn last line is read without it and cut back before the next append; a bad line in the middle is skipped",
+                "result": "pass"
+              },
+              {
+                "title": "repairOnRead false (a root that failed git verification): a torn last line is left out of the rows but the file is NOT cut back",
+                "result": "pass"
+              },
+              {
+                "title": "writeGuard false (a root that failed git verification): every write is refused and logged, the files are untouched",
+                "result": "pass"
+              },
+              {
+                "title": "cap eviction refused for a guarded victim throws BEFORE any file is touched",
+                "result": "pass"
+              },
+              {
+                "title": "a stale tracked object saving a row another writer already persisted does not duplicate it",
+                "result": "pass"
+              },
+              {
+                "title": "a repeated identical row persists as TWO rows (multiplicity is part of the transcript), head.rows matches disk, and re-saving the same object adds nothing",
+                "result": "pass"
+              },
+              {
+                "title": "onEvict fires only when the eviction actually removed the files",
+                "result": "pass"
+              },
+              {
+                "title": "a whole-file save of an untracked object carrying identical rows persists them VERBATIM (two rows), head.rows matches disk",
+                "result": "pass"
+              },
+              {
+                "title": "an untracked first save (append branch, no files yet) persists its batch verbatim — identical rows included",
+                "result": "pass"
+              },
+              {
+                "title": "reads preserve multiplicity: a fresh [r, r] save reads back as two rows, and an intact legacy duplicate file reads its two rows (not damaged)",
+                "result": "pass"
+              },
+              {
+                "title": "identical stream chunks (same turnId + millisecond timestamp) persist as SEPARATE rows and read back joined — fresh save and existing file",
+                "result": "pass"
+              },
+              {
+                "title": "incremental saves of a tracked object do NOT re-read the rows file (fast path): 80 saves read the transcript zero times",
+                "result": "pass"
+              },
+              {
+                "title": "evictGuard aborts a deletion whose eviction was not durably recorded (write-ahead, REAL registry)",
+                "result": "pass"
+              },
+              {
+                "title": "an id with characters outside A-Za-z0-9_- is stored under sessionFileName(id) and read back with its real id",
+                "result": "pass"
+              },
+              {
+                "title": "after another writer has appended to the rows file, the same held session object is saved three times (with a new row, with only a head change, and after a get of its id): every save only appends, the rows file is never replaced, it holds both writers' rows in save order, and the get returns a fresh object with all of them (mutation: untrack the object when the cached copy is dropped)",
+                "result": "pass"
+              },
+              {
+                "title": "an object the store has never tracked, saved for an id whose files exist, replaces the rows file whole through a temporary file and a rename; so does a tracked object whose transcript is shorter than its count",
+                "result": "pass"
+              },
+              {
+                "title": "a failing append or head write makes save throw and leaves the object's count where the rows on disk are, so the next save writes the missing rows once and none twice",
+                "result": "pass"
+              },
+              {
+                "title": "with maxSessions set, a save that creates a new session removes the sessions with the oldest savedAt and their rows files and calls onEvict for each, never the session being saved; a failing remove is logged and the save succeeds; a cap of 0 or less is no cap",
+                "result": "pass"
+              },
+              {
+                "title": "a held session object saved after its files were removed is written whole with its head, get then returns every row, and the cap is applied without removing it (mutation: append only the rows beyond its count)",
+                "result": "pass"
+              },
+              {
+                "title": "a save after the store cut back a torn last line appends and does not replace the rows file",
+                "result": "pass"
+              },
+              {
+                "title": "the migration writes each indexed session's files, reads them back equal, then removes its memento key and the index; the store then lists and returns every session as the memento store did",
+                "result": "pass"
+              },
+              {
+                "title": "a session whose write or read-back fails is left in the memento untouched, stays in the index and is returned in kept, and the others are still migrated",
+                "result": "pass"
+              },
+              {
+                "title": "a session whose files already hold a prefix of the memento's rows gets the missing rows appended and its memento key removed; one whose files hold more rows than the memento is left as it is on disk and its key removed; one that disagrees is changed in neither place and returned in kept",
+                "result": "pass"
+              },
+              {
+                "title": "the migration with no index, or run a second time, reads no session, writes nothing and returns no kept id; an entry isSession rejects is kept and logged",
+                "result": "pass"
+              },
+              {
+                "title": "a failed whole-file write leaves no temporary file behind, and a field the store does not know is carried through a save, a read and the migration",
+                "result": "pass"
+              },
+              {
+                "title": "session file store: a user row with attachments round-trips unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "session file store: a diff row, a row that replaces it and a withdrawing row are appended by separate saves, with another writer's rows appended between them, and a new store over the same files reads them back so that pageBefore gives the latest version at the first row's place",
+                "result": "pass"
+              },
+              {
+                "title": "run config persists in the session head file and reads back (old heads without the fields read as absent)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t1: file store setStatus persists status+lastActivityAt into the head; pendingRequests survive a fresh-store reload; stale save does not regress them",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t3: file store activeChats applies the 30-min purge and skips old heads; evictBeyondCap never evicts active/unresolved sessions",
+                "result": "pass"
+              },
+              {
+                "title": "file store: a stale object is un-staled only when it matches disk row-for-row in order",
+                "result": "pass"
+              },
+              {
+                "title": "file store: an equal-byte external replacement is detected via mtime and never cached stale",
+                "result": "pass"
+              },
+              {
+                "title": "file store: a persisted replayFrom marker on the head is authoritative over a marker-less copy — discarded rows are not resurrected by the surplus append",
+                "result": "pass"
+              },
+              {
+                "title": "file store: a marker-less copy cut at the persisted marker with nothing new keeps the other writer's post-marker rows intact",
+                "result": "pass"
+              },
+              {
+                "title": "file store: after a stale reconcile left the object shorter than disk, an unchanged save keeps head.rows at the PHYSICAL line count",
+                "result": "pass"
+              },
+              {
+                "title": "file store: an already-marked stale copy does not resurrect discarded rows either (legacy direct-save path)",
+                "result": "pass"
+              },
+              {
+                "title": "file store: the marker OWNER keeps multiplicity on an identical append and later saves stay incremental (no re-read, no clone)",
+                "result": "pass"
+              },
+              {
+                "title": "file store: marker ownership lapses after an external writer replaces the post-marker rows — the stale owner is cut too",
+                "result": "pass"
+              },
+              {
+                "title": "file store: successive replays — an unchanged retained object does not resurrect rows a later replay discarded",
+                "result": "pass"
+              },
+              {
+                "title": "file store: a legacy save whose incoming checkpoint lacks replayFrom does not erase the persisted marker, and repeated retained saves stay incremental",
+                "result": "pass"
+              },
+              {
+                "title": "file store: an incoming LATER replayFrom never regresses the persisted earlier marker (equal activity timestamps)",
+                "result": "pass"
+              },
+              {
+                "title": "an interrupted replay leaves the previous transcript and cursor readable until the head commits",
+                "result": "pass"
+              },
+              {
+                "title": "a process holding the file lock prevents another writer from changing the session",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/session-output.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1408,
+            "titles": [
+              {
+                "title": "a turn's segment is the lines between its turn-start and turn-end markers; tail yields only complete CLI lines with the cursor after each, skips marker lines, holds back a half-written line until its newline, and follows growth until the writer finishes",
+                "result": "pass"
+              },
+              {
+                "title": "tailing again from a yielded cursor resumes exactly after that line; a segment without a turn-end marker ends at the next turn-start or once the writer is finished",
+                "result": "pass"
+              },
+              {
+                "title": "the err log keeps only the current turn, and errTail returns its end",
+                "result": "pass"
+              },
+              {
+                "title": "the file rolls over at a turn start once past maxBytes, keeping one previous generation, and a cursor in the previous generation is still read from <sessionId>.1.ndjson",
+                "result": "pass"
+              },
+              {
+                "title": "remove deletes a session's files; sweep removes old files of sessions not in keep and leaves the rest; one session uses one file pair however many turns it runs",
+                "result": "pass"
+              },
+              {
+                "title": "bounded prefix selects only requested turn and complete pre-checkpoint lines",
+                "result": "pass"
+              },
+              {
+                "title": "bounded prefix terminates while writer lives; abort, rotated generation and missing marker",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a registered cursor pins its generation across rollover (archived, not discarded); unregister drops it; oldestRetainedGeneration reflects it",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a pinned generation replays its payload losslessly after rollover, and recoverTurn re-anchors a lost turn into it",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: pinned archives are discovered from disk by a RECREATED store (lossless recovery across reloads)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: an in-progress pinned reader follows a rollover rename (re-resolves its generation every read) and never switches generations mid-read",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: a registered cursor writes a durable pin marker, so a RECREATED WRITER also archives the pinned generation instead of discarding it",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: pins are refcounted PER READER — one unregister keeps another reader's archive alive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: register -> unregister -> register keeps the durable pin — the queued deletion cannot erase the new marker, and a recreated writer still archives the generation",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: rollover NEVER discards — an UNPINNED outgoing generation is archived too (lossless by construction, no registration race); sweep later prunes old unpinned archives of kept sessions but keeps pinned ones",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t5: registerCursor takes the session lock around its marker write (bounded spin) and the marker is durable before it returns even when the lock is held by a live holder",
+                "result": "pass"
+              },
+              {
+                "title": "s3/t8: parseMarker's turn-end case extracting code, signal, unknown, vibeDispatchState and vibeOutcome",
+                "result": "pass"
+              },
+              {
+                "title": "s3/t8: endTurn threads TurnExit.vibeDispatchState/vibeOutcome through to the written marker when present, and omits them when absent (claude/codex)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

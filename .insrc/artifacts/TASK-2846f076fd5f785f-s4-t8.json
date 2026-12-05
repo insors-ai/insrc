@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 3"
+          "fragment": "revision 7"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t7",
@@ -44,9 +44,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "174fbb0cc4b62dfb9bea84529901f5e9c38b81b2957a1c7fa9d887809cc68727",
-        "at": "2026-12-01T17:47:55.870Z",
+        "number": 6,
+        "contentHash": "a8b030418c637f68dea1fe2d8ab1ddfad9027ce4d4303c9f753fc63d79062e22",
+        "at": "2026-12-02T18:30:52.934Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,11 +64,11 @@
         "at": "2026-12-01T14:37:05.303Z"
       }
     },
-    "revision": 2
+    "revision": 6
   },
   "body": {
     "title": "Run production feature and cross-story safety regressions",
-    "summary": "Exercise the complete emitted editor through hostile calendars/source, history/recovery/IME/actions, invalid structures, size boundaries and unchanged saved-note list/Find behavior.",
+    "summary": "Exercise the complete emitted editor through hostile calendars/source, history/recovery/IME/actions, invalid structures, size boundaries and unchanged saved-note list/Find behavior. Refresh only the evidence affected by the HLD10/LLD4 focus integration; retain previous outcomes and all failures.",
     "size": "M",
     "order": 8,
     "acceptanceChecks": [
@@ -76,7 +76,10 @@
       "Retain S001 native ownership/proof/lock/Save/Undo/autosave/recovery/conflict/selection-Send behaviors and S002 saved-only H1/title/3linepreview/relevance/caps/delete semantics.",
       "Retain all original S003 projection/anchor/worker/caption/code/viewport/IME/modifier/revoked-reveal regressions; exact canonical text and protected source bytes remain unchanged where unedited.",
       "All failures preserved with exact current inputs; no fake-clock browser result reported as real native timing, no disabled/skipped mandatory test counted as pass.",
-      "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence."
+      "Requalify changed shared codec/admission and source capture against S001/S002/S003 safety: saved raw-source query may match <br /> and preview retains first3physical lines; live Find sees empty paragraph with no literal tag. Preserve earlier failures and t1–4 pass records, distinguish historical from current-runtime evidence.",
+      "After the open Task10 public-focus candidate passes its fixed feasibility gate and is integrated, rerun affected current configured-browser/callback-contract/source/history/IME/pane/native-command/Find/saved-list cross-story safety checks before a new Task9 package certificate and final Task10 cohorts. Extend existing named groups; retain all historical t1–9 passes and failures without resetting them. Public-state adaptation changes only approved selectNode semantics: cover real typed selected-state eligibility/negative paths and original rendered controls, lazy selected placeholder, current model/visible selection, focus-neutral background text/node updates and normal explicit returns. Preserve all original named groups.",
+      "HLD11/LLD5 forward refresh remains conditional on complete Task10 public ownership feasibility and bounded production integration. Bind this affected safety/package evidence to the exact final runtime; retain all historical outcomes and r3failures. This revisit changes neither task IDs/dependency order nor prior recorded execution; it is explicitly sequenced inside open Task10 before final both-host validation.",
+      "HLD12/LLD6forward refresh on exact downstream runtime must requalify S001native source/proof/history/recovery/Send, S002saved-only list/index/store and S003original live Find. Include artifact-identity/fingerprint-drift refusal without source/draft mutation; prior passes remain historical."
     ],
     "tests": [
       {

@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a9614c23-b259-4fcf-a446-be268ca043f0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:55:34.039Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Show the theme caret and pin messages below the editor",
+      "parent": {
+        "entityId": "STORY-0c45cf96345d12a3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-0c45cf96345d12a3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8f0b7d6ead1b84c284b3b365b2985ead54203abb6b6e2d3d00bd656e12644dab",
+        "at": "2026-12-04T17:55:34.044Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:34.045Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Show the theme caret and pin messages below the editor",
+    "summary": "Apply the approved cursor-token styling and48px bottom message rail, with a scrollable editor/recovery region and correctly clipped Find/reveal geometry.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Focused unlocked prose and real CodeMirror show exactly one insertion indicator from editorCursor foreground with editor-foreground fallback; locked/blurred/IME modes and native date selection remain correct under light/dark/high-contrast tokens.",
+      "Move existing primary/day messages into a nonshrinking48px keyboard-scrollable footer; no top message nodes remain. Empty/progress/error/long/simultaneous messages keep title/caret/content rects and scroll position stable. Preserve error ownership/live-region behavior; retained recovery fields are outside PM in the middle scroll region.",
+      "Toolbar and footer stay pinned while the middle region scrolls; Find/reveal/CM viewport and bottom caret positions exclude occluded footer/header areas at280/320/900px and100/200 percent zoom. Save matching runtime screenshots beside the approved design."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchTypingCaret"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchBottomMessageRail"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

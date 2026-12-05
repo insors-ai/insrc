@@ -1,0 +1,557 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 25,
+        "contentHash": "636848c398f6a8421f545e4ab1ad4727cddf34cc0303faa091bca282113d5dd9",
+        "at": "2026-12-01T05:08:17.703Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "bbdd10cf99c45b17",
+    "storyId": "s1",
+    "createdAt": "2026-11-30T10:35:56.623Z",
+    "updatedAt": "2026-12-01T05:08:17.146Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-30T09:34:33.262Z",
+    "epicSlug": "add-governed-approval-gated-correction-action",
+    "revision": 25
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "036a06a11",
+        "ranAt": "2026-11-30T10:35:56.623Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Operation union includes 'correct' as a valid literal (type-level, verified via a value assignable to Operation)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts",
+                "title": "includes 'correct' as a valid literal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 506,
+            "titles": [
+              {
+                "title": "every lifecycle operation from every status lands where the closed table says or throws IllegalTransitionError",
+                "result": "pass"
+              },
+              {
+                "title": "lifecycle table",
+                "result": "pass"
+              },
+              {
+                "title": "includes 'correct' as a valid literal",
+                "result": "pass"
+              },
+              {
+                "title": "Operation union",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "c062f891d",
+        "ranAt": "2026-11-30T10:43:34.556Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "nextLifecycle(op='correct') recomputes revision.contentHash via contentHash() and checkHeadIntegrity reports {ok:true} afterward",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts",
+                "title": "nextLifecycle(op='correct') recomputes revision.contentHash from a's OWN description/payload (never a caller-supplied value), and checkHeadIntegrity reports {ok:true} afterward",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts",
+                "title": "LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 502,
+            "titles": [
+              {
+                "title": "every lifecycle operation from every status lands where the closed table says or throws IllegalTransitionError",
+                "result": "pass"
+              },
+              {
+                "title": "lifecycle table",
+                "result": "pass"
+              },
+              {
+                "title": "includes 'correct' as a valid literal",
+                "result": "pass"
+              },
+              {
+                "title": "Operation union",
+                "result": "pass"
+              },
+              {
+                "title": "LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'same'",
+                "result": "pass"
+              },
+              {
+                "title": "nextLifecycle(op='correct') recomputes revision.contentHash from a's OWN description/payload (never a caller-supplied value), and checkHeadIntegrity reports {ok:true} afterward",
+                "result": "pass"
+              },
+              {
+                "title": "nextLifecycle(op='correct') without a's description/payload throws IllegalTransitionError",
+                "result": "pass"
+              },
+              {
+                "title": "the 'correct' lifecycle operation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "6dba84f14",
+        "ranAt": "2026-11-30T15:07:59.659Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "INTEGRITY_CHECKED still reads exactly ['approve','review','complete'] after adding 'correct'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "INTEGRITY_CHECKED still reads exactly ['approve', 'review', 'complete'] after adding 'correct' -- an explicit non-change, verified against the real source",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by) and checkHeadIntegrity reports ok:true afterward",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by), and checkHeadIntegrity reports ok:true afterward -- reproducing lifecycle-adopt.test.ts's own documented gap",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields, identical in shape to an 'approve' entry's own",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path approve/review entries already use",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "reproduces lifecycle-adopt.test.ts's own 'hash-mismatch' repro case and shows 'correct' is now the resolution path that suite documents as missing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "'correct' works for any artifact kind hitting a hash-mismatch, not just TASK/PLAN records -- exercised here against a STORY head",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+                "title": "'correct' on a TERMINAL-status fixture throws IllegalTransitionError, with nothing written or logged, mirroring lifecycle-adopt.test.ts's own refusal-assertion style",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 708,
+            "titles": [
+              {
+                "title": "INTEGRITY_CHECKED still reads exactly ['approve', 'review', 'complete'] after adding 'correct' -- an explicit non-change, verified against the real source",
+                "result": "pass"
+              },
+              {
+                "title": "a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by), and checkHeadIntegrity reports ok:true afterward -- reproducing lifecycle-adopt.test.ts's own documented gap",
+                "result": "pass"
+              },
+              {
+                "title": "the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields, identical in shape to an 'approve' entry's own",
+                "result": "pass"
+              },
+              {
+                "title": "readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path approve/review entries already use",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' on a TERMINAL-status fixture throws IllegalTransitionError, with nothing written or logged, mirroring lifecycle-adopt.test.ts's own refusal-assertion style",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' on an APPROVED, hand-edited fixture drops the stale approval and returns to draft -- it never launders unverifiable content as still-approved (code review finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "two concurrent 'correct' calls on the same hash-mismatched fixture: exactly one corrects, the other refuses re-verified under the write lock, never a false double-success (code review finding 3)",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' refuses when the head and log disagree on revision, independently of the hash-mismatch -- it never silently advances the head via the storage layer's broader adoption recovery (code review finding 4)",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' refuses when the head and log agree on the revision NUMBER but disagree on the log's own recorded contentHash for it -- an identity disagreement, not just the head's own hash-mismatch (code review round 2 finding 4)",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' clears a completed signoff too, not just approval/review -- a kept signoff would still read as 'current' since 'correct' never bumps revision.number (code review round 2 finding 3)",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' works for any artifact kind hitting a hash-mismatch, not just TASK/PLAN records -- exercised here against a STORY head",
+                "result": "pass"
+              },
+              {
+                "title": "LifecycleService.apply resolves a hash-mismatch via 'correct'",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "024c30468",
+        "ranAt": "2026-12-01T05:08:17.146Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "insrc_workflow_correct against a head-ahead-of-log fixture refuses, distinguishing it from true hash-mismatch",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/__tests__/gates-correct.test.ts",
+                "title": "correctWorkflowTarget against a head-ahead-of-log fixture refuses, distinguishing it from true hash-mismatch",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-correct.test.ts",
+                "title": "handleWorkflowCorrect against a head-ahead-of-log fixture refuses through the real handler, leaving the head untouched",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "insrc_workflow_correct against a nonexistent artifactPath throws ArtifactNotFoundError",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/__tests__/gates-correct.test.ts",
+                "title": "correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNotFoundError",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/gates-correct.test.ts",
+                "title": "correctWorkflowTarget against a nonexistent .md artifactPath ALSO throws ArtifactNotFoundError, not jsonPathForMd's own generic marker-resolution error",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-correct.test.ts",
+                "title": "handleWorkflowCorrect against a nonexistent artifactPath names ArtifactNotFoundError in its reported error",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/workflow-correct.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 776,
+            "titles": [
+              {
+                "title": "handleWorkflowCorrect against a head-ahead-of-log fixture refuses through the real handler, leaving the head untouched",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowCorrect against a nonexistent artifactPath names ArtifactNotFoundError in its reported error",
+                "result": "pass"
+              },
+              {
+                "title": "code review round 8 finding 1: handleWorkflowCorrect refuses a call with no expectedHeadHash at all, before ever reaching correctWorkflowTarget",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget itself (the handler's own dependency) still throws the real ArtifactNotFoundError, uncaught -- the handler is what names it in text, not a swallow further down",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/__tests__/gates-correct.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 774,
+            "titles": [
+              {
+                "title": "correctWorkflowTarget against a head-ahead-of-log fixture refuses, distinguishing it from true hash-mismatch",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget against a hash-mismatched fixture (not head-ahead-of-log) actually resolves it",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget against an artifact with no real hash-mismatch refuses -- nothing to correct",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget against a nonexistent artifactPath throws ArtifactNotFoundError",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget against a nonexistent .md artifactPath ALSO throws ArtifactNotFoundError, not jsonPathForMd's own generic marker-resolution error",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget refuses when the body changes between its own precheck read and apply()'s locked write, even though it stays hash-mismatched throughout (code review round 2 finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget on a TERMINAL-status fixture (superseded) refuses, leaving the head untouched",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget with expectedHeadHash binds the call back to an EARLIER preview, not just its own internal read -- refuses if the content changed since that preview even though it is still (a different) hash-mismatch (code review round 4 finding 3)",
+                "result": "pass"
+              },
+              {
+                "title": "correctWorkflowTarget with a matching expectedHeadHash succeeds normally",
+                "result": "pass"
+              },
+              {
+                "title": "code review round 8 finding 1: expectedHeadHash is REQUIRED -- omitting it (via a raw call bypassing the TS type) refuses, exactly as a genuine mismatch would, rather than silently falling back to the gate's own freshly-read snapshot",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "6dba84f14",
+        "ranAt": "2026-11-30T15:09:59.658Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts",
+                "title": "insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/workflow-correct-dispatch.test.ts",
+                "title": "handleWorkflowCorrect: the daemon {corrected:{...}} result is relayed verbatim across the real socket round trip",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture, proving type-agnostic behavior",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts",
+                "title": "'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture, proving type-agnostic behavior",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts",
+                "title": "insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "the caller-supplied actor appears verbatim as the logged entry's actor.id",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts",
+                "title": "the caller-supplied actor appears verbatim as the logged entry's actor.id",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 797,
+            "titles": [
+              {
+                "title": "insrc_workflow_correct against the hand-edited TASK fixture resolves {corrected:{...}} with newHash matching a fresh contentHash() computation",
+                "result": "pass"
+              },
+              {
+                "title": "'correct' resolves a hash-mismatch on a TASK-kind AND a PLAN-kind fixture, proving type-agnostic behavior",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_workflow_correct against a no-mismatch artifact returns a refusal and leaves the file byte-identical",
+                "result": "pass"
+              },
+              {
+                "title": "the caller-supplied actor appears verbatim as the logged entry's actor.id",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.correctionPresentable: a TASK (a kind insrc_present's own pending list never carries) with a real hash-mismatch is presentable by bare id or path (code review finding 1)",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.correctionPresentable: a clean (no-mismatch) TASK is not presentable; a nonexistent one is not presentable either",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.correctionPresentable never inspects an artifact outside the named repo -- an absolute path, or a traversal id, into another repo (code review round 2 finding 5)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/workflow-correct-dispatch.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 815,
+            "titles": [
+              {
+                "title": "handleWorkflowCorrect: no artifactPath -> error, no IPC",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowCorrect: the daemon {corrected:{...}} result is relayed verbatim across the real socket round trip",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowCorrect: a daemon-side ArtifactNotFoundError (named in the error text, per workflow-correct.ts's own catch) reaches the tool caller's error text across the real socket round trip",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

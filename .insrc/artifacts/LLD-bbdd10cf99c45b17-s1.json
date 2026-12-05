@@ -30,7 +30,7 @@
     "triageRationale": "This is a net-new capability, not a patch to misbehaving logic: checkHeadIntegrity's 'hash-mismatch' refusal in src/workflow/artifact-core/lifecycle.ts is working exactly as designed and tested (lifecycle-adopt.test.ts's own 'hash-mismatch' case asserts it is refused with nothing written or logged, by design). No existing operation covers this: the OPERATIONS enum in src/workflow/artifact-core/history.ts has no correction/repair/re-hash action.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "83c2c950fdf2931fc6a59540627bd8140ebaddb7e1c01491ebf2864513db83d5",

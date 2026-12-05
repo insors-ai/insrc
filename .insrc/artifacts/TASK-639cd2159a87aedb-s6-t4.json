@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f9ce78f9-9ae8-4000-8d65-5791152e4bef",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.530Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Close or reopen ISSUE-910fce32967bc4ea on s3's prompt-transport evidence",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#411",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "76a704dabf22a9969d66059b8da08e283831b66698486a5d1b368d0c1c6bc326",
+        "at": "2026-11-29T12:42:06.530Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.531Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Close or reopen ISSUE-910fce32967bc4ea on s3's prompt-transport evidence",
+    "summary": "Read s3's TESTS record (docs/epics/unify-vibe-one-plain-cli-adapter-E20261124639cd215/S003/TESTS.md) for the five named prompt-transport cases (new turn, resumed turn, title generation, multiline prompt, option-like-text prompt). Already confirmed all five passing in this Plan's own epic-impact verification. Close ISSUE-910fce32967bc4ea citing that evidence by name; reopen with the specific failing case named if any case does not pass.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "ac1: the closure/reopening cites s3's actual TESTS record content, naming any failing case explicitly if verification fails"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ISSUE-910fce32967bc4ea's closure (or reopening) cites s3's actual TESTS record and names the specific case(s) it checked"
+      },
+      {
+        "level": "smoke",
+        "name": "s3's TESTS record exists and reports the five named prompt-transport cases before ISSUE-910fce32967bc4ea is closed on it"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

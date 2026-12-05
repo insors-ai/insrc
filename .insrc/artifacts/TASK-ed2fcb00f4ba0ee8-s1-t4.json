@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1988a101-3268-4553-a8f0-95761b24a024",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.747Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Persist fair discovery per scope",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "960db4167d56a5b1e1f4633d81b8d581744659ade6d558d63c90b3ae76b41cf5",
+        "at": "2026-12-04T08:29:06.747Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.748Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Persist fair discovery per scope",
+    "summary": "Rotate scope priority after a full pass and persist bounded, generation-bound enumeration progress for each admitted scope. Resume wide roots across restarts and keep registered discovery moving when the pressure checkpoint pool is full.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Fixed scope lists rotate first priority across completed sweeps.",
+      "Eligible entries past the first 4,096 names are discovered across bounded passes and restart.",
+      "Invalid or replaced cursors restart discovery without granting eligibility.",
+      "A page advances only after it is acknowledged against the same verified generation. Partial coverage remains explicit."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Full passes alternate first scope and wide roots resume after restart"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

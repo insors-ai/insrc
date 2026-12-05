@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 12,
+        "contentHash": "803f930ff217b712e0d3aa2de46d62fe4c53605677642a069769ef908e321306",
+        "at": "2026-12-04T18:25:27.250Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-257c371d-13eb-497a-a1c2-8089dd01d24d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:34:37.356Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "revision": 12,
+    "updatedAt": "2026-12-04T18:23:38.354Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "close-managed-temp-cleanup-containment-progress"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      }
+    ],
+    "summary": "Authority prepares an exact retirement marker and reconciles only after durable scope-guarded settlement. Bounded independent cursors retry interrupted deletion and protect live, foreign, or replaced evidence. Both journal-only and older manifest-only interrupted writes retire after verified unchanged settlement; unbound manifests stay protected. The release VM resumes retirement after the original ext4 disk is renumbered.",
+    "testRecord": {
+      "md": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-removal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-sweep.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-removal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/main.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-broker-guest.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-ext4-guest.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-ext4-guest.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-policy.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-sweep.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-authority.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ext4.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ownership.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/ext4-broker.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/managed-temp-sweep-service.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/managed-temp-sweep-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/ext4-batch.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-discovery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/discovery.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-recovery-records.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-retirement.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-04T18:23:38.354Z"
+      }
+    ],
+    "commit": "c22f5f12c"
+  },
+  "citations": []
+}

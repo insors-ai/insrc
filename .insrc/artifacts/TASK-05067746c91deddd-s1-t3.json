@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cc21e547-212c-4113-8e38-c19b86d1e8c0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.883Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Protect launches and borrowers across process failure",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#466",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "635e06ade89a7409e6ca336b04d9fa6bd6b864907d60c5a60cd2e0c1b2abfff0",
+        "at": "2026-12-02T09:16:19.883Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.884Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Protect launches and borrowers across process failure",
+    "summary": "Extend the existing owned launch seam with persistent pre-exec reservation, verified binding and a fail-closed gate. Close reservations only after verified never-started or drained proof and require every reservation to close before release. Qualify process identity per platform.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Crash before spawn, before binding and with a live grandchild keeps the allocation protected.",
+      "An unsupported or uncertain platform result preserves ownership; EOF before authorization prevents the real child from executing."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work."
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

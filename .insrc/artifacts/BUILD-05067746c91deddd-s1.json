@@ -1,0 +1,292 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 11,
+        "contentHash": "ebe30f4bfde7edcfd7f24834f149b7fd44fd53d8de2ec852bf40715216b07040",
+        "at": "2026-12-02T11:48:03.499Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 11,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T17:52:24.941Z",
+        "override": {
+          "reason": "Automated code review is disabled. The user authorized this review override and a one-time waiver of presentation for the original Story 1 BUILD. Its seven tasks were validated and the separately approved corrective build completed."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-2477122e-8481-4ad9-9191-f074642d0bed",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:04.309Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "revision": 11,
+    "updatedAt": "2026-12-02T11:46:45.578Z",
+    "authoredBy": "controller",
+    "epicSlug": "manage-project-temporary-storage"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      }
+    ],
+    "summary": "Story 1 supplies one durable managed temp authority across daemon, MCP and local clients. It verifies checkout identity, lease ownership and Linux supervised launches, preserves evidence holds and serializes cleanup observations and recoverable claims. Consumer qualification exercised real independent processes with tmpfs payload and ext4 authority state, actual restart and scope replacement, and injected exhaustion and mount records. Qualification conditions and blocked outcomes are recorded in docs/epics/manage-project-temporary-storage-E2026120205067746/S001/QUALIFICATION.md.",
+    "testRecord": {
+      "md": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-authority.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-authority.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/handler-runtime.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-resolve.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/forward-step.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/helpers/mcp-e2e.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/schema-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/daemon-stream.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-ownership.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ownership.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/native/source-actor/main.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/fixtures/managed-temp-launch.fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-launch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-launch.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/process-group.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-rpc.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/request-context.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/channel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/managed-temp-ipc.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ipc.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/manage-project-temporary-storage-E2026120205067746/S001/QUALIFICATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-qualification.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T11:46:45.578Z"
+      }
+    ],
+    "commit": "7a02562b6"
+  },
+  "citations": []
+}

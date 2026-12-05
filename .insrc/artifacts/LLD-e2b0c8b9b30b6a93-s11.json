@@ -1,0 +1,849 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796412982301-7ec8kr",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T19:51:09.720Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 882043,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "epicHash": "e2b0c8b9b30b6a93",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "storyId": "s11",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "hldEffectiveHash": "179de4e7ccb68c50a9503e6e6e64698f7844d9b2a3d9f7dd0cd48ea9dac0b9e8",
+    "hldAmendmentsApplied": [
+      "AMD-e2b0c8b9b30b6a93-1"
+    ],
+    "storyTitle": "Say 'not checked' when a language's tools have moved on",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "2468e19356a3d699916e5a78ea73bf351cb2705a51023ad03b47092c73ffd446",
+        "at": "2026-12-04T19:51:11.605Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "Each language states which lockfile and manifest format versions it can read, which file names look like its lockfiles, and which typecheck and test commands go with which versions of its tool. A project with an unlisted file version or an unread lookalike lockfile is reported as not checked, and no reader or project tool runs for it. The build gate asks the installed tool its version before using a language's default commands, and uses none for a version the language does not list."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description, including its source file suffixes, plus typed behaviour hooks, held in one shipped registry. A shared core owns the marker catalogue, gathering (one walk in which every claiming unit runs, with ignore and link rules), the coverage ledger, the report, the stop decision, the public-only advisory client with the repository's mirror and private-name settings, and the permission gate that runs project tooling in a sandbox on Linux, macOS or Windows Subsystem for Linux 2 once that platform is proven. A security review first materialises a snapshot: the latest commit's bytes plus the current content of the named files, in a private folder outside the repository. One audit runner joins gathering, lookup, ledger, report and stop over that snapshot, and the security review step handler calls it as the review's only dependency audit. The code rounds read the snapshot and use the registered repository's graph through path translation; the snapshot is never indexed. The audit can be cancelled from end to end. A stop returns no findings and no clean verdict, with no flag. The build gate, the package tool and the analyzer read the descriptions through one contents query and keep their present behaviour for languages not yet described.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s11",
+        "owns": [],
+        "depends": [],
+        "internal": "Private implementation of s11: Say 'not checked' when a language's tools have moved on"
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "The description schema and its checker, the registry's storage and refusal messages, the shipped list of units, the schema-version rule, the default tooling provider that refuses everything, the semver, Go module and custom orderings, the contents and versioning of the marker catalogue, and the draft Gradle and Go units used in tests."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "How the walk visits a root, how the .gitignore and committed-file rules and the link rules are applied and recorded, how claims are attributed and source files left out of the unclaimed list, how a hook is guarded, abandoned and cancelled, and whether the indexer's existing file filter can be reused for the ignore rule without its extra sources and exclusions."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content, the all-audited line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Which causes stop and which are limits, the wording of what is missing, how the required-coverage setting is stored, validated and read, and the Review settings group with its rows in the terminal interface, the VS Code panel and the JetBrains section."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "The advisory service and batching, the provenance-to-outcome rules including private name patterns and how an undeclared registry is explained, how the mirror and pattern settings are stored and read, matching a version against a range with the unit's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The permission setting and its default, the private copy and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc5"
+          ],
+          "internal": "How the build gate, the package tool and the analyzer are switched to the contents query for described languages while keeping their present paths for npm, pip-family and cargo, and the tests that pin those paths."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout, how links, submodules and large-file pointers are materialised or recorded as unavailable, how the named files are checked and copied, how left-out content is listed, where the folder lives and how abandoned ones are removed; changing the review rounds and report to run on the snapshot, state its scope and take receipt identity from it; the translation of the analyze tools' paths in the read-only session and the confirmation of findings against snapshot files; keeping the freshness pause for the named files; and removing the live-checkout identity re-verification from the rounds."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [
+            "sc1",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to take a complete audit where they take the previous collector's evidence; the stopped response and its record; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc13",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and fixture layout with its required cases, how a missing tool or service makes a case skipped, the rule that completeness needs every case passed, the stand-in advisory transport, and the report language epics attach to their approvals."
+        }
+      ],
+      "rolloutPhase": "<not in any phase>",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and a gather of it completes within 60 seconds on a developer machine; the snapshot is gathered once per audit. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph hook is bounded by the limit its description declares. A stop is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine, never a name matching the repository's private patterns. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter or export rule runs or alters content, and it is removed when the review ends. The walk follows no links. An unreadable settings file stops the review. A stopped or cancelled audit returns no findings and no clean verdict.",
+        "observability": "The report states the commit, the named files and everything left out; every outcome not audited is a ledger entry with a cause and what would resolve it; every stop names what is missing; every unit run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version and the catalogue a version from their first release. Per-repo settings live in the repository's own entry written by the daemon. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "LanguageHooks",
+          "signature": "interface LanguageHooks { statedFormat?(path: string, text: string): Promise<FormatStatement>; readGraph?(project: ClaimedProject, files: RepositoryFiles): Promise<GraphOutcome>; resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>; compareVersions?(a: string, b: string): VersionOrder }",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "string",
+              "purpose": "The claimed file's repository-relative path, so the language knows which of its formats it is reading.",
+              "optional": false
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "purpose": "The file's content as text.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<FormatStatement>",
+            "meaning": "statedFormat answers the format version the file states, that it states none, or that the language cannot tell, with why."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "A throw, an overrun or a malformed answer is treated as any failed hook: the project is recorded as failed and nothing else runs for it."
+            }
+          ],
+          "preconditions": [
+            "A claim rule of an auditable project kind that lists format versions put the file in the project."
+          ],
+          "postconditions": [
+            "The version is the string the language compares with its own list; the shared framework compares it for exact equality.",
+            "A unit with any claim rule listing format versions has this hook, or registration refuses it.",
+            "The other three hooks are as built."
+          ]
+        },
+        {
+          "name": "resolveCommandProfile",
+          "signature": "resolveCommandProfile(phase: 'implement' | 'validate', repoPath: string, configPath?: string, ask?: VersionAsker): Promise<{ readonly ok: true; readonly profile: CommandProfile } | { readonly ok: false; readonly error: BuildStepError }>",
+          "parameters": [
+            {
+              "name": "phase",
+              "type": "'implement' | 'validate'",
+              "purpose": "The build phase, as today.",
+              "optional": false
+            },
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The repository; the version is asked with it as the working directory.",
+              "optional": false
+            },
+            {
+              "name": "configPath",
+              "type": "string",
+              "purpose": "The settings file, as today.",
+              "optional": true
+            },
+            {
+              "name": "ask",
+              "type": "VersionAsker",
+              "purpose": "How the version query is run; the default runs the program the way the gate runs its commands, and tests replace it.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ readonly ok: true; readonly profile: CommandProfile } | { readonly ok: false; readonly error: BuildStepError }>",
+            "meaning": "The profile the phase is gated by, with default commands chosen for the installed tool's version."
+          },
+          "errors": [
+            {
+              "type": "BuildStepError",
+              "condition": "An invalid or unreadable command setting, as today."
+            }
+          ],
+          "preconditions": [
+            "The resolution designed by Story s7 is in place: a described root and its commands records come from the contents query."
+          ],
+          "postconditions": [
+            "A repository command setting wins and no tool is asked.",
+            "A root that is not described, or is described by two or more languages, is answered as Story s7 designs and no tool is asked.",
+            "A root described by exactly one language with tool defaults and no setting runs that language's version query once, in the repository, with a fixed limit of two minutes.",
+            "The first listed entry whose pattern matches the whole captured version gives the commands, with source 'language-description'; if it states only one of the two commands the source is 'none'.",
+            "A program that cannot be started, exits with an error, overruns the limit or prints no version the pattern captures, and a version no entry matches, all give source 'none', and noCommandsReason names the program, what happened and that the commands can be set for the repository.",
+            "A language with no tool defaults gives source 'none' without asking anything."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ClaimRule",
+        "change": "field-add",
+        "details": "formatVersions: readonly string[] | null, required. A list, never empty, holds the format versions the language reads for that file name in that project kind. Null says the shared framework asks nothing about the file's version; the reader alone must refuse what it does not understand.",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts:17-21",
+          "src/workflow/language-coverage/descriptor-check.ts",
+          "src/workflow/language-coverage/registry.ts:21-26"
+        ]
+      },
+      {
+        "entity": "LanguageDescriptor",
+        "change": "field-modify",
+        "details": "typecheckCommand and testCommand are removed. toolDefaults: ToolDefaults | null replaces them: a version query (program, arguments and a regular expression with exactly one capture for the version, tried on standard output and then standard error) and a non-empty list of entries, each a regular expression the whole captured version must match with its typecheck command or null and its test command or null. Each language decides how finely its entries match. lockfileLookalikes: readonly string[], required and possibly empty, holds regular-expression sources matched against a file's name. resultFormat stays one per language. The description schema version stays 1 because no unit is shipped.",
+        "schemaDiff": "- readonly typecheckCommand: readonly string[] | null\n- readonly testCommand: readonly string[] | null\n+ readonly toolDefaults: { readonly versionQuery: { readonly program: string; readonly args: readonly string[]; readonly versionPattern: string }; readonly versions: readonly { readonly versionMatch: string; readonly typecheckCommand: readonly string[] | null; readonly testCommand: readonly string[] | null }[] } | null\n+ readonly lockfileLookalikes: readonly string[]",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts:32-48",
+          "src/workflow/language-coverage/registry.ts:21-26",
+          "src/workflow/language-coverage/descriptor-check.ts"
+        ]
+      },
+      {
+        "entity": "gathering of a claimed project",
+        "change": "invariant-change",
+        "details": "Applies to the gathering Story s2 designs, for projects of auditable kinds. Lookalike names: a walked file or link lying directly in the project's directory, whose name matches one of the claiming language's lockfileLookalikes, matches no registered unit's claim rule and no catalogue marker, and ends with no registered source suffix, gives the project an entry with state 'not-checked', cause 'graph-not-established', subject the project kind, naming the file; claim and gather both report it. File versions: gather alone calls statedFormat for each claimed file whose rule lists versions, before any reader or tooling session. A version not in the list, or an answer that the language cannot tell, gives the same state and cause, naming the file and the version stated. A file that states none goes to the reader. A project with either entry has no hook run beyond statedFormat, no tooling session and no graph. When the reader answers that the graph is not established, the entry also names the project's claimed files.",
+        "callSites": [
+          "src/workflow/language-coverage/coverage.ts"
+        ]
+      },
+      {
+        "entity": "RepositoryContents",
+        "change": "field-modify",
+        "details": "Each commands record Story s7 designs carries languageId, directory, resultFormat and the language's toolDefaults in place of resolved typecheck and test commands. The contents query asks no tool; only the build gate resolves a record into commands. The analyzer, the package tool and the repository settings screen ask no version.",
+        "callSites": [
+          "src/daemon/steps/build-step/validation-checks.ts:894-903",
+          "src/daemon/repo-settings.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Changes the description and hook types Story s1 built, their registration check and their field list: ClaimRule.formatVersions, LanguageDescriptor.toolDefaults and lockfileLookalikes in, typecheckCommand and testCommand out, and the statedFormat hook."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Uses the existing state 'not-checked' with the existing cause 'graph-not-established' and a project kind as subject. No state, cause or field is added, so the stop rule and the report treat these entries as they do any gap."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Reads the catalogue to leave a marked name alone. The catalogue is unchanged."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Adds two checks to the gathering Story s2 designs without changing its types. The checks run under that Story's hook guard."
+      },
+      {
+        "contractId": "sc10",
+        "role": "consumes",
+        "howDetails": "Changes what each commands record holds and has the build gate choose commands from it after asking the tool its version."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A claimed file states a format version its language does not list.",
+          "detection": "The shared gathering compares the version statedFormat answers with the list on the claim rule that put the file in the project.",
+          "response": "The project gets an entry with state 'not-checked' and cause 'graph-not-established' naming the file, the version it states and the versions the language reads; no reader and no tooling session run for it.",
+          "userImpact": "The project is a named gap and is never reported clean until the language support lists the version.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language cannot tell what version a claimed file states.",
+          "detection": "statedFormat answers that it cannot tell, with why.",
+          "response": "The same entry as an unlisted version, giving the file and the language's explanation.",
+          "userImpact": "The project is a named gap.",
+          "recoverable": true
+        },
+        {
+          "scenario": "statedFormat throws, overruns its limit or answers something malformed, or the claimed file cannot be read for it.",
+          "detection": "The hook guard that surrounds every hook run, and a shape check of the answer.",
+          "response": "State 'failed', cause 'unit-failed', naming the file; nothing else runs for the project and the language's run is recorded as failed.",
+          "userImpact": "The project is a named gap and the failure is visible.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A file that states no format version holds something the reader does not understand.",
+          "detection": "The reader answers that the graph is not established.",
+          "response": "The entry gathering already records for such an answer, state 'unavailable' with cause 'graph-not-established' and the reader's reason, whose detail also lists the project's claimed files. This is the criterion's 'not checked': a gap that stops, never clean.",
+          "userImpact": "The report names the files and the reader's reason.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A lockfile under an unfamiliar name lies in a project's folder.",
+          "detection": "A name in the project's directory matches one of its language's lockfileLookalikes and is neither claimed, marked by the catalogue nor a source file.",
+          "response": "State 'not-checked', cause 'graph-not-established', naming the file; no reader and no tooling session run for the project.",
+          "userImpact": "The project is not checked until the file is removed or the language support claims or stops matching it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The version query cannot be started, exits with an error or overruns two minutes.",
+          "detection": "The result of running the query in the repository.",
+          "response": "No default command: source 'none' with noCommandsReason naming the program, what happened and that the commands can be set for the repository.",
+          "userImpact": "The build gate runs nothing for that root and says why.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The query's output holds no version the pattern captures, or no entry matches the captured version.",
+          "detection": "The capture is tried on standard output and then standard error, and each entry's pattern is tried against the whole capture.",
+          "response": "Source 'none' with noCommandsReason naming the program and the version found, or that none was found.",
+          "userImpact": "No command meant for another version is run; the user can set the commands for the repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A unit declares the new fields wrongly.",
+          "detection": "The registration check: formatVersions absent, empty or holding an empty string; a list with no statedFormat hook; a pattern that does not compile; a version pattern without exactly one capture; an empty list of version entries; lockfileLookalikes or toolDefaults absent.",
+          "response": "The unit is refused and the refusal names each missing or inconsistent field.",
+          "userImpact": "A language author learns at registration what to fix.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "One file name claimed by two project kinds with different version lists.",
+          "expected": "Each project is judged by the list of the rule that put the file in it."
+        },
+        {
+          "input": "A claimed file that states no format version under a rule that lists versions.",
+          "expected": "It goes to the reader, which refuses what it does not understand."
+        },
+        {
+          "input": "Versions '9' and '9.0' where only '9.0' is listed.",
+          "expected": "'9' is unlisted: file format versions are compared exactly."
+        },
+        {
+          "input": "A lookalike name in a folder below a project that holds no project itself.",
+          "expected": "No entry; the file is listed as unclaimed, as today."
+        },
+        {
+          "input": "A folder holding projects of two languages and a file only one language's patterns match.",
+          "expected": "Only that language's projects in the folder get the entry."
+        },
+        {
+          "input": "A lookalike name that another registered language claims, or that the catalogue marks.",
+          "expected": "No lookalike entry: the file is read or already reported."
+        },
+        {
+          "input": "A project kind that is not auditable.",
+          "expected": "No version or lookalike check; it is already reported as recognised but not audited."
+        },
+        {
+          "input": "A project with both a lookalike file and an unlisted version.",
+          "expected": "Both entries are recorded and no reader or tooling runs."
+        },
+        {
+          "input": "A tool that prints its version on standard error.",
+          "expected": "The version is captured from standard error when standard output gives none."
+        },
+        {
+          "input": "A listed version whose entry states only a typecheck command.",
+          "expected": "Source 'none', saying which command is missing."
+        },
+        {
+          "input": "A repository with a command setting and an unlisted tool version.",
+          "expected": "The setting's commands run and no tool is asked."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A repository command setting wins over any default, and the synchronous profile of a setting or project type asks no tool.",
+          "source": "c2"
+        },
+        {
+          "text": "A root no registered language describes is gated exactly as before.",
+          "source": "c2"
+        },
+        {
+          "text": "The graph outcome and dependency model, and the ledger's states and causes, are unchanged.",
+          "source": "c1"
+        },
+        {
+          "text": "A unit is copied and checked from its declared fields at registration, so every new field is part of that list.",
+          "source": "c1"
+        },
+        {
+          "text": "The previous security audit's handling of npm lockfiles is not changed by this Story.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test run through tsx, in __tests__ folders beside the code",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The registration check and field list for the new declarations.",
+          "subjects": [
+            "Registration refuses each wrong declaration of formatVersions, statedFormat, toolDefaults and lockfileLookalikes, and names it",
+            "A registered unit keeps the new fields in its frozen copy"
+          ],
+          "fixturesNeeded": [
+            "The draft Gradle and Go units of Story s1, extended with the new fields"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "File version and lookalike checks in gathering.",
+          "subjects": [
+            "An unlisted or untellable file version gives a not-checked entry naming file and version, and no reader or tooling session runs",
+            "A versionless file reaches the reader, and a refusal lists the claimed files",
+            "A failing statedFormat is recorded as a failed unit",
+            "A lookalike name in a project folder gives a not-checked entry from both claim and gather; claimed, marked, source and subfolder files do not",
+            "Each language's patterns apply only to its own projects",
+            "Claim runs no hook"
+          ],
+          "fixturesNeeded": [
+            "Temporary repositories with fake language units whose hooks record their calls",
+            "A stand-in tooling provider that records session requests"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Command choice by tool version in the build gate.",
+          "subjects": [
+            "A listed version gives that entry's commands, the first matching entry winning",
+            "The query runs once with the repository as working directory",
+            "An unlisted version, a missing program, a failing exit, an overrun, an uncaptured version and a half-stated entry each give no commands and a reason",
+            "A version on standard error is captured",
+            "A repository setting, an undescribed root, two languages and null tool defaults ask nothing"
+          ],
+          "fixturesNeeded": [
+            "A stand-in version asker that records its calls",
+            "A contents query over a test registry"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "The whole path with a real program and across the framework.",
+          "subjects": [
+            "Both build phases gate a described temporary repository with commands chosen from a real script that prints a version",
+            "The contents query, the analyzer's test lookup, the package tool and the settings read over a described repository start no version query",
+            "A ledger from a repository with an unlisted version or a lookalike file stops and renders as a gap, never as all audited"
+          ],
+          "fixturesNeeded": [
+            "A temporary repository holding an executable script that prints a version and records each run"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "An unlisted or untellable file version gives a not-checked entry naming file and version, and no reader or tooling session runs",
+            "A ledger from a repository with an unlisted version or a lookalike file stops and renders as a gap, never as all audited"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "A versionless file reaches the reader, and a refusal lists the claimed files"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "A listed version gives that entry's commands, the first matching entry winning",
+            "The query runs once with the repository as working directory",
+            "Both build phases gate a described temporary repository with commands chosen from a real script that prints a version"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "An unlisted version, a missing program, a failing exit, an overrun, an uncaptured version and a half-stated entry each give no commands and a reason"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "A repository setting, an undescribed root, two languages and null tool defaults ask nothing"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "The contents query, the analyzer's test lookup, the package tool and the settings read over a described repository start no version query",
+            "Claim runs no hook"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "A lookalike name in a project folder gives a not-checked entry from both claim and gather; claimed, marked, source and subfolder files do not",
+            "A ledger from a repository with an unlisted version or a lookalike file stops and renders as a gap, never as all audited"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The built description holds one typecheck and one test command or null, no file format versions and no lookalike names, and no unit is shipped (`src/workflow/language-coverage/unit.ts:32-48`, `src/workflow/language-coverage/registry.ts:19`). The build gate takes a repository setting or the project type's default and asks no tool its version (`src/daemon/steps/build-step/validation-checks.ts:894-903`). Gathering and the described-language command path are designed in Stories s2 and s7 and not yet built.",
+      "stateAfter": "The description states readable file versions, lookalike names and commands per tool version; gathering reports a project with an unlisted file version or a lookalike lockfile as not checked; and the build gate chooses a described language's default commands only after asking the installed tool its version.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Build this Story after Stories s2 and s7, whose gathering and command resolution it changes, and before Story s8, so the shared acceptance suite is written against the final description.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the new declarations and the statedFormat hook to the description types, the registration check and the copied field list, remove the single command pair, and give the test units the new fields.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the lookalike check to claiming and the file version check to gathering, before any reader or tooling session.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Change the commands record of the contents query to carry the tool defaults and have the build gate's command resolution ask the version.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No language unit is shipped and no stored data holds a description, so nothing registered or saved has to change. Repositories no language describes are claimed and gated exactly as before. resolveCommandProfile gains one optional parameter. Reverting the build restores the previous types.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "The graph reader reports versions, the framework compares",
+        "oneLineSummary": "Claim rules list readable format versions; each graph outcome says what version every file it read states, and the gatherer refuses the project when one is not listed.",
+        "approach": "The language description gains, on each claim rule, the format versions it can read (or a statement that the file states none), and a list of default command pairs per tool version with the program, arguments and pattern used to ask the version, in place of the single command pair. The graph outcome a hook returns gains one statement per claimed file: its path and the version it states, or that it states none. The shared gathering compares each statement with the rule's list and treats the project as not checked, naming the file and version, when a version is unlisted or a claimed file has no statement. A reader that does not understand a versionless file returns an outcome that is not established, naming the file. The build command profile asks the version in the repository when no repository setting exists and picks the listed pair or none. The marker catalogue gains one rule for names that look like lockfiles, and gathering marks a project holding such an unread, unlisted file as not checked.",
+        "pros": [
+          "Smallest change: no new hook and no new read of any file.",
+          "Each file is parsed once, by the code that understands it.",
+          "Fails closed: a reader that says nothing about a claimed file leaves the project not checked."
+        ],
+        "cons": [
+          "A version is learned only after the reader has run; for a project read with project tooling that means the tooling runs first.",
+          "When tooling is refused or the reader fails on a new format, the report cannot name the unlisted version.",
+          "Changes the graph outcome of the built dependency model as well as the description."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "An unlisted version is only learned from a reader that has already run: a refused or failed tooling run, or a format the reader cannot open, leaves the version unnamed, and tooling runs for files the language cannot read."
+      },
+      {
+        "id": "a2",
+        "name": "A separate version hook, checked before any reader runs",
+        "oneLineSummary": "Claim rules list readable format versions; a new unit hook states a file's version, and the gatherer compares it before running any graph reader or project tooling.",
+        "approach": "The language description gains, on each claim rule, the format versions it can read (or a statement that the file states none), and a list of default command pairs per tool version with the program, arguments and pattern used to ask the version, in place of the single command pair. A language unit gains one hook that is given a claimed file's text and answers the version it states, that it states none, or that it cannot tell. Registration requires the hook when any rule lists versions. The shared gathering runs it under the existing hook guard for every claimed file of an auditable project before the graph reader or tooling session; an unlisted version or an answer of cannot tell leaves the project not checked, naming the file and version, and nothing else runs for it. A reader that does not understand a versionless file returns an outcome that is not established, naming the file. The build command profile asks the version in the repository when no repository setting exists and picks the listed pair or none. The marker catalogue gains one rule for names that look like lockfiles, and gathering marks a project holding such an unread, unlisted file as not checked.",
+        "pros": [
+          "An unlisted version is named even when tooling is off or refused, and no tooling runs for a file the language cannot read.",
+          "The comparison stays in the shared framework; a language supplies only how to find the version in its own formats.",
+          "The graph outcome and the dependency model stay as built."
+        ],
+        "cons": [
+          "Claimed files are read twice, once for the version and once by the reader.",
+          "One more hook for every language to write, guard and test.",
+          "A language can still state the wrong version from the hook, and only its own tests would catch it."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a3",
+        "name": "The description says where the version is written",
+        "oneLineSummary": "Claim rules declare both the readable versions and where each file states its version, and the shared framework extracts and compares it with no language code.",
+        "approach": "The language description gains, on each claim rule, the readable format versions and a declared location of the version: a key path for a structured file or a pattern with one capture for a text file, or a statement that the file states none. It also gains default command pairs per tool version with the program, arguments and pattern used to ask the version, in place of the single command pair. The shared framework reads each claimed file of an auditable project, extracts the version from the declared location before any graph reader or tooling runs, and leaves the project not checked when the version is unlisted or cannot be found where declared. A reader that does not understand a versionless file returns an outcome that is not established, naming the file. The build command profile asks the version in the repository when no repository setting exists and picks the listed pair or none. The marker catalogue gains one rule for names that look like lockfiles, and gathering marks a project holding such an unread, unlisted file as not checked.",
+        "pros": [
+          "Everything about versions is data that can be checked at registration and compared across languages.",
+          "Refuses before any language code or tooling runs.",
+          "No new hook."
+        ],
+        "cons": [
+          "The shared framework must read structured formats such as JSON, TOML and YAML, or rely on text patterns that a comment or a moved key can fool.",
+          "A format that states its version in a way the declaration cannot express needs a framework change.",
+          "The largest amount of new shared machinery."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "It relies on the shared framework reading several structured formats or on text patterns, which can miss or misread a version, and costs the most."
+      }
+    ],
+    "chosenAlternative": "a2",
+    "openQuestions": [],
+    "erDefinition": {
+      "narrative": "What a language description declares so that moved-on tools are noticed: readable file versions per claim rule, lookalike names, and commands per tool version.",
+      "classes": {
+        "LanguageDescriptor": {
+          "description": "The data half of a language unit.",
+          "attributes": {
+            "claims": {
+              "description": "The file names the language claims.",
+              "range": "ClaimRule",
+              "required": true,
+              "multivalued": true,
+              "minimum_cardinality": 1
+            },
+            "lockfileLookalikes": {
+              "description": "Name patterns of files that look like this language's lockfiles; may be empty.",
+              "range": "string",
+              "required": true,
+              "multivalued": true
+            },
+            "toolDefaults": {
+              "description": "Default commands by tool version; absent when the language gives no command.",
+              "range": "ToolDefaults",
+              "required": false,
+              "maximum_cardinality": 1
+            }
+          }
+        },
+        "ClaimRule": {
+          "description": "One claimed file name.",
+          "attributes": {
+            "formatVersions": {
+              "description": "Readable format versions; absent when the framework asks nothing about the version.",
+              "range": "string",
+              "required": false,
+              "multivalued": true
+            }
+          }
+        },
+        "ToolDefaults": {
+          "description": "How to ask the tool its version and what to run for each.",
+          "attributes": {
+            "versionQuery": {
+              "description": "Program, arguments and the pattern that captures the version.",
+              "range": "VersionQuery",
+              "required": true
+            },
+            "versions": {
+              "description": "Entries tried in order; the first match wins.",
+              "range": "VersionDefaults",
+              "required": true,
+              "multivalued": true,
+              "minimum_cardinality": 1
+            }
+          }
+        },
+        "VersionQuery": {
+          "description": "The one command that prints the tool's version.",
+          "attributes": {
+            "program": {
+              "description": "The program to run in the repository.",
+              "range": "string",
+              "required": true
+            },
+            "args": {
+              "description": "Its arguments.",
+              "range": "string",
+              "required": true,
+              "multivalued": true
+            },
+            "versionPattern": {
+              "description": "A regular expression with one capture for the version.",
+              "range": "string",
+              "required": true
+            }
+          }
+        },
+        "VersionDefaults": {
+          "description": "The commands for the versions one pattern covers.",
+          "attributes": {
+            "versionMatch": {
+              "description": "A regular expression the whole version must match.",
+              "range": "string",
+              "required": true
+            },
+            "typecheckCommand": {
+              "description": "The typecheck command, or none.",
+              "range": "string",
+              "required": false,
+              "multivalued": true
+            },
+            "testCommand": {
+              "description": "The test command, or none.",
+              "range": "string",
+              "required": false,
+              "multivalued": true
+            }
+          }
+        }
+      }
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1"
+      ],
+      "findings": "Only s1 is built: a new module under src/workflow/language-coverage plus a type declaration in src/types/semver.d.ts, with nothing outside importing it and no language unit shipped. Against Story s11: (1) the built language description has no place to list readable file format versions (ac1, ac2), default commands per tool version, or how to ask a tool its version (ac3, ac4); it holds one typecheck and one test command or null. Adding these changes the built contract, its registration check, its frozen-copy field list and their tests. (2) The registration check accepts description schema version 1 only; since no unit is shipped, changing the shape breaks no registered unit, only s1's test units. (3) The built marker catalogue matches known names only and has no notion of a name that looks like a lockfile (ac7). (4) The built coverage entry has a closed set of causes; none is named for an unreadable format version or an unfamiliar lockfile name, so s11 either reuses an existing cause or changes that set. (5) s1 reduces nothing s11 needs: it never reads a file's format version, never runs a tool and never chooses build commands. The build gate (ac3 to ac6) and the gathering of a repository (ac1, ac2, ac7) are designed in s7 and s2 and are not built.",
+      "sources": [
+        ".insrc/artifacts/BUILD-e2b0c8b9b30b6a93-s1.json",
+        "src/workflow/language-coverage/unit.ts",
+        "src/workflow/language-coverage/registry.ts",
+        "src/workflow/language-coverage/descriptor-check.ts",
+        "src/workflow/language-coverage/marker-catalogue.ts",
+        "src/workflow/language-coverage/coverage.ts",
+        "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S001/TESTS.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/shared-language-coverage-foundation-reviews-E20261204e2b0c8b9/S011/er-model.html",
+        "title": "ER model"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/unit.ts:32-48",
+      "quotedText": "The built language description (analyze bundle language-description)."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/validation-checks.ts:894-903",
+      "quotedText": "How the build gate chooses commands (analyze bundle build-gate-commands)."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/security-review/audit-workspace.ts:287",
+      "quotedText": "The one place a lockfile format version is read today (analyze bundle lockfile-format-reading)."
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md",
+      "quotedText": "Decisions 26 to 30, version drift."
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "HLD-e2b0c8b9b30b6a93"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD-e2b0c8b9b30b6a93-s2"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "LLD-e2b0c8b9b30b6a93-s7"
+    },
+    {
+      "id": "c8",
+      "kind": "stakeholder",
+      "ref": "Decision 30 (2026-12-05): each language implementation decides which file names look like its lockfiles"
+    }
+  ]
+}

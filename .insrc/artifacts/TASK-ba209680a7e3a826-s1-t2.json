@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-80b60feb-bfb6-48a5-adc5-2e3050a8abf5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T19:30:33.540Z",
+    "epicCreatedAt": "2026-12-01T19:06:43.713Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ba209680a7e3a826",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify replay publication and session ownership",
+      "parent": {
+        "entityId": "STORY-ba209680a7e3a826-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ba209680a7e3a826-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ba209680a7e3a826-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "3497e3ff5d404a401593bcba29e980d4d8e968ca265f953f2b870f3bb0c87673",
+        "at": "2026-12-01T19:30:33.541Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T19:30:33.541Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify replay publication and session ownership",
+    "summary": "Confirm the candidate's previous-revision recovery, lock handling, replay turn authority and bounded history scans using per-test evidence. Close only reproduced discrepancies.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A cold reader can reopen the last committed transcript and cursor after interrupted publication, and a retry commits a complete replacement.",
+      "A competing writer cannot publish a partial replacement.",
+      "Newer replay turns and their checkpoints survive handoff in either root. History, active chats and direct opens agree on ownership.",
+      "Each history batch makes a bounded number of promotion registry reads independent of the number of sessions.",
+      "The rollback procedure requires the current writer to settle any prepared replacement before downgrade. A checkpoint without replay metadata opens under the updated reader."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts: an interrupted replay leaves the previous transcript and cursor readable until the head commits"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts: a process holding the file lock prevents another writer from changing the session"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: a later replay turn owns the full transcript, checkpoint and summary in either root"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: an unmarked done local head owns its id before the active purge and suppresses a running fallback"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/merged-session-store.test.ts: merged history and its message filter read the durable promotion file once per batch"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

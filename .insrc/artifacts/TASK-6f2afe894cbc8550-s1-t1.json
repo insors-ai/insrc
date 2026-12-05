@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2b802927-97b4-48e1-ac04-f8876cd8c7c1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:14:51.049Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add deterministic date formatting and label records",
+      "parent": {
+        "entityId": "STORY-6f2afe894cbc8550-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-6f2afe894cbc8550-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9eb802f1c4fadc728d7ada1d79b76002d00877bb7c3fc2cc03753cba3b5e8f7d",
+        "at": "2026-12-04T15:14:51.055Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:14:51.056Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add deterministic date formatting and label records",
+    "summary": "Implement the proposed pure formatter and immutable Doc-bound label projection foundation, reusing existing dated parsing and header ownership. Do not enable visual label replacement yet.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Entry output exactly '04, December 2026 14:50'; day output '04, December 2026'. English month, zero-padded day/year/hour/minute,24-hour time and no displayed seconds/offset. Preserve source wall-time across host TZ values; invalid input returns undefined.",
+      "Records reference exact Doc identity, source header intervals and display text, preserve distinct entries with identical displayed minutes, and exclude Undated/body/code examples. Reuse yielded/cancellable projection scheduling; no new full-document validation per key.",
+      "Canonical Doc/source/digest unchanged; unit tests cover boundary years, leap/calendar validity, offsets and stale/invalid mapping."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ScratchDateLabelFormat"
+      },
+      {
+        "level": "unit",
+        "name": "ScratchDateLabelProjection"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

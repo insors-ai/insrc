@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 14,
+        "contentHash": "bcee6f8f04b5e50b56facc72fd93ecd04f30d6543e975a68740cbf627afbdda2",
+        "at": "2026-12-03T04:41:37.808Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-a0e8178f-448f-4bbe-afcf-d4e64e3e72c9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T18:33:45.511Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "revision": 14,
+    "updatedAt": "2026-12-03T04:40:08.774Z",
+    "authoredBy": "controller",
+    "epicSlug": "manage-project-temporary-storage"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: S1 supplies stable scope identity, conservative time and positive absence. S2 preserves active traversal cursors at capacity, points postponed work to an admitted cursor, and frees slots on completed or repeatedly stalled jobs. Independently bounded endpoint admission preserves acknowledged progress and reports backlogs.",
+    "testRecord": {
+      "md": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-policy.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-policy.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ownership.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-stability.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-stability.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "build-process-broker.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-removal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-removal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/main.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/QUALIFICATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-sweep.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-sweep.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/managed-temp-sweep-service.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/managed-temp-sweep-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/release-compatibility.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-daemon-probation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-03T04:40:08.774Z"
+      }
+    ],
+    "commit": "83f422940"
+  },
+  "citations": []
+}

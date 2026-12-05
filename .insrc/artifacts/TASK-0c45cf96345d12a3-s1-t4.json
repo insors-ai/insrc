@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0d3c0479-59ac-4651-9504-4e33335f5d16",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:55:34.059Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Compile and recover step-mirrored candidates off the input path",
+      "parent": {
+        "entityId": "STORY-0c45cf96345d12a3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-0c45cf96345d12a3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f576eabac0cf191915884738874b771871dea613dfd101ef94b1c7a28ee95623",
+        "at": "2026-12-04T17:55:34.063Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:34.065Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Compile and recover step-mirrored candidates off the input path",
+    "summary": "Extend the configured codec worker boundary to mirror bounded accepted steps and compile/derive intent only on an explicit idle/flush request, including explicit v2 recovery replay.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Initialize an exact configured base/fingerprint and replay only the allowed schema/Step encodings with contiguous identity checks. Ordinary mirror messages perform no Markdown serialization/parse/roundtrip/full intent calculation; no full Doc JSON transfer occurs per key.",
+      "Compile requests operate on one immutable exact epoch/sequence/base candidate, with one active job and one latest desired generation. Stale/unsupported/failed results cannot publish or grant authority; existing independent browser/native source proof remains required.",
+      "An explicit recovery request reconstructs exactly the last durable contiguous journal prefix, compiles/validates it and returns a bounded recovery copy. Never auto-apply/rebase over changed source; keep unsupported/corrupt/oversized records and original source. Worker readiness/failure/disposal paths preserve pending data.",
+      "Replay matches the actual configured live Doc's source intent across LF/CRLF, dated empty-paragraph markers, formatting/links/images, real code and table edits. Compile preserves original source EOL and passes independent configured-codec/native fidelity before application."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchDeferredCompile"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchJournalRecovery"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

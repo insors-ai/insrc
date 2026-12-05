@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-874bbb52-63b1-4170-b739-f352de638f33",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:10.748Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Supervise the daemon sweep and integrate policy with claims",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#474",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "4ef7b5ddf16579d2388ef95250e1e180c911ec1ff16333a2490ec5c956052ab0",
+        "at": "2026-12-02T18:30:43.047Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:23:10.749Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Supervise the daemon sweep and integrate policy with claims",
+    "summary": "Start a dedicated worker when the authority is ready. Keep one sweep per filesystem with bounded resource use and an orderly shutdown. Re-enumerate admitted project and daemon scopes and record partial causes; keep blocked attempts visible when control storage is full. Consume listScopes() with scope faults, apply current daemon project admission, and refresh inactivity. After a valid initial sample, enumerate durable claims before fresh claims and establish prior worker and native actor quiescence even when worker generations share a PID.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "No overlapping sweep occurs for one filesystem. Interruptions keep durable claims protected.",
+      "Unregistered eligibility never enters normal mode and no candidate bypasses the authority fence.",
+      "One scoped failure preserves healthy scope progress. Global binding failure blocks the pass.",
+      "A replacement worker can recover a lost claim result without a second native actor starting for the same fence."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Interruption and restart"
+      },
+      {
+        "level": "integration",
+        "name": "Worker replacement within one PID waits for prior native actor quiescence."
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

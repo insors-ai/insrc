@@ -1,0 +1,362 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "9f0f476a56ef89703bb708fe6dd8b349216084531a2273f176f9008995a7f20b",
+        "at": "2026-12-04T13:59:31.944Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "f28801d81e17803a",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T13:43:26.070Z",
+    "updatedAt": "2026-12-04T13:59:30.904Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-04T12:48:41.745Z",
+    "epicSlug": "refine-scratchpad-toolbar-document-spacing",
+    "revision": 3
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "04940211a",
+        "ranAt": "2026-12-04T13:59:30.904Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "ScratchToolbarLayout",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+                "title": "ScratchToolbarLayout: persistent leading search trailing actions compact gutter and active-theme icons",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ScratchSearchInteractions",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+                "title": "ScratchSearchInteractions: first character retained query clear and keyboard focus",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+                "title": "Find bar exposes complete state counts composition errors and pane-local retained query",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+                "title": "whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+                "title": "Find regression: pointer navigation is ignored during query composition",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts",
+                "title": "long CodeMirror viewport and folded gaps preserve visible match highlights without rescanning source",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "ScratchLockAndDatedActions",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+                "title": "ScratchLockAndDatedActions: acknowledged lock state and busy toolbar action admission",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+                "title": "toolbar entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+                "title": "Later typing retained through action flush failure and pane disposal",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts",
+                "title": "scratch actual Crepe upload display picker and URL paste callbacks preserve portable Markdown without failed references",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 24030,
+            "titles": [
+              {
+                "title": "Later typing retained through action flush failure and pane disposal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2589,
+            "titles": [
+              {
+                "title": "toolbar entry button creates a verified empty body and fences source history IME and refusal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4301,
+            "titles": [
+              {
+                "title": "live Find counts hidden and unsaved rich content and expands only the authorized target day before precise reveal",
+                "result": "pass"
+              },
+              {
+                "title": "canceled day reveal preserves collapse preferences and viewport windows change without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3008,
+            "titles": [
+              {
+                "title": "day collapse keeps source selection proof and pane ownership while trusted keyboard and hidden guards remain safe",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1826,
+            "titles": [
+              {
+                "title": "scratch actual Crepe upload display picker and URL paste callbacks preserve portable Markdown without failed references",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3419,
+            "titles": [
+              {
+                "title": "scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes",
+                "result": "pass"
+              },
+              {
+                "title": "scratch refused draft stays recovery-only after the older edit acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "scratch lock preference preserves its committed default when persistence and restoration fail",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2936,
+            "titles": [
+              {
+                "title": "long CodeMirror viewport and folded gaps preserve visible match highlights without rescanning source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3202,
+            "titles": [
+              {
+                "title": "Find regression: readonly refresh cannot replay a source-cancelled reveal",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: pointer navigation is ignored during query composition",
+                "result": "pass"
+              },
+              {
+                "title": "Find control: Find reproductions do not change source or submit host actions",
+                "result": "pass"
+              },
+              {
+                "title": "Find regression: Ctrl Shift F is left to workbench search",
+                "result": "pass"
+              },
+              {
+                "title": "Find observation rejects wrong occurrences stale identity and bounded evidence overflow",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3939,
+            "titles": [
+              {
+                "title": "Find bar exposes complete state counts composition errors and pane-local retained query",
+                "result": "pass"
+              },
+              {
+                "title": "whole-note Find preserves keyboard IME focus native-field history Save and explicit Send ownership",
+                "result": "pass"
+              },
+              {
+                "title": "Find disposal before asynchronous editor creation prevents late observers and listeners",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7131,
+            "titles": [
+              {
+                "title": "emitted production Find matches Unicode literal corpus and versioned replacements under local CSP",
+                "result": "pass"
+              },
+              {
+                "title": "production Find restores exact code highlights after source-bound rejection without rescanning source",
+                "result": "pass"
+              },
+              {
+                "title": "emitted production pane finds unsaved drafts and reveals real nested lazy code with precise caption fallback",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9239,
+            "titles": [
+              {
+                "title": "real production Find rollback restore and old codec refusal preserve note and recovery bytes",
+                "result": "pass"
+              },
+              {
+                "title": "rollback qualification runs from a Git-free source snapshot",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3179,
+            "titles": [
+              {
+                "title": "ScratchToolbarLayout: persistent leading search trailing actions compact gutter and active-theme icons",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchSearchInteractions: first character retained query clear and keyboard focus",
+                "result": "pass"
+              },
+              {
+                "title": "ScratchLockAndDatedActions: acknowledged lock state and busy toolbar action admission",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

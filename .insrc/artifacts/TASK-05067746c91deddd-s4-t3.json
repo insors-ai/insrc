@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0c4596a1-ce3d-47d5-ba01-7653f6bad7ec",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:29:22.135Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Route the test coordinator and effective child caches",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#481",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0d5442015c425379de6d58f2bcc30933a30ce45fa1696afa2630dc16066726db",
+        "at": "2026-12-02T09:29:22.135Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:29:22.136Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Route the test coordinator and effective child caches",
+    "summary": "Integrate coordinator-owned runs, nested fixtures and native launches with the shared authority in daemon and deliberately isolated standalone runs. Allocate scratch, test-run evidence and actual regenerable tsx cache separately, using verified tool-level overrides where needed.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Tests observe actual writes inside the correct entry for two checkouts and standalone paths.",
+      "Existing runner lifecycle and child process-group ownership remain effective."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Child scoped environment and ownership"
+      },
+      {
+        "level": "integration",
+        "name": "Two real scope contexts and daemonless harness with nested children and verified effective temp and cache writes."
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

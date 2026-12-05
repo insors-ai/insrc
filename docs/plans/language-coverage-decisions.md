@@ -188,3 +188,88 @@ packages only, git and tarball sources not checked) are unchanged.
     and the file is named. Accepted: an unrelated file with such a name leaves the project not
     checked, and stops its reviews once the stop rule runs, until it is removed or listed; a new
     name that does not look like a lockfile still gets through. Not yet in the approved designs.
+30. **Which names look like a lockfile (2026-12-05):** each language implementation decides, by
+    declaring the file-name patterns of its own lockfiles. There is no shared rule. A pattern
+    applies to files in that language's project folders. Accepted: a language whose patterns miss
+    a new name lets that name through.
+
+## Language delegate handlers (2026-12-05)
+
+31. **The review framework takes no language decisions:** each language provides delegate
+    handlers that (a) given a change set, return the files relevant to that language; (b) given a
+    repository, return the search regexes; (c) given a file, answer whether it is relevant.
+    Not yet in the approved designs or in the built `s1` code. The `s11` design and its two
+    amendments are held unapproved because of this. Open: how an ecosystem with no language
+    handler is detected.
+32. **The search regexes find file paths, and follow the installed tools:** the patterns say
+    where a repository's files for that language are. They may differ by tool version, so the
+    language handler inspects the tools and versions actually installed and, where it needs to,
+    calls the LLM to generate the patterns, and stores them. This replaces the limit in decision
+    28 that only the build gate asks a tool its version. Open: how a tool is inspected without
+    running repository code unasked, how generated patterns are checked, and where they are kept.
+33. **How a handler inspects tools:** by default the machine's installed tools are asked from
+    outside the repository, and versions the repository pins are read from its files as text.
+    Where the repository allows project tooling, its own tool is also asked inside the sandbox.
+    The build gate still asks directly in the repository (decision 28). Accepted: more to build,
+    it depends on the sandbox of Story s6, and without permission or on a platform not yet
+    proven the repository's pinned tool is never run.
+34. **Pattern groups with defaults:** each language's metadata declares its pattern groups, each
+    with default patterns. Generated patterns may add to a group and may also change or replace
+    its patterns, since a new tool version can need completely different ones. This differs from
+    the offered option that generated patterns only add: a wrong answer can now narrow what is
+    matched. Each addition is checked as a valid pattern and the report lists the generated
+    patterns used. Open: what happens to files the defaults match and the new patterns do not.
+35. **Files that would drop out hold the review:** when a file the default patterns match is not
+    matched by a generated group, the report names it and the language reports the project not
+    checked until the user approves the new group. The approval is remembered for that tool
+    version. Accepted: a repository with leftover files after a tool change stops until they are
+    approved or deleted.
+36. **Generated patterns are kept per repository, for a set of languages:** patterns and their
+    approvals are stored in the repository's own entry in `~/.insrc/repo-config.json`, by
+    language and tool version. A repository can hold several languages (this one has TypeScript
+    and Kotlin), so the schema holds a set of language definitions, each with its own pattern
+    groups, tool versions and approvals. New patterns are generated when a tool version has none
+    stored, when a language's default groups change in a release, or on request. Accepted: each
+    repository and machine generates and approves for itself. Open: build commands where two
+    languages share one folder (the `s7` design gives no default commands there).
+37. **Each language builds its own generation prompt:** the language handler works out from the
+    project configuration which of its tools are in use, checks those tools and versions (as in
+    decision 33), and builds the LLM prompt itself, including what it shows of the repository.
+    The shared framework takes no language decision in it. Consequence: what leaves the machine
+    in that prompt is each handler's choice, so keeping credentials out of it is an obligation
+    on every handler, to be checked by the acceptance suite; no shared filter is designed.
+38. **A language that is not fully supported is an error:** if support for a language is not fully
+    built, the review framework throws an error. There are no interim shortcuts such as
+    detection-only or partial handlers (the offered detection-only handlers were rejected).
+    Reading to be confirmed: the whole review fails, rather than listing that language as one
+    unchecked entry, and a handler missing any required part is refused the same way.
+    Open: how the framework notices a language that has no handler at all.
+39. **Every file must be accounted for:** (option A) each file must be claimed by a language
+    handler, ignored by `.gitignore`, or match a pattern the user has approved as "not source"
+    for that repository. Anything left over raises an error naming the files, so a language with
+    no handler cannot pass unnoticed and the framework never decides what a file is. This takes
+    the place of the shared ecosystem list as the way unsupported languages are noticed.
+    Assumption: the approved patterns are stored per repository like the other approvals
+    (decision 36).
+40. **Languages sharing a folder:** (option A) the build gate runs each language's own type check
+    and tests, all of which must pass, and reads each result in that language's format. Repository
+    settings can override the commands per language. This replaces the approved s7 rule that a
+    shared folder gets no default commands.
+41. **The build gate follows the same rule:** (option A) the gate no longer guesses a project type
+    from a fixed list of root files or uses built-in default commands; a root no language claims is
+    an error. Commands the user has explicitly set in the repository settings still run. Timing:
+    no language is built yet, so the gate switches over only after TypeScript support is fully
+    built; this moves that part of s7 out of the foundation epic's current order.
+42. **Analyzer and package tool:** (option B) the package tool raises an error for an unsupported
+    language; the analyzer keeps working and marks the test status of those files as "unknown".
+    Neither guesses. As with the build gate, the change waits until TypeScript support is fully
+    built. This replaces the approved rule that both keep their current behaviour until each
+    language is migrated.
+
+Convergence of decision 31 ends here. Next: revise the epic definition, then the high-level design,
+then the affected story designs. Assumption to carry into the definition: a review that fails with
+an error still keeps its record naming the reasons.
+43. **Replacement epic:** (option A) the definition cannot be changed in place, so a new
+    foundation epic is written from the original spec and decisions 1–42. Its first Story reworks
+    the Story s1 code already in the repository. Epic `e2b0c8b9b30b6a93` keeps s1's build records
+    as history; its s11 design, the two amendments and the s2 plan are not approved.

@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-493ae58f-43a1-4f57-8e39-6696a2eca98a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:55:34.088Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Use current mapped owners for Find copy and Send",
+      "parent": {
+        "entityId": "STORY-0c45cf96345d12a3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-0c45cf96345d12a3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ba8f7ee834127c44d76824c6e082cbd4dcd9831ddfbc1d960f4276a4839c7777",
+        "at": "2026-12-04T17:55:34.092Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:34.094Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Use current mapped owners for Find copy and Send",
+    "summary": "Adapt existing Find and visible-selection consumers to the pending body-edit mapping, retaining exact displayed text, stale-result refusal and user focus.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Find invalidates old Doc/worker results immediately; full projections rebuild after typing idle or explicit read-only query/navigation interaction. Collapse/scroll uses windows only and never starts Markdown compilation or source application.",
+      "Visible date selection/copy/explicit Send resolve exact current owners from stable mapped widget identity, including partial/mixed selections and body edits before the label. Reject stale/foreign/hidden/disconnected data; preserve metadata edit protections and native pointer/keyboard selection behavior.",
+      "Pending typing cannot publish stale highlights/reveal, change timestamp identity, move focus/caret through background work or automatically Send. Existing code/caption/source fallback and duplicate-minute Find behavior remain compatible. New path remains gated until complete observer/native activation."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchMappedTypingPresentation"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

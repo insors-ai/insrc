@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8d4164c2-9153-4f92-871d-7047e63791d8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:29:22.137Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Implement crash-safe native VS Code evidence handoff",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#482",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a215efed2ec7706585f98b6b2de2d129a41e6e526aa48d99e92aaac7d300f98a",
+        "at": "2026-12-02T09:29:22.137Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:29:22.138Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement crash-safe native VS Code evidence handoff",
+    "summary": "Drain and prove the VS Code group, enumerate required evidence, verify and publish a stable compatibility-shaped evidence generation, then release original scratch and separately reclaimable cache. Persist handoff intent so recovery reconciles the published generation before release.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "A real report reader opens equivalent published files before and after cache reclamation.",
+      "Every crash boundary leaves protected source or a complete visible evidence generation."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Native VS Code cache and evidence"
+      },
+      {
+        "level": "smoke",
+        "name": "Evidence export and blocked launch recovery"
+      },
+      {
+        "level": "integration",
+        "name": "Real native report reader before and after eligible cache cleanup, protected live group, and handoff failure at each publication boundary."
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

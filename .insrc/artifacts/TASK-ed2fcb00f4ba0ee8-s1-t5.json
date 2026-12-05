@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-325d5c3f-47f6-4eeb-a496-91eb05d39398",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.750Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Retire settled recovery records",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "50d7ee1a5170fcb5144657447b4154d9a088abf1849f5d70a4334bba9e9fa1b5",
+        "at": "2026-12-04T08:29:06.750Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.751Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Retire settled recovery records",
+    "summary": "Reconcile journals, manifests, receipts and progress records after durable authority settlement. Retry interrupted retirement in bounded work after positive absence under the scope guard. Retirement uses a bounded cursor independent of payload discovery.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Settled records are reclaimed and remain reclaimable after interruption.",
+      "A live, ambiguous or foreign record remains untouched.",
+      "Recovery under quota or control-write faults preserves settlement evidence until positive retirement eligibility is established."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Durable settlement retires only its own records and restart retries interrupted retirement"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

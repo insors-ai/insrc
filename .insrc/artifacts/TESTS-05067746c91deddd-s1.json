@@ -1,0 +1,868 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 11,
+        "contentHash": "6fda040d27509118bc680b06b381d25b888b710bd260c453b6aa5532665cfb64",
+        "at": "2026-12-02T11:46:45.648Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "createdAt": "2026-12-02T09:23:04.309Z",
+    "updatedAt": "2026-12-02T11:46:45.578Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "epicSlug": "manage-project-temporary-storage",
+    "revision": 11
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "1bc769cef",
+        "ranAt": "2026-12-02T09:34:01.830Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Canonical checkout aliases, nested inputs, worktree separation and full-path hash vectors.",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "resolves full canonical checkout paths and worktrees without creating payload",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Independent local and daemon clients resolve matching roots.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "independent scoped clients resolve the same canonical project root",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "concurrent initializers cannot replace the chosen installation binding",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "child temp overrides cannot initialize or change the installed managed base",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon scope is stable after reopening and disjoint from checkout hashes",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "refuses replaced payload, moved state, non-private and malformed bindings",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "refuses to create authority state inside the disposable payload tree",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10007,
+            "titles": [
+              {
+                "title": "resolves full canonical checkout paths and worktrees without creating payload",
+                "result": "pass"
+              },
+              {
+                "title": "independent scoped clients resolve the same canonical project root",
+                "result": "pass"
+              },
+              {
+                "title": "child temp overrides cannot initialize or change the installed managed base",
+                "result": "pass"
+              },
+              {
+                "title": "daemon scope is stable after reopening and disjoint from checkout hashes",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent initializers cannot replace the chosen installation binding",
+                "result": "pass"
+              },
+              {
+                "title": "refuses replaced payload, moved state, non-private and malformed bindings",
+                "result": "pass"
+              },
+              {
+                "title": "refuses to create authority state inside the disposable payload tree",
+                "result": "pass"
+              },
+              {
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "c3de30407",
+        "ranAt": "2026-12-02T09:42:00.299Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Confirmed process exit, PID reuse, unknown liveness and expired live leases.",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Interrupted allocation and restart recovery preserve incomplete records.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 536,
+            "titles": [
+              {
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              },
+              {
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "5adfe78b7",
+        "ranAt": "2026-12-02T11:11:44.118Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Crash before spawn, before bind and after bind with first child or grandchild alive; gate and uncertainty preserve work.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "a launcher crash before spawn leaves an unbound durable launch reservation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "EOF after native readiness and before borrower binding prevents the real command from executing",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "a crashed launcher leaves bound descendants protected until native drain proof is reconciled",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "a managed launch can release after verified drain while missing supervision keeps the lease protected",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1782,
+            "titles": [
+              {
+                "title": "a launcher crash before spawn leaves an unbound durable launch reservation",
+                "result": "pass"
+              },
+              {
+                "title": "EOF after native readiness and before borrower binding prevents the real command from executing",
+                "result": "pass"
+              },
+              {
+                "title": "a crashed launcher leaves bound descendants protected until native drain proof is reconciled",
+                "result": "pass"
+              },
+              {
+                "title": "a managed launch can release after verified drain while missing supervision keeps the lease protected",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "d419b861e",
+        "ranAt": "2026-12-02T11:21:52.005Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Release preserves retention class and pins.",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Ordinary evidence vs durable pin, authorized retirement and pin races with claims.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 556,
+            "titles": [
+              {
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              },
+              {
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              },
+              {
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              },
+              {
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "7eb8fbac6",
+        "ranAt": "2026-12-02T11:31:52.880Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Registration, renewal and pin races against cleanup claims on overlapping paths.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "cleanup distinguishes registered and unregistered paths and rejects stale registration or renewal revisions",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "registration and renewal compete with claims on the same managed target",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Symlink, mount and root replacement fail closed.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Payload and authority exhaustion, claim conflict and interrupted claim settlement.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "a cleanup worker crash preserves its claim until a later worker verifies settlement",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 827,
+            "titles": [
+              {
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              },
+              {
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              },
+              {
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              },
+              {
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup distinguishes registered and unregistered paths and rejects stale registration or renewal revisions",
+                "result": "pass"
+              },
+              {
+                "title": "registration and renewal compete with claims on the same managed target",
+                "result": "pass"
+              },
+              {
+                "title": "symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims",
+                "result": "pass"
+              },
+              {
+                "title": "authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available",
+                "result": "pass"
+              },
+              {
+                "title": "a cleanup worker crash preserves its claim until a later worker verifies settlement",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "5ac6f7e19",
+        "ranAt": "2026-12-02T11:41:08.866Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Registered tool schema, repository admission, canonical key parity and scoped lease ownership.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+                "title": "managed temp MCP and Unix IPC verify repository and kernel-owned lease scope",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/schema-registry.test.ts",
+                "title": "registry key set matches the registered tool set",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9657,
+            "titles": [
+              {
+                "title": "managed temp MCP and Unix IPC verify repository and kernel-owned lease scope",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/schema-registry.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 519,
+            "titles": [
+              {
+                "title": "registry key set matches the registered tool set",
+                "result": "pass"
+              },
+              {
+                "title": "validTools (from an omitted-tool lookup) equals the registry key set (ac4)",
+                "result": "pass"
+              },
+              {
+                "title": "every recorded rawShape converts to JSON Schema without throwing (k1)",
+                "result": "pass"
+              },
+              {
+                "title": "a real registered shape is served, not a stub (insrc_workflow_step)",
+                "result": "pass"
+              },
+              {
+                "title": "each multi-turn record phases[] equals its handler accepted set (lockstep)",
+                "result": "pass"
+              },
+              {
+                "title": "phaseless tools carry no phases",
+                "result": "pass"
+              },
+              {
+                "title": "readWorkflowGuide over the REAL steering asset resolves every WorkflowKey to a non-empty section",
+                "result": "pass"
+              },
+              {
+                "title": "the injected skeleton (stripGuideSections) drops all guide markers, stays shorter, and still names every tool",
+                "result": "pass"
+              },
+              {
+                "title": "the schema registry's expected tool list and the steering skeleton's tool catalog name insrc_present",
+                "result": "pass"
+              },
+              {
+                "title": "c00559b7 — insrc_triage start serves the optional specHash field, so an MCP client can send it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10194,
+            "titles": [
+              {
+                "title": "resolves full canonical checkout paths and worktrees without creating payload",
+                "result": "pass"
+              },
+              {
+                "title": "independent scoped clients resolve the same canonical project root",
+                "result": "pass"
+              },
+              {
+                "title": "child temp overrides cannot initialize or change the installed managed base",
+                "result": "pass"
+              },
+              {
+                "title": "daemon scope is stable after reopening and disjoint from checkout hashes",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent initializers cannot replace the chosen installation binding",
+                "result": "pass"
+              },
+              {
+                "title": "refuses replaced payload, moved state, non-private and malformed bindings",
+                "result": "pass"
+              },
+              {
+                "title": "refuses to create authority state inside the disposable payload tree",
+                "result": "pass"
+              },
+              {
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "7a02562b6",
+        "ranAt": "2026-12-02T11:46:45.578Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Authority contract qualification across guarded processes and filesystems.",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-qualification.test.ts",
+                "title": "separate producer and sweeper processes preserve hold and claim order across restart",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-qualification.test.ts",
+                "title": "separately opened consumers classify interrupted, corrupted and replaced scope state as uncertain",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "a crashed launcher leaves bound descendants protected until native drain proof is reconciled",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+                "title": "EOF after native readiness and before borrower binding prevents the real command from executing",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+                "title": "managed temp MCP and Unix IPC verify repository and kernel-owned lease scope",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9445,
+            "titles": [
+              {
+                "title": "managed temp MCP and Unix IPC verify repository and kernel-owned lease scope",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-authority.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 10341,
+            "titles": [
+              {
+                "title": "resolves full canonical checkout paths and worktrees without creating payload",
+                "result": "pass"
+              },
+              {
+                "title": "independent scoped clients resolve the same canonical project root",
+                "result": "pass"
+              },
+              {
+                "title": "child temp overrides cannot initialize or change the installed managed base",
+                "result": "pass"
+              },
+              {
+                "title": "daemon scope is stable after reopening and disjoint from checkout hashes",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent initializers cannot replace the chosen installation binding",
+                "result": "pass"
+              },
+              {
+                "title": "refuses replaced payload, moved state, non-private and malformed bindings",
+                "result": "pass"
+              },
+              {
+                "title": "refuses to create authority state inside the disposable payload tree",
+                "result": "pass"
+              },
+              {
+                "title": "daemon, MCP and local clients agree across real worktrees and daemon restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-launch.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1844,
+            "titles": [
+              {
+                "title": "a launcher crash before spawn leaves an unbound durable launch reservation",
+                "result": "pass"
+              },
+              {
+                "title": "EOF after native readiness and before borrower binding prevents the real command from executing",
+                "result": "pass"
+              },
+              {
+                "title": "a crashed launcher leaves bound descendants protected until native drain proof is reconciled",
+                "result": "pass"
+              },
+              {
+                "title": "a managed launch can release after verified drain while missing supervision keeps the lease protected",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 837,
+            "titles": [
+              {
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              },
+              {
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              },
+              {
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              },
+              {
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup distinguishes registered and unregistered paths and rejects stale registration or renewal revisions",
+                "result": "pass"
+              },
+              {
+                "title": "registration and renewal compete with claims on the same managed target",
+                "result": "pass"
+              },
+              {
+                "title": "symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims",
+                "result": "pass"
+              },
+              {
+                "title": "authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available",
+                "result": "pass"
+              },
+              {
+                "title": "a cleanup worker crash preserves its claim until a later worker verifies settlement",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-qualification.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 895,
+            "titles": [
+              {
+                "title": "separate producer and sweeper processes preserve hold and claim order across restart",
+                "result": "pass"
+              },
+              {
+                "title": "separately opened consumers classify interrupted, corrupted and replaced scope state as uncertain",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

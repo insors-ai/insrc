@@ -22,7 +22,7 @@
           "entityId": "PLAN-2846f076fd5f785f-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 3"
+          "fragment": "revision 7"
         },
         {
           "entityId": "TASK-2846f076fd5f785f-s4-t10",
@@ -42,11 +42,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "e15ac2af018243225af19de8d3b53ec8f73a771a4e3a8f1b6d5e2f3a776c78aa",
-        "at": "2026-12-01T14:37:05.313Z",
+        "number": 5,
+        "contentHash": "2947de45e24d1e90a06142b453951c6bf8ed6b1acd4ac2173660c3611a9fd484",
+        "at": "2026-12-02T18:30:52.978Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -64,7 +64,7 @@
         "at": "2026-12-01T14:37:05.315Z"
       }
     },
-    "revision": 1
+    "revision": 5
   },
   "body": {
     "title": "Record full-bound timing and final acceptance evidence",
@@ -77,7 +77,10 @@
       "S003 floor1991.5ms/resumed1829.6ms and withheld corrected current qualification remain disclosed inherited evidence, never presumed fixed by override. An unchanged miss is a failed gate, not license for budget/sample/clock/focus changes, unchanged retries or unrelated scheduling work.",
       "If mandatory floor gate fails, preserve result and mark withheld current cohort as unqualified per existing policy; do not claim both-host pass or complete later task automatically. Terminal result is reviewable evidence for explicit human decision.",
       "Reconcile all11task outcomes/named tests/source and package hashes, companions, no-scope-creep/rollback and cleanup; no direct automated review call, no automatic human BUILD approval.",
-      "If MCP transport times out inspect persisted BUILD/TESTS once and report actual outcome; do not repeat approval/validation blindly or implement separately deferred outcome-retrieval ISSUE."
+      "If MCP transport times out inspect persisted BUILD/TESTS once and report actual outcome; do not repeat approval/validation blindly or implement separately deferred outcome-retrieval ISSUE.",
+      "Focus repair requalification uses the actual final Task9-frozen runtime after current Task10 acceptance. Preserve byte-identical original40typing/133Find workloads, clocks, foreground/input focus,300ms idle and size/latency limits; the focus correctness fixture's readiness observations cannot become a performance delay or focus-repair workaround. Include full1MiB minimum-length dense entry AND day corpora without caps, retain all cold/warm/slow/failed attempts and owned cleanup. Mandatory floor failure is terminal failed evidence with current performance withheld; no unchanged retries or automatic completion. The corrected style assertion and public-state prototype are correctness evidence only; neither admits Task11 or changes original timed inputs. Preserve the newly identified selectNode failure as distinct history.",
+      "Retain r3's32/35failed aggregate and subsequent ownership traces/candidate results. Task11 is unadmitted until current registered Task10 passes after full HLD11/LLD5feasibility, integration and affected Task8/9refresh; no partial pass, artifact approval or historic override substitutes.",
+      "Retain all r2direction failure and source/patch/tool/output/lock/resolution/package/cleanup evidence. Task11is unadmitted until registered current Task10passes full HLD12/LLD6provenance/browser/native/integration/Task8/9refresh/final both-host gates; no small bridge-test or artifact approval substitutes. Original40typing/133Find/full1MiB dense entry/day/300ms gap/2MiB bridge/all clocks and limits remain unchanged."
     ],
     "tests": [
       {

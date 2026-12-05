@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9e01c390-813c-417e-8f93-86e3ad72d247",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:06:18.214Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify readiness and existing temp parent provisioning",
+      "parent": {
+        "entityId": "STORY-70a5cdf485d5d5d1-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-70a5cdf485d5d5d1-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-70a5cdf485d5d5d1-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "f869ddb866165954c15018bdfbade94e774f82c304d11d33a1752dbcff320350",
+        "at": "2026-12-02T15:06:18.214Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:06:18.216Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify readiness and existing temp parent provisioning",
+    "summary": "Add an intended-operation readiness probe that exercises the installed launch prerequisites without writing. Document and exercise the explicit owner-verified permission upgrade while preserving existing content.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "An existing 0775 test parent upgrades through explicit provisioning with files intact.",
+      "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Existing 0775 parent upgrades through explicit provisioning with files intact"
+      },
+      {
+        "level": "integration",
+        "name": "Launch readiness distinguishes a missing supervisor, unsupported protocol and an operational launch path"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

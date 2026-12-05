@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-db3a8604-f6bb-4485-9210-eaaf6f86f8e9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:29:22.129Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Audit producer coverage and provenance",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#479",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "40d8ca9cc27a69f6a7e6a1fc66f2928909c72a39af082e8f5e5eeb6e12571c81",
+        "at": "2026-12-02T09:29:22.129Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:29:22.130Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Audit producer coverage and provenance",
+    "summary": "Use the approved Story 1, 2 and 3 contracts. Confirm the producer matrix against direct temp paths, wrapper callers and effective child cache options. Record scope, class, owner, child launch and disposal for each covered entry point and justify fixed locations by owner and filesystem invariant.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Every observed daemon, provider, tool, CLI and controlled test family has a migration row or explicit fixed-location decision.",
+      "Parallel project work and explicitly projectless work have distinct mappings."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Producer inventory coverage"
+      },
+      {
+        "level": "integration",
+        "name": "Source scan plus producer matrix against wrappers, fixed-location exclusions, and tsx cache behavior."
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

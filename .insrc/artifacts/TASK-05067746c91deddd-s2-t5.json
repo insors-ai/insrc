@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7000fc09-48c0-446d-acc2-790a1a3c2b2b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:10.751Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Expose correlated diagnostics and local pressure alerts",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s2-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#475",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "adb52b3f0fe949c54a5f5d1a65fae3dfeb97f9fe8f7728908f8f7786a854185c",
+        "at": "2026-12-02T18:30:43.051Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:23:10.752Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Expose correlated diagnostics and local pressure alerts",
+    "summary": "Extend daemon status to serve the latest attempt separately from past completed metrics and surface pressure in a real local operator view. Deduplicate by sweep ID, including reconnect, and keep blocked status in memory when persistence is unavailable. Publish scoped discovery and refresh faults as partial coverage and global binding failures as blocked attempts. Retain the previous valid volume report when the latest sample cannot be verified.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Post-sweep pressure alerts without changing cadence, class windows or admission, including measurable pressure on a partial scan.",
+      "Status differentiates incomplete or stale results from a new completed sweep.",
+      "A valid post-sample above 85% drives the existing local alert even when scoped faults limit coverage."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Alert and status"
+      },
+      {
+        "level": "integration",
+        "name": "Real local CLI or IDE consumer on reconnect; current partial pressure plus failed delivery leaves cadence and admission unchanged."
+      },
+      {
+        "level": "integration",
+        "name": "Full control volume keeps blocked and stale numeric status distinct."
+      },
+      {
+        "level": "integration",
+        "name": "A scoped discovery or refresh fault reports partial coverage while healthy scopes progress."
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

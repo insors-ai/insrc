@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d4b00b01-ee31-4884-acef-2414314327f2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:06:18.205Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Recover cleanup claims from the authority",
+      "parent": {
+        "entityId": "STORY-70a5cdf485d5d5d1-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-70a5cdf485d5d5d1-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-70a5cdf485d5d5d1-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "01fdcfbddd1f0cdd4b5bee5023cb37f18e5b9e68c11b64235b03477bbce4eac2",
+        "at": "2026-12-02T15:06:18.205Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:06:18.206Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Recover cleanup claims from the authority",
+    "summary": "Persist claimant, target and quarantine identity with the grant. Expose outstanding claims and verify settlement against proof tied to the same generation. Leave native traversal and hourly sweeps to the cleanup story.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A new worker discovers a durable fence after the granting worker exits without returning its ID.",
+      "Original-path absence after quarantine preserves the fence until a qualified outcome is verified."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Restart discovers a durable claim with no returned ID"
+      },
+      {
+        "level": "integration",
+        "name": "Original absence after interrupted quarantine preserves the claim"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

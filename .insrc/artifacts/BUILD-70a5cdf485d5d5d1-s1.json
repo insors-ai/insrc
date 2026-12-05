@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 9,
+        "contentHash": "a117acb745d82be51f1a5331de5dc4288e9e472893f1582d345b82dc68cdbc07",
+        "at": "2026-12-02T15:53:41.580Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 9,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:59:16.280Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-bac8a003-09c8-44f4-9f27-6f7e89026cb8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:08:18.887Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "storyId": "s1",
+    "revision": 9,
+    "updatedAt": "2026-12-02T15:52:22.976Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "restore-managed-temp-protection-launch-handoff"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": true
+      }
+    ],
+    "summary": "Restore managed temp protection with strict registry migration, crash-discoverable claims, one-shot supervised launch and authenticated MCP handoff, intended-operation readiness, explicit parent provisioning, conservative reboot retention and isolated scope discovery. Coordinated Node 22 build and 55 focused cases passed. The qualification records exact Linux, storage, upgrade and downstream boundaries.",
+    "testRecord": {
+      "md": "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-ownership.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ownership.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/managed-temp-ipc.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/native/source-actor/main.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/fixtures/managed-temp-launch.fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-launch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-launch.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/process-group.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-rpc.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/forward-step.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/helpers/mcp-e2e.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/schema-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/daemon-stream.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/managed-temp-launch.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-ipc.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-resolve.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-authority.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-authority.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-qualification.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/restore-managed-temp-protection-launch-handoff-E2026120270a5cdf4/S001/QUALIFICATION.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-02T15:52:22.976Z"
+      }
+    ],
+    "commit": "1176b5224"
+  },
+  "citations": []
+}

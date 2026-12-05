@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-67498811-d67b-473f-b7ce-fe5ca05cff00",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-01T19:30:33.542Z",
+    "epicCreatedAt": "2026-12-01T19:06:43.713Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ba209680a7e3a826",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify shared asset retention in packaged VS Code",
+      "parent": {
+        "entityId": "STORY-ba209680a7e3a826-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ba209680a7e3a826-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-ba209680a7e3a826-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ba209680a7e3a826-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "01b9a4d7f23ff0f372e751551cff66d068dda85d86fd7289ecb4c754ef3aed78",
+        "at": "2026-12-01T19:30:33.542Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T19:30:33.543Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify shared asset retention in packaged VS Code",
+    "summary": "Run a packaged local VS Code smoke test with isolated temporary workspaces and extension storage. Exercise startup without prior registry backfill and an unsafe Git target. Record the observed evidence or a concrete blocker before claiming this task passed.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Opening workspace B retains aged output and attachments for a live session in workspace A even before its ID has been registered.",
+      "A workspace whose chat paths Git cannot verify writes to its private fallback and does not expose new chats to a sibling workspace.",
+      "The eviction hook protects retained migration IDs and possible shared owners.",
+      "After creating a chat through the fallback, the unverified workspace directory contains no new session files or recovery sidecars."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts: the extension builds a session output on ~/.insrc/chat-output, passes it to the provider registry, and reclaims shared assets only through onEvict"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/extension-chat-wiring.test.ts: extension.ts runs the migration before it builds the file store over join(PATHS.insrc, 'chat-sessions') with the session cap and the onEvict"
+      },
+      {
+        "level": "smoke",
+        "name": "Packaged VS Code two-workspace fallback and shared-asset retention"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-33fa82e9-92d2-442d-b54e-9e06d0c3ab49",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T15:06:18.217Z",
+    "epicCreatedAt": "2026-12-02T13:21:18.187Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "70a5cdf485d5d5d1",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Recover retention and isolate scope discovery faults",
+      "parent": {
+        "entityId": "STORY-70a5cdf485d5d5d1-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-70a5cdf485d5d5d1-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-70a5cdf485d5d5d1-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "8430534ead4782217c1da24c14a1b22808b16fd91a94c453648c17707649190b",
+        "at": "2026-12-02T15:06:18.217Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T15:06:18.218Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Recover retention and isolate scope discovery faults",
+    "summary": "Preserve original completion and record a conservative current-boot observation for inactive content. Enumerate healthy scopes alongside scoped faults while retaining global binding checks.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Released and orphaned entries wait a provable full interval across boot changes.",
+      "A corrupt scope is reported while healthy scopes remain discoverable."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Released and orphaned entries wait a provable full interval across boot changes"
+      },
+      {
+        "level": "unit",
+        "name": "A corrupt scope is reported while healthy scopes remain discoverable"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

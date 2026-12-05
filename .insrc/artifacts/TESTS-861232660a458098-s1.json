@@ -1,0 +1,409 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "4880c9e5c42199a63994b8aa3b34c0cb10e0e0f185eda6b443d75ddfc616afbe",
+        "at": "2026-11-29T14:43:06.759Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "861232660a458098",
+    "storyId": "s1",
+    "createdAt": "2026-11-29T14:31:25.956Z",
+    "updatedAt": "2026-11-29T14:43:06.590Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-11-29T14:15:27.064Z",
+    "epicSlug": "read-vibe-read-only-denial-wording",
+    "revision": 3
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "fe4504b35",
+        "ranAt": "2026-11-29T14:43:06.590Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/agent/providers/__tests__/cli-provider-readonly-vibe.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/agent/providers/__tests__/cli-provider-readonly-vibe.test.ts"
+            ]
+          },
+          {
+            "name": "src/agent/providers/__tests__/cli-provider-vibe-adapter.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/agent/providers/__tests__/cli-provider-vibe-adapter.test.ts"
+            ]
+          },
+          {
+            "name": "src/agent/providers/__tests__/cli-vibe.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/agent/providers/__tests__/cli-vibe.test.ts"
+            ]
+          },
+          {
+            "name": "src/config/__tests__/config-catalog-contract.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/config/__tests__/config-catalog-contract.test.ts"
+            ]
+          },
+          {
+            "name": "src/shared/__tests__/vibe-adapter-readonly-argv.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/shared/__tests__/vibe-adapter-readonly-argv.test.ts"
+            ]
+          },
+          {
+            "name": "src/shared/__tests__/vibe-adapter-readonly-qualification.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/shared/__tests__/vibe-adapter-readonly-qualification.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-provider-readonly-vibe.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 574,
+            "titles": [
+              {
+                "title": "readOnlySessionOnce's vibe branch returning the schema-validated answer on a qualified capability",
+                "result": "pass"
+              },
+              {
+                "title": "the recorded argv matching buildArgv's own values exactly except outputDir",
+                "result": "pass"
+              },
+              {
+                "title": "the VibeReadOnlyUnavailableError path when probes exhaust the retry bound or export.json is unusable",
+                "result": "pass"
+              },
+              {
+                "title": "the capabilityPolicy precondition refused before readOnlySessionOnce is reached",
+                "result": "pass"
+              },
+              {
+                "title": "a cold cache that spends this call's own deadline on qualification leaves the real turn no fresh budget of its own (review r2 finding 3)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/cli-provider-vibe-adapter.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4897,
+            "titles": [
+              {
+                "title": "provider.complete for kind 'vibe' builds a single VibeTurnRequest and consumes the adapter -- no private argv path remains",
+                "result": "pass"
+              },
+              {
+                "title": "the backend vibe request path spawns exactly one subprocess per turn through the adapter",
+                "result": "pass"
+              },
+              {
+                "title": "completeStructuredVibe keeps the local three-attempt ajv validation loop (the pre-existing, unchanged internalRetry bound) -- a first invalid answer retries, exhaustion raises a generic Error naming every attempt's validation errors",
+                "result": "pass"
+              },
+              {
+                "title": "the schema note rides the prompt -- the prompt passed to the spawn seam contains the output contract",
+                "result": "pass"
+              },
+              {
+                "title": "withTransientRetry still wraps every vibe path -- a transient error text retries a fresh invocation, a deterministic failure re-throws on attempt 1, bounded at the existing max",
+                "result": "pass"
+              },
+              {
+                "title": "readOnlySessionOnce's request uses the adapter's sc2 allowlist and is refused once live qualification against a cold cache cannot confirm it, with the same ReadOnlyUnavailableError-shaped surfaced reason as today's refusal",
+                "result": "pass"
+              },
+              {
+                "title": "a successfully-exited process whose json output carries no assistant message at all is a retryable validation failure, not an immediate VibeTurnError refusal (review finding 6)",
+                "result": "pass"
+              },
+              {
+                "title": "an edit session's dispatch-uncertain failure is never replayed against the (possibly already-mutated) checkout, even when the failure text LOOKS transient; a read/generate-only call's same-looking failure still retries (review finding 3)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/cli-vibe.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 6878,
+            "titles": [
+              {
+                "title": "vibeLastAssistantText: bare array, wrapped messages, string content, no assistant",
+                "result": "pass"
+              },
+              {
+                "title": "complete() runs `vibe -p --output text --approval-policy ask` with the prompt on stdin -- the explicit 'ask' policy (review finding r2-1) denies every tool call outright in headless mode instead of inheriting the installed CLI's own (accept-edits-by-default) config",
+                "result": "pass"
+              },
+              {
+                "title": "complete() without a model adds no --model/--thinking flags (the CLI default applies)",
+                "result": "pass"
+              },
+              {
+                "title": "completeStructured() parses the last assistant message of the json output and validates it against the schema",
+                "result": "pass"
+              },
+              {
+                "title": "completeStructured() retries with a feedback note when the answer is not valid JSON, then succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "completeStructured() surfaces a stable error after retries are exhausted",
+                "result": "pass"
+              },
+              {
+                "title": "runEditSession() runs headless with --auto-approve inside the repo cwd",
+                "result": "pass"
+              },
+              {
+                "title": "runReadOnlySession() refuses once live qualification against a cold cache cannot confirm it -- the adapter's fail-closed read-only mode (k1)",
+                "result": "pass"
+              },
+              {
+                "title": "a non-zero vibe exit is a VibeTurnError carrying the CLI's own stderr text; a transient 503 is retried on a fresh run",
+                "result": "pass"
+              },
+              {
+                "title": "Vibe structured completion retains strict original nullable semantics without Codex transport decoding",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/config/__tests__/config-catalog-contract.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 347,
+            "titles": [
+              {
+                "title": "src/config/** contains no import of src/cli (static scan of resolved specifiers)",
+                "result": "pass"
+              },
+              {
+                "title": "src/config/config-catalog.ts is the single definition site of CONFIG_CATALOG and ConfigOption",
+                "result": "pass"
+              },
+              {
+                "title": "the src/cli re-export is reference-identical to the src/config definition (no duplicate literal)",
+                "result": "pass"
+              },
+              {
+                "title": "the real CONFIG_CATALOG has 45 rows (the old review settings codeReview.*, review.chunkTokens and designReview.* are retired with the review engine; models.shaper.ollamaNumCtx and permissions.mode retired; + daemonUpdate.repoUrl, daemonUpdate.branch and tools.commonApproval; flat models.* surface; three models.tiers.*.effort rows; models.local.embeddingKeepAlive; analyzer.dataSourceListingTimeoutMs; daemon.threads.enabled; four daemon.maintenance.* rows; three models.security.* rows; vibe.enabledToolsDenialWording)",
+                "result": "pass"
+              },
+              {
+                "title": "RETIRED_PATHS covers exactly the 7 declared legacy entries and is disjoint from every CONFIG_CATALOG path",
+                "result": "pass"
+              },
+              {
+                "title": "real CONFIG_CATALOG self-consistency: every row in-domain, every default satisfies its predicate",
+                "result": "pass"
+              },
+              {
+                "title": "reconcileConfig({}, CONFIG_CATALOG) is idempotent on the real catalog — second pass changed === false",
+                "result": "pass"
+              },
+              {
+                "title": "ConfigCatalogError is the class thrown for catalog-integrity failures (not a bare Error)",
+                "result": "pass"
+              },
+              {
+                "title": "enrichment (S001): every catalog row has a non-empty group",
+                "result": "pass"
+              },
+              {
+                "title": "enrichment (S001): every enum row carries a non-empty enumValues; every non-enum row omits it",
+                "result": "pass"
+              },
+              {
+                "title": "the old review settings are retired with the review engine: no codeReview.*, review.chunkTokens or designReview.* row",
+                "result": "pass"
+              },
+              {
+                "title": "the catalog declares models.tiers.{core,mid,cheap}.effort as enum ['', 'low','medium','high','xhigh','max','ultra','off'] (the shipped efforts) with default ''",
+                "result": "pass"
+              },
+              {
+                "title": "the config.catalog payload carries the build commands as repo rows (typecheckCommand, testCommand, resultFormat), and they are no row of the global catalog",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/vibe-adapter-readonly-argv.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 473,
+            "titles": [
+              {
+                "title": "buildArgv's read-only branch emits exactly the two connector_insrc_* flags and no approval flag",
+                "result": "pass"
+              },
+              {
+                "title": "the recorded argv matching buildArgv's own values exactly except outputDir",
+                "result": "pass"
+              },
+              {
+                "title": "stableDescriptorHash computation excluding outputDir and its hit/miss decision -- two calls differing only in outputDir still hit the cache",
+                "result": "pass"
+              },
+              {
+                "title": "stableDescriptorHash changes when the binary content identity, pinned env subset, or cwd changes",
+                "result": "pass"
+              },
+              {
+                "title": "createVibeAdapter still exists and read-only requests without a qualified capability refuse before dispatch (unaffected by this Task)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/vibe-adapter-readonly-qualification.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 819,
+            "titles": [
+              {
+                "title": "effectiveConfigFingerprint extraction from a fake export.json at qualification time; a missing/unparsable export.json fails qualification closed",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent cache misses for the identical stable descriptor coalescing into one in-flight qualification promise",
+                "result": "pass"
+              },
+              {
+                "title": "the allow-side probe's bounded retry tolerating simulated connector-not-registered attempts",
+                "result": "pass"
+              },
+              {
+                "title": "the allow-side probe reports unavailable with a reason once the retry bound is exhausted",
+                "result": "pass"
+              },
+              {
+                "title": "structural catalog evidence: exclusion/denial of a disallowed tool passes qualification; exclusion/denial of a REQUIRED tool fails it -- the reconciled polarity",
+                "result": "pass"
+              },
+              {
+                "title": "the allow-side completion check never lets a completed insrc_analyze_step call also count as confirming the plain insrc_analyze tool (no substring false-positive)",
+                "result": "pass"
+              },
+              {
+                "title": "a genuine bypass-absence failure (a disallowed tool actually completes) failing qualification immediately, never retried",
+                "result": "pass"
+              },
+              {
+                "title": "the VibeReadOnlyUnavailableError path when probes exhaust the retry bound or export.json is unusable",
+                "result": "pass"
+              },
+              {
+                "title": "a disallowed tool completing in the journal fails qualification even when the config-reported enabled_tools catalog under-reports it (review finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "a run that only performs the two allowed calls, with no structural-denial attempt observed at all, does NOT qualify on the config catalog alone (review r2 finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "an unresolvable executable fails qualification closed rather than hashing under a reusable-but-ambiguous identity (review finding 3a)",
+                "result": "pass"
+              },
+              {
+                "title": "resolution and the actual probe dispatch agree on the SAME binary found under this context's own env.PATH, not the inherited process env (review finding 3b)",
+                "result": "pass"
+              },
+              {
+                "title": "a RELATIVE command resolves against the launch context's own cwd, not wherever this process happens to be running (review r2 finding 5)",
+                "result": "pass"
+              },
+              {
+                "title": "a hanging offline child is actually killed by the suite's own bounded per-probe timeout, not left running indefinitely (review finding 4)",
+                "result": "pass"
+              },
+              {
+                "title": "a caller's own short deadline never poisons the shared result for a differently-budgeted caller, or the cache (review r2 finding 1)",
+                "result": "pass"
+              },
+              {
+                "title": "a missing, malformed, or config-less post-dispatch export invalidates the cache (fail-closed), and the invalidation is visible before the result that triggered it resolves (review finding 5)",
+                "result": "pass"
+              },
+              {
+                "title": "an ordinary operational failure (e.g. a missing file) does NOT count as a confirmed policy denial, even with status 'failed' (review r3 finding 1)",
+                "result": "pass"
+              },
+              {
+                "title": "a DIFFERENT generic failure wording (\"operation timed out\") not covered by any exclusion list also does NOT count as a denial (review r4 finding 1)",
+                "result": "pass"
+              },
+              {
+                "title": "with NO ~/.insrc/config.json at all (a fresh install), the shipped live-confirmed default lets qualification proceed and spawn a probe -- a fresh install needs zero configuration (bugfix: review r6, config not env, with a working default)",
+                "result": "pass"
+              },
+              {
+                "title": "a transient qualification failure (e.g. a missing export on one run) is never cached durably -- a LATER, separate call starts a fresh run and can still succeed (review r3 finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "a relative PATH entry whose own 'which' output comes back relative is still absolutized against the launch cwd before stat/spawn (review r3 finding 3)",
+                "result": "pass"
+              },
+              {
+                "title": "changing or removing the configured denial wording invalidates a prior qualification -- both through qualifyReadOnlyCapability and through the adapter's own readOnly snapshot (review r5 finding 1)",
+                "result": "pass"
+              },
+              {
+                "title": "an invalid denial-wording pattern surfaces as a reasoned unavailable result, never a raw thrown SyntaxError (review r5 finding 2)",
+                "result": "pass"
+              },
+              {
+                "title": "an explicitly-empty denial-wording configuration short-circuits before launching ANY probe (not just the first), and names the setting in the reason, for both qualifyReadOnlyCapability and adapter construction (review r5 finding 3)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

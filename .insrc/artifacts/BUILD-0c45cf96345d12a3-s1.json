@@ -1,0 +1,3219 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 18,
+        "contentHash": "258a59f49302361c444eaa49fe8fd501cc64d53ed3636271e7275eed14aa4d77",
+        "at": "2026-12-05T04:53:55.689Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-e6094529-d93d-4e65-83fb-38ec2a4be6b7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T18:19:24.298Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "revision": 18,
+    "updatedAt": "2026-12-05T04:51:47.851Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "stabilize-scratchpad-typing-anchor-editor-messages"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": true
+      },
+      {
+        "id": "t9",
+        "passed": true
+      },
+      {
+        "id": "t10",
+        "passed": false
+      }
+    ],
+    "summary": "Optional exact-Doc body mapping retains friendly label/collapse DOM via immutable changed StepMaps and lazy stable owner lookup, without per-input full metadata table reads or clones. Histories enforce eight MiB, idle compaction preserves paint, and unsafe source changes retain guarded fallback. Nine regression files plus actual trusted prose/Enter/code/table and fixed-bound checks pass; production activation remains off until t8/t9.",
+    "testRecord": {
+      "md": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/0-vscode-plugin_src_panels___tests___scratch-date-ux.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/1-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/2-vscode-plugin_src_panels___tests___scratch-find-view.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/3-vscode-plugin_src_panels___tests___scratch-review-regressions.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/4-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/5-vscode-plugin_src_panels___tests___scratch-typing-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/panel-contrast.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/panel-dark.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/panel-light.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/panel-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-panel-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-webview.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor.css"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-find-view.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/0-vscode-plugin_src_panels___tests___scratch-date-ux.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/1-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/2-vscode-plugin_src_panels___tests___scratch-find-code.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/3-vscode-plugin_src_panels___tests___scratch-find-view.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/4-vscode-plugin_src_panels___tests___scratch-review-regressions.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/5-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/6-vscode-plugin_src_panels___tests___scratch-typing-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-280-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-280-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-320-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-320-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-900-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-900-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-contrast.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-dark.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-light.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/panel-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t1/r2/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-caret.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-find-code.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/tsconfig.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/0-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/1-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/2-vscode-plugin_src_panels___tests___scratch-pending-journal.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t2/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-pending-journal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/er-model.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/er-model.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/layout-preview.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/layout-preview.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/preview-verification.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/sequence-diagram.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/sequence-diagram.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/ux-mock.html"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/ux-mock.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/0-vscode-plugin_src_panels___tests___scratch-editor-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/1-vscode-plugin_src_panels___tests___scratch-journal-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/2-vscode-plugin_src_panels___tests___scratch-pending-journal.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t3/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-recovery-v1.ts.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-recovery.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/0-vscode-plugin_src_panels___tests___scratch-browser-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/1-vscode-plugin_src_panels___tests___scratch-candidate-workers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/2-vscode-plugin_src_panels___tests___scratch-compile-client.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/3-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/4-vscode-plugin_src_panels___tests___scratch-host-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/5-vscode-plugin_src_panels___tests___scratch-native-observer.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/6-vscode-plugin_src_panels___tests___scratch-typing-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/7-vscode-plugin_src_panels___tests___scratch-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-2341aeda-6706-4f13-96ea-680212aeb795.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-3823a4fe-1343-48ea-8520-2be99722ec3d.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-3ff91ad2-6a48-4a65-a84d-36627c39dc70.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-4075d9dc-0b2d-42c8-b5bc-3f8be0ee89c5.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-451a9775-4d4d-43b6-84b4-7b5c1f4faf05.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-5800c01a-24d3-41ac-afe0-f5ea354ec592.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-7810d596-b6b0-496f-8e0d-4a0fdaffa4e6.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-a3e4e46c-fb53-4715-9c20-c70a2e705a03.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-d48fe775-d979-450e-b05c-24a1dadf2592.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/child-ea1d872c-f8c7-4189-b728-e9a2858f674d.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/configured-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-compile-probe-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-compile-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-compile-engine.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-compile-protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-markdown-codec.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-validation-browser-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/0-vscode-plugin_src_panels___tests___scratch-compile-client.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-1647f6d3-60fe-4b9f-8a16-cf7a4a604626.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-20ba22cd-2d39-46d9-9ae9-bdffcccae8ea.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-26b726b7-9483-402d-9386-52f521d0e579.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-29505a9c-c4fa-49c2-94db-4108e2cc3e0c.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-3b09b100-1ea7-49b6-9b9d-d3ec8b0f447f.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-550086b9-3e3d-4d9f-be61-76c41a9b69c7.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-6f5ec7bf-7520-4377-9a8b-7211d5f21284.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-bd7be6d4-bf46-4003-bf37-1fbaad68413f.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-cdbc7d25-d988-4e94-a40e-5323768bec96.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/child-de806c2a-ade8-4341-96f4-fc407057482b.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/client/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/0-vscode-plugin_src_panels___tests___scratch-compile-client.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/1-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-13ddb02e-d09c-4be0-839a-6330b5f93b1c.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-1b21afe9-25d9-44f5-ac1d-c92cbf09da36.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-330e2ba6-b3c1-4653-9b94-e19353a45807.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-59d833e1-1b41-4b9a-9051-18fa779b6e3a.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-5c13c6e3-3c71-44fc-a54c-f6a149ab6180.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-774b5039-0141-4ec9-be19-464d48cc2804.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-895f3012-b594-482f-8493-7f23c692d9d6.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-95b8fb6d-f013-4470-81c8-46113ff27547.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-d8db0f33-3958-430c-b83f-66de62114112.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/child-ef84107d-41b1-4d03-982f-004969b0a42e.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/configured/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t4/r2/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/final-pending/0-vscode-plugin_src_panels___tests___scratch-native-pending.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/final-pending/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/final-pending/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/0-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/1-vscode-plugin_src_panels___tests___scratch-editor-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/2-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/3-vscode-plugin_src_panels___tests___scratch-native-pending.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/4-vscode-plugin_src_panels___tests___scratch-pending-journal.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/legacy-and-state/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/0-vscode-plugin_src_panels___tests___scratch-concurrent-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/1-vscode-plugin_src_panels___tests___scratch-concurrent-workers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/2-vscode-plugin_src_panels___tests___scratch-editor-admission.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/3-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/4-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/5-vscode-plugin_src_panels___tests___scratch-editor-queue.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/6-vscode-plugin_src_panels___tests___scratch-journal-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/7-vscode-plugin_src_panels___tests___scratch-native-pending.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/8-vscode-plugin_src_panels___tests___scratch-pending-journal.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/queue-and-proof/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t5/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-native.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-editor-provider.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/0-vscode-plugin_src_panels___tests___scratch-action-flush.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/1-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/2-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/3-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/4-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/5-vscode-plugin_src_panels___tests___scratch-editor-queue.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/6-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/7-vscode-plugin_src_panels___tests___scratch-host-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/8-vscode-plugin_src_panels___tests___scratch-native-pending.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/9-vscode-plugin_src_panels___tests___scratch-recovery-transfer.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-recovery-transfer.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-recovery-transfer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/0-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/1-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/2-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/3-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r2/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/actions/0-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/actions/1-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/actions/2-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/actions/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/actions/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/final-assets/0-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/final-assets/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/final-assets/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r3/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/0-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/1-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/2-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/3-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/4-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t6/r4/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/configured-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/final-mapped/0-vscode-plugin_src_panels___tests___scratch-mapped-typing.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/final-mapped/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/final-mapped/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/0-vscode-plugin_src_panels___tests___scratch-date-find.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/1-vscode-plugin_src_panels___tests___scratch-date-labels.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/2-vscode-plugin_src_panels___tests___scratch-date-selection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/3-vscode-plugin_src_panels___tests___scratch-dated-cross-story.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/4-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/5-vscode-plugin_src_panels___tests___scratch-dated-guard.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/6-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/7-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/8-vscode-plugin_src_panels___tests___scratch-mapped-typing.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/regression/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-typing-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-date-labels.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-dated-hidden.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-dated-map.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-dated-projection.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-dated-view.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/r2/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/r2/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/r3/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t7/r3/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t8/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t8/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t8/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t8/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-consumers-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-find-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-visible-selection.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/browser-final/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/browser-final/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/consumer-followup/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/consumer-followup/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/full-initial/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/full-initial/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/native-final/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/native-final/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/production-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t9/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-compact-date-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-concurrent-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-ux-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-find-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-guard-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-view-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-consolidated-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-disposal-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-observation-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-interactions-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-seams-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-bootstrap.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-fixture-post.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-package-rollback-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-pane-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-production-idle-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-review-regressions-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/fixtures/scratch-toolbar-browser.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-idle-validation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/panels/scratch-markdown-milkdown.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-280-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-280-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-320-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-320-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-900-1.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-900-2.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-contrast.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-dark.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-light.png"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/browser/panel-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/pre-story-provenance.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/production-runtime.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/self-check.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/source-manifest.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/0-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/1-vscode-plugin_src_panels___tests___scratch-journal-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/2-vscode-plugin_src_panels___tests___scratch-mapped-consumers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/3-vscode-plugin_src_panels___tests___scratch-production-idle.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/4-vscode-plugin_src_panels___tests___scratch-typing-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-19c47c82-ef4d-473b-baa2-4d0bcb0a7a14.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-2e8a91b5-4216-486c-835a-adec2be34bb5.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-711d75e0-b575-4cc6-99e7-a48a702900ce.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-7e993c38-cc1f-4c57-b9bc-7e09b8e9f515.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-7f22910a-dbec-4327-b068-e2ed77584467.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-929d8dbe-d0cd-421a-b050-05ad47eac689.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-988ac47d-d8f2-4fca-8655-3a49ac7e07be.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-a25c31f1-3c1d-4e13-b1db-b53243d05a71.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-d09a9c04-7e5e-484f-95f3-ce78003b3486.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/final-regression/child-e7e86af3-750f-437f-9391-f4a86ab24796.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/0-vscode-plugin_src_panels___tests___scratch-action-flush.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/1-vscode-plugin_src_panels___tests___scratch-actions-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/10-vscode-plugin_src_panels___tests___scratch-code-mode.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/100-vscode-plugin_src_panels___tests___scratch-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/11-vscode-plugin_src_panels___tests___scratch-code-native-history.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/12-vscode-plugin_src_panels___tests___scratch-code-policy.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/13-vscode-plugin_src_panels___tests___scratch-compact-date.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/14-vscode-plugin_src_panels___tests___scratch-compile-client.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/15-vscode-plugin_src_panels___tests___scratch-concurrent-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/16-vscode-plugin_src_panels___tests___scratch-concurrent-workers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/17-vscode-plugin_src_panels___tests___scratch-date-find.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/18-vscode-plugin_src_panels___tests___scratch-date-labels.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/19-vscode-plugin_src_panels___tests___scratch-date-selection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/2-vscode-plugin_src_panels___tests___scratch-browser-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/20-vscode-plugin_src_panels___tests___scratch-date-ux.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/21-vscode-plugin_src_panels___tests___scratch-dated-creation-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/22-vscode-plugin_src_panels___tests___scratch-dated-creation-codec.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/23-vscode-plugin_src_panels___tests___scratch-dated-creation-evidence.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/24-vscode-plugin_src_panels___tests___scratch-dated-creation-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/25-vscode-plugin_src_panels___tests___scratch-dated-creation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/26-vscode-plugin_src_panels___tests___scratch-dated-cross-story.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/27-vscode-plugin_src_panels___tests___scratch-dated-find.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/28-vscode-plugin_src_panels___tests___scratch-dated-guard-evidence.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/29-vscode-plugin_src_panels___tests___scratch-dated-guard-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/3-vscode-plugin_src_panels___tests___scratch-candidate-workers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/30-vscode-plugin_src_panels___tests___scratch-dated-guard.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/31-vscode-plugin_src_panels___tests___scratch-dated-model.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/32-vscode-plugin_src_panels___tests___scratch-dated-native-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/33-vscode-plugin_src_panels___tests___scratch-dated-projection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/34-vscode-plugin_src_panels___tests___scratch-dated-rollback-evidence.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/35-vscode-plugin_src_panels___tests___scratch-dated-rollback-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/36-vscode-plugin_src_panels___tests___scratch-dated-seams.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/37-vscode-plugin_src_panels___tests___scratch-dated-t10-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/38-vscode-plugin_src_panels___tests___scratch-dated-view.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/39-vscode-plugin_src_panels___tests___scratch-deferred-compile.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/4-vscode-plugin_src_panels___tests___scratch-candidate.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/40-vscode-plugin_src_panels___tests___scratch-dependency-artifact.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/41-vscode-plugin_src_panels___tests___scratch-editor-admission.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/42-vscode-plugin_src_panels___tests___scratch-editor-assets-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/43-vscode-plugin_src_panels___tests___scratch-editor-assets.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/44-vscode-plugin_src_panels___tests___scratch-editor-authoring-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/45-vscode-plugin_src_panels___tests___scratch-editor-lifecycle-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/46-vscode-plugin_src_panels___tests___scratch-editor-migration.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/47-vscode-plugin_src_panels___tests___scratch-editor-native-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/48-vscode-plugin_src_panels___tests___scratch-editor-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/49-vscode-plugin_src_panels___tests___scratch-editor-packaging.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/5-vscode-plugin_src_panels___tests___scratch-card.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/50-vscode-plugin_src_panels___tests___scratch-editor-pane.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/51-vscode-plugin_src_panels___tests___scratch-editor-performance-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/52-vscode-plugin_src_panels___tests___scratch-editor-production-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/53-vscode-plugin_src_panels___tests___scratch-editor-protocol.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/54-vscode-plugin_src_panels___tests___scratch-editor-qualification.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/55-vscode-plugin_src_panels___tests___scratch-editor-queue.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/56-vscode-plugin_src_panels___tests___scratch-editor-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/57-vscode-plugin_src_panels___tests___scratch-editor-responsive-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/58-vscode-plugin_src_panels___tests___scratch-editor-responsive.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/59-vscode-plugin_src_panels___tests___scratch-editor-state.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/6-vscode-plugin_src_panels___tests___scratch-code-focus-feasibility.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/60-vscode-plugin_src_panels___tests___scratch-failure-controls.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/61-vscode-plugin_src_panels___tests___scratch-find-anchor.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/62-vscode-plugin_src_panels___tests___scratch-find-client.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/63-vscode-plugin_src_panels___tests___scratch-find-code-viewport.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/64-vscode-plugin_src_panels___tests___scratch-find-code.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/65-vscode-plugin_src_panels___tests___scratch-find-consolidated.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/66-vscode-plugin_src_panels___tests___scratch-find-contracts.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/67-vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/68-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/69-vscode-plugin_src_panels___tests___scratch-find-pane.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/7-vscode-plugin_src_panels___tests___scratch-code-focus-native-feasibility.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/70-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/71-vscode-plugin_src_panels___tests___scratch-find-production.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/72-vscode-plugin_src_panels___tests___scratch-find-projection.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/73-vscode-plugin_src_panels___tests___scratch-find-view.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/74-vscode-plugin_src_panels___tests___scratch-find-worker.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/75-vscode-plugin_src_panels___tests___scratch-host-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/76-vscode-plugin_src_panels___tests___scratch-idle-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/77-vscode-plugin_src_panels___tests___scratch-idle-validation.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/78-vscode-plugin_src_panels___tests___scratch-input-contract.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/79-vscode-plugin_src_panels___tests___scratch-journal-recovery.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/8-vscode-plugin_src_panels___tests___scratch-code-focus-transitions.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/80-vscode-plugin_src_panels___tests___scratch-list-browser.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/81-vscode-plugin_src_panels___tests___scratch-list-native-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/82-vscode-plugin_src_panels___tests___scratch-list-native-services.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/83-vscode-plugin_src_panels___tests___scratch-list-performance-data.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/84-vscode-plugin_src_panels___tests___scratch-list-performance-live.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/85-vscode-plugin_src_panels___tests___scratch-mapped-consumers.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/86-vscode-plugin_src_panels___tests___scratch-mapped-typing.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/87-vscode-plugin_src_panels___tests___scratch-markdown.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/88-vscode-plugin_src_panels___tests___scratch-native-observer.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/89-vscode-plugin_src_panels___tests___scratch-native-pending.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/9-vscode-plugin_src_panels___tests___scratch-code-lock-contract-native.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/90-vscode-plugin_src_panels___tests___scratch-package-rollback.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/91-vscode-plugin_src_panels___tests___scratch-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/92-vscode-plugin_src_panels___tests___scratch-pending-journal.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/93-vscode-plugin_src_panels___tests___scratch-production-idle.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/94-vscode-plugin_src_panels___tests___scratch-recovery-transfer.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/95-vscode-plugin_src_panels___tests___scratch-refresh.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/96-vscode-plugin_src_panels___tests___scratch-review-regressions.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/97-vscode-plugin_src_panels___tests___scratch-text-serialization.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/98-vscode-plugin_src_panels___tests___scratch-toolbar.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/99-vscode-plugin_src_panels___tests___scratch-typing-panel.test.ts.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-090e44ee-b07f-49c5-8369-5b3c65a2ea55.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-101af13e-aa71-4a36-8553-bec0b9852dec.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-24b45235-9b02-4d8f-9ba3-dbbb3b3bb413.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-58bfb381-2044-4efe-8160-4ff7b5770cd2.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-61287bd3-5a78-48a8-96c1-94fe12082d3e.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-915bb881-277f-4c3b-8002-cb5b19c3e5c7.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-9ac58942-fede-4804-b94f-8c7ef81a159d.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-c79829d9-a420-4bb1-a6f1-2d94c1a86009.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-cb67a6b2-0694-4e44-902b-bd071f220977.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/build-evidence/t10/full-sweep/child-f8dde957-2935-426c-99b9-d24fa1373f5b.log"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-05T04:51:47.851Z"
+      }
+    ],
+    "commit": "71eb7cfe5"
+  },
+  "citations": []
+}

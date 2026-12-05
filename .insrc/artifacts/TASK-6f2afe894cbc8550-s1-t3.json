@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c9e8507b-9036-4a80-b399-6e0a2fde10e4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:14:51.064Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Extract visible date selections for copy and Send",
+      "parent": {
+        "entityId": "STORY-6f2afe894cbc8550-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-6f2afe894cbc8550-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d67483a369f45051aec74de3f076fe2f12136c6d4d7ab52f0214a04f2f37b908",
+        "at": "2026-12-04T15:14:51.069Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:14:51.070Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Extract visible date selections for copy and Send",
+    "summary": "Add reusable source/display-aware selection extraction and date-intersecting copy handling behind the label-table boundary. Preserve existing ordinary body/code selection and native Send payload.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Partial/whole date selections and mixed label/body ranges produce exactly visible selected text and expected block separators, excluding hidden ISO and collapse button labels.",
+      "Use source owner intervals plus exact Doc/generation identity for admission. Stale/disconnected/hidden mixed selections refuse; metadata edits/cuts remain guarded and unchanged body/code clipboard behavior is preserved.",
+      "Explicit-click Send keeps flush, source version/draft checks, bounds and retained-selection failure handling. No automatic Send, persistence change, native schema change or weakened guard."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchDateLabelSelection"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

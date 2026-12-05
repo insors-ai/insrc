@@ -11,14 +11,14 @@ and `docs/standalone`/`docs/epics` dirs. Tables below are generated from that cr
 | Population | Count | Verdict |
 |---|---|---|
 | GH open issues total | 354 | 339 tracked under 16 units, 15 manual (no unit id) |
-| — units genuinely in progress | 6 units / 160 issues | keep open; active (DEF approved → EPIC draft) |
+| — units genuinely in progress | 6 units / 166 issues | keep open; active (DEF approved → EPIC draft) |
 | — units built but not closed on GH | 3 units / 32 issues (+ likely #321) | close with evidence |
 | — stale pre-artifact-era E-epics (built elsewhere or superseded by redesign) | 3 units / 137 issues | verify, then close |
 | — singles needing verification / genuinely open | #315, #318, #321, #325 | #318 confirmed still open at HEAD; #321 likely built; #315/#325 need installer-branch verification |
 | GH open, manual, no unit id | 15 | section D — mix of addressed, superseded, and open |
 | Local-only open ISSUE/DEF artifacts (no GH issue) | 96 | triage backlog — E.1 |
 | Local-only orphaned story chains (no ISSUE/DEF/EPIC head, children not completed) | 145 | built but never closed locally — E.2 |
-| GH-closed but local artifacts still draft | 16 units | local cleanup — E.3 |
+| GH-closed units checked against local artifacts | 16 units | 2 with draft artifacts, 8 with completed builds, 6 with no local artifacts listed — E.3 |
 
 ## A. GitHub open issues grouped by tracked unit (339 issues, 16 units)
 
@@ -246,7 +246,10 @@ sweep marking them completed/superseded. Units:
 
 `00d80121c593053c` `0184df38314415ae` `067b05b6892cb212` `06f196a7ff528143` `0a116120820e903f` `0cc303c7dd5a9089` `0d565a953288f511` `0e1265ed8581e188` `0f0e4f45f698aeb6` `0f9a9d06f5da3a5c` `1030f5889f8ec287` `1485159578d9c257` `1a0f5c8261c17e42` `1bd72813bfa795f4` `1bef3f286e7821cd` `1d3bd81c5560de0d` `1d4a8c4be234cc15` `1edbd158094bdd7b` `1f74c81f507dbe78` `272b9bb0b5aaacbe` `2ab0484d51a0556c` `34798d209cf97413` `3789fd85d0bbeb22` `38436e90625a83a2` `386a3d4a69d333df` `38c04322b8e4acdd` `3974a64998f883e8` `3c6a109dffcde0c1` `3e701ba812813029` `3f6b4644e03d45d5` `402fecfe37bc6ad9` `43e0b651654e0757` `45e743550d9596c3` `486751c3411ceef9` `487e855b4dffe17f` `4c7992cc0f79ef2a` `4d6b9af722585010` `50751aa8ffccd5b2` `50e44a40ef3329f9` `5297113fc7930e59` `53789c6d3acea7df` `55229bde990589c9` `57a2ba4d5f18c356` `581e07f5fb79532c` `59c45b1e6e3adb18` `59da3204a44afd1b` `5d393a4b122cf64a` `5f34b37c850e4ffb` `5ff61e5fdca3875d` `60695d938905dd77` `669ae7a31701e106` `697b9f8ff46b9deb` `6d0a66b136a135dd` `6d3f8bc1f6c78a2a` `6efc97c8dc73e0aa` `6fb63e5090d2e35f` `71133869f31324f7` `72b1bee074ba2dab` `733042d2e435fabd` `74bc0120660d539a` `765de3f648ba09ee` `771867fad5f73762` `7b6a5fa936278e5d` `7c219c7471d79496` `7c5a1921cb45a8d8` `7d951871d9566b3c` `7fefc3fc5c51793e` `866873cab2dedcc7` `8b5693528b025a55` `8d4b90c9ab301e66` `8ecb7abacb70be55` `9225688d966a8588` `93b2b1d6e5628b51` `972bf31d13c81a2f` `97e289e28841db07` `9874475f902756f6` `98a6ba6d74975153` `99a7f5dc933a8456` `9a3432dcf930ade8` `9a6f10a9b5858c05` `9a7bbe63297457c2` `9ac84abac177b399` `9b4a74dcdf47852a` `9d8b55429378a3be` `a0dbacf5424edc17` `a131994ea1f99207` `a27df0280289e6c6` `a48d81d66e4c55ee` `a5ef8ac073911ace` `a71086405dc6eeb4` `a792aa72bddc0a6a` `a832f5b2560d917f` `a8c4399a90185f7f` `a9101bff4b445e83` `aa737b47e8712a83` `aaa974bdcf49af18` `ab934d0926ef5dc7` `ae7fd9ee4875830c` `afcfa02717f5bf7d` `afedc2cca55879c5` `b135647ed951c0c1` `b268706068c7a342` `b29f5fb26f3bd9fe` `b2e8109f42afc0dd` `b6bf7c5369deabe8` `b6c93f278bba7b99` `b94cf2c9058fd82a` `babd84c6e2fb480a` `bc5038651b7d473c` `bd3fc04540624ba3` `be438ed37a36f5fc` `be8708a9cd20e286` `c4c420c22b71651e` `c5c764585f6714f7` `c71f7106fc41807c` `c90f3fe60b90dd44` `cb09a32ccdc4ed2b` `cd8f78588425e049` `d01caa994c304bcb` `d27fe8996fc3a2db` `d3e4e4727d31985a` `d3e71f3a6001e773` `d5a433047dc3439f` `d5d33994ea4dee69` `d6eb2fb5ac627b66` `d88062a6e63aa312` `d9f85b3cc8cc966b` `dabf8d30dfdb988d` `dcbb529e465417af` `dd277f9cddd6d879` `ddc4ede1dbf84626` `dfc0371b7200f5b5` `e476d952c16b5abd` `e4b8b9dc9aa7978a` `e561a3d01ab520f6` `e62a9269a7cb9550` `ea1b11621c933a2c` `efd378ce6009d6b2` `f2f08ccf89f8ab25` `f32c3abf4a55494b` `f4e2ae0fdc016e87` `f52996c2709dba81` `f5a6e60ccefd9be4` `f64ed70e71d2d5b7` `f8718ac641ef0942`
 
-### E.3 Closed on GitHub but local artifacts still draft (16) — local cleanup
+### E.3 Closed on GitHub and checked for local cleanup (16)
+
+Two units had draft local EPIC and STORY artifacts. Eight had completed builds,
+and six had no local artifacts listed in the snapshot.
 
 | Unit | Closed GH # | Local artifacts |
 |---|---|---|
@@ -282,8 +285,8 @@ shipped under `37ba4df2d254b5ee`, but the local `EPIC`/`STORY-s1` artifacts are 
    branch), #97 (FileFilter spawn-scan exemption still in place), #88 (MCP step-state disk
    persistence), #96 (needs triage).
 5. Close/verify the addressed manual issues: #102, #101, #99, #98, #94, #91, #90, #95, #145, #143.
-6. Local hygiene: sweep the 145 orphaned chains (E.2) and the 16 GH-closed-but-local-draft units
-   (E.3); triage or withdraw the 96 draft ISSUE/DEF heads (E.1).
+6. Local hygiene: review the 145 orphaned chains (E.2) and the two GH-closed units with draft
+   local artifacts (E.3). Triage or withdraw the 96 open ISSUE/DEF heads (E.1).
 
 ## G. Reconciliation log (executed 2026-11-29, after this audit)
 
@@ -333,3 +336,17 @@ close/defer them. Full mapping posted as a comment on #324. Summary:
 | ISSUE-b894340a97f828f3 stale MCP registration repair (draft) | covered by real-parse pre-check + lock | s4 |
 | EPIC-97adabf6bd47b036 catalog model/effort + vibe session settings | orphaned chain — supersede | s5/s3 |
 | ISSUE-30962d0f44df1e76, ISSUE-738d62b848fd173f sub-points | already tasked | #408/#409/#410 |
+
+## I. Chat-storage follow-up (2026-12-02)
+
+Both chat-storage work items were created after the November 29 snapshot.
+
+- The original build `BUILD-b16c94b48deb035a-s1` remains draft. Its tests and typecheck
+  passed, but the scope gate rejected the private fallback and replay persistence changes
+  under the original issue. [Original build](../standalone/chat-history-dropdown-shows-sessions-from-E20261130b16c94b4/S001/BUILD.md)
+- The follow-up story `ba209680a7e3a826/s1` completed locally on December 2 under the
+  revised scope. All three build tasks passed against candidate `925b58370`, including
+  the packaged two-workspace smoke test for history isolation, private fallback, and
+  retention of aged chat output and attachments. [Completed build](../standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/BUILD.md) · [Verification evidence](../standalone/correct-approved-scope-vs-code-chat-E20261201ba209680/S001/VERIFICATION.md)
+- The workflow reported that the GitHub build attachment failed because the follow-up
+  story had no linked issue.

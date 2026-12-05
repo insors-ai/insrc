@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-abf39256-fceb-466b-8c1a-458132dd82fb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:14:51.079Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify date-label UX and scratchpad compatibility",
+      "parent": {
+        "entityId": "STORY-6f2afe894cbc8550-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-6f2afe894cbc8550-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "45ec75ba002c199d7c261ffb6bdfa9d9c190c728afaee32fc1089e86de071e21",
+        "at": "2026-12-04T15:14:51.083Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:14:51.085Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify date-label UX and scratchpad compatibility",
+    "summary": "Run the complete targeted regression matrix and inspect actual runtime layout; retain evidence beside the approved design and prepare the validated BUILD for human approval.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Measured compact headings/top gap and preserved indentation; long title/date wrapping and no document horizontal overflow at280/320/900px with100/200% CSS zoom. Trusted block-handle hit targets, text history, date copy and explicit Send remain correct under light/dark/high-contrast token palettes.",
+      "Existing toolbar/lock, dated creation/guard/view/Find, source/history/rollback/recovery and assets regressions pass. Only intentional visible-date text assertions change; canonical timestamp precision/order/source bytes remain verified.",
+      "Owned Node22 coordinator tests/typechecks complete with confirmed actor closure. Critical self-review findings fixed; save runtime screenshots, logs and test mappings beside LLD. Clearly distinguish browser integration from native VS Code qualification.",
+      "Prepare a complete BUILD evidence/approval handoff after successful validation. Human BUILD approval and subsequent local packaging/install occur after this Task's validation, never as circular prerequisites for its pass. No automatic approval, Marketplace publication, source data migration or daemon restart."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchDatedRegression"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchDateLabelFind"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchDateLabelSelection"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchCompactDateLayout"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

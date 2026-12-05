@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-eae646ec-c886-4baa-9886-d256485f0dfc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:10.741Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement retention and pressure policy",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#471",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "f814571a954fc1642b2fdee58fc3a2e61200fce7e03377af1c4a96566d4d3831",
+        "at": "2026-12-02T18:30:43.039Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:23:10.742Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Implement retention and pressure policy",
+    "summary": "Consume S1's approved scope, inactivity and claim contracts after its build qualification. Add positive typed cadence and class retention configuration, monotonic/conservative time evaluation and same-filesystem usage samples. Refresh S1 inactivity before eligibility snapshots and evaluate retentionAnchor on the same boot and clock basis. Preserve inactiveAt as original completion evidence.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Hourly default, scratch 1h/cache 1d/evidence 7d, exactly 85% normal and greater than 85% pressure.",
+      "Normal mode only considers registered confirmed-inactive entries. An invalid starting sample blocks a cleanup pass.",
+      "After reboot require a complete provable interval on the current durable anchor. Uncertain elapsed time leaves the entry protected."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Threshold and class policy"
+      },
+      {
+        "level": "integration",
+        "name": "Confirmed orphan anchor, interval boundary, and registered normal-only policy."
+      },
+      {
+        "level": "integration",
+        "name": "Registered retention survives reboot and requires a full proven current-boot interval."
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

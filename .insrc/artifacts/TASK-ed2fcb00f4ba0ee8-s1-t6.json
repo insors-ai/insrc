@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a2e06b9b-cf40-4d17-9e52-dc74768ab403",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.753Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add and qualify macOS APFS dedicated scopes",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "cd8822de417dd79e3ddf62d0be43c1c7f0bafc95b491d75c5817a77406817c0a",
+        "at": "2026-12-04T08:29:06.753Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.755Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add and qualify macOS APFS dedicated scopes",
+    "summary": "Use the existing Darwin daemon lifecycle with a native APFS volume backend. Verify backing volume identity, quota and shared-container pressure. Enable only after a real mutation and interruption qualification.",
+    "size": "L",
+    "order": 6,
+    "acceptanceChecks": [
+      "A scope reports verified pressure when its quota or its shared container prevents growth.",
+      "Mount replacement, a nested foreign mount, a retained descriptor and an interrupted actor cannot bypass the authority fence.",
+      "No destructive capability is exposed before recorded Darwin qualification."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "APFS scope verifies volume identity and accounts for quota and container pressure"
+      },
+      {
+        "level": "live",
+        "name": "macOS APFS qualification with quota and shared-container pressure"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

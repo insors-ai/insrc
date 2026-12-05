@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-8db72546-23c2-4cde-b655-07cb352a865d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.743Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Admit explicitly provisioned dedicated ext4 scopes",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "219c1e710a9f0c18e6d7c333e17f3b228def7de877549dfe3fb344906cbf5fb3",
+        "at": "2026-12-04T08:29:06.744Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.744Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Admit explicitly provisioned dedicated ext4 scopes",
+    "summary": "Extend S1 binding and S2 discovery with explicit per-scope ext4 admission. Bind the verified mount root, backing filesystem identity and scope key to trusted persistent control state. Keep quarantine inside the dedicated filesystem and sample pressure separately. A local provisioner may supply the mount, but a mount entry alone never grants deletion.",
+    "size": "L",
+    "order": 2,
+    "acceptanceChecks": [
+      "The authority accepts a positively bound, independently mounted ext4 scope and rejects shared, missing, rebound, aliased or unapproved volumes.",
+      "Legacy scope records remain readable. Lease, launch, pin and registry semantics are preserved.",
+      "End-to-end qualification on the exact ext4 deployment verifies writer exclusion, real mount boundaries and retained handles before any positive activation. tmpfs is limited to isolated fixtures.",
+      "On reboot or replacement, reverify the backing volume independently of transient mount IDs. A missing or mismatched volume cannot settle old claims. Rollback must refuse incompatible pending progress."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Dedicated ext4 binding survives restart and rejects a substituted volume"
+      },
+      {
+        "level": "live",
+        "name": "Native runtime qualification for exact filesystem and mandatory mutation boundary"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

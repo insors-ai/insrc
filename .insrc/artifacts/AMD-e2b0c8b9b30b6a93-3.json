@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-0f1de0bb-7867-444a-b5ed-69f5cd5e3a49",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T19:51:09.919Z",
+    "epicCreatedAt": "2026-12-04T09:25:08.733Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e2b0c8b9b30b6a93",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "4abe3c8774988c6b2957f164a27103e188ca42536def0d15e36444ad2830a6f5",
+        "at": "2026-12-04T19:51:09.919Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-e2b0c8b9b30b6a93-3",
+    "epicSlug": "shared-language-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796377855989-yy439x",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc10",
+      "field": {
+        "name": "toolDefaults",
+        "type": "ToolDefaults | null",
+        "optional": false,
+        "purpose": "On each RepositoryContents commands record, replaces the resolved typecheck and test commands: only the build gate turns it into commands, after asking the installed tool its version."
+      },
+      "breaking": false
+    },
+    "rationale": "Default commands now depend on the installed tool's version and only the build gate may ask for it, so the contents query cannot give resolved commands. Story s7, which owns the contract, is not built.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796412982301-7ec8kr",
+      "storyId": "s11",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-04T19:51:09.918Z"
+  },
+  "citations": []
+}

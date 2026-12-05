@@ -59,9 +59,11 @@
     },
     "tracker": {
       "adapter": "github",
-      "epicStatus": "open",
-      "storyStatus": {},
-      "lastSyncedAt": "2026-11-29T07:57:34.568Z"
+      "epicStatus": "closed",
+      "storyStatus": {
+        "s1": "closed"
+      },
+      "lastSyncedAt": "2026-12-04T19:28:40.738Z"
     }
   },
   "body": {

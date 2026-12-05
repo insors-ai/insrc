@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0c80c475-f55c-4a05-9771-bfb85fb03702",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:55:34.066Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Integrate native pending ownership and checkpoint admission",
+      "parent": {
+        "entityId": "STORY-0c45cf96345d12a3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-0c45cf96345d12a3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "dc33521afafa820f50420fe17eed9cea2d50700f097fb666a929379a20cee7b7",
+        "at": "2026-12-04T17:55:34.070Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:34.071Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Integrate native pending ownership and checkpoint admission",
+    "summary": "Wire journal capability negotiation, durable receipt routing and reserved sequence ownership into the native document controller and bridge before advertising the deferred path.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "The native controller counts pre-compilation edits and pending persistence as pending; validate pane/URI/window/epoch/original base/sequence ancestry before accepting frames. Durability acknowledgement and source application acknowledgement stay distinct.",
+      "A current compiled checkpoint uses its reserved identity and follows the existing exact full-draft validation/proof/adopt/native apply/ack chain. Source change and older native ack races preserve later frames and local Doc; no journal automatically edits the TextDocument.",
+      "Negotiated legacy panes keep their existing protocol; new capability is advertised only when its backing protocol/store/worker/native ownership are ready. Detached/closed/error paths retain admitted persistence and never report clean merely because no Markdown exists."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchNativePendingOwnership"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchPendingJournalIdentity"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

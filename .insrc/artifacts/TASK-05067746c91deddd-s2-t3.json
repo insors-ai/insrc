@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d64bbeed-f628-4096-aabf-f01c5a7c2d5c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:10.745Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Qualify contained removal and restart settlement",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#473",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "2397b6a066e8af9a69a29e7789bc9531661a7093bdfc5c1b412441294ba0e440",
+        "at": "2026-12-02T18:30:43.044Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:23:10.746Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Qualify contained removal and restart settlement",
+    "summary": "Implement the platform-qualified native containment boundary around a granted S1 claim. Revalidate scope, relative handle identities and mount traversal, account for removal or quarantine on the same filesystem, and retain unresolved claims after interruption. Gate destructive startup by qualification. Use the authority-selected quarantine path and a durable, claim-bound native receipt verified through the S1 callback. Revalidate t2’s completed subtree proof at the native boundary. Qualify recovery against original, quarantine and interrupted removal states.",
+    "size": "L",
+    "order": 3,
+    "acceptanceChecks": [
+      "A conflict, mount substitution, symlink, or unproven platform never reaches destructive traversal.",
+      "Restart verifies original, moved or incomplete state before retiring a claim; unsupported combinations report disabled destructive cleanup.",
+      "Keep each OS destructive path disabled until a real filesystem with mount boundaries and interrupted deletion passes qualification.",
+      "A changed descendant blocks even when the top-level target identity is unchanged.",
+      "Mount-qualified removal returns a durable receipt tied to the claim generation and both paths. Wrong, absent or ambiguous proof retains the fence."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Lease/pin races"
+      },
+      {
+        "level": "integration",
+        "name": "Mount and traversal exclusion"
+      },
+      {
+        "level": "integration",
+        "name": "No destructive call after conflict; verified handling of root/path changes, same-device mount boundaries and partial deletion."
+      },
+      {
+        "level": "integration",
+        "name": "A stable root with a changed descendant is rejected at native handoff."
+      },
+      {
+        "level": "integration",
+        "name": "Restart recovers a lost claim result and verifies the exact quarantine and removal receipt."
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

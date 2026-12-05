@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795961668965-fvq104",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T14:15:27.064Z",
+    "epicCreatedAt": "2026-11-29T14:15:27.064Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 58097,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "861232660a458098",
+    "epicSlug": "read-vibe-read-only-denial-wording",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b3bc982e80a534c74cdf3340fbff4cb53db88db8b641f0185d285b96c7b1c9b9",
+        "at": "2026-11-29T14:15:27.071Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T14:21:14.592Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "861232660a458098",
+      "slug": "EPIC-861232660a458098"
+    }
+  },
+  "body": {
+    "title": "Read the Vibe read-only denial-wording pattern from daemon config, not an undocumented no-default env var",
+    "reproduction": "1. Install/run the daemon and VS Code plugin normally (no special environment variables set -- the default state for every real end user). 2. Trigger a read-only Vibe session that calls qualifyReadOnlyCapability (src/shared/vibe-adapter.ts:775-834), e.g. via createVibeAdapter's read-only snapshot or a read-only MCP-tool-access request. 3. Observed: qualification immediately returns status:'unavailable' with reason 'structural denial probe: INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured -- qualification cannot confirm a policy denial without it' -- reproduced directly against the live daemon/binary in this session. 4. Expected: the read-only MCP-tool-access feature Story s2 shipped should work out of the box for a default installation, using a sensible built-in denial-wording pattern, with the ability to override it only when an operator's installed vibe version actually needs a different one.",
+    "rootCause": "structuralDenialWording() (src/shared/vibe-adapter.ts:566-577) reads the denial-wording regex EXCLUSIVELY from process.env['INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING'] (line 571), with no default value and no fallback: if the variable is unset or empty, the function returns { status: 'unconfigured' }, and qualifyReadOnlyCapability's own short-circuit (vibe-adapter.ts:785-786) then returns 'unavailable' before ever spawning a probe. This is the ONLY production read of this setting; its two real callers (qualifyReadOnlyCapability, createVibeAdapter, both in vibe-adapter.ts) inherit the same gap. Because no installer, daemon config, or VS Code plugin setting currently sets this environment variable, qualification is dead-on-arrival for every real end-user installation -- confirmed live in this session: with the variable unset, a direct call to qualifyReadOnlyCapability against the real installed vibe 3.1.4 binary returned exactly the 'is not configured' reason. A live reproduction with the variable set to the project's own test-fixture value ('denied|not enabled') let qualification proceed further, confirming this wording still matches the real installed binary's current denial messages (e.g. 'Tool call denied: ...', '...needs approval, which a headless run cannot give') -- so a safe, working default is known and available, but is not shipped.",
+    "fixIntent": "Add the denial-wording setting as a new entry in the daemon's existing CONFIG_CATALOG (src/config/config-catalog.ts), following the same convention already used by every other daemon setting there, with a default value of the live-confirmed wording (equivalent to /denied|not enabled/i). Change structuralDenialWording() in src/shared/vibe-adapter.ts to read this value from the daemon's config store (the same store.ts / settings-catalog.ts / config.catalog IPC path other settings use) instead of process.env, so a fresh install needs zero configuration for qualification to function. An operator may still override the pattern via the config value (e.g. through the IDE settings surface the config.catalog IPC backs) for an installed vibe version whose denial wording differs. Update the existing unit tests that currently set/restore the env var as their own fixture (src/agent/providers/__tests__/cli-provider-readonly-vibe.test.ts, cli-provider-vibe-adapter.test.ts, cli-vibe.test.ts, src/shared/__tests__/vibe-adapter-readonly-qualification.test.ts, vibe-adapter-readonly-argv.test.ts) to seed the config value instead, and retain deps.structuralDenialWordingForTests as the direct test-only override it already is."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:566-577"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:785-786"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:775-834"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:1296-1388"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/config/config-catalog.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/config/settings-catalog.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/config/store.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "step-output",
+      "ref": "Live reproduction in this session: qualifyReadOnlyCapability against the installed vibe 3.1.4 binary with INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING unset returned status:'unavailable', reason 'structural denial probe: INSRC_VIBE_ENABLED_TOOLS_DENIAL_WORDING is not configured'; with it set to 'denied|not enabled', qualification proceeded past that short-circuit and the real binary's denial messages matched that pattern."
+    },
+    {
+      "id": "c9",
+      "kind": "stakeholder",
+      "ref": "User in this session: \"this should be picked up from a config not env\" -- explicit direction that the fix must read from the daemon's config store, not an environment variable."
+    }
+  ]
+}

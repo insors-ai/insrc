@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3c88c12d-b1f0-4166-80df-5dc34b7d93f5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.745Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Resume large registered cleanup under one claim",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "3d393b90db38cdebef23ed00dd2c402ca6eba7c1ecae32a0bf291ecff04671d2",
+        "at": "2026-12-04T08:29:06.745Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.746Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Resume large registered cleanup under one claim",
+    "summary": "Add bounded native batches and durable intent/progress for large expired registered entries on qualified scopes. Verify each batch and settle the original claim once, after exact completion. Keep unregistered time proofs separate.",
+    "size": "L",
+    "order": 3,
+    "acceptanceChecks": [
+      "An expired registered tree above the original scan bound is reclaimed across bounded batches under one claim and survives a restart between verified batches.",
+      "Ambiguous partial work, conflicting writers, pins and mount changes retain the claim.",
+      "No registered age shortcut is available to unregistered payloads."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Large registered tree resumes bounded cleanup under one authority claim"
+      },
+      {
+        "level": "integration",
+        "name": "Legacy claims, lease and pin races, unchanged age and pressure boundaries"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

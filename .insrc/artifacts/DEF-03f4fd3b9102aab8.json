@@ -56,15 +56,15 @@
     },
     "tracker": {
       "adapter": "github",
-      "epicStatus": "open",
+      "epicStatus": "closed",
       "storyStatus": {
-        "s1": "open",
-        "s2": "open",
-        "s3": "open",
-        "s4": "open",
-        "s5": "open"
+        "s1": "closed",
+        "s2": "closed",
+        "s3": "closed",
+        "s4": "closed",
+        "s5": "closed"
       },
-      "lastSyncedAt": "2026-11-29T07:56:28.828Z"
+      "lastSyncedAt": "2026-12-04T19:27:09.197Z"
     }
   },
   "body": {

@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-071ad478-6b05-44bc-99fb-c39cee9f618d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:29:22.140Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Qualify the end-to-end cutover",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#483",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b3314f2c9ccc53f0aedb140f8eb9fa61e2d46741c47155264527601811cded45",
+        "at": "2026-12-02T09:29:22.140Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:29:22.141Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify the end-to-end cutover",
+    "summary": "Run real native and scoped producer fixtures and verify Story 3 host guidance, Story 2 fresh sweep correlation and target-level outcomes. Exercise normal and pressure modes, unaffected unmanaged paths and active or uncertain ownership. Compare outputs through existing consumers.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Matching sweep ID, volume and covered scope plus direct filesystem assertions prove which cache was reclaimed and which evidence survived.",
+      "Packaged and daemonless routes use the approved contract; old published references and unmanaged sentinel remain readable.",
+      "Require evidence via the existing native report consumer and capture cache path outcomes separately for each exercised run."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Legacy unmanaged sentinel"
+      },
+      {
+        "level": "integration",
+        "name": "Both cleanup modes and persistent pressure"
+      },
+      {
+        "level": "smoke",
+        "name": "Packaged host guidance/producer parity"
+      },
+      {
+        "level": "integration",
+        "name": "Fresh sweep ID and scope coverage plus targeted on-disk evidence and cache assertions."
+      },
+      {
+        "level": "integration",
+        "name": "Historical unmanaged sentinel and old published path remain accessible after both modes."
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796395500674-mkw29p",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T14:46:03.820Z",
+    "epicCreatedAt": "2026-12-04T14:46:03.820Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 63146,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "76d7af230371562a",
+    "epicSlug": "compact-scratchpad-headings-top-spacing",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "change",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "28ccf4fb851f8aec81d905ea6092689888e7a4b7478ac37be8e2bf0cbf5b2434",
+        "at": "2026-12-04T14:46:03.829Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Compact scratchpad headings and top spacing",
+    "reproduction": "The scratchpad title and date font sizes are too large, with too much white space between the search toolbar and the note title. User requests a compact presentation after the completed toolbar change.",
+    "rootCause": "The scratchpad stylesheet overrides horizontal padding only, and loads after Crepe's theme styles. Direct inspection of the installed Crepe common/reset.css shows 60px vertical ProseMirror padding, a32px h1 top margin, and h1/h2/h3 sizes2.625em/2.25em/2em. At its16px base these are42/36/32px. The large defaults remain visible in the scratchpad.",
+    "fixIntent": "Use scratchpad-scoped style overrides to render the note title at20px, day/date headings at16px, and entry/timestamp headings at14px; use consistent line height and weight, proportionally compact lower Markdown heading levels so hierarchy remains coherent. Reduce only the top editor padding to12px and remove the first top-level block's top margin; keep the existing16px horizontal gutter, bottom editing space, body text, code and list indentation. The title should begin about12px below the toolbar without a large blank band. Preserve search, theme colors, lock/dated controls, source Markdown, dates, persistence and shared-shell styling. Save an illustrative layout preview alongside this record. Verify real rendered heading sizes/top gap, wrapping and overflow, and rerun the existing toolbar/dated regression fixtures after implementation. This is a presentation-only follow-up to Story f28801d81e17803a/s1."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "stakeholder",
+      "ref": "User feedback in this chat",
+      "quotedText": "the title & date font size in the pad is too big. also, there is too much white space between the search bar and the pad title."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor.css:18",
+      "quotedText": ".scratch-pane .milkdown .ProseMirror { padding-inline: 16px; }"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/panels/scratch-editor-webview.ts:3-5",
+      "quotedText": "Crepe themes precede the scratchpad-local stylesheet."
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/refine-scratchpad-toolbar-document-spacing-E20261204f28801d8/S001/BUILD.md"
+    },
+    {
+      "id": "c5",
+      "kind": "convention",
+      "ref": "vscode-plugin/node_modules/@milkdown/crepe/lib/theme/common/reset.css:44-45",
+      "quotedText": "padding: 60px 120px;"
+    }
+  ]
+}

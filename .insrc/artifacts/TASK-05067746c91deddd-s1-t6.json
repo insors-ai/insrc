@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-50a26c6e-424f-4621-bf93-a4b0dcb11130",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.891Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Expose repo-scoped MCP operations and readiness",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#469",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d67937f5ce971805593bdb293b63a0e5cd8760e50c5e148b135c74eb9f31d516",
+        "at": "2026-12-02T09:16:19.891Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.892Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Expose repo-scoped MCP operations and readiness",
+    "summary": "Register documented resolve, allocate, renew, release, launch preparation, pin, retirement and non-mutating readiness operations. Enforce admitted repository scope and verified process/token binding through daemon IPC; leave daemon-only scope and sweep controls internal.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "MCP and local resolution agree. Repo mismatch and stale launch token cannot allocate or bind.",
+      "Readiness distinguishes ready, unsupported, scope-denied, unreachable and failed without writing payload."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Registered tool schema, repository admission, canonical key parity and scoped lease ownership."
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

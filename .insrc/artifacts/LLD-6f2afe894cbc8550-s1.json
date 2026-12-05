@@ -30,7 +30,7 @@
     "triageRationale": "The additional request is no longer a mechanical CSS-only change: displayed date text differs from immutable canonical timestamp headings. One cohesive scratchpad Story needs a display projection and explicit Find/selection/accessibility mapping, plus formatting and regression tasks. Reuse existing dated presentation/projection and Find engines; no new subsystem, IPC or storage contract.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "d66039441aa8f885b2381556d7ae1a5a5a720e1ea1f65fd140c0275d9bbf1ed2",

@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "workflow": "brainstorm",
+    "runId": "wf-1796188069079-fqs0an",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T05:28:12.535Z",
+    "epicCreatedAt": "2026-12-02T05:28:12.535Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 1223456,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "specHash": "bae722a7aad2cdcb",
+    "epicSlug": "manage-project-temp-storage",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "baf8889ab6e52e0cda57daf475f0083359a6c5b93b5467ea4c0aa9d3fbdf9c78",
+        "at": "2026-12-02T05:28:12.544Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T05:36:22.134Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Manage project temp storage",
+    "category": "requirements",
+    "intent": "Keep insrc temporary work project-scoped and reclaim eligible data before it fills the temp volume. Use `<OS temp>/.insrc/temp/<project>`, where `<project>` is the hash of the full canonical checkout path. Expose the same hash function through MCP so agents and the daemon resolve one project key. Move all insrc-controlled producers into managed storage, including daemon work, agents, child processes and VS Code test profiles.\n\nPut explicit instructions in the shared steering agents receive. Before creating temp files, resolve the managed path through MCP, register the work directory with its process identity and a renewable lease, classify scratch, caches and evidence, and direct subprocess temp files there. At completion, release the lease and retain or pin evidence that must survive cleanup. Verify distribution through daemon refresh and packaged host setup. [[c1]]\n\nRun daemon maintenance hourly by default with a configurable interval. In normal mode at or below 85% usage of the filesystem backing the managed root, clean only registered entries whose owners are confirmed inactive and whose retention has expired. Configurable defaults are one hour for scratch, one day for caches and seven days for evidence. Above 85%, pressure mode additionally permits deletion of unregistered entries inside the managed project tree after one day unchanged. Both modes protect live work, registered entries with uncertain ownership and pinned evidence. Alert if usage remains above 85% after the sweep. [[c1]]",
+    "scopeBoundary": "The initial rollout covers insrc-controlled producers and cleanup within the managed project tree. Existing unmanaged temp files and paths outside the managed root are excluded. The two modes have the eligibility rules specified in the intent. The alert for persistent pressure leaves the configured schedule, registered retention and job admission in effect. [[c1]]",
+    "nonGoals": [
+      "Deleting existing temporary data during this brainstorm.",
+      "Automatically changing cleanup behavior in response to disk pressure.",
+      "Managing temporary data produced outside insrc's control.",
+      "Deleting data outside the managed temporary-storage root.",
+      "Persistent registered project ID",
+      "Repository identity shared across checkouts",
+      "Process identity only",
+      "Age and inactivity only",
+      "One retention window for everything",
+      "Producer-defined retention",
+      "Registered and explicitly eligible",
+      "Require confirmation for every cleanup",
+      "Accelerate safe cleanup, then restrict new work",
+      "Shorten inactive scratch and cache retention",
+      "Scratch 1 day; caches 7 days; evidence 30 days",
+      "Scratch 7 days; caches 30 days; evidence 90 days",
+      "Daemon and agents first",
+      "Largest producers first",
+      "7 days",
+      "1 hour",
+      "Every 15 minutes",
+      "Every day"
+    ],
+    "decisions": [
+      {
+        "chosen": "Canonical checkout path hash",
+        "ruledOut": [
+          "Persistent registered project ID",
+          "Repository identity shared across checkouts"
+        ],
+        "reason": "The storage root is settled; defining <project> determines isolation and ownership boundaries for subsequent cleanup and retention decisions."
+      },
+      {
+        "chosen": "Registered ownership with liveness checks",
+        "ruledOut": [
+          "Process identity only",
+          "Age and inactivity only"
+        ],
+        "reason": "The checkout path hash establishes which project owns a directory; cleanup also needs to establish whether a process still owns its contents before retention or disk-pressure rules can safely remove them."
+      },
+      {
+        "chosen": "Separate scratch, caches, and evidence",
+        "ruledOut": [
+          "One retention window for everything",
+          "Producer-defined retention"
+        ],
+        "reason": "Project identity and active-work protection are settled. Retention determines which inactive data routine cleanup and later disk-pressure handling may reclaim, including regenerable VS Code test-profile caches."
+      },
+      {
+        "chosen": "Allow aged unregistered data",
+        "ruledOut": [
+          "Registered and explicitly eligible",
+          "Require confirmation for every cleanup"
+        ],
+        "reason": "Registered ownership and separate scratch, cache, and evidence retention are settled; this decision defines whether unknown or uncertain entries can ever be removed automatically."
+      },
+      {
+        "chosen": "Alert without changing behavior",
+        "ruledOut": [
+          "Accelerate safe cleanup, then restrict new work",
+          "Shorten inactive scratch and cache retention"
+        ],
+        "reason": "Separate retention classes and ownership checks are settled; this decision determines whether disk pressure changes cleanup timing, retention, or admission of new work."
+      },
+      {
+        "chosen": "Scratch 1 hour; caches 1 day; evidence 7 days",
+        "ruledOut": [
+          "Scratch 1 day; caches 7 days; evidence 30 days",
+          "Scratch 7 days; caches 30 days; evidence 90 days"
+        ],
+        "reason": "Separate retention classes and protection for active work are settled. Because disk pressure only triggers alerts, the ordinary retention defaults determine how quickly eligible data is reclaimed."
+      },
+      {
+        "chosen": "All insrc-controlled producers",
+        "ruledOut": [
+          "Daemon and agents first",
+          "Largest producers first"
+        ],
+        "reason": "Identity, ownership, cleanup eligibility, retention defaults, and disk-pressure behavior are settled; migration scope determines whether the initial rollout addresses the observed test-cache growth."
+      },
+      {
+        "chosen": "1 day",
+        "ruledOut": [
+          "7 days",
+          "1 hour"
+        ],
+        "reason": "Cleanup already permits aged unregistered data, but its eligibility threshold is unset. Seven days matches the longest agreed retention class when classification and ownership are unavailable."
+      },
+      {
+        "chosen": "Every hour",
+        "ruledOut": [
+          "Every 15 minutes",
+          "Every day"
+        ],
+        "reason": "Retention and the 1-day unregistered-data grace period are settled; this sets only the configurable default scan interval."
+      }
+    ],
+    "openItems": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1"
+    }
+  ]
+}

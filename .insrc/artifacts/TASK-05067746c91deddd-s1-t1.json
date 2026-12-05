@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2bfd1469-8174-45fd-b81c-95b01f29c522",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.879Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Resolve and bind managed scopes",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#464",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "28ea626fa58095c4bd1d024f33a85c535a2e2dba42517e91576496e1f04b34f1",
+        "at": "2026-12-02T09:16:19.879Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.880Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Resolve and bind managed scopes",
+    "summary": "Add shared canonical checkout and daemon-scope resolution in the paths layer. Read or initialize one user-private authority binding with its configured state location, payload filesystem identity and disjoint daemon key. Require explicit isolated context for standalone tests. Preserve OS temp provenance through child overrides.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Golden hash, alias and worktree vectors match across daemon, local and scoped clients.",
+      "A daemon restart retains the same internal scope; wrong identity and inherited ambient override cannot open a different namespace."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Canonical checkout aliases, nested inputs, worktree separation and full-path hash vectors."
+      },
+      {
+        "level": "integration",
+        "name": "Independent local and daemon clients resolve matching roots."
+      },
+      {
+        "level": "integration",
+        "name": "Daemon, MCP and local authority agree across conflicting startup temp settings and nested child overrides."
+      },
+      {
+        "level": "integration",
+        "name": "Stable daemon scope is internal, separate from checkout keys, and discoverable after restart."
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 25,
+        "contentHash": "a3d6f867d6a1bc6763473c615f927367bf9ed1b9f826432f61ca4109927072b0",
+        "at": "2026-12-01T05:10:23.577Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 25,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-01T06:26:56.290Z",
+        "override": {
+          "reason": "User-approved override for t3/t5's scopeRespected:false flag: both Tasks' insrc_build_step verdicts satisfy every named acceptance check and test; the flag reflects necessary, honest scope expansion (wiring 'correct' through shared artifact-core machinery; fixing a real stale-revision bug its own fixtures exposed) that the gate cannot distinguish from unauthorized scope creep -- the same pattern already accepted for Story s6's t1/t5/t6. See review-packet §6."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-d940f517-baa4-4147-aeba-a5b10af389c4",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T10:35:56.623Z",
+    "epicCreatedAt": "2026-11-30T09:34:33.262Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "bbdd10cf99c45b17",
+    "storyId": "s1",
+    "revision": 25,
+    "updatedAt": "2026-12-01T05:08:17.146Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "add-governed-approval-gated-correction-action"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": false
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/add-governed-approval-gated-correction-action-E20261130bbdd10cf/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle-resignoff.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/history.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/lifecycle-service.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/handler-runtime.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/workflow-correct.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/daemon-stream.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/gates-correct.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/gates.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/workflow-correct.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/workflow-correct-fixtures.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/workflow-correct-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/forward-step.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/present-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/schema-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/storage.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/review-presenter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/docs-review-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/review-presenter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-client.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/docs-review-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-01T05:08:17.146Z"
+      }
+    ],
+    "commit": "7f47be6bd",
+    "summary": "Round-8 response: expectedHeadHash is now REQUIRED (not merely accepted) at every layer -- gates.ts's WorkflowCorrectRequest, the daemon handler, and the MCP tool's own schema/dispatcher all refuse outright when it is missing, closing the gap where an omitted digest meant nothing forced a caller to bind the write to a real preview. Separately, the VS Code review pane now threads the exact frozen DocsContent object through review-presenter -> docsReviewHost.openArtifact -> openArtifactFrom -> openDoc by VALUE (never a shared-by-id cache lookup), so two overlapping declarations of the same correction target can no longer cross, and the panel persists that content on its own open-document state so a reopen (watch tick, pending-list change, or webview boot ping) re-posts the same frozen preview instead of silently reverting to ordinary Approve/Reject."
+  },
+  "citations": []
+}

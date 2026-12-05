@@ -1,0 +1,714 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 12,
+        "contentHash": "dfd8a93d26f1de076a046507e55f3305ebded532d551ea0708f89052a304d150",
+        "at": "2026-12-04T18:23:38.620Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "createdAt": "2026-12-04T08:34:37.356Z",
+    "updatedAt": "2026-12-04T18:23:38.354Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "epicSlug": "close-managed-temp-cleanup-containment-progress",
+    "revision": 12
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "e7bb909f9",
+        "ranAt": "2026-12-04T15:49:18.055Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Held-handle namespace move and substitution are blocked by a qualified mutation domain",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "the release actor preserves a durable claim and refuses mutation before and after a namespace move",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "an isolated filesystem rejects held-handle moves and writes through a read-only client mount",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "the broker refuses a dedicated mount without a distinct verified writer view",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "native removal rejects a same-device bind mount with its own mount identity",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "restart recovers a staged claim with an exact durable receipt and preserves partial quarantine",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3935,
+            "titles": [
+              {
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2233,
+            "titles": [
+              {
+                "title": "a new evidence pin prevents native removal of the older observation",
+                "result": "pass"
+              },
+              {
+                "title": "the native handoff rejects descendant mutation and scope replacement",
+                "result": "pass"
+              },
+              {
+                "title": "an unqualified runtime is disabled before a claim or recovery starts",
+                "result": "pass"
+              },
+              {
+                "title": "the release actor preserves a durable claim and refuses mutation before and after a namespace move",
+                "result": "pass"
+              },
+              {
+                "title": "an isolated filesystem rejects held-handle moves and writes through a read-only client mount",
+                "result": "pass"
+              },
+              {
+                "title": "the broker refuses a dedicated mount without a distinct verified writer view",
+                "result": "pass"
+              },
+              {
+                "title": "native removal rejects a same-device bind mount with its own mount identity",
+                "result": "pass"
+              },
+              {
+                "title": "restart recovers a staged claim with an exact durable receipt and preserves partial quarantine",
+                "result": "pass"
+              },
+              {
+                "title": "a receipt with a changed high bit cannot retire a native removal fence",
+                "result": "pass"
+              },
+              {
+                "title": "recovery rejects a retired journaled claim before native execution after a new pin",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "61c600d42",
+        "ranAt": "2026-12-04T16:38:15.593Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Dedicated ext4 binding survives restart and rejects a substituted volume",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Native runtime qualification for exact filesystem and mandatory mutation boundary",
+            "level": "live",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 22398,
+            "titles": [
+              {
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              },
+              {
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "a68d47aa1",
+        "ranAt": "2026-12-04T17:25:23.797Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Large registered tree resumes bounded cleanup under one authority claim",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Legacy claims, lease and pin races, unchanged age and pressure boundaries",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "a complete legacy scope migrates once with its claim and unresolved launch intact",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "registration and renewal compete with claims on the same managed target",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "a new evidence pin prevents native removal of the older observation",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-policy.test.ts",
+                "title": "sweep defaults are configurable and exactly 85 percent is normal",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-policy.test.ts",
+                "title": "a valid starting sample precedes inactivity refresh and normal mode only selects eligible registered entries",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-stability.test.ts",
+                "title": "stability requires equivalent complete endpoints and a full comparable day",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+                "title": "an interrupted quarantine retains the fence until exact verified removal",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 39710,
+            "titles": [
+              {
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              },
+              {
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              },
+              {
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-policy.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 349,
+            "titles": [
+              {
+                "title": "sweep defaults are configurable and exactly 85 percent is normal",
+                "result": "pass"
+              },
+              {
+                "title": "a valid starting sample precedes inactivity refresh and normal mode only selects eligible registered entries",
+                "result": "pass"
+              },
+              {
+                "title": "released retention across a reboot starts a fresh proven interval while preserving completion evidence",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4325,
+            "titles": [
+              {
+                "title": "a new evidence pin prevents native removal of the older observation",
+                "result": "pass"
+              },
+              {
+                "title": "the native handoff rejects descendant mutation and scope replacement",
+                "result": "pass"
+              },
+              {
+                "title": "an unqualified runtime is disabled before a claim or recovery starts",
+                "result": "pass"
+              },
+              {
+                "title": "the release actor preserves a durable claim and refuses mutation before and after a namespace move",
+                "result": "pass"
+              },
+              {
+                "title": "an isolated filesystem rejects held-handle moves and writes through a read-only client mount",
+                "result": "pass"
+              },
+              {
+                "title": "the broker refuses a dedicated mount without a distinct verified writer view",
+                "result": "pass"
+              },
+              {
+                "title": "native removal rejects a same-device bind mount with its own mount identity",
+                "result": "pass"
+              },
+              {
+                "title": "restart recovers a staged claim with an exact durable receipt and preserves partial quarantine",
+                "result": "pass"
+              },
+              {
+                "title": "a receipt with a changed high bit cannot retire a native removal fence",
+                "result": "pass"
+              },
+              {
+                "title": "recovery rejects a retired journaled claim before native execution after a new pin",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-stability.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 481,
+            "titles": [
+              {
+                "title": "stability requires equivalent complete endpoints and a full comparable day",
+                "result": "pass"
+              },
+              {
+                "title": "a restarted checkpoint rotates scopes and a bounded tree exposes independently observed child progress",
+                "result": "pass"
+              },
+              {
+                "title": "a full checkpoint preserves waiting endpoints until they mature under repeated overflow",
+                "result": "pass"
+              },
+              {
+                "title": "a repeatedly changing endpoint yields its slot and stays protected across reopen",
+                "result": "pass"
+              },
+              {
+                "title": "a saturated resumed page is replayed after restart and advances once a child checkpoint fits",
+                "result": "pass"
+              },
+              {
+                "title": "unqualifiable traversal records report eviction and cannot starve later directories",
+                "result": "pass"
+              },
+              {
+                "title": "a full active traversal backlog keeps existing progress until a slot completes",
+                "result": "pass"
+              },
+              {
+                "title": "repeatedly unacknowledged traversal becomes a persisted diagnostic",
+                "result": "pass"
+              },
+              {
+                "title": "a descendant change invalidates a complete checkpoint even when the subtree root identity is stable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 943,
+            "titles": [
+              {
+                "title": "expired and uncertain owners remain protected and PID reuse cannot renew a stale lease",
+                "result": "pass"
+              },
+              {
+                "title": "duplicate release keeps the first completion and retention class across reopens and clock rollback",
+                "result": "pass"
+              },
+              {
+                "title": "released and orphaned entries wait a complete proven interval after a boot change",
+                "result": "pass"
+              },
+              {
+                "title": "allocation failure after reservation returns no path and leaves a protected record",
+                "result": "pass"
+              },
+              {
+                "title": "a process exit after creating the payload keeps the pending reservation through restart",
+                "result": "pass"
+              },
+              {
+                "title": "a missing scope registry does not adopt an existing payload directory",
+                "result": "pass"
+              },
+              {
+                "title": "omitted claim or launch metadata keeps both legacy and current scopes uncertain",
+                "result": "pass"
+              },
+              {
+                "title": "a complete legacy scope migrates once with its claim and unresolved launch intact",
+                "result": "pass"
+              },
+              {
+                "title": "release preserves durable evidence holds and rejects a stale or unverified retirement",
+                "result": "pass"
+              },
+              {
+                "title": "evidence holds share the guarded scope revision and reject overlapping cleanup fences",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup distinguishes registered and unregistered paths and rejects stale registration or renewal revisions",
+                "result": "pass"
+              },
+              {
+                "title": "a corrupt scope is reported without hiding a healthy scope or weakening its own protection",
+                "result": "pass"
+              },
+              {
+                "title": "registration and renewal compete with claims on the same managed target",
+                "result": "pass"
+              },
+              {
+                "title": "symlinks, recorded mount boundaries and replaced roots cannot grant deletion claims",
+                "result": "pass"
+              },
+              {
+                "title": "authority exhaustion blocks a claim while exhausted payload writes leave metadata fencing available",
+                "result": "pass"
+              },
+              {
+                "title": "a restarted worker discovers a claim after the original worker exits without reporting it",
+                "result": "pass"
+              },
+              {
+                "title": "an interrupted quarantine retains the fence until exact verified removal",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "2d32c6586",
+        "ranAt": "2026-12-04T17:54:28.050Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Full passes alternate first scope and wide roots resume after restart",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-sweep.test.ts",
+                "title": "completed scope passes alternate first priority across authority restart",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-sweep.test.ts",
+                "title": "wide scope pages replay after invalid or unacknowledged cursors and find registered entries after restart",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-sweep.test.ts",
+                "title": "a full pressure checkpoint does not stop registered discovery later in the same page",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 43775,
+            "titles": [
+              {
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              },
+              {
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              },
+              {
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-sweep.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4260,
+            "titles": [
+              {
+                "title": "ordinary startup and committed update promotion both start background services after serving",
+                "result": "pass"
+              },
+              {
+                "title": "a scoped discovery fault preserves healthy normal cleanup and global binding failure blocks it",
+                "result": "pass"
+              },
+              {
+                "title": "a same-process replacement waits for the prior actor and recovers the lost claim result",
+                "result": "pass"
+              },
+              {
+                "title": "unwritable control storage records a blocked attempt before fresh claims",
+                "result": "pass"
+              },
+              {
+                "title": "completed scope passes alternate first priority across authority restart",
+                "result": "pass"
+              },
+              {
+                "title": "wide scope pages replay after invalid or unacknowledged cursors and find registered entries after restart",
+                "result": "pass"
+              },
+              {
+                "title": "a full pressure checkpoint does not stop registered discovery later in the same page",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "c22f5f12c",
+        "ranAt": "2026-12-04T18:23:38.354Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Durable settlement retires only its own records and restart retries interrupted retirement",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "settlement and interrupted retirement preserve evidence until a restart can retire exactly that claim",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "bounded retirement pages survive restart and preserve foreign legacy records",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "a replaced recovery file prevents retirement of the entire settled set",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+                "title": "unchanged settlement retires either verified half of an interrupted native handoff",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 47702,
+            "titles": [
+              {
+                "title": "the ext4 broker protects held handles and recovers guarded removal after broker death",
+                "result": "pass"
+              },
+              {
+                "title": "the authority reopens the bound ext4 volume and refuses substituted volumes and aliases",
+                "result": "pass"
+              },
+              {
+                "title": "the ext4 sweep resumes large registered cleanup under one claim across broker restart",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 7056,
+            "titles": [
+              {
+                "title": "a new evidence pin prevents native removal of the older observation",
+                "result": "pass"
+              },
+              {
+                "title": "settlement and interrupted retirement preserve evidence until a restart can retire exactly that claim",
+                "result": "pass"
+              },
+              {
+                "title": "bounded retirement pages survive restart and preserve foreign legacy records",
+                "result": "pass"
+              },
+              {
+                "title": "a replaced recovery file prevents retirement of the entire settled set",
+                "result": "pass"
+              },
+              {
+                "title": "unchanged settlement retires either verified half of an interrupted native handoff",
+                "result": "pass"
+              },
+              {
+                "title": "the native handoff rejects descendant mutation and scope replacement",
+                "result": "pass"
+              },
+              {
+                "title": "an unqualified runtime is disabled before a claim or recovery starts",
+                "result": "pass"
+              },
+              {
+                "title": "the release actor preserves a durable claim and refuses mutation before and after a namespace move",
+                "result": "pass"
+              },
+              {
+                "title": "an isolated filesystem rejects held-handle moves and writes through a read-only client mount",
+                "result": "pass"
+              },
+              {
+                "title": "the broker refuses a dedicated mount without a distinct verified writer view",
+                "result": "pass"
+              },
+              {
+                "title": "native removal rejects a same-device bind mount with its own mount identity",
+                "result": "pass"
+              },
+              {
+                "title": "restart recovers a staged claim with an exact durable receipt and preserves partial quarantine",
+                "result": "pass"
+              },
+              {
+                "title": "a receipt with a changed high bit cannot retire a native removal fence",
+                "result": "pass"
+              },
+              {
+                "title": "recovery rejects a retired journaled claim before native execution after a new pin",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

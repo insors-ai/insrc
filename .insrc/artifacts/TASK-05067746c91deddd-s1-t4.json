@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-256e2355-c160-4e94-a472-396aec01e095",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:16:19.886Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement evidence pin lifecycle",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#467",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "67b391ecb43eb5ae3bc659e94ab34953d6c20d9c30e8dc7f2129fc118e219804",
+        "at": "2026-12-02T09:16:19.886Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:16:19.887Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement evidence pin lifecycle",
+    "summary": "Implement generation-safe pin and authorized retirement on the existing entry transaction boundary. Keep ordinary evidence retention based on durable inactivity. Record holds separately from lease ownership.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Release preserves pins and evidence class; unauthorized retirement fails.",
+      "Retirement resumes ordinary evidence eligibility and is serialized with conflicting claim decisions."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Release preserves retention class and pins."
+      },
+      {
+        "level": "integration",
+        "name": "Ordinary evidence vs durable pin, authorized retirement and pin races with claims."
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

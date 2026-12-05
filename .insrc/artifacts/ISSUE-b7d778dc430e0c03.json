@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795967147325-4msx03",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T15:45:49.197Z",
+    "epicCreatedAt": "2026-11-29T15:45:49.197Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 1871,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "b7d778dc430e0c03",
+    "epicSlug": "fix-vibe-enabled-tools-flag-values",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "7ab8ca57f309c4d095a67ab7cc041542c8fd6fbca5e772d84ac824c8753aedd0",
+        "at": "2026-11-29T15:45:49.203Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Fix vibe --enabled-tools flag values to the MCP display names (insrc_<tool>) so read-only sessions get the two analyze tools",
+    "reproduction": "vibe -p --output json --enabled-tools connector_insrc_insrc_analyze --enabled-tools connector_insrc_insrc_analyze_step yields a session with ZERO tool groups; with insrc_insrc_analyze / insrc_insrc_analyze_step the mcp_insrc group carries exactly the two analyze tools (live probes /tmp/vibe-p1, /tmp/vibe-p2, vibe 3.1.5).",
+    "rootCause": "buildArgv passes connector_insrc_<toolId> as the --enabled-tools values, but vibe 3.1.5 matches the allowlist against the MCP tool display name {server}_{tool} (insrc_insrc_analyze); connector_ is only for plugin connectors. Nothing matches, so every tool is filtered out.",
+    "fixIntent": "Pass insrc_<toolId> as the --enabled-tools values in buildArgv; add the display-name form to candidateNameForms; align runQualificationSuite required catalog echo; update the three vibe-adapter-readonly-* tests."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts#buildArgv"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts#candidateNameForms"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts#runQualificationSuite"
+    }
+  ]
+}

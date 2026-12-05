@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-15748753-aa0c-4afb-b3eb-0da1117f4bce",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-02T09:23:10.743Z",
+    "epicCreatedAt": "2026-12-02T05:40:05.785Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "05067746c91deddd",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Implement bounded unregistered stability tracking",
+      "parent": {
+        "entityId": "STORY-05067746c91deddd-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-05067746c91deddd-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-05067746c91deddd-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#472",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      },
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "23c10d3126307822e7b29efe63aa6b39d3e2375f556b650122b396e038a149e2",
+        "at": "2026-12-02T18:30:43.042Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-02T09:23:10.744Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Implement bounded unregistered stability tracking",
+    "summary": "Use restart-safe per-filesystem checkpoints, stable subtree identity and fair per-scope traversal. Separate partial traversal progress from complete comparable observations. Reset on uncertain time, identity, coverage or descendant change. Produce the completed whole-subtree evidence consumed by t3. Carry root, target, descendants, mount evidence and comparable observation timestamps into the native handoff.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A pressure candidate needs complete equivalent observations separated by at least 24h.",
+      "Fair rotation preserves progress under backlog and reports persistently unqualifiable candidates.",
+      "Partial coverage, a changed descendant or lost comparability invalidates the current stability proof."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Unregistered stability"
+      },
+      {
+        "level": "integration",
+        "name": "Checkpoint rotation, large subtree progress and descendant change during resumed scans."
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

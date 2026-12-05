@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-84a47c00-2b5e-48ae-a06e-b8c9cb822eee",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T12:42:06.528Z",
+    "epicCreatedAt": "2026-11-24T12:53:27.196Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "639cd2159a87aedb",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Defer ISSUE-30962d0f44df1e76",
+      "parent": {
+        "entityId": "STORY-639cd2159a87aedb-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-639cd2159a87aedb-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#410",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f3b817082adb6028bc53aa0d156561b0b7720eb9869fdbe714f3269ab3fc6534",
+        "at": "2026-11-29T12:42:06.528Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T12:42:06.529Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Defer ISSUE-30962d0f44df1e76",
+    "summary": "Annotate ISSUE-30962d0f44df1e76 (native Vibe activity-supervised review support) as deferred, pending the review rewrite, for the same reason as t2's sub-point.",
+    "size": "S",
+    "order": 3,
+    "acceptanceChecks": [
+      "ac3: the deferral annotation names the review rewrite as the explicit blocking dependency"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "ISSUE-30962d0f44df1e76's deferral annotation names the review rewrite as the explicit blocking dependency, not a vague 'future work' note"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

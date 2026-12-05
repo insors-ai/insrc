@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7aad2c77-00b4-47d6-a719-c2ea330bbcc5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T17:55:34.111Z",
+    "epicCreatedAt": "2026-12-04T17:38:11.584Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "0c45cf96345d12a3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify native typing recovery and prepare BUILD approval",
+      "parent": {
+        "entityId": "STORY-0c45cf96345d12a3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-0c45cf96345d12a3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-0c45cf96345d12a3-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6079091e0b1fb71f7fe465020a5a4dd05f9f3c9ecb967d97f0c80c8d8b5c0af8",
+        "at": "2026-12-04T17:55:34.115Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T17:55:34.117Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify native typing recovery and prepare BUILD approval",
+    "summary": "Use the existing owned private-display VSCode harness for full-bound timing and lifecycle/recovery scenarios, retain results and present the completed BUILD after validation.",
+    "size": "L",
+    "order": 11,
+    "acceptanceChecks": [
+      "Current supported native VSCode on an owned private display passes actual prose/CodeMirror caret, footer/Find/selection and Save/Send/Undo/Redo/lock/close/IME behavior. No input targets the user's active desktop; unavailable/skipped native evidence is not a pass.",
+      "Use the original1MiB representative rich and dense-dated notes with20 trusted edits. Prove no per-key whole-document serializer/parse/intent/proof; keep the existing input-to-paint render budget and report the intentional2000ms idle wait separately from worker/proof/apply time. No reduced corpus, fake native clock or raised render bound can substitute.",
+      "Kill/restart the owned host after a durable journal receipt before2000ms, and explicitly recover exact acknowledged text. Native lifecycle/source conflicts/multiple origins/newer pending edits/older ack/IO/corrupt compatibility cases retain source and recovery authority. Confirm all test actors close.",
+      "Finish critical self-review and save native logs/profiles/source hashes/screenshots/test mappings and closure beside LLD. Prepare concrete validated BUILD handoff after successful task validation. Human BUILD approval and packaging/install come afterward; no automatic approval, Marketplace publication, note migration or daemon restart."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "ScratchTypingNativeQualification"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

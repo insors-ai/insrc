@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5174c60b-28a7-4521-9fbc-d8e165893342",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-30T10:25:33.591Z",
+    "epicCreatedAt": "2026-11-30T09:34:33.262Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "bbdd10cf99c45b17",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify INTEGRITY_CHECKED is unchanged and unit-test apply()/nextLifecycle for 'correct'",
+      "parent": {
+        "entityId": "STORY-bbdd10cf99c45b17-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-bbdd10cf99c45b17-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-bbdd10cf99c45b17-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "61b72d77e9186a2cf68d2240747e7b00e5242ff599339e33750b35075c4a5efd",
+        "at": "2026-11-30T10:25:33.595Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-30T10:25:33.597Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify INTEGRITY_CHECKED is unchanged and unit-test apply()/nextLifecycle for 'correct'",
+    "summary": "Confirm INTEGRITY_CHECKED remains exactly ['approve','review','complete'] (an explicit non-change to verify, not a code edit), and add unit tests mirroring lifecycle-adopt.test.ts's own Kit/service harness covering the hash-mismatch resolution, the ChangeLogEntry's actor+timestamp, the History/sidecar read-back, and the illegal-transition refusal.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "INTEGRITY_CHECKED still reads exactly ['approve','review','complete'] -- 'correct' is not present in it",
+      "Unit test: a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by) and checkHeadIntegrity reports ok:true afterward",
+      "Unit test: the written ChangeLogEntry has operation:'correct' with actor and timestamp set to the caller-supplied Actor and apply time",
+      "Unit test: store.readWithHistory(id).changeLog's last entry is retrievable through the same History/sidecar path approve/review entries use",
+      "Unit test: 'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged, mirroring lifecycle-adopt.test.ts's own assertion style"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "INTEGRITY_CHECKED still reads exactly ['approve','review','complete'] after adding 'correct'"
+      },
+      {
+        "level": "unit",
+        "name": "a hand-mutated (hash-mismatched) fixture is resolved by apply(id,'correct',by) and checkHeadIntegrity reports ok:true afterward"
+      },
+      {
+        "level": "unit",
+        "name": "the ChangeLogEntry for a 'correct' call carries actor and timestamp as first-class fields"
+      },
+      {
+        "level": "unit",
+        "name": "readWithHistory(id).changeLog's last entry has operation:'correct', retrievable through the same History/sidecar read path"
+      },
+      {
+        "level": "unit",
+        "name": "reproduces lifecycle-adopt.test.ts's own 'hash-mismatch' repro case and shows 'correct' is now the resolution path that suite documents as missing"
+      },
+      {
+        "level": "unit",
+        "name": "'correct' on a TERMINAL-status fixture throws IllegalTransitionError with nothing written or logged"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

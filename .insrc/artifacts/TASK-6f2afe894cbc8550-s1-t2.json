@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3e7fc5a0-1475-4147-83d3-4bc361ebc55a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:14:51.057Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Map Find results to friendly date labels",
+      "parent": {
+        "entityId": "STORY-6f2afe894cbc8550-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-6f2afe894cbc8550-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d5da2d27d6f25d07be2ed16601ab54a313fb102ad4dc675f15dd3e32a3a1f0e8",
+        "at": "2026-12-04T15:14:51.062Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:14:51.063Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Map Find results to friendly date labels",
+    "summary": "Add optional date-label segments and source/display offset mapping to existing Find projection, client freshness and view paint/reveal paths. Keep default behavior unchanged until a current label table is supplied.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Find emits formatted label text once instead of hidden ISO source for confirmed labels, with exact heading ownership and display-relative UTF-16 offsets. Existing text/code/caption segments and literal fallback remain compatible.",
+      "Doc/display generation changes invalidate cached projection and worker freshness once; stale replies cannot paint/reveal labels. Collapse/scroll-only changes use windows without new source scans.",
+      "Friendly date month/time/full-label queries count and highlight correct occurrences, including collapsed-day reveal and duplicate-minute entries. No hidden ISO aliases or double counting; existing raw timestamp expectations updated only when formatting is enabled.",
+      "Keep display generation stable when Doc identity and label ownership/text are unchanged, including equivalent table allocation during collapse or layout rebuild; observe worker scan counts to prove it."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchDateLabelFind"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

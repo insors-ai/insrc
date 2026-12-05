@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796275455422-if2yg8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-03T05:24:59.029Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 43606,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "ed2fcb00f4ba0ee8",
+    "epicSlug": "close-managed-temp-cleanup-containment-progress",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "149a5e560e325a40ab41625046bf78c9292633a62c048915ad2e61318c893bc4",
+        "at": "2026-12-03T05:24:59.036Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T06:27:30.697Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "ed2fcb00f4ba0ee8",
+      "slug": "EPIC-ed2fcb00f4ba0ee8"
+    }
+  },
+  "body": {
+    "title": "Close managed temp cleanup containment and progress gaps",
+    "reproduction": "A released registered cache containing 256 files returns a bounded scan and never becomes a removal candidate. Running two full sweeps over an unchanged scope list starts both sweeps at the same scope; a scope with more than 4,096 top-level entries can repeatedly miss its suffix. Inspect the control directory after successive successful removals to find retained recovery records. Code inspection also shows that a directory moved during native traversal can still be modified through its open descriptor. The namespace finding has not been reproduced with a destructive test. [[c1]] [[c2]] [[c3]]",
+    "rootCause": "The S2 worker handles bounded scans only for unregistered candidates, saves the last scope of a complete rotation as the next cursor, and has no top-level continuation. The claim transaction retires its authority record after settlement, while the native cleanup layer leaves the claim's recovery files in place. The native containment check is tied to path resolution and does not establish that a held directory remains in the managed tree when unlink runs. [[c1]] [[c2]] [[c3]] [[c4]]",
+    "fixIntent": "Keep destructive operations inside a proven managed namespace throughout mutation. Give large registered entries bounded cleanup under their original authority fence, and persist fair progress across projects and top-level entries. Bound and reconcile completed recovery metadata without weakening any unresolved claim or receipt verification. Cover namespace changes, restart, lease and pin protection, mount isolation, and large registered cache reclamation with targeted regression tests. [[c1]] [[c3]] [[c4]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-sweep.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/managed-temp-stability.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/manage-project-temporary-storage-E2026120205067746/S002/LLD.md#7-error-paths"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/managed-temp-ownership.ts:805"
+    }
+  ]
+}

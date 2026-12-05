@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-366949b9-903b-4ca5-83ad-2341cd50b38a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T15:14:51.071Z",
+    "epicCreatedAt": "2026-12-04T14:58:11.251Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "6f2afe894cbc8550",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Enable formatted headings and compact editor spacing",
+      "parent": {
+        "entityId": "STORY-6f2afe894cbc8550-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-6f2afe894cbc8550-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-6f2afe894cbc8550-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "93053ffdde8de9af35a77da772dc97a872b3714cefb8d64d37f2514b2e850b38",
+        "at": "2026-12-04T15:14:51.076Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T15:14:51.077Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Enable formatted headings and compact editor spacing",
+    "summary": "Atomically publish label tables to the dated view, Find and selection consumers, and apply scratchpad-local compact heading/top-spacing styles. Activate only after all consumers support the same mapping.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Locked/unlocked panes show accessible selectable noneditable friendly labels once while canonical heading nodes/text remain unchanged. Preserve collapse buttons/counts, Undated and original dates after body edits.",
+      "Invalid/stale/failed projection clears labels and all dependent mapping atomically, displays literal source with existing diagnostics, and recovers on the next valid table; no half-formatted publication or stale reveal.",
+      "Scoped h1/h2/h3 sizes20/16/14px with1.4 line height and600 weight; coherent compact lower headings,12px top inset and no first-block top margin. Preserve16px sides, bottom editing space, body/code/list typography and theme styles.",
+      "Actual editor tests prove no source/history mutation and correct labels, Find, copy and Send on the integrated path."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "ScratchDateLabelEditor"
+      },
+      {
+        "level": "integration",
+        "name": "ScratchCompactDateLayout"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1795967817680-1jvj53",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-11-29T15:59:25.222Z",
+    "epicCreatedAt": "2026-11-29T15:59:25.222Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 147541,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "9583f52fe5a2248f",
+    "epicSlug": "fix-vibe-enabled-tools-flag-values",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d7ff517be0d360f107fc3596cab811a897620fd0314c0925fc0202b27f902ccd",
+        "at": "2026-11-29T15:59:25.230Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-11-29T15:59:54.443Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "b7d778dc430e0c03",
+      "slug": "EPIC-b7d778dc430e0c03"
+    }
+  },
+  "body": {
+    "title": "Fix vibe --enabled-tools flag values AND add --auto-approve so read-only sessions actually get the two analyze tools",
+    "reproduction": "Live probes against the installed vibe 3.1.5 binary (/tmp/vibe-p1, /tmp/vibe-p2, and this amendment's own probes):\n1. `vibe -p --output json --enabled-tools connector_insrc_insrc_analyze --enabled-tools connector_insrc_insrc_analyze_step` (today's buildArgv output) -> zero tool groups mounted; the mcp_insrc connector never appears.\n2. `vibe -p --output json --enabled-tools insrc_insrc_analyze --enabled-tools insrc_insrc_analyze_step` (the display-name form, no approval flag) -> the mcp_insrc connector mounts with exactly the two analyze tools, but calling insrc_analyze is denied: \"Tool call denied: mcp_insrc.insrc_analyze (needs approval, which a headless run cannot give)\" -- the default headless approval policy denies every tool call, allowed or not, when no approval flag is passed.\n3. Adding --auto-approve (the same flag buildApprovalArgs already emits for VibeApproval 'auto') on top of the corrected --enabled-tools values: insrc_analyze succeeds with a real result; file_system.bash stays denied (\"Tool call denied: file_system.bash (Tool execution denied by approval policy)\"); insrc_schema (not in the enabled list) errors as not-registered (TypeError: not a function), never even reaching the approval layer. So the three allowed/disallowed cases all land correctly once both changes are in place.",
+    "rootCause": "Two independent bugs in buildArgv's read-only branch (src/shared/vibe-adapter.ts:910-928):\n(a) Line 918 pushes `connector_insrc_${toolId}` as the --enabled-tools value, but vibe 3.1.5 matches --enabled-tools against the MCP tool's own display name `{server}_{tool}` (the server is registered as `insrc` in ~/.vibe/config.toml, so the real names are `insrc_insrc_analyze` / `insrc_insrc_analyze_step`); `connector_` is reserved for plugin connectors (e.g. connector_web_search_*), not MCP servers. Nothing matches, so --enabled-tools's own \"disables all others\" behavior filters out every tool including the two intended ones, and the mcp_insrc connector never even mounts.\n(b) The same branch (comment at line 914-917) intentionally passes no approval flag at all. Vibe's default headless approval policy is 'ask', which denies every tool call with no human present to approve it -- so even once (a) is fixed and the two analyze tools are visible, calling either of them is denied rather than executed. buildApprovalArgs (lines 901-908) already has the needed mapping for VibeApproval 'auto' -> ['--auto-approve'] (line 904), used by other call sites, but the read-only branch never reaches it.",
+    "fixIntent": "In buildArgv's read-only branch: (1) change the --enabled-tools value pushed at line 918 from `connector_insrc_${toolId}` to the MCP display-name form `insrc_${toolId}` (and add that display-name form to candidateNameForms so the structural catalog/denial checks recognize it too); (2) also push buildApprovalArgs('auto') (i.e. ['--auto-approve']) in this branch, so the two now-correctly-named tools can actually complete instead of being denied by the default headless policy. --enabled-tools's own allowlist already disables every other tool (bash, file writes, other insrc tools) independent of the approval flag, so adding --auto-approve does not widen the read-only guarantee -- live-verified above. Align runQualificationSuite's required-catalog echo to the corrected names, and update the three vibe-adapter-readonly-* tests (argv assertions, qualification-suite fixtures, and the cache-key fingerprint) accordingly."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:910-928"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:901-908"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:918"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:904"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "live probe: vibe -p --output json --enabled-tools connector_insrc_insrc_analyze --enabled-tools connector_insrc_insrc_analyze_step -> zero tool groups mounted (session /tmp/vibe-verify-1, /tmp/vibe-p1)"
+    },
+    {
+      "id": "c6",
+      "kind": "step-output",
+      "ref": "live probe: vibe -p --output json --enabled-tools insrc_insrc_analyze --enabled-tools insrc_insrc_analyze_step (no approval flag) -> mcp_insrc mounts with the two tools, but insrc_analyze call is denied: \"Tool call denied: mcp_insrc.insrc_analyze (needs approval, which a headless run cannot give)\" (session /tmp/vibe-verify-3)"
+    },
+    {
+      "id": "c7",
+      "kind": "step-output",
+      "ref": "live probe: same --enabled-tools plus --auto-approve -> insrc_analyze succeeds with a real analyze bundle; file_system.bash stays denied; insrc_schema errors as not-registered (sessions /tmp/vibe-verify-9, /tmp/vibe-verify-10)"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-b7d778dc430e0c03 (prior revision, naming fix only)"
+    }
+  ]
+}

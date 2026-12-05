@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d11b84b7-73d6-4988-b449-a091abbecb7d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-04T08:29:06.756Z",
+    "epicCreatedAt": "2026-12-03T05:24:59.029Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ed2fcb00f4ba0ee8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add and qualify Windows NTFS dedicated scopes",
+      "parent": {
+        "entityId": "STORY-ed2fcb00f4ba0ee8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-ed2fcb00f4ba0ee8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-ed2fcb00f4ba0ee8-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7aa06c0a317dd8470c149cf0cc1cda22f5a2642c60728abd58b0697e1b8b6539",
+        "at": "2026-12-04T08:29:06.757Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-04T08:29:06.758Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add and qualify Windows NTFS dedicated scopes",
+    "summary": "Begin only when native Windows daemon lifecycle, IPC and packaging support is delivered. Add NTFS volume identity and containment and optionally qualify VHDX provisioning, keeping host backing pressure distinct.",
+    "size": "L",
+    "order": 7,
+    "acceptanceChecks": [
+      "The separately tracked native Windows daemon prerequisite is verified before build admission.",
+      "Same- and cross-volume reparse points and mount substitutions cannot escape the admitted scope.",
+      "Writer exclusion and restart-safe recovery pass on the NTFS deployment before activation."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "NTFS scope rejects reparse escapes and preserves claims across worker replacement"
+      },
+      {
+        "level": "live",
+        "name": "Windows NTFS qualification after native daemon support"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

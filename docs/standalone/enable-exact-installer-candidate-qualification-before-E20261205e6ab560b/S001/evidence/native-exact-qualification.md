@@ -79,6 +79,8 @@ The paired macOS successor sealed candidate `935bc6e79841d7100bb8e2519517a62419b
 
 To preserve space for the paired candidate, the Linux guest reclaimed the generated build output and dependencies from its closed baseline checkout and five runtime caches from completed publishers. The old checkout, exact source bundle, official runtime archive and phase evidence remain available. The recovery only changed permissions on owned directories in those disposable caches after confirming their owners were closed. The record is `linux-closed-generated-reclamation.json`, SHA-256 `c25ab1ec2ab91038ef60335b2400bc62681c9198a8fb82510b05fe3f035ef403`.
 
+The paired macOS native-control phase passed in 2,574,548 milliseconds. It verified native writer exclusion and interrupted replacement using the sealed runtime and control binding. The supervisor and coordinator confirmed closure. The protected installation sentinel matched before and after. The host checked the byte counts and SHA-256 values of all nine retained evidence files under `/private/tmp/insrc-exact-freeze.aOXMLw/macos-paired-phases/e5-native-control`. The phase report SHA-256 is `39f4f4078331e2cf5ddd36e2f400af41580edf6ace1ff72edbc6215868b4dd0c`, and the exact receipt SHA-256 is `4637fb3144b11b9d54a425af1aba1bac8216f34514f797fd205b1ca17aff54b9`. The supervisor reclaimed the closed phase scope and admitted manual bundle with the 180-minute interactive allowance and separate four-hour work bound.
+
 Both guests initially returned connection refused at the local Ollama endpoint. Both now have independent user-owned Ollama 0.40.18 services bound to `127.0.0.1:11434`, with separate empty model directories. Linux reused its previously qualified release binary, SHA-256 `3f64b5190c9c7b58feefdad2846e2f157274586b2ed82b06589bd66d2b256051`. macOS downloaded the official CLI archive, verified its publisher SHA-256 `015261f434d31d7f0781f8ba6b59cc8e1f70ecb562a4e6db44dfdd5e02f7e562` before extraction, then verified the CLI signature. Its executable SHA-256 is `a7064306915e10abe1a5cc4276f0a9495f69f5d7984a80c76f005d21e0871c65`. Both guests returned the expected version. These are prerequisite services outside the candidate and the protected installation. Automatic Ollama installation retains its separate S3 evidence.
 
 ## Host validation
@@ -139,4 +141,4 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-Native receipts, local promotion and the full host batches are pending.
+The paired macOS native-control receipt is verified. The remaining paired native receipts, local promotion and the final host batches are pending.

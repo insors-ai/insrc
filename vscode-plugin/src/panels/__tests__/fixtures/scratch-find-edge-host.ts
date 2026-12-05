@@ -24,15 +24,15 @@ export async function run() {
   const read = observe;
   const until = async (check: () => Promise<boolean>): Promise<void> => { const end = Date.now() + 15000; while (!await check()) { assert.ok(Date.now() < end, 'Native Find edge deadline'); await new Promise(resolve => setTimeout(resolve, 30)); } };
   const query = '.scratch-find-bar input';
-  const state = () => read('.scratch-pane', `return {count:el.querySelector('.scratch-find-status').textContent,phase:el.querySelector('.scratch-find-bar').dataset.phase,disabled:el.querySelector('[aria-label="Next match (Enter)"]').disabled,scroll:scrollY,cmScroll:el.querySelector('.cm-scroller')?.scrollTop};`);
+  const state = () => read('.scratch-pane', `return {count:el.querySelector('.scratch-find-status').textContent,phase:el.querySelector('.scratch-find-bar').dataset.phase,disabled:el.querySelector('[aria-label="Next match (Enter)"]').disabled,scroll:el.querySelector('.scratch-content').scrollTop,cmScroll:el.querySelector('.cm-scroller')?.scrollTop};`);
   try {
     const note = await store.createScratch('Find edges', source), resolved = await store.resolveScratch(note.id);
     await host.openDocument(note.id);
     const document = await vscode.workspace.openTextDocument(vscode.Uri.file(resolved.filePath)), version = document.version;
-    await act('[aria-label="Find in note"]', { click: true });
+    await act('.scratch-find-bar input:not(:disabled)', { click: true });
     await act(query, { keys: [{ key: 'a', ctrl: true }], text: 'alpha' });
     await until(async () => (await state()).count === '1 of 4');
-    await observe('.scratch-pane', `const events=[];globalThis.__findEdges={events};for(const type of ['keydown','compositionstart','compositionend','pointerdown','wheel','click'])document.addEventListener(type,e=>{const row={type,key:e.key,composing:e.isComposing,trusted:e.isTrusted,prevented:false,target:e.target?.getAttribute?.('aria-label'),disabled:e.target?.disabled};events.push(row);setTimeout(()=>row.prevented=e.defaultPrevented,0);},true);return true;`);
+    await observe('.scratch-pane', `const events=[];globalThis.__findEdges={events};for(const type of ['keydown','compositionstart','compositionend','pointerdown','wheel','click'])document.addEventListener(type,e=>{const row={type,key:e.key,composing:e.isComposing,trusted:e.isTrusted,prevented:false,target:(e.target?.closest?.('button')??e.target)?.getAttribute?.('aria-label'),disabled:(e.target?.closest?.('button')??e.target)?.disabled};events.push(row);setTimeout(()=>row.prevented=e.defaultPrevented,0);},true);return true;`);
     await act(query, { keys: [{ key: 'a', ctrl: true }], imeText: 'alpha' });
     const before = await state(); assert.equal(before.disabled, true);
     await act('[aria-label="Next match (Enter)"]', { click: true });
@@ -49,29 +49,29 @@ export async function run() {
     result.pointerAfterCommit = true;
     for (let i = 0; i < 3; i++) await act(query, { keys: [{ key: 'Enter' }] });
     await until(async () => !!await read('.cm-content', 'return !!el.querySelector(".scratch-find-current");'));
-    const beforeScroll = await read('.scratch-pane', 'return scrollY;'); assert.ok(beforeScroll > 100);
+    const beforeScroll = await read('.scratch-pane', "return el.querySelector('.scratch-content').scrollTop;"); assert.ok(beforeScroll > 100);
     result.cancelledReveal = { beforeScroll };
     // CodeMirror contains wheel overscroll; use visible ordinary note text
     // when asserting movement of the outer document rather than CM's scroller.
     await act('.ProseMirror > p:last-of-type', { wheel: { deltaY: -240 } });
-    result.cancelledReveal.afterWheel = await read('.scratch-pane', 'return scrollY;');
+    result.cancelledReveal.afterWheel = await read('.scratch-pane', "return el.querySelector('.scratch-content').scrollTop;");
     // Some native hosts contain wheel overscroll. Also exercise an actual
     // source scroll key and assert its visible position survives readonly paint.
     await act('.ProseMirror > p:last-of-type', { click: true, afterInputExpression: 'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));' });
     await act('.ProseMirror', { keys: [{ key: 'PageUp' }] });
     let userScroll = -1, settled = 0;
     await until(async () => {
-      const position = await read('.scratch-pane', 'return scrollY;');
+      const position = await read('.scratch-pane', "return el.querySelector('.scratch-content').scrollTop;");
       settled = Math.abs(position - userScroll) <= 1 ? settled + 1 : 0; userScroll = position;
       return position < beforeScroll - 50 && settled >= 3;
     });
     result.cancelledReveal.userScroll = userScroll;
     await act('.scratch-lock-toggle', { click: true });
     await until(async () => await read('.ProseMirror', 'return el.getAttribute("contenteditable");') === 'true');
-    const afterUnlock = await read('.scratch-pane', 'return scrollY;'); result.cancelledReveal.afterUnlock = afterUnlock; assert.ok(Math.abs(afterUnlock - userScroll) <= 2, 'Readonly repaint cannot replay a consumed/cancelled reveal');
+    const afterUnlock = await read('.scratch-pane', "return el.querySelector('.scratch-content').scrollTop;"); result.cancelledReveal.afterUnlock = afterUnlock; assert.ok(Math.abs(afterUnlock - userScroll) <= 2, 'Readonly repaint cannot replay a consumed/cancelled reveal');
     await act('[aria-label="Lock scratchpad"]', { click: true });
     await until(async () => await read('.ProseMirror', 'return el.getAttribute("contenteditable");') === 'false');
-    const afterLock = await read('.scratch-pane', 'return scrollY;'); assert.ok(Math.abs(afterLock - userScroll) <= 2);
+    const afterLock = await read('.scratch-pane', "return el.querySelector('.scratch-content').scrollTop;"); assert.ok(Math.abs(afterLock - userScroll) <= 2);
     Object.assign(result.cancelledReveal, { userScroll, afterUnlock, afterLock });
     await read('.monaco-workbench',"globalThis.__nativeSearchFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeSearchFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),trusted:event.isTrusted}),true);return true;");
     await read('.scratch-pane',"globalThis.__nativeRendererFocus=[];document.addEventListener('focusin',event=>globalThis.__nativeRendererFocus.push({at:performance.now(),target:event.target?.outerHTML?.slice(0,240),stack:new Error().stack}),true);return true;");

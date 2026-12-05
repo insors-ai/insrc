@@ -1,0 +1,3740 @@
+{
+  "passed": false,
+  "target": "floor",
+  "version": "1.141.0",
+  "fixture": "scratch-find-performance-host.ts",
+  "sourceHashes": {
+    "scratch-find-performance-host.ts": "099cb08cdb118bdbd550760c341b6b1c22a69876f0485fcadfd95132aa14337f",
+    "scratch-find-sample-observer.ts": "1aa14272e77aa434dfe4f57b39dddce412318afbc8fca0a7a2e85edbe0dd0595",
+    "scratch-editor-performance-host.ts": "b398d6790f90f4616f41089b21e962158a803c6f0aa1206c6207db4eb1755d08",
+    "scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
+    "scratch-native-cdp.ts": "9b0732e82e4e92074edd9c0a92265d59d7a522756829288f21312742c08d429d",
+    "scratch-native-find-controls.ts": "ae1e7f4665b1d8a34c87d23b1a96f7ea7a1072eda985a782cc4f8cb6561c959e",
+    "scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "scratch-list-performance-data.ts": "de73c54989a1e21f502360694a1bdda5b4a046709ce7f080b57ab919a320ddcf"
+  },
+  "toolHashes": {
+    "code": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+    "node": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "xvfb": "4adf27968d6f78f329f88beb71cbd3d181fa2018850a95ae3716afae2ae236c9"
+  },
+  "coordinator": {
+    "runId": "914535d8-468d-412b-9b1c-7d50aabea93f",
+    "inputFingerprint": "f9371ea715b670d842c360480e6adb5d4503d565546a816cbba13f88ecf7261c",
+    "outputFingerprint": "fcdc32c045c6df79d8749bb0bda4de317dba572cd08aeb31610d46d3fa0b0491"
+  },
+  "result": {
+    "passed": false,
+    "hardware": {
+      "vscode": "1.141.0",
+      "electron": "43.7.7",
+      "node": "v24.21.0",
+      "platform": "linux",
+      "cpu": "AMD Ryzen 9 8940HX with Radeon Graphics",
+      "totalmem": 65501941760,
+      "load": [
+        1.68,
+        1.5,
+        1.59
+      ],
+      "privateDisplay": true
+    },
+    "bytes": 1048576,
+    "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae",
+    "semanticSha256": "6c14ceb02e7c2b937b517770c3e2c705c1d20af2ffd1b32bf59f48f6613dc1f3",
+    "queries": [
+      {
+        "query": "probe",
+        "expected": 5
+      },
+      {
+        "query": "a",
+        "expected": 1044238
+      },
+      {
+        "query": "k",
+        "expected": 2
+      },
+      {
+        "query": "😀",
+        "expected": 1
+      },
+      {
+        "query": "café",
+        "expected": 1
+      },
+      {
+        "query": "café",
+        "expected": 1
+      },
+      {
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "expected": 1
+      },
+      {
+        "query": "absent-needle",
+        "expected": 0
+      }
+    ],
+    "probe": {
+      "phase": "observe",
+      "baseEditor": "f7f62ebd16d4c499c6b4e4f972f72f630796a0ec2d93d290556e129eba0ba7b7",
+      "baseWorker": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "instrumentedEditor": "3e146f3718761f0972e13c85d4ab2241787a76fe939efff1e1abe1965ed4dd69",
+      "instrumentedWorker": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "instrumentation": "Observes native input and worker transfer only; original timer and worker bytes unchanged.",
+      "observedEditor": "86b1e8220b5f92a7ae7d838acbdaa5c9b8334ef0cd2caaa2652610e1ea93bea7",
+      "observerBinding": "fixed copied-asset private dependency only",
+      "observationMode": "context-fenced-observe",
+      "observationOnly": true
+    },
+    "rows": [
+      {
+        "cohort": "cold",
+        "query": "probe",
+        "kind": "query",
+        "total": 5,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 6,
+          "length": 5,
+          "match": "probe",
+          "line": 0,
+          "column": 6
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,3,1,2,null]",
+            "count": 1,
+            "first": 1469.8999999985099,
+            "last": 1469.8999999985099,
+            "phase": "scheduled",
+            "at": 1469.8999999985099,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 3,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "due": 1544.8999999985099
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,3,1,2,null]",
+            "count": 1,
+            "first": 1545.1000000014901,
+            "last": 1545.1000000014901,
+            "phase": "debounce-fired",
+            "at": 1545.1000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 3,
+            "docGeneration": 1,
+            "queryGeneration": 2
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,null]",
+            "count": 1,
+            "first": 1545.6000000014901,
+            "last": 1545.6000000014901,
+            "phase": "projection-start",
+            "at": 1545.6000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,null]",
+            "count": 1,
+            "first": 1548.1000000014901,
+            "last": 1548.1000000014901,
+            "phase": "projection-end",
+            "at": 1548.1000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,1]",
+            "count": 1,
+            "first": 1548.1000000014901,
+            "last": 1548.1000000014901,
+            "phase": "worker-post",
+            "at": 1548.1000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 1
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,1]",
+            "count": 1,
+            "first": 1585.8000000044703,
+            "last": 1585.8000000044703,
+            "phase": "worker-reply",
+            "at": 1585.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 1
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 1,
+            "first": 1586.5,
+            "last": 1586.5,
+            "phase": "worker-post",
+            "at": 1586.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 1,
+            "first": 1586.7000000029802,
+            "last": 1586.7000000029802,
+            "phase": "worker-reply",
+            "at": 1586.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 9,
+            "first": 1588,
+            "last": 1588.7000000029802,
+            "phase": "reveal-check",
+            "at": 1588,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2,
+            "index": 0,
+            "current": {
+              "from": 23,
+              "to": 28
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 1,
+            "first": 1588.1000000014901,
+            "last": 1588.1000000014901,
+            "phase": "presentation",
+            "at": 1588.1000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2,
+            "index": 0,
+            "current": {
+              "from": 23,
+              "to": 28
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 2,
+            "first": 1588.3999999985099,
+            "last": 1588.3999999985099,
+            "phase": "paint",
+            "at": 1588.3999999985099,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2,
+            "index": 0,
+            "current": {
+              "from": 23,
+              "to": 28
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 25,
+              "to": 30
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+            "count": 1,
+            "first": 1588.7000000029802,
+            "last": 1588.7000000029802,
+            "phase": "reveal-complete",
+            "at": 1588.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2,
+            "index": 0,
+            "current": {
+              "from": 23,
+              "to": 28
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 1469.8999999985099,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 10,
+          "last": 1625.3999999985099,
+          "min": 14.300000004470348,
+          "max": 18.599999994039536
+        },
+        "label": "1 of 5",
+        "passed": true,
+        "started": 1469.8000000044703,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 4,
+          "workerEpoch": 4,
+          "docGeneration": 1,
+          "queryGeneration": 2,
+          "requestId": 2,
+          "index": 0,
+          "current": {
+            "from": 23,
+            "to": 28
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 25,
+            "to": 30
+          }
+        },
+        "elapsedMs": 155.59999999403954,
+        "workers": 1
+      },
+      {
+        "cohort": "cold",
+        "query": "a",
+        "kind": "query",
+        "total": 1044238,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > h1",
+          "owner": 0,
+          "offset": 12,
+          "length": 1,
+          "match": "a",
+          "line": 0,
+          "column": 12
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,7,1,4,null]",
+            "count": 1,
+            "first": 1865.8000000044703,
+            "last": 1865.8000000044703,
+            "phase": "scheduled",
+            "at": 1865.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 7,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "due": 1940.8000000044703
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,7,1,4,null]",
+            "count": 1,
+            "first": 1940.8000000044703,
+            "last": 1940.8000000044703,
+            "phase": "debounce-fired",
+            "at": 1940.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 7,
+            "docGeneration": 1,
+            "queryGeneration": 4
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,null]",
+            "count": 1,
+            "first": 1941.2000000029802,
+            "last": 1941.2000000029802,
+            "phase": "projection-start",
+            "at": 1941.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,null]",
+            "count": 1,
+            "first": 1943.5,
+            "last": 1943.5,
+            "phase": "projection-end",
+            "at": 1943.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,3]",
+            "count": 1,
+            "first": 1943.5,
+            "last": 1943.5,
+            "phase": "worker-post",
+            "at": 1943.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 3
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,3]",
+            "count": 1,
+            "first": 2024.3000000044703,
+            "last": 2024.3000000044703,
+            "phase": "worker-reply",
+            "at": 2024.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 3
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 1,
+            "first": 2025.3999999985099,
+            "last": 2025.3999999985099,
+            "phase": "worker-post",
+            "at": 2025.3999999985099,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 1,
+            "first": 2025.6000000014901,
+            "last": 2025.6000000014901,
+            "phase": "worker-reply",
+            "at": 2025.6000000014901,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 9,
+            "first": 2026.8000000044703,
+            "last": 2027.2000000029802,
+            "phase": "reveal-check",
+            "at": 2026.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4,
+            "index": 0,
+            "current": {
+              "from": 12,
+              "to": 13
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 1,
+            "first": 2026.8999999985099,
+            "last": 2026.8999999985099,
+            "phase": "presentation",
+            "at": 2026.8999999985099,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4,
+            "index": 0,
+            "current": {
+              "from": 12,
+              "to": 13
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 2,
+            "first": 2027,
+            "last": 2027.1000000014901,
+            "phase": "paint",
+            "at": 2027,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4,
+            "index": 0,
+            "current": {
+              "from": 12,
+              "to": 13
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 13,
+              "to": 14
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+            "count": 1,
+            "first": 2027.2000000029802,
+            "last": 2027.2000000029802,
+            "phase": "reveal-complete",
+            "at": 2027.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4,
+            "index": 0,
+            "current": {
+              "from": 12,
+              "to": 13
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 1865.8000000044703,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 14,
+          "last": 2074.60000000149,
+          "min": 9.100000001490116,
+          "max": 18.30000000447035
+        },
+        "label": "1 of 1044238",
+        "passed": true,
+        "started": 1865.7000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 8,
+          "workerEpoch": 8,
+          "docGeneration": 1,
+          "queryGeneration": 4,
+          "requestId": 4,
+          "index": 0,
+          "current": {
+            "from": 12,
+            "to": 13
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 13,
+            "to": 14
+          }
+        },
+        "elapsedMs": 208.89999999850988,
+        "workers": 2
+      },
+      {
+        "cohort": "cold",
+        "query": "k",
+        "kind": "query",
+        "total": 2,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 12,
+          "length": 1,
+          "match": "K",
+          "line": 0,
+          "column": 12
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,11,1,6,null]",
+            "count": 1,
+            "first": 2133.8000000044703,
+            "last": 2133.8000000044703,
+            "phase": "scheduled",
+            "at": 2133.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 11,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "due": 2208.8000000044703
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,11,1,6,null]",
+            "count": 1,
+            "first": 2208.89999999851,
+            "last": 2208.89999999851,
+            "phase": "debounce-fired",
+            "at": 2208.89999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 11,
+            "docGeneration": 1,
+            "queryGeneration": 6
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,null]",
+            "count": 1,
+            "first": 2209.2000000029802,
+            "last": 2209.2000000029802,
+            "phase": "projection-start",
+            "at": 2209.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,null]",
+            "count": 1,
+            "first": 2211.3000000044703,
+            "last": 2211.3000000044703,
+            "phase": "projection-end",
+            "at": 2211.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,5]",
+            "count": 1,
+            "first": 2211.3000000044703,
+            "last": 2211.3000000044703,
+            "phase": "worker-post",
+            "at": 2211.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 5
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,5]",
+            "count": 1,
+            "first": 2253.7000000029802,
+            "last": 2253.7000000029802,
+            "phase": "worker-reply",
+            "at": 2253.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 5
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 1,
+            "first": 2254,
+            "last": 2254,
+            "phase": "worker-post",
+            "at": 2254,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 1,
+            "first": 2254.10000000149,
+            "last": 2254.10000000149,
+            "phase": "worker-reply",
+            "at": 2254.10000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 9,
+            "first": 2255.3000000044703,
+            "last": 2255.60000000149,
+            "phase": "reveal-check",
+            "at": 2255.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6,
+            "index": 0,
+            "current": {
+              "from": 29,
+              "to": 30
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 1,
+            "first": 2255.39999999851,
+            "last": 2255.39999999851,
+            "phase": "presentation",
+            "at": 2255.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6,
+            "index": 0,
+            "current": {
+              "from": 29,
+              "to": 30
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 2,
+            "first": 2255.5,
+            "last": 2255.5,
+            "phase": "paint",
+            "at": 2255.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6,
+            "index": 0,
+            "current": {
+              "from": 29,
+              "to": 30
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 31,
+              "to": 32
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+            "count": 1,
+            "first": 2255.60000000149,
+            "last": 2255.60000000149,
+            "phase": "reveal-complete",
+            "at": 2255.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6,
+            "index": 0,
+            "current": {
+              "from": 29,
+              "to": 30
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 2133.8000000044703,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 10,
+          "last": 2291.60000000149,
+          "min": 15.600000001490116,
+          "max": 17.80000000447035
+        },
+        "label": "1 of 2",
+        "passed": true,
+        "started": 2133.8000000044703,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 12,
+          "workerEpoch": 12,
+          "docGeneration": 1,
+          "queryGeneration": 6,
+          "requestId": 6,
+          "index": 0,
+          "current": {
+            "from": 29,
+            "to": 30
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 31,
+            "to": 32
+          }
+        },
+        "elapsedMs": 157.79999999701977,
+        "workers": 3
+      },
+      {
+        "cohort": "cold",
+        "query": "😀",
+        "kind": "query",
+        "total": 1,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 16,
+          "length": 2,
+          "match": "😀",
+          "line": 0,
+          "column": 16
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,15,1,8,null]",
+            "count": 1,
+            "first": 2355.7000000029802,
+            "last": 2355.7000000029802,
+            "phase": "scheduled",
+            "at": 2355.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 15,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "due": 2430.7000000029802
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,15,1,8,null]",
+            "count": 1,
+            "first": 2430.8000000044703,
+            "last": 2430.8000000044703,
+            "phase": "debounce-fired",
+            "at": 2430.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 15,
+            "docGeneration": 1,
+            "queryGeneration": 8
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,null]",
+            "count": 1,
+            "first": 2431.10000000149,
+            "last": 2431.10000000149,
+            "phase": "projection-start",
+            "at": 2431.10000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,null]",
+            "count": 1,
+            "first": 2433.2000000029802,
+            "last": 2433.2000000029802,
+            "phase": "projection-end",
+            "at": 2433.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,7]",
+            "count": 1,
+            "first": 2433.3000000044703,
+            "last": 2433.3000000044703,
+            "phase": "worker-post",
+            "at": 2433.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 7
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,7]",
+            "count": 1,
+            "first": 2474.60000000149,
+            "last": 2474.60000000149,
+            "phase": "worker-reply",
+            "at": 2474.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 7
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 1,
+            "first": 2474.8000000044703,
+            "last": 2474.8000000044703,
+            "phase": "worker-post",
+            "at": 2474.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 1,
+            "first": 2474.89999999851,
+            "last": 2474.89999999851,
+            "phase": "worker-reply",
+            "at": 2474.89999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 9,
+            "first": 2476,
+            "last": 2476.3000000044703,
+            "phase": "reveal-check",
+            "at": 2476,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8,
+            "index": 0,
+            "current": {
+              "from": 33,
+              "to": 35
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 1,
+            "first": 2476,
+            "last": 2476,
+            "phase": "presentation",
+            "at": 2476,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8,
+            "index": 0,
+            "current": {
+              "from": 33,
+              "to": 35
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 2,
+            "first": 2476.10000000149,
+            "last": 2476.10000000149,
+            "phase": "paint",
+            "at": 2476.10000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8,
+            "index": 0,
+            "current": {
+              "from": 33,
+              "to": 35
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 35,
+              "to": 37
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+            "count": 1,
+            "first": 2476.3000000044703,
+            "last": 2476.3000000044703,
+            "phase": "reveal-complete",
+            "at": 2476.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8,
+            "index": 0,
+            "current": {
+              "from": 33,
+              "to": 35
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 2355.7000000029802,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 11,
+          "last": 2524.2000000029802,
+          "min": 12.299999997019768,
+          "max": 21.100000001490116
+        },
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2355.7000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 16,
+          "workerEpoch": 16,
+          "docGeneration": 1,
+          "queryGeneration": 8,
+          "requestId": 8,
+          "index": 0,
+          "current": {
+            "from": 33,
+            "to": 35
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 35,
+            "to": 37
+          }
+        },
+        "elapsedMs": 168.5,
+        "workers": 4
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 19,
+          "length": 4,
+          "match": "café",
+          "line": 0,
+          "column": 19
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,19,1,10,null]",
+            "count": 1,
+            "first": 2583.5,
+            "last": 2583.5,
+            "phase": "scheduled",
+            "at": 2583.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 19,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "due": 2658.5
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,19,1,10,null]",
+            "count": 1,
+            "first": 2658.60000000149,
+            "last": 2658.60000000149,
+            "phase": "debounce-fired",
+            "at": 2658.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 19,
+            "docGeneration": 1,
+            "queryGeneration": 10
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,null]",
+            "count": 1,
+            "first": 2659,
+            "last": 2659,
+            "phase": "projection-start",
+            "at": 2659,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,null]",
+            "count": 1,
+            "first": 2660.8000000044703,
+            "last": 2660.8000000044703,
+            "phase": "projection-end",
+            "at": 2660.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,9]",
+            "count": 1,
+            "first": 2660.8000000044703,
+            "last": 2660.8000000044703,
+            "phase": "worker-post",
+            "at": 2660.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 9
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,9]",
+            "count": 1,
+            "first": 2703.10000000149,
+            "last": 2703.10000000149,
+            "phase": "worker-reply",
+            "at": 2703.10000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 9
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 1,
+            "first": 2703.2000000029802,
+            "last": 2703.2000000029802,
+            "phase": "worker-post",
+            "at": 2703.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 1,
+            "first": 2703.3000000044703,
+            "last": 2703.3000000044703,
+            "phase": "worker-reply",
+            "at": 2703.3000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 9,
+            "first": 2704.39999999851,
+            "last": 2704.60000000149,
+            "phase": "reveal-check",
+            "at": 2704.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10,
+            "index": 0,
+            "current": {
+              "from": 36,
+              "to": 40
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 1,
+            "first": 2704.39999999851,
+            "last": 2704.39999999851,
+            "phase": "presentation",
+            "at": 2704.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10,
+            "index": 0,
+            "current": {
+              "from": 36,
+              "to": 40
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 2,
+            "first": 2704.5,
+            "last": 2704.5,
+            "phase": "paint",
+            "at": 2704.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10,
+            "index": 0,
+            "current": {
+              "from": 36,
+              "to": 40
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 38,
+              "to": 42
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+            "count": 1,
+            "first": 2704.60000000149,
+            "last": 2704.60000000149,
+            "phase": "reveal-complete",
+            "at": 2704.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10,
+            "index": 0,
+            "current": {
+              "from": 36,
+              "to": 40
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 2583.5,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 10,
+          "last": 2741.7000000029802,
+          "min": 14.200000002980232,
+          "max": 19.299999997019768
+        },
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2583.39999999851,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 20,
+          "workerEpoch": 20,
+          "docGeneration": 1,
+          "queryGeneration": 10,
+          "requestId": 10,
+          "index": 0,
+          "current": {
+            "from": 36,
+            "to": 40
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 38,
+            "to": 42
+          }
+        },
+        "elapsedMs": 158.30000000447035,
+        "workers": 5
+      },
+      {
+        "cohort": "cold",
+        "query": "café",
+        "kind": "query",
+        "total": 1,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 24,
+          "length": 5,
+          "match": "café",
+          "line": 0,
+          "column": 24
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,23,1,12,null]",
+            "count": 1,
+            "first": 2784.2000000029802,
+            "last": 2784.2000000029802,
+            "phase": "scheduled",
+            "at": 2784.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 23,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "due": 2859.2000000029802
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,23,1,12,null]",
+            "count": 1,
+            "first": 2859.39999999851,
+            "last": 2859.39999999851,
+            "phase": "debounce-fired",
+            "at": 2859.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 23,
+            "docGeneration": 1,
+            "queryGeneration": 12
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,null]",
+            "count": 1,
+            "first": 2859.7000000029802,
+            "last": 2859.7000000029802,
+            "phase": "projection-start",
+            "at": 2859.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,null]",
+            "count": 1,
+            "first": 2862,
+            "last": 2862,
+            "phase": "projection-end",
+            "at": 2862,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,11]",
+            "count": 1,
+            "first": 2862,
+            "last": 2862,
+            "phase": "worker-post",
+            "at": 2862,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 11
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,11]",
+            "count": 1,
+            "first": 2904.5,
+            "last": 2904.5,
+            "phase": "worker-reply",
+            "at": 2904.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 11
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 1,
+            "first": 2904.60000000149,
+            "last": 2904.60000000149,
+            "phase": "worker-post",
+            "at": 2904.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 1,
+            "first": 2904.8000000044703,
+            "last": 2904.8000000044703,
+            "phase": "worker-reply",
+            "at": 2904.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 9,
+            "first": 2905.7000000029802,
+            "last": 2906,
+            "phase": "reveal-check",
+            "at": 2905.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12,
+            "index": 0,
+            "current": {
+              "from": 41,
+              "to": 46
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 1,
+            "first": 2905.7000000029802,
+            "last": 2905.7000000029802,
+            "phase": "presentation",
+            "at": 2905.7000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12,
+            "index": 0,
+            "current": {
+              "from": 41,
+              "to": 46
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 2,
+            "first": 2905.8000000044703,
+            "last": 2905.8000000044703,
+            "phase": "paint",
+            "at": 2905.8000000044703,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12,
+            "index": 0,
+            "current": {
+              "from": 41,
+              "to": 46
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 43,
+              "to": 48
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+            "count": 1,
+            "first": 2906,
+            "last": 2906,
+            "phase": "reveal-complete",
+            "at": 2906,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12,
+            "index": 0,
+            "current": {
+              "from": 41,
+              "to": 46
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 2784.2000000029802,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 10,
+          "last": 2941.3000000044703,
+          "min": 15.299999997019768,
+          "max": 18.600000001490116
+        },
+        "label": "1 of 1",
+        "passed": true,
+        "started": 2784.2000000029802,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "paintIdentity": {
+          "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+          "revision": 24,
+          "workerEpoch": 24,
+          "docGeneration": 1,
+          "queryGeneration": 12,
+          "requestId": 12,
+          "index": 0,
+          "current": {
+            "from": 41,
+            "to": 46
+          },
+          "target": {
+            "kind": "text",
+            "nodePosition": -1,
+            "from": 43,
+            "to": 48
+          }
+        },
+        "elapsedMs": 157.10000000149012,
+        "workers": 6
+      },
+      {
+        "cohort": "cold",
+        "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "kind": "query",
+        "total": 1,
+        "index": 1,
+        "expected": {
+          "kind": "text",
+          "selector": ".ProseMirror > p",
+          "owner": 0,
+          "offset": 30,
+          "length": 4096,
+          "match": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "line": 0,
+          "column": 30
+        },
+        "phases": [
+          {
+            "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,27,1,14,null]",
+            "count": 1,
+            "first": 3002.5,
+            "last": 3002.5,
+            "phase": "scheduled",
+            "at": 3002.5,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 27,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "due": 3077.5
+          },
+          {
+            "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,27,1,14,null]",
+            "count": 1,
+            "first": 3077.60000000149,
+            "last": 3077.60000000149,
+            "phase": "debounce-fired",
+            "at": 3077.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 27,
+            "docGeneration": 1,
+            "queryGeneration": 14
+          },
+          {
+            "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,null]",
+            "count": 1,
+            "first": 3078,
+            "last": 3078,
+            "phase": "projection-start",
+            "at": 3078,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14
+          },
+          {
+            "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,null]",
+            "count": 1,
+            "first": 3080,
+            "last": 3080,
+            "phase": "projection-end",
+            "at": 3080,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,13]",
+            "count": 1,
+            "first": 3080,
+            "last": 3080,
+            "phase": "worker-post",
+            "at": 3080,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 13
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,13]",
+            "count": 1,
+            "first": 3126.89999999851,
+            "last": 3126.89999999851,
+            "phase": "worker-reply",
+            "at": 3126.89999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 13
+          },
+          {
+            "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 1,
+            "first": 3127.2000000029802,
+            "last": 3127.2000000029802,
+            "phase": "worker-post",
+            "at": 3127.2000000029802,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14
+          },
+          {
+            "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 1,
+            "first": 3127.39999999851,
+            "last": 3127.39999999851,
+            "phase": "worker-reply",
+            "at": 3127.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14
+          },
+          {
+            "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 9,
+            "first": 3128.39999999851,
+            "last": 3129.10000000149,
+            "phase": "reveal-check",
+            "at": 3128.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14,
+            "index": 0,
+            "current": {
+              "from": 47,
+              "to": 4143
+            }
+          },
+          {
+            "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 1,
+            "first": 3128.39999999851,
+            "last": 3128.39999999851,
+            "phase": "presentation",
+            "at": 3128.39999999851,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14,
+            "index": 0,
+            "current": {
+              "from": 47,
+              "to": 4143
+            }
+          },
+          {
+            "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 2,
+            "first": 3128.60000000149,
+            "last": 3128.60000000149,
+            "phase": "paint",
+            "at": 3128.60000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14,
+            "index": 0,
+            "current": {
+              "from": 47,
+              "to": 4143
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 49,
+              "to": 4145
+            }
+          },
+          {
+            "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+            "count": 1,
+            "first": 3129.10000000149,
+            "last": 3129.10000000149,
+            "phase": "reveal-complete",
+            "at": 3129.10000000149,
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 28,
+            "workerEpoch": 28,
+            "docGeneration": 1,
+            "queryGeneration": 14,
+            "requestId": 14,
+            "index": 0,
+            "current": {
+              "from": 47,
+              "to": 4143
+            }
+          }
+        ],
+        "transitions": [
+          {
+            "at": 3002.5,
+            "visibility": "visible",
+            "focus": true
+          }
+        ],
+        "frames": {
+          "count": 301,
+          "last": 8007.89999999851,
+          "min": 11.5,
+          "max": 21.5
+        },
+        "label": "1 of 1",
+        "passed": false,
+        "started": 3002.39999999851,
+        "trusted": true,
+        "visibility": "visible",
+        "documentFocus": true,
+        "error": "Paint deadline"
+      }
+    ],
+    "resources": [],
+    "notes": [
+      {
+        "id": "20261205-120429-full-find-0.md",
+        "sourceSha256": "971c42755288f8b697474a6124907c6a3376bbc93b6f73f84205aa459c7179ae"
+      }
+    ],
+    "clocks": "Same renderer performance.now: capture-phase trusted input/keydown through complete count and visible exact current decoration after two RAFs. Includes75ms debounce/projection/worker. Cold destroys/recreates worker; lazy reveal measured separately. All failures/slow samples retained.",
+    "error": "AssertionError [ERR_ASSERTION]: {\"cohort\":\"cold\",\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"query\",\"total\":1,\"index\":1,\"expected\":{\"kind\":\"text\",\"selector\":\".ProseMirror > p\",\"owner\":0,\"offset\":30,\"length\":4096,\"match\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"line\":0,\"column\":30},\"phases\":[{\"key\":\"scheduled[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3002.5,\"last\":3002.5,\"phase\":\"scheduled\",\"at\":3002.5,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14,\"due\":3077.5},{\"key\":\"debounce-fired[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3077.60000000149,\"last\":3077.60000000149,\"phase\":\"debounce-fired\",\"at\":3077.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-start[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3078,\"last\":3078,\"phase\":\"projection-start\",\"at\":3078,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-end[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"projection-end\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"worker-post\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3126.89999999851,\"last\":3126.89999999851,\"phase\":\"worker-reply\",\"at\":3126.89999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.2000000029802,\"last\":3127.2000000029802,\"phase\":\"worker-post\",\"at\":3127.2000000029802,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.39999999851,\"last\":3127.39999999851,\"phase\":\"worker-reply\",\"at\":3127.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"reveal-check[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":9,\"first\":3128.39999999851,\"last\":3129.10000000149,\"phase\":\"reveal-check\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"presentation[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3128.39999999851,\"last\":3128.39999999851,\"phase\":\"presentation\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"paint[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":2,\"first\":3128.60000000149,\"last\":3128.60000000149,\"phase\":\"paint\",\"at\":3128.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143},\"target\":{\"kind\":\"text\",\"nodePosition\":-1,\"from\":49,\"to\":4145}},{\"key\":\"reveal-complete[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3129.10000000149,\"last\":3129.10000000149,\"phase\":\"reveal-complete\",\"at\":3129.10000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}}],\"transitions\":[{\"at\":3002.5,\"visibility\":\"visible\",\"focus\":true}],\"frames\":{\"count\":301,\"last\":8007.89999999851,\"min\":11.5,\"max\":21.5},\"label\":\"1 of 1\",\"passed\":false,\"started\":3002.39999999851,\"trusted\":true,\"visibility\":\"visible\",\"documentFocus\":true,\"error\":\"Paint deadline\"}\n\nfalse !== true\n",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"cohort\":\"cold\",\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"query\",\"total\":1,\"index\":1,\"expected\":{\"kind\":\"text\",\"selector\":\".ProseMirror > p\",\"owner\":0,\"offset\":30,\"length\":4096,\"match\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"line\":0,\"column\":30},\"phases\":[{\"key\":\"scheduled[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3002.5,\"last\":3002.5,\"phase\":\"scheduled\",\"at\":3002.5,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14,\"due\":3077.5},{\"key\":\"debounce-fired[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3077.60000000149,\"last\":3077.60000000149,\"phase\":\"debounce-fired\",\"at\":3077.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-start[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3078,\"last\":3078,\"phase\":\"projection-start\",\"at\":3078,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-end[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"projection-end\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"worker-post\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3126.89999999851,\"last\":3126.89999999851,\"phase\":\"worker-reply\",\"at\":3126.89999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.2000000029802,\"last\":3127.2000000029802,\"phase\":\"worker-post\",\"at\":3127.2000000029802,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.39999999851,\"last\":3127.39999999851,\"phase\":\"worker-reply\",\"at\":3127.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"reveal-check[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":9,\"first\":3128.39999999851,\"last\":3129.10000000149,\"phase\":\"reveal-check\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"presentation[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3128.39999999851,\"last\":3128.39999999851,\"phase\":\"presentation\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"paint[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":2,\"first\":3128.60000000149,\"last\":3128.60000000149,\"phase\":\"paint\",\"at\":3128.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143},\"target\":{\"kind\":\"text\",\"nodePosition\":-1,\"from\":49,\"to\":4145}},{\"key\":\"reveal-complete[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3129.10000000149,\"last\":3129.10000000149,\"phase\":\"reveal-complete\",\"at\":3129.10000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}}],\"transitions\":[{\"at\":3002.5,\"visibility\":\"visible\",\"focus\":true}],\"frames\":{\"count\":301,\"last\":8007.89999999851,\"min\":11.5,\"max\":21.5},\"label\":\"1 of 1\",\"passed\":false,\"started\":3002.39999999851,\"trusted\":true,\"visibility\":\"visible\",\"documentFocus\":true,\"error\":\"Paint deadline\"}\n\nfalse !== true\n\n\tat measure (/tmp/insrc-scratch-host-mnV7LM/extension/out/fixture.cjs:3691:29)\n\tat async Object.run (/tmp/insrc-scratch-host-mnV7LM/extension/out/fixture.cjs:3709:7)",
+    "finalProbe": {
+      "rows": [
+        {
+          "cohort": "cold",
+          "query": "probe",
+          "kind": "query",
+          "total": 5,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 6,
+            "length": 5,
+            "match": "probe",
+            "line": 0,
+            "column": 6
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,3,1,2,null]",
+              "count": 1,
+              "first": 1469.8999999985099,
+              "last": 1469.8999999985099,
+              "phase": "scheduled",
+              "at": 1469.8999999985099,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 3,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "due": 1544.8999999985099
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,3,1,2,null]",
+              "count": 1,
+              "first": 1545.1000000014901,
+              "last": 1545.1000000014901,
+              "phase": "debounce-fired",
+              "at": 1545.1000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 3,
+              "docGeneration": 1,
+              "queryGeneration": 2
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,null]",
+              "count": 1,
+              "first": 1545.6000000014901,
+              "last": 1545.6000000014901,
+              "phase": "projection-start",
+              "at": 1545.6000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,null]",
+              "count": 1,
+              "first": 1548.1000000014901,
+              "last": 1548.1000000014901,
+              "phase": "projection-end",
+              "at": 1548.1000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,1]",
+              "count": 1,
+              "first": 1548.1000000014901,
+              "last": 1548.1000000014901,
+              "phase": "worker-post",
+              "at": 1548.1000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 1
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,1]",
+              "count": 1,
+              "first": 1585.8000000044703,
+              "last": 1585.8000000044703,
+              "phase": "worker-reply",
+              "at": 1585.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 1
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 1,
+              "first": 1586.5,
+              "last": 1586.5,
+              "phase": "worker-post",
+              "at": 1586.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 1,
+              "first": 1586.7000000029802,
+              "last": 1586.7000000029802,
+              "phase": "worker-reply",
+              "at": 1586.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 9,
+              "first": 1588,
+              "last": 1588.7000000029802,
+              "phase": "reveal-check",
+              "at": 1588,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2,
+              "index": 0,
+              "current": {
+                "from": 23,
+                "to": 28
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 1,
+              "first": 1588.1000000014901,
+              "last": 1588.1000000014901,
+              "phase": "presentation",
+              "at": 1588.1000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2,
+              "index": 0,
+              "current": {
+                "from": 23,
+                "to": 28
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 2,
+              "first": 1588.3999999985099,
+              "last": 1588.3999999985099,
+              "phase": "paint",
+              "at": 1588.3999999985099,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2,
+              "index": 0,
+              "current": {
+                "from": 23,
+                "to": 28
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 25,
+                "to": 30
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",4,4,1,2,2]",
+              "count": 1,
+              "first": 1588.7000000029802,
+              "last": 1588.7000000029802,
+              "phase": "reveal-complete",
+              "at": 1588.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 4,
+              "workerEpoch": 4,
+              "docGeneration": 1,
+              "queryGeneration": 2,
+              "requestId": 2,
+              "index": 0,
+              "current": {
+                "from": 23,
+                "to": 28
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 1469.8999999985099,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 10,
+            "last": 1625.3999999985099,
+            "min": 14.300000004470348,
+            "max": 18.599999994039536
+          },
+          "label": "1 of 5",
+          "passed": true,
+          "started": 1469.8000000044703,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 4,
+            "workerEpoch": 4,
+            "docGeneration": 1,
+            "queryGeneration": 2,
+            "requestId": 2,
+            "index": 0,
+            "current": {
+              "from": 23,
+              "to": 28
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 25,
+              "to": 30
+            }
+          },
+          "elapsedMs": 155.59999999403954,
+          "workers": 1
+        },
+        {
+          "cohort": "cold",
+          "query": "a",
+          "kind": "query",
+          "total": 1044238,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > h1",
+            "owner": 0,
+            "offset": 12,
+            "length": 1,
+            "match": "a",
+            "line": 0,
+            "column": 12
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,7,1,4,null]",
+              "count": 1,
+              "first": 1865.8000000044703,
+              "last": 1865.8000000044703,
+              "phase": "scheduled",
+              "at": 1865.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 7,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "due": 1940.8000000044703
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,7,1,4,null]",
+              "count": 1,
+              "first": 1940.8000000044703,
+              "last": 1940.8000000044703,
+              "phase": "debounce-fired",
+              "at": 1940.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 7,
+              "docGeneration": 1,
+              "queryGeneration": 4
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,null]",
+              "count": 1,
+              "first": 1941.2000000029802,
+              "last": 1941.2000000029802,
+              "phase": "projection-start",
+              "at": 1941.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,null]",
+              "count": 1,
+              "first": 1943.5,
+              "last": 1943.5,
+              "phase": "projection-end",
+              "at": 1943.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,3]",
+              "count": 1,
+              "first": 1943.5,
+              "last": 1943.5,
+              "phase": "worker-post",
+              "at": 1943.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 3
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,3]",
+              "count": 1,
+              "first": 2024.3000000044703,
+              "last": 2024.3000000044703,
+              "phase": "worker-reply",
+              "at": 2024.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 3
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 1,
+              "first": 2025.3999999985099,
+              "last": 2025.3999999985099,
+              "phase": "worker-post",
+              "at": 2025.3999999985099,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 1,
+              "first": 2025.6000000014901,
+              "last": 2025.6000000014901,
+              "phase": "worker-reply",
+              "at": 2025.6000000014901,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 9,
+              "first": 2026.8000000044703,
+              "last": 2027.2000000029802,
+              "phase": "reveal-check",
+              "at": 2026.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4,
+              "index": 0,
+              "current": {
+                "from": 12,
+                "to": 13
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 1,
+              "first": 2026.8999999985099,
+              "last": 2026.8999999985099,
+              "phase": "presentation",
+              "at": 2026.8999999985099,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4,
+              "index": 0,
+              "current": {
+                "from": 12,
+                "to": 13
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 2,
+              "first": 2027,
+              "last": 2027.1000000014901,
+              "phase": "paint",
+              "at": 2027,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4,
+              "index": 0,
+              "current": {
+                "from": 12,
+                "to": 13
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 13,
+                "to": 14
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",8,8,1,4,4]",
+              "count": 1,
+              "first": 2027.2000000029802,
+              "last": 2027.2000000029802,
+              "phase": "reveal-complete",
+              "at": 2027.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 8,
+              "workerEpoch": 8,
+              "docGeneration": 1,
+              "queryGeneration": 4,
+              "requestId": 4,
+              "index": 0,
+              "current": {
+                "from": 12,
+                "to": 13
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 1865.8000000044703,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 14,
+            "last": 2074.60000000149,
+            "min": 9.100000001490116,
+            "max": 18.30000000447035
+          },
+          "label": "1 of 1044238",
+          "passed": true,
+          "started": 1865.7000000029802,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 8,
+            "workerEpoch": 8,
+            "docGeneration": 1,
+            "queryGeneration": 4,
+            "requestId": 4,
+            "index": 0,
+            "current": {
+              "from": 12,
+              "to": 13
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 13,
+              "to": 14
+            }
+          },
+          "elapsedMs": 208.89999999850988,
+          "workers": 2
+        },
+        {
+          "cohort": "cold",
+          "query": "k",
+          "kind": "query",
+          "total": 2,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 12,
+            "length": 1,
+            "match": "K",
+            "line": 0,
+            "column": 12
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,11,1,6,null]",
+              "count": 1,
+              "first": 2133.8000000044703,
+              "last": 2133.8000000044703,
+              "phase": "scheduled",
+              "at": 2133.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 11,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "due": 2208.8000000044703
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,11,1,6,null]",
+              "count": 1,
+              "first": 2208.89999999851,
+              "last": 2208.89999999851,
+              "phase": "debounce-fired",
+              "at": 2208.89999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 11,
+              "docGeneration": 1,
+              "queryGeneration": 6
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,null]",
+              "count": 1,
+              "first": 2209.2000000029802,
+              "last": 2209.2000000029802,
+              "phase": "projection-start",
+              "at": 2209.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,null]",
+              "count": 1,
+              "first": 2211.3000000044703,
+              "last": 2211.3000000044703,
+              "phase": "projection-end",
+              "at": 2211.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,5]",
+              "count": 1,
+              "first": 2211.3000000044703,
+              "last": 2211.3000000044703,
+              "phase": "worker-post",
+              "at": 2211.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 5
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,5]",
+              "count": 1,
+              "first": 2253.7000000029802,
+              "last": 2253.7000000029802,
+              "phase": "worker-reply",
+              "at": 2253.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 5
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 1,
+              "first": 2254,
+              "last": 2254,
+              "phase": "worker-post",
+              "at": 2254,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 1,
+              "first": 2254.10000000149,
+              "last": 2254.10000000149,
+              "phase": "worker-reply",
+              "at": 2254.10000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 9,
+              "first": 2255.3000000044703,
+              "last": 2255.60000000149,
+              "phase": "reveal-check",
+              "at": 2255.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6,
+              "index": 0,
+              "current": {
+                "from": 29,
+                "to": 30
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 1,
+              "first": 2255.39999999851,
+              "last": 2255.39999999851,
+              "phase": "presentation",
+              "at": 2255.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6,
+              "index": 0,
+              "current": {
+                "from": 29,
+                "to": 30
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 2,
+              "first": 2255.5,
+              "last": 2255.5,
+              "phase": "paint",
+              "at": 2255.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6,
+              "index": 0,
+              "current": {
+                "from": 29,
+                "to": 30
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 31,
+                "to": 32
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",12,12,1,6,6]",
+              "count": 1,
+              "first": 2255.60000000149,
+              "last": 2255.60000000149,
+              "phase": "reveal-complete",
+              "at": 2255.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 12,
+              "workerEpoch": 12,
+              "docGeneration": 1,
+              "queryGeneration": 6,
+              "requestId": 6,
+              "index": 0,
+              "current": {
+                "from": 29,
+                "to": 30
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 2133.8000000044703,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 10,
+            "last": 2291.60000000149,
+            "min": 15.600000001490116,
+            "max": 17.80000000447035
+          },
+          "label": "1 of 2",
+          "passed": true,
+          "started": 2133.8000000044703,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 12,
+            "workerEpoch": 12,
+            "docGeneration": 1,
+            "queryGeneration": 6,
+            "requestId": 6,
+            "index": 0,
+            "current": {
+              "from": 29,
+              "to": 30
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 31,
+              "to": 32
+            }
+          },
+          "elapsedMs": 157.79999999701977,
+          "workers": 3
+        },
+        {
+          "cohort": "cold",
+          "query": "😀",
+          "kind": "query",
+          "total": 1,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 16,
+            "length": 2,
+            "match": "😀",
+            "line": 0,
+            "column": 16
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,15,1,8,null]",
+              "count": 1,
+              "first": 2355.7000000029802,
+              "last": 2355.7000000029802,
+              "phase": "scheduled",
+              "at": 2355.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 15,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "due": 2430.7000000029802
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,15,1,8,null]",
+              "count": 1,
+              "first": 2430.8000000044703,
+              "last": 2430.8000000044703,
+              "phase": "debounce-fired",
+              "at": 2430.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 15,
+              "docGeneration": 1,
+              "queryGeneration": 8
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,null]",
+              "count": 1,
+              "first": 2431.10000000149,
+              "last": 2431.10000000149,
+              "phase": "projection-start",
+              "at": 2431.10000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,null]",
+              "count": 1,
+              "first": 2433.2000000029802,
+              "last": 2433.2000000029802,
+              "phase": "projection-end",
+              "at": 2433.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,7]",
+              "count": 1,
+              "first": 2433.3000000044703,
+              "last": 2433.3000000044703,
+              "phase": "worker-post",
+              "at": 2433.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 7
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,7]",
+              "count": 1,
+              "first": 2474.60000000149,
+              "last": 2474.60000000149,
+              "phase": "worker-reply",
+              "at": 2474.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 7
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 1,
+              "first": 2474.8000000044703,
+              "last": 2474.8000000044703,
+              "phase": "worker-post",
+              "at": 2474.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 1,
+              "first": 2474.89999999851,
+              "last": 2474.89999999851,
+              "phase": "worker-reply",
+              "at": 2474.89999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 9,
+              "first": 2476,
+              "last": 2476.3000000044703,
+              "phase": "reveal-check",
+              "at": 2476,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8,
+              "index": 0,
+              "current": {
+                "from": 33,
+                "to": 35
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 1,
+              "first": 2476,
+              "last": 2476,
+              "phase": "presentation",
+              "at": 2476,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8,
+              "index": 0,
+              "current": {
+                "from": 33,
+                "to": 35
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 2,
+              "first": 2476.10000000149,
+              "last": 2476.10000000149,
+              "phase": "paint",
+              "at": 2476.10000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8,
+              "index": 0,
+              "current": {
+                "from": 33,
+                "to": 35
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 35,
+                "to": 37
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",16,16,1,8,8]",
+              "count": 1,
+              "first": 2476.3000000044703,
+              "last": 2476.3000000044703,
+              "phase": "reveal-complete",
+              "at": 2476.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 16,
+              "workerEpoch": 16,
+              "docGeneration": 1,
+              "queryGeneration": 8,
+              "requestId": 8,
+              "index": 0,
+              "current": {
+                "from": 33,
+                "to": 35
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 2355.7000000029802,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 11,
+            "last": 2524.2000000029802,
+            "min": 12.299999997019768,
+            "max": 21.100000001490116
+          },
+          "label": "1 of 1",
+          "passed": true,
+          "started": 2355.7000000029802,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 16,
+            "workerEpoch": 16,
+            "docGeneration": 1,
+            "queryGeneration": 8,
+            "requestId": 8,
+            "index": 0,
+            "current": {
+              "from": 33,
+              "to": 35
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 35,
+              "to": 37
+            }
+          },
+          "elapsedMs": 168.5,
+          "workers": 4
+        },
+        {
+          "cohort": "cold",
+          "query": "café",
+          "kind": "query",
+          "total": 1,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 19,
+            "length": 4,
+            "match": "café",
+            "line": 0,
+            "column": 19
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,19,1,10,null]",
+              "count": 1,
+              "first": 2583.5,
+              "last": 2583.5,
+              "phase": "scheduled",
+              "at": 2583.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 19,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "due": 2658.5
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,19,1,10,null]",
+              "count": 1,
+              "first": 2658.60000000149,
+              "last": 2658.60000000149,
+              "phase": "debounce-fired",
+              "at": 2658.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 19,
+              "docGeneration": 1,
+              "queryGeneration": 10
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,null]",
+              "count": 1,
+              "first": 2659,
+              "last": 2659,
+              "phase": "projection-start",
+              "at": 2659,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,null]",
+              "count": 1,
+              "first": 2660.8000000044703,
+              "last": 2660.8000000044703,
+              "phase": "projection-end",
+              "at": 2660.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,9]",
+              "count": 1,
+              "first": 2660.8000000044703,
+              "last": 2660.8000000044703,
+              "phase": "worker-post",
+              "at": 2660.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 9
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,9]",
+              "count": 1,
+              "first": 2703.10000000149,
+              "last": 2703.10000000149,
+              "phase": "worker-reply",
+              "at": 2703.10000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 9
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 1,
+              "first": 2703.2000000029802,
+              "last": 2703.2000000029802,
+              "phase": "worker-post",
+              "at": 2703.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 1,
+              "first": 2703.3000000044703,
+              "last": 2703.3000000044703,
+              "phase": "worker-reply",
+              "at": 2703.3000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 9,
+              "first": 2704.39999999851,
+              "last": 2704.60000000149,
+              "phase": "reveal-check",
+              "at": 2704.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10,
+              "index": 0,
+              "current": {
+                "from": 36,
+                "to": 40
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 1,
+              "first": 2704.39999999851,
+              "last": 2704.39999999851,
+              "phase": "presentation",
+              "at": 2704.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10,
+              "index": 0,
+              "current": {
+                "from": 36,
+                "to": 40
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 2,
+              "first": 2704.5,
+              "last": 2704.5,
+              "phase": "paint",
+              "at": 2704.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10,
+              "index": 0,
+              "current": {
+                "from": 36,
+                "to": 40
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 38,
+                "to": 42
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",20,20,1,10,10]",
+              "count": 1,
+              "first": 2704.60000000149,
+              "last": 2704.60000000149,
+              "phase": "reveal-complete",
+              "at": 2704.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 20,
+              "workerEpoch": 20,
+              "docGeneration": 1,
+              "queryGeneration": 10,
+              "requestId": 10,
+              "index": 0,
+              "current": {
+                "from": 36,
+                "to": 40
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 2583.5,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 10,
+            "last": 2741.7000000029802,
+            "min": 14.200000002980232,
+            "max": 19.299999997019768
+          },
+          "label": "1 of 1",
+          "passed": true,
+          "started": 2583.39999999851,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 20,
+            "workerEpoch": 20,
+            "docGeneration": 1,
+            "queryGeneration": 10,
+            "requestId": 10,
+            "index": 0,
+            "current": {
+              "from": 36,
+              "to": 40
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 38,
+              "to": 42
+            }
+          },
+          "elapsedMs": 158.30000000447035,
+          "workers": 5
+        },
+        {
+          "cohort": "cold",
+          "query": "café",
+          "kind": "query",
+          "total": 1,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 24,
+            "length": 5,
+            "match": "café",
+            "line": 0,
+            "column": 24
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,23,1,12,null]",
+              "count": 1,
+              "first": 2784.2000000029802,
+              "last": 2784.2000000029802,
+              "phase": "scheduled",
+              "at": 2784.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 23,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "due": 2859.2000000029802
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,23,1,12,null]",
+              "count": 1,
+              "first": 2859.39999999851,
+              "last": 2859.39999999851,
+              "phase": "debounce-fired",
+              "at": 2859.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 23,
+              "docGeneration": 1,
+              "queryGeneration": 12
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,null]",
+              "count": 1,
+              "first": 2859.7000000029802,
+              "last": 2859.7000000029802,
+              "phase": "projection-start",
+              "at": 2859.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,null]",
+              "count": 1,
+              "first": 2862,
+              "last": 2862,
+              "phase": "projection-end",
+              "at": 2862,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,11]",
+              "count": 1,
+              "first": 2862,
+              "last": 2862,
+              "phase": "worker-post",
+              "at": 2862,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 11
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,11]",
+              "count": 1,
+              "first": 2904.5,
+              "last": 2904.5,
+              "phase": "worker-reply",
+              "at": 2904.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 11
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 1,
+              "first": 2904.60000000149,
+              "last": 2904.60000000149,
+              "phase": "worker-post",
+              "at": 2904.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 1,
+              "first": 2904.8000000044703,
+              "last": 2904.8000000044703,
+              "phase": "worker-reply",
+              "at": 2904.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 9,
+              "first": 2905.7000000029802,
+              "last": 2906,
+              "phase": "reveal-check",
+              "at": 2905.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12,
+              "index": 0,
+              "current": {
+                "from": 41,
+                "to": 46
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 1,
+              "first": 2905.7000000029802,
+              "last": 2905.7000000029802,
+              "phase": "presentation",
+              "at": 2905.7000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12,
+              "index": 0,
+              "current": {
+                "from": 41,
+                "to": 46
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 2,
+              "first": 2905.8000000044703,
+              "last": 2905.8000000044703,
+              "phase": "paint",
+              "at": 2905.8000000044703,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12,
+              "index": 0,
+              "current": {
+                "from": 41,
+                "to": 46
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 43,
+                "to": 48
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",24,24,1,12,12]",
+              "count": 1,
+              "first": 2906,
+              "last": 2906,
+              "phase": "reveal-complete",
+              "at": 2906,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 24,
+              "workerEpoch": 24,
+              "docGeneration": 1,
+              "queryGeneration": 12,
+              "requestId": 12,
+              "index": 0,
+              "current": {
+                "from": 41,
+                "to": 46
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 2784.2000000029802,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 10,
+            "last": 2941.3000000044703,
+            "min": 15.299999997019768,
+            "max": 18.600000001490116
+          },
+          "label": "1 of 1",
+          "passed": true,
+          "started": 2784.2000000029802,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "paintIdentity": {
+            "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+            "revision": 24,
+            "workerEpoch": 24,
+            "docGeneration": 1,
+            "queryGeneration": 12,
+            "requestId": 12,
+            "index": 0,
+            "current": {
+              "from": 41,
+              "to": 46
+            },
+            "target": {
+              "kind": "text",
+              "nodePosition": -1,
+              "from": 43,
+              "to": 48
+            }
+          },
+          "elapsedMs": 157.10000000149012,
+          "workers": 6
+        },
+        {
+          "cohort": "cold",
+          "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "kind": "query",
+          "total": 1,
+          "index": 1,
+          "expected": {
+            "kind": "text",
+            "selector": ".ProseMirror > p",
+            "owner": 0,
+            "offset": 30,
+            "length": 4096,
+            "match": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "line": 0,
+            "column": 30
+          },
+          "phases": [
+            {
+              "key": "scheduled[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,27,1,14,null]",
+              "count": 1,
+              "first": 3002.5,
+              "last": 3002.5,
+              "phase": "scheduled",
+              "at": 3002.5,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 27,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "due": 3077.5
+            },
+            {
+              "key": "debounce-fired[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,27,1,14,null]",
+              "count": 1,
+              "first": 3077.60000000149,
+              "last": 3077.60000000149,
+              "phase": "debounce-fired",
+              "at": 3077.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 27,
+              "docGeneration": 1,
+              "queryGeneration": 14
+            },
+            {
+              "key": "projection-start[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,null]",
+              "count": 1,
+              "first": 3078,
+              "last": 3078,
+              "phase": "projection-start",
+              "at": 3078,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14
+            },
+            {
+              "key": "projection-end[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,null]",
+              "count": 1,
+              "first": 3080,
+              "last": 3080,
+              "phase": "projection-end",
+              "at": 3080,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,13]",
+              "count": 1,
+              "first": 3080,
+              "last": 3080,
+              "phase": "worker-post",
+              "at": 3080,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 13
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,13]",
+              "count": 1,
+              "first": 3126.89999999851,
+              "last": 3126.89999999851,
+              "phase": "worker-reply",
+              "at": 3126.89999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 13
+            },
+            {
+              "key": "worker-post[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 1,
+              "first": 3127.2000000029802,
+              "last": 3127.2000000029802,
+              "phase": "worker-post",
+              "at": 3127.2000000029802,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14
+            },
+            {
+              "key": "worker-reply[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 1,
+              "first": 3127.39999999851,
+              "last": 3127.39999999851,
+              "phase": "worker-reply",
+              "at": 3127.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14
+            },
+            {
+              "key": "reveal-check[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 9,
+              "first": 3128.39999999851,
+              "last": 3129.10000000149,
+              "phase": "reveal-check",
+              "at": 3128.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14,
+              "index": 0,
+              "current": {
+                "from": 47,
+                "to": 4143
+              }
+            },
+            {
+              "key": "presentation[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 1,
+              "first": 3128.39999999851,
+              "last": 3128.39999999851,
+              "phase": "presentation",
+              "at": 3128.39999999851,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14,
+              "index": 0,
+              "current": {
+                "from": 47,
+                "to": 4143
+              }
+            },
+            {
+              "key": "paint[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 2,
+              "first": 3128.60000000149,
+              "last": 3128.60000000149,
+              "phase": "paint",
+              "at": 3128.60000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14,
+              "index": 0,
+              "current": {
+                "from": 47,
+                "to": 4143
+              },
+              "target": {
+                "kind": "text",
+                "nodePosition": -1,
+                "from": 49,
+                "to": 4145
+              }
+            },
+            {
+              "key": "reveal-complete[\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",28,28,1,14,14]",
+              "count": 1,
+              "first": 3129.10000000149,
+              "last": 3129.10000000149,
+              "phase": "reveal-complete",
+              "at": 3129.10000000149,
+              "session": "89f5013e-2a38-438a-8b6e-f7ec036599c8",
+              "revision": 28,
+              "workerEpoch": 28,
+              "docGeneration": 1,
+              "queryGeneration": 14,
+              "requestId": 14,
+              "index": 0,
+              "current": {
+                "from": 47,
+                "to": 4143
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "at": 3002.5,
+              "visibility": "visible",
+              "focus": true
+            }
+          ],
+          "frames": {
+            "count": 301,
+            "last": 8007.89999999851,
+            "min": 11.5,
+            "max": 21.5
+          },
+          "label": "1 of 1",
+          "passed": false,
+          "started": 3002.39999999851,
+          "trusted": true,
+          "visibility": "visible",
+          "documentFocus": true,
+          "error": "Paint deadline"
+        }
+      ],
+      "pending": null,
+      "resource": {
+        "workers": 7,
+        "scans": [
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 5,
+            "requestId": 1
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048683,
+            "queryBytes": 1,
+            "requestId": 3
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048684,
+            "queryBytes": 1,
+            "requestId": 5
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048687,
+            "queryBytes": 4,
+            "requestId": 7
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048689,
+            "queryBytes": 5,
+            "requestId": 9
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1048691,
+            "queryBytes": 6,
+            "requestId": 11
+          },
+          {
+            "bytes": 1048456,
+            "envelope": 1052781,
+            "queryBytes": 4096,
+            "requestId": 13
+          }
+        ],
+        "replies": [
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 5,
+            "bytes": 333,
+            "requestId": 1
+          },
+          {
+            "kind": "result",
+            "total": 5,
+            "window": 1,
+            "bytes": 237,
+            "requestId": 2
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 1000,
+            "bytes": 23107,
+            "requestId": 3
+          },
+          {
+            "kind": "result",
+            "total": 1044238,
+            "window": 3,
+            "bytes": 271,
+            "requestId": 4
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 5
+          },
+          {
+            "kind": "result",
+            "total": 2,
+            "window": 2,
+            "bytes": 252,
+            "requestId": 6
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 7
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 238,
+            "requestId": 8
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 239,
+            "requestId": 9
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 10
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 11
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 240,
+            "requestId": 12
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 13
+          },
+          {
+            "kind": "result",
+            "total": 1,
+            "window": 1,
+            "bytes": 244,
+            "requestId": 14
+          }
+        ]
+      },
+      "phase": "ready"
+    },
+    "fixtureVariant": "production-or-explicit-builder",
+    "runtimeAssets": {
+      "fixture.cjs": "8bb890775c196f0fdf73c9a649c4056b3895464a6acd07242896d370c0e43036",
+      "scratch-validation-host-worker.js": "ca7aaa2605e329fca1aa24b51ad327b1a428793056d12b1bd8f3055171089732",
+      "scratch-editor/editor.js": "f7f62ebd16d4c499c6b4e4f972f72f630796a0ec2d93d290556e129eba0ba7b7",
+      "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+      "scratch-editor/validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+      "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+    },
+    "retainedRoot": "/tmp/insrc-scratch-host-mnV7LM",
+    "intentionalRestartCrash": false,
+    "commandTrace": [],
+    "exitCode": -1,
+    "timedOut": false,
+    "disposal": {
+      "state": "confirmed",
+      "reason": "closed"
+    },
+    "output": "8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3077.60000000149,\"last\":3077.60000000149,\"phase\":\"debounce-fired\",\"at\":3077.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-start[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3078,\"last\":3078,\"phase\":\"projection-start\",\"at\":3078,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-end[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"projection-end\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"worker-post\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3126.89999999851,\"last\":3126.89999999851,\"phase\":\"worker-reply\",\"at\":3126.89999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.2000000029802,\"last\":3127.2000000029802,\"phase\":\"worker-post\",\"at\":3127.2000000029802,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.39999999851,\"last\":3127.39999999851,\"phase\":\"worker-reply\",\"at\":3127.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"reveal-check[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":9,\"first\":3128.39999999851,\"last\":3129.10000000149,\"phase\":\"reveal-check\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"presentation[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3128.39999999851,\"last\":3128.39999999851,\"phase\":\"presentation\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"paint[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":2,\"first\":3128.60000000149,\"last\":3128.60000000149,\"phase\":\"paint\",\"at\":3128.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143},\"target\":{\"kind\":\"text\",\"nodePosition\":-1,\"from\":49,\"to\":4145}},{\"key\":\"reveal-complete[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3129.10000000149,\"last\":3129.10000000149,\"phase\":\"reveal-complete\",\"at\":3129.10000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}}],\"transitions\":[{\"at\":3002.5,\"visibility\":\"visible\",\"focus\":true}],\"frames\":{\"count\":301,\"last\":8007.89999999851,\"min\":11.5,\"max\":21.5},\"label\":\"1 of 1\",\"passed\":false,\"started\":3002.39999999851,\"trusted\":true,\"visibility\":\"visible\",\"documentFocus\":true,\"error\":\"Paint deadline\"}\n\nfalse !== true\n\n\tat measure (/tmp/insrc-scratch-host-mnV7LM/extension/out/fixture.cjs:3691:29)\n\tat async Object.run (/tmp/insrc-scratch-host-mnV7LM/extension/out/fixture.cjs:3709:7)\n"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: AssertionError [ERR_ASSERTION]: {\"cohort\":\"cold\",\"query\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"kind\":\"query\",\"total\":1,\"index\":1,\"expected\":{\"kind\":\"text\",\"selector\":\".ProseMirror > p\",\"owner\":0,\"offset\":30,\"length\":4096,\"match\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"line\":0,\"column\":30},\"phases\":[{\"key\":\"scheduled[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3002.5,\"last\":3002.5,\"phase\":\"scheduled\",\"at\":3002.5,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14,\"due\":3077.5},{\"key\":\"debounce-fired[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,27,1,14,null]\",\"count\":1,\"first\":3077.60000000149,\"last\":3077.60000000149,\"phase\":\"debounce-fired\",\"at\":3077.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":27,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-start[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3078,\"last\":3078,\"phase\":\"projection-start\",\"at\":3078,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"projection-end[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,null]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"projection-end\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3080,\"last\":3080,\"phase\":\"worker-post\",\"at\":3080,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,13]\",\"count\":1,\"first\":3126.89999999851,\"last\":3126.89999999851,\"phase\":\"worker-reply\",\"at\":3126.89999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":13},{\"key\":\"worker-post[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.2000000029802,\"last\":3127.2000000029802,\"phase\":\"worker-post\",\"at\":3127.2000000029802,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"worker-reply[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3127.39999999851,\"last\":3127.39999999851,\"phase\":\"worker-reply\",\"at\":3127.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14},{\"key\":\"reveal-check[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":9,\"first\":3128.39999999851,\"last\":3129.10000000149,\"phase\":\"reveal-check\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"presentation[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3128.39999999851,\"last\":3128.39999999851,\"phase\":\"presentation\",\"at\":3128.39999999851,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}},{\"key\":\"paint[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":2,\"first\":3128.60000000149,\"last\":3128.60000000149,\"phase\":\"paint\",\"at\":3128.60000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143},\"target\":{\"kind\":\"text\",\"nodePosition\":-1,\"from\":49,\"to\":4145}},{\"key\":\"reveal-complete[\\\"89f5013e-2a38-438a-8b6e-f7ec036599c8\\\",28,28,1,14,14]\",\"count\":1,\"first\":3129.10000000149,\"last\":3129.10000000149,\"phase\":\"reveal-complete\",\"at\":3129.10000000149,\"session\":\"89f5013e-2a38-438a-8b6e-f7ec036599c8\",\"revision\":28,\"workerEpoch\":28,\"docGeneration\":1,\"queryGeneration\":14,\"requestId\":14,\"index\":0,\"current\":{\"from\":47,\"to\":4143}}],\"transitions\":[{\"at\":3002.5,\"visibility\":\"visible\",\"focus\":true}],\"frames\":{\"count\":301,\"last\":8007.89999999851,\"min\":11.5,\"max\":21.5},\"label\":\"1 of 1\",\"passed\":false,\"started\":3002.39999999851,\"trusted\":true,\"visibility\":\"visible\",\"documentFocus\":true,\"error\":\"Paint deadline\"}\n\nfalse !== true\n\n\nfalse !== true\n"
+}

@@ -30,9 +30,11 @@ export async function run() {
   const recovery = new ScratchRecoveryStore(join(root, 'recovery'));
   const panes = new Map<string, { panel: vscode.WebviewPanel; session: string }>();
   const frames: ScratchHostToEditor[] = [], deliveredFrames: ScratchHostToEditor[] = [];
+  let chooseJournalCopy: (()=>void) | undefined;
   const incoming: {type?:string;paneSessionId?:string;rendererSessionId?:string}[] = [];
   let delay: { type: 'receipt' | 'apply' | 'apply-ack'; gate: ReturnType<typeof deferred>; hit: boolean } | undefined;
   const windowApi = new Proxy(vscode.window, { get(target, key) {
+    if(key==='showWarningMessage'&&role==='verify_idle')return (message:string,...items:string[])=>message.startsWith('Pending scratchpad edits are available.')?new Promise<string>(resolve=>{chooseJournalCopy=()=>resolve('Open recovery copy');}):target.showWarningMessage(message,...items);
     if (key !== 'registerCustomEditorProvider') return Reflect.get(target, key, target);
     return (viewType: string, provider: vscode.CustomTextEditorProvider, options: unknown) => target.registerCustomEditorProvider(viewType, { resolveCustomTextEditor: async (doc, panel, token) => {
       const webview = new Proxy(panel.webview, { get(target, key) {
@@ -85,14 +87,25 @@ export async function run() {
       }
       assert.equal(visible.probe.allTrusted,true);assert.ok(visible.probe.trustedInputs>=1);
       if(type==='idle'){assert.equal(visible.probe.validates,0,'No validation began before the idle checkpoint');assert.equal(proof.events.some(e=>e.phase==='start'),false);}
-      let pending=await recovery.list(uri.toString());
-      await until(async()=>{pending=await recovery.list(uri.toString());return pending.length===1&&pending[0]!.draft.markdown.includes(finalMarker);},'Latest native edit is durably staged before interruption');
-      const record=pending[0]!,draft=record.draft.markdown,recordBytes=Buffer.byteLength(JSON.stringify(record));
-      assert.equal(record.draft.apply,false);assert.ok(recordBytes<=SCRATCH_RECOVERY_BYTES);
+      let draft:string,recordBytes:number,journalPrefix:number|undefined;
+      if(type==='idle'){
+        let discovered=await recovery.listJournals(uri.toString());
+        await until(async()=>{discovered=await recovery.listJournals(uri.toString());return discovered.records.some(record=>record.durableThroughSeq===1)&&deliveredFrames.some(frame=>frame.type==='journal-receipt'&&frame.durableThroughSeq===1);},'Actual durable journal receipt before idle interruption');
+        assert.equal(discovered.problems.length,0);const record=discovered.records.find(record=>record.durableThroughSeq===1)!;
+        assert.equal(record.frames.length,1);assert.equal(record.header.markdown,'# Original interrupted file\n');
+        journalPrefix=record.durableThroughSeq;recordBytes=Buffer.byteLength(JSON.stringify(record));draft='# '+marker+'Original interrupted file\n';
+        assert.equal((await recovery.list(uri.toString())).length,0,'No compiled Markdown before idle');
+        visible=await observe(selector,inspect);assert.equal(visible.probe.validates,0);assert.equal(proof.events.some(event=>event.phase==='start'),false);
+      }else{
+        let pending=await recovery.list(uri.toString());
+        await until(async()=>{pending=await recovery.list(uri.toString());return pending.length===1&&pending[0]!.draft.markdown.includes(finalMarker);},'Latest native edit is durably staged before interruption');
+        const record=pending[0]!;draft=record.draft.markdown;recordBytes=Buffer.byteLength(JSON.stringify(record));
+        assert.equal(record.draft.apply,false);assert.ok(recordBytes<=SCRATCH_RECOVERY_BYTES);
+      }
       const doc=await vscode.workspace.openTextDocument(uri);assert.equal(doc.isDirty,false);assert.equal(doc.getText(),'# Original interrupted file\n');
       assert.equal(await readFile(resolved.filePath,'utf8'),'# Original interrupted file\n');
       assert.match(visible.status,/Updating|pending|recover|retained|waiting/i);assert.doesNotMatch(visible.status,/saved/i);
-      await writeFile(join(root,`${role}-manifest.json`),JSON.stringify({id:item.id,marker:finalMarker,type,source:'# Original interrupted file\n',draft}));
+      await writeFile(join(root,`${role}-manifest.json`),JSON.stringify({id:item.id,marker:finalMarker,type,source:'# Original interrupted file\n',draft,journalPrefix}));
       checks['interruptedWhileBlocked']={type,released:false,hostDisposed:false,recordBytes,bound:SCRATCH_RECOVERY_BYTES,status:visible.status,nativeDirty:false,attemptedAcks:frames.filter(f=>f.type==='apply-ack').length,deliveredAcks:deliveredFrames.filter(f=>f.type==='apply-ack').length,source:'# Original interrupted file\n',draft,probe:visible.probe,resumedWhileBusy:type!=='idle'};
       await evidence(true,{paused:true});
       await writeFile(join(root,`${role}-ready-for-restart`),'Crash before releasing the actual idle/worker boundary');
@@ -133,6 +146,15 @@ export async function run() {
       const item = JSON.parse(await readFile(join(root, `${pendingRole}-manifest.json`), 'utf8'));
       const resolved = await store.resolveScratch(item.id), uri = vscode.Uri.file(resolved.filePath);
       assert.equal(await readFile(resolved.filePath, 'utf8'), item.source);
+      if(item.journalPrefix!==undefined){
+        const before=await recovery.listJournals(uri.toString());assert.equal(before.problems.length,0);assert.equal(before.records.length,1);assert.equal(before.records[0]!.durableThroughSeq,item.journalPrefix);
+        await openWithFind(item.id);await until(()=>!!chooseJournalCopy,'Fresh host offers explicit journal recovery');
+        const doc=await vscode.workspace.openTextDocument(uri);assert.equal(doc.getText(),item.source);assert.equal(doc.isDirty,false);
+        chooseJournalCopy!();await until(()=>vscode.workspace.textDocuments.some(copy=>copy.isUntitled&&copy.getText()===item.draft),'Actual configured-worker journal recovery opens exact untitled Markdown copy');
+        assert.equal(await readFile(resolved.filePath,'utf8'),item.source);assert.equal(doc.getText(),item.source);
+        const after=await recovery.listJournals(uri.toString());assert.deepEqual(after.records.filter(record=>record.durableThroughSeq>record.header.startSeq),before.records,'Explicit recovery retains original durable journal');
+        checks['pendingCrashRecovery']={type:item.type,exactDraft:true,sourceUnchanged:true,noReplay:true,cleanCanonical:true,explicitCopy:true,journalPrefix:item.journalPrefix,source:item.source,draft:item.draft};await evidence(true);return;
+      }
       const before = await recovery.list(uri.toString()); assert.equal(before.length, 1); assert.equal(before[0]!.draft.markdown, item.draft);
       await openWithFind(item.id);
       await until(() => frames.some(f => f.type === 'recovery' && f.markdown === item.draft), 'Fresh process exposes interrupted draft');

@@ -1,0 +1,139 @@
+{
+  "previousFind": "97fbce363a4dd0760596ef6567eabc0fb7af3d82",
+  "oldCodec": "ba787735a2fbdabf16caa182b2238749b377f521",
+  "priorSources": {
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-editor-webview.ts": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-bar.ts": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-client.ts": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-view.ts": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find.ts": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
+    "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-find-code.ts": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown.ts": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
+    "ba787735a2fbdabf16caa182b2238749b377f521:vscode-plugin/src/panels/scratch-markdown-codec.ts": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42"
+  },
+  "legacyAssetSha256": "1b0d1b8b71742a6d0c5357e9e5a99dd5c63db6eb973fb46a4f2b6944e0f8246c",
+  "result": {
+    "rows": [
+      {
+        "name": "current",
+        "admitted": true,
+        "noWrite": true,
+        "reason": ""
+      },
+      {
+        "name": "rollbackFind",
+        "admitted": true,
+        "noWrite": true,
+        "reason": ""
+      },
+      {
+        "name": "oldCodec",
+        "admitted": false,
+        "noWrite": true,
+        "reason": "Markdown semantics changed during serialization. Use the text editor to edit it."
+      },
+      {
+        "name": "restored",
+        "admitted": true,
+        "noWrite": true,
+        "reason": ""
+      }
+    ],
+    "source": "Retain dirty&#x20;\n\n# Dirty\n\nrelease 😀\n",
+    "violations": [],
+    "dated": [
+      {
+        "name": "dated",
+        "source": "# Portable dated 🧪\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\nOriginal release body.\n\n## Undated\n\nLegacy body.\n",
+        "rows": [
+          {
+            "name": "current",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          },
+          {
+            "name": "rollbackFind",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          },
+          {
+            "name": "oldCodec",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          },
+          {
+            "name": "restored",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "datedEmpty",
+        "source": "# Portable empty 🧪\n\n## 2026-12-01\n\n### 2026-12-01T20:15:00.000+05:30\n\n<br />\n\n## Undated\n\nLegacy release body.\n",
+        "rows": [
+          {
+            "name": "current",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          },
+          {
+            "name": "rollbackFind",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          },
+          {
+            "name": "oldCodec",
+            "admitted": false,
+            "noWrite": true,
+            "reason": "This note contains markup without verified rich-editor preservation support. Use the text editor to edit it."
+          },
+          {
+            "name": "restored",
+            "admitted": true,
+            "noWrite": true,
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "datedSources": [
+    {
+      "name": "dated",
+      "sha256": "16eaf58738d78a0f1c6d00939b45b4f8770f3f19d2683336f917a78fd5b1cd86",
+      "oldCodec": true
+    },
+    {
+      "name": "datedEmpty",
+      "sha256": "9c7a77a2d36710fdaa22239a18827563424c20af3953ad41d00957ec09f2bed4",
+      "oldCodec": false
+    }
+  ],
+  "datedRecovery": "Complete source and unsaved draft records retain exact filenames and bytes",
+  "noteSha256": "ab94877547788a72d54d879bcb64d409e1884df0a52c1405e1ff65453357413f",
+  "recovery": [
+    {
+      "schemaVersion": 1,
+      "documentUri": "file:///home/subho/.insrc/q28094975/insrc-package-rollback-zQPxx3/note.md",
+      "windowSessionId": "rollback_window",
+      "draft": {
+        "type": "draft",
+        "paneSessionId": "rollback_pane",
+        "draftSeq": 1,
+        "editId": "edit_1",
+        "baseVersion": 1,
+        "baseDigest": "ab94877547788a72d54d879bcb64d409e1884df0a52c1405e1ff65453357413f",
+        "apply": false,
+        "markdown": "Retain dirty&#x20;\n\n# Dirty\n\nrelease 😀\n\nRetained unsaved.\n"
+      }
+    }
+  ],
+  "scope": "Browser integration rollback and restore with unchanged current serializer/proof workers; separate actual old configured-codec refusal. No installer downgrade or performance qualification."
+}

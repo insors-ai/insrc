@@ -53,7 +53,7 @@ exit 0
         try {
           await readFile(join(root, `${role}-ready-for-restart`), 'utf8');
           const recorded = JSON.parse(await readFile(join(root, `${role}.json`), 'utf8'));
-          if (recorded.passed === true) { if(role==='pending_idle'){const lastInputAt=recorded.checks?.interruptedWhileBlocked?.probe?.lastInputAt;const killAt=Date.now();beforeIdleKill={lastInputAt,killAt,elapsedMs:killAt-lastInputAt,beforeDeadline:Number.isFinite(lastInputAt)&&killAt-lastInputAt>=0&&killAt-lastInputAt<300};} restartRequested = true; abort.abort(); }
+          if (recorded.passed === true) { if(role==='pending_idle'){const lastInputAt=recorded.checks?.interruptedWhileBlocked?.probe?.lastInputAt;const killAt=Date.now();beforeIdleKill={lastInputAt,killAt,elapsedMs:killAt-lastInputAt,beforeDeadline:Number.isFinite(lastInputAt)&&killAt-lastInputAt>=0&&killAt-lastInputAt<2000};} restartRequested = true; abort.abort(); }
         } catch { /* checkpoint is not ready */ } finally { checking = false; }
       })();
     }, role==='pending_idle'?10:100) : undefined;

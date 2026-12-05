@@ -134,7 +134,11 @@ export async function run() {
     pane=await open(note.id);await select(pane);await sendClick(pane);await until(()=>!!chatPanel,'Delayed-ready chat opened');chatPanel!.dispose();await until(()=>!chatPanel,'Delayed chat disposed');
     await until(()=>frames.some(m=>m.type==='selection-result'&&!m.sent),'Disposed chat reports failed Send');const retained=await observe(`${pane} .scratch-retained-selection`, 'return {value:el.value,hidden:el.hidden};');assert.equal(retained.value,editableSelection.text);assert.equal(retained.hidden,false);assert.equal(submitted,0);checks['disposedChatSendRetainsCapture']=true;holdChatReady=false;
     // Real OS clipboard paste and Chromium file-drop in the native webview.
+    pane=await open(note.id); // Restore the exact native editor after the disposed chat.
+    await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'ArrowLeft'}],afterInputExpression:'return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));'}); // Collapse the retained selection so its formatting toolbar does not cover the heading.
     await observe(pane, "window.__scratchNativeEvents=[];for(const type of ['paste','drop'])document.addEventListener(type,e=>window.__scratchNativeEvents.push({type, trusted:e.isTrusted, files:(e.clipboardData??e.dataTransfer)?.files.length??0}),true);return true;");
+    await act(`${pane} .ProseMirror h1`,{expression:"el.scrollIntoView({block:'center'});return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))));"});
+    checks['imagePasteInputPrecondition']=await observe(`${pane} .ProseMirror h1`,"const r=el.getBoundingClientRect(),port=el.closest('.scratch-content');return {heading:r.toJSON(),port:port?.getBoundingClientRect().toJSON(),scrollTop:port?.scrollTop,atPoint:document.elementFromPoint(r.left+8,r.top+r.height/2)?.outerHTML.slice(0,300),active:document.activeElement?.outerHTML.slice(0,180)};");
     await act(`${pane} .ProseMirror h1`,{click:true});await clipboardData('image/png',png);await act(`${pane} .ProseMirror`,{keys:[{key:'v',ctrl:true}]});
     const doc=await vscode.workspace.openTextDocument(uri);await until(()=>doc.getText().includes('assets/'),'Real image paste produced portable source');
     const imageCount=()=> (doc.getText().match(/assets\//g)??[]).length;const afterPaste=imageCount();checks['realImagePaste']=true;
@@ -145,8 +149,11 @@ export async function run() {
     const linkNote=await store.createScratch('Link input paste','# Link input\n\n[Before](https://old.test)\n'),linkPath=await store.resolveScratch(linkNote.id),linkUri=vscode.Uri.file(linkPath.filePath);
     const linkPane=await open(linkNote.id),linkDoc=await vscode.workspace.openTextDocument(linkUri);
     await act(`${linkPane} .ProseMirror h1`,{click:true,keys:[{key:'End'}],text:' prior edit'});await until(()=>linkDoc.getText().includes('prior edit'),'Link note has an undoable document edit');const linkBefore=linkDoc.getText();
-    const openLink=async()=>{await act(`${linkPane} .ProseMirror a`,{click:true});await act(`${linkPane} .ProseMirror a`,{hover:true});await act(`${linkPane} .milkdown-link-preview .link-edit-button`,{click:true});};
-    const pasteLink=async()=>{await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'a',ctrl:true}]});await clipboardData('text/plain',Buffer.from('https://new.test'));await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'v',ctrl:true}]});await until(async()=>(await observe(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Native clipboard URL fills the link field');assert.equal(linkDoc.getText(),linkBefore);};
+    const openLink=async()=>{await act(`${linkPane} .ProseMirror a`,{click:true});await act(`${linkPane} .ProseMirror a`,{hover:true});
+      await until(async()=>{const visible=await observe(`${linkPane} .milkdown-link-preview .link-edit-button`,"const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {visible:r.width>0&&r.height>0&&(hit===el||el.contains(hit)),rect:r.toJSON(),hit:hit?.outerHTML.slice(0,240),preview:el.closest('.milkdown-link-preview')?.outerHTML.slice(0,240)};");checks['linkPreviewInputPrecondition']=visible;return visible.visible;},'Actual visible link editor button after hover');
+      await act(`${linkPane} .milkdown-link-preview .link-edit-button`,{mode:'observe',expression:'return true;',screenshot:join(root,'link-preview.png')});
+      await act(`${linkPane} .milkdown-link-preview .link-edit-button`,{click:true});};
+    const pasteLink=async()=>{await act(`${linkPane} .milkdown-link-edit input`,{click:true,keys:[{key:'a',ctrl:true}]});await clipboardData('text/plain',Buffer.from('https://new.test'));await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'v',ctrl:true}]});await until(async()=>(await observe(`${linkPane} .milkdown-link-edit input`)).value==='https://new.test','Native clipboard URL fills the link field');assert.equal(linkDoc.getText(),linkBefore);await act(`${linkPane} .milkdown-link-edit input`,{mode:'observe',expression:'return true;',screenshot:join(root,'link-edit.png')});};
     await openLink();await pasteLink();
     await act(`${linkPane} .milkdown-link-edit input`,{keys:[{key:'z',ctrl:true}]});await new Promise(r=>setTimeout(r,500));assert.equal(linkDoc.getText(),linkBefore,'Textbox Undo cannot undo the prior document edit');
     const textboxAfterUndo=(await observe(`${linkPane} .milkdown-link-edit input`)).value;
@@ -171,9 +178,13 @@ export async function run() {
     try{
       recovery.retain=async()=>{throw Object.assign(new Error('fixture recovery disk full'),{code:'ENOSPC'});};
       await act(`${failurePane} .ProseMirror h1`,{click:true,keys:[{key:'End'}],text:' local draft'});
-      await until(async()=>{const field=await observe(`${failurePane} .scratch-retained-draft`);return !field.hidden&&String(field.value).includes('local draft');},'Native recovery failure exposes full raw Markdown');
+      await until(async()=>await observe(`${failurePane} [aria-label="Reconstruct pending Markdown for copying"]`,'return !el.hidden&&!el.disabled;'),'Native retention failure offers explicit pending recovery');
+      const beforeCopy=await recovery.listJournals(failureUri.toString());assert.equal(beforeCopy.problems.length,0);assert.ok(beforeCopy.records.some(record=>record.frames.length>0));
+      await act(`${failurePane} [aria-label="Reconstruct pending Markdown for copying"]`,{click:true});
+      await until(async()=>{const field=await observe(`${failurePane} .scratch-retained-draft`);return !field.hidden&&String(field.value).includes('local draft');},'Explicit configured recovery reconstructs full raw Markdown');
+      assert.deepEqual((await recovery.listJournals(failureUri.toString())).records,beforeCopy.records,'Explicit local copy preserves durable journal');
       const raw=await observe(`${failurePane} .scratch-retained-draft`, 'return {value:el.value,readonly:el.readOnly,visible:!el.hidden};');
-      assert.equal(raw.readonly,true);assert.equal(raw.visible,true);const pendingDraft=incoming.findLast(m=>m.type==='draft'&&failurePane.includes(m.paneSessionId));assert.ok(pendingDraft);assert.equal(raw.value,pendingDraft.markdown);assert.match(raw.value,/\*\*Markdown.*\*\*/);assert.ok(raw.value.includes('local draft'));
+      assert.equal(raw.readonly,true);assert.equal(raw.visible,true);const pendingDraft=incoming.findLast(m=>m.type==='journal-draft'&&failurePane.includes(m.paneSessionId))?.draft;assert.ok(pendingDraft);assert.equal(raw.value,pendingDraft.markdown);assert.match(raw.value,/\*\*Markdown.*\*\*/);assert.ok(raw.value.includes('local draft'));
       assert.equal((await observe(`${failurePane} [aria-label="Open this file in the text editor"]`, 'return el.disabled;')),true);
       await act(`${failurePane} [aria-label="Open this file in the text editor"]`,{click:true});
       assert.equal(failureDoc.getText(),failureSource);assert.equal(await readFile(failurePath.filePath,'utf8'),failureSource);assert.equal((await recovery.list(failureUri.toString())).length,0);
@@ -189,7 +200,7 @@ export async function run() {
         assert.ok([...documents.values()].some(p=>p.uri===failureUri.toString()));
         checks['failedRecoveryDeleteCancelled']={realBrowseClick:true,injectedENOSPC:true,sourceUnchanged:true,rawMarkdownRetained:true,paneRetained:true};
       }
-      checks['failedRecoveryFallback']={injectedENOSPC:true,canonicalUnchanged:true,recoveryEmpty:true,richPaneRetained:true,fallbackDisabled:true,copyIncludesMarkdown:true};
+      checks['failedRecoveryFallback']={injectedENOSPC:true,canonicalUnchanged:true,recoveryEmpty:true,richPaneRetained:true,fallbackDisabled:true,copyIncludesMarkdown:true,explicitReconstruction:true,durableJournalRetained:true};
     }finally{recovery.retain=originalRetain;}
 
     pane=await open(note.id);

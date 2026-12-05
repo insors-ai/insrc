@@ -18,8 +18,8 @@ export const scratchListBootstrap = String.raw`
  input.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();input.value='';changed(true);}});
  clear.addEventListener('click',()=>{input.value='';input.focus();changed(true);});
  retry.addEventListener('click',()=>{if(!active){search();return;}loading();send({type:'scratch-retry',requestId:active,queryGeneration:version});});
- function focusKey(){const el=document.activeElement;return el&&cards.contains(el)?{id:el.getAttribute('data-id'),role:el.classList.contains('scratch-delete')?'scratch-delete':'scratch-open'}:null;}
- function restore(key){if(!key)return;const found=[...cards.querySelectorAll('.'+key.role)].find(el=>el.getAttribute('data-id')===key.id);if(found)found.focus();else input.focus();}
+ function focusKey(){const el=document.activeElement;return document.hasFocus()&&el&&cards.contains(el)?{id:el.getAttribute('data-id'),role:el.classList.contains('scratch-delete')?'scratch-delete':'scratch-open'}:null;}
+ function restore(key){if(!key||!document.hasFocus())return;const found=[...cards.querySelectorAll('.'+key.role)].find(el=>el.getAttribute('data-id')===key.id);if(found)found.focus();else input.focus();}
  cards.addEventListener('click',event=>{
   const button=event.target.closest('button');if(!button||!cards.contains(button)||button.disabled||!active)return;
   const id=button.getAttribute('data-id');if(!id)return;
@@ -44,7 +44,7 @@ export const scratchListBootstrap = String.raw`
    if(typeof m.id!=='string'||!['deleted','cancelled','error'].includes(m.outcome)||typeof m.message!=='string'||countBytes(m.message)>1024)return;
    pending.delete(m.id);enable();notice.textContent=m.message;
    if(m.outcome==='deleted'){if(!Number.isSafeInteger(m.viewRevision))return;viewRevision=Math.max(viewRevision,m.viewRevision);const key=focusKey();[...cards.querySelectorAll('.scratch-card')].filter(card=>card.getAttribute('data-id')===m.id).forEach(card=>card.remove());restore(key);}
-   else if(m.outcome==='cancelled'){const button=[...cards.querySelectorAll('.scratch-delete')].find(el=>el.getAttribute('data-id')===m.id);if(button&&(document.activeElement===document.body||document.activeElement===button||cards.contains(document.activeElement)&&document.activeElement.getAttribute('data-id')===m.id))button.focus();}
+   else if(m.outcome==='cancelled'){const button=[...cards.querySelectorAll('.scratch-delete')].find(el=>el.getAttribute('data-id')===m.id);if(document.hasFocus()&&button&&(document.activeElement===document.body||document.activeElement===button||cards.contains(document.activeElement)&&document.activeElement.getAttribute('data-id')===m.id))button.focus();}
   }
  });
  send({type:'scratch-list-ready'});search();

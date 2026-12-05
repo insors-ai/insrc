@@ -21,7 +21,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   const owner=selector.startsWith(pane)?pane:selector,fence=fences.get(owner);
   const read=await act(selector,{mode:'observe',...(fence?{contextFence:fence}:{}),expression});fences.set(owner,read.contextFence);return read.value;
  };
- const inspect=()=>observe(pane,`return {phase:el.querySelector('.scratch-find-bar').dataset.phase,count:el.querySelector('.scratch-find-status').textContent,query:el.querySelector('.scratch-find-bar input').value,focus:document.activeElement===el.querySelector('.scratch-find-bar input'),editable:el.querySelector('.ProseMirror').getAttribute('contenteditable'),ready:!el.querySelector('[aria-label="Find in note"]').disabled,text:el.querySelector('.ProseMirror').textContent.slice(0,120),marks:el.querySelectorAll('.scratch-find-current').length,cm:!!el.querySelector('.cm-editor')};`);
+ const inspect=()=>observe(pane,`return {phase:el.querySelector('.scratch-find-bar').dataset.phase,count:el.querySelector('.scratch-find-status').textContent,query:el.querySelector('.scratch-find-bar input').value,focus:document.activeElement===el.querySelector('.scratch-find-bar input'),editable:el.querySelector('.ProseMirror').getAttribute('contenteditable'),ready:!el.querySelector('.scratch-find-bar input:not(:disabled)').disabled,text:el.querySelector('.ProseMirror').textContent.slice(0,120),marks:el.querySelectorAll('.scratch-find-current').length,cm:!!el.querySelector('.cm-editor')};`);
  if((await inspect()).editable==='true')await act(`${pane} [aria-label="Lock scratchpad"]`,{click:true});await until(async()=>(await inspect()).editable==='false','Find note initially locked');
  await until(async()=>(await inspect()).ready,'Native Find renderer initialized');
  const initialVersion=document.version,baseline=incoming.length,initiallyLazy=!(await inspect()).cm;
@@ -43,7 +43,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   // Source caret is at the folded header, so the first following match is code.
   await until(async()=>(await observe(`${pane} .cm-content`)).text.includes('release')&&!await observe(`${pane} .cm-content`,'return !!el.querySelector(".cm-foldPlaceholder");'),'Both native folds unfold through Find');
   await act(query,{keys:[{key:'Escape'}]});const focusRestored=await observe(`${pane} .cm-content`,'return document.activeElement===el;');assert.equal(focusRestored,true);
-  await act(`${pane} [aria-label="Find in note"]`,{click:true});await count('3 of 5');await set('release');await count('3 of 5');
+  await act(`${pane} .scratch-find-bar input:not(:disabled)`,{click:true});await count('3 of 5');await set('release');await count('3 of 5');
   await set('alpha');await count('1 of 1');const historyStart=incoming.length;
   await act(query,{keys:[{key:'z',ctrl:true}]});await until(async()=>(await inspect()).query==='release','Native query Undo');
   await act(query,{keys:[{key:'y',ctrl:true}]});await until(async()=>(await inspect()).query==='alpha','Native query Redo');await count('1 of 1');assert.equal(incoming.slice(historyStart).some(m=>m.type==='undo'||m.type==='redo'),false);
@@ -51,7 +51,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   await act(query,{keys:[{key:'a',ctrl:true}],imeText:'release'});await act(query,{keys:[{key:'Enter'},{key:'Escape'},{key:'ArrowDown'}]});await tick(150);const held=await inspect();assert.equal(held.count,'1 of 1');assert.equal(await observe(pane,'return globalThis.__scratchFindNativeProbe.scans.length;'),beforeIme);
   await act(query,{text:'release'});await until(async()=>(await inspect()).count.endsWith(' of 5'),'Native composition commit');
   assert.equal(document.getText(),source);assert.equal(document.version,initialVersion);assert.equal(document.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
-  assert.equal(incoming.slice(baseline).some(m=>['draft','validate-draft','save','undo','redo','send-selection'].includes(m.type)),false,'Find-only native operations have no document actions');
+  assert.equal(incoming.slice(baseline).some(m=>['draft','journal-frame','journal-draft','validate-draft','save','undo','redo','send-selection'].includes(m.type)),false,'Find-only native operations have no document actions');
   await act(`${pane} .scratch-lock-toggle`,{click:true});await until(async()=>(await inspect()).editable==='true','Native editable Find');
   const proofStart=proof.events.length;proof.hold();const saveBefore=incoming.filter(m=>m.type==='save').length;
   await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'End'}],text:' live-only release'});
@@ -80,7 +80,7 @@ export async function nativeFindChecks(deps:{store:ReturnType<typeof createScrat
   await act(`${pane} .ProseMirror p`,{click:true,keys:[{key:'Home'},{key:'End',shift:true}]});
   const selected=await observe(pane,'return getSelection().toString();');assert.ok(selected.includes('release'));
   await act(`${pane} .scratch-selection-send`,{click:true});await until(()=>incoming.some(m=>m.type==='send-selection'&&pane.includes(m.paneSessionId)),'Native explicit Send captured');
-  deps.reveal(pane);await act(`${pane} [aria-label="Find in note"]`,{click:true});deps.releaseSend();
+  deps.reveal(pane);await act(`${pane} .scratch-find-bar input:not(:disabled)`,{click:true});deps.releaseSend();
   await until(async()=>(await observe('#insrc-input')).value===selected,'Pending explicit Send survives Find activation');assert.equal(deps.submitted(),0);
   deps.reveal(pane);await act(`${pane} [aria-label="Lock scratchpad"]`,{click:true});await until(async()=>(await inspect()).editable==='false','Native Find lock preserves source');assert.equal(document.getText(),saved);assert.equal(await readFile(resolved.filePath,'utf8'),saved);
   await act(query,{click:true,keys:[{key:'Escape'}]});

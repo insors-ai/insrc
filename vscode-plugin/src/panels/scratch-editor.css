@@ -33,6 +33,13 @@ body { margin: 0; background: var(--vscode-editor-background); color: var(--vsco
 .scratch-pane .milkdown .ProseMirror h1 { font-size: 20px; }
 .scratch-pane .milkdown .ProseMirror h2 { font-size: 16px; }
 .scratch-pane .milkdown .ProseMirror :is(h3,h4,h5,h6) { font-size: 14px; }
+/* Crepe's fixed-width URL display otherwise clips Edit in narrow panes. */
+.scratch-pane :is(.milkdown-link-preview, .milkdown-link-edit) { max-width: calc(100% - 16px); }
+.scratch-pane .milkdown-link-preview > .link-preview,
+.scratch-pane .milkdown-link-edit > .link-edit { box-sizing: border-box; width: 100%; }
+.scratch-pane .milkdown-link-preview > .link-preview > .link-display,
+.scratch-pane .milkdown-link-edit > .link-edit > .input-area { width: auto; min-width: 0; flex: 1 1 0; }
+.scratch-pane :is(.link-preview, .link-edit) > .button { flex: none; }
 .scratch-date-source { display: none !important; }
 .scratch-date-label { user-select: text; -webkit-user-select: text; }
 .scratch-pane > nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 6px; background: var(--vscode-editor-background, #fff); border-bottom: 1px solid var(--vscode-panel-border, #888); }

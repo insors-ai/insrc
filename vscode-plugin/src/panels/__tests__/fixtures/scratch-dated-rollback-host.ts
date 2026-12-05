@@ -47,7 +47,10 @@ export async function run() {
   }
   assert.equal(document.getText(),source);assert.equal(document.isDirty,false);assert.equal(await readFile(resolved.filePath,'utf8'),source);
   const after=Object.fromEntries(await Promise.all((await readdir(recoveryRoot)).map(async name=>[name,(await readFile(join(recoveryRoot,name))).toString('base64')])));
-  assert.deepEqual(after,state.recoveryBytes,'Exact durable draft filenames and bytes survive real editor transition');
+  for(const [name,bytes]of Object.entries(state.recoveryBytes))assert.equal(after[name],bytes,'Exact original durable recovery bytes: '+name);
+  const journals=await recovery.listJournals(uri.toString());assert.equal(journals.problems.length,0);
+  assert.ok(journals.records.every(record=>record.frames.length===0&&record.durableThroughSeq===record.header.startSeq&&record.header.markdown===source),'Restore adds only clean canonical journal bases');
+  for(const name of Object.keys(after).filter(name=>!Object.hasOwn(state.recoveryBytes,name))){const base=JSON.parse(Buffer.from(after[name]!,'base64').toString('utf8'));assert.equal(base.schemaVersion,2);assert.equal(base.type,'journal-open');assert.equal(base.startSeq,0);assert.equal(base.markdown,source);assert.equal(base.documentUri,uri.toString());}
   const records=await recovery.list(uri.toString());assert.equal(records.length,1);assert.equal(records[0]!.draft.markdown,draft);
   await writeFile(join(root,role+'.json'),JSON.stringify({passed:true,vscode:vscode.version,role,actualTextFallback:role==='old-fallback',currentRichRestore:role==='restored',sameSource:true,completeDraft:true,exactRecoveryBytes:true,sourceSha256:hash(source),draftSha256:hash(draft),warnings,messages},null,2));
  }catch(error){await writeFile(join(root,role+'.json'),JSON.stringify({passed:false,error:String(error),stack:error instanceof Error?error.stack:undefined,warnings},null,2));throw error;}

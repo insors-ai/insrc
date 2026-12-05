@@ -69,16 +69,27 @@ export function createFindSampleObserver(pane: HTMLElement, performanceState: an
       if (!element || expected.kind !== 'text' && paint.target.from !== expected.offset) return false;
       const range = rangeAt(element, from, from + expected.length);
       if (!range || range.toString() !== expected.match) return false;
+      const portNode=pane.querySelector<HTMLElement>('.scratch-content'),box=portNode?.getBoundingClientRect();
+      const sx=portNode&&box?box.width/(portNode.offsetWidth||1):1,sy=portNode&&box?box.height/(portNode.offsetHeight||1):1;
+      const port=portNode&&box?new DOMRect(box.left+portNode.clientLeft*sx,box.top+portNode.clientTop*sy,portNode.clientWidth*sx,portNode.clientHeight*sy):undefined;
       const controls = [...pane.querySelectorAll<HTMLElement>(':scope>nav,:scope>.scratch-find-bar')].filter(control => !control.hidden);
-      const top = Math.max(0, ...controls.map(control => control.getBoundingClientRect().bottom));
-      const rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0 && rect.bottom >= 0 && rect.top <= innerHeight && rect.right >= 0 && rect.left <= innerWidth);
-      if (!rects.some(rect => rect.top >= top && rect.bottom <= innerHeight)) return false;
+      const top = port?.top ?? Math.max(0, ...controls.map(control => control.getBoundingClientRect().bottom));
+      const bottom = port?.bottom ?? innerHeight;
+      const rawRects = [...range.getClientRects()];
+      if (!rawRects.some(rect => rect.width>0&&rect.height>0&&rect.top>=top&&rect.bottom<=bottom&&rect.right>(port?.left??0)&&rect.left<(port?.right??innerWidth))) return false;
+      // Long occurrences can span beyond the inner port. Compare their exact
+      // visible intersections with paint; the footer must not count as paint.
+      const rects = rawRects.map(rect => {
+        const left=Math.max(rect.left,port?.left??0),right=Math.min(rect.right,port?.right??innerWidth);
+        const y=Math.max(rect.top,top),end=Math.min(rect.bottom,bottom);
+        return new DOMRect(left,y,Math.max(0,right-left),Math.max(0,end-y));
+      }).filter(rect=>rect.width>0&&rect.height>0);
       const markers = [...pane.querySelectorAll(expected.kind === 'code' ? '.cm-content .scratch-find-current' : expected.kind === 'caption' ? '.scratch-find-caption.scratch-find-current' : '.scratch-find-prose.scratch-find-current')];
       const actual = markers.flatMap(marker => [...marker.getClientRects()]).filter(rect => rect.width > 0 && rect.height > 0);
       // PM may expose both an inline wrapper box and its text box for the
       // same occurrence (one pixel of line metrics differs). Require mutual
       // geometry coverage; duplicate boxes cannot make a different match pass.
-      const same = (rect: DOMRect, marker: DOMRect): boolean => ['left', 'top', 'width', 'height']
+      const same = (rect: DOMRect, marker: DOMRect): boolean => ['left', 'top', 'right', 'bottom']
         .every(key => Math.abs((rect[key as keyof DOMRect] as number) - (marker[key as keyof DOMRect] as number)) <= 1);
       if (!rects.every(rect => actual.some(marker => same(rect, marker))) || !actual.every(marker => rects.some(rect => same(rect, marker)))) return false;
       row.paintIdentity = { session: paint.session, revision: paint.revision, workerEpoch: paint.workerEpoch,

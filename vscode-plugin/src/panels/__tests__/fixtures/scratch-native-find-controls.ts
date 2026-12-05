@@ -5,7 +5,7 @@ export async function activateNativeFind(port:number,query='Original',pane='.scr
  let contextFence:string|undefined;
  const observe=async(selector:string,expression:string)=>{const read=await nativeBrowserAction(port,selector,{mode:'observe',...(contextFence?{contextFence}:{}),expression});contextFence=read.contextFence;return read.value;};
  const before=await observe(`${pane} .scratch-find-bar input`,'return el.value;');
- await nativeBrowserAction(port,`${pane} [aria-label="Find in note"]`,{click:true});
+ await nativeBrowserAction(port,`${pane} .scratch-find-bar input:not(:disabled)`,{click:true});
  await nativeBrowserAction(port,`${pane} .scratch-find-bar input`,{keys:[{key:'a',ctrl:true}],text:query});
  const end=Date.now()+18000;
  while(true){

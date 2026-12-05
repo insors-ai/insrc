@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: ordinary startup and committed update promotion both start background services after serving
+ok 1 - ordinary startup and committed update promotion both start background services after serving
+  ---
+  duration_ms: 0.967691
+  type: 'test'
+  ...
+# Subtest: a scoped discovery fault preserves healthy normal cleanup and global binding failure blocks it
+ok 2 - a scoped discovery fault preserves healthy normal cleanup and global binding failure blocks it
+  ---
+  duration_ms: 476.712509
+  type: 'test'
+  ...
+# [10:26:36] [33mWARN[39m: [36m[managed-temp-sweep] Managed temp sweep worker failed[39m
+#     [35mmodule[39m: "managed-temp-sweep"
+#     err: "Managed temp sweep worker exited with code 1 before reporting"
+# Subtest: a same-process replacement waits for the prior actor and recovers the lost claim result
+ok 3 - a same-process replacement waits for the prior actor and recovers the lost claim result
+  ---
+  duration_ms: 903.175322
+  type: 'test'
+  ...
+# Subtest: unwritable control storage records a blocked attempt before fresh claims
+ok 4 - unwritable control storage records a blocked attempt before fresh claims
+  ---
+  duration_ms: 369.243156
+  type: 'test'
+  ...
+# Subtest: completed scope passes alternate first priority across authority restart
+ok 5 - completed scope passes alternate first priority across authority restart
+  ---
+  duration_ms: 464.888416
+  type: 'test'
+  ...
+# Subtest: wide scope pages replay after invalid or unacknowledged cursors and find registered entries after restart
+ok 6 - wide scope pages replay after invalid or unacknowledged cursors and find registered entries after restart
+  ---
+  duration_ms: 885.570322
+  type: 'test'
+  ...
+# Subtest: a full pressure checkpoint does not stop registered discovery later in the same page
+ok 7 - a full pressure checkpoint does not stop registered discovery later in the same page
+  ---
+  duration_ms: 454.192063
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3985.707617

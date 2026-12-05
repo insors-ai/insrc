@@ -88,3 +88,43 @@ The remover publishes the journal before its manifest for new single-pass claims
 The sweep examines bounded pages of both the retirement queue and legacy journals. Each scan keeps a separate control-directory position and verifies its next-name witness after restart. These positions are independent of payload discovery and provide no retirement authority.
 
 Host integration exercises marker-write quota faults, interruption before authority commit and during retirement, both interrupted journal and manifest write orders, cursor continuation, and foreign record preservation. The release VM interrupts retirement, rebinds the same virtio ext4 disk under a different Linux device number, and verifies that its UUID-bound scope can finish retirement. An ambiguous batch still retains its recovery evidence. [Focused regressions](/tmp/.insrc/t5-handoff-host-FGb0RG2R.tap) · [Ext4 device renumbering test](/tmp/.insrc/t5-device-renumber-fC4YbOP1.tap)
+
+
+## T6 APFS foundations — incomplete, 2026-12-05
+
+T6 remains open. These results qualify observation and supporting primitives on a development VM; they do not qualify destructive APFS cleanup, authority settlement or production enablement. No T6 passing task result has been recorded. `ManagedTempRemoval.available`, actor drain and recovery still refuse Darwin, and the Darwin native helper returns status 7 for destructive modes.
+
+The guest runs macOS 15.8.3 (24H241), x86-64, with development Node 22.22.1 and Xcode Command Line Tools. The repository's installed runtime policy currently enables Darwin arm64 and disables Darwin x64. This development evidence does not change that policy or qualify an installed Intel release.
+
+The source baseline is `9073664e0dd613c6c15b6dde777567ba469f0a93`, plus the working-tree source recorded in [source hashes](./evidence/t6-apfs-foundations-2026-12-05/source-hashes.json). The guest test also records the digest of its compiled inputs and bundled TypeScript, native binary hashes, boot identity, APFS volume/container UUIDs, mount identity and disposable fixture paths. The Linux coordinator builds and typechecks the project once; native C and the bundled driver run on the guest's real APFS kernel.
+
+[Coordinator results](./evidence/t6-apfs-foundations-2026-12-05/results.json) record 59 passing cases across six selected files, with no failed or skipped cases. The [native guest log](./evidence/t6-apfs-foundations-2026-12-05/managed-temp-apfs-guest.test.ts.tap) covers:
+
+- A 2 GiB disposable container, a 64,000,000-byte quota scope and a sibling filler volume. Healthy usage is normal; filling the scope reports quota pressure with container space remaining; filling its sibling reports container pressure with scope quota headroom; removing the filler restores normal. The native volume identity is checked around telemetry. Pure tests separately verify the strict greater-than-85-percent threshold, sibling reserves, missing counters and identity substitution.
+- Same-user process incarnation and comparable boot-scoped clocks, using the existing Darwin lifecycle helper. Host lifecycle tests additionally check platform refusal; their pass count does not mean all Darwin lifecycle paths ran on Linux.
+- Descriptor-relative control publication, non-overwrite, symlink refusal, replacement-file refusal, queue creation and retirement through the original held directory after a pathname substitution. Original and substitute sentinel files are checked exactly.
+- Two separate Node processes enumerate 5,000 APFS names in pages of 4,096 and 904, including a Unicode name exceeding 255 UTF-8 bytes. The combined set has 5,000 unique names; corrupt cursors reset and changed generations cannot be acknowledged.
+- Non-forced unmount refuses a retained writable file, directory or writable mapping whose original file descriptor has closed. After references drain, a private mount handoff preserves the original volume. A root-private parent blocks ordinary writer access; competing mounts and unprivileged forced unmount fail. A nested foreign mount is refused, with both payloads preserved. These are boundary experiments, not tests of a finished broker or actor.
+
+Darwin `telldir` indexes a stream-local libc table. A failed prototype also established that `getattrlistbulk` maintains its own per-open offset: a nonzero `lseek` does not restore its iteration. The tested cursor instead records a `readdir` kernel buffer base, bounded entry index, generation and next-name witness. A mismatched continuation resets safely. [Apple libc implementation](https://github.com/apple-oss-distributions/Libc/blob/main/gen/FreeBSD/telldir.c), [Apple kernel bulk attribute implementation](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_attrlist.c).
+
+To reproduce using an explicitly selected root-capable macOS QEMU guest agent, with the guest account `subho`, development Node at the given path and disposable disk-image capacity:
+
+```bash
+PATH=/home/subho/.local/opt/node-v22.22.1-linux-x64/bin:$PATH \
+INSRC_MANAGED_TEMP_APFS_GUEST_AGENT=/D/libvirt/images/macos-sequoia/macos-sequoia-agent.sock \
+npm test -- src/daemon/__tests__/managed-temp-apfs-guest.test.ts \
+  src/shared/__tests__/managed-temp-apfs.test.ts \
+  src/shared/__tests__/managed-temp-ownership.test.ts \
+  src/shared/__tests__/darwin-lifecycle.test.ts \
+  src/daemon/__tests__/managed-temp-removal.test.ts \
+  src/daemon/__tests__/managed-temp-sweep.test.ts
+```
+
+The fixture uses fresh disk images and external control state and detaches its images on normal completion. A guest guardian bounds and drains its shell process group on timeout. It preserves images and control evidence for inspection; it does not touch daemon databases. Guest-agent access is explicitly selected because the fixture runs native mount operations as root.
+
+Remaining before T6 acceptance: persistent APFS scope/volume/quota binding; descriptor-relative candidate/subtree scans; qualified broker provisioning and writer exclusion throughout mutation; bounded actor progress and exact receipts; interruption/drain/recovery/settlement/retirement through the original authority claim; and end-to-end native evidence for the supported deployment. Admission must also handle APFS case aliases (or positively require a case-sensitive dedicated volume) so lexical overlap checks cannot authorize conflicting paths. Keep mutation disabled until all of these pass.
+
+The additional [policy/stability run](./evidence/t6-apfs-foundations-2026-12-05/policy-stability-results.json) passed 12 cases with no skips or failures, bringing the focused checks to 71 passing cases.
+
+Candidate packaging verification separately exposed a pre-existing `ERR_FS_CP_EEXIST` in its fixture's duplicate `scripts/source-selection-env.sh`; issue `56d12aaaf9957c6e` records that defect. The packaging suite has not passed in this checkpoint. Its failure predates the added Darwin helper fixture.

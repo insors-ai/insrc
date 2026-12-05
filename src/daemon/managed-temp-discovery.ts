@@ -13,14 +13,14 @@ import type { ManagedTempVolumeSample } from './managed-temp-policy.js';
 const execute = promisify(execFile);
 const defaultBinary = fileURLToPath(new URL('../../out/bin/insrc-managed-temp-removal', import.meta.url));
 const generation = z.string().max(320).regex(/^-?\d+(?::-?\d+){9}$/);
-const encodedName = z.string().max(510).regex(/^(?:[a-f0-9]{2})+$/);
+const encodedName = z.string().max(2046).regex(/^(?:[a-f0-9]{2})+$/);
 const cursor = z.object({
   version: z.literal(1), boot: z.string().uuid(), generation,
-  position: z.string().regex(/^[1-9]\d{0,18}$/), witness: encodedName,
+  position: z.string().regex(/^(?:[1-9]\d{0,18}|apfs:(?:0|[1-9]\d{0,18}):(?:0|[1-9]\d{0,3}))$/), witness: encodedName,
   partial: z.boolean().optional(),
 }).strict();
 const scopeKey = z.string().regex(/^(?:[a-f0-9]{64}|daemon-[a-f0-9-]{36})$/);
-const stateLimit = 2048;
+const stateLimit = 4096;
 const pageLimit = 4096;
 type Cursor = z.infer<typeof cursor>;
 type Volume = Pick<ManagedTempVolumeSample, 'device' | 'mount'>;
@@ -78,7 +78,7 @@ export async function readManagedRootPage(
     mode === 'payload' ? 'root-page' : 'retirement-page', scope.root, volume.device, volume.mount,
     position?.generation ?? '-', position?.position ?? '-', position?.witness ?? '-',
     ...(pageSize === pageLimit ? [] : [String(pageSize)]),
-  ], { env: {}, timeout: 10_000, maxBuffer: 3 * 1024 * 1024 });
+  ], { env: {}, timeout: 10_000, maxBuffer: 9 * 1024 * 1024 });
   const { stdout } = await read(prior).catch((error: { code?: number | string }) => {
     if (prior === undefined || error.code !== 22) throw error;
     discarded = true;

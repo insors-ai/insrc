@@ -5,16 +5,29 @@
 #endif
 
 enum { DISCOVERY_PAGE = 4096, DISCOVERY_GENERATION = 320, DISCOVERY_STALE = 22 };
+#if defined(__APPLE__)
+enum { DISCOVERY_NAME_BYTES = 1023 };
+#else
+enum { DISCOVERY_NAME_BYTES = 255 };
+#endif
+enum { DISCOVERY_ENCODED = DISCOVERY_NAME_BYTES * 2 + 1 };
 
 static int directory_generation(int fd, uint64_t device, char out[DISCOVERY_GENERATION], int *seekable) {
  struct stat info;
  if (!same_mount(fd) || fstat(fd, &info) < 0 || !S_ISDIR(info.st_mode)
   || info.st_uid != getuid() || (info.st_mode & 077) || (uint64_t)info.st_dev != device) return 0;
- struct statx identity = {0};
  uint64_t unique = 0;
+#if defined(__APPLE__)
+ struct statfs volume;
+ if (fstatfs(fd, &volume) < 0) return 0;
+ if (!strcmp(volume.f_fstypename, "apfs") && !(volume.f_flags & MNT_IGNORE_OWNERSHIP)) unique = expected_mount;
+ if (seekable) *seekable = unique != 0;
+#else
+ struct statx identity = {0};
  if (statx(fd, "", AT_EMPTY_PATH, STATX_MNT_ID_UNIQUE, &identity) == 0 && (identity.stx_mask & STATX_MNT_ID_UNIQUE))
   unique = identity.stx_mnt_id;
  if (seekable) *seekable = unique != 0 && supported_mount(NULL) != NULL;
+#endif
  int size = snprintf(out, DISCOVERY_GENERATION,
   "%" PRIu64 ":%" PRIu64 ":%" PRIu64 ":%" PRIu64 ":%" PRId64 ":%ld:%" PRId64 ":%ld:%" PRIu64 ":%" PRIu64,
   device, (uint64_t)info.st_ino, expected_mount, unique,
@@ -23,10 +36,10 @@ static int directory_generation(int fd, uint64_t device, char out[DISCOVERY_GENE
  return size >= 0 && size < DISCOVERY_GENERATION;
 }
 
-static int discovery_name(const char *name, char encoded[511]) {
+static int discovery_name(const char *name, char encoded[DISCOVERY_ENCODED]) {
  const char hex[] = "0123456789abcdef";
  size_t length = strlen(name);
- if (!length || length > 255) return 0;
+ if (!length || length > DISCOVERY_NAME_BYTES) return 0;
  for (size_t i = 0; i < length; ++i) {
   unsigned char byte = (unsigned char)name[i];
   encoded[i * 2] = hex[byte >> 4];
@@ -36,6 +49,7 @@ static int discovery_name(const char *name, char encoded[511]) {
  return 1;
 }
 
+#if !defined(__APPLE__)
 static struct dirent *next_discovery_entry(DIR *stream) {
  for (;;) {
   errno = 0;
@@ -43,6 +57,7 @@ static struct dirent *next_discovery_entry(DIR *stream) {
   if (!entry || (strcmp(entry->d_name, ".") && strcmp(entry->d_name, ".."))) return entry;
  }
 }
+#endif
 
 /* Recovery-record discovery visits mutable control files. Its continuation
  * still requires the same directory and next-name witness, but a change to
@@ -53,6 +68,9 @@ static void discovery_identity(const char *generation, char out[DISCOVERY_GENERA
  snprintf(out, DISCOVERY_GENERATION, "%.*s0:0:0:0:0:0", (int)(end - generation), generation);
 }
 
+#if defined(__APPLE__)
+#include "darwin-discovery.h"
+#else
 static int discover_scope(int argc, char **argv) {
  uint64_t device;
  if (argv[2][0] != '/' || !parse_id(argv[3], &device) || !parse_id(argv[4], &expected_mount)) return 2;
@@ -74,7 +92,7 @@ static int discover_scope(int argc, char **argv) {
  }
  DIR *stream = fdopendir(fd);
  if (!stream) { close(fd); return 4; }
- char encoded[511];
+ char encoded[DISCOVERY_ENCODED];
  struct dirent *entry;
  if (strcmp(argv[5], "-")) {
   uint64_t position;
@@ -107,3 +125,4 @@ static int discover_scope(int argc, char **argv) {
  closedir(stream);
  return ok ? 0 : 4;
 }
+#endif

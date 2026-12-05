@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Synchronous guard observations identify the same native process incarnation
+ok 1 - Synchronous guard observations identify the same native process incarnation
+  ---
+  duration_ms: 0.620091
+  type: 'test'
+  ...
+# Subtest: Compares peer identity and scopes job labels by installation root
+ok 2 - Compares peer identity and scopes job labels by installation root
+  ---
+  duration_ms: 0.16387
+  type: 'test'
+  ...
+# Subtest: Validates idle job evidence and refuses the wrong domain or relative program
+ok 3 - Validates idle job evidence and refuses the wrong domain or relative program
+  ---
+  duration_ms: 0.27069
+  type: 'test'
+  ...
+# Subtest: Rejects a foreign peer PID or executable
+ok 4 - Rejects a foreign peer PID or executable
+  ---
+  duration_ms: 0.0725
+  type: 'test'
+  ...
+# Subtest: Rejects a reused PID with a different start incarnation
+ok 5 - Rejects a reused PID with a different start incarnation
+  ---
+  duration_ms: 0.075381
+  type: 'test'
+  ...
+# Subtest: Verifies recovery job registration against the pinned descriptor and argv
+ok 6 - Verifies recovery job registration against the pinned descriptor and argv
+  ---
+  duration_ms: 0.10637
+  type: 'test'
+  ...
+# Subtest: Observes exact exit of a disposable child with the read-only Darwin helper
+ok 7 - Observes exact exit of a disposable child with the read-only Darwin helper
+  ---
+  duration_ms: 0.16202
+  type: 'test'
+  ...
+# Subtest: Legacy exit observation rejects PID reuse, owner mismatch and timeout without invoking the Mach broker
+ok 8 - Legacy exit observation rejects PID reuse, owner mismatch and timeout without invoking the Mach broker
+  ---
+  duration_ms: 0.22953
+  type: 'test'
+  ...
+# Subtest: Uses separate labels for test roots and rejects a foreign registered root
+ok 9 - Uses separate labels for test roots and rejects a foreign registered root
+  ---
+  duration_ms: 0.20546
+  type: 'test'
+  ...
+# Subtest: Reads credentials from the connected socket and rejects mismatched PID or UID
+ok 10 - Reads credentials from the connected socket and rejects mismatched PID or UID
+  ---
+  duration_ms: 0.25103
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114.794472

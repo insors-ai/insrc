@@ -1,0 +1,265 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { createConnection } from 'node:net';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const socket = process.env['INSRC_MANAGED_TEMP_APFS_GUEST_AGENT'];
+const guestNode = process.env['INSRC_MANAGED_TEMP_APFS_GUEST_NODE'] ?? '/Users/subho/.local/insrc-node/bin/node';
+
+async function guestCall(command: object): Promise<Record<string, unknown>> {
+  assert.ok(socket);
+  return new Promise((resolve, reject) => {
+    const connection = createConnection(socket);
+    let response = '';
+    connection.setTimeout(10_000, () => connection.destroy(new Error('APFS guest agent timed out')));
+    connection.once('error', reject);
+    connection.once('connect', () => connection.write(JSON.stringify(command) + '\n'));
+    connection.on('data', (data: Buffer) => {
+      response += data.toString('utf8');
+      if (response.length > 2 * 1024 * 1024) connection.destroy(new Error('APFS guest response exceeded its bound'));
+      if (!response.includes('\n')) return;
+      connection.end();
+      try {
+        const parsed = JSON.parse(response) as { error?: unknown; return?: Record<string, unknown> };
+        if (parsed.error !== undefined || parsed.return === undefined) throw new Error('APFS guest request failed: ' + JSON.stringify(parsed));
+        resolve(parsed.return);
+      } catch (error) { reject(error); }
+    });
+    connection.once('end', () => { if (!response.includes('\n')) reject(new Error('APFS guest closed without a response')); });
+  });
+}
+
+async function guestScript(script: string): Promise<string> {
+  // The agent retains this guardian until wait/close. It bounds and drains the
+  // guest shell's own process group even if the host loses its test connection.
+  const guardian = `import os,signal,subprocess,sys,tempfile,plistlib
+fixture=tempfile.mkdtemp(prefix='insrc-apfs-qualification-',dir='/private/var/tmp')
+environment=dict(os.environ,INSRC_APFS_FIXTURE_ROOT=fixture)
+process=subprocess.Popen(['/bin/bash','-s'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True,env=environment)
+timedout=False
+try:
+ output,errors=process.communicate(sys.stdin.buffer.read(),timeout=120)
+except subprocess.TimeoutExpired:
+ timedout=True
+ os.killpg(process.pid,signal.SIGKILL)
+ output,errors=process.communicate()
+sys.stdout.buffer.write(output)
+sys.stderr.buffer.write(errors)
+if timedout:
+ sys.stderr.write('APFS fixture exceeded its guest budget; process group drained.\\n')
+ for name in ['foreign-attach.plist','attach.plist']:
+  attachment=fixture+'/control/'+name
+  if os.path.exists(attachment):
+   device=plistlib.load(open(attachment,'rb'))['system-entities'][0]['dev-entry']
+   cleanup=subprocess.run(['/usr/bin/hdiutil','detach',device],capture_output=True,timeout=10)
+   sys.stderr.buffer.write(cleanup.stdout+cleanup.stderr)
+ sys.exit(124)
+sys.exit(process.returncode)
+`;
+  const started = await guestCall({ execute: 'guest-exec', arguments: {
+    path: '/usr/bin/python3', arg: ['-c', guardian], 'input-data': Buffer.from(script).toString('base64'), 'capture-output': true,
+  } });
+  assert.equal(typeof started['pid'], 'number');
+  for (;;) {
+    const result = await guestCall({ execute: 'guest-exec-status', arguments: { pid: started['pid'] } });
+    if (result['exited']) {
+      const stdout = Buffer.from(String(result['out-data'] ?? ''), 'base64').toString('utf8');
+      const stderr = Buffer.from(String(result['err-data'] ?? ''), 'base64').toString('utf8');
+      assert.notEqual(result['out-truncated'], true, 'Native evidence was truncated');
+      assert.notEqual(result['err-truncated'], true, 'Native errors were truncated');
+      assert.equal(result['exitcode'], 0, stdout + stderr);
+      return stdout;
+    }
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+}
+
+test('native APFS sampling distinguishes scope quota and sibling-container exhaustion', {
+  skip: socket === undefined ? 'requires an explicitly selected native macOS guest agent' : false,
+  timeout: 180_000,
+}, async t => {
+  assert.ok(guestNode.startsWith('/') && !guestNode.includes("'"));
+  const base = new URL('../../native/', import.meta.url);
+  const probe = await readFile(new URL('managed-temp-removal/darwin.c', base));
+  const control = await readFile(new URL('managed-temp-removal/darwin-control.h', base));
+  const discovery = await readFile(new URL('managed-temp-removal/discovery.h', base));
+  const darwinDiscovery = await readFile(new URL('managed-temp-removal/darwin-discovery.h', base));
+  const observer = await readFile(new URL('darwin-lifecycle/identity.c', base));
+  const bundled = await build({
+    entryPoints: [fileURLToPath(new URL('./fixtures/managed-temp-apfs-guest.ts', import.meta.url))],
+    bundle: true, platform: 'node', format: 'esm', target: 'node22', write: false,
+  });
+  const output = bundled.outputFiles[0];
+  assert.ok(output);
+  const sourceFingerprint = createHash('sha256').update(probe).update(control).update(discovery).update(darwinDiscovery).update(observer).update(output.contents).digest('hex');
+  const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const script = `set -euo pipefail
+fixture="$INSRC_APFS_FIXTURE_ROOT"
+chmod 755 "$fixture"
+mkdir -p "$fixture/out/bin" "$fixture/work/shared" "$fixture/control" "$fixture/filler" "$fixture/scope" "$fixture/control-home"
+chown subho:staff "$fixture/control-home"
+chmod 700 "$fixture/control-home"
+printf '%s' '${probe.toString('base64')}' | base64 -D > "$fixture/control/probe.c"
+printf '%s' '${control.toString('base64')}' | base64 -D > "$fixture/control/darwin-control.h"
+printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/discovery.h"
+printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
+printf '%s' '${observer.toString('base64')}' | base64 -D > "$fixture/control/observer.c"
+printf '%s' '${Buffer.from(output.contents).toString('base64')}' | base64 -D > "$fixture/work/shared/entry.mjs"
+clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/out/bin/insrc-managed-temp-removal"
+clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/observer.c" -o "$fixture/out/bin/insrc-darwin-lifecycle"
+hdiutil create -size 2g -fs APFS -volname INSRC_T6_FILLER "$fixture/container.dmg" >/dev/null
+hdiutil attach -nobrowse -owners on -mountpoint "$fixture/filler" -plist "$fixture/container.dmg" > "$fixture/control/attach.plist"
+device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
+trap 'hdiutil detach "$device" >/dev/null' EXIT
+container=$(diskutil info -plist "$fixture/filler" | /usr/bin/python3 -c 'import plistlib,sys; print(plistlib.loads(sys.stdin.buffer.read())["APFSContainerReference"])')
+diskutil apfs addVolume "$container" APFS INSRC_T6_SCOPE -quota 64m -mountpoint "$fixture/scope" >/dev/null
+diskutil enableOwnership "$fixture/scope" >/dev/null
+chown subho:staff "$fixture/scope"
+chmod 700 "$fixture/scope"
+dd if=/dev/urandom of="$fixture/scope/baseline" bs=1048576 count=4 2>/dev/null
+sample() { sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope"; }
+sample > "$fixture/control/healthy.json"
+sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/control-home" control > "$fixture/control/descriptor-io.log"
+dd if=/dev/urandom of="$fixture/scope/quota-pressure" bs=1048576 count=52 2>/dev/null
+sync
+sample > "$fixture/control/quota.json"
+rm "$fixture/scope/quota-pressure"
+export INSRC_APFS_FIXTURE="$fixture"
+/usr/bin/python3 - <<'PY'
+import os
+path=os.environ['INSRC_APFS_FIXTURE']+'/filler/sibling-pressure'
+block=os.urandom(1024*1024)
+with open(path,'wb',buffering=0) as target:
+ for _ in range(2600):
+  try: target.write(block)
+  except OSError as error:
+   if error.errno != 28: raise
+   break
+ os.fsync(target.fileno())
+PY
+sync
+sample > "$fixture/control/container.json"
+rm "$fixture/filler/sibling-pressure"
+sync
+sample > "$fixture/control/recovered.json"
+sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope" discovery-first "$fixture/control-home/discovery" > "$fixture/control/discovery-first.log"
+sudo -u subho '${guestNode}' "$fixture/work/shared/entry.mjs" "$fixture/scope" discovery-second "$fixture/control-home/discovery" > "$fixture/control/discovery-second.log"
+echo "FIXTURE=$fixture"
+echo "SOURCE=${commit}:${sourceFingerprint}"
+sw_vers
+uname -m
+'${guestNode}' --version
+shasum -a 256 "$fixture/out/bin/insrc-managed-temp-removal" "$fixture/out/bin/insrc-darwin-lifecycle"
+cat "$fixture/control/descriptor-io.log"
+cat "$fixture/control/discovery-first.log" "$fixture/control/discovery-second.log"
+for phase in healthy quota container recovered; do echo "PHASE=$phase"; cat "$fixture/control/$phase.json"; done
+`;
+  const evidence = await guestScript(script);
+  t.diagnostic(evidence);
+  const phases = new Map<string, { identity: { volumeUuid: string }; policy: { mode: string }; capacity: { quota: string; used: string; containerFree: string } }>();
+  const lines = evidence.split('\n');
+  for (const [index, line] of lines.entries()) {
+    if (line.startsWith('PHASE=')) phases.set(line.slice(6), JSON.parse(lines[index + 1] ?? ''));
+  }
+  assert.equal(phases.get('healthy')?.policy.mode, 'normal');
+  assert.equal(phases.get('quota')?.policy.mode, 'pressure');
+  assert.equal(phases.get('container')?.policy.mode, 'pressure');
+  assert.equal(phases.get('recovered')?.policy.mode, 'normal');
+  const quota = phases.get('quota'), shared = phases.get('container');
+  assert.ok(quota && shared);
+  assert.ok(BigInt(quota.capacity.containerFree) > BigInt(quota.capacity.quota));
+  assert.ok(BigInt(shared.capacity.used) < BigInt(shared.capacity.quota) / 2n);
+  assert.equal(quota.identity.volumeUuid, shared.identity.volumeUuid);
+  assert.ok(evidence.includes('PASS: descriptor-relative recovery records preserve substituted files and namespace boundaries'));
+  assert.ok(evidence.includes('PASS: APFS discovery-second validates bounded cursor progress'));
+});
+
+test('native APFS mount handoff refuses retained handles and foreign mounts without exposing mutation', {
+  skip: socket === undefined ? 'requires an explicitly selected native macOS guest agent' : false,
+  timeout: 180_000,
+}, async t => {
+  const source = await readFile(new URL('../../native/managed-temp-removal/darwin.c', import.meta.url));
+  const control = await readFile(new URL('../../native/managed-temp-removal/darwin-control.h', import.meta.url));
+  const discovery = await readFile(new URL('../../native/managed-temp-removal/discovery.h', import.meta.url));
+  const darwinDiscovery = await readFile(new URL('../../native/managed-temp-removal/darwin-discovery.h', import.meta.url));
+  const evidence = await guestScript(`set -euo pipefail
+fixture="$INSRC_APFS_FIXTURE_ROOT"
+chmod 755 "$fixture"
+mkdir -p "$fixture/control" "$fixture/writer" "$fixture/private/actor" "$fixture/foreign" "$fixture/unexpected"
+chmod 700 "$fixture/private"
+chown subho:staff "$fixture/unexpected"
+printf '%s' '${source.toString('base64')}' | base64 -D > "$fixture/control/probe.c"
+printf '%s' '${control.toString('base64')}' | base64 -D > "$fixture/control/darwin-control.h"
+printf '%s' '${discovery.toString('base64')}' | base64 -D > "$fixture/control/discovery.h"
+printf '%s' '${darwinDiscovery.toString('base64')}' | base64 -D > "$fixture/control/darwin-discovery.h"
+clang -std=c11 -O2 -Wall -Wextra -Werror "$fixture/control/probe.c" -o "$fixture/probe"
+hdiutil create -size 512m -fs APFS -volname INSRC_T6_HANDOFF "$fixture/scope.dmg" >/dev/null
+hdiutil attach -nobrowse -owners on -mountpoint "$fixture/writer" -plist "$fixture/scope.dmg" > "$fixture/control/attach.plist"
+device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/attach.plist")
+foreign_device=''
+cleanup() { if [[ -n "$foreign_device" ]]; then hdiutil detach "$foreign_device" >/dev/null; fi; hdiutil detach "$device" >/dev/null; }
+trap cleanup EXIT
+chown subho:staff "$fixture/writer"
+chmod 700 "$fixture/writer"
+hdiutil create -size 512m -fs APFS -volname INSRC_T6_FOREIGN "$fixture/foreign.dmg" >/dev/null
+hdiutil attach -nobrowse -owners on -mountpoint "$fixture/foreign" -plist "$fixture/foreign.dmg" > "$fixture/control/foreign-attach.plist"
+foreign_device=$(/usr/bin/python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["system-entities"][0]["dev-entry"])' "$fixture/control/foreign-attach.plist")
+export INSRC_APFS_FIXTURE_ROOT="$fixture"
+/usr/bin/python3 - <<'PY'
+import os,subprocess,plistlib,json,mmap
+root=os.environ['INSRC_APFS_FIXTURE_ROOT'];writer=root+'/writer';actor=root+'/private/actor';foreign=root+'/foreign'
+def run(args):return subprocess.run(args,capture_output=True,text=True)
+def info(path):return plistlib.loads(subprocess.check_output(['/usr/sbin/diskutil','info','-plist',path]))
+def probe(path):return run(['/usr/bin/sudo','-u','subho',root+'/probe','probe-apfs',path])
+original=info(writer);device=original['DeviceNode'];uid=int(subprocess.check_output(['/usr/bin/id','-u','subho']))
+open(writer+'/original','w').write('original sentinel');os.chown(writer+'/original',uid,-1)
+open(foreign+'/outside','w').write('foreign sentinel')
+assert probe(writer).returncode==0
+os.seteuid(uid);file=os.open(writer+'/original',os.O_RDWR);directory=os.open(writer,os.O_RDONLY);os.seteuid(0)
+assert run(['/sbin/umount',writer]).returncode!=0
+os.close(file);assert run(['/sbin/umount',writer]).returncode!=0
+assert open(writer+'/original').read()=='original sentinel'
+os.close(directory)
+os.seteuid(uid);mapped_file=os.open(writer+'/original',os.O_RDWR)
+mapping=mmap.mmap(mapped_file,0,access=mmap.ACCESS_WRITE);os.close(mapped_file);os.seteuid(0)
+assert run(['/sbin/umount',writer]).returncode!=0
+mapping[0:1]=b'o';mapping.flush();mapping.close()
+assert run(['/sbin/umount',writer]).returncode==0
+assert run(['/sbin/mount_apfs','-o','owners,nobrowse,nodev,nosuid',device,actor]).returncode==0
+assert info(actor)['VolumeUUID']==original['VolumeUUID']
+held=os.open(actor,os.O_RDONLY)
+assert run(['/usr/bin/sudo','-u','subho','/bin/cat',actor+'/original']).returncode!=0
+assert run(['/usr/bin/sudo','-u','subho','/sbin/mount_apfs',device,root+'/unexpected']).returncode!=0
+assert run(['/sbin/mount_apfs',device,root+'/unexpected']).returncode!=0
+assert run(['/usr/bin/sudo','-u','subho','/usr/sbin/diskutil','unmount','force',device]).returncode!=0
+assert run([root+'/probe','remove-apfs',actor]).returncode==7
+assert open(actor+'/original').read()=='original sentinel'
+os.close(held)
+assert run(['/sbin/umount',actor]).returncode==0
+assert run(['/sbin/mount_apfs','-o','owners,nobrowse,nodev,nosuid',device,writer]).returncode==0
+assert info(writer)['VolumeUUID']==original['VolumeUUID']
+foreign_volume=info(foreign)['DeviceNode']
+assert run(['/sbin/umount',foreign]).returncode==0
+os.mkdir(writer+'/nested')
+assert run(['/sbin/mount_apfs','-o','owners,nobrowse',foreign_volume,writer+'/nested']).returncode==0
+assert probe(writer).returncode!=0
+assert open(writer+'/nested/outside').read()=='foreign sentinel'
+assert open(writer+'/original').read()=='original sentinel'
+assert run(['/sbin/umount',writer+'/nested']).returncode==0
+assert probe(writer).returncode==0
+print('PASS: retained writable, directory and mmap handles force a safe busy refusal')
+print('PASS: private handoff preserves the volume and denies competing writer access and exposure')
+print('PASS: nested foreign mounts are refused and both payloads remain exact')
+print('PASS: Darwin mutation remains disabled')
+PY
+echo "FIXTURE=$fixture"
+sw_vers
+shasum -a 256 "$fixture/probe"
+`);
+  t.diagnostic(evidence);
+  assert.ok(evidence.includes('PASS: Darwin mutation remains disabled'));
+});

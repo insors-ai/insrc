@@ -1,6 +1,6 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 
-import { execFile, spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { realpath } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
@@ -38,6 +38,18 @@ export async function readDarwinIncarnation(pid: number, executable = HELPER): P
 	const { stdout: output } = await exec(executable, ['identity', pidArgument(pid)], {
 		encoding: 'utf8', timeout: ATTACH_TIMEOUT_MS, maxBuffer: 8192,
 	});
+	return parseDarwinIncarnation(pid, output);
+}
+
+/** Scope transaction guards need a synchronous observation of the same native identity. */
+export function readDarwinIncarnationSync(pid: number, executable = HELPER): DarwinIncarnation {
+	requireDarwin();
+	return parseDarwinIncarnation(pid, execFileSync(executable, ['identity', pidArgument(pid)], {
+		encoding: 'utf8', timeout: ATTACH_TIMEOUT_MS, maxBuffer: 8192, stdio: ['ignore', 'pipe', 'pipe'],
+	}));
+}
+
+function parseDarwinIncarnation(pid: number, output: string): DarwinIncarnation {
 	const [marker, path, end, ...rest] = output.split('\0');
 	const match = /^(\d+):(\d+):(\d+):(\d+)$/.exec(marker ?? '');
 	if (match === null || Number(match[1]) !== pid || path === undefined || !isAbsolute(path)

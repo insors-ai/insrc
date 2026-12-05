@@ -2,7 +2,7 @@
 
 ## Resume point
 
-Standalone story `ed2fcb00f4ba0ee8/s1` implements managed temp cleanup containment, bounded progress, and platform qualification. **Resume with T6 on macOS APFS.** T1–T5 are validated. T6 has no implementation or passing native evidence yet. T7 depends on T6 and a separately delivered native Windows daemon.
+Standalone story `ed2fcb00f4ba0ee8/s1` implements managed temp cleanup containment, bounded progress, and platform qualification. **Resume with T6 on macOS APFS.** T1–T5 are validated. T6 has observation, ownership-clock, control-handle and discovery foundations with native development-VM evidence; its destructive actor and interrupted recovery are not implemented or qualified. See the T6 foundations section in QUALIFICATION.md. T7 depends on T6 and a separately delivered native Windows daemon.
 
 The last validated story commit is `c22f5f12c07d7004aaeda09fc298458d11d420a1`. It is an ancestor of the source checkout's `origin/v2`. The T1–T5 test record has 27 passing mapped case results, including cases reused by more than one requirement. The LLD and plan are approved. The BUILD is still a draft awaiting the remaining tasks and human approval. The Linux checkout used for T1–T5 had no Darwin test host, and the available repository CI did not provide the APFS qualification fixture.
 
@@ -13,7 +13,7 @@ The last validated story commit is `c22f5f12c07d7004aaeda09fc298458d11d420a1`. I
 | T3 | Validated at `a68d47aa1` | Large registered entries progress in bounded batches under one durable claim. |
 | T4 | Validated at `2d32c6586` | Persisted scope rotation and bounded, restartable discovery pages. |
 | T5 | Validated at `c22f5f12c` | Retire exact recovery records only after durable settlement. Restart retries retirement, including after ext4 device renumbering. |
-| T6 | Open | Implement and qualify the APFS backend, including effective pressure, writer exclusion, and interrupted recovery. |
+| T6 | Open | APFS observation and supporting primitives pass development-VM checks. Complete durable admission, contained mutation and interrupted recovery before validation. |
 | T7 | Waiting | Verify native Windows daemon lifecycle, IPC, and packaging delivery and T6 completion, then implement and qualify NTFS. |
 
 The [approved plan](../standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/PLAN.md) defines task dependencies and exact test names. The [LLD](../standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/LLD.md) defines the authority contract. After restoring the workflow records below, read [BUILD.md](../standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/BUILD.md) and [TESTS.md](../standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/TESTS.md). [QUALIFICATION.md](../standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md) describes the Linux fixtures and their evidence.

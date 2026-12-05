@@ -10,7 +10,7 @@ import type { TestContext } from 'node:test';
 import { promisify } from 'node:util';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../managed-temp-authority.js';
 import {
-  currentManagedTempOwner, managedTempInactiveElapsed, ManagedTempOwnership, observeManagedTempOwner, TempBusyError, TempOwnershipError,
+  currentManagedTempClock, currentManagedTempOwner, managedTempInactiveElapsed, ManagedTempOwnership, observeManagedTempOwner, TempBusyError, TempOwnershipError,
 } from '../managed-temp-ownership.js';
 import type { TempInactivityAnchor } from '../managed-temp-ownership.js';
 import { readProcessIdentity } from '../daemon-process.js';
@@ -18,6 +18,19 @@ import { readProcessIdentity } from '../daemon-process.js';
 const execute = promisify(execFile);
 const boot = '01234567-89ab-cdef-0123-456789abcdef';
 const anchor = (ms: number): TempInactivityAnchor => ({ boot, wallMs: ms, uptimeMs: ms });
+
+test('native ownership observations retain a boot-scoped process incarnation and comparable clock', () => {
+  const before = currentManagedTempClock();
+  const owner = currentManagedTempOwner();
+  const after = currentManagedTempClock();
+  assert.equal(owner.pid, process.pid);
+  assert.ok(owner.identity.startsWith(`${process.platform}:${before.boot}:`));
+  assert.deepEqual(currentManagedTempOwner(), owner);
+  assert.equal(observeManagedTempOwner(owner), 'live');
+  assert.equal(observeManagedTempOwner({ ...owner, identity: owner.identity + '-replaced' }), 'replaced');
+  assert.equal(before.boot, after.boot);
+  assert.ok(managedTempInactiveElapsed(before, after) !== undefined);
+});
 
 async function setup(t: TestContext) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'insrc-temp-lease-test-')));

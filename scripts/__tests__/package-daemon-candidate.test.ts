@@ -42,6 +42,7 @@ test('candidate layout survives moving the runtime and rejects external links', 
 		const paths = [
 			'out/daemon/index.js', 'out/bin/insrc-daemon-control.js', 'out/bin/insrc-daemon-supervisor.js',
 			'out/bin/insrc-shutdown-watchdog.js', 'out/bin/insrc-process-broker', 'out/bin/insrc-darwin-lifecycle',
+			'out/bin/insrc-managed-temp-removal',
 			'packages/project-memory/dist/index.js', 'packages/project-memory/package.json', 'packages/project-memory/LICENSE',
 			'package.json', 'package-lock.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
 			'node_modules/.bin/fixture', 'node_modules/example/index.js',

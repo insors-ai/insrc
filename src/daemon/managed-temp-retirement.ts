@@ -6,11 +6,12 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { ManagedTempAuthority } from '../shared/managed-temp-authority.js';
 import { managedExt4Uuid } from '../shared/managed-temp-ext4.js';
+import { managedTempNativeAt } from '../shared/managed-temp-native.js';
 import { managedTempCleanupClaimSchema } from '../shared/managed-temp-ownership.js';
 import type { ManagedTempCleanupClaim, ManagedTempOwnership, RemovalOutcome } from '../shared/managed-temp-ownership.js';
 import { acknowledgeManagedRootPage, readManagedRootPage } from './managed-temp-discovery.js';
 import { managedTempMountId } from './managed-temp-policy.js';
-import { claimPaths, cleanupIdPattern, journalSchema, readRecoveryFile, recoveryDigest } from './managed-temp-recovery-records.js';
+import { claimPaths, cleanupIdPattern, journalSchema, readRecoveryFile, recoveryDigest, unlinkRecoveryFile } from './managed-temp-recovery-records.js';
 
 const pageSize = 64;
 const markerLimit = 32 * 1024;
@@ -30,22 +31,32 @@ type RecoveryFile = NonNullable<Awaited<ReturnType<typeof readRecoveryFile>>>;
 type HeldDirectory = Awaited<ReturnType<typeof openControl>>;
 export type RetirementBoundary = (stage: 'prepare' | 'prepared' | 'unlink' | 'sync', path: string) => void;
 
-async function openControl(path: string) {
+async function openControl(path: string, expected?: { device: string; inode: string }) {
   const handle = await open(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   const verify = async () => {
     const pinned = await handle.stat({ bigint: true });
     const named = await lstat(path, { bigint: true });
     if (!named.isDirectory() || named.dev !== pinned.dev || named.ino !== pinned.ino
+      || (expected !== undefined && (String(pinned.dev) !== expected.device || String(pinned.ino) !== expected.inode))
       || named.uid !== BigInt(process.getuid?.() ?? -1) || (named.mode & 0o077n) !== 0n) {
       throw new Error('Managed temp retirement control directory changed');
     }
   };
   try { await verify(); }
   catch (error) { await handle.close(); throw error; }
-  return { handle, verify, anchored: `/proc/self/fd/${handle.fd}` };
+  return { handle, verify, path, anchored: `${process.platform === 'darwin' ? '/dev/fd' : '/proc/self/fd'}/${handle.fd}` };
 }
 
 async function openQueue(control: HeldDirectory) {
+  if (process.platform === 'darwin') {
+    await control.verify();
+    const response = await managedTempNativeAt(['control-queue'], control.handle.fd);
+    const identity = /^DIRECTORY (\d+) (\d+)\n$/.exec(response.toString('ascii'));
+    if (!identity?.[1] || !identity[2]) throw new Error('Invalid native retirement queue identity');
+    const queue = await openControl(join(control.path, 'sweep-retirement'), { device: identity[1], inode: identity[2] });
+    try { await control.verify(); return queue; }
+    catch (error) { await queue.handle.close(); throw error; }
+  }
   const path = join(control.anchored, 'sweep-retirement');
   try { await mkdir(path, { mode: 0o700 }); }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
@@ -127,13 +138,18 @@ async function publishMarker(queue: HeldDirectory, path: string, marker: Marker,
     const contents = JSON.stringify(marker);
     if (Buffer.byteLength(contents) > markerLimit) throw new Error('Managed temp retirement marker exceeds its limit');
     boundary?.('prepare', path);
-    const temporary = join(queue.anchored, `.settlement-${randomUUID()}`);
-    const file = await open(temporary, 'wx', 0o600);
-    try {
-      try { await file.writeFile(contents); await file.sync(); } finally { await file.close(); }
-      await link(temporary, path);
-    } finally {
-      await unlink(temporary).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
+    const name = `.settlement-${randomUUID()}`;
+    if (process.platform === 'darwin') {
+      await managedTempNativeAt(['control-publish', basename(path), name], queue.handle.fd, contents);
+    } else {
+      const temporary = join(queue.anchored, name);
+      const file = await open(temporary, 'wx', 0o600);
+      try {
+        try { await file.writeFile(contents); await file.sync(); } finally { await file.close(); }
+        await link(temporary, path);
+      } finally {
+        await unlink(temporary).catch((error: NodeJS.ErrnoException) => { if (error.code !== 'ENOENT') throw error; });
+      }
     }
   } else {
     const saved = readMarker(prior, marker.claim.claimId);
@@ -203,7 +219,11 @@ async function retireRecords(
     await control.verify();
     await queue.verify();
     boundary?.('unlink', files[member]);
-    if (await check(member)) await unlink(files[member]);
+    if (await check(member)) {
+      const expected = marker.files[member];
+      if (expected === undefined) throw new Error('Unrecorded recovery file cannot retire');
+      await unlinkRecoveryFile(files[member], expected);
+    }
   }
   boundary?.('sync', files.directory);
   await control.handle.sync();
@@ -211,7 +231,7 @@ async function retireRecords(
   await queue.verify();
   const current = await readRecoveryFile(markerPath, markerLimit);
   if (!current || current.identity !== saved.identity) throw new Error('Managed temp retirement marker was replaced');
-  await unlink(markerPath);
+  await unlinkRecoveryFile(markerPath, current.identity);
   await queue.handle.sync();
 }
 

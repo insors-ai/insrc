@@ -14,6 +14,7 @@ const darwinRequired = [
 	'out/daemon/index.js', 'out/bin/insrc-daemon-control.js',
 	'out/bin/insrc-daemon-supervisor.js', 'out/bin/insrc-shutdown-watchdog.js',
 	'out/bin/insrc-process-broker', 'out/bin/insrc-darwin-lifecycle',
+	'out/bin/insrc-managed-temp-removal',
 	'packages/project-memory/dist/index.js',
 ];
 const linuxRequired = [

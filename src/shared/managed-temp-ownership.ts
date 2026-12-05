@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { constants, lstatSync, readFileSync } from 'node:fs';
 import { lstat, mkdir, open, readdir, realpath, rename, unlink } from 'node:fs/promises';
 import { uptime } from 'node:os';
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { readProcessIdentity } from './daemon-process.js';
 import type { ProcessIdentity } from './daemon-process.js';
+import { readDarwinIncarnationSync } from './darwin-lifecycle.js';
 import { acquireRunFileGuard, runFileGuardConflict } from './daemon-run-files.js';
 import type { RunFileGuard } from './daemon-run-files.js';
 import type { ManagedTempAuthority, ManagedTempScope, ManagedTempScopeDiscovery } from './managed-temp-authority.js';
@@ -279,6 +281,18 @@ function linuxParent(pid: number): number {
 }
 
 function readSameUserBirth(pid: number): string | undefined {
+  if (process.platform === 'darwin') {
+    try {
+      const identity = readDarwinIncarnationSync(pid);
+      if (identity.uid !== process.getuid?.()) throw new TempOwnershipError('Cannot verify same-user process ownership');
+      return `darwin:${managedTempBootId()}:${identity.startedAt}`;
+    } catch (error) {
+      // An unavailable observer is not proof of exit. Only the kernel's ESRCH is.
+      try { process.kill(pid, 0); }
+      catch (probe) { if ((probe as NodeJS.ErrnoException).code === 'ESRCH') return undefined; throw probe; }
+      throw error;
+    }
+  }
   if (process.platform !== 'linux') throw new TempOwnershipError('Process ownership requires platform qualification');
   const first = readProcessIdentity(pid);
   if (first === undefined) {
@@ -314,10 +328,25 @@ export function observeManagedTempOwner(owner: TempOwner, read: OwnerReader = re
   }
 }
 
+let darwinBootId: string | undefined;
+
+function managedTempBootId(): string {
+  if (process.platform === 'linux') return readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+  if (process.platform !== 'darwin') throw new TempOwnershipError('Managed temp clock requires platform qualification');
+  if (darwinBootId === undefined) {
+    const boot = execFileSync('/usr/sbin/sysctl', ['-n', 'kern.bootsessionuuid'], {
+      encoding: 'utf8', timeout: 2000, maxBuffer: 256, stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim().toLowerCase();
+    if (!uuid.test(boot)) throw new TempOwnershipError('Cannot verify Darwin boot identity');
+    darwinBootId = boot;
+  }
+  return darwinBootId;
+}
+
 export function currentManagedTempClock(): TempInactivityAnchor {
   return anchorSchema.parse({
     wallMs: Date.now(), uptimeMs: Math.floor(uptime() * 1000),
-    boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(),
+    boot: managedTempBootId(),
   });
 }
 

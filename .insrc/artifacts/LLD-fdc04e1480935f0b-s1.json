@@ -1,0 +1,321 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796480038050-quou15",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T14:20:27.223Z",
+    "epicCreatedAt": "2026-12-05T14:20:27.223Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 384727,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fdc04e1480935f0b",
+    "epicSlug": "qualify-pinned-intel-macos-source-runtime",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796480038050-quou15",
+    "hldEffectiveHash": "fdc04e1480935f0b2f8ad126eaaca9c7b606abc56471eefb299c7e7ec905954f",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Qualify the pinned Intel macOS source runtime",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "A bounded qualification and promotion of an existing, already-pinned policy target, using the existing approved owned-toolchain architecture. Only the canonical target entry, generated mirrors, explicit target assertions and evidence change; the 12 runtime consumers retain their existing signatures and storage/IPC contracts. No new runtime/provider/subsystem or schema is needed. Native proof is substantial validation work, not a redesign of those consumers.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "c92d391995ffcc86f5e9456a8484e56f7c645dc49edc7697ce555176243d3bc3",
+        "at": "2026-12-05T14:20:28.793Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Qualify the existing pinned Intel macOS source toolchain on the available VM, then promote its existing target entry after authentic native evidence passes. Keep the current runtime API, ABI, installation binding and generated current IDE policy assets aligned; APFS mutation enablement remains the separate managed-temp task."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Qualify the pinned Intel macOS source runtime"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": []
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Existing Intel target qualification state",
+        "change": "field-modify",
+        "details": "Change only the existing darwin-x64 target's enabled state and qualification document reference after prequalification. Preserve its authenticated Node22.22.1 archive URL, digest, layout and all other target entries. Ownership/cardinality stay unchanged: the canonical target has one qualification reference, and the canonical policy generates one shell adapter plus one current VS Code and one JetBrains policy mirror. Older release policy remains disabled until updated; no new reader/schema or managed-release format is introduced.",
+        "callSites": [
+          "scripts/node-runtime-policy.mjs",
+          "scripts/node-runtime-policy.sh",
+          "scripts/__tests__/node-runtime-policy.test.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Archive/cache identity or native ABI mismatch",
+          "detection": "Existing digest/inventory verification or the actual five-module native smoke fails under the selected owned executable.",
+          "response": "Keep Intel disabled; retain isolated logs and failed candidate without changing the selected user installation.",
+          "userImpact": "Intel installation remains explicitly unqualified until the failure is resolved.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Real dependency install, full build or owned lifecycle identity check fails",
+          "detection": "The owned npm/coordinator exits nonzero, lifecycle trace names a different executable, or prepared input/output/actor-closure evidence is incomplete.",
+          "response": "Do not promote; fix or report the concrete failure and rerun the affected qualification.",
+          "userImpact": "No new Intel support is advertised from a partial or mocked run.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Canonical packaged-policy installation fails after promotion",
+          "detection": "A second fresh private HOME/source install using generated canonical installer bytes fails bootstrap, native smoke, binding or supervisor verification.",
+          "response": "Do not accept the build; return the target to disabled until canonical qualification succeeds. Preserve all user daemon/store selections.",
+          "userImpact": "Public support cannot rely only on the prequalification policy fixture.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Generated policy assets drift or a test actor remains unconfirmed",
+          "detection": "Asset parity tests or bounded-run child-close records fail verification.",
+          "response": "Regenerate through the existing generator or drain the exact owned actor before accepting evidence.",
+          "userImpact": "Packaging and qualification stay incomplete rather than silently diverging.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "No ambient Node/npm, or hostile version-reporting executables on PATH",
+          "expected": "The shared bootstrap selects the authenticated owned Node22.22.1 and matching npm; no host fallback."
+        },
+        {
+          "input": "Existing verified archive cache with network unavailable",
+          "expected": "Use the verified offline archive through the current bootstrap contract."
+        },
+        {
+          "input": "Current arm64/Linux targets or an unsupported Windows target",
+          "expected": "Preserve their existing enabled states and explicit Windows rejection."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The six existing owned-toolchain exports and their installation/routing/recovery consumer contracts remain unchanged.",
+          "source": "c1"
+        },
+        {
+          "text": "Darwin-x64 uses the already recognized archive/policy target path; promotion adds no new runtime selector/schema.",
+          "source": "c2"
+        },
+        {
+          "text": "Unknown targets, including win32-x64, keep explicit unsupported behavior.",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing TypeScript node:test runtime suites and canonical bounded coordinator, with actual Intel guest install/build/native probes retained as smoke evidence. ac1-ac4 below are local proving labels for the explicit standalone scope; no upstream acceptance IDs were supplied.",
+      "testLevels": [
+        {
+          "level": "smoke",
+          "purpose": "Prove actual native compatibility before public promotion.",
+          "subjects": [
+            "Actual Intel Node22.22.1/npm install, full build, lifecycle paths and five native module loads"
+          ],
+          "fixturesNeeded": [
+            "Clean isolated Intel source checkout, authenticated pinned archive, private HOME and lifecycle identity trace"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Prove promoted public policy rather than only an isolated qualification fixture.",
+          "subjects": [
+            "Fresh canonical Intel packaged-policy source installation under absent or hostile Node/npm"
+          ],
+          "fixturesNeeded": [
+            "Second fresh private HOME/source target, canonical generated installer, exact supervisor/binding inspection and owned cleanup"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Preserve canonical target and current adapter consistency.",
+          "subjects": [
+            "Intel policy promotion and generated asset parity with unsupported-target rejection"
+          ],
+          "fixturesNeeded": [
+            "Existing policy, packaging and current JetBrains policy tests"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Preserve ownership, environment sanitation, corruption refusal and bounded cleanup.",
+          "subjects": [
+            "Owned runtime bootstrap and wrapper regressions retain identity and confirmed child closure"
+          ],
+          "fixturesNeeded": [
+            "Existing native bootstrap/CLI/coordinator/shell/store tests and authenticated official archive"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Actual Intel Node22.22.1/npm install, full build, lifecycle paths and five native module loads"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Fresh canonical Intel packaged-policy source installation under absent or hostile Node/npm"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Intel policy promotion and generated asset parity with unsupported-target rejection"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "Owned runtime bootstrap and wrapper regressions retain identity and confirmed child closure"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The s1 policy-search bundle shows darwin-x64 recognized by existing archive/policy scripts but rejected as unqualified by generated shell policy and assertions. The owned-runtime bundle identifies the unchanged installation/routing/recovery consumer surface.",
+      "stateAfter": "The same authenticated Intel target is enabled through the existing policy entry only after native prequalification, generated asset parity, a fresh canonical packaged-policy installation and bounded regression/cleanup proof pass. Existing user selections and other targets retain their contracts.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Capture the exact Intel VM/runtime/source identities and qualify a clean isolated installation with the authenticated official archive and an explicitly isolated target policy; retain real npm lifecycle/build/native and actor-closure evidence.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "After prequalification succeeds, promote the existing canonical Intel target reference and regenerate current shell/VS Code/JetBrains policy assets; update target assertions through the existing tests.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "native prequalification passed"
+          ]
+        },
+        {
+          "order": 3,
+          "action": "Run a second fresh source installation using canonical generated installer bytes and policy, without an ambient Node dependency; verify exact runtime/binding/supervisor identity and remove only the retained qualification job.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "canonical policy assets synchronized"
+          ]
+        },
+        {
+          "order": 4,
+          "action": "Accept only after bounded regressions and exact child/job cleanup are confirmed; on failure keep or restore Intel-disabled policy and preserve the user's prior selected installation and stores.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "canonical installation and regression proof passed"
+          ]
+        }
+      ],
+      "backwardCompat": "No runtime API, policy schema, installation binding, DB contents or IPC shape changes. Previous releases keep their own Intel-disabled policy; current clients receive generated mirrors. Windows stays unsupported and existing enabled targets remain enabled. No managed-release format/platform expansion.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Promote the existing qualified target entry",
+        "oneLineSummary": "Keep the current policy schema and attach authentic Intel qualification evidence through its existing qualification reference.",
+        "approach": "Use the current authenticated archive, owned-toolchain binding and target entry. Qualify the exact Intel distribution in isolated homes, then enable that existing entry and generate its current shell/IDE mirrors; retain source hashes, native results and actual lifecycle identities in the linked evidence document.",
+        "pros": [
+          "Reuses existing ownership and policy contracts without caller changes.",
+          "Smallest promotion that meets the requested native proof and supported target behavior."
+        ],
+        "cons": [
+          "Native qualification and post-promotion canonical installation must both complete before acceptance."
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Add a machine-validated promotion manifest",
+        "oneLineSummary": "Introduce a separate per-target proof manifest validated by policy selection before enabling Intel.",
+        "approach": "Keep the same pinned distribution, but add a versioned qualification proof manifest and teach target policy selection to require its source/build/native identities. Generate shell and IDE proof consumption along with the target entry.",
+        "pros": [
+          "Makes the evidence binding machine-checkable at every target selection."
+        ],
+        "cons": [
+          "Adds a new policy/consumer contract beyond the existing qualification reference.",
+          "Requires additional selector and packaging changes across consumers without an identified need."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "No upstream IDs or shared contracts are supplied. Although a proof ledger could enforce more detail, changing all policy consumers introduces a new contract the requested bounded target qualification does not need."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[0]",
+      "quotedText": "Six existing owned-toolchain exports in a 3,533-byte module; 12 graph importers across source installation, routing, transaction/recovery and native tests. Reuse these contracts without signature/storage/IPC changes. The stored graph is older; direct reads supplement exact policy data."
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[1]",
+      "quotedText": "Analyzer text results confirm darwin-x64 is already recognized in policy/archive scripts while generated shell policy and existing assertions reject it as unqualified. Existing bootstrap/CLI/coordinator/packaging/shell/store suites and current JetBrains tests provide reusable qualification patterns; broad test discovery also returned unrelated names, which are excluded."
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "s4"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c6",
+      "kind": "step-output",
+      "ref": "s7"
+    }
+  ]
+}

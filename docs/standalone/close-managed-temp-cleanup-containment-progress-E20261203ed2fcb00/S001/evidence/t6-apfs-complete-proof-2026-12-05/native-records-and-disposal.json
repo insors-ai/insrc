@@ -1,0 +1,3484 @@
+{
+  "stages": [
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-88vgyhau",
+      "records": {},
+      "stateRecords": {}
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-z7ghfqu5",
+      "records": {},
+      "stateRecords": {}
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-sl4mletb",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "501-61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365.fbd23b68-681f-481b-bd76-7c4e3bd1158e.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT stage 7267b5467234a4ae9ac095b49c35818cb04130c2735ad5732c4b3ff07a5ee5bd\n"
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 95b2672b-64a4-456c-8ddd-815fffcbef26 7267b5467234a4ae9ac095b49c35818cb04130c2735ad5732c4b3ff07a5ee5bd 8db93889-981e-4f6c-ab3b-49f3091e76c8 fbd23b68-681f-481b-bd76-7c4e3bd1158e 865 1796479795577668391\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 95b2672b-64a4-456c-8ddd-815fffcbef26 2 752700 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 752701 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d736c346d6c6574622f7061796c6f61642d626173652f2e696e7372632f74656d702f36316133643739653138333136303338363062373130373732306561633438343938393935376162653232633236343864363230316535383338663934333635\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d736c346d6c6574622f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base/.insrc/temp/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365\", \"device\": 16777222, \"inode\": 752700, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365.fbd23b68-681f-481b-bd76-7c4e3bd1158e.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365.fbd23b68-681f-481b-bd76-7c4e3bd1158e",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/project",
+              "projectKey": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365",
+              "root": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base/.insrc/temp/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "8db93889-981e-4f6c-ab3b-49f3091e76c8",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796479795577668391",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 15295,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479796:303354"
+            },
+            "quarantineTarget": ".insrc-quarantine-fbd23b68-681f-481b-bd76-7c4e3bd1158e"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "95b2672b-64a4-456c-8ddd-815fffcbef26",
+            "containerUuid": "a39421e9-cdcf-452a-9e57-c00bade98d3a",
+            "quota": "64000000"
+          }
+        },
+        "fault-stage.json": 1,
+        "binding.json": {
+          "version": 1,
+          "installationId": "9308f581-873f-4ef3-9761-8a34e19af436",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "752697"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "752701"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/project",
+            "projectKey": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365",
+            "root": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base/.insrc/temp/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365"
+          },
+          "target": "8db93889-981e-4f6c-ab3b-49f3091e76c8",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796479795577668391",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "8db93889-981e-4f6c-ab3b-49f3091e76c8",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796479795814,
+            "uptimeMs": 1872000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796479795814,
+            "uptimeMs": 1872000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365.3db0d19c-6997-472c-ac39-2d4acc1a45e2",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/project",
+            "projectKey": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365",
+            "root": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base/.insrc/temp/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "d5a6927f-ab1c-42eb-a062-8b521dab0e44",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479762707859740",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 13752,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479761:145983"
+          },
+          "quarantineTarget": ".insrc-quarantine-3db0d19c-6997-472c-ac39-2d4acc1a45e2"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365.fbd23b68-681f-481b-bd76-7c4e3bd1158e",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "scopes/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365/entries.json": {
+          "revision": 27,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/project",
+            "projectKey": "61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365",
+            "root": "/private/var/tmp/insrc-apfs-qualification-sl4mletb/payload-base/.insrc/temp/61a3d79e1831603860b7107720eac484989957abe22c2648d6201e5838f94365"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "fbd23b68-681f-481b-bd76-7c4e3bd1158e",
+              "claimant": {
+                "pid": 15295,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479796:303354"
+              },
+              "target": "8db93889-981e-4f6c-ab3b-49f3091e76c8",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796479795577668391",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "b2e17dc0-0798-4547-9db0-38d84557f0f4",
+              "owner": {
+                "pid": 14166,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479770:708987"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479831845,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479772119,
+                "uptimeMs": 1849000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "8beb5254-34ba-4aca-9d5d-be33433fa278",
+              "owner": {
+                "pid": 14292,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479773:607815"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479836134,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479776390,
+                "uptimeMs": 1853000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "8db93889-981e-4f6c-ab3b-49f3091e76c8",
+              "owner": {
+                "pid": 15245,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479795:108741"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796479855560,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479795814,
+                "uptimeMs": 1872000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "95b2672b-64a4-456c-8ddd-815fffcbef26",
+            "containerUuid": "a39421e9-cdcf-452a-9e57-c00bade98d3a",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 979c6d47-7412-4e34-935f-7e028edb40dd 0a4cd2a383c30c4298c551fba3ab844be1d484890aed60d2b9d9e61c0623a657 5c6d2557-bca5-4fb0-87ab-46c3595793ef 28bbee69-edf7-4060-95c1-5b17f8948572 865 1796479840045131911\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 979c6d47-7412-4e34-935f-7e028edb40dd 2 753036 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 753037 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6f6e646d7262796e2f7061796c6f61642d626173652f2e696e7372632f74656d702f35653335376330653036333533326338323333653364396238303637623735356330303761373361363166633966326533373239653234643631393631646133\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6f6e646d7262796e2f7374617465\n"
+        },
+        "501-5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3.28bbee69-edf7-4060-95c1-5b17f8948572.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT stage 0a4cd2a383c30c4298c551fba3ab844be1d484890aed60d2b9d9e61c0623a657\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base/.insrc/temp/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3\", \"device\": 16777222, \"inode\": 753036, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 2,
+        "binding.json": {
+          "version": 1,
+          "installationId": "4fa5a17b-8de5-476d-a4ba-c38261efceef",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "753033"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "753037"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "sweep-removal-5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3.28bbee69-edf7-4060-95c1-5b17f8948572.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3.28bbee69-edf7-4060-95c1-5b17f8948572",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/project",
+              "projectKey": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3",
+              "root": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base/.insrc/temp/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "5c6d2557-bca5-4fb0-87ab-46c3595793ef",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796479840045131911",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 17092,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479840:785466"
+            },
+            "quarantineTarget": ".insrc-quarantine-28bbee69-edf7-4060-95c1-5b17f8948572"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "979c6d47-7412-4e34-935f-7e028edb40dd",
+            "containerUuid": "61311795-9174-4092-9d81-0eb517aba0a7",
+            "quota": "64000000"
+          }
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/project",
+            "projectKey": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base/.insrc/temp/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3"
+          },
+          "target": "5c6d2557-bca5-4fb0-87ab-46c3595793ef",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796479840045131911",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "5c6d2557-bca5-4fb0-87ab-46c3595793ef",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796479840282,
+            "uptimeMs": 1917000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796479840282,
+            "uptimeMs": 1917000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3.a7e4adfa-4744-4712-845e-c94084307271",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/project",
+            "projectKey": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base/.insrc/temp/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "d7dfa7fb-9518-4e0a-807e-cfe21c99a8df",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479807241619423",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 15549,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479805:656424"
+          },
+          "quarantineTarget": ".insrc-quarantine-a7e4adfa-4744-4712-845e-c94084307271"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3.28bbee69-edf7-4060-95c1-5b17f8948572",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "scopes/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3/entries.json": {
+          "revision": 27,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/project",
+            "projectKey": "5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ondmrbyn/payload-base/.insrc/temp/5e357c0e063532c8233e3d9b8067b755c007a73a61fc9f2e3729e24d61961da3"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "28bbee69-edf7-4060-95c1-5b17f8948572",
+              "claimant": {
+                "pid": 17092,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479840:785466"
+              },
+              "target": "5c6d2557-bca5-4fb0-87ab-46c3595793ef",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796479840045131911",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "f7d77372-6904-464d-b844-b387f86392f6",
+              "owner": {
+                "pid": 15963,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479815:77816"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479876224,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479816492,
+                "uptimeMs": 1893000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "903f9db2-15ce-437a-b02c-3ec5e85b9d4d",
+              "owner": {
+                "pid": 16089,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479817:935373"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479880416,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479820663,
+                "uptimeMs": 1897000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "5c6d2557-bca5-4fb0-87ab-46c3595793ef",
+              "owner": {
+                "pid": 17042,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479839:579261"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796479900026,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479840282,
+                "uptimeMs": 1917000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "979c6d47-7412-4e34-935f-7e028edb40dd",
+            "containerUuid": "61311795-9174-4092-9d81-0eb517aba0a7",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 cb07f339-b9b4-4e82-95e7-0ab9ae38c3d9 2 753369 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 753370 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6b663971633670372f7061796c6f61642d626173652f2e696e7372632f74656d702f34643162663662666134623162613033343165646435313961376439656163393931663736373632366166633364653163346561333139636230613262633735\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6b663971633670372f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/payload-base/.insrc/temp/4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75\", \"device\": 16777222, \"inode\": 753369, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 3,
+        "binding.json": {
+          "version": 1,
+          "installationId": "18ddb2a0-38ac-43b3-8fd0-a5515b310733",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "753366"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "753370"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/project",
+            "projectKey": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75",
+            "root": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/payload-base/.insrc/temp/4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75"
+          },
+          "target": "86d5046b-8b51-4c57-ae2f-fe53a7ebf282",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796479885792931126",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "86d5046b-8b51-4c57-ae2f-fe53a7ebf282",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796479886036,
+            "uptimeMs": 1963000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796479886036,
+            "uptimeMs": 1963000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75.cd3a63a9-4cd7-4755-bb3b-05a013e94f6d",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/project",
+            "projectKey": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75",
+            "root": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/payload-base/.insrc/temp/4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "c0b9aaf1-ae74-46c3-8a2d-13ca55a8c484",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479852692607735",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 17346,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479851:125608"
+          },
+          "quarantineTarget": ".insrc-quarantine-cd3a63a9-4cd7-4755-bb3b-05a013e94f6d"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75.6c345ebe-9c62-41ed-9a39-71e24dd56c9b",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "scopes/4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75/entries.json": {
+          "revision": 28,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/project",
+            "projectKey": "4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75",
+            "root": "/private/var/tmp/insrc-apfs-qualification-kf9qc6p7/payload-base/.insrc/temp/4d1bf6bfa4b1ba0341edd519a7d9eac991f767626afc3de1c4ea319cb0a2bc75"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [],
+          "version": 5,
+          "entries": [
+            {
+              "id": "e1703a51-bd0d-4bb1-bbb0-a8ba166f94c7",
+              "owner": {
+                "pid": 17760,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479860:750686"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479921903,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479862155,
+                "uptimeMs": 1939000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "4b87979f-69b8-4bd7-be45-bd22f5dbf3a8",
+              "owner": {
+                "pid": 17886,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479863:644249"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479926182,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479866439,
+                "uptimeMs": 1943000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "cb07f339-b9b4-4e82-95e7-0ab9ae38c3d9",
+            "containerUuid": "b171168f-b0e7-4fea-9c2b-43d39964c473",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 0d9006f0-3cad-4442-8a98-5aeaef9f4383 07647eb7609d2e66e3ab01fb8cf7283107f1f089884afa00b8178eaae1f23edb 9aac558f-3aa0-49c6-8fd8-8d2476b08c81 99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7 865 1796479931389321133\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 0d9006f0-3cad-4442-8a98-5aeaef9f4383 2 753717 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 753718 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d647061625f37706c2f7061796c6f61642d626173652f2e696e7372632f74656d702f65653864396661613130306239623236346431313230303336366139343537653532633139333532363433343734393839356262643036333638636535356165\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d647061625f37706c2f7374617465\n"
+        },
+        "501-ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae.99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 07647eb7609d2e66e3ab01fb8cf7283107f1f089884afa00b8178eaae1f23edb\n16777237 867 1796479931389000784 33188 2e696e7372632d71756172616e74696e652d39396238666133632d643264352d343835392d396636642d3633376133653337623861372f7375727669766f722d31\n16777237 866 1796479931388816925 33188 2e696e7372632d71756172616e74696e652d39396238666133632d643264352d343835392d396636642d3633376133653337623861372f7375727669766f722d30\n16777237 868 1796479931389208283 33188 2e696e7372632d71756172616e74696e652d39396238666133632d643264352d343835392d396636642d3633376133653337623861372f7375727669766f722d32\n16777237 869 1796479931389391072 33188 2e696e7372632d71756172616e74696e652d39396238666133632d643264352d343835392d396636642d3633376133653337623861372f7375727669766f722d33\n16777237 865 1796479934041388728 16832 2e696e7372632d71756172616e74696e652d39396238666133632d643264352d343835392d396636642d363337613365333762386137\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base/.insrc/temp/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae\", \"device\": 16777222, \"inode\": 753717, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae.99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae.99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/project",
+              "projectKey": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae",
+              "root": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base/.insrc/temp/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "9aac558f-3aa0-49c6-8fd8-8d2476b08c81",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796479931389321133",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 20727,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479932:154588"
+            },
+            "quarantineTarget": ".insrc-quarantine-99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "0d9006f0-3cad-4442-8a98-5aeaef9f4383",
+            "containerUuid": "b5d690e1-f821-47b7-8e3e-f97e4788a6c8",
+            "quota": "64000000"
+          }
+        },
+        "fault-stage.json": 4,
+        "binding.json": {
+          "version": 1,
+          "installationId": "2e06f326-e8fb-4e4a-9c0b-d4f71ef27d78",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "753714"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "753718"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/project",
+            "projectKey": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae",
+            "root": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base/.insrc/temp/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae"
+          },
+          "target": "9aac558f-3aa0-49c6-8fd8-8d2476b08c81",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796479931389321133",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "9aac558f-3aa0-49c6-8fd8-8d2476b08c81",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796479931625,
+            "uptimeMs": 2008000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796479931625,
+            "uptimeMs": 2008000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae.56f604aa-cbe3-46ca-81b2-0c3388a3a123",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/project",
+            "projectKey": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae",
+            "root": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base/.insrc/temp/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "91b11156-73f4-4035-825c-373305e1a3fa",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479898176359366",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 19184,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479896:611779"
+          },
+          "quarantineTarget": ".insrc-quarantine-56f604aa-cbe3-46ca-81b2-0c3388a3a123"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae.99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "scopes/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae/entries.json": {
+          "revision": 27,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/project",
+            "projectKey": "ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae",
+            "root": "/private/var/tmp/insrc-apfs-qualification-dpab_7pl/payload-base/.insrc/temp/ee8d9faa100b9b264d11200366a9457e52c193526434749895bbd06368ce55ae"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "99b8fa3c-d2d5-4859-9f6d-637a3e37b8a7",
+              "claimant": {
+                "pid": 20727,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479932:154588"
+              },
+              "target": "9aac558f-3aa0-49c6-8fd8-8d2476b08c81",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796479931389321133",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "03ae291f-e1c0-4535-9959-a39f3d172327",
+              "owner": {
+                "pid": 19598,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479906:151453"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479967292,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479907549,
+                "uptimeMs": 1984000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "ecf929d4-e25f-44e5-857d-9b3bb7f902de",
+              "owner": {
+                "pid": 19724,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479909:3446"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796479971559,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479911831,
+                "uptimeMs": 1988000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "9aac558f-3aa0-49c6-8fd8-8d2476b08c81",
+              "owner": {
+                "pid": 20677,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479930:928241"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796479991372,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479931625,
+                "uptimeMs": 2008000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "0d9006f0-3cad-4442-8a98-5aeaef9f4383",
+            "containerUuid": "b5d690e1-f821-47b7-8e3e-f97e4788a6c8",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-3oi3slms",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 923a13f7-b7ef-48f8-bc75-508756cdbb14 9a4973295d073e79c71a48b33f04e9ba7e79860eca19ee165c1416c88bf2a1ff 5b648ae5-efda-42ea-89b8-b753cd1d9581 2dcda51c-c0bb-4d98-92ae-1ed9d6282011 865 1796479977290555090\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 923a13f7-b7ef-48f8-bc75-508756cdbb14 2 754052 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 754053 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d336f6933736c6d732f7061796c6f61642d626173652f2e696e7372632f74656d702f39316262323639383264643064346135343136383661626431656230323261343232353633666639336261363730663733376531333866653330373339306630\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d336f6933736c6d732f7374617465\n"
+        },
+        "501-91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.2dcda51c-c0bb-4d98-92ae-1ed9d6282011.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 9a4973295d073e79c71a48b33f04e9ba7e79860eca19ee165c1416c88bf2a1ff\n16777237 867 1796479977290171752 33188 2e696e7372632d71756172616e74696e652d32646364613531632d633062622d346439382d393261652d3165643964363238323031312f7375727669766f722d31\n16777237 866 1796479977289960833 33188 2e696e7372632d71756172616e74696e652d32646364613531632d633062622d346439382d393261652d3165643964363238323031312f7375727669766f722d30\n16777237 868 1796479977290391121 33188 2e696e7372632d71756172616e74696e652d32646364613531632d633062622d346439382d393261652d3165643964363238323031312f7375727669766f722d32\n16777237 869 1796479977290630370 33188 2e696e7372632d71756172616e74696e652d32646364613531632d633062622d346439382d393261652d3165643964363238323031312f7375727669766f722d33\n16777237 865 1796479979930082805 16832 2e696e7372632d71756172616e74696e652d32646364613531632d633062622d346439382d393261652d316564396436323832303131\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base/.insrc/temp/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0\", \"device\": 16777222, \"inode\": 754052, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 5,
+        "binding.json": {
+          "version": 1,
+          "installationId": "56abdef0-3767-40e6-a963-d3ecef88b785",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "754049"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "754053"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "sweep-removal-91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.2dcda51c-c0bb-4d98-92ae-1ed9d6282011.progress": "INTENT unlink 9a4973295d073e79c71a48b33f04e9ba7e79860eca19ee165c1416c88bf2a1ff\n",
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/project",
+            "projectKey": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0",
+            "root": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base/.insrc/temp/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0"
+          },
+          "target": "5b648ae5-efda-42ea-89b8-b753cd1d9581",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796479977290555090",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "5b648ae5-efda-42ea-89b8-b753cd1d9581",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796479977522,
+            "uptimeMs": 2054000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796479977522,
+            "uptimeMs": 2054000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.9fe9b250-8706-4d00-a6df-c08a374d60f4",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/project",
+            "projectKey": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0",
+            "root": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base/.insrc/temp/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "38734274-48c5-40c8-96cb-f601a950d7fa",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479944110363711",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 20981,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479942:516929"
+          },
+          "quarantineTarget": ".insrc-quarantine-9fe9b250-8706-4d00-a6df-c08a374d60f4"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.2dcda51c-c0bb-4d98-92ae-1ed9d6282011",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "sweep-removal-91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.2dcda51c-c0bb-4d98-92ae-1ed9d6282011.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0.2dcda51c-c0bb-4d98-92ae-1ed9d6282011",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/project",
+              "projectKey": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0",
+              "root": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base/.insrc/temp/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "5b648ae5-efda-42ea-89b8-b753cd1d9581",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796479977290555090",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 22524,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479978:28868"
+            },
+            "quarantineTarget": ".insrc-quarantine-2dcda51c-c0bb-4d98-92ae-1ed9d6282011"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "923a13f7-b7ef-48f8-bc75-508756cdbb14",
+            "containerUuid": "8d937504-8474-4cf4-9745-d4f6addd68b7",
+            "quota": "64000000"
+          }
+        },
+        "fault-protocol.json": false,
+        "scopes/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0/entries.json": {
+          "revision": 27,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/project",
+            "projectKey": "91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0",
+            "root": "/private/var/tmp/insrc-apfs-qualification-3oi3slms/payload-base/.insrc/temp/91bb26982dd0d4a541686abd1eb022a422563ff93ba670f737e138fe307390f0"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "2dcda51c-c0bb-4d98-92ae-1ed9d6282011",
+              "claimant": {
+                "pid": 22524,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479978:28868"
+              },
+              "target": "5b648ae5-efda-42ea-89b8-b753cd1d9581",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796479977290555090",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "bc161399-1013-40a8-89c2-899e3ef60dc9",
+              "owner": {
+                "pid": 21395,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479952:82187"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480013220,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479953477,
+                "uptimeMs": 2030000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "d115baf1-8b17-4c51-b01c-0b6f057c7af9",
+              "owner": {
+                "pid": 21521,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479954:932157"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480017483,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479957736,
+                "uptimeMs": 2034000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "5b648ae5-efda-42ea-89b8-b753cd1d9581",
+              "owner": {
+                "pid": 22474,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479976:828406"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796480037271,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479977522,
+                "uptimeMs": 2054000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "923a13f7-b7ef-48f8-bc75-508756cdbb14",
+            "containerUuid": "8d937504-8474-4cf4-9745-d4f6addd68b7",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 707592d2-1d50-4d65-be54-28df02375932 5a0481ba8d37aa0a88365ca52a4576782d682a1edfddf9dd519ec1d2bcaa7e3a 7420397b-1c46-4843-98c2-a18d565dd0ab 824e5835-2be8-4c5f-8121-b05cb5bedffc 865 1796480023086276983\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 707592d2-1d50-4d65-be54-28df02375932 2 754393 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 754394 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d67316e68626a35622f7061796c6f61642d626173652f2e696e7372632f74656d702f36373864666430333935643235633034343332393430316439346239366363336465376561613435326632626165313438313838303035356462613635333537\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d67316e68626a35622f7374617465\n"
+        },
+        "501-678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.824e5835-2be8-4c5f-8121-b05cb5bedffc.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 5a0481ba8d37aa0a88365ca52a4576782d682a1edfddf9dd519ec1d2bcaa7e3a\n16777237 867 1796480023085910014 33188 2e696e7372632d71756172616e74696e652d38323465353833352d326265382d346335662d383132312d6230356362356265646666632f7375727669766f722d31\n16777237 866 1796480023085713615 33188 2e696e7372632d71756172616e74696e652d38323465353833352d326265382d346335662d383132312d6230356362356265646666632f7375727669766f722d30\n16777237 868 1796480023086124703 33188 2e696e7372632d71756172616e74696e652d38323465353833352d326265382d346335662d383132312d6230356362356265646666632f7375727669766f722d32\n16777237 869 1796480023086359183 33188 2e696e7372632d71756172616e74696e652d38323465353833352d326265382d346335662d383132312d6230356362356265646666632f7375727669766f722d33\n16777237 865 1796480025743299426 16832 2e696e7372632d71756172616e74696e652d38323465353833352d326265382d346335662d383132312d623035636235626564666663\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base/.insrc/temp/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357\", \"device\": 16777222, \"inode\": 754393, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.824e5835-2be8-4c5f-8121-b05cb5bedffc.progress": "INTENT unlink 5a0481ba8d37aa0a88365ca52a4576782d682a1edfddf9dd519ec1d2bcaa7e3a\n",
+        "fault-stage.json": 6,
+        "binding.json": {
+          "version": 1,
+          "installationId": "2749d308-ce37-4a91-b810-9d6b45e9a534",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "754390"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "754394"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/project",
+            "projectKey": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357",
+            "root": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base/.insrc/temp/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357"
+          },
+          "target": "7420397b-1c46-4843-98c2-a18d565dd0ab",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480023086276983",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "7420397b-1c46-4843-98c2-a18d565dd0ab",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796480023320,
+            "uptimeMs": 2100000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796480023320,
+            "uptimeMs": 2100000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.4f64a046-44fa-4b4a-88a4-7f75a9625aad",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/project",
+            "projectKey": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357",
+            "root": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base/.insrc/temp/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "87b95cb5-25e6-4149-a497-a13e1db31daf",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796479990053316870",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 22778,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479988:399898"
+          },
+          "quarantineTarget": ".insrc-quarantine-4f64a046-44fa-4b4a-88a4-7f75a9625aad"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.824e5835-2be8-4c5f-8121-b05cb5bedffc",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "sweep-removal-678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.824e5835-2be8-4c5f-8121-b05cb5bedffc.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357.824e5835-2be8-4c5f-8121-b05cb5bedffc",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/project",
+              "projectKey": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357",
+              "root": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base/.insrc/temp/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "7420397b-1c46-4843-98c2-a18d565dd0ab",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480023086276983",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 24321,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480023:842369"
+            },
+            "quarantineTarget": ".insrc-quarantine-824e5835-2be8-4c5f-8121-b05cb5bedffc"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "707592d2-1d50-4d65-be54-28df02375932",
+            "containerUuid": "5a0a9bd1-f81b-4914-b032-894096671452",
+            "quota": "64000000"
+          }
+        },
+        "scopes/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357/entries.json": {
+          "revision": 27,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/project",
+            "projectKey": "678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357",
+            "root": "/private/var/tmp/insrc-apfs-qualification-g1nhbj5b/payload-base/.insrc/temp/678dfd0395d25c044329401d94b96cc3de7eaa452f2bae1481880055dba65357"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "824e5835-2be8-4c5f-8121-b05cb5bedffc",
+              "claimant": {
+                "pid": 24321,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480023:842369"
+              },
+              "target": "7420397b-1c46-4843-98c2-a18d565dd0ab",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480023086276983",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "e2d3f382-9958-4a8f-9bb8-ce3ecb1e4e72",
+              "owner": {
+                "pid": 23192,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796479998:23736"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480059169,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796479999427,
+                "uptimeMs": 2076000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "92ca802c-2b59-4eb5-97cb-5008fa746ac0",
+              "owner": {
+                "pid": 23318,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480000:912592"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480063496,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480003749,
+                "uptimeMs": 2080000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "7420397b-1c46-4843-98c2-a18d565dd0ab",
+              "owner": {
+                "pid": 24271,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480022:627335"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796480083069,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480023320,
+                "uptimeMs": 2100000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "707592d2-1d50-4d65-be54-28df02375932",
+            "containerUuid": "5a0a9bd1-f81b-4914-b032-894096671452",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-nq026sbv",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 821625e3-8375-4d6f-961d-0be40f02f45d 2 754732 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 754733 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6e713032367362762f7061796c6f61642d626173652f2e696e7372632f74656d702f65333838343062336262323236643366306530656238636163396239326230353264323538336232393939663730346532646266323230376535373565386436\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6e713032367362762f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-nq026sbv/payload-base/.insrc/temp/e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6\", \"device\": 16777222, \"inode\": 754732, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 7,
+        "binding.json": {
+          "version": 1,
+          "installationId": "897bb9ab-42ba-4907-a399-8ea5cf62dcd2",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "754729"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "754733"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/project",
+            "projectKey": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6",
+            "root": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/payload-base/.insrc/temp/e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6"
+          },
+          "target": "cf5ce305-0e7d-4ee8-861d-16123d2b5ec3",
+          "revision": 26,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480069116485090",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "cf5ce305-0e7d-4ee8-861d-16123d2b5ec3",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796480069359,
+            "uptimeMs": 2146000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796480069359,
+            "uptimeMs": 2146000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6.0f0e1f15-882e-4960-af12-10b105954dea",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/project",
+            "projectKey": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6",
+            "root": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/payload-base/.insrc/temp/e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "4c10579a-abe0-4b21-b6f6-01e1b0fc714f",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480035892148647",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 24575,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480034:229600"
+          },
+          "quarantineTarget": ".insrc-quarantine-0f0e1f15-882e-4960-af12-10b105954dea"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6.76d2d682-ed66-4ab7-abb3-3f683220e632",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": false,
+        "scopes/e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6/entries.json": {
+          "revision": 28,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/project",
+            "projectKey": "e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6",
+            "root": "/private/var/tmp/insrc-apfs-qualification-nq026sbv/payload-base/.insrc/temp/e38840b3bb226d3f0e0eb8cac9b92b052d2583b2999f704e2dbf2207e575e8d6"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [],
+          "version": 5,
+          "entries": [
+            {
+              "id": "39ead04f-bfd3-453a-ad7a-9c61ac4734b4",
+              "owner": {
+                "pid": 24989,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480044:17951"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480105141,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480045390,
+                "uptimeMs": 2122000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "c5927858-9d47-4c60-a3f1-eae567abe917",
+              "owner": {
+                "pid": 25115,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480046:871062"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480109397,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480049645,
+                "uptimeMs": 2126000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "821625e3-8375-4d6f-961d-0be40f02f45d",
+            "containerUuid": "8aec424b-9162-4810-8868-238a64fe7e9c",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSPROOF1 40828a0d-1fb5-48be-add9-58daf0746435 bdd4b0de5b64c55dbbb1b7c730b34de4d6c2b414c178e27d4fe27c9f6861809b f5b7108e57eef87d8a9cee5b78b73c61fb414c1da16f6245f1074b840ede7a92 e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee 865 1796480115234785991 16832 756e726567697374657265642f6661756c742d32373432666132662d623438312d343862342d626665362d366531366161346237333861\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 40828a0d-1fb5-48be-add9-58daf0746435 2 755079 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 755080 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d33377876757878682f7061796c6f61642d626173652f2e696e7372632f74656d702f31653364393864353438383537663565363535316564323137636436653033643531333761393263316235336639623037656165376137633037613931373335\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d33377876757878682f7374617465\n"
+        },
+        "501-1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT stage bdd4b0de5b64c55dbbb1b7c730b34de4d6c2b414c178e27d4fe27c9f6861809b f5b7108e57eef87d8a9cee5b78b73c61fb414c1da16f6245f1074b840ede7a92\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base/.insrc/temp/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735\", \"device\": 16777222, \"inode\": 755079, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee.manifest": "16777237 865 1796480115234785991 1796480115234785991 192 16832 6 -\n16777237 866 1796480115234106924 1796480115234106924 28 33188 1 7375727669766f722d30\n16777237 867 1796480115234331043 1796480115234331043 28 33188 1 7375727669766f722d31\n16777237 868 1796480115234606082 1796480115234606082 28 33188 1 7375727669766f722d32\n16777237 869 1796480115234875470 1796480115234875470 28 33188 1 7375727669766f722d33\n",
+        "sweep-removal-1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee.json": {
+          "version": 4,
+          "claim": {
+            "claimId": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/project",
+              "projectKey": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735",
+              "root": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base/.insrc/temp/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "unregistered/fault-2742fa2f-b481-48b4-bfe6-6e16aa4b738a",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480115234785991",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 27931,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480115:736747"
+            },
+            "quarantineTarget": ".insrc-quarantine-e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee"
+          },
+          "mount": "72057684232241178",
+          "fingerprint": "d6fa8df232b5ce858f6a255f0d39aebed9168aea30421d826cb68fb95d54cc1e",
+          "manifestHash": "f5b7108e57eef87d8a9cee5b78b73c61fb414c1da16f6245f1074b840ede7a92",
+          "apfs": {
+            "volumeUuid": "40828a0d-1fb5-48be-add9-58daf0746435",
+            "containerUuid": "7d732288-5a46-4b59-9d39-6995e6a4dd79",
+            "quota": "64000000"
+          }
+        },
+        "fault-stage.json": 1,
+        "binding.json": {
+          "version": 1,
+          "installationId": "4e88230a-2a0d-45c1-81ee-1dcec6ad21c5",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "755076"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "755080"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/project",
+            "projectKey": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735",
+            "root": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base/.insrc/temp/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735"
+          },
+          "target": "unregistered/fault-2742fa2f-b481-48b4-bfe6-6e16aa4b738a",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480115234785991",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.bf415ee2-d553-4e63-9810-66e8fe7aea77",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/project",
+            "projectKey": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735",
+            "root": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base/.insrc/temp/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "a48e1459-84f1-4845-bf35-bff93f060c7c",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480082474060500",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 26414,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480080:897104"
+          },
+          "quarantineTarget": ".insrc-quarantine-bf415ee2-d553-4e63-9810-66e8fe7aea77"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735.e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": true,
+        "scopes/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735/entries.json": {
+          "revision": 24,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/project",
+            "projectKey": "1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735",
+            "root": "/private/var/tmp/insrc-apfs-qualification-37xvuxxh/payload-base/.insrc/temp/1e3d98d548857f5e6551ed217cd6e03d5137a92c1b53f9b07eae7a7c07a91735"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "e58de679-62a1-4caa-b1a8-e8a8f5b5e1ee",
+              "claimant": {
+                "pid": 27931,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480115:736747"
+              },
+              "target": "unregistered/fault-2742fa2f-b481-48b4-bfe6-6e16aa4b738a",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480115234785991",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "ad614e17-2efe-4e5f-a922-0b77aa837dd5",
+              "owner": {
+                "pid": 26828,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480090:429674"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480151562,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480091816,
+                "uptimeMs": 2168000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "eb033ea0-255a-424a-b6ed-8a6c3c474350",
+              "owner": {
+                "pid": 26954,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480093:311886"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480155910,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480096165,
+                "uptimeMs": 2173000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "40828a0d-1fb5-48be-add9-58daf0746435",
+            "containerUuid": "7d732288-5a46-4b59-9d39-6995e6a4dd79",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-7avp2lva",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSPROOF1 13088c38-cee6-49d1-ac5c-88dc6a7ed0b0 5530067119b4ad0e933243437ae9ff7d50752d35b656fe6101ab1d9f0099d47c d7fbf6ddef7e5f7be33d0dc20efa3e96a0d6a1f80fdc569a47fc2b770e6cf2a4 a31998e4-688e-4dd0-b58a-54b0d4a3bb34 865 1796480159549377636 16832 756e726567697374657265642f6661756c742d63653538383130332d303236342d346661342d623738382d646263396537303238313562\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 13088c38-cee6-49d1-ac5c-88dc6a7ed0b0 2 755407 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 755408 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d37617670326c76612f7061796c6f61642d626173652f2e696e7372632f74656d702f32663934306366666537313334373734383332306134363361663630396664396230376232336630363565343034336634316131383537386430353133393135\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d37617670326c76612f7374617465\n"
+        },
+        "501-2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.a31998e4-688e-4dd0-b58a-54b0d4a3bb34.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT stage 5530067119b4ad0e933243437ae9ff7d50752d35b656fe6101ab1d9f0099d47c d7fbf6ddef7e5f7be33d0dc20efa3e96a0d6a1f80fdc569a47fc2b770e6cf2a4\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base/.insrc/temp/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915\", \"device\": 16777222, \"inode\": 755407, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.a31998e4-688e-4dd0-b58a-54b0d4a3bb34.manifest": "16777237 865 1796480159549377636 1796480159549377636 192 16832 6 -\n16777237 866 1796480159548720789 1796480159548720789 28 33188 1 7375727669766f722d30\n16777237 867 1796480159548974318 1796480159548974318 28 33188 1 7375727669766f722d31\n16777237 868 1796480159549196697 1796480159549196697 28 33188 1 7375727669766f722d32\n16777237 869 1796480159549443716 1796480159549443716 28 33188 1 7375727669766f722d33\n",
+        "fault-stage.json": 2,
+        "binding.json": {
+          "version": 1,
+          "installationId": "97b757c5-4532-4afe-85b2-e1de54ca934a",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "755404"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "755408"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/project",
+            "projectKey": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915",
+            "root": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base/.insrc/temp/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915"
+          },
+          "target": "unregistered/fault-ce588103-0264-4fa4-b788-dbc9e702815b",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480159549377636",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.ddcc435a-cf63-4a0a-802c-35e129c10c37",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/project",
+            "projectKey": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915",
+            "root": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base/.insrc/temp/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "4ff670ee-eb4c-4fd4-ba4c-5bdb20ff8117",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480126844741189",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 28186,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480125:229286"
+          },
+          "quarantineTarget": ".insrc-quarantine-ddcc435a-cf63-4a0a-802c-35e129c10c37"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.a31998e4-688e-4dd0-b58a-54b0d4a3bb34",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-removal-2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.a31998e4-688e-4dd0-b58a-54b0d4a3bb34.json": {
+          "version": 4,
+          "claim": {
+            "claimId": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915.a31998e4-688e-4dd0-b58a-54b0d4a3bb34",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/project",
+              "projectKey": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915",
+              "root": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base/.insrc/temp/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "unregistered/fault-ce588103-0264-4fa4-b788-dbc9e702815b",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480159549377636",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 29703,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480160:44710"
+            },
+            "quarantineTarget": ".insrc-quarantine-a31998e4-688e-4dd0-b58a-54b0d4a3bb34"
+          },
+          "mount": "72057684232241178",
+          "fingerprint": "5073ee86054e02e041f6c6b1164aa669f07a238afdd29f049b9ec63c601936de",
+          "manifestHash": "d7fbf6ddef7e5f7be33d0dc20efa3e96a0d6a1f80fdc569a47fc2b770e6cf2a4",
+          "apfs": {
+            "volumeUuid": "13088c38-cee6-49d1-ac5c-88dc6a7ed0b0",
+            "containerUuid": "8054293c-4e6f-4e6a-9ca6-ad77346e3721",
+            "quota": "64000000"
+          }
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": true,
+        "scopes/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915/entries.json": {
+          "revision": 24,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/project",
+            "projectKey": "2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915",
+            "root": "/private/var/tmp/insrc-apfs-qualification-7avp2lva/payload-base/.insrc/temp/2f940cffe71347748320a463af609fd9b07b23f065e4043f41a18578d0513915"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "a31998e4-688e-4dd0-b58a-54b0d4a3bb34",
+              "claimant": {
+                "pid": 29703,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480160:44710"
+              },
+              "target": "unregistered/fault-ce588103-0264-4fa4-b788-dbc9e702815b",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480159549377636",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "d9118fe3-9758-4324-b8fb-2325bc2baa4d",
+              "owner": {
+                "pid": 28600,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480134:835445"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480195951,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480136199,
+                "uptimeMs": 2213000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "5ac55b5a-ce93-4c08-83c0-9273bef2fb17",
+              "owner": {
+                "pid": 28726,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480137:734283"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480200252,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480140505,
+                "uptimeMs": 2217000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "13088c38-cee6-49d1-ac5c-88dc6a7ed0b0",
+            "containerUuid": "8054293c-4e6f-4e6a-9ca6-ad77346e3721",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 924ee9eb-2cc7-4359-ab6b-d3494b6ced1e 2 755737 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 755738 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6c66737a306377302f7061796c6f61642d626173652f2e696e7372632f74656d702f65626538613966666361326234383630326663636665646537393966393332323739363264343639366262663530656430386436633931653936613839393330\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6c66737a306377302f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/payload-base/.insrc/temp/ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930\", \"device\": 16777222, \"inode\": 755737, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 3,
+        "binding.json": {
+          "version": 1,
+          "installationId": "9da68519-8885-4ea1-b589-a505a3cd7a0d",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "755734"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "755738"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/project",
+            "projectKey": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930",
+            "root": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/payload-base/.insrc/temp/ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930"
+          },
+          "target": "unregistered/fault-7011c460-9ad9-4279-96f1-9d04adf413b9",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480204786618521",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930.83b2e16d-f5b2-4170-b59a-e0ff68ce700e",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/project",
+            "projectKey": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930",
+            "root": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/payload-base/.insrc/temp/ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "cdf47961-7670-4540-a47b-49a99db90f5a",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480171999091719",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 29958,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480170:424841"
+          },
+          "quarantineTarget": ".insrc-quarantine-83b2e16d-f5b2-4170-b59a-e0ff68ce700e"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930.c16adebc-ddb8-4a77-a4ca-9eccd24d28db",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": true,
+        "scopes/ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930/entries.json": {
+          "revision": 25,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/project",
+            "projectKey": "ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930",
+            "root": "/private/var/tmp/insrc-apfs-qualification-lfsz0cw0/payload-base/.insrc/temp/ebe8a9ffca2b48602fccfede799f93227962d4696bbf50ed08d6c91e96a89930"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [],
+          "version": 5,
+          "entries": [
+            {
+              "id": "0651a34c-596a-4f88-8f95-241f4f69ec78",
+              "owner": {
+                "pid": 30372,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480179:961794"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480241155,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480181408,
+                "uptimeMs": 2258000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "8c9147d8-b453-4f38-aa78-82a0c101fa45",
+              "owner": {
+                "pid": 30498,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480182:850852"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480245420,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480185694,
+                "uptimeMs": 2262000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "924ee9eb-2cc7-4359-ab6b-d3494b6ced1e",
+            "containerUuid": "b3028b00-86cb-4677-bd78-0c52ed6e6f70",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-aq27yyal",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSPROOF1 784a485a-6662-427a-8d6f-39c1b93866c5 fc2a4fe7e6e33b04b4f23b5cd8efd1527a5ab5972ca55d229c2e2efa44ffa118 1516ee47c2da330cb3be897474a94010ca608cf7a008bc9d343e82775d76f039 2c8073bd-9296-4a85-8d9d-3ec8140a4a84 865 1796480250688116137 16832 756e726567697374657265642f6661756c742d61393564383534362d613333322d343932612d386364342d376436353532383762636137\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 784a485a-6662-427a-8d6f-39c1b93866c5 2 756073 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 756074 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d617132377979616c2f7061796c6f61642d626173652f2e696e7372632f74656d702f39323631383332376666656265623262343266653363373034636231323738313163636661643434646438316233646663626232376365306631396164646335\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d617132377979616c2f7374617465\n"
+        },
+        "501-92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.2c8073bd-9296-4a85-8d9d-3ec8140a4a84.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink fc2a4fe7e6e33b04b4f23b5cd8efd1527a5ab5972ca55d229c2e2efa44ffa118 1516ee47c2da330cb3be897474a94010ca608cf7a008bc9d343e82775d76f039\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base/.insrc/temp/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5\", \"device\": 16777222, \"inode\": 756073, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "sweep-removal-92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.2c8073bd-9296-4a85-8d9d-3ec8140a4a84.manifest": "16777237 865 1796480250688116137 1796480250688116137 192 16832 6 -\n16777237 866 1796480250687472200 1796480250687472200 28 33188 1 7375727669766f722d30\n16777237 867 1796480250687712869 1796480250687712869 28 33188 1 7375727669766f722d31\n16777237 868 1796480250687941518 1796480250687941518 28 33188 1 7375727669766f722d32\n16777237 869 1796480250688176527 1796480250688176527 28 33188 1 7375727669766f722d33\n",
+        "fault-stage.json": 4,
+        "binding.json": {
+          "version": 1,
+          "installationId": "a9ea3ac7-2cfe-4a0b-846d-a851de36234f",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "756070"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "756074"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/project",
+            "projectKey": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5",
+            "root": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base/.insrc/temp/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5"
+          },
+          "target": "unregistered/fault-a95d8546-a332-492a-8cd4-7d655287bca7",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480250688116137",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.7230bc42-2820-4290-8fd7-47aa359fe19f",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/project",
+            "projectKey": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5",
+            "root": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base/.insrc/temp/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "041f8b65-d69f-41c8-b634-91c13283bf72",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480218109819871",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 31771,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480216:506972"
+          },
+          "quarantineTarget": ".insrc-quarantine-7230bc42-2820-4290-8fd7-47aa359fe19f"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.2c8073bd-9296-4a85-8d9d-3ec8140a4a84",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "sweep-removal-92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.2c8073bd-9296-4a85-8d9d-3ec8140a4a84.json": {
+          "version": 4,
+          "claim": {
+            "claimId": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5.2c8073bd-9296-4a85-8d9d-3ec8140a4a84",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/project",
+              "projectKey": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5",
+              "root": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base/.insrc/temp/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "unregistered/fault-a95d8546-a332-492a-8cd4-7d655287bca7",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480250688116137",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 33288,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480251:187687"
+            },
+            "quarantineTarget": ".insrc-quarantine-2c8073bd-9296-4a85-8d9d-3ec8140a4a84"
+          },
+          "mount": "72057684232241178",
+          "fingerprint": "e14fd87c1f6b8059064ba7465c63cf44b245eb6d945acd5061d0e3ff2630c314",
+          "manifestHash": "1516ee47c2da330cb3be897474a94010ca608cf7a008bc9d343e82775d76f039",
+          "apfs": {
+            "volumeUuid": "784a485a-6662-427a-8d6f-39c1b93866c5",
+            "containerUuid": "1a6f83f7-0407-4256-aca8-e1bc46c40105",
+            "quota": "64000000"
+          }
+        },
+        "fault-protocol.json": true,
+        "scopes/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5/entries.json": {
+          "revision": 24,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/project",
+            "projectKey": "92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5",
+            "root": "/private/var/tmp/insrc-apfs-qualification-aq27yyal/payload-base/.insrc/temp/92618327ffebeb2b42fe3c704cb127811ccfad44dd81b3dfcbb27ce0f19addc5"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "2c8073bd-9296-4a85-8d9d-3ec8140a4a84",
+              "claimant": {
+                "pid": 33288,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480251:187687"
+              },
+              "target": "unregistered/fault-a95d8546-a332-492a-8cd4-7d655287bca7",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480250688116137",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "f1103d63-5d93-4234-989e-4759351fdd5a",
+              "owner": {
+                "pid": 32185,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480226:1487"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480287178,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480227431,
+                "uptimeMs": 2304000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "3b33a82f-a336-413c-911c-e0cc6e144f8d",
+              "owner": {
+                "pid": 32311,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480228:946683"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480291456,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480231713,
+                "uptimeMs": 2308000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "784a485a-6662-427a-8d6f-39c1b93866c5",
+            "containerUuid": "1a6f83f7-0407-4256-aca8-e1bc46c40105",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSPROOF1 392717cf-5fc5-475b-8582-1847b2b2dd39 6b38c0824e142f6c5ff6bbf47fdc4cf541dde3b995b32ddfed1daaaca84a16ae 263e46ccc42566715f327cf8e0d0566a867cc09c824032f2b76259ce3203ac2b fdc2fdc9-63b8-48eb-9771-405bde8e0a7a 865 1796480295964869223 16832 756e726567697374657265642f6661756c742d37393230636438662d653437382d343132362d613065342d316431326663313034386530\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 392717cf-5fc5-475b-8582-1847b2b2dd39 2 756405 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 756406 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d79676a645f6d37352f7061796c6f61642d626173652f2e696e7372632f74656d702f63376532663636623535333337373630623232343938396438656439353863316634643366316463633535653739356530623433383362383338316237633765\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d79676a645f6d37352f7374617465\n"
+        },
+        "501-c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.fdc2fdc9-63b8-48eb-9771-405bde8e0a7a.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 6b38c0824e142f6c5ff6bbf47fdc4cf541dde3b995b32ddfed1daaaca84a16ae 263e46ccc42566715f327cf8e0d0566a867cc09c824032f2b76259ce3203ac2b\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base/.insrc/temp/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e\", \"device\": 16777222, \"inode\": 756405, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 5,
+        "binding.json": {
+          "version": 1,
+          "installationId": "a5f729f5-ad8d-4a03-8d3b-c80ef6550260",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "756402"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "756406"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/project",
+            "projectKey": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base/.insrc/temp/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e"
+          },
+          "target": "unregistered/fault-7920cd8f-e478-4126-a0e4-1d12fc1048e0",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480295964869223",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.8f4d52e4-0d05-4408-a4bc-8df53bbbaf65",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/project",
+            "projectKey": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base/.insrc/temp/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "65fdbdce-29ef-4f95-ad4f-137fde90c797",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480263221972660",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 33543,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480261:611671"
+          },
+          "quarantineTarget": ".insrc-quarantine-8f4d52e4-0d05-4408-a4bc-8df53bbbaf65"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.fdc2fdc9-63b8-48eb-9771-405bde8e0a7a",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "sweep-removal-c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.fdc2fdc9-63b8-48eb-9771-405bde8e0a7a.json": {
+          "version": 4,
+          "claim": {
+            "claimId": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.fdc2fdc9-63b8-48eb-9771-405bde8e0a7a",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/project",
+              "projectKey": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e",
+              "root": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base/.insrc/temp/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "unregistered/fault-7920cd8f-e478-4126-a0e4-1d12fc1048e0",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480295964869223",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 35060,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480296:475899"
+            },
+            "quarantineTarget": ".insrc-quarantine-fdc2fdc9-63b8-48eb-9771-405bde8e0a7a"
+          },
+          "mount": "72057684232241178",
+          "fingerprint": "283bfe503a6e5544783990c58793ac42dca336e19ce08098ea66bb204ff63ec5",
+          "manifestHash": "263e46ccc42566715f327cf8e0d0566a867cc09c824032f2b76259ce3203ac2b",
+          "apfs": {
+            "volumeUuid": "392717cf-5fc5-475b-8582-1847b2b2dd39",
+            "containerUuid": "885e962e-7f4f-4970-a55d-ce73848355b7",
+            "quota": "64000000"
+          }
+        },
+        "fault-protocol.json": true,
+        "sweep-removal-c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e.fdc2fdc9-63b8-48eb-9771-405bde8e0a7a.manifest": "16777237 865 1796480295964869223 1796480295964869223 192 16832 6 -\n16777237 866 1796480295964182806 1796480295964182806 28 33188 1 7375727669766f722d30\n16777237 867 1796480295964438735 1796480295964438735 28 33188 1 7375727669766f722d31\n16777237 868 1796480295964695144 1796480295964695144 28 33188 1 7375727669766f722d32\n16777237 869 1796480295964936513 1796480295964936513 28 33188 1 7375727669766f722d33\n",
+        "scopes/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e/entries.json": {
+          "revision": 24,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/project",
+            "projectKey": "c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e",
+            "root": "/private/var/tmp/insrc-apfs-qualification-ygjd_m75/payload-base/.insrc/temp/c7e2f66b55337760b224989d8ed958c1f4d3f1dcc55e795e0b4383b8381b7c7e"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "fdc2fdc9-63b8-48eb-9771-405bde8e0a7a",
+              "claimant": {
+                "pid": 35060,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480296:475899"
+              },
+              "target": "unregistered/fault-7920cd8f-e478-4126-a0e4-1d12fc1048e0",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480295964869223",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "5167a236-089b-4ec5-a295-6138571644ad",
+              "owner": {
+                "pid": 33957,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480271:185460"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480332313,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480272567,
+                "uptimeMs": 2349000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "9a733c15-a1a1-44e1-91be-46f98a45aeda",
+              "owner": {
+                "pid": 34083,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480274:65089"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480336638,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480276888,
+                "uptimeMs": 2353000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "392717cf-5fc5-475b-8582-1847b2b2dd39",
+            "containerUuid": "885e962e-7f4f-4970-a55d-ce73848355b7",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "501-fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.8d4378b2-be84-4f46-8891-b088ca4f8325.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 35ceb2f5e517e6d6d7ee3f9d5aa2d7ebb782e0d79c116a30e8dceae90ce9b4d3 519447912a547b2c0af88028c93140b9c9460836c1b0fd97c014033847708cb8\n"
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSPROOF1 9d11f8b1-8ff4-4723-a408-a95f32e20fc2 35ceb2f5e517e6d6d7ee3f9d5aa2d7ebb782e0d79c116a30e8dceae90ce9b4d3 519447912a547b2c0af88028c93140b9c9460836c1b0fd97c014033847708cb8 8d4378b2-be84-4f46-8891-b088ca4f8325 865 1796480341362577881 16832 756e726567697374657265642f6661756c742d63636437646666332d363630312d343032652d623932332d656636613561666331393639\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 9d11f8b1-8ff4-4723-a408-a95f32e20fc2 2 756734 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 756735 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d613031656a66705f2f7061796c6f61642d626173652f2e696e7372632f74656d702f66656130366437633036656133643438643533383236363861346335313364636237393235366230626636313432613333346631653432323034356136396137\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d613031656a66705f2f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base/.insrc/temp/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7\", \"device\": 16777222, \"inode\": 756734, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 6,
+        "sweep-removal-fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.8d4378b2-be84-4f46-8891-b088ca4f8325.json": {
+          "version": 4,
+          "claim": {
+            "claimId": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.8d4378b2-be84-4f46-8891-b088ca4f8325",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/project",
+              "projectKey": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7",
+              "root": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base/.insrc/temp/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "unregistered/fault-ccd7dff3-6601-402e-b923-ef6a5afc1969",
+            "identity": {
+              "device": "16777237",
+              "inode": "865",
+              "changeNs": "1796480341362577881",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 36832,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480341:860882"
+            },
+            "quarantineTarget": ".insrc-quarantine-8d4378b2-be84-4f46-8891-b088ca4f8325"
+          },
+          "mount": "72057684232241178",
+          "fingerprint": "bf2b31eb38b15df391359595ca46e715ab7a2c9690a4ebcf30e2c1723e48a73d",
+          "manifestHash": "519447912a547b2c0af88028c93140b9c9460836c1b0fd97c014033847708cb8",
+          "apfs": {
+            "volumeUuid": "9d11f8b1-8ff4-4723-a408-a95f32e20fc2",
+            "containerUuid": "c5ca302e-9d7c-45ab-ba67-ddd90f92c1e8",
+            "quota": "64000000"
+          }
+        },
+        "binding.json": {
+          "version": 1,
+          "installationId": "31d3eec7-e4d5-4f15-acc5-c96d00b5b49a",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "756731"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "756735"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/project",
+            "projectKey": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7",
+            "root": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base/.insrc/temp/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7"
+          },
+          "target": "unregistered/fault-ccd7dff3-6601-402e-b923-ef6a5afc1969",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480341362577881",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.a142f346-af8b-4f4f-81ee-a0e227f5a241",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/project",
+            "projectKey": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7",
+            "root": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base/.insrc/temp/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "591839c3-87ca-4aca-8e80-296d331c498b",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480308639117489",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 35315,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480307:41567"
+          },
+          "quarantineTarget": ".insrc-quarantine-a142f346-af8b-4f4f-81ee-a0e227f5a241"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.8d4378b2-be84-4f46-8891-b088ca4f8325",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-removal-fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7.8d4378b2-be84-4f46-8891-b088ca4f8325.manifest": "16777237 865 1796480341362577881 1796480341362577881 192 16832 6 -\n16777237 866 1796480341361784474 1796480341361784474 28 33188 1 7375727669766f722d30\n16777237 867 1796480341362097943 1796480341362097943 28 33188 1 7375727669766f722d31\n16777237 868 1796480341362350362 1796480341362350362 28 33188 1 7375727669766f722d32\n16777237 869 1796480341362674590 1796480341362674590 28 33188 1 7375727669766f722d33\n",
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": true,
+        "scopes/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7/entries.json": {
+          "revision": 24,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/project",
+            "projectKey": "fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7",
+            "root": "/private/var/tmp/insrc-apfs-qualification-a01ejfp_/payload-base/.insrc/temp/fea06d7c06ea3d48d5382668a4c513dcb79256b0bf6142a334f1e422045a69a7"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "8d4378b2-be84-4f46-8891-b088ca4f8325",
+              "claimant": {
+                "pid": 36832,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480341:860882"
+              },
+              "target": "unregistered/fault-ccd7dff3-6601-402e-b923-ef6a5afc1969",
+              "identity": {
+                "device": "16777237",
+                "inode": "865",
+                "changeNs": "1796480341362577881",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "c809fd0a-c26d-479c-861c-2b72f2ecf484",
+              "owner": {
+                "pid": 35729,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480316:572004"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480377723,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480317979,
+                "uptimeMs": 2394000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "4c5304e4-1c51-4710-80b3-6281781a702d",
+              "owner": {
+                "pid": 35855,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480319:448192"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480382039,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480322313,
+                "uptimeMs": 2399000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "9d11f8b1-8ff4-4723-a408-a95f32e20fc2",
+            "containerUuid": "c5ca302e-9d7c-45ab-ba67-ddd90f92c1e8",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 395ee715-8987-4ee3-9ff0-cd270b4fbf86 2 757069 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 757070 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d7a64335f687034652f7061796c6f61642d626173652f2e696e7372632f74656d702f63343834636530386539393561346630366638616533613262656630303066643538376439636134356331636135623733633838646331626332306664323761\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d7a64335f687034652f7374617465\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/payload-base/.insrc/temp/c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a\", \"device\": 16777222, \"inode\": 757069, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "fault-stage.json": 7,
+        "binding.json": {
+          "version": 1,
+          "installationId": "8e452ecd-e2f1-4624-a003-f60548c9d2a5",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "757066"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "757070"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/project",
+            "projectKey": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a",
+            "root": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/payload-base/.insrc/temp/c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a"
+          },
+          "target": "unregistered/fault-0be7e9ae-3293-44bc-a564-d1cd2ba0714d",
+          "revision": 23,
+          "identity": {
+            "device": "16777237",
+            "inode": "865",
+            "changeNs": "1796480386491395122",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "proven-absent"
+        },
+        "admission-claim.json": {
+          "claimId": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a.7c80500f-0bcf-4f9c-ac0b-4369b7eede72",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/project",
+            "projectKey": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a",
+            "root": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/payload-base/.insrc/temp/c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "162ab352-1659-4fac-9021-9cb1e405bd1e",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480353949504279",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 37087,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480352:329157"
+          },
+          "quarantineTarget": ".insrc-quarantine-7c80500f-0bcf-4f9c-ac0b-4369b7eede72"
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a.3c6589b1-4bc9-4ad6-87c6-7006c5d99bad",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "fault-protocol.json": true,
+        "scopes/c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a/entries.json": {
+          "revision": 25,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/project",
+            "projectKey": "c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a",
+            "root": "/private/var/tmp/insrc-apfs-qualification-zd3_hp4e/payload-base/.insrc/temp/c484ce08e995a4f06f8ae3a2bef000fd587d9ca45c1ca5b73c88dc1bc20fd27a"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [],
+          "version": 5,
+          "entries": [
+            {
+              "id": "610f01e1-a0c1-4d9a-99f8-415ac7498a6f",
+              "owner": {
+                "pid": 37501,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480361:887694"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480423034,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480363301,
+                "uptimeMs": 2440000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "1d6665b0-3258-4e90-b1e4-29b7a8953f4f",
+              "owner": {
+                "pid": 37627,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480364:821790"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480427304,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480367554,
+                "uptimeMs": 2444000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "395ee715-8987-4ee3-9ff0-cd270b4fbf86",
+            "containerUuid": "80c3d511-966c-4759-b714-7099046864ce",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    },
+    {
+      "fixture": "/private/var/tmp/insrc-apfs-qualification-jk6muobr",
+      "records": {
+        "broker.lock": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": ""
+        },
+        "broker.seal": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSBATCH1 7dfd063a-ef0f-4258-ba30-4c36ae687edd 752890675754c2a20c438c02c5441d0dbd87d7998865a24d602be127166d8127 e49bb471-71b7-4cc5-989f-dc51a6746b03 c1821f41-8305-404e-9536-4bad7414479a 873 1796480456476938351\n"
+        },
+        "broker.cfg": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "APFSSCOPE1 501 20 7dfd063a-ef0f-4258-ba30-4c36ae687edd 2 757406 b431ac40-e4a1-4460-b68d-2b1c99e9fa11 757407 b431ac40-e4a1-4460-b68d-2b1c99e9fa11\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6a6b366d756f62722f7061796c6f61642d626173652f2e696e7372632f74656d702f61633238396363396562653439366137656435353039396134383134383665323263343230616464353738303965363164326366613232343536313264313230\n2f707269766174652f7661722f746d702f696e7372632d617066732d7175616c696669636174696f6e2d6a6b366d756f62722f7374617465\n"
+        },
+        "501-ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.c1821f41-8305-404e-9536-4bad7414479a.progress": {
+          "mode": "0o600",
+          "uid": 0,
+          "content": "INTENT unlink 752890675754c2a20c438c02c5441d0dbd87d7998865a24d602be127166d8127\n16777237 875 1796480456476581872 33188 2e696e7372632d71756172616e74696e652d63313832316634312d383330352d343034652d393533362d3462616437343134343739612f7375727669766f722d31\n16777237 874 1796480456476321303 33188 2e696e7372632d71756172616e74696e652d63313832316634312d383330352d343034652d393533362d3462616437343134343739612f7375727669766f722d30\n16777237 876 1796480456476809471 33188 2e696e7372632d71756172616e74696e652d63313832316634312d383330352d343034652d393533362d3462616437343134343739612f7375727669766f722d32\n16777237 877 1796480456477037110 33188 2e696e7372632d71756172616e74696e652d63313832316634312d383330352d343034652d393533362d3462616437343134343739612f7375727669766f722d33\n16777237 873 1796480459087533643 16832 2e696e7372632d71756172616e74696e652d63313832316634312d383330352d343034652d393533362d346261643734313434373961\n"
+        },
+        "writer-guard.json": {
+          "mode": "0o644",
+          "uid": 0,
+          "content": "{\"path\": \"/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base/.insrc/temp/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120\", \"device\": 16777222, \"inode\": 757406, \"uid\": 501, \"gid\": 20, \"mode\": 448, \"flags\": 0}"
+        }
+      },
+      "stateRecords": {
+        "retirement-prepare.json": {
+          "kind": "unresolved",
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.1a25c807-4cdc-4c21-8414-1418d3316a44",
+          "reason": "native retirement interruption prepare",
+          "batch": true
+        },
+        "fault-stage.json": 5,
+        "binding.json": {
+          "version": 1,
+          "installationId": "ac068908-592a-47ea-b5ae-75cc88eac316",
+          "payloadBase": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base",
+          "payloadIdentity": {
+            "device": "16777222",
+            "inode": "757403"
+          },
+          "stateDirectory": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/state",
+          "stateIdentity": {
+            "device": "16777222",
+            "inode": "757407"
+          }
+        },
+        "sweep-stability-16777222.json": {
+          "version": 2,
+          "device": "16777222",
+          "mount": "72057619807731738",
+          "cursor": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120",
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "retirement-sync.json": {
+          "kind": "removed",
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.bc42cf26-1755-418b-91b0-8fd948aec5e7"
+        },
+        "fault-observation.json": {
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/project",
+            "projectKey": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120",
+            "root": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base/.insrc/temp/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120"
+          },
+          "target": "e49bb471-71b7-4cc5-989f-dc51a6746b03",
+          "revision": 46,
+          "identity": {
+            "device": "16777237",
+            "inode": "873",
+            "changeNs": "1796480456476938351",
+            "type": "directory"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "kind": "registered",
+          "entryId": "e49bb471-71b7-4cc5-989f-dc51a6746b03",
+          "retentionClass": "cache",
+          "inactiveAt": {
+            "wallMs": 1796480456712,
+            "uptimeMs": 2533000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "retentionAnchor": {
+            "wallMs": 1796480456712,
+            "uptimeMs": 2533000,
+            "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+          },
+          "protectedEntry": false
+        },
+        "admission-claim.json": {
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.4cc1c74b-3855-49e9-9e8b-9a51034a7ee7",
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/project",
+            "projectKey": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120",
+            "root": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base/.insrc/temp/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120"
+          },
+          "rootIdentity": {
+            "device": "16777237",
+            "inode": "2"
+          },
+          "target": "fefcf66e-2df1-4a09-bb5e-ded2c527e8aa",
+          "identity": {
+            "device": "16777237",
+            "inode": "16",
+            "changeNs": "1796480399622061128",
+            "type": "directory"
+          },
+          "claimant": {
+            "pid": 38901,
+            "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480397:962774"
+          },
+          "quarantineTarget": ".insrc-quarantine-4cc1c74b-3855-49e9-9e8b-9a51034a7ee7"
+        },
+        "retirement-prepared.json": {
+          "kind": "unresolved",
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.d4591653-1688-431f-8ab8-a0324db141b4",
+          "reason": "native retirement interruption prepared",
+          "batch": true
+        },
+        "sweep-removal-ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.c1821f41-8305-404e-9536-4bad7414479a.progress": "INTENT unlink 752890675754c2a20c438c02c5441d0dbd87d7998865a24d602be127166d8127\n",
+        "sweep-removal-ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.c1821f41-8305-404e-9536-4bad7414479a.json": {
+          "version": 3,
+          "claim": {
+            "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.c1821f41-8305-404e-9536-4bad7414479a",
+            "scope": {
+              "kind": "project",
+              "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/project",
+              "projectKey": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120",
+              "root": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base/.insrc/temp/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120"
+            },
+            "rootIdentity": {
+              "device": "16777237",
+              "inode": "2"
+            },
+            "target": "e49bb471-71b7-4cc5-989f-dc51a6746b03",
+            "identity": {
+              "device": "16777237",
+              "inode": "873",
+              "changeNs": "1796480456476938351",
+              "type": "directory"
+            },
+            "claimant": {
+              "pid": 41547,
+              "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480457:212166"
+            },
+            "quarantineTarget": ".insrc-quarantine-c1821f41-8305-404e-9536-4bad7414479a"
+          },
+          "mount": "72057684232241178",
+          "apfs": {
+            "volumeUuid": "7dfd063a-ef0f-4258-ba30-4c36ae687edd",
+            "containerUuid": "e40ce5da-1445-4203-91c5-ea53bc02aa2a",
+            "quota": "64000000"
+          }
+        },
+        "fault-result.json": {
+          "kind": "unresolved",
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.c1821f41-8305-404e-9536-4bad7414479a",
+          "reason": "Managed temp native removal is disabled without a qualified namespace and writer boundary",
+          "batch": true
+        },
+        "sweep-stability-16777237.json": {
+          "version": 2,
+          "device": "16777237",
+          "mount": "72057684232241178",
+          "cursor": null,
+          "endpoints": [],
+          "traversal": [],
+          "endpointFaults": []
+        },
+        "retirement-unlink.json": {
+          "kind": "removed",
+          "claimId": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120.4f76837d-50bd-4cc8-8931-e4db0d9e602f"
+        },
+        "fault-protocol.json": false,
+        "scopes/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120/entries.json": {
+          "revision": 47,
+          "scope": {
+            "kind": "project",
+            "canonicalPath": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/project",
+            "projectKey": "ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120",
+            "root": "/private/var/tmp/insrc-apfs-qualification-jk6muobr/payload-base/.insrc/temp/ac289cc9ebe496a7ed55099a481486e22c420add57809e61d2cfa2245612d120"
+          },
+          "rootDevice": "16777237",
+          "rootInode": "2",
+          "claims": [
+            {
+              "id": "c1821f41-8305-404e-9536-4bad7414479a",
+              "claimant": {
+                "pid": 41547,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480457:212166"
+              },
+              "target": "e49bb471-71b7-4cc5-989f-dc51a6746b03",
+              "identity": {
+                "device": "16777237",
+                "inode": "873",
+                "changeNs": "1796480456476938351",
+                "type": "directory"
+              }
+            }
+          ],
+          "version": 5,
+          "entries": [
+            {
+              "id": "17628bd0-37ba-4384-a2a8-6e40026fa898",
+              "owner": {
+                "pid": 39315,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480407:611658"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480468770,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480409035,
+                "uptimeMs": 2486000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "ad402fd2-3cdc-465f-86b2-fde2a47eea5a",
+              "owner": {
+                "pid": 39441,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480410:504033"
+              },
+              "retentionClass": "scratch",
+              "expiresAt": 1796480473051,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480413307,
+                "uptimeMs": 2490000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            },
+            {
+              "id": "e49bb471-71b7-4cc5-989f-dc51a6746b03",
+              "owner": {
+                "pid": 41497,
+                "identity": "darwin:a8602c52-86b3-4c5b-b044-6da67a6fe6e5:1796480456:3990"
+              },
+              "retentionClass": "cache",
+              "expiresAt": 1796480516458,
+              "state": "released",
+              "inactiveAt": {
+                "wallMs": 1796480456712,
+                "uptimeMs": 2533000,
+                "boot": "a8602c52-86b3-4c5b-b044-6da67a6fe6e5"
+              },
+              "pinned": false,
+              "pinGeneration": 0,
+              "evidenceHold": null,
+              "launches": []
+            }
+          ],
+          "apfs": {
+            "volumeUuid": "7dfd063a-ef0f-4258-ba30-4c36ae687edd",
+            "containerUuid": "e40ce5da-1445-4203-91c5-ea53bc02aa2a",
+            "quota": "64000000"
+          }
+        }
+      },
+      "underlyingWriterGuardRestoredAfterDetach": true
+    }
+  ],
+  "remainingFixtureMounts": [],
+  "remainingOwnedBrokers": [],
+  "historicalImagesPreserved": [
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-en0vxiy3/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-en0vxiy3/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 153156,
+      "logicalSha256": "16be7ae927340f3ef9d4ed01f9fd5b4b92e7c561870548b4642681514c07c10e",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-m_a3dhex/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-m_a3dhex/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 152977,
+      "logicalSha256": "6237e94193bdeacb21174978414282c656795bae589cf80ee68fd0ebfd630f8d",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-wo7n64fc/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-wo7n64fc/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 165050,
+      "logicalSha256": "28ede2018eff76ad6444bbbb5b2e773ee9c65f269f64f98a5940c0e6950e3e9e",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-22usjse4/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-22usjse4/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 152751,
+      "logicalSha256": "0a23d21d23cc5688eacb4cbc2055ad081e1f9223fe713247864ee2464dbec86a",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-u1m0xgf4/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-u1m0xgf4/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 157115,
+      "logicalSha256": "b918ee1ec613eeee2526549d1f83f9f9a86d917295f64e541a8a241807904d0f",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-4lqlsyfv/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-4lqlsyfv/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 160936,
+      "logicalSha256": "8897db1ca9fc7d62eaf863302a7ddff0012117a05d93c066b6c9306a107c446f",
+      "verifiedDetached": true
+    },
+    {
+      "original": "/private/var/tmp/insrc-apfs-qualification-y_5xtlmu/container.dmg",
+      "preserved": "/private/var/tmp/insrc-apfs-qualification-y_5xtlmu/container-preserved.dmg",
+      "originalBytes": 2147483648,
+      "preservedBytes": 155761,
+      "logicalSha256": "b78cdb82c0d65669b08c99058e8b1d0bdb107882a58e10b372dbbcb91dcfdf33",
+      "verifiedDetached": true
+    }
+  ]
+}

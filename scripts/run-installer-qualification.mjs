@@ -217,8 +217,12 @@ async function runPhase(spec, fixture) {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
-    const config = JSON.parse(await readFile(process.argv[2], 'utf8'));
-    process.exitCode = (await runInstallerQualificationPhase(config)).code;
+    const hostSmoke = process.argv[2] === '--desktop-host-smoke';
+    const config = JSON.parse(await readFile(process.argv[hostSmoke ? 3 : 2], 'utf8'));
+    if (hostSmoke) {
+      const { runExactInstallerHostSmoke } = await import('./run-exact-installer-qualification.mjs');
+      process.exitCode = (await runExactInstallerHostSmoke(config, observeQualificationEnvironment)).code;
+    } else process.exitCode = (await runInstallerQualificationPhase(config)).code;
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;

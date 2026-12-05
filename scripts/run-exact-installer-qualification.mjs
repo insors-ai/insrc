@@ -241,7 +241,7 @@ async function retainOwnerClosure(run, root, admission, retained) {
 /** Finish the same retained evidence boundary for a passed or failed native phase.
  * Uncertain files are preserved as snapshots, never as positive closure. */
 export async function finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation, admission, inventory, observed,
-  evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors }) {
+  evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors, hostSmoke = false }) {
   const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
     closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
   let result, ownerClosure = null;
@@ -264,18 +264,19 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     }
     const unavailablePhase = error?.code === 'qualification-unavailable' && cleanup.confirmedClosed;
     const receipt = {
-      schemaVersion: 1, kind: 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
+      schemaVersion: 1, kind: hostSmoke ? 'installer-exact-host-smoke' : 'installer-exact-candidate-phase', ...admission, runtime: inventory.runtime,
       finishedAt: new Date().toISOString(), outcome: unavailablePhase ? 'unavailable' : error ? 'failed' : 'passed',
       cleanup: cleanup.confirmedClosed ? 'confirmed' : 'uncertain', ownerClosure, hostSentinel: hostSentinel ?? null,
       consumed: result?.consumed ?? observed.consumed ?? {}, transition: result?.transition ?? null, evidence: [...evidence],
     };
-    if (!error) {
+    if (!error && !hostSmoke) {
       try { await verifyExactCandidatePhase(evidenceRoot, receipt, admission, inventory); }
       catch (cause) { error = cause; receipt.outcome = 'failed'; }
     }
-    await writeJSON(join(evidenceRoot, 'exact-receipt.json'), receipt);
-    evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json', { singleLink: true }));
-    await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: 'guest-exact-candidate', hostSentinel,
+    const receiptFile = hostSmoke ? 'desktop-host-smoke.json' : 'exact-receipt.json';
+    await writeJSON(join(evidenceRoot, receiptFile), receipt);
+    evidence.push(await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true }));
+    await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
       runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
   } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
   if (error?.code === 'qualification-unavailable' && cleanup.confirmedClosed) return { code: 1, status: 'unavailable', reason: error.message, retained: true };
@@ -283,22 +284,33 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
   return { code: 0 };
 }
 
-/** One exact native manual row. Generic test selectors cannot enter this path. */
 export async function runExactInstallerQualificationPhase(spec, observeEnvironment) {
+  return runExactInstallerPhase(spec, observeEnvironment, false);
+}
+
+/** The desktop checks can exercise real packages locally, with a distinct receipt that
+ * the native guest qualification verifier cannot accept. */
+export async function runExactInstallerHostSmoke(spec, observeEnvironment) {
+  return runExactInstallerPhase(spec, observeEnvironment, true);
+}
+
+/** One exact native row. Generic test selectors cannot enter this path. */
+async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   const { executeQualificationTerminal, observeExactInstallation, retainExactExit, stopExactInstallation } = await import('./installer-qualification-terminal.mjs');
   const began = performance.now();
   const { candidateRoot, inventory: sealed, expectedEnvironment, scenario } = spec;
   if (!scenario || scenario.id !== 'install-upgrade' || !['manual', 'vscode', 'jetbrains'].includes(scenario.surface) || !['bundle', 'dev'].includes(scenario.mode)
-    || spec.args !== undefined) throw new Error('Expected a registered exact installer scenario');
+    || spec.args !== undefined || (hostSmoke && scenario.surface === 'manual')) throw new Error('Expected a registered exact installer scenario');
   const checkout = await realpath(spec.checkout), root = await realpath(spec.root);
   const evidenceRoot = await realpath(spec.evidenceRoot);
   const inventory = await verifyCandidateInventory(candidateRoot, sealed);
   await verifyFrozenCheckout(checkout, inventory);
   await verifyNativeProducer(checkout, candidateRoot, inventory);
   const environment = await observeEnvironment(root, expectedEnvironment);
-  if (environment.translation !== 'native' || !['utm', 'orbstack'].includes(environment.virtualization)
+  const context = hostSmoke ? ['host'] : ['utm', 'orbstack'];
+  if (environment.translation !== 'native' || !context.includes(environment.virtualization)
     || inventory.target.baseline !== expectedEnvironment.baseline || inventory.target.os !== environment.platform || inventory.target.arch !== environment.kernelArchitecture) {
-    throw new Error('Exact installer qualification requires the measured target-native guest');
+    throw new Error('Exact installer observation requires the measured target and execution context');
   }
   const executable = await describeQualificationEvidence(dirname(process.execPath), 'node', { singleLink: true });
   if (executable.sha256 !== inventory.artifacts.runtimeExecutable.sha256 || executable.bytes !== inventory.artifacts.runtimeExecutable.bytes) {
@@ -437,5 +449,5 @@ export async function runExactInstallerQualificationPhase(spec, observeEnvironme
   }
   return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
     inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed: transport.confirmedClosed,
-    cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors });
+    cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors, hostSmoke });
 }

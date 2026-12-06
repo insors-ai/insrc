@@ -8,6 +8,51 @@ const q = { id: 'q', title: 'Question', prompt: '?', required: true, type: 'bool
 const req = (questions: readonly QaQuestion[] = [q]): Request => ({ version: 1, id: 'r', title: 'Group', questions });
 const submitted = (answers: unknown[], omittedQuestionIds: string[] = []) => ({ kind: 'submitted', answers, omittedQuestionIds });
 
+test('full required optional question and allowed feedback matrix validates schema drafts and outcomes', () => {
+  let count = 0;
+  for (const required of [true, false]) for (const type of ['boolean', 'single', 'multiple', 'text'] as const) {
+    for (const feedback of type === 'text' ? [undefined] : ['none', 'comment', 'alternative'] as const) {
+      const question = { id: 'q', title: 'Question', prompt: '?', required, type,
+        ...(feedback === undefined ? {} : { feedback }),
+        ...(type === 'single' || type === 'multiple' ? { options: [{ id: 'x', label: 'X' }, { id: 'y', label: 'Y' }] } : {}),
+        ...(type === 'multiple' ? { minSelections: 1, maxSelections: 1 } : {}) } as QaQuestion;
+      const request = req([question]), label = `${required}/${type}/${feedback}`;
+      assert.ok(QaRequestV1.validate(request).ok, label);
+      assert.deepEqual(JSON.parse(QaRequestV1.canonical(request)), request, label);
+      const value = type === 'boolean' ? { type, value: false } : type === 'single' ? { type, optionId: 'x' }
+        : type === 'multiple' ? { type, optionIds: ['x'] } : { type, text: '  freeform 😀  ' };
+      const answer = { questionId: 'q', value };
+      assert.ok(validateQaDraftAnswer(question, answer).ok, label);
+      assert.ok(QaOutcome.validate(request, submitted([answer])).ok, label);
+      const commented = QaOutcome.validate(request, submitted([{ ...answer, comment: '  reason  ' }]));
+      assert.equal(commented.ok, feedback === 'comment', label);
+      const alternative = { questionId: 'q', value: { type: 'alternative', text: '  another 😀  ' } };
+      const alternate = QaOutcome.validate(request, submitted([alternative]));
+      assert.equal(alternate.ok, feedback === 'alternative', label);
+      if (alternate.ok && alternate.value.kind === 'submitted') assert.deepEqual(alternate.value.answers, [alternative]);
+      assert.equal(QaOutcome.validate(request, submitted([{ ...alternative, comment: 'both' }])).ok, false, label);
+      assert.equal(QaOutcome.validate(request, submitted([{ ...alternative, value: { type: 'alternative', text: ' ' } }])).ok, false, label);
+      const omitted = QaOutcome.validate(request, submitted([]));
+      assert.equal(omitted.ok, !required, label);
+      if (omitted.ok && omitted.value.kind === 'submitted') assert.deepEqual(omitted.value.omittedQuestionIds, ['q']);
+      // Optional never means that a supplied invalid answer can be silently discarded.
+      assert.equal(QaOutcome.validate(request, submitted([{ questionId: 'q', value: { type: 'single', optionId: 'unknown' } }])).ok, false, label);
+      if (type === 'multiple' || type === 'text') {
+        const empty = { questionId: 'q', value: type === 'multiple' ? { type, optionIds: [] } : { type, text: ' ' } };
+        assert.ok(validateQaDraftAnswer(question, empty).ok, label);
+        const result = QaOutcome.validate(request, submitted([empty]));
+        assert.equal(result.ok, !required, label);
+        if (result.ok && result.value.kind === 'submitted') assert.deepEqual(result.value.omittedQuestionIds, ['q']);
+      }
+      if (type === 'multiple') {
+        assert.equal(QaOutcome.validate(request, submitted([{ questionId: 'q', value: { type, optionIds: ['x', 'y'] } }])).ok, false, label);
+      }
+      count++;
+    }
+  }
+  assert.equal(count, 20);
+});
+
 test('request semantics reject ambiguous identities bounds and malformed Unicode', () => {
   assert.ok(QaRequestV1.validate(req()).ok);
   assert.equal(QaRequestV1.validate({...req(),unknown:undefined}).ok,false);

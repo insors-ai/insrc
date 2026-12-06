@@ -31,7 +31,31 @@ async function run(provider: ProviderId, rows: string[], qa = true) {
 const prose = (events: readonly TurnEvent[]) => events.filter(e => e.kind === 'assistant-delta').map(e => e.text).join('');
 
 test('Claude Codex and Vibe assistant fixtures share opt-in QA decoding', async () => {
+  const questions: QaRequestV1['questions'][number][] = [];
+  for (const required of [true, false]) for (const type of ['boolean', 'single', 'multiple', 'text'] as const) {
+    for (const feedback of type === 'text' ? [undefined] : ['none', 'comment', 'alternative'] as const) {
+      questions.push({ id: 'q' + questions.length, title: 'Question 😀', prompt: '  Choose\r\nnow  ', required, type,
+        ...(feedback === undefined ? {} : { feedback }),
+        ...(type === 'single' || type === 'multiple' ? { options: [{ id: 'z', label: 'Z' }, { id: 'a', label: 'A' }] } : {}),
+        ...(type === 'multiple' ? { minSelections: 1, maxSelections: 2 } : {}) } as QaRequestV1['questions'][number]);
+    }
+  }
+  assert.equal(questions.length, 20);
   for (const provider of ['claude', 'codex', 'vibe'] as const) {
+    // Each variant independently, followed by one mixed group: never rely on a
+    // boolean-only fixture to prove radio, checkbox, text or multi-tab payloads.
+    for (const group of [...questions.map(question => [question]), questions]) {
+      const mixed: QaRequestV1 = { version: 1, id: 'matrix', title: 'Matrix', questions: group };
+      const text = 'Before\n```insrc:qa\n' + JSON.stringify(mixed) + '\n```\nAfter';
+      const result = await run(provider, [assistant(provider, text)]);
+      const candidates = result.events.filter(e => e.kind === 'qa-request-candidate');
+      assert.equal(candidates.length, 1, provider + '/' + group[0]!.id + '/' + group.length);
+      assert.deepEqual(candidates[0]!.request, mixed);
+      assert.equal(candidates[0]!.canonical, QaRequestV1.canonical(mixed));
+      assert.equal(markerFor(candidates[0]!), null);
+      assert.equal(prose(result.events), 'Before\nAfter');
+      assert.equal(result.events.some(e => e.kind === 'qa-diagnostic'), false);
+    }
     const { events } = await run(provider, [assistant(provider, 'Before\n' + envelope + '\nAfter')]);
     const candidates = events.filter(e => e.kind === 'qa-request-candidate');
     assert.equal(candidates.length, 1, provider); assert.deepEqual(candidates[0]!.request, request);

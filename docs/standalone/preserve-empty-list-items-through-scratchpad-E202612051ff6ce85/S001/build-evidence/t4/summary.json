@@ -1,0 +1,57 @@
+{
+  "task": "t4",
+  "runId": "9278ad26-31d6-458b-842d-36ebea2395d6",
+  "passed": true,
+  "rows": [
+    {
+      "target": "current",
+      "version": "1.148.0",
+      "idleMs": 2005.7999999821186,
+      "runtimeAssets": {
+        "fixture.cjs": "13fe32b6dd1e112a325d7b8631d48c5c90553be8fe2f22a588a580436fe0d31a",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "1aa69865e930415ee9598b9e6d1aedb40758fe8ed0772c001fe79ff6600f0db2",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "legacyRecovery": {
+        "explicitCopy": true,
+        "exactCopy": true,
+        "sourceUnchanged": true,
+        "recordsUnchanged": true
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-mzknyR"
+    },
+    {
+      "target": "floor",
+      "version": "1.141.0",
+      "idleMs": 2005.5999999940395,
+      "runtimeAssets": {
+        "fixture.cjs": "13fe32b6dd1e112a325d7b8631d48c5c90553be8fe2f22a588a580436fe0d31a",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "1aa69865e930415ee9598b9e6d1aedb40758fe8ed0772c001fe79ff6600f0db2",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "legacyRecovery": {
+        "explicitCopy": true,
+        "exactCopy": true,
+        "sourceUnchanged": true,
+        "recordsUnchanged": true
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-zxaiAq"
+    }
+  ],
+  "earlierRun": "Stopped before native launch on coordinator plugin-cwd vs native checkout-root asset labels. Native current-source uninstrumented reference now independently built in exact qualification layout and compared without stripping bytes; final package must match that layout.",
+  "limitations": "Linux owned private display. Recovery choice is an explicit controlled native API callback as in existing lifecycle harness. No OS IME/other-platform or broad qualification reuse claim."
+}

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { registerScratchEditor } from '../../scratch-editor-native.js';
 import { createScratchStore } from '../../../chat/scratch-store.js';
@@ -13,8 +13,8 @@ import { scratchProofProbe } from './scratch-proof-probe.js';
 export function activate() {}
 export async function run() {
   const root = process.env['INSRC_NATIVE_FIXTURE_ROOT']!, role = process.env['INSRC_NATIVE_ROLE']!, port = Number(process.env['INSRC_NATIVE_DEBUG_PORT']);
-  assert.ok(['rich', 'dense', 'ui'].includes(role)); assert.equal(process.env['INSRC_NATIVE_PRIVATE_DISPLAY'], '1');
-  const corpus = role === 'ui' ? undefined : await nativeTypingSource(role as 'rich' | 'dense');
+  assert.ok(['rich', 'dense', 'ui', 'empty-list'].includes(role)); assert.equal(process.env['INSRC_NATIVE_PRIVATE_DISPLAY'], '1');
+  const corpus = role === 'ui' || role === 'empty-list' ? undefined : await nativeTypingSource(role as 'rich' | 'dense');
   const source = corpus?.source ?? '# Native UI\n\nSelectable body.\n\n```typescript\nconst value = 1;\n```\n';
   const store = createScratchStore({ root: join(root, role, 'scratches') }), recovery = new ScratchRecoveryStore(join(root, role, 'recovery'));
   const proof = scratchProofProbe(() => performance.now()), warnings: string[] = [], selections: string[] = [], timings: unknown[] = [];
@@ -23,7 +23,12 @@ export async function run() {
     if (key === 'applyEdit') return async (...args: Parameters<typeof target.applyEdit>) => { const start = performance.now(); try { return await target.applyEdit(...args); } finally { timings.push({ kind: 'native-apply', start, elapsedMs: performance.now() - start }); } };
     return Reflect.get(target, key, target);
   } });
-  const api = new Proxy(vscode, { get(target, key) { return key === 'workspace' ? workspace : Reflect.get(target, key, target); } });
+  let chooseJournalCopy: (()=>void)|undefined;
+  const windowApi=new Proxy(vscode.window,{get(target,key){
+    if(key==='showWarningMessage'&&role==='empty-list')return (message:string,...items:string[])=>message.startsWith('Pending scratchpad edits are available.')?new Promise<string>(resolve=>{chooseJournalCopy=()=>resolve('Open recovery copy');}):target.showWarningMessage(message,...items);
+    return Reflect.get(target,key,target);
+  }});
+  const api = new Proxy(vscode, { get(target, key) { return key === 'workspace' ? workspace : key==='window'?windowApi:Reflect.get(target, key, target); } });
   const host = registerScratchEditor({ api, extensionPath: process.env['INSRC_NATIVE_FIXTURE_EXTENSION']!, store, recovery,
     preference: new ScratchLockPreference({ get: <T>() => stored as T, update: async (_key, value) => { stored = value as boolean; } }),
     warn: message => warnings.push(message), sendSelection: async (text, assertCurrent) => { assertCurrent(); selections.push(text); } });
@@ -42,6 +47,32 @@ export async function run() {
     if ((await vscode.commands.getCommands(true)).includes('notifications.clearAll')) await vscode.commands.executeCommand('notifications.clearAll');
     result['positive'] = await act(selector, { expression: 'return globalThis.__scratchNativeTypingTrace.install();' });
     assert.equal(result['positive'].passed, true); assert.equal(document.getText(), source, 'Counter controls never edit the source');
+    if(role==='empty-list'){
+      await observe(selector,`globalThis.emptyListInputs=[];for(const type of ['keydown','beforeinput'])el.addEventListener(type,e=>globalThis.emptyListInputs.push({type,key:e.key,data:e.data,trusted:e.isTrusted,at:performance.now()}),true);return true;`);
+      await act('.ProseMirror > p',{click:true,keys:[{key:'End'},{key:'Enter'}]});
+      await act(selector,{text:'-',afterTextKeys:[{key:' '}]});
+      await until(async()=>document!.getText().includes('* <br />')&&await observe(selector,'const s=globalThis.__scratchNativeTypingTrace.inspect().state;return !s.failed&&!s.pending&&!s.epochChanging;'),'Exact empty bullet reaches native proof/application');
+      const observed=await observe(selector,'return {inputs:globalThis.emptyListInputs,trace:globalThis.__scratchNativeTypingTrace.inspect()};');
+      assert.ok(observed.inputs.some((e:any)=>e.type==='keydown'&&e.key==='Enter'&&e.trusted));
+      assert.ok(observed.inputs.some((e:any)=>e.type==='keydown'&&e.key===' '&&e.trusted));
+      assert.ok(observed.inputs.some((e:any)=>e.type==='beforeinput'&&e.data==='-'&&e.trusted));
+      assert.ok(observed.inputs.every((e:any)=>e.trusted));
+      const lastInput=Math.max(...observed.inputs.map((e:any)=>e.at));
+      const firstCompile=observed.trace.messages.find((m:any)=>m.type==='compile'&&m.at>=lastInput);
+      assert.ok(firstCompile&&firstCompile.at-lastInput>=2000,'Compilation follows actual two-second typing silence');
+      assert.deepEqual(observed.trace.calls.filter((c:any)=>c.at>=lastInput&&c.at<firstCompile.at&&['parse','serialize','intent','hash','document-json','proof'].includes(c.kind)),[],'No full main-thread work in the typing gap');
+      assert.ok(proof.events.some(e=>e.phase==='confirm'&&e.allowed));
+      assert.equal(await readFile(path.filePath,'utf8'),source,'Idle compilation never implicitly saves');
+      result['emptyList']={trusted:true,idleMs:firstCompile.at-lastInput,source:document.getText(),observed};
+      await act(selector,{text:'item'});
+      await until(()=>document!.getText().includes('* item'),'Continue original bullet');
+      await until(async()=>await observe(selector,'const s=globalThis.__scratchNativeTypingTrace.inspect().state;return !s.pending&&!s.epochChanging&&!s.failed;'),'Bullet continuation settles');
+      await act(selector,{keys:[{key:'Enter'},{key:'Enter'}],text:'After list'});
+      await until(()=>document!.getText().includes('After list'),'Exit empty bullet to paragraph');
+      await until(async()=>await observe(selector,'const s=globalThis.__scratchNativeTypingTrace.inspect().state;return !s.pending&&!s.epochChanging&&!s.failed;'),'List exit settles');
+      assert.ok(document.getText().includes('* item'));
+      result['emptyList'].continueAndExit=true;
+    }
     if (corpus) {
       await observe(selector, 'globalThis.__scratchNativeTypingTrace.collect=true;return true;');
       for (let id = 1; id <= 20; id++) {
@@ -136,6 +167,21 @@ export async function run() {
       await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
       await until(() => !(vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof vscode.TabInputCustom), 'Actual native editor close');
       result = { ...result, trace, carets, footer: { before, after, keyboardScroll: true }, saveUndoRedo: true, explicitSend: true, lockUnlock: true, actualClose: true };
+      if(role==='empty-list'){
+        const legacy=JSON.parse(await readFile(process.env['INSRC_EMPTY_LIST_LEGACY']!,'utf8'));
+        const historical=await store.createScratch('Historical empty list',legacy.record.header.markdown),resolved=await store.resolveScratch(historical.id),historicalUri=vscode.Uri.file(resolved.filePath);
+        const header={...legacy.record.header,documentUri:historicalUri.toString(),windowSessionId:recovery.windowSessionId};
+        const {type:_,markdown:__,startSeq:___,...identity}=header;
+        await recovery.beginJournal(header);for(const frame of legacy.record.frames)await recovery.appendJournal({...frame,...identity});await recovery.releaseJournal(header);
+        const recoveryRoot=join(root,role,'recovery'),names=await readdir(recoveryRoot),before=await Promise.all(names.map(async name=>[name,await readFile(join(recoveryRoot,name),'utf8')] as const));
+        await host.openDocument(historical.id);await until(()=>!!chooseJournalCopy,'Native explicit recovery choice is offered');
+        const original=await vscode.workspace.openTextDocument(historicalUri);assert.equal(original.getText(),header.markdown);assert.equal(original.isDirty,false);
+        assert.equal(vscode.workspace.textDocuments.some(doc=>doc.isUntitled&&doc.getText()===legacy.expectedMarkdown),false,'No automatic recovery copy before explicit choice');
+        chooseJournalCopy!();await until(()=>vscode.workspace.textDocuments.some(doc=>doc.isUntitled&&doc.getText()===legacy.expectedMarkdown),'Actual legacy worker output opens exact untitled native copy');
+        assert.equal(original.getText(),header.markdown);assert.equal(await readFile(resolved.filePath,'utf8'),header.markdown);
+        for(const [name,bytes]of before)assert.equal(await readFile(join(recoveryRoot,name),'utf8'),bytes,'Original retained journal stays byte-identical');
+        result['legacyRecovery']={explicitCopy:true,exactCopy:true,sourceUnchanged:true,recordsUnchanged:true};
+      }
     }
     result['passed'] = true;
   } catch (error) {

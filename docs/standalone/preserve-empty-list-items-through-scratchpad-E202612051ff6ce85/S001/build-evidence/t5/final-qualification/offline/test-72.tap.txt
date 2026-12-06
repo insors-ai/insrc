@@ -2,7 +2,7 @@ TAP version 13
 # Subtest: Actual Milkdown immediate render and resumed typing during delayed validation
 ok 1 - Actual Milkdown immediate render and resumed typing during delayed validation
   ---
-  duration_ms: 6621.472902
+  duration_ms: 6760.617471
   type: 'test'
   ...
 1..1
@@ -13,4 +13,4 @@ ok 1 - Actual Milkdown immediate render and resumed typing during delayed valida
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6758.559281
+# duration_ms 6906.780297

@@ -138,15 +138,15 @@
     "vscode-plugin/src/panels/scratch-editor-provider.ts": "20ab08bf2c54ef581dbb58c5dcc10bad54c0c977c308fdc61333c4ea8444f9e0",
     "vscode-plugin/src/panels/scratch-editor-recovery.ts": "558feaed14b2d0c9920ee59040814f94483ba8043912ac90049d28c628e2c6b7",
     "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2",
-    "vscode-plugin/src/panels/scratch-editor.css": "e58f95a241f0fbea6c6cbcb840da3f5b900842c6a2591d5651380f3ed8f4cd63",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "cb1cc35332aa3ece7b476d928334cb668fb4d4b5cfdf93e8dd7f83c7a9116b4b",
+    "vscode-plugin/src/panels/scratch-editor.css": "f863416bb66111b009150520b2e724f0214ee11ae4c396626e87468d461cf5c3",
     "vscode-plugin/src/panels/scratch-find-bar.ts": "5c3d96d1485a3143fa893547b5daa104c4a9c211d4f504914428cb4721c7b8c8",
     "vscode-plugin/src/panels/scratch-find-client.ts": "8a2145ff042321ba8902770682a972bbffa906d9ff72cbae072820293185ad08",
     "vscode-plugin/src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
     "vscode-plugin/src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
     "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
     "vscode-plugin/src/panels/scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
-    "vscode-plugin/src/panels/scratch-icons.ts": "aaa694ad492bd0e3f89b2ce4a90e38ec45cd62a713337525bb33a4a21a8220c3",
+    "vscode-plugin/src/panels/scratch-icons.ts": "f4fb97604f6e6253505c9018939ef7b0557575034cef25b138202f90bbb55a02",
     "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
     "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
     "vscode-plugin/src/panels/scratch-list-view.ts": "0ad314e234a4c76737c5d8d17b0489814cd2638618af5ff716ca644666212451",
@@ -224,7 +224,7 @@
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "81accae6431c6ca4aeb945c4b22bceefb37b17ea43496bda6fe45c6a7ae68110",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts": "846d7eed62f3cc033b16d7d094b44f038bb6b1df19ae599e19b519b957643314",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-state-browser.ts": "6c2b1fd0220af3a0f5d4b0b6cfda795f78140b669a9d925cea2fbe300cbaf106",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "02df5b4ee0a32fce9b23e53bea66a811419c234b5c1d015b748b0b051d9c1587",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "9e9d9e9b8d45ed2fb5936d4aa64a779e363eb19d4b1cace92a8a8423a899efa3",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts": "7229a738b620e41399bcfaf3e627b1b837be92224ab95eb9f3caf93588e0cee2",
@@ -319,7 +319,7 @@
     "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts": "cea1c41d25f7e0e2cdeb9b38f8e1e3e0c074332e429033d4d0ab7d874bb4b124",
     "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts": "59a4bc00d031c0dd03875de24eaf79306d7f3f6a668b5f65495df00e6032cf17",
     "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": "57d1f522097ca804f8f96850a30b740d9ba5f84b5344b3ca50fda036b4673426",
-    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "85f71052ce0318b695d51533904d71def13ef4da077e6823bb312c9d37157fe5",
+    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "5633b7db1d232b502c20f6a02fa2c2aec7de48140433ee10754dc7794daeb4bc",
     "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": "f52903958f1667f8f0cfd80aff3917000fc78fa3eec88d7a678c7b6aa88a969a",
     "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "a4dc0413adfc97b6bd25c8211cf40364c61966623347432a9ea27ebf5916c964",
     "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": "c801dc58c0dff7bbaad588a2a968fcca9aede165e9156b96b2f0a8604df3e6c9",
@@ -361,20 +361,20 @@
     "/home/subho/.insrc/native-tools/root/usr/bin/xclip": "c47decad91d8e3aea29d7a670404ce4fc5cd1ab6844ba128a1644ca607ac0100"
   },
   "runtime": {
-    "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
-    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+    "scratch-editor/editor.js": "733a2468d627f657f5286ea877220f91d9645986af559a5fc0cac37a26c6cdaa",
+    "scratch-editor/editor.css": "115cb8fa8fc2864ba5c38819a45dddd58cbe564d02cb536ff68c622cbcccad1b",
     "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
     "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
   },
   "shippedHostWorker": "95f8b6a6b590f464562eed51bbd8746124b9c91ef124c66d92fdd578626c9310",
   "rawNativeHostWorker": {
-    "runId": "00b5b649-eb74-43f1-9492-4a604215e3f0",
+    "runId": "5639dbe5-1f50-4eb3-9924-fdebc49ecae0",
     "sha256": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
     "scope": "Exact raw worker reported by actual native fallback and rich restore; distinct from shipped worker wrapper"
   },
   "archive": {
     "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
-    "sha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2"
+    "sha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba"
   },
   "historicalRollbackSources": {
     "97fbce363a4dd0760596ef6567eabc0fb7af3d82:vscode-plugin/src/panels/scratch-editor-webview.ts": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
@@ -392,7 +392,7 @@
     "Later product changes invalidate affected package/native/performance evidence. New qualification-only fixtures require an updated versioned tool/corpus freeze before their cohorts.",
     "No native performance qualification is claimed by this package audit."
   ],
-  "supersedes": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/history/qualification-before-empty-list/S004/qualification/t9/T9-FREEZE.json",
+  "supersedes": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/history/qualification-before-ux-correction/S004/qualification/t9/T9-FREEZE.json",
   "nativeFallbackTestTool": {
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-host.ts": "3dfca0c9febbcaacb63c3e3a066e1b0f03ea5c143f8231550af08c73e09479dd",
     "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts": "65372e170e43b85e5fe83e98e5c237d3822579c98129cde506ada4380b56ebbf"
@@ -406,7 +406,7 @@
     "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/rollback-final/legacy.js",
     "sha256": "b35368378683e3ae1e1c4efc1d063bbb75291bc0e5f39339a6811d1e8348fc4d"
   },
-  "frozenAt": "2026-12-06T08:13:22.196339+00:00",
+  "frozenAt": "2026-12-06T11:38:07.298612+00:00",
   "responsiveCorrection": {
     "artifact": "BUILD-280949758aca24f5-s1",
     "approvedWithOverride": "Native accounting limitation only; no performance waiver",

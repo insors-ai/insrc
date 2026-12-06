@@ -2,13 +2,13 @@ TAP version 13
 # Subtest: configured text serialization preserves shared handler ownership and every other option
 ok 1 - configured text serialization preserves shared handler ownership and every other option
   ---
-  duration_ms: 0.974331
+  duration_ms: 0.987315
   type: 'test'
   ...
 # Subtest: canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict
 ok 2 - canonical whitespace source spelling and escaped UTF8 bounds keep independent admission strict
   ---
-  duration_ms: 455.819887
+  duration_ms: 452.84775
   type: 'test'
   ...
 1..2
@@ -19,4 +19,4 @@ ok 2 - canonical whitespace source spelling and escaped UTF8 bounds keep indepen
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 946.819485
+# duration_ms 929.542648

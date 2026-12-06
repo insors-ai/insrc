@@ -2,25 +2,25 @@ TAP version 13
 # Subtest: scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures
 ok 1 - scratch pane uses actual Crepe remembered locks and click-only locked selection Send with source-safe failures
   ---
-  duration_ms: 6503.538213
+  duration_ms: 6520.668005
   type: 'test'
   ...
 # Subtest: scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes
 ok 2 - scratch lock preference defaults safely and surfaces persistence failures without poisoning later changes
   ---
-  duration_ms: 0.520338
+  duration_ms: 0.513945
   type: 'test'
   ...
 # Subtest: scratch refused draft stays recovery-only after the older edit acknowledgement
 ok 3 - scratch refused draft stays recovery-only after the older edit acknowledgement
   ---
-  duration_ms: 0.67739
+  duration_ms: 0.6618
   type: 'test'
   ...
 # Subtest: scratch lock preference preserves its committed default when persistence and restoration fail
 ok 4 - scratch lock preference preserves its committed default when persistence and restoration fail
   ---
-  duration_ms: 0.164145
+  duration_ms: 0.158725
   type: 'test'
   ...
 1..4
@@ -31,4 +31,4 @@ ok 4 - scratch lock preference preserves its committed default when persistence 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6645.445154
+# duration_ms 6666.845177

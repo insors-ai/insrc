@@ -2,17 +2,17 @@ TAP version 13
 # Subtest: ScratchEmptyListTyping: native current trusted list actions and historical recovery
 ok 1 - ScratchEmptyListTyping: native current trusted list actions and historical recovery
   ---
-  duration_ms: 20314.686962
+  duration_ms: 20298.392573
   type: 'test'
   ...
-# Retained native empty-list current evidence: /tmp/insrc-scratch-host-X4HkyO
+# Retained native empty-list current evidence: /tmp/insrc-scratch-host-wWmfSN
 # Subtest: ScratchEmptyListTyping: native floor trusted list actions and historical recovery
 ok 2 - ScratchEmptyListTyping: native floor trusted list actions and historical recovery
   ---
-  duration_ms: 19901.974676
+  duration_ms: 19929.563645
   type: 'test'
   ...
-# Retained native empty-list floor evidence: /tmp/insrc-scratch-host-cyHXKK
+# Retained native empty-list floor evidence: /tmp/insrc-scratch-host-BlQIV3
 1..2
 # tests 2
 # suites 0
@@ -21,4 +21,4 @@ ok 2 - ScratchEmptyListTyping: native floor trusted list actions and historical 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 40384.864732
+# duration_ms 40390.488309

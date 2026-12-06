@@ -2,7 +2,7 @@ TAP version 13
 # Subtest: scratch actual Crepe upload display picker and URL paste callbacks preserve portable Markdown without failed references
 ok 1 - scratch actual Crepe upload display picker and URL paste callbacks preserve portable Markdown without failed references
   ---
-  duration_ms: 1282.126701
+  duration_ms: 1269.756669
   type: 'test'
   ...
 1..1
@@ -13,4 +13,4 @@ ok 1 - scratch actual Crepe upload display picker and URL paste callbacks preser
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1418.52494
+# duration_ms 1400.807216

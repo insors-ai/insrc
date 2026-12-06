@@ -2,13 +2,13 @@ TAP version 13
 # Subtest: ScratchDeferredCompile: production pane waits for two-second silence with zero main-thread codec work and real durable native proof
 ok 1 - ScratchDeferredCompile: production pane waits for two-second silence with zero main-thread codec work and real durable native proof
   ---
-  duration_ms: 6591.045778
+  duration_ms: 6494.201068
   type: 'test'
   ...
 # Subtest: ScratchExplicitFlush: production Save expedites its reserved sequence and waits for real native acknowledgement
 ok 2 - ScratchExplicitFlush: production Save expedites its reserved sequence and waits for real native acknowledgement
   ---
-  duration_ms: 0.158234
+  duration_ms: 0.116847
   type: 'test'
   ...
 1..2
@@ -19,4 +19,4 @@ ok 2 - ScratchExplicitFlush: production Save expedites its reserved sequence and
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6748.148454
+# duration_ms 6651.402295

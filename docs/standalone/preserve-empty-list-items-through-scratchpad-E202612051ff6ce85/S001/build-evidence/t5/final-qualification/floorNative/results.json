@@ -1,5 +1,5 @@
 {
-  "runId": "b4aaead4-ce42-46f9-b884-929f0e098cf7",
+  "runId": "dc1acae7-521b-4ff4-8376-b0c02c42ac51",
   "runtime": {
     "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
     "version": "v22.22.1"
@@ -22,9 +22,9 @@
   "results": [
     {
       "file": "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts",
-      "childId": "2928f40d-12b0-4cd7-9735-a543d0d39fe1",
-      "log": ".insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/0-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log",
-      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/child-results.jsonl",
+      "childId": "8ccb20ad-987f-4b4e-81cb-765945eadb98",
+      "log": ".insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/0-vscode-plugin_src_panels___tests___scratch-find-native-edges-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/child-results.jsonl",
       "code": 0,
       "signal": null,
       "timedOut": false,
@@ -43,9 +43,9 @@
     },
     {
       "file": "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts",
-      "childId": "019cb99a-bfca-4489-9044-51f7fedf8110",
-      "log": ".insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/1-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log",
-      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/child-results.jsonl",
+      "childId": "5b742c7c-7f8d-41bc-9f34-f63c8a2dc8d0",
+      "log": ".insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/1-vscode-plugin_src_panels___tests___scratch-find-performance-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/child-results.jsonl",
       "code": 0,
       "signal": null,
       "timedOut": false,
@@ -64,9 +64,9 @@
     },
     {
       "file": "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts",
-      "childId": "ad552965-cb57-46f4-a190-509b7b6f73de",
-      "log": ".insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/2-vscode-plugin_src_panels___tests___scratch-list-native-live.test.ts.log",
-      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/child-results.jsonl",
+      "childId": "ed93128f-c16d-46c1-a619-0b15dd531088",
+      "log": ".insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/2-vscode-plugin_src_panels___tests___scratch-list-native-live.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/child-results.jsonl",
       "code": 0,
       "signal": null,
       "timedOut": false,
@@ -84,6 +84,6 @@
       }
     }
   ],
-  "cleanupPath": ".insrc/tmp/test-harness/runs/b4aaead4-ce42-46f9-b884-929f0e098cf7/cleanup.json",
+  "cleanupPath": ".insrc/tmp/test-harness/runs/dc1acae7-521b-4ff4-8376-b0c02c42ac51/cleanup.json",
   "incomplete": false
 }

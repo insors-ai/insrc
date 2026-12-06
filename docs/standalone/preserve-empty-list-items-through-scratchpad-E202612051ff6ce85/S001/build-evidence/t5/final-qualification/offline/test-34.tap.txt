@@ -2,31 +2,31 @@ TAP version 13
 # Subtest: explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent
 ok 1 - explicit creation preserves legacy source bytes H1 CRLF Unicode and exact intent
   ---
-  duration_ms: 35.92677
+  duration_ms: 35.744535
   type: 'test'
   ...
 # Subtest: creation inserts into correct original day with stable ties and backward clock ordering
 ok 2 - creation inserts into correct original day with stable ties and backward clock ordering
   ---
-  duration_ms: 6.221768
+  duration_ms: 4.49955
   type: 'test'
   ...
 # Subtest: creation refuses stale anchors and final source expansion never publishes an oversize proposal
 ok 3 - creation refuses stale anchors and final source expansion never publishes an oversize proposal
   ---
-  duration_ms: 567.757145
+  duration_ms: 549.483081
   type: 'test'
   ...
 # Subtest: unsupported BOM source retains exact bytes and is never exempted from admission
 ok 4 - unsupported BOM source retains exact bytes and is never exempted from admission
   ---
-  duration_ms: 2.520586
+  duration_ms: 4.649529
   type: 'test'
   ...
 # Subtest: creation refuses encoded message overflow independently while final note still fits one MiB
 ok 5 - creation refuses encoded message overflow independently while final note still fits one MiB
   ---
-  duration_ms: 14286.124994
+  duration_ms: 12845.563075
   type: 'test'
   ...
 1..5
@@ -37,4 +37,4 @@ ok 5 - creation refuses encoded message overflow independently while final note 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 15596.208475
+# duration_ms 14071.984966

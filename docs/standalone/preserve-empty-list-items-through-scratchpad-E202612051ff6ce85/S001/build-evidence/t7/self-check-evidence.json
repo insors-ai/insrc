@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "ownerTask": "t7 UX correction",
+  "sourceManifestSha256": "39b1d2e064c3861a5c9c6520abe288d8a4e9f8378235f444729029cdb6ea7b3d",
+  "handoffSha256": "4bf64accee4f4e4b6e4574b796e322a87babcf7a1c4664a25ce6c0efa8d4669b",
+  "evidence": {
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/qualification.json": "a37bb5f8ea2df7e905ac5412aea05dbf23cffad424d3bff376db6476528646e2",
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/qualification.json": "247433a80d47c9b37c5873297bf3c6759bef77ff6ed9e775925b77fb712cc84e",
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md": "32c24c9333db037ddac2709350fd522cd7fad736b8852211eaef0584f3405fef",
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/PLAN.md": "60503997482d4f0cbc5d80630de12a25292b2c0e1bfcb3a93be971d2dca1ec85",
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t7/human-handoff-request.json": "d449a9589d284bef1e271718cf045ab7658eb6bc8e7b999de730be290e9ce050"
+  },
+  "qualificationScope": "All407inputs frozen before complete corrected-source qualification. Historical approvals/verdicts remain historical.",
+  "visualChecks": "Actual error-state light/dark screenshots inspected; three themes and6width/zoom geometries, trusted recovery click and real keyboard scrolling tested. Unchanged sequence rendering unavailable; source checked.",
+  "humanApproval": "Explicit updated artifact-specific approval/install request delivered; tool accepted=true. Human decision pending, approvalGranted=false; no installation.",
+  "installationStarted": false
+}

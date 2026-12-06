@@ -2,25 +2,25 @@ TAP version 13
 # Subtest: ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
 ok 1 - ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
   ---
-  duration_ms: 5540.759555
+  duration_ms: 5121.297237
   type: 'test'
   ...
 # Subtest: ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
 ok 2 - ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
   ---
-  duration_ms: 0.148736
+  duration_ms: 0.178963
   type: 'test'
   ...
 # Subtest: ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records
 ok 3 - ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records
   ---
-  duration_ms: 0.074348
+  duration_ms: 0.096199
   type: 'test'
   ...
 # Subtest: ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
 ok 4 - ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
   ---
-  duration_ms: 0.061364
+  duration_ms: 0.05407
   type: 'test'
   ...
 1..4
@@ -31,4 +31,4 @@ ok 4 - ScratchExplicitFlush: actual Save expedites an uncompiled configured cand
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 5704.364739
+# duration_ms 5280.860602

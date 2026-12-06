@@ -1,10 +1,10 @@
 {
-  "runId": "077933b2-462b-4bc5-83f3-91ae5297d94c",
+  "runId": "58e6fb5a-1fe4-46fc-b24a-d52af14fcd53",
   "canonicalRoot": "/home/subho/work/dev/insors/insrc",
   "runtimeExecutable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
   "buildExitCode": 0,
-  "completedAt": "2026-12-06T07:53:53.572Z",
-  "inputFingerprint": "ef1a4baf82e960e361ba024236f9c0d5a651da8a1dbb369b6f48c6a7bfb65b2a",
+  "completedAt": "2026-12-06T11:17:59.041Z",
+  "inputFingerprint": "260fb8c816a55064c58a96e2b0196fcc9b7871dab3e22e27adeacf5d259cb628",
   "outputFingerprint": "89ab44de47b3b8f57a7de1d8c0035b7a52b4ae16f8a6f02bbd9e31c52ba9861d",
   "requiredArtifacts": [
     "out/daemon/index.js",

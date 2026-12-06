@@ -1,0 +1,12 @@
+{
+  "artifact": "BUILD-1ff6ce85c7138330-s1",
+  "scope": "Updated recovery UX correction and replacement ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba VSIX; prior archive/request superseded.",
+  "channel": "functions.request_user_input_async",
+  "request": "Approve updated BUILD-1ff6ce85c7138330-s1, including the recovery UX correction, and install replacement VSIX ef4d7de8 after final registered validation passes?",
+  "toolResponse": {
+    "accepted": true
+  },
+  "decision": "pending",
+  "approvalGranted": false,
+  "installationStarted": false
+}

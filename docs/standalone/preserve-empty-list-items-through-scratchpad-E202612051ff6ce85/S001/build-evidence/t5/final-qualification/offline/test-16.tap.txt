@@ -2,7 +2,7 @@ TAP version 13
 # Subtest: Later typing retained through action flush failure and pane disposal
 ok 1 - Later typing retained through action flush failure and pane disposal
   ---
-  duration_ms: 27726.327273
+  duration_ms: 27452.44949
   type: 'test'
   ...
 1..1
@@ -13,4 +13,4 @@ ok 1 - Later typing retained through action flush failure and pane disposal
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 27859.212319
+# duration_ms 27582.915472

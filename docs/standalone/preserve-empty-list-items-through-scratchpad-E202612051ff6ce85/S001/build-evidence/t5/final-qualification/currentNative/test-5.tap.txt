@@ -1,12 +1,11 @@
 TAP version 13
-# Subtest: native full-bound Find paint navigation and active typing qualification on floor or current
-ok 1 - native full-bound Find paint navigation and active typing qualification on floor or current
+# Subtest: trusted native Find composition pointer and workbench shortcut edges preserve source
+ok 1 - trusted native Find composition pointer and workbench shortcut edges preserve source
   ---
-  duration_ms: 119046.051632
+  duration_ms: 16299.751266
   type: 'test'
   ...
-# Retained current scratch-find-performance-host.ts: /tmp/insrc-scratch-host-zpq7RW
-# Retained current scratch-editor-performance-host.ts: /tmp/insrc-scratch-host-imNebx
+# Retained current Find edges: /tmp/insrc-scratch-host-TL05XT
 1..1
 # tests 1
 # suites 0
@@ -15,4 +14,4 @@ ok 1 - native full-bound Find paint navigation and active typing qualification o
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 119204.518066
+# duration_ms 16442.58602

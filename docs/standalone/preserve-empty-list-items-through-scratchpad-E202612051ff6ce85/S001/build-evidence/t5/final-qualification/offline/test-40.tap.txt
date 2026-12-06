@@ -2,7 +2,7 @@ TAP version 13
 # Subtest: dated public view compatibility preserves configured source selection history and real code mounts
 ok 1 - dated public view compatibility preserves configured source selection history and real code mounts
   ---
-  duration_ms: 1343.593348
+  duration_ms: 1282.177167
   type: 'test'
   ...
 1..1
@@ -13,4 +13,4 @@ ok 1 - dated public view compatibility preserves configured source selection his
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1493.330487
+# duration_ms 1415.618316

@@ -1,0 +1,45 @@
+{
+  "runId": "60106331-1bf0-470b-b5a8-279358f1e01c",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts",
+      "childId": "5748b56c-26a6-4559-8981-515fad8d7a76",
+      "log": ".insrc/tmp/test-harness/runs/60106331-1bf0-470b-b5a8-279358f1e01c/0-vscode-plugin_src_panels___tests___scratch-empty-list-handoff.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/60106331-1bf0-470b-b5a8-279358f1e01c/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/60106331-1bf0-470b-b5a8-279358f1e01c/cleanup.json",
+  "incomplete": false
+}

@@ -2,7 +2,7 @@ TAP version 13
 # Subtest: real configured and host worker candidate reuse preserves fidelity and cold fallback
 ok 1 - real configured and host worker candidate reuse preserves fidelity and cold fallback
   ---
-  duration_ms: 12342.821691
+  duration_ms: 11812.179807
   type: 'test'
   ...
 1..1
@@ -13,4 +13,4 @@ ok 1 - real configured and host worker candidate reuse preserves fidelity and co
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 12548.515112
+# duration_ms 12005.62646

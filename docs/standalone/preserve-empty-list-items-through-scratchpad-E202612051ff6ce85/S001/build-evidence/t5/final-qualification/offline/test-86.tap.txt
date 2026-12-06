@@ -2,25 +2,25 @@ TAP version 13
 # Subtest: ScratchPendingJournalIdentity: exact stream identity contiguous immutable frames and capability versions stay recovery-only
 ok 1 - ScratchPendingJournalIdentity: exact stream identity contiguous immutable frames and capability versions stay recovery-only
   ---
-  duration_ms: 3.245084
+  duration_ms: 3.097235
   type: 'test'
   ...
 # Subtest: ScratchPendingJournalIdentity: old proof receipt and apply ack cannot clean or overwrite an uncompiled reserved Doc
 ok 2 - ScratchPendingJournalIdentity: old proof receipt and apply ack cannot clean or overwrite an uncompiled reserved Doc
   ---
-  duration_ms: 2.122506
+  duration_ms: 2.604289
   type: 'test'
   ...
 # Subtest: ScratchPendingJournalIdentity: reserved source conflict freezes local candidate and legacy staging remains supported
 ok 3 - ScratchPendingJournalIdentity: reserved source conflict freezes local candidate and legacy staging remains supported
   ---
-  duration_ms: 0.707346
+  duration_ms: 0.720418
   type: 'test'
   ...
 # Subtest: ScratchPendingJournalBounds: note frame epoch step-count depth and malformed JSON refuse before admission
 ok 4 - ScratchPendingJournalBounds: note frame epoch step-count depth and malformed JSON refuse before admission
   ---
-  duration_ms: 121.215299
+  duration_ms: 142.777347
   type: 'test'
   ...
 1..4
@@ -31,4 +31,4 @@ ok 4 - ScratchPendingJournalBounds: note frame epoch step-count depth and malfor
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 258.409748
+# duration_ms 275.089958

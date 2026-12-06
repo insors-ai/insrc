@@ -1,16 +1,16 @@
 TAP version 13
-# (node:2674759) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (node:2986640) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: Trailing-gap scheduler continuous typing supersession and disposal
 ok 1 - Trailing-gap scheduler continuous typing supersession and disposal
   ---
-  duration_ms: 2.868413
+  duration_ms: 2.864402
   type: 'test'
   ...
 # Subtest: ScratchTypingIdleDeadline: full two-second silence composition and presentation retargeting share one deadline
 ok 2 - ScratchTypingIdleDeadline: full two-second silence composition and presentation retargeting share one deadline
   ---
-  duration_ms: 2.494708
+  duration_ms: 2.024312
   type: 'test'
   ...
 1..2
@@ -21,4 +21,4 @@ ok 2 - ScratchTypingIdleDeadline: full two-second silence composition and presen
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 122.991331
+# duration_ms 117.703999

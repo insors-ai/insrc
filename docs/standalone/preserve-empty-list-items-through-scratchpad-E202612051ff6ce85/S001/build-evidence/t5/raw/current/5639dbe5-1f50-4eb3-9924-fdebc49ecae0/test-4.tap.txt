@@ -1,0 +1,24 @@
+TAP version 13
+# Subtest: ScratchEmptyListRollback: native current preserves codec2 and codec3 journals across current old current
+ok 1 - ScratchEmptyListRollback: native current preserves codec2 and codec3 journals across current old current
+  ---
+  duration_ms: 32816.486679
+  type: 'test'
+  ...
+# Retained current codec2/3 journal rollback evidence: /tmp/insrc-scratch-host-Ldx4b4
+# Subtest: ScratchEmptyListRollback: native floor preserves codec2 and codec3 journals across current old current
+ok 2 - ScratchEmptyListRollback: native floor preserves codec2 and codec3 journals across current old current
+  ---
+  duration_ms: 32210.854329
+  type: 'test'
+  ...
+# Retained floor codec2/3 journal rollback evidence: /tmp/insrc-scratch-host-ghQt0X
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65179.547453

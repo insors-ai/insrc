@@ -1,0 +1,70 @@
+{
+  "story": "1ff6ce85c7138330/s1",
+  "task": "t6",
+  "passed": true,
+  "runId": "7077949f-e755-448a-988e-902ac4efeafc",
+  "tests": 3,
+  "skipped": 0,
+  "confirmedClosed": true,
+  "native": {
+    "rich": {
+      "report": "final/rich/T11-native-result.json",
+      "sha256": "beb9dba52f792d41658a7061b6777d26521069c3bc87439ba5eb49ac72c60641",
+      "retainedRoot": "/tmp/insrc-scratch-host-qajr8u",
+      "medianRenderMs": 106.04999999701977,
+      "p95ProcessingMs": 1752.5999999940395,
+      "samples": 20,
+      "openMs": 6752.082448
+    },
+    "dense": {
+      "report": "final/dense/T11-native-result.json",
+      "sha256": "9480e6ba5d3df1fb1b507435aa9eb6bf23046003a86a32fbe0560e9127b5f2a1",
+      "retainedRoot": "/tmp/insrc-scratch-host-AXVvvS",
+      "medianRenderMs": 75.19999998807907,
+      "p95ProcessingMs": 1128.800000011921,
+      "samples": 20,
+      "openMs": 3343.9480740000004
+    },
+    "ui": {
+      "report": "final/ui/T11-native-result.json",
+      "sha256": "9fe4a237d327dd314b4c32f842f362a2aae2dd243820b91e990050ccddaaa772",
+      "retainedRoot": "/tmp/insrc-scratch-host-OElHah",
+      "medianRenderMs": null,
+      "p95ProcessingMs": null,
+      "samples": 0,
+      "openMs": 642.6260219999999
+    }
+  },
+  "cpuProfiles": 40,
+  "coherentPackage": {
+    "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
+    "sha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba",
+    "testedOfflineRun": "58e6fb5a-1fe4-46fc-b24a-d52af14fcd53",
+    "sourceInputsUnchanged": 407,
+    "exactArchiveAndDependencyClosureVerified": true
+  },
+  "legacyAndCurrentRecovery": "Reuse exact-source current/floor native empty-list recovery bindings in t5 plus tested mixed-runtime refusal and rollback; original records retained, no migration or implicit source application.",
+  "measurement": "Original 1MiB rich/dense corpora,20trusted edits each,40actual CPU profiles. Median render<=150ms. Actual2000ms silence retained separately from processing/ack. Processing p95 is reported, not conflated with render or the separate t5 performance checks.",
+  "limits": "Linux private-display native Chromium; composition coverage is not an OS IME engine qualification or another platform. Source unchanged; installation awaits human BUILD approval.",
+  "ownerTask": "t7 UX correction",
+  "coupledJournalRollback": {
+    "runId": "5639dbe5-1f50-4eb3-9924-fdebc49ecae0",
+    "cases": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "reports": [
+      {
+        "target": "current",
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/journal-rollback/final/current/journal-rollback-qualification.json",
+        "sha256": "bd32b412e99806d62494c76354d83ad7e5439619675574452b609604a19fad1b"
+      },
+      {
+        "target": "floor",
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/journal-rollback/final/floor/journal-rollback-qualification.json",
+        "sha256": "39cbe02dcdc94a03cd28a8ce4f03d3e7c2957f9c325473767a1654c34bd9943a"
+      }
+    ],
+    "coordinatorScope": "Complete current cohort contains12passing tests, including these2current/floor coupled cases. Same407frozen inputs and exact new package."
+  }
+}

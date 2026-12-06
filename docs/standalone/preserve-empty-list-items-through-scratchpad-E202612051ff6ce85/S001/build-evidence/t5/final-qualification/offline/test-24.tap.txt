@@ -2,13 +2,13 @@ TAP version 13
 # Subtest: ScratchDateLabelEditor: production labels Find copy Send source history and failure recovery agree
 ok 1 - ScratchDateLabelEditor: production labels Find copy Send source history and failure recovery agree
   ---
-  duration_ms: 2851.096946
+  duration_ms: 2824.602726
   type: 'test'
   ...
 # Subtest: ScratchCompactDateLayout: actual locked and editable headings insets wrapping and gutters match
 ok 2 - ScratchCompactDateLayout: actual locked and editable headings insets wrapping and gutters match
   ---
-  duration_ms: 0.233274
+  duration_ms: 0.169004
   type: 'test'
   ...
 1..2
@@ -19,4 +19,4 @@ ok 2 - ScratchCompactDateLayout: actual locked and editable headings insets wrap
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 2990.322823
+# duration_ms 2956.709436

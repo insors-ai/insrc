@@ -1,7 +1,7 @@
 {
   "story": "2846f076fd5f785f/s3",
-  "ownerTask": "Forward requalification inside 1ff6ce85c7138330/s1/t5",
-  "updatedAt": "2026-12-06T08:13:22.740340+00:00",
+  "ownerTask": "Forward requalification inside 1ff6ce85c7138330/s1/t7 UX correction",
+  "updatedAt": "2026-12-06T11:38:07.898313+00:00",
   "qualificationDirectory": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification",
   "sourceSha256": {
     "vscode-plugin/src/panels/__tests__/daemon-gateway.test.ts": "827f2136aa3e30038e350454e811b50cf0bae9ff865bf1506ad7211586f1a9ab",
@@ -53,920 +53,9 @@
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "81accae6431c6ca4aeb945c4b22bceefb37b17ea43496bda6fe45c6a7ae68110",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts": "846d7eed62f3cc033b16d7d094b44f038bb6b1df19ae599e19b519b957643314",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-state-browser.ts": "6c2b1fd0220af3a0f5d4b0b6cfda795f78140b669a9d925cea2fbe300cbaf106",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "02df5b4ee0a32fce9b23e53bea66a811419c234b5c1d015b748b0b051d9c1587",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts": "7229a738b620e41399bcfaf3e627b1b837be92224ab95eb9f3caf93588e0cee2",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-consolidated-browser.ts": "494e2fb3ad9f14103ca61af657514b151cc39c95f4abdd6017360231ccb9bba1",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-disposal-browser.ts": "cb68ebed0cc0e0aae61294b79b8179f0a0aa1df0f313f20e9824f147896d1c76",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-edge-host.ts": "bf0b3776294b228e122b8ce80b19483d2f27cb5e8b3470ca9b126d34f4bfede7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-native-checks.ts": "f828cf26334fc66bcc03d87a1449a4a234bda47544234954894229a3cb185637",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-observation-browser.ts": "58a71dce09126e851201fddba714723566623a94531ccae91404319cf233f69b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts": "1fc8dcc149dded06b0484f9d19f8ddf63db7ae08b347b4edfc362716f170affc",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts": "099cb08cdb118bdbd550760c341b6b1c22a69876f0485fcadfd95132aa14337f",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts": "272723646ae4991a6511c0bd2e91ff3d31a95ddda4a1e69b16fd442a3b93e125",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-interactions-browser.ts": "caf22d1e58e7d7f439bac89b413df5f2fc11e2e840752f168b300d69414778e9",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts": "a72b4af47650f4f7dd54a90599d27d2262ff01e93511a8cdb229248f35282dd9",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-sample-observer.ts": "6a7b6e83f22bd1ca672c70ddea6a5c010770c7376f2d4531e0c4cfda8fc6a21a",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-seams-browser.ts": "a4140578d2fc604324056a3dc2351647546f2e9f2c3246fb28b670bb2ae3eb31",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "95c63d0ecb620bf13bf0e2c8b44d87ee34fe896768529858b5ff93be5e59ba9e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-host-worker-bundle.ts": "064b8afcc27987fd4445dd084970fd92e4146c07cf0e494f72fc560fd25f8e16",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-browser.ts": "ef76fbfbceaca04707f6b4093b669232354fcbcaf8875613aa385e85890066dc",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-bootstrap.ts": "898ef56e9232678b2c757e6b371c3427e50b26634a2e314716a4ac1b425ee172",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-fixture-post.ts": "cd870f01e8d1deb590adf906e762f22d30d414e5fff0b7d9dea6d1a346ea7d48",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts": "de73c54989a1e21f502360694a1bdda5b4a046709ce7f080b57ab919a320ddcf",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-host.ts": "ae1e7726d5222eee51e818ae6e5c20f458fde38f67ab17f81338e0dd7a7e700b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-consumers-browser.ts": "f408c5252c6ae52696f5c5700ee5d7e3d6f356070776a309d93d38de5ad8482e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-typing-browser.ts": "426e8ea5beb27feb6e44a40c8bf796be2549590eb1b071e54fb430847c5deea3",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-browser.ts": "fcf7b223de43f8236bac04cb8764764b36e33c37e35483044f1bf76cedf33fcc",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-corpus.ts": "f310f393db668ba4100df52047233c8ae2e31021cfa29b3473716e8b7fc727f5",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts": "93008b690a75e88a50655eb9189812e2fd794c16a8eaa4dc4e718cf3452e62f0",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-find-controls.ts": "ae1e7f4665b1d8a34c87d23b1a96f7ea7a1072eda985a782cc4f8cb6561c959e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-observation.ts": "79aa050ef39d232801f9aa6c5917be1598587350d9259dcb9e1c29879631540d",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-package-rollback-browser.ts": "13acc074a748fb01cd7cc4499e2c34302a7284e6362a9ed09d9fdca6860b8c01",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-pane-fixture.ts": "363d35f9530f6be6c7052f6214dbb62152ddaaf2334cb5bcee1f5446754c8f14",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-production-idle-browser.ts": "6c021d97cdeebdba513f49253506310931df6e48be6d716704b8045195cc6068",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-recovery-v1.ts.txt": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-responsive-native-host.ts": "2e10637af5a3550ed137477e02764e97eebf39ee33bd3ffdeca08a2323812022",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-review-regressions-browser.ts": "f43fdcb87662a8022bdb89df018570b00ea7f9fdba3a0a3c0240f079763d3f34",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-editor-webview.ts.txt": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-bar.ts.txt": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-client.ts.txt": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-code.ts.txt": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-view.ts.txt": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find.ts.txt": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/legacy-scratch-markdown-codec.ts.txt": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/legacy-scratch-markdown.ts.txt": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/manifest.json": "00fc25f45ef2966c903ba8d141b0d1a7ad77991a7af8ee7e64b4520af0bf6407",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-saved-list-checks.ts": "204957e775b7809f0ad7b5fc516522988a84d1aea5606b5b78fa9399647ee798",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-toolbar-browser.ts": "f54fa4ad0fe37f06a38c199640ba0777c9abe2882f4cb227fd88a084f470e79f",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-panel-browser.ts": "d58d414b268c824421f9032472c8ac4514ab1ca9694bcc309c45035272e33a28",
-    "vscode-plugin/src/panels/__tests__/log-tail.test.ts": "7a4ebe2926a06cf6ae0c8a68f2c155acad61e5cfdac9bd4d4d0619e36ef1aa62",
-    "vscode-plugin/src/panels/__tests__/model-tiers.test.ts": "23e9d73e3e32f60d5ba3d154565bfeb06bd946b44619dad051f8579e623a7152",
-    "vscode-plugin/src/panels/__tests__/orphan-kill.test.ts": "936c6a41c9a9802420e37c82e99f1814f673f700fa2bd99dd57175fdc8798b27",
-    "vscode-plugin/src/panels/__tests__/process-scan.test.ts": "2c1085b2118661538d3acefc9802bca056fcd9a08d3e268b1bab612f50072d38",
-    "vscode-plugin/src/panels/__tests__/repo-config.test.ts": "576329e3456e10e697eb5d0e7b76d7a71e61af35afb1b210dca5797967c82bd8",
-    "vscode-plugin/src/panels/__tests__/repo-fields-contract.test.ts": "75ed5cd320271693b002e2f83a313d54b9f79f67077bb22a6a6806acf1bf09ac",
-    "vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts": "dcca2c62bd2bd6f8c0a23341bf521a7c4bc2c56968787292a548b3fe4511ab56",
-    "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": "ebf39a64dc69fbb8f4a8ca556d7e0fb85dac8808864a20b0af09c449e8dfdad1",
-    "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts": "8bf98de885f70f3e8f5ab84b6ab69785bfbeb4e66f2210a8e16dd6104f06e867",
-    "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts": "05c8895ba103dcb2371ffb3c9a541c0bb61d0365fd4b2059bbaf43498b896d5a",
-    "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts": "3c41090aca19985abfa8d5fab0717c67bce4597481b41a6de5626be4bee790b3",
-    "vscode-plugin/src/panels/__tests__/scratch-card.test.ts": "f4247322374fb6b0d61aea8b0c746ff54fedfdbe7ec49f525998c6a3433c001e",
-    "vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts": "eb81ed931f956b07cbab3d50ab0e1ce803d9d0b7e609df2023e7e69ad0d70386",
-    "vscode-plugin/src/panels/__tests__/scratch-code-focus-native-feasibility.test.ts": "212203f05e77aeceec51536399bd32fbe6cb35b163dbd07cbcdbf2d113d46e54",
-    "vscode-plugin/src/panels/__tests__/scratch-code-focus-transitions.test.ts": "3ebdab42524b17346ae1001d10ed034b42fab4af0728c7add2d3d9ce11d4fb1b",
-    "vscode-plugin/src/panels/__tests__/scratch-code-lock-contract-native.test.ts": "09bb1f38b5ae3f24d962e4b59a3b0f42fe5bf420611457258503cb0ec3d8b67e",
-    "vscode-plugin/src/panels/__tests__/scratch-code-mode.test.ts": "d09cd576fde0bb100aa8010eee4bee52d3fdd69648c55e02ab51f69090f7fe96",
-    "vscode-plugin/src/panels/__tests__/scratch-code-native-history.test.ts": "94cd8a81f481004794a4969c8c5ac271e6681e39c22637141a162720260c7fca",
-    "vscode-plugin/src/panels/__tests__/scratch-code-policy.test.ts": "f2aeb35d6b27a2171621ecc2367737aef5835a44f868af99a9ec01fbce6354b0",
-    "vscode-plugin/src/panels/__tests__/scratch-compact-date.test.ts": "4dcc4e87f4f9c64ff32efe86f2c868ba19c77435a6a712c74de8aa5554a1a44a",
-    "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts": "2ccc8c0d1c2cf76c09b5c783950563df5664cf03f0e7693fb86229b8d952b68a",
-    "vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts": "181ebf662281d4e6ed7bf184b9fd8c7c7bfb60206836ca1f3b4d97c5524629c4",
-    "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts": "b7a7d944e00eb9ee4f7abfa756314594d5234eb90c557b0f85bda8a61eb2db0b",
-    "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts": "5bc90f4aec5399a5322226fa5cf4f219de4b538a78652ceb694a50897d01e97f",
-    "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts": "93d1d7c94e1d742de0f904d4b5e8e77ae8b5cdecfc4b24cd0f81cca3eb38b202",
-    "vscode-plugin/src/panels/__tests__/scratch-date-selection.test.ts": "164abc1c074932dd8d65d09e9955df1e9ba9f63994b01487003f7a3b9e2230bf",
-    "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts": "dc219e7dbd18c6a8d9f9957c55b10872a01111d7eef2c1c37722d9175372eec7",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts": "26585704a7165eb4a2d6ae839008621d5b9546043f3430743df0f46e4b946cb6",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts": "c9ffc6a70d3716bddeff840f5d042f9bb1e279c9badb04b041e25a6991e07471",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts": "f5d9daf6c7966ed566685499c04644272b0d5630f64e59ba381eafc81e426c2a",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts": "1b87ee24638ae7ef8c663bbfd40fd47e57607df788251100fbc8dac5dc846ace",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts": "decc919759c9864d1aff09fe46435bf689572ee04022cf738bcbc2b115c72e31",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts": "2056995aaa0e76f257bc476d33aa5c1d74d1b9bc66cbd982550cd262f200968c",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": "7053728d30798010130d4651d079acb60a788b135d880ac09c4a70c95a8a8031",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts": "93207b36c5a720dcd70f9b9b5471c82ed32a1417066e206044ccf18f1609b786",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts": "b638921b080f273ab9ae6fe060d9f3cf9078238b23ec4f793325b87688ee7f89",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts": "5fc676db8c0aa8929ba9a5fd9eb5d39e27172d49ba21d00b6df8a9ea53ed82f0",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts": "2f5e44d5bef93cc5a521a0843719657a3681ec78a2912cc396b4297c051cdff7",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-native-live.test.ts": "4a945e023a9f9f1ff66e7a6b30050094609dc184089320091b7573b062f2a111",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts": "585ab7ed82b7c265c5c74974a85f316070e9ab62d0c41483509aa1af46da6f64",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts": "2718be929318c1f353991d2ad09557b45284cc80a32b4ca9dac7943a394e471d",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts": "65372e170e43b85e5fe83e98e5c237d3822579c98129cde506ada4380b56ebbf",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts": "70ef60d52e0c94b6b4410ff3f4a8cd04ea7f3d89a7ade5509d2fc73d9e50eee2",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts": "bc52a45d554d3125833abc5d91134a05f76479bdbfb757e0b6a65eff222b712e",
-    "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": "283863f6dfed6bed4372d45090c4a8814317b9edcbba8de5c5afae7d47c34017",
-    "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "cc9e37006fc7ce18e76b676fa38092d7c49900a14bb99189429e04142ae5ea7a",
-    "vscode-plugin/src/panels/__tests__/scratch-dependency-artifact.test.ts": "97357950e3c8096f59b177e85db788a427f4ec2df0080c9a773d35b6af4d2b9b",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts": "42e0ddbf1925c090dbfec75dd48fc5d2954ce99479250f9a984cd2fce81f1576",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": "1117fe49376e007900d65deeec727d0a6d2f66dbd4133873e3d23e6412a4e2e7",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts": "3b427516fc600811936b898b623c170b0f459a71f2dec36c6e21951792e4e11f",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-authoring-live.test.ts": "e0edfa5a863b13b50a7fb455f309d564dba26ca7b8fb06c268701f2f09c87150",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-lifecycle-live.test.ts": "ad74d69e78cf8c0b5351af53556e83add6a80a9698e4cc0d75af926bcb98bb6f",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts": "91e4c8e1157a48a17dc49bd556a934dc0e77879a050759bbba9d82cb3927c465",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-native-live.test.ts": "781ae7761f822a373a28fe5ae10cbc8eceff3858e6bc97e066d2c64195e47fd9",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "86543db5ebed416c1b00e2520dd4560ce2ae914f6cd50e9f77f0c5bf68d61f40",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts": "af1a6916ffb81042a16d394d83f0f078db4988db22fd4c7ad8d0f4aff0d51bb1",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts": "b22418f98f4143fa9e9ad9b34700862832cd6b644b08cde7829f7c0bd241f764",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-performance-live.test.ts": "acfc49f67a45559a44958aa7f6b5198c75bd1329f35a055f618e1a97c1f82343",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts": "1841ff319e302ad144fff163651d2524b37ce939578c7e4029d7b6054413b66c",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts": "a9602a53e38be6bd82d334d85d74c7a4ed34ad228b8258ec6174a19113d0387e",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "2127014eefa9bc1248b9514621b463bc7c501af2475a5f868e16be0a530502dc",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts": "3ddc8c83a83a0b263a591240db0f5a6448d32c3ffb759ee4b6283724a3ba5e93",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts": "ace6e6136c295cafd1b46bc59522d1f9e9e3b0ec55179daa8c89d4804427ecac",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts": "cea1c41d25f7e0e2cdeb9b38f8e1e3e0c074332e429033d4d0ab7d874bb4b124",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts": "59a4bc00d031c0dd03875de24eaf79306d7f3f6a668b5f65495df00e6032cf17",
-    "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": "57d1f522097ca804f8f96850a30b740d9ba5f84b5344b3ca50fda036b4673426",
-    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "85f71052ce0318b695d51533904d71def13ef4da077e6823bb312c9d37157fe5",
-    "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": "f52903958f1667f8f0cfd80aff3917000fc78fa3eec88d7a678c7b6aa88a969a",
-    "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "a4dc0413adfc97b6bd25c8211cf40364c61966623347432a9ea27ebf5916c964",
-    "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": "c801dc58c0dff7bbaad588a2a968fcca9aede165e9156b96b2f0a8604df3e6c9",
-    "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": "37f30665b857ce352586d2db889598824e668a96d0f693b091680291420709ca",
-    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": "901769b5393f114e93cec1e66b4fc76ee14551f114daa4b3acac235e44802e0e",
-    "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": "2bb33eb2fbe3361d6844c6dbe6dc1a52562f343e6c65414777e1efb511136882",
-    "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts": "1fb0603ac3401a90df422ebb165736a7e0500a9a144070020364bf724a71a9d8",
-    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts": "1f009959fb17d27b5b5db4f0e4e0390f20b6516e6ba2c27f2529214605404ac9",
-    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "a95b6c728f9097d933c06963c62d1c221b6b2d2431e6e1963f65e2cffb166bd3",
-    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts": "07f5758e1cae1ff3ccc83b700684d7034698b50cebb2ffa0bf67311f18ecb773",
-    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "ffeaf907dc07b0da4d86296e36cca32ec1b72307f174ae09c84617bf338b3594",
-    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "674b325d38250ad396a8f062d6effe0015e64371f2ed56d7fdc64ba2692fa4c7",
-    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "45ccd6bda4cf7ff636c668a642cd7de01dc7fb63a736b262a7a7fe7aef94955e",
-    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "e5eb76e2dae977dd6d6f6cea411397070e1d1f038e1752cf055e4ef0164a0d8e",
-    "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts": "e5f3fe92197b0e805ad07de6542d7c2c5f26dc61bce32c8e6f3e4803226a4e57",
-    "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts": "6ced5df84befc3f7949381b388e8cf0bdb3b78667fc940c8f956d75f2872caf7",
-    "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts": "55e802cda62bbb10968ee74329be2e02caa0024a1788d96efd1d1cf39caefd48",
-    "vscode-plugin/src/panels/__tests__/scratch-input-contract.test.ts": "8697761e5f6e4edf1a0f0ddf0d70bda455f10ce6e25c7c89cfdda3b7db0d26df",
-    "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts": "83d67d5a1b3f28b9dee7bada22f1f8d5fa538fdd8909e1b3883341188ef60b5b",
-    "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts": "43f6e56c563980e77162a3ed65436739fdd5a42f254e4914a873d0e542a425f8",
-    "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts": "b8cf61f05bd38535a70fe7afaccc925af17bd19e52a5d33f3edfc0d8662044ed",
-    "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts": "10e06740e4dd8497581012d9d3277a4c6a5ab1b3ad9c19e783c173e8e310cacc",
-    "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts": "8d6a2f2b62bc374a691141e718ab58ebbcc46ccbc554522dd8c2fcff765fd2d1",
-    "vscode-plugin/src/panels/__tests__/scratch-list-performance-live.test.ts": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c",
-    "vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts": "331e159ac3f613791129a4d627a3d5b53bb96c03a3ff5869c217a84c1298fdaa",
-    "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts": "0e4e6ef84d6efc56f56048782d7f39f78c4c0d2d805c5baf4106bc40a27149cd",
-    "vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts": "f12ae9835d893608213e87e416ed3df2aee84216d19a853a3c04aae9ca2c314e",
-    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "8a702405b6fa9d23b8a3a408a46f244b0d5b940a24c56f56fd7e73d4ad21b1b7",
-    "vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts": "8fb90857886ce9932e3e3a853695a24038070c83fd84a09ffca6408868a997d6",
-    "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": "b56daf41986d47809d67de1f6e820797caeb42898e871d902ae4ccd26d4af100",
-    "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts": "e7fa4ed1c195f2b16450ad56df55935011492a8d8a27a3ad074e40a76552619c",
-    "vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts": "b8796cbcb89573298493d03330b3af10b36346e0cd9845d08b91209b89bedf03",
-    "vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts": "eb140eb5e93f7a81aa4c7384a993a2c3dfc680122927a3c252d13f71b6d6d230",
-    "vscode-plugin/src/panels/__tests__/scratch-recovery-transfer.test.ts": "794ad7f51584ca948af057efc177282951e9361b2448afb5cde01586d2187734",
-    "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts": "ddcc9128a33a74156a3cfd7468bda2c12f590f4ec8412492077124fd5b76c70b",
-    "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts": "69bd8d993483ff9061c96a95d6a46fe4124075ab95dac60ab61730f146be7b32",
-    "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts": "54a78afadfeb4ce27f37bc3922c30da650fb29365e83a5c8d6676d1c0d535efa",
-    "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts": "f2b246d4b5cc124c2c567f815d025d862a2bcd244f87daca8c0780ed59498ab9",
-    "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts": "c88e301d0742c8eda75ed9c93c1bd63fa0b82a364f92f128002db721f04da790",
-    "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts": "66140f676effac590293bb9d97e1f27566b04bce68ee4454cb730d810e1d9c9c",
-    "vscode-plugin/src/panels/__tests__/webview-host.test.ts": "d4583ff96991bc0683dc419b59bda687122569e4baedef7f818b3b994ab02b32",
-    "vscode-plugin/src/panels/daemon-gateway.ts": "6fd08278c5fbe8c009293e3794ebac5898c8b251013f7d4fe394f4fc3c63ad4f",
-    "vscode-plugin/src/panels/debug-renderer.ts": "b32f1b354d9f442657cf25cbde399e30e6a76722649d21a537a547d957829edd",
-    "vscode-plugin/src/panels/detail-renderers.ts": "dd8e92d823b0f3115da43bb0571d036aceda19b6b00744dd6952f7cdbe01f378",
-    "vscode-plugin/src/panels/html.ts": "9f3431aaac75c961160d75d433d69a26e50e7f69d2b9b75410d4c7b2149deba8",
-    "vscode-plugin/src/panels/log-tail.ts": "2a12fa670dd3990cb6ab88af158e0aa0985b17ad63e845a62006de30e3184a20",
-    "vscode-plugin/src/panels/model-tiers.ts": "44684549e41f1af4e32a3e128e1eb104cb976619fac5d1c056a0ab765217baa8",
-    "vscode-plugin/src/panels/orphan-kill.ts": "16b996171f2d794b33c791e50c00d52f389cde8b93e3c612a83248584e2c442b",
-    "vscode-plugin/src/panels/process-scan.ts": "a7038fea8926b775f22cb7107b7f7afabd8a5f9fd1d892fe7a0034013da86bff",
-    "vscode-plugin/src/panels/repo-config.ts": "67e79f18922b8f04f07871640026f7f4991b21d107ba94bf646f87f37092e3c1",
-    "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
-    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
-    "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",
-    "vscode-plugin/src/panels/scratch-caret.ts": "0f070e35cdc98c846d3f74550660e65577c68e69e414c24aec7c971efe831239",
-    "vscode-plugin/src/panels/scratch-code-focus.ts": "be8ac40b87b2d25a7378b4c0c6dcea3862a50a1d3271fdfedd19db5494706be4",
-    "vscode-plugin/src/panels/scratch-code-mode.ts": "e095787b9f75831607bf0fa8a7c6bdff59620bcf3bef12dfc86239ea0dc77dc8",
-    "vscode-plugin/src/panels/scratch-compile-client.ts": "2aa75b954add3868c36fa28596ee159dee18d2c9e9cc67c67eebb6f0f3ea8ae1",
-    "vscode-plugin/src/panels/scratch-compile-engine.ts": "020888d2545dd7b11500eefcd90c996c7db7f5521822ca9dbee667f40b316d7e",
-    "vscode-plugin/src/panels/scratch-compile-protocol.ts": "43dbaa9dbf56b5ac20098d31937d023a89f93a1900fb92381a4ecbed152a1177",
-    "vscode-plugin/src/panels/scratch-date-labels.ts": "ceb891256c9069ed51f9432f62d69d23077d2a469bb960c3ea4fd04eead66eb4",
-    "vscode-plugin/src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
-    "vscode-plugin/src/panels/scratch-dated-guard.ts": "c399000b21811c66cbd544f18ff2ae0190b035f50faf51d2a5357a1ab728c4a3",
-    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "37919119293047650d0a08ade09c85be1f57c5770333e0e61b8c3149a01cf7fa",
-    "vscode-plugin/src/panels/scratch-dated-map.ts": "c07065a2eb532bb8c5f739ea431f5d923642fdbeb61de816f62204a85963073d",
-    "vscode-plugin/src/panels/scratch-dated-model.ts": "990a0c1ed2ee60af385544e0ce59caec94d0f5b886c09f059f1df0b832a097a5",
-    "vscode-plugin/src/panels/scratch-dated-projection.ts": "5f3f74dada001971b0dfbde176740bde9fe9f235fc966f07f2fd4ccc3b1f4177",
-    "vscode-plugin/src/panels/scratch-dated-view.ts": "63a9cd20e2641517da38d9308709027c3115790b2d2f08ae4fe1cbcef20433ef",
-    "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
-    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
-    "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
-    "vscode-plugin/src/panels/scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd",
-    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
-    "vscode-plugin/src/panels/scratch-editor-provider.ts": "20ab08bf2c54ef581dbb58c5dcc10bad54c0c977c308fdc61333c4ea8444f9e0",
-    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "558feaed14b2d0c9920ee59040814f94483ba8043912ac90049d28c628e2c6b7",
-    "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2",
-    "vscode-plugin/src/panels/scratch-editor.css": "e58f95a241f0fbea6c6cbcb840da3f5b900842c6a2591d5651380f3ed8f4cd63",
-    "vscode-plugin/src/panels/scratch-find-bar.ts": "5c3d96d1485a3143fa893547b5daa104c4a9c211d4f504914428cb4721c7b8c8",
-    "vscode-plugin/src/panels/scratch-find-client.ts": "8a2145ff042321ba8902770682a972bbffa906d9ff72cbae072820293185ad08",
-    "vscode-plugin/src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
-    "vscode-plugin/src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
-    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
-    "vscode-plugin/src/panels/scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
-    "vscode-plugin/src/panels/scratch-icons.ts": "aaa694ad492bd0e3f89b2ce4a90e38ec45cd62a713337525bb33a4a21a8220c3",
-    "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
-    "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
-    "vscode-plugin/src/panels/scratch-list-view.ts": "0ad314e234a4c76737c5d8d17b0489814cd2638618af5ff716ca644666212451",
-    "vscode-plugin/src/panels/scratch-list-webview.ts": "04e895c9c167dcd81ddc3fa0243a2a7887f98f5c068be18a25edf86657ee1ebd",
-    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
-    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "345e9a57a339150d1164b668047f804e48ff6e206f0ec4978c3bf9b44eef63fa",
-    "vscode-plugin/src/panels/scratch-markdown.ts": "908c61cf25ee1a71e46c49e136f94583a0f0858f83d3b19475470682ba4e8499",
-    "vscode-plugin/src/panels/scratch-panels.ts": "31cd1bdba479de7c3762fef24e0ab2b2928b85fc2390c1f3b72975cc55a7991c",
-    "vscode-plugin/src/panels/scratch-pending-journal.ts": "6a7368f6378984534c3d3ea6a2e851962e88477753a570a6f44c8350166b0a8e",
-    "vscode-plugin/src/panels/scratch-presentation-transaction.ts": "bd79ee51bd7508c8a3a6a5f8d0169c4af3be46b69db3792beb8e3d3fceb4a2ba",
-    "vscode-plugin/src/panels/scratch-recovery-transfer.ts": "50209b10e6799fb3a2407d027fc09a03a2c2dd739ae90ef64b01b8179cf5941a",
-    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
-    "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "b83aa9008993477ef695875fc24655a5e4b9eb7a43e4f08a6c0eb46c820506a1",
-    "vscode-plugin/src/panels/scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
-    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
-    "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
-    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
-    "vscode-plugin/src/panels/scratch-visible-selection.ts": "fac37ace37c8f011606d8b132b534199802ff24f1c0373854df44b3adc7d73a6",
-    "vscode-plugin/src/panels/shell.ts": "88dd6b477ea4f24d497db8bb6196304013c78c994791988c69e41bd0f5f91ce3",
-    "vscode-plugin/src/panels/types.ts": "af458f2447aa581152379a21a9fa3a6642647c590d48c119ddebd28408d81370",
-    "vscode-plugin/src/panels/webview-host.ts": "09ee0e23aff50693a7ecb8356fb6529076cb14e1f033f4f410cc0baa6ce9aaf1",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-browser.ts": "ea5e7659d89344bbb13d5d89a6660a558df63bae142dd67b17ec374de27164f7",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-assets.ts": "d959c8fa84af2efa1d5a2d1a00111b8028cc387039fabfe36d324a3517301dee",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-corpus.ts": "ea6a0b403cb17853e326d098b0a2bb4e65870106bcabbb404ee09f6813124cae",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-host.ts": "039f8db4826d033bdb7268e5ced295fffceb8381940db10251d331f6fb83ba9e",
-    "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts": "844aca65d5647c9564c458eb5d49262abe0524e360e9453706de0cda51e8100e",
-    "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts": "9c90ecf7000239a894293341c0e5929a123211c27458b37fd11427c8088c8a6a",
-    "vscode-plugin/src/panels/__tests__/scratch-typing-native-corpus.test.ts": "4909ba53f966e90bea52e72e1b580cf440a188af0881d886e820dd92be639805",
-    "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts": "6206d3ee31f6d2751ab57c1497df9504371c3911eaa96a0ef5588be82d5c7b33"
-  },
-  "unchangedAuthoritySha256": {
-    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
-    "vscode-plugin/src/panels/scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd",
-    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
-    "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
-    "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
-    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
-    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "345e9a57a339150d1164b668047f804e48ff6e206f0ec4978c3bf9b44eef63fa",
-    "vscode-plugin/src/panels/scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
-    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
-    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654"
-  },
-  "frozenBuildInputs": {
-    "package-lock.json": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601",
-    "package.json": "717606b017b8b0f26551da34449ba4920908b12e7732b35369a1ca07f0976d27",
-    "vscode-plugin/esbuild.mjs": "c86f8ee428300f46cbe45bb863e6c56b42a4b346effb9607d076bc8e203c98fd",
-    "vscode-plugin/package-lock.json": "570d32dcc45480fcfb6557ecc02c52ac509ab1367218fbf3068f0d7bf93670f3",
-    "vscode-plugin/package.json": "28e70da80725b227fe9bc1a81a9652bc82c5701c1dcf66e87eb746db4cf16d69",
-    "vscode-plugin/tsconfig.json": "86b82061dd39ce9155caa9f321e473536b8627f07512d9d9de74cf82a5a49a4f",
-    "vscode-plugin/tsconfig.webview.json": "458b8cdf85bd5ea4da3f25f2fc6a75b6b9acc52b3d587702a0be9203f2b68c35"
-  },
-  "finalQualification": {
-    "floorNative": {
-      "stage": "floorNative",
-      "runId": "b4aaead4-ce42-46f9-b884-929f0e098cf7",
-      "passed": true,
-      "files": 3,
-      "counts": {
-        "tests": 5,
-        "pass": 5,
-        "fail": 0,
-        "cancelled": 0,
-        "skipped": 0,
-        "todo": 0
-      },
-      "sourceFrozen": true,
-      "evidence": [
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/results.json",
-          "sha256": "9a490201ee087ba39d397c763d57409e9953796831eb25e5bdc45185be6300d2"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/cleanup.json",
-          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/prepared.json",
-          "sha256": "ba1964bcc0c083b8f5cbf37231b6b29a6d7b732380c685edc85edc0d54a67c21"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/child-results.jsonl",
-          "sha256": "de24dfaa67cafe333e7561a65414a80d64f0e79d7f3ac76ebf580165bd83808e"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-0.tap.txt",
-          "sha256": "be5350c45f4d2c2ca733d2c06de677790520cd26bf7eced2f6cf9f93eb635bcd"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-1.tap.txt",
-          "sha256": "ef2b6f7c02c952865e89465a025384ddc761c1d5ad843679b26f9e530632977d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-2.tap.txt",
-          "sha256": "467c07fd980921af97bd552acb556f07cae18c2b5bee5f6169a1a361ff496bd5"
-        }
-      ]
-    },
-    "currentNative": {
-      "stage": "currentNative",
-      "runId": "00b5b649-eb74-43f1-9492-4a604215e3f0",
-      "passed": true,
-      "files": 7,
-      "counts": {
-        "tests": 10,
-        "pass": 10,
-        "fail": 0,
-        "cancelled": 0,
-        "skipped": 0,
-        "todo": 0
-      },
-      "sourceFrozen": true,
-      "evidence": [
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/results.json",
-          "sha256": "c4ba70edb9250a6a2034f49ee81bba74d12bd1e86a0c36a985ad61f0c34b459e"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/cleanup.json",
-          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/prepared.json",
-          "sha256": "2d5f11adb1fa7e8f79ce2a91b203174c3fa707904a504d252f2804f102409667"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/child-results.jsonl",
-          "sha256": "2478c7d072f59b0f6e69d9a89c0954a7d230e82d6c90b7af0e7183a59c08e505"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-0.tap.txt",
-          "sha256": "d174509844524ad424cc1f99a6a09ba3c7420c85801ded40ecadf2f99978fb01"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-1.tap.txt",
-          "sha256": "f36b643929491abac40e815ecba8fba6410189cc0eb83064bc03006c492f3900"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-2.tap.txt",
-          "sha256": "2db0b3e896606575aab2fabf2bc248297e7da5fc16c196e531aca861f664763d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-3.tap.txt",
-          "sha256": "e1af2fadc35892e437c47daf5581ca91d6ad4ea6d0528ae1a56eb5d47d170778"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-4.tap.txt",
-          "sha256": "e069a7eb4ffad169f0df70f730154b4bcc50375088fc71a28d92d03fb9a0bff7"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-5.tap.txt",
-          "sha256": "c2df5de5fbbd4e407320c1cdf650002cbbdbe8e877321827331865db81c70fcc"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-6.tap.txt",
-          "sha256": "7da32c158ef3d96b6bdd2016365a3ebec7d954a6297aeab7aedbfe2a327f7f6e"
-        }
-      ]
-    },
-    "offline": {
-      "stage": "offline",
-      "runId": "077933b2-462b-4bc5-83f3-91ae5297d94c",
-      "passed": true,
-      "files": 95,
-      "counts": {
-        "tests": 414,
-        "pass": 414,
-        "fail": 0,
-        "cancelled": 0,
-        "skipped": 0,
-        "todo": 0
-      },
-      "sourceFrozen": true,
-      "evidence": [
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/results.json",
-          "sha256": "608af25278ed7f2ad45f66e7d50e2d27913a4ded8b550701ba0c0d6a394e9b85"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/cleanup.json",
-          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/prepared.json",
-          "sha256": "0fdccb69f5b269512c49511c70d4a2cdbbfa234592622a8d80824f2870a3c6be"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/child-results.jsonl",
-          "sha256": "fbc36fefb7795df854615a10b70168777bcaddebd250c3261b5bc924a95f6481"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-0.tap.txt",
-          "sha256": "1d44d6d5feb55b710f52f8404cbc21294e391f6ac0ec2bc37a2c27a7095d450a"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-1.tap.txt",
-          "sha256": "dd0ada668da00f25ebc9907a93876ac1f2360d1ed4245ac726eed12f1dc8009d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-2.tap.txt",
-          "sha256": "c49b5a2e767b3f04929561b792fab237f119478d7e5c4aa89cc8f0a73cc970cb"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-3.tap.txt",
-          "sha256": "5ca5b60ca8674bffba4adbd5fbfbb5df1976817cf28e8a7d296373f5db2374ee"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-4.tap.txt",
-          "sha256": "342a310a521da7ed446c94827460868f5f685d0b1a49170264d691f5d3f80ffa"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-5.tap.txt",
-          "sha256": "761479fe7b7b6c0e0c9d6422c90a5e95c5b65afe38fd4f8a764db011cf3a192f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-6.tap.txt",
-          "sha256": "17fbe79798e5b645dc903668c49c01dc4bd6294840409ba67ab25f67d8a02d8c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-7.tap.txt",
-          "sha256": "fba7a7279cd475f78b0f229bfe7b0511ba34ee29c4237e84d45f33ac80f87835"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-8.tap.txt",
-          "sha256": "d19fe6d29452aa9d3b19591793472458eacade0eac48f608cc06e10dd7f9104c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-9.tap.txt",
-          "sha256": "da37b083b706d86d41065f97037982ffd88b9ace312c95462c072ad5687184eb"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-10.tap.txt",
-          "sha256": "7a8dad4d6a69181e9c32965a4c00582e3b1caafa88a6019a3da4de75a33869e0"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-11.tap.txt",
-          "sha256": "4f6f0a8fe79357a6646f3ec91f83a8f263ad2d8d5359ed838579f04a7b4dac79"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-12.tap.txt",
-          "sha256": "ea528ff14f708d89b92423b1b5fd2d41d91cc55d208380c76a0fac2428c23213"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-13.tap.txt",
-          "sha256": "1bf3062585958b3abe09e5269963a8637a1e4c88e5e80092d22a228bdb2be806"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-14.tap.txt",
-          "sha256": "344aac33cbcf301d1ebeae9dca024a4d7c9140336e8fc732a2706101c96a7f5f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-15.tap.txt",
-          "sha256": "e3c9473cafb3bffcacfed480e372c051eb62b95adb95ee1a061f957674c9a400"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-16.tap.txt",
-          "sha256": "b1063b3f4b98e3295fead805850712db623ce10cc34e41e8ab4a2e0fe9094c6f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-17.tap.txt",
-          "sha256": "c9f5cec7c671dd994ea9629052f15a03aad15de2ead84d9544198047aba0db56"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-18.tap.txt",
-          "sha256": "1c0301f47c4b843ebca89fbfe8e7cc4ba6193c09f438e8604d181d0bd3ea8c06"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-19.tap.txt",
-          "sha256": "09af6f7de0e9830c1f485223c50376a568ba7fcfb570dd63e4cdd9b1d5682229"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-20.tap.txt",
-          "sha256": "acc5ed71f80b1b69a8786d6477016ca16c6940a4766dceddb5427ab7f51b66fe"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-21.tap.txt",
-          "sha256": "94d118698c9f1785dba3a8b3ca3c155e5806dc9bb48a3c66e6d20a518542ab44"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-22.tap.txt",
-          "sha256": "86f16d05869e606617dc3e8e2dac68aaaea74884792e412c0ca817d247e45b6f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-23.tap.txt",
-          "sha256": "279a4c0481dbc00c1b79e11c61fd2de028d1423a614c453b9820e24cd78b3c1d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-24.tap.txt",
-          "sha256": "ed02c1239491bd8e1bedf83fd7a049d00032432069e68d6048f96fe612758f73"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-25.tap.txt",
-          "sha256": "cfc0667fe202200a2f2f22a1a73a75e5d47fee8b835b3a3c0a4c9c971e77a1bb"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-26.tap.txt",
-          "sha256": "7cd272c0cc1143edc74570d737b84f20b0f3337eda7279e554df1ba429e01985"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-27.tap.txt",
-          "sha256": "b57b51ab6f0b2b7b70f3fde643eb804ef76d72a63c365feb83ff46c7a9cf179b"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-28.tap.txt",
-          "sha256": "8379c4444d041dab09cbe6acd347f068a2d6c5f5d5acd3ef06db06446c2f89eb"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-29.tap.txt",
-          "sha256": "893503d1a89bd0624d0f66c005f27c6286ebf98d469b823afc6d06e0ac41c3a2"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-30.tap.txt",
-          "sha256": "63ea1ce8a14e5785eb0baecb7f140066166f1fb6d6eb797be86c17f819c07a0d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-31.tap.txt",
-          "sha256": "8d26ec77d52cbfe20113ecf41d2d3e20b1558238b7bc8ce52091630ab589bff9"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-32.tap.txt",
-          "sha256": "c02ce4417b094acdda02c7a9e525a7b2ce3184e865d76c5d09431393ec6ad23b"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-33.tap.txt",
-          "sha256": "d3604d4df2fad025886e067ef0abcd8f22e9a923f1548bb341d45334861bf44d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-34.tap.txt",
-          "sha256": "03b31a65299c0c24b3704a4aaaff7ddc05b8c1cb9db7a38fe654d8c3f048a0bf"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-35.tap.txt",
-          "sha256": "54122c212b5d3de5ca61dabbe9aef42d44c16356b3fd2a4828276066ed82c2d3"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-36.tap.txt",
-          "sha256": "e449a4a75a688918fff282fc9856c5f376d702636fdf114ab94c98405d17c3aa"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-37.tap.txt",
-          "sha256": "b8884abadb771ca80183fd5f2780aee3479592d285879b6bae6671a076f9483f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-38.tap.txt",
-          "sha256": "adfbd97aac9761ef4fac42211329bcbb589cab078dc65cba3e8704b5983cf17b"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-39.tap.txt",
-          "sha256": "0563083dc8cbb514b8170b6020ac693f7e3a7feb4bf28cc7039702cbaea3c92e"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-40.tap.txt",
-          "sha256": "07c9d534d0387f1079da1376ee936d5aed52632661d587ab0a95d465acc2166d"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-41.tap.txt",
-          "sha256": "ba66e92b443ecb88381055bda13469e9d5226a7b340a255b7b7de367556109cb"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-42.tap.txt",
-          "sha256": "7e40a4eae6b82888826fac070d9125971f3124447c33e7f94e9057371fba631f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-43.tap.txt",
-          "sha256": "0dc6e6835f094496aed3b7176d81a7830a76cc31e6ea4b674db51556d0a17985"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-44.tap.txt",
-          "sha256": "78111bcd7d1e241fc2bbc7608d4deb30c60395447ac8f2e2dcc023bc765b3998"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-45.tap.txt",
-          "sha256": "c7a9bf4c5dd2b7a949939da8e7454ec05faf485c84aa8c8ad5528f7b89a7551c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-46.tap.txt",
-          "sha256": "a7b0cbe41e00a0593af476eeaece3b403769a2bfdc0b23ad546391aabf9a2a87"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-47.tap.txt",
-          "sha256": "c3deb5408869ba4e995a7c28b0f1e7582c2c08ffaefd8792b796b91c839541ca"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-48.tap.txt",
-          "sha256": "0e7ce6b6c7c79c86b9924606bd044566fcde7bdc4b7638bb988a182447f277f0"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-49.tap.txt",
-          "sha256": "f1feb824433a44317299d1368bbe5a07878d5d3e1ee4c965e0ea99ccece406a8"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-50.tap.txt",
-          "sha256": "97a9278bf9e9f83b9ec0a04ed7abe9a89645da0fe38004a606a282be74590ead"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-51.tap.txt",
-          "sha256": "da08420e97123094dd986c6d89c982517a6356449ee5d01da8a7908d7e6fb9ef"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-52.tap.txt",
-          "sha256": "e43bccdb0583293196c79ab68ba07e8df3e3dbb920ea4becdc5dcf04505a2593"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-53.tap.txt",
-          "sha256": "1d17dd9e4725cf3b5ece947d5a35af8133be3e1aefaeecde0b34f1735aa112f0"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-54.tap.txt",
-          "sha256": "fbb5f5dc97ce02a8dbd0edb7ff8a0b4afe0c2f6d4ba75684c392c54d39aaddaf"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-55.tap.txt",
-          "sha256": "cc0e42e391cee33cd3242bb7307b1be8355668f72843e46e3198838b87e49ce4"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-56.tap.txt",
-          "sha256": "f2e80cd99ffceba356603f1f07c4567aafb404f8f6f79efc6d41559d671e79c3"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-57.tap.txt",
-          "sha256": "2dfd6d256d2abfc07500a7b88a5008d8563a349378608b325ce839dd9fa5d25e"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-58.tap.txt",
-          "sha256": "33983ec52d94ccf8a56e85cd8f5dce47447c6a61b7ad1633e43aba9796c23e28"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-59.tap.txt",
-          "sha256": "b1931638c7f8e0d94fd625e7635c4df13252529d0bae4ccc7d813fb63bcf0118"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-60.tap.txt",
-          "sha256": "f4e0213738aeb73e3047d05443272449d40ccb39038d93defa356c3607442c0c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-61.tap.txt",
-          "sha256": "c921a7b1bb490efb5fe26a920fe6288d00d06534281ebcbc37589cbdafc2bd47"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-62.tap.txt",
-          "sha256": "677db7172541c80b4a14d786863c25da0d37cbd484281d86450097f030134299"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-63.tap.txt",
-          "sha256": "a182e36387d2212d8bf7901f4b463197e39aff7206bce7d1360a1670ee147a0c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-64.tap.txt",
-          "sha256": "a6f60b574b0b7555e17d64de8256100d117dc9362f17a42f6a8ac8a57750d7ae"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-65.tap.txt",
-          "sha256": "173ce2f23a3f7dad3154b6720a921fb6202b1384134487ed30ee7cc66005adc7"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-66.tap.txt",
-          "sha256": "f1cbec725624983637c6d42e9f317e433bfcff2a53123a3176e70841a52db45b"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-67.tap.txt",
-          "sha256": "4b02118c335f2d9a63bb0334f7f5230e19d802f580c31a2f6dd86b55b8338fa7"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-68.tap.txt",
-          "sha256": "005ab917e71e9f15c1537028a108d6c868ea2f49c49c2b65a3d6b0ad2b5b7636"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-69.tap.txt",
-          "sha256": "d5aca0d0382e0a7e8dc99e79a66e08911c5f2e5ae444e8c6c5f778076a8b2ae6"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-70.tap.txt",
-          "sha256": "8a27a240346a3004a8ab9ad21174dfcbac80db48607f1d3cf0f4408b831cf18f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-71.tap.txt",
-          "sha256": "7e3a3fa8de3535b6c3d85b58a76ddcf4040d5bc5e802d264229708c25d7989ac"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-72.tap.txt",
-          "sha256": "30dfc19a9406314c25de684b425a52f4f81a202683897068673de0c6921dbac3"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-73.tap.txt",
-          "sha256": "317ea3f214b912e000dc984f7d6d615a1745a7cfefec91f6d3bd6f0fbff53621"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-74.tap.txt",
-          "sha256": "16e427c00d1f0f2434ac14486f0ada77345b4d1ada19a675648507c4a2310b06"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-75.tap.txt",
-          "sha256": "b47635bb6a3faf85df75779b68119ecb15b104a8634646c248be3d0b8c98bc86"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-76.tap.txt",
-          "sha256": "75d011ed458ddc9a99d740ff55accbb968ffaa15f2fb99193ce53e260e30c01f"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-77.tap.txt",
-          "sha256": "f0f2452857440aa5a24e703f7eb3698bf4b0ced8d4483407a15f60c15510f227"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-78.tap.txt",
-          "sha256": "7acef1d8b3950643aa68ca5629cc3df7229f6e1511267f7a789bec00db3000f4"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-79.tap.txt",
-          "sha256": "4196e8c13fb429aa0a56d36e2ec63bfe3d29c1596375f3fce7e6f9f228839c57"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-80.tap.txt",
-          "sha256": "578f502282c9815fad8ac0362cc39512292894390154731854bdc98fc4ec9113"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-81.tap.txt",
-          "sha256": "3baf3867eedc9ce05d42830ce72f69c22f50fedeba795a7bbceb6ecee024e353"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-82.tap.txt",
-          "sha256": "b8899774d8643975f5f8763f7539e0c8d40722b6809e1e1d3afb3b1130ea623e"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-83.tap.txt",
-          "sha256": "5914a417896ce6f39f9d5fae302bd64387deb7c9b8cf9dc07bb372b240a9baf1"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-84.tap.txt",
-          "sha256": "d82fa72235aa6b0ca4ff8ce885af04073903dcea83e36734e3124dbd32f60a02"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-85.tap.txt",
-          "sha256": "61d988e494e455df5eb08b9edd5e866771be8e5197f1a5818b3cfeee4692a2d0"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-86.tap.txt",
-          "sha256": "1e3e83cb0ae6d1c5bad9f85e80787c7eec0f028e22ced10819a19c25c21b83bf"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-87.tap.txt",
-          "sha256": "bd0d877148468db4ed79eaed3e95b1143626340a48ee94aa22a030db48b55f31"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-88.tap.txt",
-          "sha256": "9d9e3b8cd82ac2d37cf2dc26881d87f012a32c731053b8e3a3fb3cafc7f8b60b"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-89.tap.txt",
-          "sha256": "b3907ef94ef26ab35d6c14072657a02e81cada1d9070460ace5160a22e68ca3c"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-90.tap.txt",
-          "sha256": "82fa869bbf367a71f62374f7f6a90adbae38dd27005a939190f8a3b24acb8917"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-91.tap.txt",
-          "sha256": "6e5613103b4d830fb20f5b3b49464bedbb485b9bd673d5b1a1d3851b5ee330fd"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-92.tap.txt",
-          "sha256": "fad1753e994bbaf8803a3582442fff8cfe79cedfc90ee2cb6d437d6035c2bc70"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-93.tap.txt",
-          "sha256": "4fdd1d34332ffe3e6880476a5c4c5ebdc953656b842a7a0d213803240c38d493"
-        },
-        {
-          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-94.tap.txt",
-          "sha256": "8f2da6bfa62855c55432f4f842e24cf8559822a3a7f7929996589911ade7bbb8"
-        }
-      ]
-    }
-  },
-  "qualifiedBrowserAssets": {
-    "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
-    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
-    "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
-    "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
-  },
-  "qualifiedAssetBindings": [
-    {
-      "stage": "floorNative",
-      "root": "/tmp/insrc-scratch-host-PaI13n",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-PaI13n-S002-native-result.json",
-      "sha256": "69f70006285aceeae1c42deb45ee0c5206d425ef258e9f06b58e2c97994b9633"
-    },
-    {
-      "stage": "floorNative",
-      "root": "/tmp/insrc-scratch-host-JtdCLm",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-JtdCLm-S002-native-result.json",
-      "sha256": "62f40f4c7d85a32a66d2bf7b898f54bb9942b05cdc4c9865642f421769c9a442"
-    },
-    {
-      "stage": "floorNative",
-      "root": "/tmp/insrc-scratch-host-zOoVv7",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-zOoVv7-S002-native-result.json",
-      "sha256": "884e01a840397bcf2c5fd5fa1d4a45aa5c5ae59b904cd5cae09d82cd2dbcd6f9"
-    },
-    {
-      "stage": "currentNative",
-      "root": "/tmp/insrc-scratch-host-5TGpW3",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-5TGpW3-S002-native-result.json",
-      "sha256": "ce4f028556e7293d480407e609ad8d87ca5dcf1a1510a504abee13cdfe2ae5eb"
-    },
-    {
-      "stage": "currentNative",
-      "root": "/tmp/insrc-scratch-host-wEwwUq",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-wEwwUq-S002-native-result.json",
-      "sha256": "37fa949a32b42460bbcccc032e5be54bc0f675d7f4396412963af5fc073222f0"
-    },
-    {
-      "stage": "currentNative",
-      "root": "/tmp/insrc-scratch-host-Idz4Mf",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-Idz4Mf-S002-native-result.json",
-      "sha256": "3ebfc501e09f675f189c7f6c39ac2b44a6ba663a366345dcb32b964e06f74beb"
-    },
-    {
-      "stage": "floorEdges",
-      "root": "/tmp/insrc-scratch-host-sMJXs2",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorEdges/insrc-scratch-host-sMJXs2-S003-find-edges-result.json",
-      "sha256": "7d53953d993db53227f4df575e732091ceb60508ffcc6a748bf95138b1f19bc6"
-    },
-    {
-      "stage": "floorPerformance",
-      "root": "/tmp/insrc-scratch-host-nuJ0lL",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorPerformance/insrc-scratch-host-nuJ0lL-S003-performance-result.json",
-      "sha256": "b031f2c57c49622d4bcf1a875c094ed49732cacde93928712ba27c29db225b0f"
-    },
-    {
-      "stage": "floorPerformance",
-      "root": "/tmp/insrc-scratch-host-J1ie5k",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorPerformance/insrc-scratch-host-J1ie5k-S003-performance-result.json",
-      "sha256": "dfc5fd77feef6678b14a6a785d217ce1382c03b69a869c92ea5bff7d3d40a341"
-    },
-    {
-      "stage": "currentEdges",
-      "root": "/tmp/insrc-scratch-host-8cRsPr",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentEdges/insrc-scratch-host-8cRsPr-S003-find-edges-result.json",
-      "sha256": "86b6595f4fc0cfd18b4e2cfa01f20888c9a32c6935d5bb21a2f41d2f07b6baa6"
-    },
-    {
-      "stage": "currentPerformance",
-      "root": "/tmp/insrc-scratch-host-zpq7RW",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentPerformance/insrc-scratch-host-zpq7RW-S003-performance-result.json",
-      "sha256": "d525ad5e23c372f4c42512bb85964d5fee692b2315fa773a88b28cb14252cbd0"
-    },
-    {
-      "stage": "currentPerformance",
-      "root": "/tmp/insrc-scratch-host-imNebx",
-      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentPerformance/insrc-scratch-host-imNebx-S003-performance-result.json",
-      "sha256": "9d2c770767f9c97b69bd63ad8c92c928e2d3d2e64af1a70b1e5f92b4e41d4895"
-    }
-  ],
-  "currentQualificationPassed": true,
-  "previousQualification": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/history/qualification-before-empty-list/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json",
-  "scope": "Fresh native floor/current, Find edges, unchanged full-bound performance, offline contracts, dated exact-history and real package/rollback qualification. Historical human exception and approval status remain in T11-AUTHORITATIVE-INPUTS.json; this report does not approve a BUILD.",
-  "sourceFreeze": {
-    "vscode-plugin/src/panels/__tests__/daemon-gateway.test.ts": "827f2136aa3e30038e350454e811b50cf0bae9ff865bf1506ad7211586f1a9ab",
-    "vscode-plugin/src/panels/__tests__/debug-renderer.test.ts": "a21e2fdea07451af981e029d53d15ae48b5914b350390d6c4e6166cd465184d5",
-    "vscode-plugin/src/panels/__tests__/detail-renderers.test.ts": "234fe636f3fa7808761690339cd292be517f432f81ab79137e64018bcb353801",
-    "vscode-plugin/src/panels/__tests__/doc-relations-status.test.ts": "a0ca988f23e52f47c8d957c442fe38e5c865f72882e3585d0d639d3bff6fe2d7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts": "1c701733bb0d6e7b0bda0ce7f87cef6d1a4ca2b8cf159374d150aa53f13e18d1",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-digest.ts": "4f9236b053d3c9d44fad48d8b2817f86d3f9c22aa3c3d2f07103d6c4d7e63de9",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts": "92aba7977d41ab8411954f617ffdacd86b7188799d3b3e161a51bff515b02016",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser-worker.ts": "d33f083f4d9540ba01501b0478b3e062484bacc9f542f5cf8dc8ee092dfe979d",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser.ts": "fd214ff5ab4ea03d6d813d65c59fc95c5aa576856c2324601b86730090ef58f0",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-host-worker.ts": "c2b3c18bad04efac34e7ff7050c8ba769bf5d4a922d84acc23a729d43bd3556b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-probe.ts": "039b12b45c8c4b7e7d0a7668c388fa46f5397fee60aaadf6224f7f62ddde27e7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-contract-build.ts": "48c9682205b43e99ff8567516dd953eee82d963c60da2ea7116d0acf0738affb",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-assets.ts": "4e7592deac7fa54a5d003824c93df997490bcce4d61187b164d019be549db80a",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-browser.ts": "7eafec49deff81bd9650b2f1f8e0d95e3038bfa7d5482cbad4282595246711e8",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-candidate.ts": "73530c67e495a55deb7e016b69fd99ad07ea186130070ff5eed05b1fab72be34",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-transitions-browser.ts": "092d57c194e44b032a605c5b890701a9b288ff748f623aac9a84738a7801a057",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-lock-contract-host.ts": "b6362726454e52e2fbbd4ecf9551dd857aa5402b33733ac60c8a038d61d756db",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-mode-browser.ts": "7643dbd0348ba5d76d0c048543b766df2c955c3d75d2a2dc44fb6017fdd4569e",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-native-history-host.ts": "7b185ae40bcd076f3e74c37d3416d240eec3bcbb3723b68b6d9bba7369b00afb",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-policy-browser.ts": "1f57c9fec5deec8cb4892ac63c10c88e3f2ebcfea2c8b8f53ac58ac8eaf01764",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-codec-worker-browser.ts": "08a7731a5f5cb508bc68d5b394384d3d609c4a4faf71514642914b70d3191d9f",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compact-date-browser.ts": "5348d46dac243b65dfd3ec140b235c9ce2afbcfe3afc779a1d77a79153ade26b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compile-probe-worker.ts": "dcfff347c4e00776357fd116ddcd06ba7c6d375e57aa2fbaee5fff982d6ff7e6",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-concurrent-browser.ts": "bc8986971e226d4a729e35db3b9a49ed4c60d7bfec60f08c4da19cebcf0d57bd",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts": "11cf01f203283c55a18b8110f6fcc5dc078967c6a3d1fd59c965975ee56e4932",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "8e04214853f1064a174c1e61f3f4b2668f8787ff9a5af497d3cdb82bfbf14b9a",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-ux-browser.ts": "811cfa550ddc0b7782f7f88347b0c8b75f172e1466928bd74b8d8d9f23cf827c",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-browser.ts": "787ad27d30a3af94b026193ea61e8b9646a6a7c89977fa4c8a462f1085451cb8",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-host.ts": "e62ee5b09ec98f7437ac6680a2c859e24305d01d0a2a2bb2d2c642078ebd963b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-find-browser.ts": "37a067c67d0dea1812ed24eca70fe48f4fe770ae2f7bc0e8f9d9af4542a7a04a",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-grouped-host.ts": "b63867d2db42510ae52965e95e86e4a2860c52947e363943ad4613d0753601e8",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-guard-browser.ts": "0b0d81d8f120888b161e14b654307531feeaf6fb25ad50537a1a2edfbd88d91c",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-guard-host.ts": "201f79e8f1d4a145285e3755c073d390b9a22eff01adb9f28c767b275317176b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-matrix-host.ts": "5fe4f20df6a745e810eec652a1473cc49801e46cf25b83541d032e2f7b6a385d",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-host.ts": "3dfca0c9febbcaacb63c3e3a066e1b0f03ea5c143f8231550af08c73e09479dd",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-source.ts": "a25aea9294cb130db5c5c1a7ea119cbe5df0e540f0c0efbb8215554528254d25",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts": "1e433b746c7a5da02583735c795ed989589f9d1f52cc4b1af0051b881325bc8b",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-host.ts": "4d6bfc5899522fb879217bb9a0af965b51988bbab0b224f4055bbe2fa1b22a17",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-source.ts": "8ed05bdbd21f5673ca3dc0061632d64b74b936a3290a3d86befb3965af17ee16",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-view-browser.ts": "41d9899bdc280dafde1d7eea372958aca70091189c467d8a2c978c608b12f433",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "38595ac1535e7560ac4b07a557174788351e23c84267e105f4d816736083db11",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts": "98694efbba04c65347e51abfa8263c9e5a8fe4196a88242407ee0e01540f98b3",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts": "535ae2405346a773b7e3d61b8c93c4cafeed8b31f7e2582f0a72eedc0f5ad572",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-authoring-host.ts": "a590f09f36536bbf3441e9f80449680d8073cd3d198af378ba2b083f16d6b5f6",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-lifecycle-host.ts": "7a03aed28f3516e5ae41e6b4d2ad981988a5742afbbb64448f851dc6f2798118",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-native-host.ts": "0063bb6ceb3697630cd7425949aa491f880cf11ea0f7b1f76c624ca3e02b4298",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "81accae6431c6ca4aeb945c4b22bceefb37b17ea43496bda6fe45c6a7ae68110",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts": "846d7eed62f3cc033b16d7d094b44f038bb6b1df19ae599e19b519b957643314",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-state-browser.ts": "6c2b1fd0220af3a0f5d4b0b6cfda795f78140b669a9d925cea2fbe300cbaf106",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-browser.ts": "ea5e7659d89344bbb13d5d89a6660a558df63bae142dd67b17ec374de27164f7",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
-    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "02df5b4ee0a32fce9b23e53bea66a811419c234b5c1d015b748b0b051d9c1587",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "9e9d9e9b8d45ed2fb5936d4aa64a779e363eb19d4b1cace92a8a8423a899efa3",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7",
     "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts": "7229a738b620e41399bcfaf3e627b1b837be92224ab95eb9f3caf93588e0cee2",
@@ -1091,7 +180,7 @@
     "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": "57d1f522097ca804f8f96850a30b740d9ba5f84b5344b3ca50fda036b4673426",
     "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts": "844aca65d5647c9564c458eb5d49262abe0524e360e9453706de0cda51e8100e",
     "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts": "9c90ecf7000239a894293341c0e5929a123211c27458b37fd11427c8088c8a6a",
-    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "85f71052ce0318b695d51533904d71def13ef4da077e6823bb312c9d37157fe5",
+    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "5633b7db1d232b502c20f6a02fa2c2aec7de48140433ee10754dc7794daeb4bc",
     "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": "f52903958f1667f8f0cfd80aff3917000fc78fa3eec88d7a678c7b6aa88a969a",
     "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "a4dc0413adfc97b6bd25c8211cf40364c61966623347432a9ea27ebf5916c964",
     "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": "c801dc58c0dff7bbaad588a2a968fcca9aede165e9156b96b2f0a8604df3e6c9",
@@ -1169,15 +258,938 @@
     "vscode-plugin/src/panels/scratch-editor-provider.ts": "20ab08bf2c54ef581dbb58c5dcc10bad54c0c977c308fdc61333c4ea8444f9e0",
     "vscode-plugin/src/panels/scratch-editor-recovery.ts": "558feaed14b2d0c9920ee59040814f94483ba8043912ac90049d28c628e2c6b7",
     "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
-    "vscode-plugin/src/panels/scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2",
-    "vscode-plugin/src/panels/scratch-editor.css": "e58f95a241f0fbea6c6cbcb840da3f5b900842c6a2591d5651380f3ed8f4cd63",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "cb1cc35332aa3ece7b476d928334cb668fb4d4b5cfdf93e8dd7f83c7a9116b4b",
+    "vscode-plugin/src/panels/scratch-editor.css": "f863416bb66111b009150520b2e724f0214ee11ae4c396626e87468d461cf5c3",
     "vscode-plugin/src/panels/scratch-find-bar.ts": "5c3d96d1485a3143fa893547b5daa104c4a9c211d4f504914428cb4721c7b8c8",
     "vscode-plugin/src/panels/scratch-find-client.ts": "8a2145ff042321ba8902770682a972bbffa906d9ff72cbae072820293185ad08",
     "vscode-plugin/src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
     "vscode-plugin/src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
     "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
     "vscode-plugin/src/panels/scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
-    "vscode-plugin/src/panels/scratch-icons.ts": "aaa694ad492bd0e3f89b2ce4a90e38ec45cd62a713337525bb33a4a21a8220c3",
+    "vscode-plugin/src/panels/scratch-icons.ts": "f4fb97604f6e6253505c9018939ef7b0557575034cef25b138202f90bbb55a02",
+    "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
+    "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
+    "vscode-plugin/src/panels/scratch-list-view.ts": "0ad314e234a4c76737c5d8d17b0489814cd2638618af5ff716ca644666212451",
+    "vscode-plugin/src/panels/scratch-list-webview.ts": "04e895c9c167dcd81ddc3fa0243a2a7887f98f5c068be18a25edf86657ee1ebd",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
+    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "345e9a57a339150d1164b668047f804e48ff6e206f0ec4978c3bf9b44eef63fa",
+    "vscode-plugin/src/panels/scratch-markdown.ts": "908c61cf25ee1a71e46c49e136f94583a0f0858f83d3b19475470682ba4e8499",
+    "vscode-plugin/src/panels/scratch-panels.ts": "31cd1bdba479de7c3762fef24e0ab2b2928b85fc2390c1f3b72975cc55a7991c",
+    "vscode-plugin/src/panels/scratch-pending-journal.ts": "6a7368f6378984534c3d3ea6a2e851962e88477753a570a6f44c8350166b0a8e",
+    "vscode-plugin/src/panels/scratch-presentation-transaction.ts": "bd79ee51bd7508c8a3a6a5f8d0169c4af3be46b69db3792beb8e3d3fceb4a2ba",
+    "vscode-plugin/src/panels/scratch-recovery-transfer.ts": "50209b10e6799fb3a2407d027fc09a03a2c2dd739ae90ef64b01b8179cf5941a",
+    "vscode-plugin/src/panels/scratch-refresh.ts": "235ad55903d9b1695f9a56e3c27d132f187153469620d7493beeb060685c4666",
+    "vscode-plugin/src/panels/scratch-validation-browser-worker.ts": "b83aa9008993477ef695875fc24655a5e4b9eb7a43e4f08a6c0eb46c820506a1",
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-validation-host-worker.ts": "76f95be08840a1c2731fcdbd3fe6bb247b702a385ad5c342b9c07977865dbd24",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654",
+    "vscode-plugin/src/panels/scratch-visible-selection.ts": "fac37ace37c8f011606d8b132b534199802ff24f1c0373854df44b3adc7d73a6",
+    "vscode-plugin/src/panels/shell.ts": "88dd6b477ea4f24d497db8bb6196304013c78c994791988c69e41bd0f5f91ce3",
+    "vscode-plugin/src/panels/types.ts": "af458f2447aa581152379a21a9fa3a6642647c590d48c119ddebd28408d81370",
+    "vscode-plugin/src/panels/webview-host.ts": "09ee0e23aff50693a7ecb8356fb6529076cb14e1f033f4f410cc0baa6ce9aaf1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts": "ff7ba3d0eeb593db20a690cf2b2a183eb0c86c285f5839de9b1c270e95c108a0",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "c24f009b52356aaa51b18fe81b64b719f69aecba1b083c3f2f1618dc6dff00b2"
+  },
+  "unchangedAuthoritySha256": {
+    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd",
+    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
+    "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
+    "vscode-plugin/src/panels/scratch-markdown-milkdown.ts": "345e9a57a339150d1164b668047f804e48ff6e206f0ec4978c3bf9b44eef63fa",
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
+    "vscode-plugin/src/panels/scratch-validation-engine.ts": "83b632c0ac9ce1bbd74f4999ee5d5b3ae8c1623b6d89c9b5cb4c9c49ddb34246",
+    "vscode-plugin/src/panels/scratch-validation-host.ts": "13c09116a45039e6183f3cd94581d8c3d22527567cc15edb3cb4c6b611e85654"
+  },
+  "frozenBuildInputs": {
+    "package-lock.json": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601",
+    "package.json": "717606b017b8b0f26551da34449ba4920908b12e7732b35369a1ca07f0976d27",
+    "vscode-plugin/esbuild.mjs": "c86f8ee428300f46cbe45bb863e6c56b42a4b346effb9607d076bc8e203c98fd",
+    "vscode-plugin/package-lock.json": "570d32dcc45480fcfb6557ecc02c52ac509ab1367218fbf3068f0d7bf93670f3",
+    "vscode-plugin/package.json": "28e70da80725b227fe9bc1a81a9652bc82c5701c1dcf66e87eb746db4cf16d69",
+    "vscode-plugin/tsconfig.json": "86b82061dd39ce9155caa9f321e473536b8627f07512d9d9de74cf82a5a49a4f",
+    "vscode-plugin/tsconfig.webview.json": "458b8cdf85bd5ea4da3f25f2fc6a75b6b9acc52b3d587702a0be9203f2b68c35"
+  },
+  "finalQualification": {
+    "floorNative": {
+      "stage": "floorNative",
+      "runId": "dc1acae7-521b-4ff4-8376-b0c02c42ac51",
+      "passed": true,
+      "files": 3,
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/results.json",
+          "sha256": "aa013db53714cb1d7546247f62b7360e95b7ab78325a883800a70f040cab7b26"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/prepared.json",
+          "sha256": "e0c11327e11b98d70c9bb03223d3bdbc06c829f67fa01f4b6a7fcd8fbb0fc7bb"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/child-results.jsonl",
+          "sha256": "6cb7f3bd116c7259d41885270ed34319fa7718107d3ed61f9340b665f95e5ceb"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-0.tap.txt",
+          "sha256": "0fdfd615185cf6945a108f2e1c83c026a200e13f284ca70fde1536222ec93960"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-1.tap.txt",
+          "sha256": "d0443d337db33698984b2a39f363dc4f9a23b98b0d91889629dfdb9df8c9db83"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/test-2.tap.txt",
+          "sha256": "4296b66de9ee8988200a3c164fd480c857bbe548b137880df5b2f4a79c0ee809"
+        }
+      ]
+    },
+    "currentNative": {
+      "stage": "currentNative",
+      "runId": "5639dbe5-1f50-4eb3-9924-fdebc49ecae0",
+      "passed": true,
+      "files": 8,
+      "counts": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/results.json",
+          "sha256": "981c5bf4e4dd1ff7d6f12b8396dbb0f75c0688d359205fbb05f77ce12dd4fc4c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/prepared.json",
+          "sha256": "aa8722eea323be8335efdf2ed85bb0fd1aeac91286dd54eeb8d0be60490c71b2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/child-results.jsonl",
+          "sha256": "434f0f7059756e06ad1aecf759106b8ce209eee2348095b0938c05902dfb628a"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-0.tap.txt",
+          "sha256": "980616567fa8cdbc18eecfea522108277dbcbca2b7dba366db9543a1c81838e3"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-1.tap.txt",
+          "sha256": "16214c6b264b552ec76eb05657712f83a87bc50555e6d199a8f01b0285d478cd"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-2.tap.txt",
+          "sha256": "9f1a48eac470b1819e931621abdf095b2540610baa3d88b6ce46b3e887b80beb"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-3.tap.txt",
+          "sha256": "e885ced6a2055ec8349874e38be5c989f63c86d70cab7502a379d66567042038"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-4.tap.txt",
+          "sha256": "9aad00f5dc06955924a2fe9d010bb50a8f213ec9f6733369cefbd4cb9b8ce04a"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-5.tap.txt",
+          "sha256": "44ffa93dd1c79b89214530a7433e2a1a909d26f22c638badc7be4d1e8eb50c7b"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-6.tap.txt",
+          "sha256": "9dfb861439b5ca993140e4aa9c3d912248a8999f1a9684cc9f772859b2d5e8e6"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/test-7.tap.txt",
+          "sha256": "0440e8f098ebd03a48b375ef43d3b1b8d004b414b69953cbef5f8c21d570e5d8"
+        }
+      ]
+    },
+    "offline": {
+      "stage": "offline",
+      "runId": "58e6fb5a-1fe4-46fc-b24a-d52af14fcd53",
+      "passed": true,
+      "files": 95,
+      "counts": {
+        "tests": 414,
+        "pass": 414,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sourceFrozen": true,
+      "evidence": [
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/results.json",
+          "sha256": "51c6f6104766b9d70a2be13bedc7484336d475871a183cdb3daa59903a40cf98"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/cleanup.json",
+          "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/prepared.json",
+          "sha256": "75cdea0f3a42037528088bd069f84c20616f9b3b746d44198cc50dc49946b95a"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/child-results.jsonl",
+          "sha256": "b332292393ab9fbb71744b0d33bce1aee60694f8bc7e1da72c533c0d508b09b3"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-0.tap.txt",
+          "sha256": "79f06f25c780ae6b30b7cb91a171816f34a7cb6d8f319f0be7366814ec7e4169"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-1.tap.txt",
+          "sha256": "295ac01c70cb7aa6fe2f084156c341a35fc60b9c0f1c10ea0f5d68468fb5a550"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-2.tap.txt",
+          "sha256": "d7fb2ac1c26cfe99c9af0a6e4b81032350d6c537107163ae29d47fa9279cc454"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-3.tap.txt",
+          "sha256": "3933099885373d6aefa07ffe7515ec3f2893e056f05257ad6ec728650de2635a"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-4.tap.txt",
+          "sha256": "66fcf8e8cfb71569630de0b198094f8a26162eb281ba73d07b43a9b01c600967"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-5.tap.txt",
+          "sha256": "91ed373a0e73df9ff84776c20753e8ee26ffe6f0c1050db9fdc061f6e0b66922"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-6.tap.txt",
+          "sha256": "10897ebe43f4cfa665cd0d8de02970ea3591a106f2bdf3eca4d1e641ff63a69e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-7.tap.txt",
+          "sha256": "937f6e4223058c0c2c4c6ec9a61abc0f49c6b5dc46e4ac9fe010879b6fbbcbd2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-8.tap.txt",
+          "sha256": "d870cb541ba0bf8f4d1d9a94ab4f6f29f77e0df94b3e556c04b4d05b1abdbb75"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-9.tap.txt",
+          "sha256": "ccc3462f8d3fe1e135778dbd8540bda668e17441c8ac487d1661eab7fdbe6f08"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-10.tap.txt",
+          "sha256": "87aec494dea1ad2a969132500eb71757f70a5261aca21fb9e5ef59a101633670"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-11.tap.txt",
+          "sha256": "dca5445c6da6a12409b8f77552f01baa9efd334dbc7ae7826e59930981876d7d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-12.tap.txt",
+          "sha256": "717ec73517c4365770d80a55259aca1b380f40994395356794765b593cca52a0"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-13.tap.txt",
+          "sha256": "9c2cbfd77b360db0c24a38300049304c820b826ba646f15a313f76c5c655dd38"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-14.tap.txt",
+          "sha256": "554906ae8944a0c5b2a2bb8649d766ca80c6c7c3a54c4602246ce10f44fddfc2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-15.tap.txt",
+          "sha256": "bf0b2a3c37a22abe30b9d1e2ded9f12890c97290d631ad01e7be323c438762c8"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-16.tap.txt",
+          "sha256": "21dd8d4717e295e079e7b45e67e9da60c847bf881c2d04ef4ad4d59c8bfa3166"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-17.tap.txt",
+          "sha256": "c5261f111d387f06144daed513ee41da375f5790176c2f62ee6c053bb54e0e17"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-18.tap.txt",
+          "sha256": "5ad181ac4b631524a7823db9f7ee6b6682aaa16399eda8b4fd9313cd3a751a6e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-19.tap.txt",
+          "sha256": "8d47ebfe957778cdd1cb9ea268f0b319c86e59c3b6ef940e07cbb43d7f8975fc"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-20.tap.txt",
+          "sha256": "549d77cc668540cf56246472d76c8e513b1cc13c5c6393fb625bbdaab365c05c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-21.tap.txt",
+          "sha256": "8028eef21204d6d3b0699c8974004610c5198e2f2c76c4196b2c36ab1f8b50e7"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-22.tap.txt",
+          "sha256": "95e239951c7a168a8d9f949aaad3101789b7452ddc945586fd790fcc39dcd789"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-23.tap.txt",
+          "sha256": "27b3c4d0585dd4b3e8e24b99b777ce03026a17741d99c38cc4f0f5e1cfc90978"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-24.tap.txt",
+          "sha256": "3668573e522d7b62f6b618417cc3527ad26e4987d193ea77489f56c237c60116"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-25.tap.txt",
+          "sha256": "353228a31fbd749f0480a2bdea43136524ca2dd246f9b160034b1677b5323655"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-26.tap.txt",
+          "sha256": "8ad8cea8dd9bcff58a4c73143f7f697161578a278541351f8a5f81a491a0ae16"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-27.tap.txt",
+          "sha256": "1f9bef66e799eabb353a41d9bdde94cfd8f02d3fd7f5bfbcd2e768832365c61b"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-28.tap.txt",
+          "sha256": "41af25889c4f8c59566c9ebe0cecca9fd96d15783681c56a060a745d2513aaf2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-29.tap.txt",
+          "sha256": "ca4e95817a04f8494c2e418296d1ca15548c32c35b5c600cb2258dd5e02aa432"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-30.tap.txt",
+          "sha256": "85d8563df82c15596c27a08061c559f7c3a8d0c23af9f7161a25316d7c965fbd"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-31.tap.txt",
+          "sha256": "ab68a754589c5632914f42e52c5ee3d263514d0fa60c48c50fb05c5c892d66d7"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-32.tap.txt",
+          "sha256": "10f79d318c3bf41460dc50833968a33fd919c7ef3cbffb7e937da25a23ca119e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-33.tap.txt",
+          "sha256": "fd7b43f8743c6e7d8bb28f044be5e1d064ba2510a4010f850059c785ffe7a214"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-34.tap.txt",
+          "sha256": "5336645dd19169cb38e4dffe712a977dbe1849f744416a3f3f6efa9d54362c19"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-35.tap.txt",
+          "sha256": "732bd07180157a6f6da975f401db807e9466b645041c6f59fff274806b97f888"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-36.tap.txt",
+          "sha256": "1a26bc5c85528d1a926846747d7e34d083fd572a4ba2356303b036eaa6e46d52"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-37.tap.txt",
+          "sha256": "f1eb5021678948b620f263989d5294ce98b2aa1146b47e7c87797ff043579302"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-38.tap.txt",
+          "sha256": "be5f8cebc6c23d7234c901f9d8ce2a14d8657ba03b6c54b480313ef2e85c9379"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-39.tap.txt",
+          "sha256": "a08cc25a4a1c2fe3cbad72410fe98033693c4b29f4b8388b50ab0148f29b1c98"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-40.tap.txt",
+          "sha256": "9e2a64cfb2e1181917de8dc3c6ec36e4261716be7c309161a1c095606e823d6c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-41.tap.txt",
+          "sha256": "dd403006a9656124065b5c058eac6dbd982ee3d24170fc2c6d38f600288fed47"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-42.tap.txt",
+          "sha256": "bd29b9321c4a3d13533a40ede6c32395fc6ee683167e5574b3f9cd2c1129fe9a"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-43.tap.txt",
+          "sha256": "33a5b3b3bccfe3587e51867149819d4a12754ddc1452adb5e1760060e9cf4e3d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-44.tap.txt",
+          "sha256": "8eb84feb37a4dc979867f7c3580d78d91733785118b9a18d9d536b9770f675a5"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-45.tap.txt",
+          "sha256": "94ebd361f23f79401e6cdb502e4dd84de5b77bb2cfe2f84781b4f6afc7ee544e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-46.tap.txt",
+          "sha256": "28d99e937200bf9832b29dfb90086795ca04b019bb0adee4b9f0c9038dfb9143"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-47.tap.txt",
+          "sha256": "3c24b04ad36882c9838c23684d51de797a94834e1048cd37cf9c149d80dc67ac"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-48.tap.txt",
+          "sha256": "8348d3eafa1419382c92724e8988b32f123f52f38d1e79c2dcf523d25b717443"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-49.tap.txt",
+          "sha256": "28a91a039d246d5479c65993ba032f5430adde6f99410fb1687a69c845d4c455"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-50.tap.txt",
+          "sha256": "8d48169fb20f3838e47d83785a74a403ced3b198f633f833554c342e90b5e953"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-51.tap.txt",
+          "sha256": "df1b8396f838efbaba93c3feaabca44647822585e44762df8545ec6f8844c841"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-52.tap.txt",
+          "sha256": "f804ab6d572534e1681a0032839e7b22c1277ad91c7c1df2c7ad775515105114"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-53.tap.txt",
+          "sha256": "be96c9f73257b4e4abc5aeed96dc281e59c55c6dbf0e569b4c425edd3f27b83e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-54.tap.txt",
+          "sha256": "24b4dcc57b9c30127c57026cb961946f346880ff71f388bf0baf0ef13a67c58c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-55.tap.txt",
+          "sha256": "2a6aedf30a2efd9e6733729790af134992dc25e75011d1cedb7d92a510ce3269"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-56.tap.txt",
+          "sha256": "0f8296534f8bed2500940c1cbe682a9aaf4af5c90da5a66c14d040cce869b8e2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-57.tap.txt",
+          "sha256": "dddf985897bbdf8dcaf240ea27bd7e7525a9ffbc2a017d4da1d4f781014c3d70"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-58.tap.txt",
+          "sha256": "6d54a9210a53b6973f057a7fd9f2b3734201953f4861aa3f2f277a14b2f10fb3"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-59.tap.txt",
+          "sha256": "d8088240c942357215aba4a4249de2966232cec0935a7aa800725aa7d680555c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-60.tap.txt",
+          "sha256": "4aa79beb5d0f3b0604597906cf27321b8db9da4166034c28b2fb4a703921a08e"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-61.tap.txt",
+          "sha256": "3140f37cf783ab8ddfabdd4c192abcb5fc2c2233125ce62348211b3b4c756dd2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-62.tap.txt",
+          "sha256": "f7bcfdc475e2abad8d1d10cd48812c42c92b31e122e8ce5048d58cc5ec4e87e0"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-63.tap.txt",
+          "sha256": "2f602aa7b6d77c0d5da0415ad01c1b2b403be74ef6d394ca0fae52f2887ab626"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-64.tap.txt",
+          "sha256": "d36540f1b2ffd48545156fee72bd4ef171fe635968ad78d27b0922ca6bc12776"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-65.tap.txt",
+          "sha256": "29404dd12c02e52c2c5ee9b4439909f69299d8a1d1ee56e2aae359cdf771e103"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-66.tap.txt",
+          "sha256": "7e6fc82a60f5ba982933e7f2e8973ad602014022202e81d1dcc98c5797ff61be"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-67.tap.txt",
+          "sha256": "4fc89b8d7e85efbda251a4ec7072a0dd4102f6726eb899ad07f71f7d7d09c4de"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-68.tap.txt",
+          "sha256": "e59d22e39035e80a44ffbb346a7fcdc1c28a4670c9001a38efccdf681ee04c20"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-69.tap.txt",
+          "sha256": "509bc707b1d16a822a1c595024dd617a05a5ce2636ad9dad72dd2ed9dde3d504"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-70.tap.txt",
+          "sha256": "b0ba78becf658ea29a5135566731bf69d20c81c8dad3372a2693ef3e11e9eef8"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-71.tap.txt",
+          "sha256": "47e513906f8dd382dde10e2f38e53f6b86ff461cebc0913e98d9366fd709acc2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-72.tap.txt",
+          "sha256": "9d1d9cb080889333e8d0012d221f3042b26aadba76d8086d4043ab0d0a675670"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-73.tap.txt",
+          "sha256": "e1c53a7e3b0dc02a21aa25271b1de2c295b4e7ae635a4f038be506b69b77a49c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-74.tap.txt",
+          "sha256": "8c34303e116c55480b616131f9af5c056fd5b2ea0125908d5ea6239da0f62b0d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-75.tap.txt",
+          "sha256": "b14ea9aeda0839457837157980a62636547d2cab5e166c399b7fbc9690fe1a28"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-76.tap.txt",
+          "sha256": "eea107ac80bc1910ba6db41f837ae1e3c3d59aa6dff5a84bcccb5fd2b4e2f5ac"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-77.tap.txt",
+          "sha256": "e22b797d8ab6cd5aba44798a94d1d76584bd1da36468145239c0c631bd53cac9"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-78.tap.txt",
+          "sha256": "c9feb4a4760f6d6692592e9ed4a8305777e29b41ae97e7d85b1d099b6d4c929b"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-79.tap.txt",
+          "sha256": "44c707fea06211a31fd0f66de04ade30cc896acc8373375deb0b3b605283450f"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-80.tap.txt",
+          "sha256": "08639c8869fe9d3ff6b8d08b16f99756a5413d2171d66125b014f97af140cad5"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-81.tap.txt",
+          "sha256": "f43c48f8327ffdbd7d9212ea54a34b90b07272788d173a35c0c55390962a605c"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-82.tap.txt",
+          "sha256": "36f66fd5718d120305ae2ae2743901b768051eff440d87840c874302b69c47e2"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-83.tap.txt",
+          "sha256": "846f95ce7c4ed4d73b418d726e120f4a7f22ad5fab4284ec2a3566748c68d796"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-84.tap.txt",
+          "sha256": "8b0a5bb7f9215bf6c99db797a60b7d476db68317abb9ea08ef6db05f75ab2672"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-85.tap.txt",
+          "sha256": "b57ebdd66bfaaa9b5f4f3481cdc4690aa1c3364a386b8db2012d4a1088243b7d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-86.tap.txt",
+          "sha256": "f474dda1291c521dabc4ecc89868c913f11f566373fe8f8ee1ab728d7610bfb0"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-87.tap.txt",
+          "sha256": "8b94b920f9e1c955db078dd31c922b05a6e522d36de0e85d3ca9990e219b0612"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-88.tap.txt",
+          "sha256": "fa553ccf76ed770c4f5a614ee7c57a42766838227d47472733f8f5ec8c7ec43f"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-89.tap.txt",
+          "sha256": "30fb2f5e37eb94d34e200d4e282341563002ea8778a5150d277e74113f59ef0f"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-90.tap.txt",
+          "sha256": "cc8f89bef7dda844988c8bb9ac4dddf60ffcbb0e2ff73e3db41a44b771fb7665"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-91.tap.txt",
+          "sha256": "35f24a7c0dd83fc50790e403e0c7e39254c113b2820e905e9985bc7b4d4c1791"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-92.tap.txt",
+          "sha256": "f150ed018c2255fe6f3599ce07f3ff309a691d0eaae6bb7516cc3b96bebef10d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-93.tap.txt",
+          "sha256": "3740072811fbafa299b8bf54eea897e13477b201ff698cdc035fdccf26007e9d"
+        },
+        {
+          "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/offline/test-94.tap.txt",
+          "sha256": "7cd6f374f1ab866a8044388dd38865b40492d0ee84d9698d557ab6af06483fc0"
+        }
+      ]
+    }
+  },
+  "qualifiedBrowserAssets": {
+    "scratch-editor/editor.js": "733a2468d627f657f5286ea877220f91d9645986af559a5fc0cac37a26c6cdaa",
+    "scratch-editor/editor.css": "115cb8fa8fc2864ba5c38819a45dddd58cbe564d02cb536ff68c622cbcccad1b",
+    "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+    "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+  },
+  "qualifiedAssetBindings": [
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-VympBQ",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-VympBQ-S002-native-result.json",
+      "sha256": "4369851f72a40b69fc801e2548ca2906b0c3f87bc0ff1de456ca8901e6a8fa12"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-b4F6X6",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-b4F6X6-S002-native-result.json",
+      "sha256": "e9109a5df0e0b62ba095a1d2f1932021ff61c978b3d9bfbed3b0a1e82f206405"
+    },
+    {
+      "stage": "floorNative",
+      "root": "/tmp/insrc-scratch-host-ID7SiW",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorNative/insrc-scratch-host-ID7SiW-S002-native-result.json",
+      "sha256": "1c269bb66f1c3b7cd172aa608c35c2b98f2330892af6545092b2a7b885beb4f9"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-kov20s",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-kov20s-S002-native-result.json",
+      "sha256": "b3ddd1d04cd10eece2add5d3d1788e5f005cf880adee925ee291956bca24a393"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-CNARvw",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-CNARvw-S002-native-result.json",
+      "sha256": "6beffdb20681dcd324a6c5edd1b59bb3d3d3c259b36245f71c8986443a9a5f19"
+    },
+    {
+      "stage": "currentNative",
+      "root": "/tmp/insrc-scratch-host-wwuDNv",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentNative/insrc-scratch-host-wwuDNv-S002-native-result.json",
+      "sha256": "71f19a2e9544715c83e70647d9ca71037211e5badf063233c946615835dd5ba8"
+    },
+    {
+      "stage": "floorEdges",
+      "root": "/tmp/insrc-scratch-host-DEg5xT",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorEdges/insrc-scratch-host-DEg5xT-S003-find-edges-result.json",
+      "sha256": "a362a5ec46ba3152239ca3a4f1cf96a8e5d857c5f960446fb7a1ea89de56eca7"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-P7yYPt",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorPerformance/insrc-scratch-host-P7yYPt-S003-performance-result.json",
+      "sha256": "6c490ffe099a7cfc6d06d0d1db4b3c89821f1ceae4a5e19532405bedbf1a18b6"
+    },
+    {
+      "stage": "floorPerformance",
+      "root": "/tmp/insrc-scratch-host-GcIFaB",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/floorPerformance/insrc-scratch-host-GcIFaB-S003-performance-result.json",
+      "sha256": "cdd8a2cc83090f7811e862c5c77b003b50fc09893ce120bb7ae7830bb72bd693"
+    },
+    {
+      "stage": "currentEdges",
+      "root": "/tmp/insrc-scratch-host-TL05XT",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentEdges/insrc-scratch-host-TL05XT-S003-find-edges-result.json",
+      "sha256": "6f8647547db895447dcda3bfcb2617389828e3ae17ac58175ddb8def4c9a341e"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-kuUBPN",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentPerformance/insrc-scratch-host-kuUBPN-S003-performance-result.json",
+      "sha256": "467c719a9d7ae7e2dc47fff3e99e32a7997c5ff92398d527556105a918186b21"
+    },
+    {
+      "stage": "currentPerformance",
+      "root": "/tmp/insrc-scratch-host-AYr1hC",
+      "evidence": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/currentPerformance/insrc-scratch-host-AYr1hC-S003-performance-result.json",
+      "sha256": "668b044e46bd973c09b164630ae8e0af396930bdbbc7541916895a25721f03d0"
+    }
+  ],
+  "currentQualificationPassed": true,
+  "previousQualification": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/history/qualification-before-ux-correction/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json",
+  "scope": "Fresh native floor/current, Find edges, unchanged full-bound performance, offline contracts, dated exact-history and real package/rollback qualification. Historical human exception and approval status remain in T11-AUTHORITATIVE-INPUTS.json; this report does not approve a BUILD.",
+  "sourceFreeze": {
+    "vscode-plugin/src/panels/__tests__/daemon-gateway.test.ts": "827f2136aa3e30038e350454e811b50cf0bae9ff865bf1506ad7211586f1a9ab",
+    "vscode-plugin/src/panels/__tests__/debug-renderer.test.ts": "a21e2fdea07451af981e029d53d15ae48b5914b350390d6c4e6166cd465184d5",
+    "vscode-plugin/src/panels/__tests__/detail-renderers.test.ts": "234fe636f3fa7808761690339cd292be517f432f81ab79137e64018bcb353801",
+    "vscode-plugin/src/panels/__tests__/doc-relations-status.test.ts": "a0ca988f23e52f47c8d957c442fe38e5c865f72882e3585d0d639d3bff6fe2d7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-actions-browser.ts": "1c701733bb0d6e7b0bda0ce7f87cef6d1a4ca2b8cf159374d150aa53f13e18d1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-digest.ts": "4f9236b053d3c9d44fad48d8b2817f86d3f9c22aa3c3d2f07103d6c4d7e63de9",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts": "92aba7977d41ab8411954f617ffdacd86b7188799d3b3e161a51bff515b02016",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser-worker.ts": "d33f083f4d9540ba01501b0478b3e062484bacc9f542f5cf8dc8ee092dfe979d",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-browser.ts": "fd214ff5ab4ea03d6d813d65c59fc95c5aa576856c2324601b86730090ef58f0",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-host-worker.ts": "c2b3c18bad04efac34e7ff7050c8ba769bf5d4a922d84acc23a729d43bd3556b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-candidate-probe.ts": "039b12b45c8c4b7e7d0a7668c388fa46f5397fee60aaadf6224f7f62ddde27e7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-contract-build.ts": "48c9682205b43e99ff8567516dd953eee82d963c60da2ea7116d0acf0738affb",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-assets.ts": "4e7592deac7fa54a5d003824c93df997490bcce4d61187b164d019be549db80a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-browser.ts": "7eafec49deff81bd9650b2f1f8e0d95e3038bfa7d5482cbad4282595246711e8",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-candidate.ts": "73530c67e495a55deb7e016b69fd99ad07ea186130070ff5eed05b1fab72be34",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-focus-transitions-browser.ts": "092d57c194e44b032a605c5b890701a9b288ff748f623aac9a84738a7801a057",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-lock-contract-host.ts": "b6362726454e52e2fbbd4ecf9551dd857aa5402b33733ac60c8a038d61d756db",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-mode-browser.ts": "7643dbd0348ba5d76d0c048543b766df2c955c3d75d2a2dc44fb6017fdd4569e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-native-history-host.ts": "7b185ae40bcd076f3e74c37d3416d240eec3bcbb3723b68b6d9bba7369b00afb",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-code-policy-browser.ts": "1f57c9fec5deec8cb4892ac63c10c88e3f2ebcfea2c8b8f53ac58ac8eaf01764",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-codec-worker-browser.ts": "08a7731a5f5cb508bc68d5b394384d3d609c4a4faf71514642914b70d3191d9f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compact-date-browser.ts": "5348d46dac243b65dfd3ec140b235c9ce2afbcfe3afc779a1d77a79153ade26b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-compile-probe-worker.ts": "dcfff347c4e00776357fd116ddcd06ba7c6d375e57aa2fbaee5fff982d6ff7e6",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-concurrent-browser.ts": "bc8986971e226d4a729e35db3b9a49ed4c60d7bfec60f08c4da19cebcf0d57bd",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-find-browser.ts": "11cf01f203283c55a18b8110f6fcc5dc078967c6a3d1fd59c965975ee56e4932",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-selection-browser.ts": "8e04214853f1064a174c1e61f3f4b2668f8787ff9a5af497d3cdb82bfbf14b9a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-date-ux-browser.ts": "811cfa550ddc0b7782f7f88347b0c8b75f172e1466928bd74b8d8d9f23cf827c",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-browser.ts": "787ad27d30a3af94b026193ea61e8b9646a6a7c89977fa4c8a462f1085451cb8",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-creation-host.ts": "e62ee5b09ec98f7437ac6680a2c859e24305d01d0a2a2bb2d2c642078ebd963b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-find-browser.ts": "37a067c67d0dea1812ed24eca70fe48f4fe770ae2f7bc0e8f9d9af4542a7a04a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-grouped-host.ts": "b63867d2db42510ae52965e95e86e4a2860c52947e363943ad4613d0753601e8",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-guard-browser.ts": "0b0d81d8f120888b161e14b654307531feeaf6fb25ad50537a1a2edfbd88d91c",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-guard-host.ts": "201f79e8f1d4a145285e3755c073d390b9a22eff01adb9f28c767b275317176b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-matrix-host.ts": "5fe4f20df6a745e810eec652a1473cc49801e46cf25b83541d032e2f7b6a385d",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-host.ts": "3dfca0c9febbcaacb63c3e3a066e1b0f03ea5c143f8231550af08c73e09479dd",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-rollback-source.ts": "a25aea9294cb130db5c5c1a7ea119cbe5df0e540f0c0efbb8215554528254d25",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-browser.ts": "1e433b746c7a5da02583735c795ed989589f9d1f52cc4b1af0051b881325bc8b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-host.ts": "4d6bfc5899522fb879217bb9a0af965b51988bbab0b224f4055bbe2fa1b22a17",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-seams-source.ts": "8ed05bdbd21f5673ca3dc0061632d64b74b936a3290a3d86befb3965af17ee16",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-dated-view-browser.ts": "41d9899bdc280dafde1d7eea372958aca70091189c467d8a2c978c608b12f433",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "38595ac1535e7560ac4b07a557174788351e23c84267e105f4d816736083db11",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-durable-recovery-browser.ts": "98694efbba04c65347e51abfa8263c9e5a8fe4196a88242407ee0e01540f98b3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-assets-browser.ts": "535ae2405346a773b7e3d61b8c93c4cafeed8b31f7e2582f0a72eedc0f5ad572",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-authoring-host.ts": "a590f09f36536bbf3441e9f80449680d8073cd3d198af378ba2b083f16d6b5f6",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-lifecycle-host.ts": "7a03aed28f3516e5ae41e6b4d2ad981988a5742afbbb64448f851dc6f2798118",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-native-host.ts": "0063bb6ceb3697630cd7425949aa491f880cf11ea0f7b1f76c624ca3e02b4298",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-pane-browser.ts": "81accae6431c6ca4aeb945c4b22bceefb37b17ea43496bda6fe45c6a7ae68110",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-performance-host.ts": "846d7eed62f3cc033b16d7d094b44f038bb6b1df19ae599e19b519b957643314",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-editor-state-browser.ts": "6c2b1fd0220af3a0f5d4b0b6cfda795f78140b669a9d925cea2fbe300cbaf106",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-browser.ts": "ea5e7659d89344bbb13d5d89a6660a558df63bae142dd67b17ec374de27164f7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-failure-controls-browser.ts": "9e9d9e9b8d45ed2fb5936d4aa64a779e363eb19d4b1cace92a8a8423a899efa3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-client-browser.ts": "6984f0ea42a316100630812468a7af3c82c6f08cdcb760fbc41380f31926c8c7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-browser.ts": "5989db9d73fa987f5e68d5d1ecf03b72627757a6aab022d7a8f393805c9ba2c7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-code-viewport-browser.ts": "7229a738b620e41399bcfaf3e627b1b837be92224ab95eb9f3caf93588e0cee2",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-consolidated-browser.ts": "494e2fb3ad9f14103ca61af657514b151cc39c95f4abdd6017360231ccb9bba1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-disposal-browser.ts": "cb68ebed0cc0e0aae61294b79b8179f0a0aa1df0f313f20e9824f147896d1c76",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-edge-host.ts": "bf0b3776294b228e122b8ce80b19483d2f27cb5e8b3470ca9b126d34f4bfede7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-native-checks.ts": "f828cf26334fc66bcc03d87a1449a4a234bda47544234954894229a3cb185637",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-observation-browser.ts": "58a71dce09126e851201fddba714723566623a94531ccae91404319cf233f69b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-pane-browser.ts": "1fc8dcc149dded06b0484f9d19f8ddf63db7ae08b347b4edfc362716f170affc",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-performance-host.ts": "099cb08cdb118bdbd550760c341b6b1c22a69876f0485fcadfd95132aa14337f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-browser.ts": "272723646ae4991a6511c0bd2e91ff3d31a95ddda4a1e69b16fd442a3b93e125",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-production-interactions-browser.ts": "caf22d1e58e7d7f439bac89b413df5f2fc11e2e840752f168b300d69414778e9",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-rejected-browser.ts": "a72b4af47650f4f7dd54a90599d27d2262ff01e93511a8cdb229248f35282dd9",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-sample-observer.ts": "6a7b6e83f22bd1ca672c70ddea6a5c010770c7376f2d4531e0c4cfda8fc6a21a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-seams-browser.ts": "a4140578d2fc604324056a3dc2351647546f2e9f2c3246fb28b670bb2ae3eb31",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-find-view-browser.ts": "95c63d0ecb620bf13bf0e2c8b44d87ee34fe896768529858b5ff93be5e59ba9e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-host-worker-bundle.ts": "064b8afcc27987fd4445dd084970fd92e4146c07cf0e494f72fc560fd25f8e16",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-browser.ts": "ef76fbfbceaca04707f6b4093b669232354fcbcaf8875613aa385e85890066dc",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-idle-native-assets.ts": "bcad11e474a4c46235f30330c9f5543f4bfe129a5483ce85a3f7a6258c4cdb53",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-bootstrap.ts": "898ef56e9232678b2c757e6b371c3427e50b26634a2e314716a4ac1b425ee172",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-journal-fixture-post.ts": "cd870f01e8d1deb590adf906e762f22d30d414e5fff0b7d9dea6d1a346ea7d48",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-native-services.ts": "a0172b033c8737fc3141f4f6ced75d6486dfb6807106e67aea22e6eef2d9298e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-data.ts": "de73c54989a1e21f502360694a1bdda5b4a046709ce7f080b57ab919a320ddcf",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-list-performance-host.ts": "ae1e7726d5222eee51e818ae6e5c20f458fde38f67ab17f81338e0dd7a7e700b",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-consumers-browser.ts": "f408c5252c6ae52696f5c5700ee5d7e3d6f356070776a309d93d38de5ad8482e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-mapped-typing-browser.ts": "426e8ea5beb27feb6e44a40c8bf796be2549590eb1b071e54fb430847c5deea3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-browser.ts": "fcf7b223de43f8236bac04cb8764764b36e33c37e35483044f1bf76cedf33fcc",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-markdown-corpus.ts": "f310f393db668ba4100df52047233c8ae2e31021cfa29b3473716e8b7fc727f5",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-cdp.ts": "93008b690a75e88a50655eb9189812e2fd794c16a8eaa4dc4e718cf3452e62f0",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-find-controls.ts": "ae1e7f4665b1d8a34c87d23b1a96f7ea7a1072eda985a782cc4f8cb6561c959e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-list-models.ts": "f4a4a86068a07d47bd99c5730392ec446d3e35cf1bdd6f0e510a53f9dbaefc8e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-observation.ts": "79aa050ef39d232801f9aa6c5917be1598587350d9259dcb9e1c29879631540d",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-native-runner.ts": "c317769becb9d8c0662c6fc6ae8c7bdef07f4ab181bea6508bbe0ab2d078c24f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-owned-process.ts": "8db3ccca0b544c6a653b50227be2df26c5be347731248d4928dc47b6df3437c3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-package-rollback-browser.ts": "13acc074a748fb01cd7cc4499e2c34302a7284e6362a9ed09d9fdca6860b8c01",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-pane-fixture.ts": "363d35f9530f6be6c7052f6214dbb62152ddaaf2334cb5bcee1f5446754c8f14",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-production-idle-browser.ts": "6c021d97cdeebdba513f49253506310931df6e48be6d716704b8045195cc6068",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-proof-probe.ts": "abc7aeeba81f6c34181ab51436062aaec75483327e5424b620e4fcef52b4e4ac",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-recovery-v1.ts.txt": "cba8865f0754e77baf4879a6fca4812e7f9e658160a6647287b31661a3027086",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-responsive-native-host.ts": "2e10637af5a3550ed137477e02764e97eebf39ee33bd3ffdeca08a2323812022",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-review-regressions-browser.ts": "f43fdcb87662a8022bdb89df018570b00ea7f9fdba3a0a3c0240f079763d3f34",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-editor-webview.ts.txt": "35a11f24f6c03a7033652c45b8f2320d47110e12082ba782d74b01915edc2de6",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-bar.ts.txt": "ee36a1f44d0f007510f25409b43c47694d13655393c7bb1806d60822b0de7903",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-client.ts.txt": "bc8dddaa7eee4f2a922b4382a4cf02bbc04152c2500e486ad8063e6b0bb40b08",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-code.ts.txt": "1a8dd87efe6481b4dd5eeb4d759b89c7441777f61aee63c9f6a373047a25cbd3",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find-view.ts.txt": "c7f4972f300a824281d72f42d9d9fddea35f45ca78603c110a383982511d016a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/find-scratch-find.ts.txt": "65ef70090a557d8b35660f32fa61665feead07689ed6d0d4e4b19cb27b3b9668",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/legacy-scratch-markdown-codec.ts.txt": "a0ab86c382b822c75abc42ed9151c0f203286545554be9b0108fd5c30e429d42",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/legacy-scratch-markdown.ts.txt": "c433c62b75514a9167ead0a347948080478193d6b28db816eecdc98e953b3ef7",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-rollback-sources/manifest.json": "00fc25f45ef2966c903ba8d141b0d1a7ad77991a7af8ee7e64b4520af0bf6407",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-saved-list-checks.ts": "204957e775b7809f0ad7b5fc516522988a84d1aea5606b5b78fa9399647ee798",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-toolbar-browser.ts": "f54fa4ad0fe37f06a38c199640ba0777c9abe2882f4cb227fd88a084f470e79f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-assets.ts": "d959c8fa84af2efa1d5a2d1a00111b8028cc387039fabfe36d324a3517301dee",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-corpus.ts": "ea6a0b403cb17853e326d098b0a2bb4e65870106bcabbb404ee09f6813124cae",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-native-host.ts": "039f8db4826d033bdb7268e5ced295fffceb8381940db10251d331f6fb83ba9e",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-typing-panel-browser.ts": "d58d414b268c824421f9032472c8ac4514ab1ca9694bcc309c45035272e33a28",
+    "vscode-plugin/src/panels/__tests__/log-tail.test.ts": "7a4ebe2926a06cf6ae0c8a68f2c155acad61e5cfdac9bd4d4d0619e36ef1aa62",
+    "vscode-plugin/src/panels/__tests__/model-tiers.test.ts": "23e9d73e3e32f60d5ba3d154565bfeb06bd946b44619dad051f8579e623a7152",
+    "vscode-plugin/src/panels/__tests__/orphan-kill.test.ts": "936c6a41c9a9802420e37c82e99f1814f673f700fa2bd99dd57175fdc8798b27",
+    "vscode-plugin/src/panels/__tests__/process-scan.test.ts": "2c1085b2118661538d3acefc9802bca056fcd9a08d3e268b1bab612f50072d38",
+    "vscode-plugin/src/panels/__tests__/repo-config.test.ts": "576329e3456e10e697eb5d0e7b76d7a71e61af35afb1b210dca5797967c82bd8",
+    "vscode-plugin/src/panels/__tests__/repo-fields-contract.test.ts": "75ed5cd320271693b002e2f83a313d54b9f79f67077bb22a6a6806acf1bf09ac",
+    "vscode-plugin/src/panels/__tests__/scratch-action-flush.test.ts": "dcca2c62bd2bd6f8c0a23341bf521a7c4bc2c56968787292a548b3fe4511ab56",
+    "vscode-plugin/src/panels/__tests__/scratch-actions-browser.test.ts": "ebf39a64dc69fbb8f4a8ca556d7e0fb85dac8808864a20b0af09c449e8dfdad1",
+    "vscode-plugin/src/panels/__tests__/scratch-browser-validation.test.ts": "8bf98de885f70f3e8f5ab84b6ab69785bfbeb4e66f2210a8e16dd6104f06e867",
+    "vscode-plugin/src/panels/__tests__/scratch-candidate-workers.test.ts": "05c8895ba103dcb2371ffb3c9a541c0bb61d0365fd4b2059bbaf43498b896d5a",
+    "vscode-plugin/src/panels/__tests__/scratch-candidate.test.ts": "3c41090aca19985abfa8d5fab0717c67bce4597481b41a6de5626be4bee790b3",
+    "vscode-plugin/src/panels/__tests__/scratch-card.test.ts": "f4247322374fb6b0d61aea8b0c746ff54fedfdbe7ec49f525998c6a3433c001e",
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-feasibility.test.ts": "eb81ed931f956b07cbab3d50ab0e1ce803d9d0b7e609df2023e7e69ad0d70386",
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-native-feasibility.test.ts": "212203f05e77aeceec51536399bd32fbe6cb35b163dbd07cbcdbf2d113d46e54",
+    "vscode-plugin/src/panels/__tests__/scratch-code-focus-transitions.test.ts": "3ebdab42524b17346ae1001d10ed034b42fab4af0728c7add2d3d9ce11d4fb1b",
+    "vscode-plugin/src/panels/__tests__/scratch-code-lock-contract-native.test.ts": "09bb1f38b5ae3f24d962e4b59a3b0f42fe5bf420611457258503cb0ec3d8b67e",
+    "vscode-plugin/src/panels/__tests__/scratch-code-mode.test.ts": "d09cd576fde0bb100aa8010eee4bee52d3fdd69648c55e02ab51f69090f7fe96",
+    "vscode-plugin/src/panels/__tests__/scratch-code-native-history.test.ts": "94cd8a81f481004794a4969c8c5ac271e6681e39c22637141a162720260c7fca",
+    "vscode-plugin/src/panels/__tests__/scratch-code-policy.test.ts": "f2aeb35d6b27a2171621ecc2367737aef5835a44f868af99a9ec01fbce6354b0",
+    "vscode-plugin/src/panels/__tests__/scratch-compact-date.test.ts": "4dcc4e87f4f9c64ff32efe86f2c868ba19c77435a6a712c74de8aa5554a1a44a",
+    "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts": "2ccc8c0d1c2cf76c09b5c783950563df5664cf03f0e7693fb86229b8d952b68a",
+    "vscode-plugin/src/panels/__tests__/scratch-concurrent-validation.test.ts": "181ebf662281d4e6ed7bf184b9fd8c7c7bfb60206836ca1f3b4d97c5524629c4",
+    "vscode-plugin/src/panels/__tests__/scratch-concurrent-workers.test.ts": "b7a7d944e00eb9ee4f7abfa756314594d5234eb90c557b0f85bda8a61eb2db0b",
+    "vscode-plugin/src/panels/__tests__/scratch-date-find.test.ts": "5bc90f4aec5399a5322226fa5cf4f219de4b538a78652ceb694a50897d01e97f",
+    "vscode-plugin/src/panels/__tests__/scratch-date-labels.test.ts": "93d1d7c94e1d742de0f904d4b5e8e77ae8b5cdecfc4b24cd0f81cca3eb38b202",
+    "vscode-plugin/src/panels/__tests__/scratch-date-selection.test.ts": "164abc1c074932dd8d65d09e9955df1e9ba9f63994b01487003f7a3b9e2230bf",
+    "vscode-plugin/src/panels/__tests__/scratch-date-ux.test.ts": "dc219e7dbd18c6a8d9f9957c55b10872a01111d7eef2c1c37722d9175372eec7",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-browser.test.ts": "26585704a7165eb4a2d6ae839008621d5b9546043f3430743df0f46e4b946cb6",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-codec.test.ts": "c9ffc6a70d3716bddeff840f5d042f9bb1e279c9badb04b041e25a6991e07471",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts": "f5d9daf6c7966ed566685499c04644272b0d5630f64e59ba381eafc81e426c2a",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-native.test.ts": "1b87ee24638ae7ef8c663bbfd40fd47e57607df788251100fbc8dac5dc846ace",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation.test.ts": "decc919759c9864d1aff09fe46435bf689572ee04022cf738bcbc2b115c72e31",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-cross-story.test.ts": "2056995aaa0e76f257bc476d33aa5c1d74d1b9bc66cbd982550cd262f200968c",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-find.test.ts": "7053728d30798010130d4651d079acb60a788b135d880ac09c4a70c95a8a8031",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts": "93207b36c5a720dcd70f9b9b5471c82ed32a1417066e206044ccf18f1609b786",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-native.test.ts": "b638921b080f273ab9ae6fe060d9f3cf9078238b23ec4f793325b87688ee7f89",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard.test.ts": "5fc676db8c0aa8929ba9a5fd9eb5d39e27172d49ba21d00b6df8a9ea53ed82f0",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-model.test.ts": "2f5e44d5bef93cc5a521a0843719657a3681ec78a2912cc396b4297c051cdff7",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-native-live.test.ts": "4a945e023a9f9f1ff66e7a6b30050094609dc184089320091b7573b062f2a111",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts": "585ab7ed82b7c265c5c74974a85f316070e9ab62d0c41483509aa1af46da6f64",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts": "2718be929318c1f353991d2ad09557b45284cc80a32b4ca9dac7943a394e471d",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-native.test.ts": "65372e170e43b85e5fe83e98e5c237d3822579c98129cde506ada4380b56ebbf",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-seams.test.ts": "70ef60d52e0c94b6b4410ff3f4a8cd04ea7f3d89a7ade5509d2fc73d9e50eee2",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-t10-native.test.ts": "bc52a45d554d3125833abc5d91134a05f76479bdbfb757e0b6a65eff222b712e",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-view.test.ts": "283863f6dfed6bed4372d45090c4a8814317b9edcbba8de5c5afae7d47c34017",
+    "vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts": "cc9e37006fc7ce18e76b676fa38092d7c49900a14bb99189429e04142ae5ea7a",
+    "vscode-plugin/src/panels/__tests__/scratch-dependency-artifact.test.ts": "97357950e3c8096f59b177e85db788a427f4ec2df0080c9a773d35b6af4d2b9b",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-admission.test.ts": "42e0ddbf1925c090dbfec75dd48fc5d2954ce99479250f9a984cd2fce81f1576",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-assets-browser.test.ts": "1117fe49376e007900d65deeec727d0a6d2f66dbd4133873e3d23e6412a4e2e7",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-assets.test.ts": "3b427516fc600811936b898b623c170b0f459a71f2dec36c6e21951792e4e11f",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-authoring-live.test.ts": "e0edfa5a863b13b50a7fb455f309d564dba26ca7b8fb06c268701f2f09c87150",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-lifecycle-live.test.ts": "ad74d69e78cf8c0b5351af53556e83add6a80a9698e4cc0d75af926bcb98bb6f",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-migration.test.ts": "91e4c8e1157a48a17dc49bd556a934dc0e77879a050759bbba9d82cb3927c465",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-native-live.test.ts": "781ae7761f822a373a28fe5ae10cbc8eceff3858e6bc97e066d2c64195e47fd9",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "86543db5ebed416c1b00e2520dd4560ce2ae914f6cd50e9f77f0c5bf68d61f40",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-packaging.test.ts": "af1a6916ffb81042a16d394d83f0f078db4988db22fd4c7ad8d0f4aff0d51bb1",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-pane.test.ts": "b22418f98f4143fa9e9ad9b34700862832cd6b644b08cde7829f7c0bd241f764",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-performance-live.test.ts": "acfc49f67a45559a44958aa7f6b5198c75bd1329f35a055f618e1a97c1f82343",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-production-browser.test.ts": "1841ff319e302ad144fff163651d2524b37ce939578c7e4029d7b6054413b66c",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-protocol.test.ts": "a9602a53e38be6bd82d334d85d74c7a4ed34ad228b8258ec6174a19113d0387e",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-qualification.test.ts": "2127014eefa9bc1248b9514621b463bc7c501af2475a5f868e16be0a530502dc",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-queue.test.ts": "3ddc8c83a83a0b263a591240db0f5a6448d32c3ffb759ee4b6283724a3ba5e93",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-recovery.test.ts": "ace6e6136c295cafd1b46bc59522d1f9e9e3b0ec55179daa8c89d4804427ecac",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive-native.test.ts": "cea1c41d25f7e0e2cdeb9b38f8e1e3e0c074332e429033d4d0ab7d874bb4b124",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-responsive.test.ts": "59a4bc00d031c0dd03875de24eaf79306d7f3f6a668b5f65495df00e6032cf17",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-state.test.ts": "57d1f522097ca804f8f96850a30b740d9ba5f84b5344b3ca50fda036b4673426",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-handoff.test.ts": "ff7ba3d0eeb593db20a690cf2b2a183eb0c86c285f5839de9b1c270e95c108a0",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-native.test.ts": "844aca65d5647c9564c458eb5d49262abe0524e360e9453706de0cda51e8100e",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "c24f009b52356aaa51b18fe81b64b719f69aecba1b083c3f2f1618dc6dff00b2",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts": "9c90ecf7000239a894293341c0e5929a123211c27458b37fd11427c8088c8a6a",
+    "vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts": "5633b7db1d232b502c20f6a02fa2c2aec7de48140433ee10754dc7794daeb4bc",
+    "vscode-plugin/src/panels/__tests__/scratch-find-anchor.test.ts": "f52903958f1667f8f0cfd80aff3917000fc78fa3eec88d7a678c7b6aa88a969a",
+    "vscode-plugin/src/panels/__tests__/scratch-find-client.test.ts": "a4dc0413adfc97b6bd25c8211cf40364c61966623347432a9ea27ebf5916c964",
+    "vscode-plugin/src/panels/__tests__/scratch-find-code-viewport.test.ts": "c801dc58c0dff7bbaad588a2a968fcca9aede165e9156b96b2f0a8604df3e6c9",
+    "vscode-plugin/src/panels/__tests__/scratch-find-code.test.ts": "37f30665b857ce352586d2db889598824e668a96d0f693b091680291420709ca",
+    "vscode-plugin/src/panels/__tests__/scratch-find-consolidated.test.ts": "901769b5393f114e93cec1e66b4fc76ee14551f114daa4b3acac235e44802e0e",
+    "vscode-plugin/src/panels/__tests__/scratch-find-contracts.test.ts": "2bb33eb2fbe3361d6844c6dbe6dc1a52562f343e6c65414777e1efb511136882",
+    "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts": "1fb0603ac3401a90df422ebb165736a7e0500a9a144070020364bf724a71a9d8",
+    "vscode-plugin/src/panels/__tests__/scratch-find-native-edges-live.test.ts": "1f009959fb17d27b5b5db4f0e4e0390f20b6516e6ba2c27f2529214605404ac9",
+    "vscode-plugin/src/panels/__tests__/scratch-find-pane.test.ts": "a95b6c728f9097d933c06963c62d1c221b6b2d2431e6e1963f65e2cffb166bd3",
+    "vscode-plugin/src/panels/__tests__/scratch-find-performance-live.test.ts": "07f5758e1cae1ff3ccc83b700684d7034698b50cebb2ffa0bf67311f18ecb773",
+    "vscode-plugin/src/panels/__tests__/scratch-find-production.test.ts": "ffeaf907dc07b0da4d86296e36cca32ec1b72307f174ae09c84617bf338b3594",
+    "vscode-plugin/src/panels/__tests__/scratch-find-projection.test.ts": "674b325d38250ad396a8f062d6effe0015e64371f2ed56d7fdc64ba2692fa4c7",
+    "vscode-plugin/src/panels/__tests__/scratch-find-view.test.ts": "45ccd6bda4cf7ff636c668a642cd7de01dc7fb63a736b262a7a7fe7aef94955e",
+    "vscode-plugin/src/panels/__tests__/scratch-find-worker.test.ts": "e5eb76e2dae977dd6d6f6cea411397070e1d1f038e1752cf055e4ef0164a0d8e",
+    "vscode-plugin/src/panels/__tests__/scratch-host-validation.test.ts": "e5f3fe92197b0e805ad07de6542d7c2c5f26dc61bce32c8e6f3e4803226a4e57",
+    "vscode-plugin/src/panels/__tests__/scratch-idle-browser.test.ts": "6ced5df84befc3f7949381b388e8cf0bdb3b78667fc940c8f956d75f2872caf7",
+    "vscode-plugin/src/panels/__tests__/scratch-idle-validation.test.ts": "55e802cda62bbb10968ee74329be2e02caa0024a1788d96efd1d1cf39caefd48",
+    "vscode-plugin/src/panels/__tests__/scratch-input-contract.test.ts": "8697761e5f6e4edf1a0f0ddf0d70bda455f10ce6e25c7c89cfdda3b7db0d26df",
+    "vscode-plugin/src/panels/__tests__/scratch-journal-recovery.test.ts": "83d67d5a1b3f28b9dee7bada22f1f8d5fa538fdd8909e1b3883341188ef60b5b",
+    "vscode-plugin/src/panels/__tests__/scratch-list-browser.test.ts": "43f6e56c563980e77162a3ed65436739fdd5a42f254e4914a873d0e542a425f8",
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-live.test.ts": "b8cf61f05bd38535a70fe7afaccc925af17bd19e52a5d33f3edfc0d8662044ed",
+    "vscode-plugin/src/panels/__tests__/scratch-list-native-services.test.ts": "10e06740e4dd8497581012d9d3277a4c6a5ab1b3ad9c19e783c173e8e310cacc",
+    "vscode-plugin/src/panels/__tests__/scratch-list-performance-data.test.ts": "8d6a2f2b62bc374a691141e718ab58ebbcc46ccbc554522dd8c2fcff765fd2d1",
+    "vscode-plugin/src/panels/__tests__/scratch-list-performance-live.test.ts": "fa812011eb7f9a7041ac71840ea296d1da37456758689dd380d59ce4c216ab4c",
+    "vscode-plugin/src/panels/__tests__/scratch-mapped-consumers.test.ts": "331e159ac3f613791129a4d627a3d5b53bb96c03a3ff5869c217a84c1298fdaa",
+    "vscode-plugin/src/panels/__tests__/scratch-mapped-typing.test.ts": "0e4e6ef84d6efc56f56048782d7f39f78c4c0d2d805c5baf4106bc40a27149cd",
+    "vscode-plugin/src/panels/__tests__/scratch-markdown.test.ts": "f12ae9835d893608213e87e416ed3df2aee84216d19a853a3c04aae9ca2c314e",
+    "vscode-plugin/src/panels/__tests__/scratch-native-observer.test.ts": "8a702405b6fa9d23b8a3a408a46f244b0d5b940a24c56f56fd7e73d4ad21b1b7",
+    "vscode-plugin/src/panels/__tests__/scratch-native-pending.test.ts": "8fb90857886ce9932e3e3a853695a24038070c83fd84a09ffca6408868a997d6",
+    "vscode-plugin/src/panels/__tests__/scratch-package-rollback.test.ts": "b56daf41986d47809d67de1f6e820797caeb42898e871d902ae4ccd26d4af100",
+    "vscode-plugin/src/panels/__tests__/scratch-panel.test.ts": "e7fa4ed1c195f2b16450ad56df55935011492a8d8a27a3ad074e40a76552619c",
+    "vscode-plugin/src/panels/__tests__/scratch-pending-journal.test.ts": "b8796cbcb89573298493d03330b3af10b36346e0cd9845d08b91209b89bedf03",
+    "vscode-plugin/src/panels/__tests__/scratch-production-idle.test.ts": "eb140eb5e93f7a81aa4c7384a993a2c3dfc680122927a3c252d13f71b6d6d230",
+    "vscode-plugin/src/panels/__tests__/scratch-recovery-transfer.test.ts": "794ad7f51584ca948af057efc177282951e9361b2448afb5cde01586d2187734",
+    "vscode-plugin/src/panels/__tests__/scratch-refresh.test.ts": "ddcc9128a33a74156a3cfd7468bda2c12f590f4ec8412492077124fd5b76c70b",
+    "vscode-plugin/src/panels/__tests__/scratch-review-regressions.test.ts": "69bd8d993483ff9061c96a95d6a46fe4124075ab95dac60ab61730f146be7b32",
+    "vscode-plugin/src/panels/__tests__/scratch-text-serialization.test.ts": "54a78afadfeb4ce27f37bc3922c30da650fb29365e83a5c8d6676d1c0d535efa",
+    "vscode-plugin/src/panels/__tests__/scratch-toolbar.test.ts": "f2b246d4b5cc124c2c567f815d025d862a2bcd244f87daca8c0780ed59498ab9",
+    "vscode-plugin/src/panels/__tests__/scratch-typing-native-corpus.test.ts": "4909ba53f966e90bea52e72e1b580cf440a188af0881d886e820dd92be639805",
+    "vscode-plugin/src/panels/__tests__/scratch-typing-native-live.test.ts": "6206d3ee31f6d2751ab57c1497df9504371c3911eaa96a0ef5588be82d5c7b33",
+    "vscode-plugin/src/panels/__tests__/scratch-typing-panel.test.ts": "c88e301d0742c8eda75ed9c93c1bd63fa0b82a364f92f128002db721f04da790",
+    "vscode-plugin/src/panels/__tests__/scratch-validation.test.ts": "66140f676effac590293bb9d97e1f27566b04bce68ee4454cb730d810e1d9c9c",
+    "vscode-plugin/src/panels/__tests__/webview-host.test.ts": "d4583ff96991bc0683dc419b59bda687122569e4baedef7f818b3b994ab02b32",
+    "vscode-plugin/src/panels/daemon-gateway.ts": "6fd08278c5fbe8c009293e3794ebac5898c8b251013f7d4fe394f4fc3c63ad4f",
+    "vscode-plugin/src/panels/debug-renderer.ts": "b32f1b354d9f442657cf25cbde399e30e6a76722649d21a537a547d957829edd",
+    "vscode-plugin/src/panels/detail-renderers.ts": "dd8e92d823b0f3115da43bb0571d036aceda19b6b00744dd6952f7cdbe01f378",
+    "vscode-plugin/src/panels/html.ts": "9f3431aaac75c961160d75d433d69a26e50e7f69d2b9b75410d4c7b2149deba8",
+    "vscode-plugin/src/panels/log-tail.ts": "2a12fa670dd3990cb6ab88af158e0aa0985b17ad63e845a62006de30e3184a20",
+    "vscode-plugin/src/panels/model-tiers.ts": "44684549e41f1af4e32a3e128e1eb104cb976619fac5d1c056a0ab765217baa8",
+    "vscode-plugin/src/panels/orphan-kill.ts": "16b996171f2d794b33c791e50c00d52f389cde8b93e3c612a83248584e2c442b",
+    "vscode-plugin/src/panels/process-scan.ts": "a7038fea8926b775f22cb7107b7f7afabd8a5f9fd1d892fe7a0034013da86bff",
+    "vscode-plugin/src/panels/repo-config.ts": "67e79f18922b8f04f07871640026f7f4991b21d107ba94bf646f87f37092e3c1",
+    "vscode-plugin/src/panels/scratch-action-flush.ts": "77202a150cd34aa32e8ae1622ace3ac4d98fca2ffd6bb75c0afb7ed91d87cb90",
+    "vscode-plugin/src/panels/scratch-browser-validation.ts": "3af98a8ae800af3aa0a79b7159ba3c81c470ea93ad238a106656c120b7acc3df",
+    "vscode-plugin/src/panels/scratch-card.ts": "bff2e31e5abc792012ec8bca26ec92624a58f40af3ce6c9fa621494de2fe7e3e",
+    "vscode-plugin/src/panels/scratch-caret.ts": "0f070e35cdc98c846d3f74550660e65577c68e69e414c24aec7c971efe831239",
+    "vscode-plugin/src/panels/scratch-code-focus.ts": "be8ac40b87b2d25a7378b4c0c6dcea3862a50a1d3271fdfedd19db5494706be4",
+    "vscode-plugin/src/panels/scratch-code-mode.ts": "e095787b9f75831607bf0fa8a7c6bdff59620bcf3bef12dfc86239ea0dc77dc8",
+    "vscode-plugin/src/panels/scratch-compile-client.ts": "2aa75b954add3868c36fa28596ee159dee18d2c9e9cc67c67eebb6f0f3ea8ae1",
+    "vscode-plugin/src/panels/scratch-compile-engine.ts": "020888d2545dd7b11500eefcd90c996c7db7f5521822ca9dbee667f40b316d7e",
+    "vscode-plugin/src/panels/scratch-compile-protocol.ts": "43dbaa9dbf56b5ac20098d31937d023a89f93a1900fb92381a4ecbed152a1177",
+    "vscode-plugin/src/panels/scratch-date-labels.ts": "ceb891256c9069ed51f9432f62d69d23077d2a469bb960c3ea4fd04eead66eb4",
+    "vscode-plugin/src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
+    "vscode-plugin/src/panels/scratch-dated-guard.ts": "c399000b21811c66cbd544f18ff2ae0190b035f50faf51d2a5357a1ab728c4a3",
+    "vscode-plugin/src/panels/scratch-dated-hidden.ts": "37919119293047650d0a08ade09c85be1f57c5770333e0e61b8c3149a01cf7fa",
+    "vscode-plugin/src/panels/scratch-dated-map.ts": "c07065a2eb532bb8c5f739ea431f5d923642fdbeb61de816f62204a85963073d",
+    "vscode-plugin/src/panels/scratch-dated-model.ts": "990a0c1ed2ee60af385544e0ce59caec94d0f5b886c09f059f1df0b832a097a5",
+    "vscode-plugin/src/panels/scratch-dated-projection.ts": "5f3f74dada001971b0dfbde176740bde9fe9f235fc966f07f2fd4ccc3b1f4177",
+    "vscode-plugin/src/panels/scratch-dated-view.ts": "63a9cd20e2641517da38d9308709027c3115790b2d2f08ae4fe1cbcef20433ef",
+    "vscode-plugin/src/panels/scratch-editor-assets.ts": "653883e918793d9b1f2b26c8cd765250974adbbdcfe0e03ff86c1371112fcaae",
+    "vscode-plugin/src/panels/scratch-editor-html.ts": "bd9d4327847916fc74d288b56d68367b8b15b692bb8af1ba60660801a0dca656",
+    "vscode-plugin/src/panels/scratch-editor-lock.ts": "b8d2bbd25fb37cf4f7cd4d31f8359ef4c4156e279cb9a07d24fffec5528f4354",
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd",
+    "vscode-plugin/src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
+    "vscode-plugin/src/panels/scratch-editor-provider.ts": "20ab08bf2c54ef581dbb58c5dcc10bad54c0c977c308fdc61333c4ea8444f9e0",
+    "vscode-plugin/src/panels/scratch-editor-recovery.ts": "558feaed14b2d0c9920ee59040814f94483ba8043912ac90049d28c628e2c6b7",
+    "vscode-plugin/src/panels/scratch-editor-state.ts": "77355765132729fdc7187da122dab5d38a8e61f4cac5acdaee79cfbfd6ed2e8c",
+    "vscode-plugin/src/panels/scratch-editor-webview.ts": "cb1cc35332aa3ece7b476d928334cb668fb4d4b5cfdf93e8dd7f83c7a9116b4b",
+    "vscode-plugin/src/panels/scratch-editor.css": "f863416bb66111b009150520b2e724f0214ee11ae4c396626e87468d461cf5c3",
+    "vscode-plugin/src/panels/scratch-find-bar.ts": "5c3d96d1485a3143fa893547b5daa104c4a9c211d4f504914428cb4721c7b8c8",
+    "vscode-plugin/src/panels/scratch-find-client.ts": "8a2145ff042321ba8902770682a972bbffa906d9ff72cbae072820293185ad08",
+    "vscode-plugin/src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
+    "vscode-plugin/src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
+    "vscode-plugin/src/panels/scratch-find-worker.ts": "af6d2f52ebc4dbbb80cdb843d4eac1289459678e75aa48ace46df4c9c26b92b0",
+    "vscode-plugin/src/panels/scratch-find.ts": "5c6125f6c39ed6b38a4b9aa9dfc79e598a6af06f5979bd8cbe0cb4dc9bc3ec6e",
+    "vscode-plugin/src/panels/scratch-icons.ts": "f4fb97604f6e6253505c9018939ef7b0557575034cef25b138202f90bbb55a02",
     "vscode-plugin/src/panels/scratch-idle-validation.ts": "187d0053930d7936b4c1dff3c9b9e363a8e6216da00e923439ddbdbf381641ed",
     "vscode-plugin/src/panels/scratch-list-protocol.ts": "cf6d1f7fa9faea7985c6e8291a28a601521f02f7e57cfc73541d232bbf0df31d",
     "vscode-plugin/src/panels/scratch-list-view.ts": "0ad314e234a4c76737c5d8d17b0489814cd2638618af5ff716ca644666212451",
@@ -1207,39 +1219,39 @@
       "cohorts": {
         "cold": {
           "count": 20,
-          "p95Ms": 210.80000001192093,
-          "maxMs": 212.39999997615814
+          "p95Ms": 200.59999999403954,
+          "maxMs": 202.80000001192093
         },
         "warm": {
           "count": 40,
-          "p95Ms": 208.2999999821186,
-          "maxMs": 210.59999999403954
+          "p95Ms": 199.59999999403954,
+          "maxMs": 210.09999999403954
         },
         "mounted": {
           "count": 20,
-          "p95Ms": 66.80000001192093,
-          "maxMs": 347.59999999403954
+          "p95Ms": 62.29999998211861,
+          "maxMs": 325.90000000596046
         },
         "mounted-code": {
           "count": 20,
-          "p95Ms": 71.5,
-          "maxMs": 75.7000000178814
+          "p95Ms": 66.90000000596046,
+          "maxMs": 67.10000002384186
         },
         "mounted-caption": {
           "count": 20,
-          "p95Ms": 51.400000005960464,
-          "maxMs": 51.5
+          "p95Ms": 52.69999998807907,
+          "maxMs": 66.40000000596046
         },
         "lazy": {
           "count": 5,
-          "p95Ms": 77.7999999821186,
-          "maxMs": 77.7999999821186
+          "p95Ms": 71.59999999403954,
+          "maxMs": 71.59999999403954
         }
       },
       "typingSamples": 40,
-      "typingMedianRenderMs": 132.1000000089407,
-      "typingP95ProcessingMs": 1043.4000000059605,
-      "rawTypingP95AckMs": 3081.2000000178814,
+      "typingMedianRenderMs": 127.69999998807907,
+      "typingP95ProcessingMs": 994,
+      "rawTypingP95AckMs": 3031.5999999940395,
       "targets": {
         "medianRenderMs": 150,
         "deliberateIdleMs": 2000,
@@ -1252,39 +1264,39 @@
       "cohorts": {
         "cold": {
           "count": 20,
-          "p95Ms": 207.10000002384186,
-          "maxMs": 217.39999997615814
+          "p95Ms": 202,
+          "maxMs": 208.09999999403954
         },
         "warm": {
           "count": 40,
-          "p95Ms": 201.59999999403954,
-          "maxMs": 220.40000000596046
+          "p95Ms": 210.09999999403954,
+          "maxMs": 216.40000000596046
         },
         "mounted": {
           "count": 20,
-          "p95Ms": 65.7000000178814,
-          "maxMs": 329.90000000596046
+          "p95Ms": 62.099999994039536,
+          "maxMs": 342.80000001192093
         },
         "mounted-code": {
           "count": 20,
-          "p95Ms": 68,
-          "maxMs": 69.80000001192093
+          "p95Ms": 68.7000000178814,
+          "maxMs": 71.30000001192093
         },
         "mounted-caption": {
           "count": 20,
-          "p95Ms": 50.900000005960464,
-          "maxMs": 72.30000001192093
+          "p95Ms": 53.29999998211861,
+          "maxMs": 68
         },
         "lazy": {
           "count": 5,
-          "p95Ms": 69.80000001192093,
-          "maxMs": 69.80000001192093
+          "p95Ms": 82.09999999403954,
+          "maxMs": 82.09999999403954
         }
       },
       "typingSamples": 40,
-      "typingMedianRenderMs": 129.40000000596046,
-      "typingP95ProcessingMs": 951.4000000059605,
-      "rawTypingP95AckMs": 2985.0999999940395,
+      "typingMedianRenderMs": 128.3999999910593,
+      "typingP95ProcessingMs": 967.3999999761581,
+      "rawTypingP95AckMs": 3001.5999999940395,
       "targets": {
         "medianRenderMs": 150,
         "deliberateIdleMs": 2000,
@@ -1295,19 +1307,31 @@
   },
   "emptyListNativeBindings": [
     {
-      "root": "/tmp/insrc-scratch-host-X4HkyO",
-      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/00b5b649-eb74-43f1-9492-4a604215e3f0/insrc-scratch-host-X4HkyO-empty-list-qualification.json",
-      "sha256": "86d6534faf045b82ae740c06010c6ac6d229d19357411f557fab05fb2b32bd7a"
+      "root": "/tmp/insrc-scratch-host-wWmfSN",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/5639dbe5-1f50-4eb3-9924-fdebc49ecae0/insrc-scratch-host-wWmfSN-empty-list-qualification.json",
+      "sha256": "ca56bf0d918d658136cc1d15704fb3b221f8dfbd6de34c1615b55ba9b498e945"
     },
     {
-      "root": "/tmp/insrc-scratch-host-cyHXKK",
-      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/00b5b649-eb74-43f1-9492-4a604215e3f0/insrc-scratch-host-cyHXKK-empty-list-qualification.json",
-      "sha256": "51a3dc1f0f6baa0ebe35eb76e0eb02de0d12c74358d3355d96ce806962d2c824"
+      "root": "/tmp/insrc-scratch-host-BlQIV3",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/5639dbe5-1f50-4eb3-9924-fdebc49ecae0/insrc-scratch-host-BlQIV3-empty-list-qualification.json",
+      "sha256": "0c5c2f1a0fd725144ed1177380b7e3c62399dbc51ce8268d0fdda7a82633b6b1"
+    }
+  ],
+  "versionedJournalRollbackBindings": [
+    {
+      "root": "/tmp/insrc-scratch-host-Ldx4b4",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/5639dbe5-1f50-4eb3-9924-fdebc49ecae0/insrc-scratch-host-Ldx4b4-journal-rollback-qualification.json",
+      "sha256": "bd32b412e99806d62494c76354d83ad7e5439619675574452b609604a19fad1b"
+    },
+    {
+      "root": "/tmp/insrc-scratch-host-ghQt0X",
+      "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/raw/current/5639dbe5-1f50-4eb3-9924-fdebc49ecae0/insrc-scratch-host-ghQt0X-journal-rollback-qualification.json",
+      "sha256": "39cbe02dcdc94a03cd28a8ce4f03d3e7c2957f9c325473767a1654c34bd9943a"
     }
   ],
   "frozenQualificationInputs": {
     "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/source-freeze.json",
-    "sha256": "3cd2bd2f2505a927a3a81a945d182c090e06762f5c86a2152584650fd3f2fbc0"
+    "sha256": "ab99329d4f643e01e87eb5cf29cb4ae50a5ba5a2620c0250fae0b5a4e3377fdd"
   },
   "independentlyPinnedVendorProvenance": {
     "source": "vscode-plugin/vendor/milkdown-components/7.23.0/provenance.json",
@@ -1316,74 +1340,75 @@
     "frozenVerifierSha256": "531f1e5db313e7f9eb13056311110fd9f31f3f5d5a000068d04cb0d393f296b3",
     "executedBundleReceipts": [
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-PaI13n.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-VympBQ.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-JtdCLm.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-b4F6X6.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-zOoVv7.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorNative-insrc-scratch-host-ID7SiW.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-5TGpW3.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-kov20s.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-wEwwUq.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-CNARvw.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-Idz4Mf.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentNative-insrc-scratch-host-wwuDNv.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorEdges-insrc-scratch-host-sMJXs2.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorEdges-insrc-scratch-host-DEg5xT.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorPerformance-insrc-scratch-host-nuJ0lL.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorPerformance-insrc-scratch-host-P7yYPt.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorPerformance-insrc-scratch-host-J1ie5k.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/floorPerformance-insrc-scratch-host-GcIFaB.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentEdges-insrc-scratch-host-8cRsPr.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentEdges-insrc-scratch-host-TL05XT.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentPerformance-insrc-scratch-host-zpq7RW.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentPerformance-insrc-scratch-host-kuUBPN.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
-        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentPerformance-insrc-scratch-host-imNebx.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/currentPerformance-insrc-scratch-host-AYr1hC.json",
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
         "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/creation-final.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
         "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/guard-final.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
         "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/fallback-final.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       },
       {
         "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification/dependency-receipts/tested-vsix.json",
-        "sha256": "00ff8883a2ef9a697afb092086541802db64be62a780396cd74e9eea1bcc3f72"
+        "sha256": "a7963a564287b14283918a4ca4d362ebb62142816d8ef4cc084a7e3478cbc21f"
       }
     ],
-    "scope": "Unchanged dependency manifest authenticated by the frozen build verifier and its actual before/after bundle receipts. Original aggregate freeze is retained unmodified; no changed source is exempted."
+    "coveredByAggregateFreeze": true,
+    "scope": "Dependency manifest included in the fresh aggregate freeze and independently authenticated by the frozen build verifier and actual before/after bundle receipts. No source exemption."
   },
   "publicationTool": {
     "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/refresh-evidence.py",
-    "sha256": "b1be376a63a6fcdde1ce4622c70d520d9234dd42e5385a9975766c4fb1a34d12"
+    "sha256": "3357efb5e8722a78a15b8f3598e21cec2e8a50419ff75720b80397c0ece09bce"
   }
 }

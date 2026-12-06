@@ -2,37 +2,37 @@ TAP version 13
 # Subtest: ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release
 ok 1 - ScratchJournalRecovery: changed frames are immutable durable before receipt and complete after release
   ---
-  duration_ms: 106.695532
+  duration_ms: 102.377722
   type: 'test'
   ...
 # Subtest: ScratchJournalRecovery: independent origins duplicates and exact current coverage preserve newer frames
 ok 2 - ScratchJournalRecovery: independent origins duplicates and exact current coverage preserve newer frames
   ---
-  duration_ms: 48.508723
+  duration_ms: 44.991967
   type: 'test'
   ...
 # Subtest: ScratchJournalRecovery: failed publication never returns receipt and retains the last available contiguous record
 ok 3 - ScratchJournalRecovery: failed publication never returns receipt and retains the last available contiguous record
   ---
-  duration_ms: 29.512403
+  duration_ms: 25.28428
   type: 'test'
   ...
 # Subtest: ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader
 ok 4 - ScratchJournalRecovery: corrupt gapped symlink and incompatible journals stay inert alongside a real legacy reader
   ---
-  duration_ms: 35.904198
+  duration_ms: 35.938746
   type: 'test'
   ...
 # Subtest: ScratchPendingJournalBounds: persisted admission refuses oversized step counts and epoch bytes without mutating the durable head
 ok 5 - ScratchPendingJournalBounds: persisted admission refuses oversized step counts and epoch bytes without mutating the durable head
   ---
-  duration_ms: 360.375886
+  duration_ms: 342.05391
   type: 'test'
   ...
 # Subtest: ScratchJournalRecovery: private roots and no-follow immutable targets refuse unsafe publication
 ok 6 - ScratchJournalRecovery: private roots and no-follow immutable targets refuse unsafe publication
   ---
-  duration_ms: 4.371027
+  duration_ms: 4.0638
   type: 'test'
   ...
 1..6
@@ -43,4 +43,4 @@ ok 6 - ScratchJournalRecovery: private roots and no-follow immutable targets ref
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 727.262808
+# duration_ms 690.16807

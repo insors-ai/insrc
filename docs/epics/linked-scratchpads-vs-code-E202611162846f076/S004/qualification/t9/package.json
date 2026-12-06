@@ -1,5 +1,5 @@
 {
-  "archiveSha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2",
+  "archiveSha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba",
   "editorDependencyClosure": {
     "src/panels/scratch-recovery-transfer.ts": "50209b10e6799fb3a2407d027fc09a03a2c2dd739ae90ef64b01b8179cf5941a",
     "src/panels/scratch-editor-protocol.ts": "aafc2922d21db1fe45ea2f8321897d396edff5e211df73e6f2f5eb12a216b40f",
@@ -1183,7 +1183,7 @@
     "node_modules/@milkdown/crepe/lib/theme/common/ai.css": "96588dd7c55f95d3fc5bee24f95c4ee19ff883a1da84af52170d1f418d0c2c97",
     "node_modules/@milkdown/crepe/lib/theme/common/style.css": "448ec925be3c55362658d5d4af59599ba6258ece9a3e938d014db3075e81a1d1",
     "node_modules/@milkdown/crepe/lib/theme/crepe/style.css": "4a755c13a9a5e9e724a3c882c2b1417faebe4c4ae015d49cb2f7d28fe7484fa6",
-    "src/panels/scratch-editor.css": "e58f95a241f0fbea6c6cbcb840da3f5b900842c6a2591d5651380f3ed8f4cd63",
+    "src/panels/scratch-editor.css": "f863416bb66111b009150520b2e724f0214ee11ae4c396626e87468d461cf5c3",
     "src/panels/scratch-caret.ts": "0f070e35cdc98c846d3f74550660e65577c68e69e414c24aec7c971efe831239",
     "src/panels/scratch-code-mode.ts": "e095787b9f75831607bf0fa8a7c6bdff59620bcf3bef12dfc86239ea0dc77dc8",
     "src/panels/scratch-code-focus.ts": "be8ac40b87b2d25a7378b4c0c6dcea3862a50a1d3271fdfedd19db5494706be4",
@@ -1205,18 +1205,18 @@
     "src/panels/scratch-find-code.ts": "13c0c7b2249ddeb159c3b4950cee1f40d866bcdfd7d06af3ed4232e484fa0910",
     "src/panels/scratch-visible-selection.ts": "fac37ace37c8f011606d8b132b534199802ff24f1c0373854df44b3adc7d73a6",
     "src/panels/scratch-find-view.ts": "619faf38e278b1effda4d73a1a50ecb98700611b32686092156966d6a8fffbb1",
-    "src/panels/scratch-icons.ts": "aaa694ad492bd0e3f89b2ce4a90e38ec45cd62a713337525bb33a4a21a8220c3",
+    "src/panels/scratch-icons.ts": "f4fb97604f6e6253505c9018939ef7b0557575034cef25b138202f90bbb55a02",
     "src/panels/scratch-find-bar.ts": "5c3d96d1485a3143fa893547b5daa104c4a9c211d4f504914428cb4721c7b8c8",
     "src/panels/scratch-dated-projection.ts": "5f3f74dada001971b0dfbde176740bde9fe9f235fc966f07f2fd4ccc3b1f4177",
     "src/panels/scratch-dated-creation.ts": "a032f89458ddf4b32e1064ddc0d4b282b26061a8e4f61cc74b782a091bfce05b",
     "src/panels/scratch-dated-guard.ts": "c399000b21811c66cbd544f18ff2ae0190b035f50faf51d2a5357a1ab728c4a3",
     "src/panels/scratch-dated-view.ts": "63a9cd20e2641517da38d9308709027c3115790b2d2f08ae4fe1cbcef20433ef",
     "src/panels/scratch-dated-hidden.ts": "37919119293047650d0a08ade09c85be1f57c5770333e0e61b8c3149a01cf7fa",
-    "src/panels/scratch-editor-webview.ts": "f6f9c81e6fbc31466727f7379d4780429de3b4348daa09babc07d4b9a31c18b2"
+    "src/panels/scratch-editor-webview.ts": "cb1cc35332aa3ece7b476d928334cb668fb4d4b5cfdf93e8dd7f83c7a9116b4b"
   },
   "assetHashes": {
-    "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
-    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+    "scratch-editor/editor.js": "733a2468d627f657f5286ea877220f91d9645986af559a5fc0cac37a26c6cdaa",
+    "scratch-editor/editor.css": "115cb8fa8fc2864ba5c38819a45dddd58cbe564d02cb536ff68c622cbcccad1b",
     "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
     "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
   },

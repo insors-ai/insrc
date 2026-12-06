@@ -422,7 +422,7 @@ export class ScratchEditorPane {
     this.recoveryMarkdown.disabled=true;this.recoveryPlain.disabled=true;
     try{
       compiler=this.trustedCompiler();this.localRecovery=compiler;
-      await compiler.ready;await compiler.begin(record.header);for(const frame of record.frames)await compiler.mirror(frame);
+      await compiler.ready;await compiler.begin(record.header,{recoveryOnly:true});for(const frame of record.frames)await compiler.mirror(frame);
       const copy=await compiler.recover(checkpoint,format);
       if(this.disposed||this.state!==state||state.draftSeq!==checkpoint.draftSeq||state.pendingDoc!==document)throw new Error('Pending text changed; retry the recovery copy.');
       this.retainedDraft.value=copy.text;this.retainedDraft.hidden=false;

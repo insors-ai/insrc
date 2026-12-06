@@ -199,7 +199,7 @@ export async function recoverScratchDurableJournal(client: ScratchCompileClient,
     if (ledger.admit(frame) !== 'accepted') throw new Error('Recovery record contains duplicate frames');
   }
   if (ledger.throughSeq !== record.durableThroughSeq) throw new Error('Recovery durable prefix is incomplete');
-  await client.begin(ledger.header);
+  await client.begin(ledger.header,{recoveryOnly:true});
   for (const frame of record.frames) await client.mirror(frame);
   const { type: _type, markdown: _markdown, startSeq: _startSeq, ...identity } = ledger.header;
   return client.recover({ ...identity, type: 'journal-checkpoint', draftSeq: ledger.throughSeq,

@@ -1,0 +1,1510 @@
+TAP version 13
+# Subtest: ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+not ok 1 - ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation
+  ---
+  duration_ms: 3710.22263
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:9348'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          durableThroughSeq: 3,
+          frames: [
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_1',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 175,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      },
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      }
+                    ],
+                    openEnd: 1,
+                    openStart: 1
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_2',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        text: '-',
+                        type: 'text'
+                      }
+                    ]
+                  },
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_3',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+                  stepType: 'replace',
+                  to: 178
+                },
+    +           [Object: null prototype] {
+    -           {
+                  from: 176,
+                  gapFrom: 176,
+                  gapTo: 178,
+                  insert: 2,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    +                   attrs: [Object: null prototype] {
+    -                 {
+    -                   attrs: {
+                          spread: false
+                        },
+                        content: [
+    +                     [Object: null prototype] {
+    +                       attrs: [Object: null prototype] {
+    -                     {
+    -                       attrs: {
+                              checked: null,
+                              label: '•',
+                              listType: 'bullet',
+                              spread: true
+                            },
+    ...
+          ],
+    +     header: [Object: null prototype] {
+    -     header: {
+            baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+            baseVersion: 1,
+            codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+            documentUri: 'file:///historical-empty-list.md',
+            epoch: 'historical_epoch',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  actual:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  operator: 'deepStrictEqual'
+  stack: |-
+    qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:68:62)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:88:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+not ok 2 - ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies
+  ---
+  duration_ms: 0.522902
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:9875'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          durableThroughSeq: 3,
+          frames: [
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_1',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 175,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      },
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      }
+                    ],
+                    openEnd: 1,
+                    openStart: 1
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_2',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        text: '-',
+                        type: 'text'
+                      }
+                    ]
+                  },
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_3',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+                  stepType: 'replace',
+                  to: 178
+                },
+    +           [Object: null prototype] {
+    -           {
+                  from: 176,
+                  gapFrom: 176,
+                  gapTo: 178,
+                  insert: 2,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    +                   attrs: [Object: null prototype] {
+    -                 {
+    -                   attrs: {
+                          spread: false
+                        },
+                        content: [
+    +                     [Object: null prototype] {
+    +                       attrs: [Object: null prototype] {
+    -                     {
+    -                       attrs: {
+                              checked: null,
+                              label: '•',
+                              listType: 'bullet',
+                              spread: true
+                            },
+    ...
+          ],
+    +     header: [Object: null prototype] {
+    -     header: {
+            baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+            baseVersion: 1,
+            codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+            documentUri: 'file:///historical-empty-list.md',
+            epoch: 'historical_epoch',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  actual:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  operator: 'deepStrictEqual'
+  stack: |-
+    qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:68:62)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:88:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records
+not ok 3 - ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records
+  ---
+  duration_ms: 0.068197
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:10308'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          durableThroughSeq: 3,
+          frames: [
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_1',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 175,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      },
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      }
+                    ],
+                    openEnd: 1,
+                    openStart: 1
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_2',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        text: '-',
+                        type: 'text'
+                      }
+                    ]
+                  },
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_3',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+                  stepType: 'replace',
+                  to: 178
+                },
+    +           [Object: null prototype] {
+    -           {
+                  from: 176,
+                  gapFrom: 176,
+                  gapTo: 178,
+                  insert: 2,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    +                   attrs: [Object: null prototype] {
+    -                 {
+    -                   attrs: {
+                          spread: false
+                        },
+                        content: [
+    +                     [Object: null prototype] {
+    +                       attrs: [Object: null prototype] {
+    -                     {
+    -                       attrs: {
+                              checked: null,
+                              label: '•',
+                              listType: 'bullet',
+                              spread: true
+                            },
+    ...
+          ],
+    +     header: [Object: null prototype] {
+    -     header: {
+            baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+            baseVersion: 1,
+            codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+            documentUri: 'file:///historical-empty-list.md',
+            epoch: 'historical_epoch',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  actual:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  operator: 'deepStrictEqual'
+  stack: |-
+    qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:68:62)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:88:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
+not ok 4 - ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement
+  ---
+  duration_ms: 0.063318
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:1:10660'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          durableThroughSeq: 3,
+          frames: [
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_1',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 175,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      },
+    +                 [Object: null prototype] {
+    -                 {
+                        type: 'paragraph'
+                      }
+                    ],
+                    openEnd: 1,
+                    openStart: 1
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_2',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    -                 {
+                        text: '-',
+                        type: 'text'
+                      }
+                    ]
+                  },
+    ...
+            },
+    +       [Object: null prototype] {
+    -       {
+              baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+              baseVersion: 1,
+              codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+              documentUri: 'file:///historical-empty-list.md',
+              editId: 'edit_3',
+    ...
+              steps: [
+    +           [Object: null prototype] {
+    -           {
+                  from: 177,
+                  stepType: 'replace',
+                  to: 178
+                },
+    +           [Object: null prototype] {
+    -           {
+                  from: 176,
+                  gapFrom: 176,
+                  gapTo: 178,
+                  insert: 2,
+    +             slice: [Object: null prototype] {
+    -             slice: {
+                    content: [
+    +                 [Object: null prototype] {
+    +                   attrs: [Object: null prototype] {
+    -                 {
+    -                   attrs: {
+                          spread: false
+                        },
+                        content: [
+    +                     [Object: null prototype] {
+    +                       attrs: [Object: null prototype] {
+    -                     {
+    -                       attrs: {
+                              checked: null,
+                              label: '•',
+                              listType: 'bullet',
+                              spread: true
+                            },
+    ...
+          ],
+    +     header: [Object: null prototype] {
+    -     header: {
+            baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6',
+            baseVersion: 1,
+            codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',
+            documentUri: 'file:///historical-empty-list.md',
+            epoch: 'historical_epoch',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  actual:
+    0:
+      header:
+        baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+        baseVersion: 1
+        codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+        documentUri: 'file:///historical-empty-list.md'
+        epoch: 'historical_epoch'
+        markdown: |-
+          # xxxx xxxxxxxxxx
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xxx'x xxxxxxx xxxx xxxxx:
+          
+          xxxxxx xxxxxxxxx xxxxxx xxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxx xx xxx xxxxxxxxx:
+          
+          <br />
+          
+          ## xxxx-xx-xx
+          
+          ### xxxx-xx-xxxxx:xx:xx.xxx+xx:xx
+          
+          xx xxxxxxxx, xxxx xxxxxx xx xxx xxxxxxxxxx x xxxxxx xxxxxx xx xxxxx. xxxxxx, xxx xx xxxxxxx xxxxxxx xxx xxxxxxxxxx xxxxxx xx xxxxxxx x xxxxxx, xxx xxx xxxxxxx/xxxxxxxxxx xxxxx x xxxx xx xxxxx xx xxxxxx, xxxxx xxxxx xxxxxx xx x xxxxx xxxxxxx xxxxxx xx xxx xxxxxx xx xxx xxxxxx xxxxx xxxxx xxxxxxxx xxx xxxxxxxxx, xxx xx xxx xxx.
+          
+        paneSessionId: 'historical_pane'
+        schemaVersion: 2
+        startSeq: 0
+        type: 'journal-open'
+        windowSessionId: 'historical_window'
+      frames:
+        0:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_1'
+          epoch: 'historical_epoch'
+          fromSeq: 0
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 175
+              slice:
+                content:
+                  0:
+                    type: 'paragraph'
+                  1:
+                    type: 'paragraph'
+                openEnd: 1
+                openStart: 1
+              stepType: 'replace'
+              structure: true
+              to: 175
+          toSeq: 1
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        1:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_2'
+          epoch: 'historical_epoch'
+          fromSeq: 1
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              slice:
+                content:
+                  0:
+                    text: '-'
+                    type: 'text'
+              stepType: 'replace'
+              to: 177
+          toSeq: 2
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+        2:
+          baseDigest: '7e51975679623899aff2f2b8e0b324295aa31726b12a3d941f3f19a7b5c7bdb6'
+          baseVersion: 1
+          codecFingerprint: 'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77'
+          documentUri: 'file:///historical-empty-list.md'
+          editId: 'edit_3'
+          epoch: 'historical_epoch'
+          fromSeq: 2
+          paneSessionId: 'historical_pane'
+          schemaVersion: 2
+          steps:
+            0:
+              from: 177
+              stepType: 'replace'
+              to: 178
+            1:
+              from: 176
+              gapFrom: 176
+              gapTo: 178
+              insert: 2
+              slice:
+                content:
+                  0:
+                    attrs:
+                      spread: false
+                    content:
+                      0:
+                        attrs:
+                          checked: ~
+                          label: '•'
+                          listType: 'bullet'
+                          spread: true
+                        type: 'list_item'
+                    type: 'bullet_list'
+              stepType: 'replaceAround'
+              structure: true
+              to: 178
+          toSeq: 3
+          type: 'journal-frame'
+          windowSessionId: 'historical_window'
+      durableThroughSeq: 3
+  operator: 'deepStrictEqual'
+  stack: |-
+    qualify (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:68:62)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-deferred-compile.test.ts:88:160)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3874.087907

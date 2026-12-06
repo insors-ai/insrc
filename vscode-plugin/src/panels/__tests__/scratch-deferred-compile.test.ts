@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp,readFile,writeFile,rm } from 'node:fs/promises';
+import { mkdtemp,readFile,writeFile,rm,readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,11 +58,25 @@ async function qualify(){
    const record=reopened.records[0]!;assert.equal(record.durableThroughSeq,row.frames);assert.equal(record.frames.length,row.frames);
    records.push(record);
   }
+  const historical=JSON.parse(await readFile(new URL('./fixtures/scratch-empty-list-legacy.json',import.meta.url),'utf8'));
+  const historicalRoot=join(dir,'historical'),historicalStore=new ScratchRecoveryStore(historicalRoot,{windowSessionId:historical.record.header.windowSessionId});
+  await historicalStore.beginJournal(historical.record.header);
+  for(const frame of historical.record.frames)await historicalStore.appendJournal(frame);
+  await historicalStore.releaseJournal(historical.record.header);
+  const beforeHistorical=await Promise.all((await readdir(historicalRoot)).sort().map(async name=>[name,await readFile(join(historicalRoot,name),'utf8')]));
+  const historicalDiscovery=await new ScratchRecoveryStore(historicalRoot).listJournals(historical.record.header.documentUri);
+  assert.equal(historicalDiscovery.problems.length,0);assert.deepEqual(JSON.parse(JSON.stringify(historicalDiscovery.records)),[historical.record]);
+  records.push(historicalDiscovery.records[0],historicalDiscovery.records[0]);
   const replay=join(dir,'durable-browser');await import('node:fs/promises').then(fs=>fs.mkdir(replay));
   await build({entryPoints:[fileURLToPath(new URL('./fixtures/scratch-durable-recovery-browser.ts',import.meta.url))],outfile:join(replay,'fixture.js'),bundle:true,platform:'browser',format:'iife',target:'chrome120',loader:{'.woff':'file','.woff2':'file','.ttf':'file'},logLevel:'silent'});
-  await writeFile(join(replay,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script>window.addEventListener("error",e=>{const pre=document.createElement("pre");pre.id="scratch-error";pre.textContent=String(e.message);(document.body||document.documentElement).append(pre)});</script><script type="application/json" id="durable-records">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
+  await writeFile(join(replay,'index.html'),'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fixture.css"><script>window.addEventListener("error",e=>{const pre=document.createElement("pre");pre.id="scratch-error";pre.textContent=String(e.message);(document.body||document.documentElement).append(pre)});</script><script type="application/json" id="durable-formats">["markdown","markdown","markdown","markdown","plain-text"]</script><script type="application/json" id="durable-reference">'+JSON.stringify(historical.expectedMarkdown).replaceAll('<','\\u003c')+'</script><script type="application/json" id="durable-records">'+JSON.stringify(records).replaceAll('<','\\u003c')+'</script><script defer src="fixture.js"></script>');
   const recoveredOutput=await runScratchBrowser(chrome,replay),recoveredMatch=/<pre id="scratch-result">([\s\S]*?)<\/pre>/.exec(recoveredOutput);assert.ok(recoveredMatch,recoveredOutput);
   const copies=JSON.parse(recoveredMatch[1]!.replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'));
+  assert.equal(copies.length,5);assert.equal(copies[3].text,historical.expectedMarkdown,'original Enter/dash/Space journal yields the exact explicit copy');
+  assert.equal(copies[3].checkpoint.draftSeq,3);
+  assert.equal(copies[4].format,'plain-text');assert.equal(copies[4].plainReferenceExact,true);
+  assert.deepEqual(await Promise.all((await readdir(historicalRoot)).sort().map(async name=>[name,await readFile(join(historicalRoot,name),'utf8')])),beforeHistorical,'recovery never rewrites or discards historical data');
+  data.historicalRecovery={exactCopy:true,plainReferenceExact:true,originalRecordsUnchanged:true,codecFingerprint:historical.record.header.codecFingerprint,frames:3};
   for(const [index,row]of data.rows.entries()){
    assert.equal(copies[index].text,row.markdown,'fresh worker recovers exactly the reopened durable prefix, excluding newer live edits');
    assert.equal(copies[index].checkpoint.draftSeq,row.frames);row.durableRecovery=true;
@@ -74,5 +88,7 @@ async function qualify(){
 const get=()=>result??=qualify();
 test('ScratchDeferredCompile: actual configured workers mirror trusted rich edits without full Markdown work before explicit compilation',async()=>{const data=await get();assert.equal(data.rows.length,3);for(const row of data.rows){assert.ok(row.frames>=22);assert.equal(row.before.parse,1);assert.equal(row.before.serialize,0);assert.equal(row.before.intent,0);assert.equal(row.actualIntent,row.expectedIntent);assert.equal(row.hostProof,true);assert.equal(row.packaged,true);assert.equal(row.nonrepresentableRefused,true);}});
 test('ScratchJournalRecovery: fresh configured workers replay exact rich LF CRLF and dated empty-marker prefixes into explicit copies',async()=>{const data=await get();for(const row of data.rows){assert.equal(row.recovery,true);assert.equal(row.durableRecovery,true);assert.equal(row.localRecovery,true);assert.ok(row.markdown.includes('codeTyped'));assert.ok(row.markdown.includes('tableTyped'));assert.equal(row.hostProof,true);}});
+
+test('ScratchEmptyListRecovery: actual historical codec2 Enter dash Space journal produces an exact copy without changing its records',async()=>{const data=await get();assert.deepEqual(data.historicalRecovery,{exactCopy:true,plainReferenceExact:true,originalRecordsUnchanged:true,codecFingerprint:'bbf45a01d638b6ae071df2b13fbd0c610d3f86764405b72b505d39271b254e77',frames:3});});
 
 test('ScratchExplicitFlush: actual Save expedites an uncompiled configured candidate and waits for proof and exact native acknowledgement',async()=>{const data=await get();for(const row of data.rows)assert.equal(row.explicitSave,true);});

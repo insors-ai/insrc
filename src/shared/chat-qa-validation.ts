@@ -2,11 +2,16 @@
 import { QA_LIMITS, qaRequestShape, qaAnswerShape, qaOutcomeShape } from './chat-qa-schema.js';
 import type { QaRequestWire, QaOutcomeWire, QaQuestion, QaAnswer } from './chat-qa-schema.js';
 import type { QaValidation, QaValidationIssue } from './chat-qa.js';
+import type { ErrorObject } from 'ajv';
 
 const encoder = new TextEncoder();
 const issue = (property: string, code: string, message: string, questionId?: string): QaValidationIssue =>
   ({ property, code, message, ...(questionId === undefined ? {} : { questionId }) });
 const failure = <T>(...issues: QaValidationIssue[]): QaValidation<T> => ({ ok: false, issues });
+const shapeFailure = <T>(errors: readonly ErrorObject[] | null | undefined, message: string, code = 'invalid-shape', questionId?: string): QaValidation<T> => {
+  const limit = errors?.find(e => e.keyword === 'maxLength' || e.keyword === 'maxItems');
+  return failure(issue(limit?.instancePath ?? '', limit ? 'size-limit' : code, limit ? 'Q&A field exceeds its configured size limit.' : message, questionId));
+};
 const bytes = (s: string) => encoder.encode(s).byteLength;
 const wellFormed = (s: string): boolean => {
   for (let i = 0; i < s.length; i++) {
@@ -68,7 +73,7 @@ export function qaCanonicalJson(input: unknown): QaValidation<string> {
 export function validateQaRequest(input: unknown): QaValidation<QaRequestWire> {
   const canonical = qaCanonicalJson(input);
   if (!canonical.ok) return canonical;
-  if (!qaRequestShape(input)) return failure(issue('', 'invalid-shape', 'Request does not match Q&A schema version 1.'));
+  if (!qaRequestShape(input)) return shapeFailure(qaRequestShape.errors, 'Request does not match Q&A schema version 1.');
   const value: QaRequestWire = JSON.parse(canonical.value);
   const issues: QaValidationIssue[] = [];
   const bound = (s: string | undefined, property: string, questionId?: string): void => {
@@ -96,7 +101,8 @@ export function validateQaRequest(input: unknown): QaValidation<QaRequestWire> {
 export function validateQaDraftAnswer(q: QaQuestion, input: unknown): QaValidation<QaAnswer> {
   const canonical = qaCanonicalJson(input);
   if (!canonical.ok) return canonical;
-  if (!qaAnswerShape(input) || input.questionId !== q.id) return failure(issue('answer', 'invalid-answer', 'Answer does not match its question.', q.id));
+  if (!qaAnswerShape(input)) return shapeFailure(qaAnswerShape.errors, 'Answer does not match its question.', 'invalid-answer', q.id);
+  if (input.questionId !== q.id) return failure(issue('answer', 'invalid-answer', 'Answer does not match its question.', q.id));
   const value: QaAnswer = JSON.parse(canonical.value);
   const v = value.value;
   if (v.type !== q.type && !(v.type === 'alternative' && q.type !== 'text' && q.feedback === 'alternative'))
@@ -119,7 +125,7 @@ export function validateQaOutcome(request: QaRequestWire, input: unknown): QaVal
   if (!checkedRequest.ok) return checkedRequest;
   const canonical = qaCanonicalJson(input);
   if (!canonical.ok) return canonical;
-  if (!qaOutcomeShape(input)) return failure(issue('', 'invalid-shape', 'Outcome does not match Q&A schema version 1.'));
+  if (!qaOutcomeShape(input)) return shapeFailure(qaOutcomeShape.errors, 'Outcome does not match Q&A schema version 1.');
   const outcome: QaOutcomeWire = JSON.parse(canonical.value);
   if (outcome.kind !== 'submitted') {
     if (outcome.feedback !== undefined && bytes(outcome.feedback) > QA_LIMITS.answerBytes) return failure(issue('feedback', 'size-limit', 'Feedback exceeds its UTF-8 byte limit.'));

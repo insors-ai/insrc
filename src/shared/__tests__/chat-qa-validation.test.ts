@@ -15,6 +15,10 @@ test('request semantics reject ambiguous identities bounds and malformed Unicode
     req([{ ...q, type: 'multiple', options: [{ id:'x',label:'X' }], minSelections:0,maxSelections:1 }]),
     req([{ ...q, type: 'single', options: [{ id:'x',label:'X' },{ id:'x',label:'Again' }] }])]) assert.equal(QaRequestV1.validate(input).ok, false);
   assert.ok(QaRequestV1.validate(req([{ ...q, prompt:'é'.repeat(4096) }])).ok);
+  for(const prompt of ['x'.repeat(8193),'é'.repeat(4097)]){
+    const result=QaRequestV1.validate(req([{...q,prompt}]));assert.equal(result.ok,false);
+    if(!result.ok)assert.ok(result.issues.some(i=>i.code==='size-limit'));
+  }
   assert.ok(QaRequestV1.validate(req([{ ...q,title:'😀'.repeat(256) }])).ok);
   assert.equal(QaRequestV1.validate(req([{ ...q,title:'😀'.repeat(257) }])).ok,false);
   const large=req(Array.from({length:32},(_,i)=>({...q,id:'q'+i,prompt:'x'.repeat(8192)})));
@@ -44,6 +48,13 @@ test('group outcomes validate false alternatives comments and optional omissions
   const textRequest=req([{id:'t',title:'Text',prompt:'?',required:true,type:'text'}]);
   assert.ok(QaOutcome.validate(textRequest,submitted([{questionId:'t',value:{type:'text',text:'é'.repeat(8192)}}])).ok);
   assert.equal(QaOutcome.validate(textRequest,submitted([{questionId:'t',value:{type:'text',text:'é'.repeat(8193)}}])).ok,false);
+  for(const text of ['x'.repeat(16385),'é'.repeat(8193)]){
+    for(const result of [QaOutcome.validate(textRequest,submitted([{questionId:'t',value:{type:'text',text}}])),
+      QaOutcome.validate(req([{...q,feedback:'comment'}]),submitted([{questionId:'q',value:{type:'boolean',value:false},comment:text}])),
+      QaOutcome.validate(req(),{kind:'rejected',feedback:text}),QaOutcome.validate(req(),{kind:'cancelled',feedback:text})]){
+      assert.equal(result.ok,false);if(!result.ok)assert.ok(result.issues.some(i=>i.code==='size-limit'));
+    }
+  }
   assert.ok(validateQaDraftAnswer(questions[2]!,{questionId:'m',value:{type:'multiple',optionIds:[]}}).ok);
   assert.ok(QaOutcome.validate(req([{...q,required:false}]),submitted([])).ok);
   const manyText=req(Array.from({length:16},(_,i)=>({id:'q'+i,title:'Text',prompt:'?',required:true,type:'text' as const})));

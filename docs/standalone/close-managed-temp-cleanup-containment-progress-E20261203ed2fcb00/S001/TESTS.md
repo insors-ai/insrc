@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 27 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 39 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -124,3 +124,34 @@ Run at 2026-12-04T18:23:38.354Z on commit `c22f5f12c`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/__tests__/managed-temp-broker-guest.test.ts` | 0 | 3 | 47.7 s |  |
 | `src/daemon/__tests__/managed-temp-removal.test.ts` | 0 | 14 | 7.1 s |  |
+
+## t6
+
+Run at 2026-12-06T06:31:08.061Z on commit `c68d76a85`. Tests check: **passed**. 12 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+**integration: APFS scope verifies volume identity and accounts for quota and container pressure**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | APFS broker frames distinguish sealed observations from destructive qualification | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS persistent bindings require exact UUIDs and a positive safe quota | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS capacity binds quota and shared-container headroom to the native volume identity | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS scope pressure keeps exactly 85 percent normal for quota and container constraints | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS container pressure remains visible for a small scope with ample quota | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS unavailable or invalid telemetry never becomes a normal sample | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS sampling isolates malformed telemetry on an unrelated container | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS sampling rejects root, mount, source and volume substitution | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS native observations reject malformed counters, snapshots and trailing data | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS tree frames distinguish complete observations from bounded prefixes | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+| pass | APFS tree frames refuse ambiguous paths, missing parents and invalid metadata | `src/shared/__tests__/managed-temp-apfs.test.ts` |
+
+**live: macOS APFS qualification with quota and shared-container pressure**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md, section T6 release deployment qualification — 2026-12-06. Source commit 6f1d11507; evidence commit c68d76a85. Final corrective run ed5a7572-2747-4dea-9d02-28ff44326cc8 passes 65/65 selected cases without skips/failures/cancellations, including 62 host regressions and native quota/container sampling, complete-proof receipt interruption and qualified release/default-remover scenarios. Full matrix aa0f8ae8-29f0-4073-acf7-9a6a878b7fc7 passed 78/80 before documented corrections; all fourteen registered/complete-proof interruption phases passed with binary parity proven against final source. Evidence directories t6-apfs-release-qualified-2026-12-06 and t6-apfs-release-matrix-2026-12-06 contain TAP, exact child closure, source hashes, deployment/control/disposal records and image-preservation receipts. Qualified profile macos-24H241-x86_64-apfs-v1, native Intel macOS15.8.3/24H241, owned Node22.22.1, existing x64 LanceDB native binary. Public Intel installer policy remains disabled separately.
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/managed-temp-apfs.test.ts` | 0 | 12 | 0.5 s |  |

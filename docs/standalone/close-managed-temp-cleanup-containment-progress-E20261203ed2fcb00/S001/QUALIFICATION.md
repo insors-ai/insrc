@@ -371,5 +371,17 @@ the final explicit-title run. Its incomplete run is retained locally as
 This qualifies the explicitly root-provisioned backend on the recorded native
 Intel VM/runtime. Public Intel installer policy remains disabled in the separate
 runtime Story; no generic source-installer promotion, arm64 qualification,
-Windows support or existing-user-data migration is implied. T6's final tracked
-build validation is the next gate.
+Windows support or existing-user-data migration is implied.
+
+### Tracked T6 validation
+
+`insrc_build_step` validated `ed2fcb00f4ba0ee8/s1/t6` on commit
+`c68d76a85`, recording `passed: true`, clean typecheck, all 12 mapped APFS
+cases passing, and all three acceptance checks satisfied. The native qualification
+is explicitly recorded as builder-reported evidence, not rerun by this gate.
+The [full gate verdict](./evidence/t6-apfs-release-qualified-2026-12-06/build-validation.json),
+[BUILD.md](./BUILD.md) and [TESTS.md](./TESTS.md) preserve that distinction.
+T1–T5 remain validated; T7 remains pending, so the Story BUILD stays draft.
+The original build range base remains `690ecf038b9ac81a8826e2327d29e5bfc6b4ba49`.
+The qualification VM shut down normally after its fixture actors drained;
+no active fixture mounts or brokers remained.

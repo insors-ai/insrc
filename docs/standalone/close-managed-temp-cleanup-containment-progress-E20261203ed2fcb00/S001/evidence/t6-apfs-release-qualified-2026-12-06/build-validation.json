@@ -1,0 +1,201 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "t6",
+    "passed": true,
+    "checks": [
+      {
+        "check": "A scope reports verified pressure when its quota or its shared container prevents growth.",
+        "satisfied": true,
+        "evidence": "managed-temp-apfs.ts verifies identity before and after sampling, matches volume UUID/source, and limits availability by quota and shared capacity including sibling reserves. managed-temp-policy.ts reports pressure on exhausted availability. The 12 daemon-run tests exercise these constraints and malformed/substituted telemetry. Recorded native TAP demonstrates quota pressure, sibling-container pressure with quota headroom, and recovery to normal."
+      },
+      {
+        "check": "Mount replacement, a nested foreign mount, a retained descriptor and an interrupted actor cannot bypass the authority fence.",
+        "satisfied": true,
+        "evidence": "Native checks verify UUID, mount/source, retained ancestors and immutable writer anchors; scope_layout rejects nested mounts. Handoff uses non-forced unmount, preserving seals on busy refusal. Native tests actually retain file/directory/mmap handles, substitute mounts, and kill/drain actors at seven registered and seven complete-proof boundaries. The matrix records all fourteen interruption cases passing; retained evidence establishes fixture binary parity with the corrective run."
+      },
+      {
+        "check": "No destructive capability is exposed before recorded Darwin qualification.",
+        "satisfied": true,
+        "evidence": "darwin-deployment.h requires the exact native 24H241 x86_64 profile, protected root-owned image/helper, matching helper digest and APFSDEPLOY1 record. Native mutation rechecks deployment authority; the default remover requires qualification and Node 22.22.1. Release tests reject missing, changed and revoked provisioning. QUALIFICATION.md and its referenced TAP/results substantiate 65/65 corrective passes without skips; all ten recorded source hashes match current files."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "APFS implementation, necessary lifecycle/build integration, required tests and recorded native qualification satisfy all acceptance checks for the explicitly provisioned Darwin profile.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10097,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-vTxnbG/report.tap src/shared/__tests__/managed-temp-apfs.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 452,
+        "outputTail": "TAP version 13\n# Subtest: APFS broker frames distinguish sealed observations from destructive qualification\nok 1 - APFS broker frames distinguish sealed observations from destructive qualification\n  ---\n  duration_ms: 0.931293\n  type: 'test'\n  ...\n# Subtest: APFS persistent bindings require exact UUIDs and a positive safe quota\nok 2 - APFS persistent bindings require exact UUIDs and a positive safe quota\n  ---\n  duration_ms: 1.299276\n  type: 'test'\n  ...\n# Subtest: APFS capacity binds quota and shared-container headroom to the native volume identity\nok 3 - APFS capacity binds quota and shared-container headroom to the native volume identity\n  ---\n  duration_ms: 1.633827\n  type: 'test'\n  ...\n# Subtest: APFS scope pressure keeps exactly 85 percent normal for quota and container constraints\nok 4 - APFS scope pressure keeps exactly 85 percent normal for quota and container constraints\n  ---\n  duration_ms: 0.360591\n  type: 'test'\n  ...\n# Subtest: APFS container pressure remains visible for a small scope with ample quota\nok 5 - APFS container pressure remains visible for a small scope with ample quota\n  ---\n  duration_ms: 0.174661\n  type: 'test'\n  ...\n# Subtest: APFS unavailable or invalid telemetry never becomes a normal sample\nok 6 - APFS unavailable or invalid telemetry never becomes a normal sample\n  ---\n  duration_ms: 1.467847\n  type: 'test'\n  ...\n# Subtest: APFS sampling isolates malformed telemetry on an unrelated container\nok 7 - APFS sampling isolates malformed telemetry on an unrelated container\n  ---\n  duration_ms: 0.196761\n  type: 'test'\n  ...\n# Subtest: APFS sampling rejects root, mount, source and volume substitution\nok 8 - APFS sampling rejects root, mount, source and volume substitution\n  ---\n  duration_ms: 0.658193\n  type: 'test'\n  ...\n# Subtest: APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity\nok 9 - APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity\n  ---\n  duration_ms: 0.681053\n  type: 'test'\n  ...\n# Subtest: APFS native observations reject malformed counters, snapshots and trailing data\nok 10 - APFS native observations reject malformed counters, snapshots and trailing data\n  ---\n  duration_ms: 0.294561\n  type: 'test'\n  ...\n# Subtest: APFS tree frames distinguish complete observations from bounded prefixes\nok 11 - APFS tree frames distinguish complete observations from bounded prefixes\n  ---\n  duration_ms: 0.385662\n  type: 'test'\n  ...\n# Subtest: APFS tree frames refuse ambiguous paths, missing parents and invalid metadata\nok 12 - APFS tree frames refuse ambiguous paths, missing parents and invalid metadata\n  ---\n  duration_ms: 1.174175\n  type: 'test'\n  ...\n1..12\n# tests 12\n# suites 0\n# pass 12\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 11.75803\n",
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-vTxnbG/report.tap src/shared/__tests__/managed-temp-apfs.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 452,
+            "titles": [
+              {
+                "title": "APFS broker frames distinguish sealed observations from destructive qualification",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS persistent bindings require exact UUIDs and a positive safe quota",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS capacity binds quota and shared-container headroom to the native volume identity",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS scope pressure keeps exactly 85 percent normal for quota and container constraints",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS container pressure remains visible for a small scope with ample quota",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS unavailable or invalid telemetry never becomes a normal sample",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS sampling isolates malformed telemetry on an unrelated container",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS sampling rejects root, mount, source and volume substitution",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS native observations reject malformed counters, snapshots and trailing data",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS tree frames distinguish complete observations from bounded prefixes",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "APFS tree frames refuse ambiguous paths, missing parents and invalid metadata",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_shared___tests___managed-temp-apfs.test.ts.1796538666620.10885.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "APFS scope verifies volume identity and accounts for quota and container pressure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS broker frames distinguish sealed observations from destructive qualification",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS persistent bindings require exact UUIDs and a positive safe quota",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS capacity binds quota and shared-container headroom to the native volume identity",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS scope pressure keeps exactly 85 percent normal for quota and container constraints",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS container pressure remains visible for a small scope with ample quota",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS unavailable or invalid telemetry never becomes a normal sample",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS sampling isolates malformed telemetry on an unrelated container",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS sampling rejects root, mount, source and volume substitution",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS native observations reject malformed counters, snapshots and trailing data",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS tree frames distinguish complete observations from bounded prefixes",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS tree frames refuse ambiguous paths, missing parents and invalid metadata",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "macOS APFS qualification with quota and shared-container pressure",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md, section T6 release deployment qualification — 2026-12-06. Source commit 6f1d11507; evidence commit c68d76a85. Final corrective run ed5a7572-2747-4dea-9d02-28ff44326cc8 passes 65/65 selected cases without skips/failures/cancellations, including 62 host regressions and native quota/container sampling, complete-proof receipt interruption and qualified release/default-remover scenarios. Full matrix aa0f8ae8-29f0-4073-acf7-9a6a878b7fc7 passed 78/80 before documented corrections; all fourteen registered/complete-proof interruption phases passed with binary parity proven against final source. Evidence directories t6-apfs-release-qualified-2026-12-06 and t6-apfs-release-matrix-2026-12-06 contain TAP, exact child closure, source hashes, deployment/control/disposal records and image-preservation receipts. Qualified profile macos-24H241-x86_64-apfs-v1, native Intel macOS15.8.3/24H241, owned Node22.22.1, existing x64 LanceDB native binary. Public Intel installer policy remains disabled separately."
+            }
+          }
+        ]
+      },
+      "testRecord": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

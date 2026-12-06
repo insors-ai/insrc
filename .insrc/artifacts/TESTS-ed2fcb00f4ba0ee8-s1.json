@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "dfd8a93d26f1de076a046507e55f3305ebded532d551ea0708f89052a304d150",
-        "at": "2026-12-04T18:23:38.620Z",
+        "number": 13,
+        "contentHash": "534d8f1fb51ecc72d4bd7d593519ff5360130de935c1cfb737b40ae8f7883740",
+        "at": "2026-12-06T06:31:08.210Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "ed2fcb00f4ba0ee8",
     "storyId": "s1",
     "createdAt": "2026-12-04T08:34:37.356Z",
-    "updatedAt": "2026-12-04T18:23:38.354Z",
+    "updatedAt": "2026-12-06T06:31:08.061Z",
     "standalone": true,
     "epicCreatedAt": "2026-12-03T05:24:59.029Z",
     "epicSlug": "close-managed-temp-cleanup-containment-progress",
-    "revision": 12
+    "revision": 13
   },
   "body": {
     "tasks": [
@@ -701,6 +701,152 @@
               },
               {
                 "title": "recovery rejects a retired journaled claim before native execution after a new pin",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "c68d76a85",
+        "ranAt": "2026-12-06T06:31:08.061Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "APFS scope verifies volume identity and accounts for quota and container pressure",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS broker frames distinguish sealed observations from destructive qualification",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS persistent bindings require exact UUIDs and a positive safe quota",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS capacity binds quota and shared-container headroom to the native volume identity",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS scope pressure keeps exactly 85 percent normal for quota and container constraints",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS container pressure remains visible for a small scope with ample quota",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS unavailable or invalid telemetry never becomes a normal sample",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS sampling isolates malformed telemetry on an unrelated container",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS sampling rejects root, mount, source and volume substitution",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS native observations reject malformed counters, snapshots and trailing data",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS tree frames distinguish complete observations from bounded prefixes",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+                "title": "APFS tree frames refuse ambiguous paths, missing parents and invalid metadata",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "macOS APFS qualification with quota and shared-container pressure",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md, section T6 release deployment qualification — 2026-12-06. Source commit 6f1d11507; evidence commit c68d76a85. Final corrective run ed5a7572-2747-4dea-9d02-28ff44326cc8 passes 65/65 selected cases without skips/failures/cancellations, including 62 host regressions and native quota/container sampling, complete-proof receipt interruption and qualified release/default-remover scenarios. Full matrix aa0f8ae8-29f0-4073-acf7-9a6a878b7fc7 passed 78/80 before documented corrections; all fourteen registered/complete-proof interruption phases passed with binary parity proven against final source. Evidence directories t6-apfs-release-qualified-2026-12-06 and t6-apfs-release-matrix-2026-12-06 contain TAP, exact child closure, source hashes, deployment/control/disposal records and image-preservation receipts. Qualified profile macos-24H241-x86_64-apfs-v1, native Intel macOS15.8.3/24H241, owned Node22.22.1, existing x64 LanceDB native binary. Public Intel installer policy remains disabled separately."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 452,
+            "titles": [
+              {
+                "title": "APFS broker frames distinguish sealed observations from destructive qualification",
+                "result": "pass"
+              },
+              {
+                "title": "APFS persistent bindings require exact UUIDs and a positive safe quota",
+                "result": "pass"
+              },
+              {
+                "title": "APFS capacity binds quota and shared-container headroom to the native volume identity",
+                "result": "pass"
+              },
+              {
+                "title": "APFS scope pressure keeps exactly 85 percent normal for quota and container constraints",
+                "result": "pass"
+              },
+              {
+                "title": "APFS container pressure remains visible for a small scope with ample quota",
+                "result": "pass"
+              },
+              {
+                "title": "APFS unavailable or invalid telemetry never becomes a normal sample",
+                "result": "pass"
+              },
+              {
+                "title": "APFS sampling isolates malformed telemetry on an unrelated container",
+                "result": "pass"
+              },
+              {
+                "title": "APFS sampling rejects root, mount, source and volume substitution",
+                "result": "pass"
+              },
+              {
+                "title": "APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity",
+                "result": "pass"
+              },
+              {
+                "title": "APFS native observations reject malformed counters, snapshots and trailing data",
+                "result": "pass"
+              },
+              {
+                "title": "APFS tree frames distinguish complete observations from bounded prefixes",
+                "result": "pass"
+              },
+              {
+                "title": "APFS tree frames refuse ambiguous paths, missing parents and invalid metadata",
                 "result": "pass"
               }
             ],

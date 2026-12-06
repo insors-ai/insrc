@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "803f930ff217b712e0d3aa2de46d62fe4c53605677642a069769ef908e321306",
-        "at": "2026-12-04T18:25:27.250Z",
+        "number": 13,
+        "contentHash": "41837e926717c5f8eaf11cd07e3a3255791460ae7cf4e1520acd0f8a88dafc84",
+        "at": "2026-12-06T06:33:11.761Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "ed2fcb00f4ba0ee8",
     "storyId": "s1",
-    "revision": 12,
-    "updatedAt": "2026-12-04T18:23:38.354Z",
+    "revision": 13,
+    "updatedAt": "2026-12-06T06:31:08.061Z",
     "authoredBy": "controller",
     "standalone": true,
     "epicSlug": "close-managed-temp-cleanup-containment-progress"
@@ -56,9 +56,13 @@
       {
         "id": "t5",
         "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
       }
     ],
-    "summary": "Authority prepares an exact retirement marker and reconciles only after durable scope-guarded settlement. Bounded independent cursors retry interrupted deletion and protect live, foreign, or replaced evidence. Both journal-only and older manifest-only interrupted writes retire after verified unchanged settlement; unbound manifests stay protected. The release VM resumes retirement after the original ext4 disk is renumbered.",
+    "summary": "T1–T5 retain their validated containment, ownership, telemetry, sweep and retirement behavior. T6 adds a root-provisioned, exact-profile Intel APFS release broker with protected helper/image identity, default-remover cleanup and recovery, and recorded native pressure and interruption qualification; T7 remains pending.",
     "testRecord": {
       "md": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/TESTS.md"
     },
@@ -68,157 +72,1144 @@
           "file": "src/daemon/__tests__/managed-temp-removal.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/managed-temp-sweep.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-removal.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/native/managed-temp-removal/main.c"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/QUALIFICATION.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/fixtures/managed-temp-broker-guest.sh"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/managed-temp-broker-guest.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/fixtures/managed-temp-ext4-guest.sh"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/fixtures/managed-temp-ext4-guest.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-policy.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-sweep.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/shared/managed-temp-authority.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/shared/managed-temp-ext4.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/shared/managed-temp-ownership.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/native/managed-temp-removal/ext4-broker.h"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/managed-temp-sweep-service.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/managed-temp-sweep-worker.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/native/managed-temp-removal/ext4-batch.h"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-discovery.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/native/managed-temp-removal/discovery.h"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-recovery-records.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
       },
       {
         "target": {
           "file": "src/daemon/managed-temp-retirement.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-04T18:23:38.354Z"
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "build-process-broker.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/handover/managed-temp-cleanup-t6-t7.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/darwin-lifecycle.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-apfs-guest.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-apfs.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-ownership.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-policy.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-removal.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-stability.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/managed-temp-sweep.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/policy-stability-results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-foundations-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/package-daemon-candidate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "scripts/package-daemon-candidate.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "scripts/test-harness/build.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-apfs-guest.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/managed-temp-apfs-guest.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-control.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-discovery.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin.c"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/darwin-lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-apfs.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/managed-temp-ownership.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/darwin-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-apfs.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/managed-temp-native.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-apfs-guest.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-apfs.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-ipc.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-ownership.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-removal.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-stability.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/managed-temp-sweep.test.ts.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-authority-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-peer.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/managed-temp-stability.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-tree.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-apfs-broker.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-broker.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/forced-unmount-child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/forced-unmount-cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/forced-unmount-prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/forced-unmount-results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/forced-unmount-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/native-records-and-disposal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-broker-2026-12-05/src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/fixtures/managed-temp-apfs-admission.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-batch.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/1-src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/2-src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/3-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/4-src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/5-src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/6-src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/native-records-and-disposal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-actor-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/1-src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/2-src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/3-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/4-src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/5-src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/6-src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-admission-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/1-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-ordinary-sweep-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-proof.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/1-src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/2-src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/3-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/4-src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/5-src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/6-src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/native-records-and-disposal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-complete-proof-2026-12-05/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "src/native/managed-temp-removal/darwin-deployment.h"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/1-src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/2-src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/3-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/4-src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/5-src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/6-src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/image-preservation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/native-records-and-disposal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-matrix-2026-12-06/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/1-src_daemon___tests___managed-temp-removal.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/2-src_daemon___tests___managed-temp-stability.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/3-src_daemon___tests___managed-temp-sweep.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/4-src_mcp___tests___managed-temp-ipc.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/5-src_shared___tests___managed-temp-apfs.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/6-src_shared___tests___managed-temp-ownership.test.ts.log.tap"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/child-results.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/cleanup.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/image-preservation.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/interruption-binary-parity.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/native-records-and-disposal.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/prepared.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/results.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/close-managed-temp-cleanup-containment-progress-E20261203ed2fcb00/S001/evidence/t6-apfs-release-qualified-2026-12-06/source-hashes.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T06:31:08.061Z"
       }
     ],
-    "commit": "c22f5f12c"
+    "commit": "c68d76a85"
   },
   "citations": []
 }

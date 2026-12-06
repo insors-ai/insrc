@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged
+not ok 1 - ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged
+  ---
+  duration_ms: 177.269446
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts:1:53426'
+  failureType: 'testCodeFailure'
+  error: |-
+    renderer acknowledgement must drain already accepted durable cleanup before evaluating pending work
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    <anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts:663:9)
+    async fixture (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts:33:36)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 338.791595

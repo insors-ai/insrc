@@ -1,0 +1,11 @@
+{
+  "finding": "Registered validation exposed a real native orderly-shutdown race, not data loss: renderer apply acknowledgement precedes awaited durable cleanup; hasPending was evaluated before controller drain and bridge detached early.",
+  "analysis": "Completed scoped analyzer + direct source trace of requestRendererFlush, controller acknowledgement/draftApplied and flush. Reuse existing controller.flush; no timeout extension, record format, source authority or public IPC changes.",
+  "redRun": "36830d32-a584-44b9-b5ec-728a612ddc7c",
+  "greenRun": "a9b3029d-6264-4a5b-9c5f-db656f3e7935",
+  "regression": "Hold clearApplied after apply-ack, send exact flush-ready; require bridge retained and no premature failure warning until cleanup released. Retain captured sequence/pending/conflict checks after drain.",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-editor-native.ts": "43065dd9c18906fa15160606acf2a9578a3ff1b721531f52a829f1dc878ce2bd",
+    "vscode-plugin/src/panels/__tests__/scratch-editor-native.test.ts": "86543db5ebed416c1b00e2520dd4560ce2ae914f6cd50e9f77f0c5bf68d61f40"
+  }
+}

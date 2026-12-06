@@ -643,6 +643,9 @@ test('native deletion remains blocked by durable uncompiled journal edits after 
 
 
 test('ScratchExplicitFlush: orderly native shutdown keeps bridge and proof ownership until its uncompiled captured sequence is acknowledged',async()=>fixture(async h=>{
+ const cleanup=deferred(),clearApplied=h.recovery.clearApplied.bind(h.recovery);let clearing=false;
+ h.recovery.clearApplied=async(...args)=>{clearing=true;await cleanup.promise;return clearApplied(...args);};
+ try{
  const id=await h.open();h.send(id,{type:'journal-negotiate',schemaVersion:2,codecFingerprint:'f'.repeat(64)});await until(()=>h.messages.some(m=>m.type==='journal-capability'));
  const cap=h.messages.find(m=>m.type==='journal-capability')!;if(cap.type!=='journal-capability')throw Error('missing capability');const {type:_,...identity}=cap;
  const header={...identity,type:'journal-open' as const,epoch:'orderly_epoch',baseVersion:1,baseDigest:scratchDigest(h.doc.text),startSeq:0,markdown:h.doc.text};h.send(id,header);await until(()=>h.messages.some(m=>m.type==='journal-receipt'&&m.durableThroughSeq===0));
@@ -653,8 +656,16 @@ test('ScratchExplicitFlush: orderly native shutdown keeps bridge and proof owner
  const checkpoint={...owner,type:'journal-checkpoint',draftSeq:1,editId:'edit_1',admissionVersion:1,admissionDigest:header.baseDigest};const proposal={type:'draft',paneSessionId:id,draftSeq:1,editId:'edit_1',baseVersion:1,baseDigest:header.baseDigest,markdown:'# xBefore\n',apply:false};
  h.send(id,{type:'journal-draft',checkpoint,draft:proposal});await until(()=>h.messages.some(m=>m.type==='receipt'));assert.equal(closed,false);
  h.send(id,{type:'journal-draft',checkpoint,draft:{...proposal,apply:true}});await until(()=>h.messages.some(m=>m.type==='apply-ack'));assert.equal(closed,false,'proof/application alone are not lifecycle acknowledgement');
- h.send(id,{type:'flush-ready',requestId:request.requestId,draftSeq:1,docVersion:h.doc.version,confirmed:true});await closing;
+ await until(()=>clearing);
+ h.send(id,{type:'flush-ready',requestId:request.requestId,draftSeq:1,docVersion:h.doc.version,confirmed:true});
+ await new Promise(resolve=>setTimeout(resolve,20));
+ const warnedBeforeCleanup=h.warnings.some(m=>m.includes('Orderly close could not'));
+ const bridgeBeforeCleanup=h.incoming.size;
+ cleanup.resolve();await closing;
+ assert.equal(warnedBeforeCleanup,false,'renderer acknowledgement must drain already accepted durable cleanup before evaluating pending work');
+ assert.equal(bridgeBeforeCleanup,1,'bridge remains owned while durable acknowledgement cleanup drains');
  assert.equal(closed,true);assert.equal(h.doc.text,'# xBefore\n');assert.equal(h.incoming.size,0);assert.equal(h.applies,1);assert.equal(h.warnings.some(m=>m.includes('Orderly close could not')),false);
+ }finally{cleanup.resolve();}
 }));
 
 

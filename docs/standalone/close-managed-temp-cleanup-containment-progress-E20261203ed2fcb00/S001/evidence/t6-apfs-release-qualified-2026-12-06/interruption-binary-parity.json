@@ -1,0 +1,6 @@
+{
+  "interruptionFixtureSha256": "ed1c97dba925e3013d372f24eb2d01e28718b5fb99d1414224393dcb271d36a8",
+  "matrixRun": "aa0f8ae8-29f0-4073-acf7-9a6a878b7fc7",
+  "correctiveRun": "ed5a7572-2747-4dea-9d02-28ff44326cc8",
+  "scope": "The registered and complete-proof interruption matrices use the identical native fixture binary. The final default release helper is separately fingerprinted and exercised in the qualified deployment case; the added Rosetta check affects that default helper only. The empty-scope default drain guard and fixture timeout corrections do not change the fixture actor."
+}

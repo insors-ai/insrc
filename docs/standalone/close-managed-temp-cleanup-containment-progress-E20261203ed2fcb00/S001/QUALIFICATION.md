@@ -253,3 +253,123 @@ and temporary normal package resolution pass, with the temporary package removed
 records the exact binary/source hashes and retained recipe. No new LanceDB
 compilation is needed on this VM. Fresh deployment selection/delivery, public
 runtime promotion and APFS production qualification remain incomplete.
+
+## T6 release deployment qualification — 2026-12-06
+
+Source `6f1d11507` adds explicit root provisioning for the exact Darwin
+24.6.0 / macOS 15.8.3 build 24H241 native x86_64 deployment, with Node 22.22.1. Its profile is
+`macos-24H241-x86_64-apfs-v1`. Rosetta translation is excluded using
+[Apple’s documented native-process check](https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment#Determine-whether-your-app-is-running-as-a-translated-binary). This is not a general macOS capability or public
+Intel source-runtime policy promotion. The available VM's separately built
+LanceDB 0.40.0 binding and the authenticated owned Node distribution supply the
+native runtime inputs already recorded above.
+
+| Relationship | Ownership, cardinality and compatibility |
+| --- | --- |
+| Scope key → one protected image | Root creates a fresh sparse image as `/private/var/db/insrc-managed-temp-apfs/<uid>-<key>.sparseimage`, mode 0600, below the mode 0700 root directory. The record binds its inode. The live image catalog must name this exact file, owner 0, and the exact APFS source. All catalogued whole-disk, container, volume and raw-device nodes must be root-private. Physical disks and user-owned or relocated images are not admitted by this profile. |
+| Scope key → one protected broker executable | Root retains the release helper as `<uid>-<key>.broker` in that directory, mode 0555, one link. Its SHA256 is part of the deployment record and is reverified before operations. Updating the helper requires a new recorded deployment; clients still use their normal unprivileged helper path. |
+| Scope key → one deployment record | `<uid>-<key>.deployment` is a private, one-link root-owned `APFSDEPLOY1` record. It binds the exact profile, volume UUID, image inode and broker digest. Missing, changed or revoked records disable access without consuming claims or progress. Existing `APFSSCOPE1`, version 5 registries, journal versions 3/4 and version 2 retirement markers keep their formats. |
+| Qualified root broker → one serial actor and one scope lock | The broker retains the existing native peer-UID, volume, private-mount, immutable writer-anchor and claim/progress checks. No mutation child is detached. Fixture freeze/thaw/pause commands remain unavailable in the release helper. Default Darwin drain and recovery require a qualified scope and the recorded Node version. |
+
+Operator provisioning is explicit and precedes writers. Obtain the canonical
+scope key/root and independent control directory from the daemon's existing
+managed-temp authority. Stop allocation while provisioning; never adopt a
+populated direct-write scope or rewrite a registry by hand. Create the new image
+inside the already-private root store from the outset, using root with umask 077;
+do not move in an image previously writable by the daemon user. Attach it as
+root with ownership enabled, create a case-sensitive APFSX scope volume with a
+positive quota using `diskutil apfs addVolume -nomount`, and leave it unmounted.
+Restrict every image device and raw-device node before admitting writers. The
+writer account's primary group must match the configured gid, and the account
+must not belong to the operator group, which could retain raw-device access.
+
+Install the exact built release helper under the protected per-scope name. Only
+a root operator, after checking this profile's recorded native qualification,
+publishes the canonical record below. Its inode is the image's inode; its digest
+is the protected helper's SHA256. Publish without overwriting an existing
+record, sync the record and root directory, and retain the qualification evidence.
+
+```text
+APFSDEPLOY1 macos-24H241-x86_64-apfs-v1 <lowercase-volume-uuid> <image-inode> <lowercase-helper-sha256>
+```
+
+Start that protected helper as root, retaining its process/service ownership:
+
+```text
+<uid>-<key>.broker serve-apfs <volume-device> <volume-uuid> <canonical-writer-root> <canonical-control-directory> <uid> <gid>
+```
+
+The root service verifies the exact image/source relationship before mounting.
+It preserves configuration and seals on every ambiguous startup failure. The
+daemon then calls the existing `ManagedTempOwnership.provisionDedicatedApfs`
+API with the observed volume/container/quota binding under its authority guard.
+The ordinary worker can use the default remover; no fixture option is supplied.
+Reverify the UUID/device relationship when restarting after device renumbering;
+never use a remembered BSD device path as authority or discard an unresolved
+claim to force re-admission. Missing/mismatched mounts retain their fences.
+
+For revocation, remove the root deployment record and drain the retained service.
+Keep image, registries, seals, claims and control records available for recovery.
+Do not clear the immutable writer anchor or remove backing storage while a
+volume, actor or unresolved claim remains. The test fixture's teardown restores
+its original underlying directory metadata only after its own server has drained,
+its exact image has detached and the original inode/device have been verified.
+That teardown is not a production unprovisioning API.
+
+
+### Native results and correction record
+
+The [full matrix](./evidence/t6-apfs-release-matrix-2026-12-06/results.json), run
+`aa0f8ae8-29f0-4073-acf7-9a6a878b7fc7`, built/typechecked and ran 80 cases.
+It recorded 78 passes and two failures: the default drain check incorrectly
+reported readiness for a scope catalog with no dedicated APFS deployment, and
+the release fixture's four retirement-fault scenarios exceeded their shared
+30-second Python wrapper. The empty-catalog guard is restored. The retirement
+wrapper is now 60 seconds; the release case has a 180-second guest guardian and
+240-second host case bound. Existing phase fixtures retain their 120-second
+native guardian and 180-second host bound. No mutation protocol or claim recovery
+rule was relaxed to fix these failures.
+
+The [final corrective run](./evidence/t6-apfs-release-qualified-2026-12-06/results.json),
+`ed5a7572-2747-4dea-9d02-28ff44326cc8`, passes **65/65 cases**, with no
+failures, cancellations or skips. Its explicit title selection includes all 62
+host regressions and three native cases: full quota/container sampling, complete
+proof receipt interruption/recovery, and the qualified release/default-remover
+case. The full matrix's other native interruption cases passed. [Binary parity](./evidence/t6-apfs-release-qualified-2026-12-06/interruption-binary-parity.json)
+confirms that all seven registered and seven complete-proof interruption phases
+use the identical fixture actor SHA256 across both runs. The final default
+release helper is separately exercised and fingerprinted; the added translation
+check is absent from that fixture actor's compiled path.
+
+The final release helper SHA256 is
+`3d76678e005b914babd1d8fb9a377a053e6d74fce2f72dcc11be0c1a8739f9af`.
+Its [root deployment record, registry and disposal evidence](./evidence/t6-apfs-release-qualified-2026-12-06/native-records-and-disposal.json)
+bind the protected helper and image, the APFS volume/container UUIDs and
+64,000,000-byte quota. Measured quota pressure is 96.6976%; sibling-container
+pressure is 98.9807% while the scope has quota headroom. Removing the filler
+restores normal. Retained writers force a safe busy refusal across service exit
+and restart. A revoked record with a pending claim refuses allocation, default
+drain and recovery without consuming the claim. Registered 321-file pagination,
+broker restart, Unicode complete-proof cleanup, ordinary cleanup, and all four
+settlement/retirement worker exits pass through the **default remover**, without
+an APFS fixture override. Unregistered age observations still use a controlled
+24-hour clock fixture; no real 24-hour wait is claimed.
+
+Both evidence sets retain source/input/output hashes, TAP, exact child closure,
+control records and fixture disposal. No owned broker or fixture mount remained.
+Five detached pressure images were preserved byte-for-byte in protected host
+storage after full SHA256 comparison and durable host publication. The
+[full-matrix receipts](./evidence/t6-apfs-release-matrix-2026-12-06/image-preservation.json)
+and [corrective-run receipts](./evidence/t6-apfs-release-qualified-2026-12-06/image-preservation.json)
+retain their original identities, hashes and host paths; the latter also preserves
+the cancelled run's pressure image. Guest control records remain in place. The first corrective selector also matched the parent
+file and began unchanged native cases; its verified owning coordinator was
+interrupted, host closure was confirmed, and the guest guardian drained before
+the final explicit-title run. Its incomplete run is retained locally as
+`cbe7a084-18e0-4a92-82af-21c02e3a8f9e` and supplies no acceptance claim.
+
+This qualifies the explicitly root-provisioned backend on the recorded native
+Intel VM/runtime. Public Intel installer policy remains disabled in the separate
+runtime Story; no generic source-installer promotion, arm64 qualification,
+Windows support or existing-user-data migration is implied. T6's final tracked
+build validation is the next gate.

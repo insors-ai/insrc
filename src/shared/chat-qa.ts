@@ -1,9 +1,20 @@
 /** Provider-neutral Q&A contracts. Pure types and wire schemas, never host authority. */
 import type { QaRequestWire, QaOutcomeWire, QaResponseV1, QaAnswer } from './chat-qa-schema.js';
+import { QA_REQUEST_SCHEMA } from './chat-qa-schema.js';
+import { validateQaRequest, validateQaOutcome, qaCanonicalJson } from './chat-qa-validation.js';
 export { QA_LIMITS, QA_REQUEST_SCHEMA, QA_OUTCOME_SCHEMA, QA_RESPONSE_SCHEMA } from './chat-qa-schema.js';
 export type { QaOption, QaQuestion, QaValue, QaAnswer, QaResponseV1 } from './chat-qa-schema.js';
 export type QaRequestV1 = QaRequestWire;
 export type QaOutcome = QaOutcomeWire;
+export const QaRequestV1 = Object.freeze({ schema: QA_REQUEST_SCHEMA, validate: validateQaRequest,
+  canonical(request: QaRequestV1): string {
+    const checked = validateQaRequest(request);
+    if (!checked.ok) throw new Error('Invalid Q&A request.');
+    const json = qaCanonicalJson(checked.value);
+    if (!json.ok) throw new Error('Invalid Q&A request.');
+    return json.value;
+  } });
+export const QaOutcome = Object.freeze({ validate: validateQaOutcome });
 export type FeedbackMode = 'none' | 'comment' | 'alternative';
 export interface QaValidationIssue { readonly questionId?: string | undefined; readonly property: string; readonly code: string; readonly message: string }
 export type QaValidation<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly issues: readonly QaValidationIssue[] };

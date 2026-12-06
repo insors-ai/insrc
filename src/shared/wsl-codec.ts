@@ -110,17 +110,18 @@ function inspect(source: string): void {
  visit(0);
 }
 
-/** Decode data only. Real context, signatures, floors and qualification remain unverified. */
-export function decodeWslV1<K extends WslV1Name>(name: K, input: string | Uint8Array): WslV1Types[K] {
+/** Bounded lexical JSON checks shared by WSL data codecs; no schema or trust decision. */
+export function parseWslJson(input: string | Uint8Array, maxBytes = WSL_JSON_MAX_BYTES): unknown {
+ if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 1024 * 1024) refuse('size');
  let source: string;
  if (typeof input === 'string') {
   // Check JS scalars before UTF-8 replacement could disguise a lone surrogate.
-  if (input.length === 0 || input.length > WSL_JSON_MAX_BYTES) refuse('size');
+  if (input.length === 0 || input.length > maxBytes) refuse('size');
   unicode(input);
-  if (Buffer.byteLength(input, 'utf8') > WSL_JSON_MAX_BYTES) refuse('size');
+  if (Buffer.byteLength(input, 'utf8') > maxBytes) refuse('size');
   source = input;
  } else {
-  if (input.byteLength === 0 || input.byteLength > WSL_JSON_MAX_BYTES) refuse('size');
+  if (input.byteLength === 0 || input.byteLength > maxBytes) refuse('size');
   try { source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(input); }
   catch { return refuse('utf8'); }
  }
@@ -128,6 +129,12 @@ export function decodeWslV1<K extends WslV1Name>(name: K, input: string | Uint8A
  try { value = JSON.parse(source); }
  catch { return refuse('json'); }
  inspect(source);
+ return freeze(value);
+}
+
+/** Decode data only. Real context, signatures, floors and qualification remain unverified. */
+export function decodeWslV1<K extends WslV1Name>(name: K, input: string | Uint8Array): WslV1Types[K] {
+ const value = parseWslJson(input);
  let validate = validators.get(name);
  if (validate === undefined) {
   // Runtime callers cannot use an arbitrary reference supplied as the type name.

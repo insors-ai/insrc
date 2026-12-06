@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "provenance": "Expected canonical strings and SHA256 generated independently with Python hashlib/json, explicit UTF-16 key ordering, UTF-8 and a single NUL domain separator. No JS implementation used.",
+  "fileMeasurement": {
+    "path": "src/a.mjs",
+    "mode": 493,
+    "utf8": "export const answer = 42;\n",
+    "size": 26,
+    "digest": "a2098bd92b10bf8b816d24b7556b1ce8c49a879d130489065ef1051c17e042f6"
+  },
+  "execution": {
+    "name": "complete-execution",
+    "domain": "insrc.wsl.execution-subject.v1",
+    "input": {
+      "version": 1,
+      "sourceCommit": "0123456789abcdef0123456789abcdef01234567",
+      "linuxTarget": "linux-x64",
+      "nodeVersion": "22.22.1",
+      "lockDigest": "7e69c8c300a77387f3326374291b55b0d0bb5bdc3d51051ceaf4527a5997478f",
+      "archiveDigest": "ffafba2e642d1140e4f89b3fce5c001817234ea494378196f5e4afa6f7c44524",
+      "manifestDigest": "88c7275ef3ef13f6eb8bf6a201c972557ab952d4d6ebe115ca80d40a1c9b64c3",
+      "trees": {
+        "source": "76b9b7bcbaaabb0a8b742791c8164ff78473d0f431676d6b6ae97a85b504544c",
+        "node": "dcc1847a77ab6fc8c0fabc68e25ca23995743f39b3390b2bf45692305907e1d3",
+        "npm": "770bc3ae68d8dd0a2820dc549d0c6cc10d228d7d70bca4a44a687039534462ee",
+        "native": "d0f25cc40fe46416cf32b2e565dd9a5fbd979845a57297a3c78e0fc833048ba5",
+        "helpers": "ed5a86e0583ec56262ebe57040028201c3c6b2fe4fbbcb5bf18511676158c16d",
+        "build": "87297ffe1d2b133e7031d28ef4eb705478e09fbe323dbe8847d1eee6d10e5db6",
+        "protocol": "08c94b3020ca42c7e8dc7f1a7b2d537e11ef0eea511323da658519afadbff85b",
+        "schemas": "51383b60f6a6de9c5da993679729a0a7383475ee909d7d2d451e5e61391b8c81",
+        "clients": "1fafc2d6fbcedbe72a56c9b4e59f369fa05db254750ca3497366eb51593bcd73",
+        "compiler": "0c362f9119ced5de415a892a8eeeae5259f9375ff95e7e99281410eda1ed68ca",
+        "tools": "33911decb9d58584715ab3cb92c2b8a6a3711f255c6cb8a9460a913308c7bfa0"
+      },
+      "admissionPolicyDigest": "3dcac3214798d943581c03aa6f3bf00503998a14a2fcac1149b6d403b636b844"
+    },
+    "canonical": "{\"admissionPolicyDigest\":\"3dcac3214798d943581c03aa6f3bf00503998a14a2fcac1149b6d403b636b844\",\"archiveDigest\":\"ffafba2e642d1140e4f89b3fce5c001817234ea494378196f5e4afa6f7c44524\",\"linuxTarget\":\"linux-x64\",\"lockDigest\":\"7e69c8c300a77387f3326374291b55b0d0bb5bdc3d51051ceaf4527a5997478f\",\"manifestDigest\":\"88c7275ef3ef13f6eb8bf6a201c972557ab952d4d6ebe115ca80d40a1c9b64c3\",\"nodeVersion\":\"22.22.1\",\"sourceCommit\":\"0123456789abcdef0123456789abcdef01234567\",\"trees\":{\"build\":\"87297ffe1d2b133e7031d28ef4eb705478e09fbe323dbe8847d1eee6d10e5db6\",\"clients\":\"1fafc2d6fbcedbe72a56c9b4e59f369fa05db254750ca3497366eb51593bcd73\",\"compiler\":\"0c362f9119ced5de415a892a8eeeae5259f9375ff95e7e99281410eda1ed68ca\",\"helpers\":\"ed5a86e0583ec56262ebe57040028201c3c6b2fe4fbbcb5bf18511676158c16d\",\"native\":\"d0f25cc40fe46416cf32b2e565dd9a5fbd979845a57297a3c78e0fc833048ba5\",\"node\":\"dcc1847a77ab6fc8c0fabc68e25ca23995743f39b3390b2bf45692305907e1d3\",\"npm\":\"770bc3ae68d8dd0a2820dc549d0c6cc10d228d7d70bca4a44a687039534462ee\",\"protocol\":\"08c94b3020ca42c7e8dc7f1a7b2d537e11ef0eea511323da658519afadbff85b\",\"schemas\":\"51383b60f6a6de9c5da993679729a0a7383475ee909d7d2d451e5e61391b8c81\",\"source\":\"76b9b7bcbaaabb0a8b742791c8164ff78473d0f431676d6b6ae97a85b504544c\",\"tools\":\"33911decb9d58584715ab3cb92c2b8a6a3711f255c6cb8a9460a913308c7bfa0\"},\"version\":1}",
+    "fingerprint": "fcb7a9148f108db008ab74ffeb90653eaeb32faa911d610ba85f141115c86fe2"
+  },
+  "environment": {
+    "name": "stable-environment",
+    "domain": "insrc.wsl.environment.v1",
+    "input": {
+      "version": 1,
+      "selection": {
+        "version": 1,
+        "profileId": "work-profile",
+        "generation": 7,
+        "windowsOwnerSid": "S-1-5-21-101-202-303-1001",
+        "distributionName": "Ubuntu Work",
+        "registrationIdentity": "registration-v1:synthetic-key-and-backing-identity",
+        "linuxUser": "developer",
+        "linuxUid": 1000,
+        "linuxHome": "/home/developer",
+        "filesystemPolicy": "wsl-linux"
+      },
+      "observation": {
+        "hostBuild": "synthetic-windows-build",
+        "hostArch": "x64",
+        "wslVersion": "synthetic-wsl-version",
+        "distributionMode": 2,
+        "kernelRelease": "synthetic-microsoft-standard-WSL2",
+        "distributionRelease": "Synthetic Linux",
+        "bootId": "87654321-4321-4432-8432-abcdefabcdef",
+        "linuxArch": "x64",
+        "filesystemType": "ext4",
+        "capabilityProfile": "synthetic-unqualified-profile"
+      },
+      "glibcVersion": "2.39",
+      "backingIdentity": "registration:disk:ext4.vhdx:stable-volume-1",
+      "filesystemUuid": "12345678-1234-4234-8234-123456789abc",
+      "mounts": [
+        {
+          "target": "/home",
+          "filesystemType": "ext4",
+          "filesystemUuid": "home-fs-1",
+          "sourceIdentity": "home-backing-1",
+          "options": [
+            "rw",
+            "nodev"
+          ]
+        },
+        {
+          "target": "/",
+          "filesystemType": "ext4",
+          "filesystemUuid": "root-fs-1",
+          "sourceIdentity": "root-backing-1",
+          "options": [
+            "rw",
+            "relatime"
+          ]
+        }
+      ],
+      "storagePolicyDigest": "1fdca1f6e4605b18e75a460f11047fd173a9adf172858695125bbd8b942866da",
+      "toolPolicyDigest": "acfafbbf80a9330e6d94f8588f4992dccf49020cc6f587fadc89cda8fa93448e"
+    },
+    "canonical": "{\"backingIdentity\":\"registration:disk:ext4.vhdx:stable-volume-1\",\"filesystemUuid\":\"12345678-1234-4234-8234-123456789abc\",\"glibcVersion\":\"2.39\",\"mounts\":[{\"filesystemType\":\"ext4\",\"filesystemUuid\":\"root-fs-1\",\"options\":[\"relatime\",\"rw\"],\"sourceIdentity\":\"root-backing-1\",\"target\":\"/\"},{\"filesystemType\":\"ext4\",\"filesystemUuid\":\"home-fs-1\",\"options\":[\"nodev\",\"rw\"],\"sourceIdentity\":\"home-backing-1\",\"target\":\"/home\"}],\"observation\":{\"capabilityProfile\":\"synthetic-unqualified-profile\",\"distributionMode\":2,\"distributionRelease\":\"Synthetic Linux\",\"filesystemType\":\"ext4\",\"hostArch\":\"x64\",\"hostBuild\":\"synthetic-windows-build\",\"kernelRelease\":\"synthetic-microsoft-standard-WSL2\",\"linuxArch\":\"x64\",\"wslVersion\":\"synthetic-wsl-version\"},\"selection\":{\"distributionName\":\"Ubuntu Work\",\"filesystemPolicy\":\"wsl-linux\",\"linuxHome\":\"/home/developer\",\"linuxUid\":1000,\"linuxUser\":\"developer\",\"registrationIdentity\":\"registration-v1:synthetic-key-and-backing-identity\",\"version\":1,\"windowsOwnerSid\":\"S-1-5-21-101-202-303-1001\"},\"storagePolicyDigest\":\"1fdca1f6e4605b18e75a460f11047fd173a9adf172858695125bbd8b942866da\",\"toolPolicyDigest\":\"acfafbbf80a9330e6d94f8588f4992dccf49020cc6f587fadc89cda8fa93448e\",\"version\":1}",
+    "fingerprint": "9fafe3156a6379ed43ce8e1a94812c5ccb28bf33b2805fff431cb0f500da5b49"
+  },
+  "tree": {
+    "name": "tree-and-links",
+    "domain": "insrc.wsl.tree.v1",
+    "input": {
+      "version": 1,
+      "rootMode": 448,
+      "entries": [
+        {
+          "kind": "directory",
+          "path": "src",
+          "mode": 493
+        },
+        {
+          "kind": "file",
+          "path": "src/a.mjs",
+          "mode": 493,
+          "size": 26,
+          "digest": "a2098bd92b10bf8b816d24b7556b1ce8c49a879d130489065ef1051c17e042f6"
+        },
+        {
+          "kind": "hardlink",
+          "path": "src/b.mjs",
+          "target": "src/a.mjs"
+        },
+        {
+          "kind": "symlink",
+          "path": "entry",
+          "mode": 511,
+          "target": "src/a.mjs"
+        }
+      ]
+    },
+    "canonical": "{\"entries\":[{\"kind\":\"symlink\",\"mode\":511,\"path\":\"entry\",\"target\":\"src/a.mjs\"},{\"kind\":\"directory\",\"mode\":493,\"path\":\"src\"},{\"digest\":\"a2098bd92b10bf8b816d24b7556b1ce8c49a879d130489065ef1051c17e042f6\",\"kind\":\"file\",\"mode\":493,\"path\":\"src/a.mjs\",\"size\":26},{\"kind\":\"hardlink\",\"path\":\"src/b.mjs\",\"target\":\"src/a.mjs\"}],\"rootMode\":448,\"version\":1}",
+    "fingerprint": "76b9b7bcbaaabb0a8b742791c8164ff78473d0f431676d6b6ae97a85b504544c"
+  },
+  "emptyTree": {
+    "name": "empty-tree",
+    "domain": "insrc.wsl.tree.v1",
+    "input": {
+      "version": 1,
+      "rootMode": 448,
+      "entries": []
+    },
+    "canonical": "{\"entries\":[],\"rootMode\":448,\"version\":1}",
+    "fingerprint": "644d53ed6ae8102ba8c3c6eb6a095135a5830679bd824599022b38820ec3d68a"
+  },
+  "envelopes": [
+    {
+      "name": "unicode-order-and-escaping",
+      "domain": "insrc.wsl.evidence-envelope.v1",
+      "input": {
+        "": "private",
+        "𐀀": "astral",
+        "text": "é😀\n"
+      },
+      "canonical": "{\"text\":\"é😀\\n\",\"𐀀\":\"astral\",\"\":\"private\"}",
+      "fingerprint": "d91fab983a91ae9e8357c5583866b43401162a9f82234420e80d31c62e96e5bc"
+    },
+    {
+      "name": "external-activation",
+      "domain": "insrc.wsl.activation-envelope.v1",
+      "input": {
+        "version": 1,
+        "sequence": 7,
+        "signature": "external-data"
+      },
+      "canonical": "{\"sequence\":7,\"signature\":\"external-data\",\"version\":1}",
+      "fingerprint": "5aee7e2690a43094a945725850830946e76bde240fe64e4f01be90bf4bb5de3b"
+    }
+  ]
+}

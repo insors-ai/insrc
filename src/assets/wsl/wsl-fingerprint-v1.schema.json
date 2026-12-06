@@ -1,0 +1,370 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://insrc.dev/schemas/wsl-fingerprint-v1",
+  "description": "Private S1 measured-subject inputs. Digests and observations are data, never qualification or execution authority.",
+  "definitions": {
+    "WslExecutionSubjectV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sourceCommit",
+        "linuxTarget",
+        "nodeVersion",
+        "lockDigest",
+        "archiveDigest",
+        "manifestDigest",
+        "trees",
+        "admissionPolicyDigest"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
+        },
+        "linuxTarget": {
+          "const": "linux-x64"
+        },
+        "nodeVersion": {
+          "const": "22.22.1"
+        },
+        "lockDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "archiveDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "trees": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "node",
+            "npm",
+            "native",
+            "helpers",
+            "build",
+            "protocol",
+            "schemas",
+            "clients",
+            "compiler",
+            "tools"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "node": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "npm": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "native": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "helpers": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "build": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "protocol": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "schemas": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "clients": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "compiler": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            },
+            "tools": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "admissionPolicyDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "WslEnvironmentInputV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "selection",
+        "observation",
+        "glibcVersion",
+        "backingIdentity",
+        "filesystemUuid",
+        "mounts",
+        "storagePolicyDigest",
+        "toolPolicyDigest"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "selection": {
+          "$ref": "urn:insrc:wsl:v1#/definitions/WslSelectionV1"
+        },
+        "observation": {
+          "$ref": "urn:insrc:wsl:v1#/definitions/WslEnvironmentObservation"
+        },
+        "glibcVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]+(?![\\s\\S])"
+        },
+        "backingIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]+(?![\\s\\S])"
+        },
+        "filesystemUuid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]+(?![\\s\\S])"
+        },
+        "mounts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "filesystemType",
+              "filesystemUuid",
+              "sourceIdentity",
+              "options"
+            ],
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[^\\u0000]+(?![\\s\\S])"
+              },
+              "filesystemType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[^\\u0000]+(?![\\s\\S])"
+              },
+              "filesystemUuid": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[^\\u0000]+(?![\\s\\S])"
+              },
+              "sourceIdentity": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[^\\u0000]+(?![\\s\\S])"
+              },
+              "options": {
+                "type": "array",
+                "maxItems": 256,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^[^\\u0000]+(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        "storagePolicyDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "toolPolicyDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "WslMeasuredEntryV1": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "mode",
+            "size",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "const": "file"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000\\\\]+(?![\\s\\S])"
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "mode"
+          ],
+          "properties": {
+            "kind": {
+              "const": "directory"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000\\\\]+(?![\\s\\S])"
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "mode",
+            "target"
+          ],
+          "properties": {
+            "kind": {
+              "const": "symlink"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000\\\\]+(?![\\s\\S])"
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^[^\\u0000]+(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "target"
+          ],
+          "properties": {
+            "kind": {
+              "const": "hardlink"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000\\\\]+(?![\\s\\S])"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000\\\\]+(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    },
+    "WslMeasuredTreeV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "rootMode",
+        "entries"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "rootMode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/definitions/WslMeasuredEntryV1"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+> Superseded for approval: the user requested a recovery UX correction after this qualification. The prior archive and evidence are retained in history. A replacement runtime/package is being qualified; do not install the previously presented archive for this correction.
+
 # BUILD handoff — empty-list typing and retained-journal recovery
 
 Story: `1ff6ce85c7138330/s1`. Approved LLD revision 2 and PLAN revision 2.

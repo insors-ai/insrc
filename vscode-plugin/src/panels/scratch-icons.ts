@@ -9,6 +9,9 @@ const paths = {
   link: 'm6 10 4-4M6.5 4.5l1-1a3 3 0 0 1 4 4l-1 1M9.5 11.5l-1 1a3 3 0 0 1-4-4l1-1',
   image: 'M2 2.5h12v11H2ZM2 11l4-4 4 4 2-2 2 2M10 5h.01',
   send: 'm2 2 12 6-12 6 2-6-2-6ZM4 8h10',
+  textEditor: 'M3 1.5h7l3 3v10H3ZM10 1.5v3h3M5 7h6M5 10h6M5 12h4',
+  recoverMarkdown: 'M2 3h12v10H2ZM4 10V6l2 2 2-2v4M11 6v4m-1-1 1 1 1-1',
+  recoverText: 'M3 2h10v12H3ZM5 6h6M8 6v5M6.5 11h3',
 } as const;
 export type ScratchIcon = keyof typeof paths;
 

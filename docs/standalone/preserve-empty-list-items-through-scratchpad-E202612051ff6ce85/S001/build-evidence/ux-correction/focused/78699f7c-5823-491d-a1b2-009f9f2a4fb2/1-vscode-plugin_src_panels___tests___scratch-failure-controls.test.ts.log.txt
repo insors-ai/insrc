@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo
+not ok 1 - scratch failed-draft fallback preserves full Markdown and embedded controls own file paste drop and Undo
+  ---
+  duration_ms: 2039.369057
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts:1:535'
+  failureType: 'testCodeFailure'
+  error: 'Recovery actions remain reachable during real keyboard diagnostic scrolling'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    <anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts:28:10)
+    async <anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:42:5)
+    async runScratchBrowser (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-browser-runner.ts:45:20)
+    async TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-failure-controls.test.ts:17:13)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2198.008248

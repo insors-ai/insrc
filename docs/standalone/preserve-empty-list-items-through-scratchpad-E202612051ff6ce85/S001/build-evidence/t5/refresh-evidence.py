@@ -5,7 +5,7 @@ BASE=ROOT/'docs/epics/linked-scratchpads-vs-code-E202611162846f076'
 DEST=ROOT/'docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5/final-qualification'
 STAGE=ROOT/'docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t5'
 FROZEN=json.loads((STAGE/'source-freeze.json').read_text())['sources']
-ARCHIVE=STAGE/'history/qualification-before-empty-list'
+ARCHIVE=STAGE/'history/qualification-before-ux-correction'
 
 def read(p): return json.loads(Path(p).read_text())
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -15,15 +15,13 @@ def write(p,obj):
 def copy(src,dst):
  dst=Path(dst);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,dst);return dst
 def entry(p): return {'path':rel(p),'sha256':sha(p)}
-# This one vendor manifest was not enumerated by the aggregate freeze. It is
-# independently pinned by the frozen build verifier and actual bundle receipts;
-# do not invent a retrospective freeze or allow an arbitrary missing input.
+# Vendor provenance is included in this fresh aggregate freeze and remains
+# independently pinned by the build verifier and actual bundle receipts.
 VENDOR='vscode-plugin/vendor/milkdown-components/7.23.0/provenance.json'
 VERIFIER='vscode-plugin/scripts/verify-milkdown-components-artifact.mjs'
 assert sha(ROOT/VERIFIER)==FROZEN[VERIFIER]
 PIN=re.search(r"const MANIFEST_HASH = '([a-f0-9]{64})';",(ROOT/VERIFIER).read_text()).group(1)
-assert sha(ROOT/VENDOR)==PIN
-ADMITTED={VENDOR:PIN}
+assert sha(ROOT/VENDOR)==FROZEN[VENDOR]==PIN
 receipts=[]
 def receipt(path,label,runtime):
  data=read(path);assert data['provenanceSha256']==PIN,(path,'vendor pin')
@@ -31,7 +29,7 @@ def receipt(path,label,runtime):
  dst=copy(path,DEST/'dependency-receipts'/(label+'.json'));receipts.append(entry(dst))
 def refreshed(table):
  for p in table:
-  expected=FROZEN.get(p,ADMITTED.get(p))
+  expected=FROZEN.get(p)
   assert expected is not None and sha(ROOT/p)==expected, 'Qualified source drift: '+p
  return {p:sha(ROOT/p) for p in sorted(table)}
 def run(stage,rid):
@@ -129,7 +127,7 @@ for src,dst in [('package-final.json','package.json'),('rollback-final.json','ro
 # Keep historical lifecycle/signoff facts in the immutable prior record, never relabel them as freshly approved.
 allSources={str(p.relative_to(ROOT)):sha(p) for p in sorted((ROOT/'vscode-plugin/src/panels').rglob('*')) if p.is_file()}
 refreshed(allSources)
-q={'story':old['story'],'ownerTask':'Forward requalification inside 1ff6ce85c7138330/s1/t5','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'qualificationDirectory':rel(DEST),'sourceSha256':{**refreshed(old['sourceSha256']),**allSources},'unchangedAuthoritySha256':refreshed(old['unchangedAuthoritySha256']),'frozenBuildInputs':refreshed(old['frozenBuildInputs']),'finalQualification':final,'qualifiedBrowserAssets':runtime,'qualifiedAssetBindings':bindings,'currentQualificationPassed':True,'previousQualification':rel(ARCHIVE/'S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json'),'scope':'Fresh native floor/current, Find edges, unchanged full-bound performance, offline contracts, dated exact-history and real package/rollback qualification. Historical human exception and approval status remain in T11-AUTHORITATIVE-INPUTS.json; this report does not approve a BUILD.','sourceFreeze':allSources,'performanceMethod':'Raw acknowledgement includes actual 2000ms silence. Processing is measured from actual compile dispatch; median render <=150ms, processing p95 <=1200ms; all 40 samples retained.'}
+q={'story':old['story'],'ownerTask':'Forward requalification inside 1ff6ce85c7138330/s1/t7 UX correction','updatedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'qualificationDirectory':rel(DEST),'sourceSha256':{**refreshed(old['sourceSha256']),**allSources},'unchangedAuthoritySha256':refreshed(old['unchangedAuthoritySha256']),'frozenBuildInputs':refreshed(old['frozenBuildInputs']),'finalQualification':final,'qualifiedBrowserAssets':runtime,'qualifiedAssetBindings':bindings,'currentQualificationPassed':True,'previousQualification':rel(ARCHIVE/'S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json'),'scope':'Fresh native floor/current, Find edges, unchanged full-bound performance, offline contracts, dated exact-history and real package/rollback qualification. Historical human exception and approval status remain in T11-AUTHORITATIVE-INPUTS.json; this report does not approve a BUILD.','sourceFreeze':allSources,'performanceMethod':'Raw acknowledgement includes actual 2000ms silence. Processing is measured from actual compile dispatch; median render <=150ms, processing p95 <=1200ms; all 40 samples retained.'}
 # Include original corpus and metrics directly from retained successful raw reports.
 q['finalQualificationSummary']={}
 for target in ['floor','current']:
@@ -138,8 +136,10 @@ for target in ['floor','current']:
 q['emptyListNativeBindings']=read(STAGE/'current-result.json')['bindings']
 q['emptyListNativeBindings']=[b for b in q['emptyListNativeBindings'] if b['path'].endswith('empty-list-qualification.json')]
 assert len(q['emptyListNativeBindings'])==2
+q['versionedJournalRollbackBindings']=[b for b in read(STAGE/'current-result.json')['bindings'] if b['path'].endswith('journal-rollback-qualification.json')]
+assert len(q['versionedJournalRollbackBindings'])==2
 q['frozenQualificationInputs']={'path':rel(STAGE/'source-freeze.json'),'sha256':sha(STAGE/'source-freeze.json')}
-q['independentlyPinnedVendorProvenance']={'source':VENDOR,'sha256':PIN,'frozenVerifier':VERIFIER,'frozenVerifierSha256':FROZEN[VERIFIER],'executedBundleReceipts':receipts,'scope':'Unchanged dependency manifest authenticated by the frozen build verifier and its actual before/after bundle receipts. Original aggregate freeze is retained unmodified; no changed source is exempted.'}
+q['independentlyPinnedVendorProvenance']={'source':VENDOR,'sha256':PIN,'frozenVerifier':VERIFIER,'frozenVerifierSha256':FROZEN[VERIFIER],'executedBundleReceipts':receipts,'coveredByAggregateFreeze':True,'scope':'Dependency manifest included in the fresh aggregate freeze and independently authenticated by the frozen build verifier and actual before/after bundle receipts. No source exemption.'}
 q['publicationTool']={'path':rel(Path(__file__).resolve()),'sha256':sha(__file__)}
 write(qpath,q)
 print('Refreshed four provenance records from authentic passing evidence:',rel(DEST))

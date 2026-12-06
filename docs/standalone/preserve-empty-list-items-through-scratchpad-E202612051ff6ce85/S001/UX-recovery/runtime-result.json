@@ -1,0 +1,136 @@
+{
+  "inputUndo": {
+    "focused": true,
+    "visible": true,
+    "prevented": false,
+    "before": "[Before](https://old.test)\n",
+    "after": "[Before](https://old.test)\n",
+    "input": "https://draft.test",
+    "nativeActions": []
+  },
+  "inputSave": {
+    "focused": true,
+    "visible": true,
+    "prevented": true,
+    "before": "[Before](https://old.test)\n",
+    "after": "[Before](https://old.test)\n",
+    "input": "https://draft.test",
+    "nativeActions": [
+      {
+        "type": "save",
+        "paneSessionId": "round2_inputSave",
+        "draftSeq": 0,
+        "docVersion": 1
+      }
+    ]
+  },
+  "inputImagePaste": {
+    "focused": true,
+    "prevented": false,
+    "before": "[Before](https://old.test)\n",
+    "after": "[Before](https://old.test)\n",
+    "input": "https://draft.test",
+    "uploads": 0,
+    "drafts": 0
+  },
+  "inputImageDrop": {
+    "focused": true,
+    "prevented": false,
+    "before": "[Before](https://old.test)\n",
+    "after": "[Before](https://old.test)\n",
+    "input": "https://draft.test",
+    "uploads": 0,
+    "drafts": 0
+  },
+  "recoveryUx": {
+    "geometry": [
+      {
+        "width": 280,
+        "zoom": 1,
+        "rail": 48,
+        "toolbar": 42
+      },
+      {
+        "width": 280,
+        "zoom": 2,
+        "rail": 48,
+        "toolbar": 42.5
+      },
+      {
+        "width": 320,
+        "zoom": 1,
+        "rail": 48,
+        "toolbar": 42
+      },
+      {
+        "width": 320,
+        "zoom": 2,
+        "rail": 48,
+        "toolbar": 42.5
+      },
+      {
+        "width": 900,
+        "zoom": 1,
+        "rail": 48,
+        "toolbar": 42
+      },
+      {
+        "width": 900,
+        "zoom": 2,
+        "rail": 48,
+        "toolbar": 42.5
+      }
+    ],
+    "click": {
+      "trusted": true,
+      "busy": true
+    },
+    "notice": "Edits retained. Recover a copy before closing.",
+    "copyPreserved": true,
+    "pending": true
+  },
+  "failedRecoveryFallback": {
+    "source": "# Before\n",
+    "local": "# B LOCAL ONLYefore\n",
+    "localLength": 20,
+    "copyLength": 20,
+    "fullCopyExact": true,
+    "pending": true,
+    "failed": true,
+    "fallbackVisible": true,
+    "fallbackEnabled": false,
+    "copy": "# B LOCAL ONLYefore\n",
+    "copyReadonly": true,
+    "openTextSent": false,
+    "receiptEvidence": "in-memory fixture only",
+    "localAfterDispose": ""
+  },
+  "failedDeliveryFallback": {
+    "source": "# Before\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "local": "# B LOCAL ONLYefore\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "localLength": 1048522,
+    "copyLength": 1048522,
+    "fullCopyExact": true,
+    "pending": true,
+    "failed": true,
+    "fallbackVisible": true,
+    "fallbackEnabled": false,
+    "copy": "# B LOCAL ONLYefore\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "copyReadonly": true,
+    "openTextSent": false,
+    "receiptEvidence": "in-memory fixture only",
+    "localAfterDispose": ""
+  },
+  "startupRecoveryUi": {
+    "failed": true,
+    "recoveryHidden": true,
+    "noticeHidden": true,
+    "footerFallback": true
+  },
+  "lateAckRecoveryUi": {
+    "pending": false,
+    "recoveryHidden": true,
+    "noticeHidden": true,
+    "fallbackEnabled": true
+  }
+}

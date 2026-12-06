@@ -1,0 +1,6 @@
+{
+  "runId": "1e0a54ba-88dc-402b-b814-0d7cca2ff0d4",
+  "exitCode": 143,
+  "qualification": "incomplete, never counted as pass",
+  "recovery": "Exact retained actor2928329, its process group/children and owned private-browser profile processes were absent; all completed child results retained. Explicit recoverRun with confirmedActorsEnded=true archived the exact lease; subsequent run3cbd7120 completed and confirmed closure."
+}

@@ -17,6 +17,7 @@ def inputs():
  f=read(EPIC/'S004/qualification/t9/T9-FREEZE.json')
  names=set(q['sourceSha256'])|set(q['unchangedAuthoritySha256'])|set(q['frozenBuildInputs'])
  for k in ['product','fixturesAndCorpora','nativeFallbackTestTool','auditTool']:names.update(f[k])
+ for task in ['t4','t5']:names.update(read(EPIC/('S004/qualification/'+task+'/native-source-manifest.json'))['sources'])
  names.update(rel(p) for p in (ROOT/'vscode-plugin/src/panels').rglob('*') if p.is_file())
  names.update([rel(Path(__file__).resolve()),rel(HERE/'offline-selectors.json')])
  return {p:sha(ROOT/p) for p in sorted(names)}
@@ -33,7 +34,7 @@ def retain(stage,rid):
  for i,row in enumerate(r['results']):
   log=ROOT/row['log'];copy(log,'test-'+str(i)+'.tap.txt');text+=log.read_text()
  bindings=[]
- for pattern,report in [(r'Retained (?:floor|current) (?:authoring|native|lifecycle) evidence: (\S+)','S002-native-result.json'),(r'Retained (?:floor|current) Find edges: (\S+)','S003-find-edges-result.json'),(r'Retained (?:floor|current) scratch-(?:find|editor)-performance-host.ts: (\S+)','S003-performance-result.json'),(r'Retained native empty-list (?:current|floor) evidence: (\S+)','empty-list-qualification.json')]:
+ for pattern,report in [(r'Retained (?:floor|current) (?:authoring|native|lifecycle) evidence: (\S+)','S002-native-result.json'),(r'Retained (?:floor|current) Find edges: (\S+)','S003-find-edges-result.json'),(r'Retained (?:floor|current) scratch-(?:find|editor)-performance-host.ts: (\S+)','S003-performance-result.json'),(r'Retained native empty-list (?:current|floor) evidence: (\S+)','empty-list-qualification.json'),(r'Retained (?:current|floor) codec2/3 journal rollback evidence: (\S+)','journal-rollback-qualification.json')]:
   for root in re.findall(pattern,text):
    p=Path(root)/report
    if p.exists():
@@ -54,12 +55,12 @@ common={'INSRC_NATIVE_SAVED_TESTS':'1','INSRC_NATIVE_FIND_TESTS':'1','INSRC_NATI
 native=['src/panels/__tests__/scratch-list-native-live.test.ts','src/panels/__tests__/scratch-find-native-edges-live.test.ts','src/panels/__tests__/scratch-find-performance-live.test.ts']
 if stage=='offline':
  files=read(HERE/'offline-selectors.json')
- env.update({'INSRC_SCRATCH_PACKAGE_EVIDENCE':str(WORK/'package-final.json'),'INSRC_SCRATCH_VSIX_PATH':str(WORK/'current-final.vsix'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final'),'INSRC_SCRATCH_ROLLBACK_EVIDENCE':str(WORK/'rollback-final.json'),'INSRC_TYPING_PANEL_EVIDENCE':str(WORK/'typing-panel-final'),'INSRC_COMPACT_DATE_EVIDENCE':str(WORK/'date-ux-final')})
+ env.update({'INSRC_SCRATCH_PACKAGE_EVIDENCE':str(WORK/'package-final.json'),'INSRC_SCRATCH_VSIX_PATH':str(WORK/'current-final.vsix'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final'),'INSRC_SCRATCH_ROLLBACK_EVIDENCE':str(WORK/'rollback-final.json'),'INSRC_TYPING_PANEL_EVIDENCE':str(WORK/'typing-panel-final'),'INSRC_COMPACT_DATE_EVIDENCE':str(WORK/'date-ux-final'),'INSRC_RECOVERY_UX_EVIDENCE':str(ROOT/'docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/UX-recovery')})
 elif stage in ['current','floor']:
  env.update(common);env['INSRC_NATIVE_SAVED_TARGET']=stage;files=list(native)
  if stage=='current':
-  files+=['src/panels/__tests__/scratch-dated-creation-native.test.ts','src/panels/__tests__/scratch-dated-guard-native.test.ts','src/panels/__tests__/scratch-dated-rollback-native.test.ts','src/panels/__tests__/scratch-empty-list-native.test.ts']
-  env.update({'INSRC_NATIVE_EMPTY_LIST_TESTS':'1','INSRC_NATIVE_DATED_CREATION_TESTS':'1','INSRC_NATIVE_DATED_GUARD_TESTS':'1','INSRC_NATIVE_DATED_ROLLBACK_TESTS':'1','INSRC_DATED_CREATION_NATIVE_EVIDENCE':str(WORK/'creation-final.json'),'INSRC_DATED_GUARD_NATIVE_EVIDENCE':str(WORK/'guard-final.json'),'INSRC_DATED_ROLLBACK_NATIVE_EVIDENCE':str(WORK/'fallback-final.json'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final')})
+  files+=['src/panels/__tests__/scratch-dated-creation-native.test.ts','src/panels/__tests__/scratch-dated-guard-native.test.ts','src/panels/__tests__/scratch-dated-rollback-native.test.ts','src/panels/__tests__/scratch-empty-list-native.test.ts','src/panels/__tests__/scratch-empty-list-rollback-native.test.ts']
+  env.update({'INSRC_NATIVE_EMPTY_LIST_TESTS':'1','INSRC_NATIVE_EMPTY_LIST_ROLLBACK':'1','INSRC_SCRATCH_PACKAGE_EVIDENCE':str(WORK/'package-final.json'),'INSRC_NATIVE_DATED_CREATION_TESTS':'1','INSRC_NATIVE_DATED_GUARD_TESTS':'1','INSRC_NATIVE_DATED_ROLLBACK_TESTS':'1','INSRC_DATED_CREATION_NATIVE_EVIDENCE':str(WORK/'creation-final.json'),'INSRC_DATED_GUARD_NATIVE_EVIDENCE':str(WORK/'guard-final.json'),'INSRC_DATED_ROLLBACK_NATIVE_EVIDENCE':str(WORK/'fallback-final.json'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final')})
 else:raise SystemExit('Unknown qualification stage')
 before=set(RUNS.iterdir())
 print('Starting',stage,'via owned coordinator on frozen sources',flush=True)

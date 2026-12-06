@@ -20,8 +20,9 @@ for(const target of ['current','floor'] as const)test(`ScratchEmptyListRollback:
  const h=await nativeScratchRun('./scratch-empty-list-rollback-host.ts',{timeoutMs:150000});t.diagnostic('Retained '+target+' codec2/3 journal rollback evidence: '+h.root);
  const editor=join(h.root,'extension/out/scratch-editor/editor.js'),current=await readFile(editor),legacyPath=join(process.env['INSRC_SCRATCH_ROLLBACK_ASSETS']!,'legacy.js'),legacy=await readFile(legacyPath);
  const assetHashes=Object.fromEntries(await Promise.all(['scratch-editor/editor.js','scratch-editor/editor.css','scratch-editor/validator.js','scratch-editor/find-worker.js','scratch-validation-host-worker.js'].map(async p=>[p,await hash(join(h.root,'extension/out',p))])));
- const qualified=JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json',import.meta.url),'utf8'));
- for(const [p,v]of Object.entries(qualified.qualifiedBrowserAssets))assert.equal(assetHashes[p],v,p);
+ const packageEvidence=process.env['INSRC_SCRATCH_PACKAGE_EVIDENCE'];
+ const expectedAssets=packageEvidence?JSON.parse(await readFile(packageEvidence,'utf8')).assetHashes:JSON.parse(await readFile(new URL('../../../../docs/epics/linked-scratchpads-vs-code-E202611162846f076/S003/qualification/T10-CONSOLIDATED-QUALIFICATION.json',import.meta.url),'utf8')).qualifiedBrowserAssets;
+ for(const [p,v]of Object.entries(expectedAssets))assert.equal(assetHashes[p],v,p);
  let display:Awaited<ReturnType<typeof startNativeScratchDisplay>>|undefined,error:unknown;const results:any[]=[];
  try{
   display=await startNativeScratchDisplay(h.root);

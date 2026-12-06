@@ -68,6 +68,9 @@ export class ScratchEditorPane {
   private readonly fallback: HTMLButtonElement;
   private readonly recoveryMarkdown: HTMLButtonElement;
   private readonly recoveryPlain: HTMLButtonElement;
+  private readonly recoveryActions: HTMLElement;
+  private readonly recoveryNotice: HTMLElement;
+  private retainingDraft = false;
   private recoveryTransfer: {requestId:string;assembly:ScratchRecoveryAssembly;timer:ReturnType<typeof setTimeout>;compiler?:ScratchCompileClient|undefined;cancelled:boolean}|undefined;
   private localRecovery: ScratchCompileClient | undefined;
   private readonly send: HTMLButtonElement;
@@ -151,17 +154,26 @@ export class ScratchEditorPane {
       this.switchRequestId=crypto.randomUUID();this.switching=true;this.setLocked(this.locked);this.hideSend();
       this.post({ type: 'open-text', paneSessionId: options.paneSessionId, requestId:this.switchRequestId });
     });
-    this.fallback.hidden = true; actions.append(this.fallback);
+    setScratchIcon(this.fallback, 'textEditor'); this.fallback.hidden = true;
     this.recoveryMarkdown=this.button('Reconstruct pending Markdown for copying','Recover Markdown',()=>{void this.recoverLocalDraft('markdown');});
     this.recoveryPlain=this.button('Reconstruct pending plain text for copying','Recover plain text',()=>{void this.recoverLocalDraft('plain-text');});
-    this.recoveryMarkdown.hidden=true;this.recoveryPlain.hidden=true;actions.append(this.recoveryMarkdown,this.recoveryPlain);
+    setScratchIcon(this.recoveryMarkdown, 'recoverMarkdown'); setScratchIcon(this.recoveryPlain, 'recoverText');
+    this.recoveryMarkdown.hidden=true;this.recoveryPlain.hidden=true;
+    this.recoveryActions=document.createElement('div');this.recoveryActions.className='scratch-recovery-actions';this.recoveryActions.hidden=true;
+    this.recoveryActions.setAttribute('role','group');this.recoveryActions.setAttribute('aria-label','Recovery actions');
+    this.recoveryNotice=document.createElement('p');this.recoveryNotice.className='scratch-recovery-notice';this.recoveryNotice.hidden=true;
+    this.recoveryNotice.id=`${options.paneSessionId}_recovery_notice`;
+    this.recoveryActions.setAttribute('aria-describedby',this.recoveryNotice.id);
+    this.recoveryActions.append(this.fallback,this.recoveryMarkdown,this.recoveryPlain);
     this.status = document.createElement('p'); this.status.className = 'scratch-status'; this.status.setAttribute('role', 'status');
     this.dayStatus = document.createElement('p'); this.dayStatus.className = 'scratch-day-status'; this.dayStatus.setAttribute('role', 'status'); this.dayStatus.hidden = true;
     this.scrollport = document.createElement('section'); this.scrollport.className = 'scratch-content';
     this.editorRoot = document.createElement('section'); this.editorRoot.className = 'scratch-document';
     this.messages = document.createElement('footer'); this.messages.className = 'scratch-message-rail'; this.messages.tabIndex = 0;
     this.messages.setAttribute('role', 'region'); this.messages.setAttribute('aria-label', 'Editor messages');
-    this.messages.append(this.status, this.dayStatus);
+    const messageContent=document.createElement('div');messageContent.className='scratch-message-content';
+    messageContent.append(this.recoveryNotice,this.status,this.dayStatus);
+    this.messages.append(messageContent,this.recoveryActions);
     this.retainedSelection = document.createElement('textarea');
     this.retainedSelection.readOnly = true; this.retainedSelection.hidden = true;
     this.retainedSelection.className = 'scratch-retained-selection';
@@ -259,7 +271,7 @@ export class ScratchEditorPane {
     this.toggle.disabled = true;
   }
   private clearActionFailure(): void { this.actionFailure = false; this.status.textContent = ''; this.status.setAttribute('role','status'); }
-  private actionError(message: string): void { this.actionFailure = true; this.status.textContent = message; this.status.setAttribute('role','alert'); }
+  private actionError(message: string): void { this.actionFailure = true; this.status.textContent = message; this.status.setAttribute('role','alert'); this.syncRecoveryControls(); }
   private cancelLock(message: string): void {
     const pending = this.lockTransition; if (!pending || pending.cancelled) return;
     clearTimeout(pending.timer); pending.cancelled = true;
@@ -359,18 +371,31 @@ export class ScratchEditorPane {
     this.failed = true; this.fallback.hidden = false; this.toggle.disabled = true;
     this.status.textContent = message; this.status.setAttribute('role', 'alert'); this.setLocked(this.locked); this.hideSend();
     if (this.state?.hasPending) this.preserveUnappliedDraft();
+    else this.syncRecoveryControls();
+  }
+  private syncRecoveryControls(): void {
+    const pending=!!this.state?.hasPending, wasVisible=!this.recoveryNotice.hidden;
+    if(!pending)this.retainingDraft=false;
+    const retained=pending&&this.retainingDraft, journal=retained&&!!this.state?.journalHeader;
+    this.recoveryMarkdown.hidden=!journal;this.recoveryPlain.hidden=!journal;
+    this.recoveryMarkdown.disabled=!!this.localRecovery;this.recoveryPlain.disabled=!!this.localRecovery;
+    this.recoveryActions.setAttribute('aria-busy',String(!!this.localRecovery));
+    this.fallback.disabled=pending||this.switching;
+    this.fallback.title=pending?'Text editor unavailable while edits are unconfirmed; recover a copy first.':'Open this file in the text editor';
+    this.recoveryNotice.hidden=!retained;
+    this.recoveryNotice.textContent=retained?(journal?'Edits retained. Recover a copy before closing.':'Unapplied text retained above. Copy it before closing.'):'';
+    this.recoveryActions.hidden=this.fallback.hidden&&!journal;
+    if(retained&&!wasVisible)this.messages.scrollTop=0;
   }
   private preserveUnappliedDraft(): void {
     if (!this.state?.hasPending) return;
+    this.retainingDraft=true;
     if(this.state.journalHeader){
-      this.retainedDraft.value='';this.retainedDraft.hidden=true;
-      this.recoveryMarkdown.hidden=false;this.recoveryPlain.hidden=false;
-      this.fallback.disabled=true;
-      this.status.textContent+=' Pending edits are retained. Choose a recovery copy before closing this pane.';return;
+      // An already reconstructed copy remains available through later errors.
+      this.syncRecoveryControls();return;
     }
     this.retainedDraft.value = this.state.compiledMarkdown ?? ''; this.retainedDraft.hidden = false;
-    this.fallback.disabled = true;
-    this.status.textContent += ' Unapplied Markdown is shown below for copying. Keep this pane open; switching editors is blocked while this draft is unconfirmed.';
+    this.syncRecoveryControls();
   }
   private trustedCompiler(): ScratchCompileClient {
     const trusted=JSON.parse(document.head.querySelector('#scratch-validator-source')?.textContent??'null') as unknown;
@@ -422,13 +447,14 @@ export class ScratchEditorPane {
     this.recoveryMarkdown.disabled=true;this.recoveryPlain.disabled=true;
     try{
       compiler=this.trustedCompiler();this.localRecovery=compiler;
+      this.syncRecoveryControls();
       await compiler.ready;await compiler.begin(record.header,{recoveryOnly:true});for(const frame of record.frames)await compiler.mirror(frame);
       const copy=await compiler.recover(checkpoint,format);
       if(this.disposed||this.state!==state||state.draftSeq!==checkpoint.draftSeq||state.pendingDoc!==document)throw new Error('Pending text changed; retry the recovery copy.');
       this.retainedDraft.value=copy.text;this.retainedDraft.hidden=false;
       this.status.textContent='Pending recovery copy is shown below. The source file and recorded edits are unchanged.';
     }catch(error){if(!this.disposed)this.actionError(error instanceof Error?error.message:'Recovery copy failed; journal retained.');}
-    finally{compiler?.dispose();if(this.localRecovery===compiler)this.localRecovery=undefined;this.recoveryMarkdown.disabled=false;this.recoveryPlain.disabled=false;}
+    finally{compiler?.dispose();if(this.localRecovery===compiler)this.localRecovery=undefined;this.syncRecoveryControls();}
   }
   private async receiveJournalRecovery(packet:Extract<ScratchRecoveryPacket,{type:'journal-recovery-input'}>):Promise<void>{
     if(packet.action==='begin'){
@@ -537,7 +563,7 @@ export class ScratchEditorPane {
     if (result.replace !== undefined) { this.sourceEpoch++; this.datedView.documentReplaced(); }
     // An exact late acknowledgement may make same-file fallback safe. A
     // receipt alone never does: it is not confirmation of native application.
-    this.fallback.disabled = this.state.hasPending;
+    this.syncRecoveryControls();
     let adopted = false;
     if (msg.type === 'apply-ack' && this.candidateProof && msg.draftSeq === this.candidateProof.identity.draftSeq && msg.editId === this.candidateProof.identity.editId && !result.conflict &&
       this.state.snapshot.version === msg.version && this.state.snapshot.digest === msg.digest && this.state.snapshot.markdown === msg.markdown) {
@@ -582,7 +608,7 @@ export class ScratchEditorPane {
     if (msg.type === 'action-error') { if(this.switching&&msg.requestId===this.switchRequestId){this.switching=false;this.switchRequestId=undefined;this.setLocked(this.locked);}this.actionError(msg.message); return; }
     if (msg.type === 'recovery') {
       // No automatic replay. Host will offer explicit recovery choices (t7).
-      this.status.textContent = 'A pending draft is available for recovery. Original file is unchanged.'; this.fallback.hidden = false; return;
+      this.status.textContent = 'A pending draft is available for recovery. Original file is unchanged.'; this.fallback.hidden = false; this.syncRecoveryControls(); return;
     }
     if (result.replace !== undefined && this.crepe) {
       this.hideSend();

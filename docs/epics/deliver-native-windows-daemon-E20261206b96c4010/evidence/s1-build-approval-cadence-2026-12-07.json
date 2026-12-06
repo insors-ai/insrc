@@ -1,0 +1,8 @@
+{
+  "source": "User instruction in chat, 2026-12-07",
+  "instruction": "build record is expected to be approved only after the entire story is built.",
+  "application": "Continue approved S1 tasks with per-task registered validation; retain cumulative BUILD as draft until all Story work and validation are complete, then present and obtain explicit human approval.",
+  "lifecycleWritesPerformed": false,
+  "knownPresentationFailures": "Historical evidence only; not a per-task continuation block.",
+  "approvedDesignAndPlanUnchanged": true
+}

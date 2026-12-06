@@ -175,7 +175,7 @@ static int apfs_batch_unlink(const struct apfs_scope *scope, int client, const s
 }
 
 static int apfs_run_batch(struct apfs_scope *scope, char **argv, int client) {
- if (!INSRC_MANAGED_TEMP_APFS_FIXTURE || strcmp(argv[3], scope->uuid)) return MUTATION_DISABLED;
+ if ((!INSRC_MANAGED_TEMP_APFS_FIXTURE && !scope->qualified) || strcmp(argv[3], scope->uuid)) return MUTATION_DISABLED;
  uint64_t device, inode, mount, target_inode;
  int64_t change;
  const char *target = argv[7], *quarantine = argv[8], *digest = argv[9];
@@ -264,7 +264,7 @@ done:
 }
 
 static int apfs_settle_batch(struct apfs_scope *scope, const char *digest) {
- if (!INSRC_MANAGED_TEMP_APFS_FIXTURE || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 7;
+ if ((!INSRC_MANAGED_TEMP_APFS_FIXTURE && !scope->qualified) || strlen(digest) != 64 || strspn(digest, "0123456789abcdef") != 64) return 7;
  char contents[APFS_SEAL_LIMIT], quarantine[64], progress[160], receipt[160], saved[128], removed[96];
  int prior = apfs_root_record(scope->durable, scope->seal, contents, sizeof(contents));
  if (!prior) return 0;

@@ -21,7 +21,7 @@ struct apfs_scope {
  const char *source, *writer, *state;
  uid_t uid;
  gid_t gid;
- int control, durable, lock, sealed, writer_control;
+ int control, durable, lock, sealed, writer_control, deployment_image, qualified;
  unsigned pause;
  uint64_t inode, writer_inode, control_inode;
  char uuid[37], writer_uuid[37], control_uuid[37];
@@ -185,6 +185,8 @@ static int apfs_tool(char *const args[]) {
  }
 }
 
+#include "darwin-deployment.h"
+
 static int apfs_mounted(const char *path, const char *source) {
  struct statfs view;
  return statfs(path, &view) == 0 && !strcmp(view.f_mntonname, path) && !strcmp(view.f_mntfromname, source);
@@ -273,10 +275,10 @@ static int apfs_scope_volume(const struct apfs_scope *scope, const char *path) {
 static int apfs_move(const struct apfs_scope *scope, int private_view) {
  const char *from = private_view ? scope->writer : scope->actor;
  const char *to = private_view ? scope->actor : scope->writer;
- if (!apfs_scope_volume(scope, from) || !apfs_writer_guard(scope)) return 0;
+ if (!apfs_deployment_live(scope) || !apfs_scope_volume(scope, from) || !apfs_writer_guard(scope)) return 0;
  char *unmount[] = { "/sbin/umount", (char *)from, NULL };
  if (!apfs_tool(unmount)) return 0;
- if (!apfs_writer_guard(scope)) return 0;
+ if (!apfs_deployment_live(scope) || !apfs_writer_guard(scope)) return 0;
  char *mount[] = { "/sbin/mount_apfs", "-o", "owners,nobrowse,nodev,nosuid", (char *)scope->source, (char *)to, NULL };
  return apfs_tool(mount) && apfs_scope_volume(scope, to) && apfs_writer_guard(scope);
 }
@@ -296,7 +298,7 @@ static int apfs_seal_state(struct apfs_scope *scope) {
 
 static int apfs_scope_live(const struct apfs_scope *scope) {
  const char *active = scope->sealed ? scope->actor : scope->writer;
- return apfs_scope_volume(scope, active) && apfs_writer_guard(scope);
+ return apfs_deployment_live(scope) && apfs_scope_volume(scope, active) && apfs_writer_guard(scope);
 }
 
 #include "darwin-batch.h"
@@ -316,9 +318,8 @@ static int apfs_observe(struct apfs_scope *scope, int argc, char **argv, int cli
  if (argc == 5 && !strcmp(argv[1], "settle-apfs") && !strcmp(argv[3], scope->state)) return apfs_settle_batch(scope, argv[4]);
  if (argc == 4 && !strcmp(argv[1], "drain-apfs") && !strcmp(argv[3], scope->state)) return 0;
  if (argc == 4 && !strcmp(argv[1], "scope-apfs") && !strcmp(argv[3], scope->state)) {
-  /* Qualification remains false until the payload actor and recovery exist. */
   int durable_seal = apfs_seal_state(scope);
-  if (durable_seal < 0 || printf("SCOPE1 %d 0\n", durable_seal || scope->sealed) < 0) return 7;
+  if (durable_seal < 0 || printf("SCOPE1 %d %d\n", durable_seal || scope->sealed, scope->qualified) < 0) return 7;
   return probe(active, 1);
  }
  if (argc == 3 && (!strcmp(argv[1], "probe-apfs") || !strcmp(argv[1], "inspect-apfs"))) return probe(active, 1);
@@ -513,9 +514,6 @@ static int apfs_write_config(struct apfs_scope *scope) {
 
 static int serve_apfs(const char *source, const char *uuid_text, const char *writer, const char *state,
  const char *uid_text, const char *gid_text) {
- /* No deployment is qualified yet. Only the separately compiled disposable
-  * fixture may provision mounts or exercise the non-destructive handoff. */
- if (!INSRC_MANAGED_TEMP_APFS_FIXTURE) return MUTATION_DISABLED;
  uint64_t uid, gid;
  uuid_t uuid;
  const char *key = strrchr(writer, '/');
@@ -526,7 +524,7 @@ static int serve_apfs(const char *source, const char *uuid_text, const char *wri
   || !realpath(writer, canonical) || strcmp(writer, canonical) || !realpath(state, canonical) || strcmp(state, canonical)
   || !strncmp(state, writer, strlen(writer)) || !strncmp(writer, state, strlen(state))) return 7;
  struct apfs_scope scope = { .source = source, .writer = writer, .state = state, .uid = (uid_t)uid, .gid = (gid_t)gid,
-  .control = -1, .durable = -1, .lock = -1, .writer_control = -1 };
+  .control = -1, .durable = -1, .lock = -1, .writer_control = -1, .deployment_image = -1 };
  uuid_unparse_lower(uuid, scope.uuid);
  strcpy(scope.key, key);
  scope.control = open(state, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
@@ -547,6 +545,7 @@ static int serve_apfs(const char *source, const char *uuid_text, const char *wri
  struct stat lock;
  if (scope.lock < 0 || fstat(scope.lock, &lock) < 0 || !S_ISREG(lock.st_mode) || lock.st_uid != 0
   || (lock.st_mode & 077) || lock.st_nlink != 1 || flock(scope.lock, LOCK_EX | LOCK_NB) < 0) APFS_REFUSE;
+ if (!INSRC_MANAGED_TEMP_APFS_FIXTURE && !apfs_admit_deployment(&scope)) APFS_REFUSE;
  int existing = 0;
  if (!apfs_configure(&scope, &existing)) APFS_REFUSE;
  int sealed = apfs_seal_state(&scope);
@@ -618,6 +617,7 @@ refused:
  if (scope.durable >= 0) close(scope.durable);
  if (scope.control >= 0) close(scope.control);
  if (scope.writer_control >= 0) close(scope.writer_control);
+ if (scope.deployment_image >= 0) close(scope.deployment_image);
  /* Preserve mounted views and durable records on every ambiguous failure. */
  return 7;
 }

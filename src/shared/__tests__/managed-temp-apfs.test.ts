@@ -13,8 +13,10 @@ test('APFS broker frames distinguish sealed observations from destructive qualif
   const publicWire = wire.replace('/private/scope', path);
   assert.equal(parseManagedApfsScope('SCOPE1 0 0\n' + publicWire, path, 501).mutationQualified, false);
   assert.equal(parseManagedApfsScope('SCOPE1 1 0\n' + publicWire, path, 501).sealed, true);
+  assert.equal(parseManagedApfsScope('SCOPE1 0 1\n' + publicWire, path, 501).mutationQualified, true);
   const privateWire = wire.replace('/private/scope', '/private/var/run/insrc/private/501-' + 'a'.repeat(64));
   assert.equal(parseManagedApfsScope('SCOPE1 1 0\n' + privateWire, path, 501).sealed, true);
+  assert.equal(parseManagedApfsScope('SCOPE1 1 1\n' + privateWire, path, 501).mutationQualified, true);
   for (const frame of ['SCOPE1 0 0\n' + privateWire, 'SCOPE1 2 0\n' + publicWire,
     'SCOPE1 1 0\n' + wire, 'SCOPE1 1 0\n' + privateWire.replace('/501-', '/502-')]) {
     assert.throws(() => parseManagedApfsScope(frame, path, 501));

@@ -24,7 +24,7 @@ try {
 		chmodSync(temporaryObserver, 0o755);
 		renameSync(temporaryObserver, observer);
 		execFileSync(process.env['CC'] || 'cc', ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
-			join(root, 'src/native/managed-temp-removal/darwin.c'), '-o', temporaryTempRemoval], { stdio: 'pipe', timeout: 60_000 });
+			join(root, 'src/native/managed-temp-removal/darwin.c'), '-o', temporaryTempRemoval, '-framework', 'CoreFoundation'], { stdio: 'pipe', timeout: 60_000 });
 		chmodSync(temporaryTempRemoval, 0o755);
 		renameSync(temporaryTempRemoval, tempRemoval);
 	}

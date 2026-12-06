@@ -81,6 +81,8 @@ export class ManagedTempRemoval {
 
   async available(scope: ManagedTempScope, identity: Candidate['rootIdentity'], mount: string): Promise<boolean> {
     if (process.platform === 'darwin') {
+      // The APFS deployment record qualifies this exact Node/runtime pair.
+      if (!this.#apfsFixture && process.versions.node !== '22.22.1') return false;
       try {
         const view = await readManagedApfsScope(scope.root, this.#directory);
         return (this.#apfsFixture || view.mutationQualified) && view.device === identity.device && view.inode === identity.inode && view.mount === mount;
@@ -101,13 +103,16 @@ export class ManagedTempRemoval {
   }
 
   async priorActorDrained(): Promise<boolean> {
-    if (process.platform === 'darwin' && this.#apfsFixture) {
+    if (process.platform === 'darwin') {
+      if (!this.#apfsFixture && process.versions.node !== '22.22.1') return false;
       try {
         const catalog = await this.authority.listScopes();
         if (catalog.faults.length) return false;
+        if (!this.#apfsFixture && !catalog.dedicatedApfs?.length) return false;
         for (const binding of catalog.dedicatedApfs ?? []) {
           const scope = catalog.scopes.find(scope => (scope.kind === 'project' ? scope.projectKey : scope.scopeKey) === binding.scopeKey);
           if (!scope) return false;
+          if (!this.#apfsFixture && !(await readManagedApfsScope(scope.root, this.#directory)).mutationQualified) return false;
           await execute(this.#binary, ['drain-apfs', scope.root, this.#directory], { env: {}, timeout: 30_000, maxBuffer: 1024 });
         }
         return true;
@@ -265,7 +270,7 @@ export class ManagedTempRemoval {
   }
 
   async recover(claim: ManagedTempCleanupClaim, priorNativeDrained: boolean): Promise<TempRemovalResult> {
-    if (process.platform !== 'linux' && !(process.platform === 'darwin' && this.#apfsFixture)) {
+    if (process.platform !== 'linux' && process.platform !== 'darwin') {
       return { kind: 'blocked', reason: 'Managed temp native removal is disabled on this OS' };
     }
     let batch = false;

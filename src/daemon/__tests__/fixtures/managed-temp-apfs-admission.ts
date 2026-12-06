@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initializeManagedTempAuthority, openManagedTempAuthority } from '../../../shared/managed-temp-authority.js';
-import { readManagedApfsScope, readManagedApfsTarget, readManagedApfsTree } from '../../../shared/managed-temp-apfs.js';
+import { readManagedApfsScope, readManagedApfsTarget, readManagedApfsTree, sampleManagedApfsCapacity } from '../../../shared/managed-temp-apfs.js';
 import { currentManagedTempOwner, ManagedTempOwnership, TempBusyError } from '../../../shared/managed-temp-ownership.js';
 import type { ManagedTempCleanupClaim, ProvenAbsentObservation, RegisteredObservation } from '../../../shared/managed-temp-ownership.js';
 import { ManagedTempRemoval } from '../../managed-temp-removal.js';
@@ -18,6 +18,8 @@ import { scanManagedTempSubtree, trackManagedTempStability } from '../../managed
 const fixture = process.argv[2], mode = process.argv[3];
 assert.ok(fixture && mode);
 const state = join(fixture, 'state');
+const production = process.env['INSRC_APFS_DEPLOYMENT'] === '1';
+const removalOptions = production ? {} : { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true };
 const authority = mode === 'prepare'
   ? await initializeManagedTempAuthority(join(fixture, 'payload-base'), state)
   : await openManagedTempAuthority(state);
@@ -25,8 +27,18 @@ const scope = await authority.resolve(join(fixture, 'project'));
 const storage = new ManagedTempOwnership(authority, { leaseMs: 60_000 });
 if (mode === 'prepare') {
   process.stdout.write(scope.root + '\n');
+} else if (mode.startsWith('pressure-')) {
+  assert.equal(production, true);
+  const view = await readManagedApfsScope(scope.root, state);
+  assert.equal(view.mutationQualified, true);
+  const capacity = await sampleManagedApfsCapacity(scope.root, view);
+  const sample = await sampleManagedTempVolume(scope, view);
+  assert.equal(sample.mode, mode === 'pressure-normal' ? 'normal' : 'pressure');
+  if (mode !== 'pressure-normal') assert.equal(capacity.pressureBasis, mode.slice('pressure-'.length));
+  process.stdout.write(JSON.stringify({ phase: mode, sample, binding: view.binding, capacity },
+    (_key, value: unknown) => typeof value === 'bigint' ? String(value) : value) + '\n');
 } else if (mode.startsWith('fault-')) {
-  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  const removal = new ManagedTempRemoval(authority, removalOptions);
   const proofProtocol = JSON.parse(await readFile(join(state, 'fault-protocol.json'), 'utf8')) === true;
   if (mode === 'fault-prepare') {
     const owner = currentManagedTempOwner();
@@ -83,7 +95,7 @@ if (mode === 'prepare') {
 } else if (mode === 'admit') {
   const view = await readManagedApfsScope(scope.root, state);
   assert.equal(view.sealed, false);
-  assert.equal(view.mutationQualified, false);
+  assert.equal(view.mutationQualified, production);
   assert.equal(view.binding.quota, '64000000');
   await assert.rejects(storage.provisionDedicatedApfs(scope, { ...view.binding, quota: '64000001' }));
   await assert.rejects(storage.provisionDedicatedApfs(scope, { ...view.binding, containerUuid: randomUUID() }));
@@ -124,15 +136,15 @@ if (mode === 'prepare') {
   assert.deepEqual(await storage.listCleanupClaims(scope), claims);
   assert.equal((await storage.observe(scope, '.fseventsd')).kind, 'uncertain');
   const removal = new ManagedTempRemoval(authority);
-  assert.equal(await removal.available(scope, view, view.mount), false);
-  assert.equal(await removal.priorActorDrained(), false);
+  assert.equal(await removal.available(scope, view, view.mount), production);
+  assert.equal(await removal.priorActorDrained(), production);
   assert.equal((await sampleManagedTempVolume(scope, view)).mode, 'normal');
-  process.stdout.write('PASS: APFS v5 admission binds quota/container and preserves a durable claim without enabling removal\n');
+  process.stdout.write(`PASS: APFS v5 admission binds quota/container and preserves a durable claim ${production ? 'for qualified default removal' : 'without enabling removal'}\n`);
 } else if (mode === 'sealed' || mode === 'thawed') {
   const saved = JSON.parse(await readFile(join(state, 'admission-claim.json'), 'utf8')) as ManagedTempCleanupClaim;
   const view = await readManagedApfsScope(scope.root, state);
   assert.equal(view.sealed, mode === 'sealed');
-  assert.equal(view.mutationQualified, false);
+  assert.equal(view.mutationQualified, production);
   assert.deepEqual(await storage.listCleanupClaims(scope), [saved]);
   const catalog = await authority.listScopes();
   assert.deepEqual(catalog.faults, []);
@@ -150,7 +162,7 @@ if (mode === 'prepare') {
   }
   process.stdout.write(`PASS: APFS ${mode} authority reopens the original claim and observes its verified volume\n`);
 } else if (mode === 'unregistered') {
-  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  const removal = new ManagedTempRemoval(authority, removalOptions);
   const target = 'unregistered/候補/é-directory';
   await mkdir(join(scope.root, target), { recursive: true, mode: 0o700 });
   const outside = join(scope.root, 'unregistered/候補/outside');
@@ -210,7 +222,7 @@ if (mode === 'prepare') {
   const stage = mode.slice('retirement-create-'.length);
   assert.ok(['prepare', 'prepared', 'unlink', 'sync'].includes(stage));
   let hit = false;
-  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true,
+  const removal = new ManagedTempRemoval(authority, { ...removalOptions,
     retirementBoundary: observed => { if (!hit && observed === stage) { hit = true; throw new Error(`native retirement interruption ${stage}`); } } });
   const owner = currentManagedTempOwner();
   const lease = await storage.allocate(scope, 'cache', owner);
@@ -234,7 +246,7 @@ if (mode === 'prepare') {
     const child = spawnSync(process.execPath, [process.argv[1]!, fixture, `retirement-create-${stage}`],
       { env: environment, encoding: 'utf8', timeout: 60_000, maxBuffer: 1024 * 1024 });
     assert.equal(child.status, 0, child.stdout + child.stderr);
-    const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+    const removal = new ManagedTempRemoval(authority, removalOptions);
     const claims = await storage.listCleanupClaims(scope);
     if (stage === 'prepare' || stage === 'prepared') {
       assert.equal(claims.length, 1);
@@ -250,7 +262,7 @@ if (mode === 'prepare') {
     process.stdout.write(`PASS: native APFS ${stage} retirement interruption recovers after worker exit\n`);
   }
 } else if (mode === 'sweep') {
-  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  const removal = new ManagedTempRemoval(authority, removalOptions);
   const owner = currentManagedTempOwner();
   const lease = await storage.allocate(scope, 'cache', owner);
   await writeFile(join(lease.entry.path, 'ordinary'), 'ordinary registered cache');
@@ -266,7 +278,7 @@ if (mode === 'prepare') {
   process.stdout.write('PASS: ordinary APFS sweep removes an expired registered cache and retires its seal in the same pass\n');
 } else if (mode === 'recover') {
   const saved = JSON.parse(await readFile(join(state, 'admission-claim.json'), 'utf8')) as ManagedTempCleanupClaim;
-  const removal = new ManagedTempRemoval(authority, { binary: join(fixture, 'out/bin/insrc-managed-temp-removal'), apfsFixture: true });
+  const removal = new ManagedTempRemoval(authority, removalOptions);
   assert.equal(await removal.priorActorDrained(), true);
   assert.equal((await removal.recover(saved, true)).kind, 'removed');
   assert.deepEqual(await removal.storage.listCleanupClaims(scope), []);
@@ -285,5 +297,11 @@ if (mode === 'prepare') {
   await assert.rejects(storage.listCleanupClaims(scope));
   await assert.rejects(storage.allocate(scope, 'scratch', currentManagedTempOwner()));
   assert.ok(await readFile(join(state, 'admission-claim.json'), 'utf8'));
+  if (production) {
+    const removal = new ManagedTempRemoval(authority);
+    assert.equal(await removal.priorActorDrained(), false);
+    const saved = JSON.parse(await readFile(join(state, 'admission-claim.json'), 'utf8')) as ManagedTempCleanupClaim;
+    assert.equal((await removal.recover(saved, true)).kind, 'unresolved');
+  }
   process.stdout.write('PASS: unavailable or substituted APFS authority retains its claim and refuses writers\n');
 }

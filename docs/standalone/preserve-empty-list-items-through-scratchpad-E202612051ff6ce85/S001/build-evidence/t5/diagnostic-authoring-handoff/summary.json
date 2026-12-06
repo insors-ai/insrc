@@ -1,0 +1,13 @@
+{
+  "runId": "de6eb18a-d567-4ddc-83e3-14a57c93eba7",
+  "passed": true,
+  "version": "1.141.0",
+  "retainedRoot": "/tmp/insrc-scratch-host-mXgBqO",
+  "cleanBrowseDelete": {
+    "allMatchingGroupsClosed": true,
+    "unrelatedTabRetained": true,
+    "browseAndMenuRefreshed": true,
+    "finalUiActionCompleted": true
+  },
+  "purpose": "Diagnostic only: authoring filter excludes two scenarios. Not substituted for complete qualification."
+}

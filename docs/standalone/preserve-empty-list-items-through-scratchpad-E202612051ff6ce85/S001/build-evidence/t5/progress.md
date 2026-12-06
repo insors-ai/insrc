@@ -1,0 +1,7 @@
+# Task 5 qualification progress
+
+The first two full offline cohorts retained the original 4 ms dated-projection failure. The admitted task fixed redundant discovery after decisive opt-in, retaining complete second-pass validation and the original bounds. The third frozen cohort passed all 414 tests in 95 files, with no failures or skips. Its current native cohort also passed all 10 cases in seven files.
+
+The third minimum-version cohort passed native actions, all 15 lifecycle roles, Find edges and unchanged full-bound performance. Authoring failed opening the next note after clean Browse deletion: its renderer had initialized but Browse remained active. The fixture observed unlink/list refresh, which occur before the deletion action final response, and then started the next sequential scenario. The fixture now awaits the real final `Note deleted.` UI acknowledgement. The focused floor authoring diagnostic de6eb18a-d567-4ddc-83e3-14a57c93eba7 passes, including the final action assertion and the complete authoring/Find checks. This establishes the corrected sequencing; it does not claim an independently proved production focus defect. No production behavior or timeout was changed for this failure.
+
+All previous freezes and result summaries are retained in history, with original raw evidence. Because the driver changed, a new freeze and complete offline/current/floor cohorts are required before publishing active qualification records. The focused diagnostic is not counted as a full cohort.

@@ -58,6 +58,13 @@ test('item replay deduplicates candidates without suppressing independent prose'
   const bounded = await run('codex', Array.from({ length: 80 }, (_, i) => assistant('codex', 'same\n', 'm' + i)));
   assert.equal(bounded.events.filter(e => e.kind === 'qa-diagnostic' && e.code === 'source-limit').length, 1);
   assert.equal(prose(bounded.events), 'same\n'.repeat(80));
+  const noNewlines = await run('codex', Array.from({ length: 65 }, (_, i) => assistant('codex', '`', 'm' + i)));
+  assert.equal(prose(noNewlines.events), '`'.repeat(65));
+  assert.equal(noNewlines.events.filter(e => e.kind === 'qa-diagnostic' && e.code === 'source-limit').length, 1);
+  const bufferedLegacy = await run('codex', [assistant('codex', '```insrc:select\n', 'first'),
+    ...Array.from({ length: 63 }, (_, i) => assistant('codex', ' ', 'm' + i)), assistant('codex', '{}\n```', 'limit')]);
+  assert.equal(prose(bufferedLegacy.events), '```insrc:select\n' + ' '.repeat(63) + '{}\n```');
+  assert.equal(bufferedLegacy.events.some(e => e.kind === 'selection-request'), false);
 });
 
 test('authoring instructions remain opt-in and never reinterpret tool or permission output', async () => {

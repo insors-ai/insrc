@@ -669,8 +669,16 @@ function emitAssistantText(turnId: string, raw: string, state: TurnState, itemId
   if (itemId !== undefined) {
     let item = qa.items.get(itemId);
     if (!item && qa.items.size >= 64) {
+      // Preserve pending prose before disabling interpretation. Do not promote a candidate
+      // merely because this budget boundary looks like EOF, or re-scan rejected text as legacy actions.
+      const pending: TurnEvent[] = state.selectionBuffer ? [{ kind: 'assistant-delta', turnId, text: state.selectionBuffer }] : [];
+      delete state.selectionBuffer;
+      for (const event of qa.decoder.finish()) {
+        if (event.kind === 'text') pending.push({ kind: 'assistant-delta', turnId, text: event.text });
+        else if (event.kind === 'diagnostic') pending.push({ ...event, kind: 'qa-diagnostic', turnId });
+      }
       qa.blocked = true;
-      return [{ kind: 'qa-diagnostic', turnId, code: 'source-limit', message: 'Q&A assistant source bookkeeping limit reached.' }, ...(raw ? [{ kind: 'assistant-delta' as const, turnId, text: raw }] : [])];
+      return [...pending, { kind: 'qa-diagnostic', turnId, code: 'source-limit', message: 'Q&A assistant source bookkeeping limit reached.' }, ...(raw ? [{ kind: 'assistant-delta' as const, turnId, text: raw }] : [])];
     }
     item ??= { seen: 0, completed: false };
     if (mode === 'snapshot') {

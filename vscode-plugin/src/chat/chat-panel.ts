@@ -2148,6 +2148,18 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     let shown: PresentedTurn | undefined;
     rt.turns.follow(s, {
       onEvent: (ev) => {
+        const cp = s.observerCheckpoint, live = s.liveTurn;
+        const terminal = ev.kind === 'done' || ev.kind === 'error' && ev.observationFailure !== true;
+        const alreadyStored = terminal && live?.decoder?.qaMode !== undefined && cp?.turnId === ev.turnId && cp.sawTerminal === true && cp.rewound !== true &&
+          Number.isSafeInteger(cp.transcriptLen) && cp.transcriptLen! > 0 && cp.transcriptLen! <= s.transcript.length &&
+          live.cursor.turnId === cp.turnId && live.cursor.generation === cp.generation && live.cursor.offset === cp.offset;
+        if (alreadyStored) {
+          // The adapter verified this terminal in the source prefix and waited for departure.
+          // It is already in the restored transcript; finish its permission batch without
+          // appending or rendering a second terminal row.
+          rt.approvals.endTurn(ev.turnId); persistQueueSnapshot(rt);
+          return;
+        }
         ensureRealTurnProgress(s, ev);
         if (shown === undefined) shown = beginPresented();
         presentDeclared(shown, ev, s, () => session === s);

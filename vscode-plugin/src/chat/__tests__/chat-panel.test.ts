@@ -9388,5 +9388,56 @@ test('optional QA checkpoint round trips preserve legacy session behavior', asyn
       assert.equal(old.liveTurn?.decoder?.qa, undefined); assert.equal(old.liveTurn?.decoder?.qaMode, undefined);
       assert.equal(old.liveTurn?.decoder?.selectionBuffer, 'old partial marker');
     } finally { host.dispose(); }
+    for (const mode of ['observed-live', 'blocked-live', 'terminal-live'] as const) {
+      const handoffStore = createInMemoryChatSessionStore(), view = fakeChannel();
+      let alive = true;
+      const pid = 55556, isAlive = (candidate: number) => candidate === pid && alive;
+      const native = createProviderRegistry({ spawn: (() => { throw new Error('no provider spawn'); }) as never, isInstalled: () => true,
+        sessionOutput: out, isAlive, processStartTime: () => 1, killGroup: () => { alive = false; }, livenessPollMs: 2 }).get('codex');
+      const emitted: TurnEvent[] = [];
+      const following: StreamAdapter = { ...native, async *resume(req, opts) {
+        for await (const event of native.resume!(req, opts)) { if (event.kind === 'qa-request-candidate') emitted.push(event); yield event; }
+      } };
+      const handoff = createChatPanelHost({ createPanel: () => view.channel, providers: registry({ codex: following }, ['codex']), store: handoffStore,
+        cwd: () => '/repo', sessionOutput: out, observerTimerMs: 10, observerTickBudgetMs: 100, hostPid: 2, isAlive, processStartTime: () => 1 });
+      const s = handoffStore.create('codex'), turnId = 'handoff-' + mode;
+      const seg = await out.beginTurn(s.id, turnId), cursor = { turnId, generation: seg.cursor.generation, offset: seg.cursor.offset };
+      const parser = new QaEnvelopeDecoder(cursor);
+      const qa: QaAdapterCheckpoint = { version: 1, parser: parser.checkpoint(), items: [], blocked: false };
+      const content = text + 'Observed\n';
+      const row = JSON.stringify({ type: 'item.completed', item: { id: 'one', type: 'agent_message', text: content } }) + '\n';
+      const done = JSON.stringify({ type: 'turn.completed' }) + '\n';
+      appendFileSync(seg.outPath, row + (mode === 'terminal-live' ? done : ''));
+      s.status = 'working'; s.liveTurn = { cursor, ownerHostPid: 999, pid, startedAt: 1, transcriptLen: 0, turnStartLen: 0, decoder: { selectionSeq: 0, qa, qaMode: 1 } };
+      if (mode === 'blocked-live') s.observerCheckpoint = { ...cursor, offset: -1, selectionSeq: 0, qa, qaMode: 1 };
+      handoffStore.save(s);
+      try {
+        handoff.open();
+        await waitFor(() => {
+          const cp = handoffStore.get(s.id)?.observerCheckpoint;
+          return mode === 'blocked-live' ? cp?.qaMode === 'blocked'
+            : mode === 'terminal-live' ? cp?.qa?.parser.ended === true && cp.rewound !== true : !!cp?.qa?.parser.emitted;
+        }, 5000, 'observer checkpoint while provider remains alive');
+        assert.ok(handoffStore.get(s.id)?.liveTurn, 'provider is still alive during handoff');
+        const observedAt = handoffStore.get(s.id)!.observerCheckpoint!.offset;
+        view.send(env('open-chat', { chatId: s.id }));
+        await waitFor(() => handoffStore.get(s.id)?.liveTurn?.ownerHostPid === 2, 5000, 'foreground took ownership');
+        assert.equal(handoffStore.get(s.id)!.liveTurn!.cursor.offset, observedAt, 'foreground uses the paired observer cursor');
+        if (mode === 'blocked-live') assert.equal(handoffStore.get(s.id)!.liveTurn!.decoder!.qaMode, 'blocked');
+        await new Promise(resolve => setTimeout(resolve, 10));
+        assert.ok(handoffStore.get(s.id)?.liveTurn, 'terminal handoff still waits for verified departure');
+        if (mode !== 'terminal-live') {
+          if (mode === 'observed-live') appendFileSync(seg.outPath, row); // Full-message replay must retain source correlation.
+          appendFileSync(seg.outPath, JSON.stringify({ type: 'item.completed', item: { id: 'two', type: 'agent_message', text: 'Foreground\n' } }) + '\n' + done);
+        }
+        alive = false; await out.endTurn(s.id, turnId, { code: 0, signal: null });
+        await waitFor(() => handoffStore.get(s.id)?.liveTurn === undefined, 5000, 'foreground finished after departure');
+        assert.equal(emitted.filter(e => e.turnId === turnId).length, mode === 'blocked-live' ? 0 : 1, 'no candidate replay or refusal bypass on foreground reattach');
+        const saved = handoffStore.get(s.id)!;
+        const prose = saved.transcript.filter(r => r.role === 'assistant').map(r => r.text).join('');
+        assert.equal((prose.match(/Observed/g) ?? []).length, 1, 'observer prose is not replayed');
+        assert.equal(saved.transcript.filter(r => r.role === 'marker' && r.text === 'done').length, 1, 'one persisted terminal');
+      } finally { alive = false; handoff.dispose(); await out.endTurn(s.id, turnId, { code: 0, signal: null }); }
+    }
   } finally { await rmrf(root); }
 });

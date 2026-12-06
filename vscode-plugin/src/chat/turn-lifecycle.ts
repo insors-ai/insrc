@@ -11,13 +11,55 @@
 
 import type { ChatPanelLogger } from './chat-panel.js';
 import type { ProviderId, ProviderRegistry, QaAdapterCheckpoint, TurnCursor, TurnProcess, TurnRequest } from './cli-adapter.js';
+import { checkedQaCheckpoint } from './cli-adapter.js';
 import { LockWaitAborted, LockWaitSuperseded, runLeased, type SessionLease, type SessionLocks } from './session-lock.js';
-import type { ChatSession, ChatSessionStore } from './session-store.js';
+import type { ChatSession, ChatSessionStore, LiveTurn } from './session-store.js';
 import { setTurnProgress } from './session-store.js';
 import type { TurnEvent } from './stream-events.js';
 
 /** How often a running turn's cursor (and transcript) is saved at most. */
 export const CURSOR_SAVE_MS = 500;
+
+/** QA-only observer -> foreground handoff. Carry lexical state with its own cursor,
+ * while refusal and emitted fingerprints remain monotonic across both readers. */
+function qaFollowCursor(session: ChatSession, live: LiveTurn): LiveTurn {
+  const observed = session.observerCheckpoint?.turnId === live.cursor.turnId ? session.observerCheckpoint : undefined;
+  const carriesQa = (value: { qa?: QaAdapterCheckpoint | undefined; qaMode?: 1 | 'blocked' | undefined } | undefined) => value?.qa !== undefined || value?.qaMode !== undefined;
+  if (!carriesQa(live.decoder) && !carriesQa(observed)) return live;
+  let refused = false;
+  const fingerprints = new Set<string>();
+  const check = (position: { turnId: string; generation: number; offset: number }, value: typeof live.decoder) => {
+    if (!carriesQa(value)) return undefined;
+    if (value?.qaMode !== undefined && value.qaMode !== 1) refused = true;
+    try {
+      const qa = checkedQaCheckpoint(position, value?.qa);
+      if (qa.blocked) refused = true;
+      if (qa.parser.emitted) fingerprints.add(qa.parser.emitted);
+      return qa;
+    } catch { refused = true; return undefined; }
+  };
+  const originalQa = check(live.cursor, live.decoder);
+  const observedQa = observed ? check(observed, observed) : undefined;
+  const validPosition = (p: { generation: number; offset: number }) => Number.isSafeInteger(p.generation) && p.generation >= 0 && Number.isSafeInteger(p.offset) && p.offset >= 0;
+  const newer = observed && validPosition(observed) && (!validPosition(live.cursor) || observed.generation > live.cursor.generation || observed.generation === live.cursor.generation && observed.offset >= live.cursor.offset);
+  const stamped = observed && Number.isSafeInteger(observed.transcriptLen) && observed.transcriptLen! >= 0 && observed.transcriptLen! <= session.transcript.length;
+  if (newer && carriesQa(observed) && !stamped) refused = true; // Do not skip unaccounted transcript rows.
+  const useObserver = !!(newer && stamped && carriesQa(observed));
+  const selected = useObserver ? observed! : live.decoder;
+  const qa = useObserver ? observedQa : originalQa;
+  if (!qa || fingerprints.size > 1) refused = true;
+  const emitted = fingerprints.size === 1 ? [...fingerprints][0]! : qa?.parser.emitted ?? null;
+  const decoder = {
+    selectionSeq: selected?.selectionSeq ?? 0,
+    ...(selected?.selectionBuffer !== undefined ? { selectionBuffer: selected.selectionBuffer } : {}),
+    ...(selected?.sessionId !== undefined ? { sessionId: selected.sessionId } : {}),
+    ...(selected?.toolCommands !== undefined ? { toolCommands: { ...selected.toolCommands } } : {}),
+    ...(selected?.editPaths !== undefined ? { editPaths: { ...selected.editPaths } } : {}),
+    ...(qa ? { qa: { ...qa, blocked: refused || qa.blocked, parser: { ...qa.parser, emitted } } } : {}),
+    qaMode: refused ? 'blocked' as const : 1 as const,
+  };
+  return { ...live, ...(useObserver ? { cursor: { turnId: observed!.turnId, generation: observed!.generation, offset: observed!.offset }, transcriptLen: observed!.transcriptLen } : {}), decoder };
+}
 
 /** insrc.chat.turnLockTimeoutMs default: 10 minutes. */
 export const DEFAULT_TURN_LOCK_TIMEOUT_MS = 600_000;
@@ -559,10 +601,10 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
   let followingSession: ChatSession | undefined;
 
   function follow(s: ChatSession, sink: FollowSink): void {
-    const live = s.liveTurn;
-    if (live === undefined || following?.sessionId === s.id || runningTurns.has(live.cursor.turnId)) return;
+    const original = s.liveTurn;
+    if (original === undefined || following?.sessionId === s.id || runningTurns.has(original.cursor.turnId)) return;
     // ownerHostPid 0 = orphaned by a detach: no window owns it, so any (re)loaded window may follow.
-    if (live.ownerHostPid !== 0 && live.ownerHostPid !== deps.hostPid && deps.isAlive(live.ownerHostPid)) return; // another window follows it
+    if (original.ownerHostPid !== 0 && original.ownerHostPid !== deps.hostPid && deps.isAlive(original.ownerHostPid)) return; // another window follows it
     let adapter;
     try {
       adapter = deps.providers.get(s.provider);
@@ -570,6 +612,10 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
       return;
     }
     if (typeof adapter.resume !== 'function') return;
+    const live = qaFollowCursor(s, original);
+    const observed = s.observerCheckpoint;
+    const sawQaTerminal = live.decoder?.qa?.parser.ended === true ||
+      (live.decoder?.qaMode !== undefined && observed?.turnId === live.cursor.turnId && observed.generation === live.cursor.generation && observed.offset === live.cursor.offset && observed.sawTerminal === true);
     s.liveTurn = { ...live, ownerHostPid: deps.hostPid };
     trySave(s);
     pinLive(s); // the follow cursor is registered too (refcounted with any observer pin)
@@ -585,7 +631,7 @@ export function createTurnLifecycle(deps: TurnLifecycleDeps): TurnLifecycle {
       let observationFailure = false;
       try {
         const events = adapter.resume(
-          { cursor: { sessionId: s.id, ...live.cursor }, pid: live.pid, startedAt: live.startedAt ?? null, ...(live.decoder !== undefined ? { decoderState: { selectionSeq: live.decoder.selectionSeq, ...(live.decoder.selectionBuffer !== undefined ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder.qaMode !== undefined ? { qaMode: live.decoder.qaMode } : {}) } } : {}), },
+          { cursor: { sessionId: s.id, ...live.cursor }, pid: live.pid, startedAt: live.startedAt ?? null, ...(sawQaTerminal ? { sawTerminal: true } : {}), ...(live.decoder !== undefined ? { decoderState: { selectionSeq: live.decoder.selectionSeq, ...(live.decoder.selectionBuffer !== undefined ? { selectionBuffer: live.decoder.selectionBuffer } : {}), ...(live.decoder.sessionId !== undefined ? { sessionId: live.decoder.sessionId } : {}), ...(live.decoder.toolCommands !== undefined ? { toolCommands: { ...live.decoder.toolCommands } } : {}), ...(live.decoder.editPaths !== undefined ? { editPaths: { ...live.decoder.editPaths } } : {}), ...(live.decoder.qa !== undefined ? { qa: structuredClone(live.decoder.qa) } : {}), ...(live.decoder.qaMode !== undefined ? { qaMode: live.decoder.qaMode } : {}) } } : {}), },
           {
             signal: ctl.signal,
             waitForDeparture: true,

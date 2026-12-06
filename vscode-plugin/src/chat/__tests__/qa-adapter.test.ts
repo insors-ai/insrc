@@ -147,7 +147,7 @@ test('QA parser checkpoints stay paired with live resumed and observer cursors',
       assert.equal(prose(events), 'Before 😀\nAfter\nsame\nsame\n');
       assert.equal(resumedState.current?.qa?.items.find(i => i.id === 'codex:one:0')?.completed, true);
 
-      for (const corrupt of [{ ...paused.state.qa, version: 2 }, { ...paused.state.qa, parser: undefined }, { ...paused.state.qa, items: [{ id: 'x', seen: -1, completed: false }] },
+      for (const corrupt of [{ ...paused.state.qa, version: 2 }, { ...paused.state.qa, parser: undefined }, { ...paused.state.qa, items: [{ id: 'x', seen: -1, completed: false }] }, { ...paused.state.qa, items: [{ id: 'x', seen: Number.MAX_SAFE_INTEGER, completed: false }] },
         { ...paused.state.qa, parser: { ...paused.state.qa.parser, position: { ...paused.state.qa.parser.position, turnId: 'foreign' } } },
         { ...paused.state.qa, parser: { ...paused.state.qa.parser, position: { ...paused.state.qa.parser.position, offset: paused.cursor.offset - 1 } } }]) {
         const bad: TurnEvent[] = [];

@@ -733,7 +733,7 @@ function restoreQa(position: QaSourcePosition, input?: unknown): NonNullable<Tur
           const rows: unknown = JSON.parse(copied.value);
           const original = fields['items']?.value;
           const closed = Array.isArray(original) && original.every(r => isRecord(r) && Object.keys(r).length === 3);
-          if (closed && Array.isArray(rows) && rows.length <= 64 && rows.every(r => isRecord(r) && Object.keys(r).length === 3 && typeof r['id'] === 'string' && r['id'].length > 0 && r['id'].length <= 540 && Number.isSafeInteger(r['seen']) && (r['seen'] as number) >= 0 && typeof r['completed'] === 'boolean') && new Set(rows.map(r => r.id)).size === rows.length) {
+          if (closed && Array.isArray(rows) && rows.length <= 64 && rows.every(r => isRecord(r) && Object.keys(r).length === 3 && typeof r['id'] === 'string' && r['id'].length > 0 && r['id'].length <= 540 && Number.isSafeInteger(r['seen']) && (r['seen'] as number) >= 0 && (r['seen'] as number) <= position.offset && typeof r['completed'] === 'boolean') && new Set(rows.map(r => r.id)).size === rows.length) {
             valid = true; parser = fields['parser']?.value; items = rows; blocked = fields['blocked']!.value;
           }
         }
@@ -750,6 +750,11 @@ function qaSnapshot(state: TurnState, position: QaSourcePosition): QaAdapterChec
   try { parser = state.qa.decoder.checkpoint(position); }
   catch { state.qa = restoreQa(position, {}); state.qa.blocked = true; parser = state.qa.decoder.checkpoint(position); }
   return { version: 1, parser, items: [...state.qa.items].map(([id, item]) => ({ id, ...item })), blocked: state.qa.blocked };
+}
+/** Validate and copy transport at an existing host cursor; absence is refusal, never fresh mode. */
+export function checkedQaCheckpoint(position: QaSourcePosition, input: unknown): QaAdapterCheckpoint {
+  const state: TurnState = { qa: restoreQa(position, input === undefined ? {} : input) };
+  return qaSnapshot(state, position)!;
 }
 function mapSourceLine(mapper: ProviderMapper, line: string, turnId: string, state: TurnState, cursor?: TurnCursor): TurnEvent[] {
   const before = state.qa ? { version: 1 as const, parser: state.qa.decoder.checkpoint(), items: [...state.qa.items].map(([id, item]) => ({ id, ...item })), blocked: state.qa.blocked } : undefined;
@@ -1981,6 +1986,27 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         opts?.onDecoderState?.(decoderSnapshot(state, req.cursor));
         opts?.onProgress?.(req.cursor);
         yield* diagnostics;
+      }
+      if (state.qa && req.sawTerminal === true && opts?.drain !== true) {
+        // A QA foreground handoff can start after an observer's terminal cursor.
+        // Reconstruct only native completion evidence in an isolated mapper state;
+        // never replay its visible events or infer success from a checkpoint boolean.
+        const prefix: TurnState = requestUuid === undefined ? {} : { requestUuid };
+        let known: Extract<TurnEvent, { kind: 'done' | 'error' }> | undefined;
+        for await (const { line } of sessionOutput.tail(req.cursor, { finished: () => true, fromTurnStart: true, beforeOffset: req.cursor.offset, signal: opts?.signal })) {
+          try { known = mapper.mapLine(line, turnId, prefix).find((e): e is Extract<TurnEvent, { kind: 'done' | 'error' }> => e.kind === 'done' || e.kind === 'error' && e.observationFailure !== true); }
+          catch { log.warn(`[chat:${mapper.id}] skipped unparseable terminal-prefix line`); }
+          if (known || aborted()) break;
+        }
+        if (aborted()) return;
+        if (known) {
+          if (!await waitForDeparture()) return;
+          if (state.sessionId === undefined && prefix.sessionId !== undefined) state.sessionId = prefix.sessionId;
+          opts?.onDecoderState?.(decoderSnapshot(state, req.cursor)); opts?.onProgress?.(req.cursor);
+          yield known.kind === 'done' ? doneEvent(known.ok, known.message, known.replayUnsafe)
+            : mapper.id === 'vibe' ? doneEvent(false, known.message, true) : known;
+          return;
+        }
       }
       // A caller that carries no saved decoder state (a reloaded live reader) has a saved cursor
       // that holds identity but not the result: rebuild it from the turn's prefix without replaying

@@ -1,0 +1,32 @@
+PASS: native package resolved via LanceDB npm loader
+TAP version 13
+# Subtest: production-store-queue-process-crash-replay-and-forget-qualification
+not ok 1 - production-store-queue-process-crash-replay-and-forget-qualification
+  ---
+  duration_ms: 106127.148387
+  type: 'test'
+  location: '/Users/subho/.insrc/daemon/packages/project-memory/src/__tests__/fixtures/node22.ts:1:890'
+  failureType: 'testCodeFailure'
+  error: 'Store crash boundary timed out: accepted: '
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Timeout.<anonymous> (/Users/subho/.insrc/daemon/packages/project-memory/src/__tests__/store-crash.test.ts:28:50)
+    listOnTimeout (node:internal/timers:585:17)
+    process.processTimers (node:internal/timers:521:7)
+  ...
+# Subtest: native-store-primitives-process-crash-and-runtime-qualification
+ok 2 - native-store-primitives-process-crash-and-runtime-qualification
+  ---
+  duration_ms: 114137.310528
+  type: 'test'
+  ...
+# {"platform":"darwin","node":"22.22.1","scenarios":8}
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114306.552265

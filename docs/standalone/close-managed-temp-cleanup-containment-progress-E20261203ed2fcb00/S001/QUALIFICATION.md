@@ -239,3 +239,17 @@ for exact logs and upstream package/maintainer evidence. Intel policy, APFS
 production provisioning and T6 acceptance remain disabled/incomplete. Continuing
 on Intel requires an additional reproducible native dependency packaging scope;
 a supported arm64 macOS deployment remains an alternative.
+
+
+### Existing Intel image build verified, 2026-12-06
+
+The image does already contain a locally built LanceDB 0.40.0 x86_64 binding at
+`/Users/subho/.insrc-intel-lance/native/lancedb.darwin-x64.node`; the initial clean
+npm qualification did not select it. A follow-up under the authenticated owned
+Node 22.22.1 loads all five native modules and passes disposable write, vector
+search, close and persisted reopen checks. Both explicit native-path selection
+and temporary normal package resolution pass, with the temporary package removed.
+[Updated Intel qualification evidence](../../../plans/node-runtime-evidence/qualification-darwin-x64.md#existing-image-build-found-and-verified-2026-12-06)
+records the exact binary/source hashes and retained recipe. No new LanceDB
+compilation is needed on this VM. Fresh deployment selection/delivery, public
+runtime promotion and APFS production qualification remain incomplete.

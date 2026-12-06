@@ -1,4 +1,4 @@
-# Intel macOS source-runtime qualification: failed
+# Intel macOS source-runtime qualification: incomplete
 
 Story `fdc04e1480935f0b/s1`, 2026-12-06. **Intel macOS remains disabled.**
 The approved qualification design was admitted for build, but its native
@@ -45,7 +45,43 @@ The approved LLD permits target qualification/promotion and generated asset
 updates; it does not supply a reproducible LanceDB native build, authenticated
 artifact delivery or source-installer integration. Do not enable Intel from a
 hand-copied binary, swap dependency versions or bypass the five-module smoke.
-Continuing on Intel needs that additional tracked packaging design; alternatively
-use a supported native arm64 macOS deployment for managed-temp T6 acceptance.
+The follow-up below identifies an existing VM-local build for continued Intel
+qualification; a new native compilation is not required on this VM.
 Fresh canonical installation, post-promotion regressions and BUILD approval have
 not run, because the native prequalification prerequisite failed.
+
+
+## Existing image build found and verified, 2026-12-06
+
+The image already contains a working x86_64 build at
+`/Users/subho/.insrc-intel-lance/native/lancedb.darwin-x64.node`. The first
+qualification checked only the clean npm dependency tree and missed this
+separately built component. Its absence from that tree does not establish that
+the VM lacks a usable binding.
+
+- Source tag `v0.40.0`, commit `b1b080b97c3edd2fd9f2aae8a3b71ff19487b1f8`.
+- Native SHA256 `ccda535e9054454a53bc63f546d4769e38b3e020142862746894c03284f18cde`.
+- Mach-O x86_64, built using the retained Rust 1.97.0/protoc 36.2/pnpm 11.1.1 recipe
+  with the ci profile. The only current source change is three Cargo.lock local
+  package version rows from 0.40.0-beta.12 to 0.40.0; its patch is retained.
+- Under the same authenticated owned Node 22.22.1/ABI 127, **all five required
+  native modules load**, and a disposable LanceDB test passes table write,
+  vector search, close and persisted reopen checks.
+- The test first used the upstream loader's explicit native-path selection, then
+  repeated with that environment variable unset and a temporary version 0.40.0
+  `@lancedb/lancedb-darwin-x64` package pointing at the same binary. Both passed.
+  The temporary package and disposable databases were removed after exact child
+  wait. The existing user installation, binary and user databases were unchanged.
+
+[Recheck evidence](../../standalone/qualify-pinned-intel-macos-source-runtime-E20261205fdc04e14/S001/evidence/existing-intel-lance-2026-12-06/existing-lance-package-recheck-result.json)
+retains the new results, architecture/hash/source provenance, build recipe and
+historical logs. Those older logs contain failed project-memory cases, including
+one crash-boundary timeout; the new smoke does not claim those cases are fixed
+or passing.
+
+Use this existing native build for further qualification on this VM. The
+remaining installation concern is selecting and retaining this dependency in
+fresh isolated deployments: unmodified npm ci still does not install it. These
+successful local checks do not yet establish canonical installer delivery,
+public Intel policy promotion, managed-temp production enablement or completed
+T6 acceptance.

@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation
+ok 1 - ScratchListCanonicalIntent: only unrepresentable boolean spread canonicalizes with no document mutation
+  ---
+  duration_ms: 21.911219
+  type: 'test'
+  ...
+# Subtest: ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing
+ok 2 - ScratchListCanonicalIntent: semantic revision3 preserves actual schema and historical2 fingerprint framing
+  ---
+  duration_ms: 6.863198
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+ok 3 - ScratchEmptyListSyntax: only canonical list-owned markers pass without losing raw protection
+  ---
+  duration_ms: 9.072655
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+ok 4 - ScratchEmptyListSyntax: inline foreign malformed and alternate HTML stay unsupported
+  ---
+  duration_ms: 3.299914
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+ok 5 - ScratchEmptyListCodec: actual configured empty-list documents pass independent admission and exact intent
+  ---
+  duration_ms: 74.901509
+  type: 'test'
+  ...
+# Subtest: ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+ok 6 - ScratchEmptyListTypingBaseline: trusted new-line dash Space preserves the configured document
+  ---
+  duration_ms: 3144.956965
+  type: 'test'
+  ...
+# Retained trusted empty-list evidence: /tmp/scratch-empty-list-input-R5uGw8
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3787.059742

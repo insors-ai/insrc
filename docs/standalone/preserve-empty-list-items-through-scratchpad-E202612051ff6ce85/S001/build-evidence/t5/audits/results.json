@@ -1,0 +1,111 @@
+{
+  "runId": "1a859355-4234-49c3-91a9-9bf927f33853",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+    "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-creation-evidence.test.ts",
+      "childId": "3fe3209d-fd6b-4ce0-9aad-44ecf27f336e",
+      "log": ".insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/0-vscode-plugin_src_panels___tests___scratch-dated-creation-evidence.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-guard-evidence.test.ts",
+      "childId": "f7e6cc88-780f-4951-8192-98ff09117466",
+      "log": ".insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/1-vscode-plugin_src_panels___tests___scratch-dated-guard-evidence.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-dated-rollback-evidence.test.ts",
+      "childId": "d17c3873-7bde-4fd8-af54-15d221b0f590",
+      "log": ".insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/2-vscode-plugin_src_panels___tests___scratch-dated-rollback-evidence.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/panels/__tests__/scratch-find-final-audit.test.ts",
+      "childId": "b6797139-bd8d-4806-b7f1-52352789265a",
+      "log": ".insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/3-vscode-plugin_src_panels___tests___scratch-find-final-audit.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/1a859355-4234-49c3-91a9-9bf927f33853/cleanup.json",
+  "incomplete": false
+}

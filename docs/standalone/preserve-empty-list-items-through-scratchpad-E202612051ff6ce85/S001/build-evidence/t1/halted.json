@@ -1,0 +1,13 @@
+{
+  "task": "t1",
+  "status": "halted pending design revision",
+  "productionGuardRestored": "3dac9141147ba75f957aa32b21db2481a5b689134f47bdbc574945486a7c7f1f",
+  "acceptedGuardOnlyCases": 3,
+  "failingTrustedInputCase": 1,
+  "liveListItemSpread": true,
+  "reparsedListItemSpread": false,
+  "codecEquivalent": false,
+  "requires": "Approved LLD forbids changing list attribute/proof semantics; revise design and compatibility contract before proceeding.",
+  "privateUserRecovery": "Original note and its six recovery records were not modified.",
+  "workflowBlock": "insrc_guide unavailable: daemon stopped again after successful standard-controller start. No design or approval gates bypassed."
+}

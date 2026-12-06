@@ -1,0 +1,15 @@
+{
+  "task": "t1",
+  "planRevision": 2,
+  "lldRevision": 2,
+  "finalRun": "1bd58b03-c559-42e7-89bb-a927bdd9822e",
+  "earlierRuns": "Two negative-test setup failures retained; production typed-input baseline passed in both. Historical original/guard-only failures retained separately.",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-markdown.ts": "908c61cf25ee1a71e46c49e136f94583a0f0858f83d3b19475470682ba4e8499",
+    "vscode-plugin/src/panels/scratch-markdown-codec.ts": "1875148ede80bfb0f54b2a7bc611832da92bdbaa5b5495246f0054d7133f3f0d",
+    "vscode-plugin/src/panels/scratch-validation-client.ts": "68f349b28cc0c85d4dba30e5c8aceeb1e70310f3720f438a1bcc584cb083f93b",
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list.test.ts": "9c90ecf7000239a894293341c0e5929a123211c27458b37fd11427c8088c8a6a",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-browser.ts": "ea5e7659d89344bbb13d5d89a6660a558df63bae142dd67b17ec374de27164f7"
+  },
+  "scope": "Exact list markers, shared narrow spread projection, codec3 fingerprint. Recovery-only protocol and full native/source qualification are later tasks; no install or production recovery claim."
+}

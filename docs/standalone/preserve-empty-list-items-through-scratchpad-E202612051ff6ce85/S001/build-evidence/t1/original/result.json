@@ -1,0 +1,151 @@
+{
+  "source": "# Notes\n\nBody.\n",
+  "draft": "# Notes\n\nBody.\n\n* <br />\n\n<br />\n",
+  "doc": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "id": "notes",
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Notes"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Body."
+          }
+        ]
+      },
+      {
+        "type": "bullet_list",
+        "attrs": {
+          "spread": false
+        },
+        "content": [
+          {
+            "type": "list_item",
+            "attrs": {
+              "label": "•",
+              "listType": "bullet",
+              "spread": true,
+              "checked": null
+            },
+            "content": [
+              {
+                "type": "paragraph"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph"
+      }
+    ]
+  },
+  "parsed": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "id": "",
+          "level": 1
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Notes"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Body."
+          }
+        ]
+      },
+      {
+        "type": "bullet_list",
+        "attrs": {
+          "spread": false
+        },
+        "content": [
+          {
+            "type": "list_item",
+            "attrs": {
+              "label": "•",
+              "listType": "bullet",
+              "spread": false,
+              "checked": null
+            },
+            "content": [
+              {
+                "type": "paragraph"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": "End"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": "Enter"
+    },
+    {
+      "type": "beforeinput",
+      "trusted": true,
+      "data": "-"
+    },
+    {
+      "type": "keydown",
+      "trusted": true,
+      "key": " "
+    },
+    {
+      "type": "beforeinput",
+      "trusted": true,
+      "data": " "
+    }
+  ],
+  "unsupported": [
+    "html"
+  ],
+  "equivalent": false,
+  "admission": {
+    "allowed": false,
+    "source": "# Notes\n\nBody.\n",
+    "draft": "# Notes\n\nBody.\n\n* <br />\n\n<br />\n",
+    "reason": "This note contains markup without verified rich-editor preservation support. Use the text editor to edit it."
+  },
+  "assets": {
+    "fixture.js": "e66752c171a943f43e113038b73a5186f2dad55961e0f0f5f47b848e43dd3b2b",
+    "editor.js": "0e5143a0d7f0a0f8420e7ecadbffbe89f4b2bd48bab88d47974bac69e1c4b3ab",
+    "validator.js": "2f1b691d2484830bdbe0f9a57da9965ef3d49bcbf2017faa448f7a1bd8f94732",
+    "find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+  }
+}

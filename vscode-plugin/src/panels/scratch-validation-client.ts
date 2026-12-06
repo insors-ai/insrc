@@ -45,7 +45,7 @@ export interface ScratchValidationPort {
   listen(message: (value: unknown) => void, error: () => void): () => void;
   terminate(): void;
 }
-export const SCRATCH_CODEC_VERSION = 2;
+export const SCRATCH_CODEC_VERSION = 3;
 export function scratchValidationMessageFits(value: unknown): boolean {
   try { return scratchUtf8Bytes(JSON.stringify(value)) <= SCRATCH_MESSAGE_BYTES; } catch { return false; }
 }

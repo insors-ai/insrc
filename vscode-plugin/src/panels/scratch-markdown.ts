@@ -52,16 +52,21 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
     fingerprints.push(`front-matter:${metadata[0]}`);
     protectedSpans.push({ semantic: 'front-matter', raw: metadata[0] });
   }
-  const pending: { node: SyntaxNode; parent?: SyntaxNode; index: number }[] = [{ node: tree, index: 0 }];
+  const pending: { node: SyntaxNode; parent?: SyntaxNode | undefined; grandparent?: SyntaxNode | undefined; greatGrandparent?: SyntaxNode | undefined; index: number }[] = [{ node: tree, index: 0 }];
   while (pending.length) {
-    const { node, parent, index } = pending.pop()!;
+    const { node, parent, grandparent, greatGrandparent, index } = pending.pop()!;
     const start = node.position?.start.offset, end = node.position?.end.offset;
     const previous = parent?.children?.[index - 1];
     // Exact standalone raw syntax only; HTML is never generally supported.
-    const canonicalEmpty = node.type === 'html' && parent?.type === 'root' && !!previous &&
+    const rootEmpty = parent?.type === 'root' && !!previous &&
       (previous.type !== 'paragraph' || !!previous.children?.length || !!previous.value) &&
+      (start === 0 || (start !== undefined && markdown[start - 1] === '\n'));
+    const listEmpty = (parent?.type === 'listItem' && grandparent?.type === 'list') ||
+      (parent?.type === 'paragraph' && parent.children?.length === 1 &&
+        grandparent?.type === 'listItem' && greatGrandparent?.type === 'list');
+    const canonicalEmpty = node.type === 'html' && (rootEmpty || listEmpty) &&
       node.value === '<br />' && start !== undefined && end !== undefined &&
-      markdown.slice(start, end) === '<br />' && (start === 0 || markdown[start - 1] === '\n') &&
+      markdown.slice(start, end) === '<br />' &&
       (end === markdown.length || markdown[end] === '\n' || markdown.slice(end, end + 2) === '\r\n');
     if (!supported.has(node.type) && !canonicalEmpty) unsupported.add(node.type);
     if (node.type === 'image' && /^(?:blob:|vscode-webview:|vscode-resource:|https:\/\/[^/]*\.vscode-cdn\.net(?:\/|$))/i.test(node.url ?? '')) unsupported.add('transient image URL');
@@ -88,7 +93,7 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
         protectedSpans.push({ semantic: JSON.stringify(node, (key, value: unknown) => key === 'position' ? undefined : value), raw });
       }
     }
-    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) pending.push({ node: node.children[i]!, parent: node, index: i });
+    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) pending.push({ node: node.children[i]!, parent: node, grandparent: parent, greatGrandparent: grandparent, index: i });
   }
   return { unsupported: [...unsupported], fingerprints, protectedSpans };
 }

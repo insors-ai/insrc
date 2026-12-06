@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1796475553436-ur5u7d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T13:03:48.548Z",
+    "epicCreatedAt": "2026-12-05T12:38:57.064Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 268552,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1ff6ce85c7138330",
+    "epicSlug": "preserve-empty-list-items-through-scratchpad",
+    "storyId": "s1",
+    "lldRunId": "wf-1796474916896-yovc5k",
+    "lldEffectiveHash": "414295efb08458ed3b59fb24dda510bf519070f906c66bce19d825992e273135",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6cfe10373eb5009839f7f77d34292cf3143d1ae06bf61076db4b7000e9f74165",
+        "at": "2026-12-05T13:03:50.329Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T13:05:03.111Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "9891c3defc4697e6d7eee8d5097a2fc803a1857f"
+  },
+  "body": {
+    "summary": {
+      "prose": "Correct the editor's narrow empty-list admission mismatch while preserving the existing codec, recovery records and source-proof chain. Prove the exact new-line '- ' trigger against both original and corrected builds, then validate worker/native behavior and requalify the final frozen sources before presenting the completed BUILD for human approval.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Admit only verified empty-list paragraph markers",
+        "summary": "Correct the narrow source-grammar admission mismatch and prove it with independent syntax and actual configured-codec regressions.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Before changing production, retain an immutable private baseline of original product sources/runtime assets and exact hashes. Record real pre-fix configured-codec and bounded trusted '- ' input failures against that baseline; use the same trusted target sequence for the corrected-source green run without reverting the user's worktree. The fixed shared inspection admits exact '<br />' carriers only as grammar-owned listItem blocks or sole-html paragraph wrappers owned by a listItem/list, including required nested/quoted/ordered/task/loose cases and supported LF/CRLF/EOF boundaries.",
+          "Keep existing eligible root behavior, raw fingerprints/protected spans, every configured round-trip and expected-Doc/source-intent check. Reject inline/mixed/malformed/attributed/alternate/multiline/wrong-owner HTML and other unsupported/custom syntax.",
+          "Actual configured codec and independent source admission/proof agree on the intended list/paragraph structure and attributes. No parser/serializer/schema/codec-version/fingerprint/protocol/journal change or vendor patch; bounded inspection runs only where existing full validation already runs.",
+          "Extend existing tests/helpers, keep private user note contents out of repository fixtures, and save source hashes, exact mappings, original red result and passing scoped evidence beside LLD."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "ScratchEmptyListSyntax"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListCodec"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListTypingBaseline"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Prove empty-list pending ownership and recovery",
+        "summary": "Exercise the corrected representation through actual workers, trusted browser input and explicit v1/v2 recovery while retaining existing timing and source authority.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Real configured compiler/browser/native-proof worker paths accept the exact generated empty-list Doc only after the existing independent proof/adopt/ack chain; source and pending sequence ownership remain exact.",
+          "Exercise trusted new-line '-' then actual Space input and continuous typing with the existing browser harness. No full serializer/parse/intent/proof starts before2000ms silence; explicit Save/Send/lock/history/lifecycle actions retain captured-sequence expedite and the20s barrier without automatic Send or false clean/save.",
+          "Sanitized affected legacy v1 draft and old-fingerprint v2 base/frames produce an exact explicit recovery copy with current proof. Preserve canonical source, journal history and later frames; no automatic apply/discard or fingerprint migration.",
+          "Cover older ack/newer edits, independent origins, concurrent source changes, unsupported markup, corrupt/incompatible records, failed workers and delayed/failed IO with meaningful existing integration fixtures. Keep footer/caret/Find/date and recovery behavior unchanged; retain genuine results and closure."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListRecovery"
+          },
+          {
+            "level": "integration",
+            "name": "ScratchEmptyListPendingTyping"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Qualify the exact native list typing sequence",
+        "summary": "Use the existing owned private-X11 native harness to reproduce ordinary empty-list typing and action/recovery behavior on coherent current and supported-floor runtimes.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "On a new paragraph, deliver trusted '-' text followed by the real Space key, pause at least2000ms and verify compile/proof/ack of the empty bullet, continued typing and list exit without the unsupported-markup error. Keep actual timers/source/codec; never substitute script-created input or a mocked successful acknowledgement.",
+          "Cover bullet/numbered/task/nested list editing with exact source and checked/order/structure preservation, Save/Undo/Redo/Send/lock/close while empty and no implicit save/Send. Prove explicit recovery of an affected earlier-fingerprint record without overwriting canonical source.",
+          "Run current native and required floor counterparts on private displays only; unavailable/skipped evidence fails. Capture actual caret/footer/selection screenshots and logs, model/source/asset identities and complete actor cleanup. Reuse established launchers/CDP/actions rather than another test framework.",
+          "Retain authentic failed attempts and fixes under this task, with exact test mappings and source-bound evidence. Do not install into the user's profile or alter their original note/recovery store."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "ScratchEmptyListTyping"
+          },
+          {
+            "level": "live",
+            "name": "ScratchEmptyListRecovery"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Requalify updated sources and prepare the BUILD handoff",
+        "summary": "Freeze the final corrected product and driver sources, run the full affected compatibility/performance/package qualification, finish critical self-review and prepare the concrete human approval handoff.",
+        "size": "L",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "Run the complete affected focused Node22 unit/integration/contract/browser/worker cohort and current/floor native lifecycle/authoring/Find/history/dated creation/guard/rollback/package qualifications on final sources. Include all required source-provenance audits; no missing/skipped mapped case or unclosed actor is a pass. The new t3 native results may be reused only when every relevant source/asset/tool identity still exactly matches the final frozen inputs; a mismatch requires rerun. All stale legacy qualifications affected by changed guard or drivers must be rerun; no timestamp-only reuse or hash exemptions.",
+          "Requalify the original1MiB representative rich and dense notes with20trusted edits each and retained CPU/main-thread traces. Keep the original150ms median render bound, zero full input-path work and actual>=2000ms idle deadline; report processing/proof/apply and raw acknowledgement separately. No reduced corpus, fake clock or higher bound.",
+          "Archive previous qualification records and refresh active source/runtime manifests only from authentic new raw results. If any covered product or driver source changes after a run, rerun its affected qualifications. Build the private VSIX from the qualification-equivalent directory and verify exact browser/native proof worker bytes; preserve strict source/hash guards.",
+          "Complete a critical cross-boundary self-review and fix in-scope findings before the final freeze. Save hashes, mappings, logs/profiles/screenshots, cleanup and a concrete BUILD-HANDOFF.md containing current qualification results, implementation identity, limitations and post-approval install/installed-file-verification steps. Submit this current handoff and summary to registered validation; the gate then writes the final BUILD/task verdict.",
+          "After all registered task verdicts pass, present only the concrete BUILD artifact for explicit human approval. User-profile install/reload, publication, note migration, daemon restart and original-note/recovery mutation are outside this task; any authorized installation follows the BUILD approval and verifies installed runtime files."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "ScratchEmptyListQualification"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "ScratchEmptyListSyntax",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListCodec",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListRecovery",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListTyping",
+        "coveredByTaskIds": [
+          "t1",
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "ScratchEmptyListQualification",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone bugfix first Story; no previously built Story within this issue scope.",
+      "storiesCovered": [],
+      "findings": "Preserve the completed typing story's source/proof/journal/idle invariants as compatibility requirements, and rerun its affected source-bound qualifications on changed guard/driver inputs.",
+      "sources": [
+        "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md",
+        "docs/standalone/stabilize-scratchpad-typing-anchor-editor-messages-E202612040c45cf96/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#3-contract-details",
+      "quotedText": "Exact grammar-owned empty-list marker admission; independent source/configured proof, existing root eligibility, and unchanged codec/protocol/journal identities."
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#4-data-model-changes",
+      "quotedText": "Existing inventory fields/raw protection remain; only a bounded admission invariant changes and no per-input full scan is introduced."
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#5-error-paths",
+      "quotedText": "Malformed/mixed HTML, mismatched proof, mixed runtimes, corrupt/incompatible/source-conflicting recovery and stale qualifications fail closed; valid list/EOL/old-record edges retain exact ownership."
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#6-test-strategy",
+      "quotedText": "Five named syntax/codec/recovery/typing/qualification subjects include exact trusted input, negatives, native/private-display checks and original full-bound performance/source provenance."
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md#7-migration",
+      "quotedText": "Retain pre-fix failure/evidence, qualify coherent runtime packaging, require BUILD approval before user installation, keep explicit recovery and rollback without data rewrite."
+    },
+    {
+      "id": "c6",
+      "kind": "analyze-bundle",
+      "ref": "context.assemble: Source admission and proof consumers; completed analysis from issue diagnosis",
+      "quotedText": "Shared inspection/codec/compiler/browser/native boundaries and existing regression/native harnesses ground a narrow correction followed by cross-boundary source-qualified validation."
+    }
+  ]
+}

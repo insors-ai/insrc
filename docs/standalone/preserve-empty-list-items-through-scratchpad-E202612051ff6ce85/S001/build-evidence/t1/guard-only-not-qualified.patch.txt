@@ -1,0 +1,42 @@
+diff --git a/vscode-plugin/src/panels/scratch-markdown.ts b/vscode-plugin/src/panels/scratch-markdown.ts
+index 143550f2d..3cc8f62b6 100644
+--- a/vscode-plugin/src/panels/scratch-markdown.ts
++++ b/vscode-plugin/src/panels/scratch-markdown.ts
+@@ -52,16 +52,20 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
+     fingerprints.push(`front-matter:${metadata[0]}`);
+     protectedSpans.push({ semantic: 'front-matter', raw: metadata[0] });
+   }
+-  const pending: { node: SyntaxNode; parent?: SyntaxNode; index: number }[] = [{ node: tree, index: 0 }];
++  const pending: { node: SyntaxNode; parent?: SyntaxNode; ancestors: readonly SyntaxNode[]; index: number }[] = [{ node: tree, ancestors: [], index: 0 }];
+   while (pending.length) {
+-    const { node, parent, index } = pending.pop()!;
++    const { node, parent, ancestors, index } = pending.pop()!;
+     const start = node.position?.start.offset, end = node.position?.end.offset;
+     const previous = parent?.children?.[index - 1];
+     // Exact standalone raw syntax only; HTML is never generally supported.
+-    const canonicalEmpty = node.type === 'html' && parent?.type === 'root' && !!previous &&
++    const rootEmpty = parent?.type === 'root' && !!previous &&
+       (previous.type !== 'paragraph' || !!previous.children?.length || !!previous.value) &&
+-      node.value === '<br />' && start !== undefined && end !== undefined &&
+-      markdown.slice(start, end) === '<br />' && (start === 0 || markdown[start - 1] === '\n') &&
++      start !== undefined && (start === 0 || markdown[start - 1] === '\n');
++    const listEmpty = parent?.type === 'listItem' && ancestors.at(-2)?.type === 'list' ||
++      parent?.type === 'paragraph' && parent.children?.length === 1 &&
++      ancestors.at(-2)?.type === 'listItem' && ancestors.at(-3)?.type === 'list';
++    const canonicalEmpty = node.type === 'html' && (rootEmpty || listEmpty) && node.value === '<br />' && start !== undefined && end !== undefined &&
++      markdown.slice(start, end) === '<br />' &&
+       (end === markdown.length || markdown[end] === '\n' || markdown.slice(end, end + 2) === '\r\n');
+     if (!supported.has(node.type) && !canonicalEmpty) unsupported.add(node.type);
+     if (node.type === 'image' && /^(?:blob:|vscode-webview:|vscode-resource:|https:\/\/[^/]*\.vscode-cdn\.net(?:\/|$))/i.test(node.url ?? '')) unsupported.add('transient image URL');
+@@ -88,7 +92,10 @@ function inspectScratchTree(markdown: string, tree: SyntaxNode): ScratchSyntaxIn
+         protectedSpans.push({ semantic: JSON.stringify(node, (key, value: unknown) => key === 'position' ? undefined : value), raw });
+       }
+     }
+-    if (node.children) for (let i = node.children.length - 1; i >= 0; i--) pending.push({ node: node.children[i]!, parent: node, index: i });
++    if (node.children) {
++      const nextAncestors = [...ancestors, node];
++      for (let i = node.children.length - 1; i >= 0; i--) pending.push({ node: node.children[i]!, parent: node, ancestors: nextAncestors, index: i });
++    }
+   }
+   return { unsupported: [...unsupported], fingerprints, protectedSpans };
+ }

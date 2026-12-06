@@ -1,0 +1,540 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796568940156-tcsus7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T14:56:06.921Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 26764,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "epicSlug": "present-structured-q-chat",
+    "seededFromSpec": "9925f4f08d08cb29",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "37cd76a8be9049e36c79f7b3b8564d7a801df5fbe3243ed623847311d962d3ed",
+        "at": "2026-12-06T14:56:06.932Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:57:46.865Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Present structured Q&A in chat",
+    "flavor": "enhancement",
+    "summary": {
+      "prose": "Let agents present navigable questions inside insrc chat and let users answer them as one deliberate response. Support clear choices, freeform feedback and explicit rejection or cancellation, while preserving unfinished answers and keeping agent work serial.",
+      "audience": "product"
+    },
+    "problem": "Developers answering an agent in insrc chat must interpret prose or isolated selection prompts rather than a coherent set of questions. They lack a consistent way to navigate related decisions, distinguish mandatory answers from optional feedback, review all answers before sending, or decline the request explicitly. Existing selection, conversation persistence and queue mechanisms do not express the full range of grouped choices and freeform responses, leaving unfinished answer state, agent continuation and ordinary queued messages without one agreed Q&A behavior. [[c1]] [[c2]] [[c3]]",
+    "nonGoals": [
+      {
+        "text": "Editing submitted answers in place or rewinding subsequent agent work.",
+        "rationale": "Corrections are new chat messages, preserving the submitted response."
+      },
+      {
+        "text": "Concurrent clarification or overlapping agent interactions while Q&A is pending.",
+        "rationale": "Ordinary chat remains sendable but queues until the pending request resolves."
+      },
+      {
+        "text": "Automatic submission or implicit approval from restore, selection, ordinary chat, Reject or Cancel.",
+        "rationale": "Only an explicit valid Submit delivers answers; cancellation/rejection have distinct nonapproval outcomes."
+      },
+      {
+        "text": "Replacing the chat engine, existing queue, or native CLI subscription/authentication model.",
+        "rationale": "Reuse the live chat foundations; this epic adds a structured interaction framework."
+      },
+      {
+        "text": "Building a new JetBrains chat client or supporting the deprecated insrc-ide fork.",
+        "rationale": "The live navigable chat renderer is VS Code; JetBrains currently delegates conversation to external AI hosts. Shared backend interfaces must remain aligned if touched."
+      },
+      {
+        "text": "Implementation during definition or choosing detailed layout and transport APIs here.",
+        "rationale": "Definition precedes approved HLD/LLD, mocks and tracked build."
+      }
+    ],
+    "assumptions": [
+      {
+        "text": "Existing VS Code selection event/rendering, session pending requests and queue waiting are reusable integration foundations; exact extension points must be verified in design.",
+        "confidence": "high",
+        "source": "c2"
+      },
+      {
+        "text": "Restoration is normal chat-widget behavior and must preserve questions and drafts without a separate user recovery flow.",
+        "confidence": "high",
+        "source": "c1"
+      },
+      {
+        "text": "No native JetBrains insrc chat renderer is established by source inspection; external-host review/configuration surfaces must not be mistaken for chat.",
+        "confidence": "med",
+        "source": "c4"
+      }
+    ],
+    "constraints": [
+      {
+        "id": "k1",
+        "text": "Honor approved SPEC-9925f4f08d08cb29 without reopening settled interaction requirements.",
+        "type": "stakeholder",
+        "source": "c1"
+      },
+      {
+        "id": "k2",
+        "text": "Agent requests use a typed JSON schema with clearly defined properties for question types, requiredness and feedback; users explicitly submit whole groups.",
+        "type": "contract",
+        "source": "c1"
+      },
+      {
+        "id": "k3",
+        "text": "No overlapping agent interactions: ordinary chat queues while Q&A is pending and processes serially after explicit Submit, Reject or Cancel.",
+        "type": "invariant",
+        "source": "c1"
+      },
+      {
+        "id": "k4",
+        "text": "Restore questions and draft answers with chat without implicit submission; submitted answers are immutable and corrections are new messages.",
+        "type": "contract",
+        "source": "c1"
+      },
+      {
+        "id": "k5",
+        "text": "Preserve existing approval authority, queue ownership, session targeting and provider authentication; generic Q&A must not bypass artifact approval or tool-permission gates.",
+        "type": "invariant",
+        "source": "c5"
+      },
+      {
+        "id": "k6",
+        "text": "Reuse current selection/session/queue behavior compatibly rather than assuming daemon chat registry implements the live IDE agent loop.",
+        "type": "convention",
+        "source": "c3"
+      }
+    ],
+    "stories": [
+      {
+        "id": "s1",
+        "title": "Let agents present clearly defined questions",
+        "userValue": "Agents can reliably request the same supported question types and answer rules across insrc chat providers.",
+        "sizeEstimate": "M",
+        "dependsOn": [],
+        "existingCapabilityRefs": [
+          "c7"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "An agent requests a single question or question group",
+            "when": "The request uses supported question types and valid configuration",
+            "then": "Chat recognizes one request with its questions, options, requiredness and feedback rules intact.",
+            "operationalizes": [
+              "k1",
+              "k2"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "An agent requests yes/no, single choice, multiple choice or freeform questions",
+            "when": "It marks each required or optional and configures accompanying or alternative feedback",
+            "then": "The accepted request preserves exactly those answer rules through presentation and response validation.",
+            "operationalizes": [
+              "k1",
+              "k2"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "An agent request has malformed or unsupported configuration, ambiguous identities or inconsistent answer rules",
+            "when": "Chat receives it",
+            "then": "It is not treated as an actionable valid request, no response or approval is fabricated, and a useful diagnostic is available.",
+            "operationalizes": [
+              "k2",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "An existing chat uses legacy selection cards or receives ordinary assistant text",
+            "when": "Structured Q&A support is added",
+            "then": "Existing supported interactions continue to work without being silently reinterpreted as Q&A or approval.",
+            "operationalizes": [
+              "k5",
+              "k6"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Agents can request all agreed question types and answer rules consistently."
+          },
+          {
+            "statement": "Invalid requests are diagnosed without creating actionable questions or implied decisions."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Answer navigable questions and submit a group",
+        "userValue": "Users can work through related questions, review draft answers, and explicitly answer or decline them inside chat.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s1"
+        ],
+        "existingCapabilityRefs": [
+          "c7"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A valid single question or tabbed question group",
+            "when": "The user navigates and enters radio, checkbox, yes/no, feedback or freeform answers",
+            "then": "Each control follows the agent's configuration, tab navigation preserves edits, and requiredness and completion are clear.",
+            "operationalizes": [
+              "k1",
+              "k2"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A required question lacks a valid answer under its selection and feedback rules",
+            "when": "The user attempts group submission",
+            "then": "Submission is prevented, the affected question is identified, optional omissions remain allowed, and draft answers are preserved.",
+            "operationalizes": [
+              "k2"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "All required questions are valid",
+            "when": "The user explicitly clicks Submit",
+            "then": "The whole group is submitted as one response reflecting the final drafts; individual selection or tab changes never submit.",
+            "operationalizes": [
+              "k2",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "A pending Q&A request",
+            "when": "The user explicitly chooses Reject or Cancel",
+            "then": "The corresponding non-answer outcome is recorded and communicated to the agent without implied answers or approval, including when required questions are unanswered.",
+            "operationalizes": [
+              "k1",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac5",
+            "given": "The user navigates chat using a keyboard or active VS Code theme",
+            "when": "They interact with the question widget",
+            "then": "Question controls, tabs, validation feedback and terminal actions remain keyboard accessible, labelled and legible within the existing chat panel.",
+            "operationalizes": [
+              "k1",
+              "k6"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Users can navigate and revise single or grouped questions with appropriate selection and freeform controls."
+          },
+          {
+            "statement": "Users explicitly submit a valid complete group or explicitly reject/cancel it."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "title": "Restore unfinished answers and preserve submitted decisions",
+        "userValue": "Users keep their progress across normal chat restoration and can inspect what they actually submitted.",
+        "sizeEstimate": "M",
+        "dependsOn": [
+          "s2"
+        ],
+        "existingCapabilityRefs": [
+          "c7"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A pending question group with edited draft answers",
+            "when": "The chat is switched away and reopened, its panel reloads, or the daemon restarts",
+            "then": "The questions and saved draft answers restore through ordinary chat state with no separate recovery action or automatic submission.",
+            "operationalizes": [
+              "k4"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A submitted, rejected or cancelled request",
+            "when": "Chat history is restored or the request is replayed",
+            "then": "The recorded outcome remains fixed and readable, pending controls do not revive, and the agent does not receive a duplicate response.",
+            "operationalizes": [
+              "k4",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "A submitted answer that the user wishes to correct",
+            "when": "The user sends a follow-up correction",
+            "then": "The original response remains unchanged and the correction enters the normal serial chat flow as a new message.",
+            "operationalizes": [
+              "k3",
+              "k4"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "Different sessions or stale views display question state",
+            "when": "An old draft or response action arrives after resolution or against a different session",
+            "then": "It cannot overwrite a resolved outcome or another session's drafts and a clear current state is returned.",
+            "operationalizes": [
+              "k4",
+              "k5"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Pending requests and drafts restore automatically with chat."
+          },
+          {
+            "statement": "Resolved outcomes stay immutable and corrections remain separate messages."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "title": "Continue the agent without overlapping queued chat",
+        "userValue": "Users can keep sending messages while answering questions without interrupting the Q&A or causing simultaneous agent work.",
+        "sizeEstimate": "L",
+        "dependsOn": [
+          "s2",
+          "s3"
+        ],
+        "existingCapabilityRefs": [
+          "c7"
+        ],
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "A Q&A request is pending",
+            "when": "The user sends ordinary chat messages",
+            "then": "Those messages are queued in their existing order, the request and drafts remain pending, and no overlapping agent interaction starts.",
+            "operationalizes": [
+              "k3",
+              "k6"
+            ]
+          },
+          {
+            "id": "ac2",
+            "given": "A pending Q&A request with queued ordinary chat messages",
+            "when": "The user submits, rejects or cancels the group",
+            "then": "The agent receives that outcome through the originating interaction, and queued chat proceeds serially without overtaking the outcome or duplicating a continuation.",
+            "operationalizes": [
+              "k2",
+              "k3",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac3",
+            "given": "Resolution or agent continuation is interrupted by reload, disconnection or process loss",
+            "when": "Chat restores and resumes",
+            "then": "The accepted outcome is not lost or blindly replayed, pending requests still block overlapping work, and ambiguous delivery is surfaced before unsafe continuation.",
+            "operationalizes": [
+              "k3",
+              "k4",
+              "k5"
+            ]
+          },
+          {
+            "id": "ac4",
+            "given": "The agent uses a supported chat provider and also encounters tool permissions or workflow artifact approvals",
+            "when": "It requests and receives structured Q&A answers",
+            "then": "The agreed behavior works end to end while preserving the independent explicit permission and artifact approval gates; generic Submit never grants unrelated authority.",
+            "operationalizes": [
+              "k5",
+              "k6"
+            ]
+          }
+        ],
+        "functionalRequirements": [
+          {
+            "statement": "Ordinary messages queue while Q&A is pending without cancelling it."
+          },
+          {
+            "statement": "Q&A outcomes and queued messages reach the agent serially without duplicate or cross-session continuation."
+          }
+        ]
+      }
+    ],
+    "openQuestions": [],
+    "functionalDefinition": {
+      "requirements": [
+        {
+          "id": "E20261206dd79c329:FR001",
+          "statement": "Agents can present single questions and tabbed question groups with yes/no, one-choice, multiple-choice and freeform answer types.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:FR002",
+          "statement": "Agents configure required/optional status and feedback alongside choices or as an alternative through a clearly defined typed request contract.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:FR003",
+          "statement": "Users can navigate, revise drafts and explicitly submit a whole valid group; unresolved required questions prevent submission.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:FR004",
+          "statement": "Users can explicitly Reject or Cancel a request and the agent receives that outcome without fabricated answers or approval.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:FR005",
+          "statement": "Questions and unsubmitted answers restore automatically with chat, while submitted responses remain fixed and readable.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:FR006",
+          "statement": "Ordinary chat messages queue while Q&A is pending, with no overlapping agent interaction; responses and queued messages continue serially.",
+          "scope": "doc"
+        },
+        {
+          "id": "E20261206dd79c329:S001:FR001",
+          "statement": "Agents can request all agreed question types and answer rules consistently.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E20261206dd79c329:S001:FR002",
+          "statement": "Invalid requests are diagnosed without creating actionable questions or implied decisions.",
+          "scope": "item",
+          "itemRef": "s1"
+        },
+        {
+          "id": "E20261206dd79c329:S002:FR001",
+          "statement": "Users can navigate and revise single or grouped questions with appropriate selection and freeform controls.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E20261206dd79c329:S002:FR002",
+          "statement": "Users explicitly submit a valid complete group or explicitly reject/cancel it.",
+          "scope": "item",
+          "itemRef": "s2"
+        },
+        {
+          "id": "E20261206dd79c329:S003:FR001",
+          "statement": "Pending requests and drafts restore automatically with chat.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E20261206dd79c329:S003:FR002",
+          "statement": "Resolved outcomes stay immutable and corrections remain separate messages.",
+          "scope": "item",
+          "itemRef": "s3"
+        },
+        {
+          "id": "E20261206dd79c329:S004:FR001",
+          "statement": "Ordinary messages queue while Q&A is pending without cancelling it.",
+          "scope": "item",
+          "itemRef": "s4"
+        },
+        {
+          "id": "E20261206dd79c329:S004:FR002",
+          "statement": "Q&A outcomes and queued messages reach the agent serially without duplicate or cross-session continuation.",
+          "scope": "item",
+          "itemRef": "s4"
+        }
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/present-structured-q-insrc-chat-E202612069925f4f0/SPEC.md"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts:528"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-queue-worker.ts:42"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/resources/META-INF/plugin.xml:330"
+    },
+    {
+      "id": "c5",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-store.ts:171"
+    },
+    {
+      "id": "c7",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[0]",
+      "quotedText": "Graph pass returned chat queue, pending/session stores, render-registry/webview-channel and daemon session candidates. Broad concept retrieval was low confidence and index incomplete, so no caller completeness is claimed."
+    },
+    {
+      "id": "c8",
+      "kind": "step-output",
+      "ref": "s2"
+    },
+    {
+      "id": "c9",
+      "kind": "step-output",
+      "ref": "s1"
+    },
+    {
+      "id": "c10",
+      "kind": "step-output",
+      "ref": "s3"
+    }
+  ]
+}

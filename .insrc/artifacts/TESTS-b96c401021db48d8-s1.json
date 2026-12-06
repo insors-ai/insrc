@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "4bc645d994e5c588c66ef6c1f746cdea7cbc7cecb86c514f64b92e027ee2b634",
-        "at": "2026-12-06T17:04:57.278Z",
+        "number": 3,
+        "contentHash": "4cb07784d9440661be64ef5b375463a585ba5b3bc153b0001629180f409ef516",
+        "at": "2026-12-06T19:12:35.949Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "b96c401021db48d8",
     "storyId": "s1",
     "createdAt": "2026-12-06T15:40:30.407Z",
-    "updatedAt": "2026-12-06T17:04:57.110Z",
+    "updatedAt": "2026-12-06T19:12:35.893Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "epicSlug": "deliver-native-windows-daemon",
-    "revision": 2
+    "revision": 3
   },
   "body": {
     "tasks": [
@@ -194,6 +194,157 @@
               },
               {
                 "title": "WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "b95d9bd09",
+        "ranAt": "2026-12-06T19:12:35.893Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "unit: WSL admission rejects mismatched registration user runtime and qualification",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL floors durably retain minimum sequences and revocations even when requests fail",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL rechecks current authority before committing a grant and retains a newly observed revocation",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL pins dependency ports and the authorized operation before any awaited observation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "contract: WSL grants admit full isolated paths without measured policy edits",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL installer requires no daemon or selected payload and admits fixed controls only",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL qualification and production admit full isolated or production entry families with unchanged measured policy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "integration: WSL qualification evidence cannot promote production support",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL qualification signatures and evidence never promote production or cross authority lanes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 567,
+            "titles": [
+              {
+                "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
+                "result": "pass"
+              },
+              {
+                "title": "WSL installer requires no daemon or selected payload and admits fixed controls only",
+                "result": "pass"
+              },
+              {
+                "title": "WSL qualification and production admit full isolated or production entry families with unchanged measured policy",
+                "result": "pass"
+              },
+              {
+                "title": "WSL qualification signatures and evidence never promote production or cross authority lanes",
+                "result": "pass"
+              },
+              {
+                "title": "WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floors durably retain minimum sequences and revocations even when requests fail",
+                "result": "pass"
+              },
+              {
+                "title": "WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation",
+                "result": "pass"
+              },
+              {
+                "title": "WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions",
+                "result": "pass"
+              },
+              {
+                "title": "WSL rechecks current authority before committing a grant and retains a newly observed revocation",
+                "result": "pass"
+              },
+              {
+                "title": "WSL pins dependency ports and the authorized operation before any awaited observation",
                 "result": "pass"
               }
             ],

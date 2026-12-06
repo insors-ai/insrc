@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 25 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -48,3 +48,40 @@ Run at 2026-12-06T17:04:57.110Z on commit `142b25aa2`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/shared/__tests__/wsl-evidence.test.ts` | 0 | 5 | 0.5 s |  |
+
+## t3
+
+Run at 2026-12-06T19:12:35.893Z on commit `b95d9bd09`. Tests check: **passed**. 12 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: unit: WSL admission rejects mismatched registration user runtime and qualification**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL floors durably retain minimum sequences and revocations even when requests fail | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL rechecks current authority before committing a grant and retains a newly observed revocation | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL pins dependency ports and the authorized operation before any awaited observation | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+
+**unit: contract: WSL grants admit full isolated paths without measured policy edits**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL installer requires no daemon or selected payload and admits fixed controls only | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+| pass | WSL qualification and production admit full isolated or production entry families with unchanged measured policy | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+
+**integration: integration: WSL qualification evidence cannot promote production support**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | WSL qualification signatures and evidence never promote production or cross authority lanes | `src/shared/__tests__/wsl-runtime-admission.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/shared/__tests__/wsl-runtime-admission.test.ts` | 0 | 12 | 0.6 s |  |

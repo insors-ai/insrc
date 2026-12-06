@@ -155,7 +155,14 @@
     "skipped": 1
   },
   "skipLimit": "One existing Darwin-only native trust regression skipped on Linux; all 12 new WSL verifier cases passed without skips. No Darwin or WSL native qualification claimed.",
-  "registeredGate": "Pending",
+  "registeredGate": {
+    "passed": true,
+    "acceptanceChecksPassed": 5,
+    "typecheckClean": true,
+    "mappedTestsPassed": 12,
+    "sourceCommit": "b95d9bd09",
+    "evidence": "s1-t3-registered-gate-2026-12-07.json"
+  },
   "nativeQualification": "Not claimed; live prober/artifact owner integration and guarded entry wiring belong to later tasks.",
   "files": {
     "src/shared/wsl-runtime-admission.ts": "d1df14546a2778d2846b29beedfa1f18682958641bff76332eaf877a50a95930",

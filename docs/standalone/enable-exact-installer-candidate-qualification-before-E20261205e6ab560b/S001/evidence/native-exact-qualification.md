@@ -113,6 +113,10 @@ The corrected macOS native-control run passed in 2,082,111 milliseconds. It conf
 
 The corrected Linux candidate is `078d0676c4a4f72fc2b78092d0cce4b1b0a5fda8ce4382c565cc0aabdd8046eb`. Its 13-artifact inventory, matching journal and confirmed writer closure are under `linux-terminal-fixed-candidate` and the host archive. The same nine artifact roles matched the previous Linux candidate. The macOS manual bundle attempt started at 03:13:41 UTC on December 6 with its original protected sentinel and the revised terminal driver.
 
+The corrected Linux native-control run `856b9785-a720-47f9-90a2-71fcf3d47986` passed in 2,368,320 milliseconds with confirmed actor, daemon and transport closure and the unchanged protected installation sentinel. The host verified all nine raw references. The phase report SHA-256 is `6227445c7f09fbef9aeae6ce0e50d08556958b8d349186274f561a0ec5db885b` and the exact receipt SHA-256 is `2c4a7d5654ceec5b1c5463a4ddc8c9ba7d794b275f1bb83f3dd1d6b058f44894`. The records are under `linux-terminal-fixed-phases/e7-native-control` and the host archive.
+
+The corrected macOS terminal accepted consent and started extracting the predecessor bundle. At 03:53:57 UTC the observer counted 1,624 staged file names. That observation is retained in `macos-terminal-fixed-bundle-observations.jsonl`.
+
 ## Host validation
 
 The frozen end-of-story suite and timestamps are retained under `/private/tmp/insrc-frozen-suite.auRO9I/evidence`. The first batch selected 22 script files and released its coordinator. The installer staging, promotion, receipt, ownership and timing checks produced successful focused results. The native packaged desktop results are tracked separately.
@@ -179,6 +183,6 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The final host batches are verified. Both previous native-control receipts are retained. The corrected macOS candidate passed native control. The manual and IDE scenarios and local promotion are pending.
+The final host batches are verified. Both corrected native candidates passed native control. The manual and IDE scenarios and local promotion are pending.
 
 The host keeps a verified copy of the completed backend and installer harness reports, the four physical Mac desktop scenarios and the previous native run evidence in `/Users/subhagho/work/projects/insors/.insrc-qualification-archives/installer-e6ab560bd85d30c1`. Its `index.json` maps the original paths to each archived file and SHA-256.

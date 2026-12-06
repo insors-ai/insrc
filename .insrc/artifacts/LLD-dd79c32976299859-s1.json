@@ -1,0 +1,827 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796571474792-ct61wt",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:38:56.574Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 57434,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "epicHash": "dd79c32976299859",
+    "epicSlug": "present-structured-q-chat",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1796571249933-9yx9h5",
+    "hldEffectiveHash": "9521208c7dee105510553e02a86315e5a088ab7def28fdd00ff40741a584c386",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Let agents present clearly defined questions",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 2,
+        "contentHash": "35e46b0418895bc1b6ba0b88e6e72b314412879f82f26b65981712ee842c0dac",
+        "at": "2026-12-06T15:28:12.675Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:41:36.697Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "prose": "Establish one precise question-and-answer contract that every later Q&A component uses. This story validates agent requests and answers, recognizes bounded question envelopes across chat providers, and supplies a testable state contract without enabling the unfinished production widget.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a host-owned Q&A state machine over the existing provider-neutral chat stream and session queue (a1). The extension host is the sole authority for request identity, validation, acknowledged drafts, terminal user outcomes and delivery. The webview is a projection; the daemon remains outside live chat orchestration. A pure shared TypeScript contract and JSON Schema define the supported dialect. Existing legacy selections and tool permissions retain their contracts. The new widget is enabled for agent authoring only after all four stories qualify.",
+      "ownedContracts": [
+        {
+          "id": "sc1",
+          "name": "Versioned Q&A request and response vocabulary",
+          "purpose": "The single pure contract/schema/validator and answer semantics shared by all stories; proposed src/shared/chat-qa.ts, with exported JSON Schema and type/schema parity fixtures. Host validates both live and restored data.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "type FeedbackMode = 'none' | 'comment' | 'alternative';\ninterface QaOption { id: string; label: string; description?: string | undefined }\ninterface QaBase { id: string; title: string; prompt: string; required: boolean }\ntype QaQuestion = (QaBase & { type: 'boolean'; feedback: FeedbackMode }) | (QaBase & { type: 'single'; options: readonly QaOption[]; feedback: FeedbackMode }) | (QaBase & { type: 'multiple'; options: readonly QaOption[]; minSelections: number; maxSelections: number; feedback: FeedbackMode }) | (QaBase & { type: 'text' });\ninterface QaRequestV1 { version: 1; id: string; title: string; description?: string | undefined; questions: readonly QaQuestion[] }\ntype QaValue = { type: 'boolean'; value: boolean } | { type: 'single'; optionId: string } | { type: 'multiple'; optionIds: readonly string[] } | { type: 'text' | 'alternative'; text: string };\ninterface QaAnswer { questionId: string; value: QaValue; comment?: string | undefined }\ntype QaOutcome = { kind: 'submitted'; answers: readonly QaAnswer[]; omittedQuestionIds: readonly string[] } | { kind: 'rejected' | 'cancelled'; feedback?: string | undefined };\ninterface QaResponseV1 { version: 1; resolutionId: string; requestId: string; requestHash: string; outcome: QaOutcome }\ninterface QaValidationIssue { questionId?: string | undefined; property: string; code: string; message: string }",
+          "assumptions": []
+        },
+        {
+          "id": "sc2",
+          "name": "Revisioned request aggregate and conditional mutation port",
+          "purpose": "Canonical state and mutation type contract established in S001; S002 consumes a memory binding and S003 owns production persistence binding. All mutations revalidate identity/revision under the current session owner/lock. No generic save may replace a resolved outcome.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "interface QaIdentity { repoKey: string; sessionId: string; originTurnId: string; requestId: string; requestHash: string }\ninterface QaDraft { answers: readonly QaAnswer[]; activeQuestionId: string }\ninterface QaTerminal { resolutionId: string; at: string; response: QaResponseV1 }\ninterface QaRecord { identity: QaIdentity; request: QaRequestV1; revision: number; phase: 'preparing' | 'pending' | 'resolved' | 'blocked'; draft: QaDraft; terminal?: QaTerminal | undefined; delivery?: QaDelivery | undefined }\ninterface QaMutationTarget { identity: QaIdentity; expectedRevision: number; viewGeneration: number }\ntype QaMutation = { kind: 'patch-draft'; target: QaMutationTarget; questionId: string; answer: QaAnswer | null; activeQuestionId: string } | { kind: 'resolve'; target: QaMutationTarget; resolutionId: string; outcome: QaOutcome };\ntype QaMutationResult = { ok: true; record: QaRecord; savedRevision: number } | { ok: false; code: 'stale' | 'invalid' | 'not-owner' | 'storage' | 'unsupported'; current?: QaRecord | undefined; issues?: readonly QaValidationIssue[] | undefined };\ninterface QaStore { read(identity: QaIdentity): Promise<QaRecord | undefined>; mutate(command: QaMutation): Promise<QaMutationResult> }\ninterface QaProducerProof { originTurnId: string; nativeSessionId: string; terminalObserved: boolean; processExitVerified: boolean }\ntype QaHostMutation = { kind: 'admit'; identity: QaIdentity; request: QaRequestV1; proof: QaProducerProof } | { kind: 'activate'; identity: QaIdentity; expectedRevision: number; proof: QaProducerProof } | { kind: 'delivery-transition'; identity: QaIdentity; expectedRevision: number; resolutionId: string; next: QaDelivery; ownershipToken: string };\ninterface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }",
+          "assumptions": []
+        },
+        {
+          "id": "sc5",
+          "name": "Delivery intent and session queue barrier",
+          "purpose": "S001 owns the cross-cutting lifecycle vocabulary; S004 implements its queue/delivery integration. S002/S003 can display/persist status without creating provider calls. Durable outbox to unique queue item reconciles file/SQLite writes without pretending they are atomic.",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4"
+          ],
+          "interfaceSketch": "type QaDelivery = { state: 'ready'; resolutionId: string } | { state: 'launch-intent'; resolutionId: string; attemptId: string } | { state: 'running'; resolutionId: string; attemptId: string; continuationTurnId: string; pid: number; startedAt: number } | { state: 'completed'; resolutionId: string; continuationTurnId: string } | { state: 'blocked'; resolutionId: string; reason: 'delivery-unknown' | 'failed' | 'unsupported'; message: string };\ninterface QaQueueBarrier { identity: QaIdentity; resolutionId?: string | undefined; reason: 'pending' | 'delivery' | 'blocked' }\ninterface QaContinuationItem { kind: 'qa-continuation'; key: string; identity: QaIdentity; resolutionId: string; response: QaResponseV1; providerSessionId: string }\ninterface QaDispatchEligibility { allowed: boolean; barrier?: QaQueueBarrier | undefined; reason?: string | undefined }",
+          "assumptions": []
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [
+          "sc1",
+          "sc2",
+          "sc5"
+        ],
+        "depends": [],
+        "internal": "Pure schema/type vocabulary, deterministic validation/transitions, bounded assistant-envelope decoding and provider-neutral authoring instructions; legacy marker compatibility fixtures. No production question authoring is enabled until the full epic qualifies. Memory mutation binding establishes the consumer contract; physical durable storage and provider continuation are downstream."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc5"
+          ],
+          "internal": "Inline renderer, tab navigation, controls, requiredness/error/focus behavior, explicit group resolution and immutable summary; draft edit/ack reconciliation against the memory port. Its UI implementation and DOM helpers remain private. Production authoring remains gated pending durable storage and serial delivery."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc5"
+          ],
+          "internal": "File-backed conditional mutations, session head merging under lock, normal restore/rehydration, reference projections, stale-window conflicts, preserved unknown-version data and older-writer refusal. No CLI dispatch is implemented here."
+        },
+        {
+          "storyId": "s4",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Queue barrier, unique internal outcome continuation, reconciliation and process/delivery proofs, native-provider qualification, final authoring enablement and end-to-end compatibility. It preserves existing queue concurrency scope, tool-permission authority and workflow approval gates."
+        }
+      ],
+      "rolloutPhase": "Phase A — question contracts",
+      "nonFunctional": {
+        "performance": "At the32-question/32-option and256KiB bounds, require native UI input-to-paint p95<=100ms and tab-switch p95<=150ms on recorded reference hardware after warmup; host save acknowledgement p95<=500ms under uncontended normal local storage. Rendering is immediate and independent of disk/provider work; slow storage shows Saving rather than blocking typing. Validate changed draft questions incrementally, full group only on resolution. Measure with at least100 trusted edits and40 tab transitions across representative boolean/radio/checkbox/text widgets; no LLM time included in these UI figures.",
+        "security": "Closed versioned schemas, bounded UTF-8 payloads, untrusted ids/text, escaped/sanitized rendering, no script/HTML/actions in agent payload, strict target/revision/lease ownership, no approval/tool-grant side effects. Keep freeform answer bodies out of logs. Retain CLI OAuth/subscription paths and existing process sandbox/permissions; this widget adds no new authority.",
+        "observability": "Structured events cover request admission, draft saved/failed, rejected stale actions, terminal outcome, barrier state, queue reconciliation, launch intent/process receipt and terminal delivery. Record identity hashes, revision, resolutionId and reason codes, never answer text. Distinguish user pending, committed outcome waiting to send, live continuation and delivery unknown in UI/outbox.",
+        "durability": "Acknowledge drafts only after conditional file mutation succeeds under the session file lock; S003 must qualify atomic replacement plus file and containing-directory synchronization before claiming abrupt-host-loss persistence. Normal close/reopen and daemon restart restore saved state automatically. Commit immutable outcome and delivery intent together before success acknowledgement. SQLite unique continuation key reconciles separately; crash fault injection covers each boundary. Unsupported state stays read-only/preserved and blocks unsafe continuation; no exactly-once external execution claim."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "QaRequestV1",
+          "signature": "export type QaRequestV1 = { version: 1; id: string; title: string; description?: string | undefined; questions: readonly QaQuestion[] };\nexport declare const QaRequestV1: { readonly schema: Readonly<Record<string, unknown>>; validate(input: unknown): { ok: true; value: QaRequestV1 } | { ok: false; issues: readonly QaValidationIssue[] }; canonical(request: QaRequestV1): string };",
+          "parameters": [
+            {
+              "name": "untrustedRequest",
+              "type": "unknown",
+              "purpose": "Decoded JSON from the new assistant envelope or restored snapshot; schema and semantic validation are mandatory.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Validated QaRequestV1 or readonly QaValidationIssue[]",
+            "meaning": "Only structurally closed and semantically valid requests reach candidate events. Canonical JSON is available for host hashing; it is not a grant or a persisted request."
+          },
+          "errors": [
+            {
+              "type": "invalid-shape",
+              "condition": "Unknown version/property, invalid discriminant/type or missing explicit required/feedback settings."
+            },
+            {
+              "type": "invalid-configuration",
+              "condition": "Duplicate question/option id, inconsistent selection bounds, invalid feedback/type combination or malformed Unicode."
+            },
+            {
+              "type": "size-limit",
+              "condition": "Any field/aggregate UTF-8 bound exceeded."
+            }
+          ],
+          "preconditions": [
+            "Read a bounded complete top-level insrc:qa envelope; never trust TypeScript casts on parsed JSON."
+          ],
+          "postconditions": [
+            "Question/option order and original labels/text retained; no default answer synthesized.",
+            "Wire schema is the source of truth; TypeBox-derived types and exported JSON Schema are consistent."
+          ]
+        },
+        {
+          "name": "QaOutcome",
+          "signature": "export type QaOutcome = { kind: 'submitted'; answers: readonly QaAnswer[]; omittedQuestionIds: readonly string[] } | { kind: 'rejected' | 'cancelled'; feedback?: string | undefined };\nexport declare const QaOutcome: { validate(request: QaRequestV1, input: unknown): { ok: true; value: QaOutcome } | { ok: false; issues: readonly QaValidationIssue[] } };",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "QaRequestV1",
+              "purpose": "Saved immutable definition governs answer validation.",
+              "optional": false
+            },
+            {
+              "name": "outcome",
+              "type": "unknown",
+              "purpose": "Untrusted user outcome; requiredness is applied only to submitted groups.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Validated QaOutcome or readonly QaValidationIssue[]",
+            "meaning": "A complete group response, or distinct rejection/cancellation with no answers; host derives optional omissions and canonical option ordering."
+          },
+          "errors": [
+            {
+              "type": "invalid-answer",
+              "condition": "Unknown/duplicate answer id, wrong answer variant, unknown/duplicate option, invalid cardinality, blank required text/alternative or forbidden comment."
+            },
+            {
+              "type": "missing-required",
+              "condition": "Required question lacks a valid selected-mode answer on Submit."
+            },
+            {
+              "type": "size-limit",
+              "condition": "Answer/comment/response aggregate bound exceeded."
+            }
+          ],
+          "preconditions": [
+            "Question request passed validation and has the expected immutable identity/hash."
+          ],
+          "postconditions": [
+            "Boolean false is valid; optional unanswered questions are omitted; Reject/Cancel bypass answer completeness but never fabricate answers.",
+            "Alternative feedback is exclusive with a selected answer; comment mode permits only optional accompanying text."
+          ]
+        },
+        {
+          "name": "QaHostStore",
+          "signature": "export interface QaHostStore extends QaStore { commitHost(command: QaHostMutation): Promise<QaMutationResult> }\nexport interface QaMemoryContext { identity: QaIdentity; currentViewGeneration(): number; owns(token: string): boolean; verifiesProducer(proof: QaProducerProof): boolean }\nexport declare const QaHostStore: { memory(context: QaMemoryContext): QaHostStore };",
+          "parameters": [
+            {
+              "name": "command",
+              "type": "QaHostMutation | QaMutation",
+              "purpose": "Existing HLD admission/activation/delivery or draft/terminal mutation vocabulary; host-only operations use a separate port.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<QaMutationResult>",
+            "meaning": "S001 memory binding returns a copied canonical record/ack on success or typed rejection with current state on conflict; no disk/provider calls."
+          },
+          "errors": [
+            {
+              "type": "stale",
+              "condition": "Expected revision differs or conflicting terminal resolution already exists."
+            },
+            {
+              "type": "not-owner",
+              "condition": "Scope, current view generation or host ownership context mismatch."
+            },
+            {
+              "type": "invalid",
+              "condition": "Invalid request/draft/outcome or disallowed lifecycle/delivery transition."
+            },
+            {
+              "type": "unsupported",
+              "condition": "Unknown record version/state cannot be interpreted safely."
+            }
+          ],
+          "preconditions": [
+            "Memory binding constructed with trusted current session/view/owner context; an arbitrary ownershipToken string alone grants nothing.",
+            "All submitted data are cloned/validated; identities and resolution ids are bounded nonempty strings."
+          ],
+          "postconditions": [
+            "Success increments revision exactly once; failures do not mutate any record.",
+            "Returned snapshots cannot be mutated to change stored state. Terminal responses stay immutable; identical resolutionId with identical payload is idempotent; conflict is rejected."
+          ]
+        },
+        {
+          "name": "emitAssistantText",
+          "signature": "emitAssistantText(turnId: string, raw: string, state: TurnState): TurnEvent[]",
+          "parameters": [
+            {
+              "name": "turnId",
+              "type": "string",
+              "purpose": "Host-assigned producing turn id, never taken from the agent request.",
+              "optional": false
+            },
+            {
+              "name": "raw",
+              "type": "string",
+              "purpose": "Assistant text chunks from Claude/Codex/Vibe normalized mappings.",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "TurnState",
+              "purpose": "Existing legacy selection state plus optional bounded Q&A decoder checkpoint and explicit opt-in mode.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TurnEvent[]",
+            "meaning": "Existing assistant/selection output plus validated nonactionable qa-request-candidate and bounded qa-diagnostic events when QA decoding is explicitly enabled."
+          },
+          "errors": [
+            {
+              "type": "qa-diagnostic",
+              "condition": "Malformed/oversize/truncated/nonconforming envelope, duplicate request or unsupported version; no actionable request created."
+            }
+          ],
+          "preconditions": [
+            "Only assistant text paths call the QA decoder, never tool result/permission/grant paths.",
+            "Production callers leave Q&A mode disabled throughout S001; tests explicitly opt in."
+          ],
+          "postconditions": [
+            "Disabled path is byte/event compatible with legacy behavior. Candidate events confer no activation authority.",
+            "Decoder checkpoints round-trip across live/resume/observer paths; process exit and terminal-success evidence are supplied later by the host, not inferred by this parser."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "QaRequestV1 / QaQuestion / QaOption",
+        "change": "new",
+        "details": "Proposed source: src/shared/chat-qa.ts as the public facade, src/shared/chat-qa-schema.ts for authoritative closed TypeBox schema fragments and JSON Schema export, and src/shared/chat-qa-validation.ts for bounded semantic rules. These are new paths, not discovered existing modules. Do not import provider/daemon/DB/vscode or filesystem code. Compile the installed Ajv validator once per schema at module initialization; no LLM or network dependency. Explicit oneOf compositions use the same fragment objects whose Static types form the public union; no independent duplicate field catalog.\nRequest properties: version literal1; id ASCII identifier; title nonempty label; optional description; ordered questions1..32. Every question has id/title/prompt/required. Boolean: type boolean and feedback enum none/comment/alternative, with fixed explicit Yes/No controls. Single: type single, options1..32, feedback. Multiple: type multiple, options1..32, integer minSelections/maxSelections, feedback;0<=min<=max<=option count, and required implies min>=1. Text: type text only; no options, selection bounds or feedback. Choice options each have id/label and optional description. All objects closed; question ids unique within request and option ids unique within question. Identifiers match ^[A-Za-z][A-Za-z0-9_-]{0,63}$. Titles/labels<=256 Unicode code points and nonblank. Question prompt and all description fields<=8KiB UTF-8 each; total canonical request<=256KiB. Reject unpaired surrogates and nonfinite numbers, rather than silently replacing them. Validation preserves original text; Unicode normalization/trimming is not applied to saved content.\nCanonicalization sorts object keys, preserves question/option order and text exactly, and produces deterministic JSON. A host adapter computes SHA-256 of that canonical representation as requestHash; pure shared code does not import Node crypto. Limits are exported constants and covered at exact boundaries.\nExample request JSON: {\"version\":1,\"id\":\"rollout\",\"title\":\"Choose rollout\",\"questions\":[{\"id\":\"strategy\",\"title\":\"Strategy\",\"prompt\":\"Which rollout?\",\"required\":true,\"type\":\"single\",\"options\":[{\"id\":\"pilot\",\"label\":\"Pilot first\"},{\"id\":\"all\",\"label\":\"Everyone\"}],\"feedback\":\"comment\"},{\"id\":\"notes\",\"title\":\"Notes\",\"prompt\":\"Any constraints?\",\"required\":false,\"type\":\"text\"}]}.",
+        "callSites": [
+          "vscode-plugin/src/chat/cli-adapter.ts",
+          "vscode-plugin/src/chat/stream-events.ts"
+        ]
+      },
+      {
+        "entity": "QaAnswer / QaOutcome / QaResponseV1",
+        "change": "new",
+        "details": "Retain sc1's discriminator/value shapes verbatim: boolean value (including false), single optionId, multiple optionIds, text or alternative text; optional comment only in comment mode. Alternative values require feedback alternative and nonblank text, cannot carry comment or selected values. Text/alternative/comment/terminal rejection feedback each<=16KiB UTF-8; entire response<=256KiB. Enforce answer type against its question, distinct known ids and declared multiple bounds. A provided malformed optional answer is an error, not silently omitted. No answer or a wholly empty optional text/comment is treated as unanswered; required whitespace-only text is invalid. Multiple empty selection is unanswered, so required multiple needs min>=1; users can select an explicit None option if the agent supplied one.\nHost derives omittedQuestionIds for unanswered optional questions; rejects omitted required questions or forged omission lists. Normalize answer ordering to request order and multiple option ids to option order, retaining the original request snapshot and labels downstream. Rejected/cancelled wire shapes prohibit answers/omission fields and do not check requiredness. Response adds version1, resolutionId, scoped requestId and requestHash; provider/session targeting remains host metadata and cannot come from the agent.",
+        "callSites": [
+          "vscode-plugin/src/chat/stream-events.ts",
+          "vscode-plugin/src/chat/session-store.ts"
+        ]
+      },
+      {
+        "entity": "QaRecord / QaMutation / QaHostMutation / QaDelivery",
+        "change": "new",
+        "details": "Implement pure validation/transitions and a copied-memory QaHostStore binding in proposed src/shared/chat-qa-state.ts. Preserve HLD sc2/sc5 fields. No production persistence, disk lock, SQLite row, renderer or process launch. The binding's injected trusted context checks repo/session/turn/hash and current owner/view generation; model-supplied identity is insufficient.\nAdmission creates preparing revision0 from a validated candidate and host-assigned scope. Exact same identity/hash/request returns current state; conflict/second unresolved group does not replace it. Activation requires successful observed terminal and verified producing-process exit from trusted host proof, then preparing->pending revision+1. Draft mutations require pending phase and exact revision, validate structural partial answers and known active tab, then increment revision. Incomplete drafts are allowed; requiredness/cardinality completeness is enforced only at terminal Submit. Client-mutation validation never enforces full required answers while typing.\nResolve requires pending phase, matching revision and fresh bounded resolutionId; atomic memory transition stores immutable response+delivery ready and phase resolved with revision+1. Idempotent repeat with the same resolutionId/payload returns existing record even if the submitted expected revision is old; changed payload or a different id conflicts. Drafts never change after resolution. Ready->launch-intent->running->completed is allowed for the same resolution/attempt; blocked delivery preserves the terminal response. Wrong session, stale token, changing resolution, regressions and completed->ready are refused. Explicit delivery retry/cancel authority is S004; no API here creates an automatic retry. Return defensive snapshots so arrays cannot alias memory state.\nRelationship model: session owns0..N historical records with<=1 unresolved; each record owns1 request,1..32 questions,0..1 draft answer/question and0..1 terminal; terminal owns1 delivery intent. No persistent schema is introduced in this story; HLD relationship table remains authoritative. Trusted producer verification is supplied by QaMemoryContext.verifiesProducer, which checks native-session/turn identity, successful terminal observation and exit proof; setting the two proof booleans true in a forged command is insufficient. Type/value namespaces QaRequestV1 and QaOutcome expose their runtime validators beside the inferred types; QaHostStore.memory exposes the reference factory without changing HLD wire fields.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-store.ts",
+          "vscode-plugin/src/chat/chat-queue-worker.ts"
+        ]
+      },
+      {
+        "entity": "Q&A decoder checkpoint and candidate TurnEvent",
+        "change": "field-add",
+        "details": "Proposed private source: vscode-plugin/src/chat/qa-envelope-decoder.ts. Add optional QA checkpoint/mode fields to the current decoder state transport in vscode-plugin/src/chat/cli-adapter.ts and the optional observer checkpoint in vscode-plugin/src/chat/session-store.ts; thread them through run, read/resume, progress notifications and copies in vscode-plugin/src/chat/chat-panel.ts. This carries bounded parser state only, never user draft or delivery state.\nGrammar: opening line exactly three backticks followed by insrc:qa, at column0 outside all other Markdown fences/blockquote/list nesting, followed by LF or CRLF. Closing line exactly three backticks at column0. Other fence lengths and info suffixes are ordinary prose. Track ordinary backtick/tilde fence kind/length plus partial line and candidate body; nested examples are not actionable. A closing delimiter may complete only at end-of-line or terminal EOF. Accumulate<=256KiB body plus bounded delimiter carry; reject oversize immediately, emit one size diagnostic, discard until matching close, then resume normal text. At terminal EOF flush plain partial text; incomplete candidate emits one truncated diagnostic, retains a bounded preview only and creates no request.\nCheckpoint contains version1, lexical mode, ordinary-fence kind/length, partial line, bounded body, UTF-8 byte counts and emitted request fingerprints for this turn. Untrusted checkpoints are validated before use; absent means fresh decoder; unsupported/corrupt checkpoint gives a nonactionable diagnostic and no silent rewind/resubmit. Every possible chunk boundary, CRLF split, Unicode boundary and reopen/replay is tested. Track streaming source coordinates before parser transforms and persist checkpoint only with the matching output cursor; a checkpoint cannot be paired with another turn/generation/offset.\nFeed raw assistant segments through the opt-in QA decoder before the unchanged legacy selection parser. Candidate JSON contents never reach the legacy parser. Plain text output passes through that parser exactly as before, preserving assistant/selection event order. Unknown/malformed QA is returned as bounded visible diagnostic/prose without scanning its rejected body for legacy actions. Dedupe streaming deltas vs full-message snapshots by provider assistant-item identity/source position; never suppress two independent identical prose messages by text equality. Vibe assistant blocks use the same common path; tool outputs never do.\nNew candidate event carries host turnId, agent request id, validated request and canonical representation; no editable widget is opened in S001. Final admission/activation belongs to host integration later.",
+        "callSites": [
+          "vscode-plugin/src/chat/cli-adapter.ts",
+          "vscode-plugin/src/chat/stream-events.ts",
+          "vscode-plugin/src/chat/session-store.ts",
+          "vscode-plugin/src/chat/chat-panel.ts"
+        ]
+      },
+      {
+        "entity": "Provider-neutral authoring capability",
+        "change": "field-add",
+        "details": "Add an opt-in contract describing schema version, supported question types, explicit no-action-on-selection behavior and the exact envelope to the chat run request/config surface in vscode-plugin/src/chat/cli-adapter.ts. A private instruction builder emits the fixed schema and a small valid example; instructions end with the structural schema reference. The agent must emit at most one group then end its turn; only user Submit/Reject/Cancel yields an answer. Defaults are disabled; an external CLI not launched with this capability receives no changed prompt. Provider credentials, flags and tool surfaces are unchanged.\nTests exercise explicit opt-in directly; production callers remain disabled until S004 capability negotiation/cutover. No settings command/manifest UI, MCP tool, new daemon registration or live widget is added by S001. S004 validates real prompt transport for native providers; S001 tests instruction payload shape without claiming native authority or delivery.",
+        "callSites": [
+          "vscode-plugin/src/chat/cli-adapter.ts",
+          "vscode-plugin/src/extension.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "implements",
+        "howDetails": "Own fixed closed request/answer/outcome schema, exact bounds, semantic validators and public type derivation; later stories consume without redefining meanings."
+      },
+      {
+        "contractId": "sc2",
+        "role": "implements",
+        "howDetails": "Own canonical state/mutation interfaces and pure transition/memory reference behavior. Storage, view generations and current owner context are ports; physical file binding is S003 and runtime lease provisioning is S004."
+      },
+      {
+        "contractId": "sc5",
+        "role": "implements",
+        "howDetails": "Own delivery/barrier vocabulary and allowed transition semantics. No provider call or queue dispatch exists in S001; S004 supplies external evidence/dispatch."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Malformed JSON, unsupported version or unknown fields",
+          "detection": "Bounded JSON parse and closed structural schema reject syntax/version/property mismatches before semantic admission.",
+          "response": "Emit typed bounded QA diagnostic, zero candidate/actionable request; continue processing later normal text.",
+          "userImpact": "Agent receives no fabricated user response; useful error can be surfaced by later host integration.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Duplicate question/option identity or inconsistent answer rules",
+          "detection": "Semantic validator tracks ids within their declared scope and compares multiple bounds/feedback type to question variant.",
+          "response": "Reject the entire request; never silently merge or relabel ambiguous questions.",
+          "userImpact": "Existing pending request is untouched; agent can issue a corrected request.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Oversize body, extremely long delimiter line or malformed Unicode",
+          "detection": "Incremental UTF-8 counters and bounded lexical state refuse payload before unbounded buffer growth; scalar validation detects unpaired surrogates.",
+          "response": "One size/encoding diagnostic; discard rejected envelope content until its matching delimiter, preserve subsequent safe text, zero candidate.",
+          "userImpact": "Invalid prompt is nonactionable; no freeze or hidden partial form.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Terminal stream ends inside candidate or checkpoint belongs to another cursor",
+          "detection": "EOF lexical state or turn/generation/offset/checkpoint validation identifies incomplete/foreign parser state.",
+          "response": "Do not admit request or rewind output silently; emit truncation/checkpoint diagnostic with bounded preview.",
+          "userImpact": "User cannot accidentally answer an incomplete or replayed request.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Submitted outcome lacks required valid answers",
+          "detection": "Validator compares each final answer mode/value/cardinality with the saved request and derives required omissions.",
+          "response": "Return question-scoped validation issues; memory state/revision remain unchanged.",
+          "userImpact": "Draft remains available; later widget can focus the offending question.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Forged target, stale revision or conflicting resolution",
+          "detection": "Memory binding compares complete scope/view/current owner context and record revision, and checks terminal resolutionId plus canonical outcome equality.",
+          "response": "Typed not-owner/stale/invalid result; zero mutation. Same-id same-payload retry returns existing success.",
+          "userImpact": "Another question/session or terminal response cannot be overwritten.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unverified producer end or delivery ownership",
+          "detection": "Activation proof lacks successful terminal/verified process exit or internal delivery mutation lacks current trusted ownership context.",
+          "response": "Keep candidate preparing/blocked and refuse delivery transition; no process or grant is created.",
+          "userImpact": "Later host shows a diagnostic rather than offering unsafe continuation.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unexpected developer defect or validator initialization failure",
+          "detection": "Schema compilation/boot validation fails or internal transition code throws outside expected typed input refusal.",
+          "response": "Fail the optional QA capability closed and report a sanitized diagnostic; do not mask the exception as successful admission. Legacy disabled mode stays usable.",
+          "userImpact": "Q&A unavailable with clear failure; unrelated chat behavior remains intact.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Boolean false, including a required Yes/No question",
+          "expected": "Valid explicit answer, not mistaken for missing."
+        },
+        {
+          "input": "Every question is optional and user explicitly submits no answers",
+          "expected": "Valid submitted empty answers with all optional ids derived as omitted; selection/tab changes alone never create that response."
+        },
+        {
+          "input": "Optional multiple question with no choices selected",
+          "expected": "Unanswered/omitted; an explicit agent-provided None option is a normal selected option."
+        },
+        {
+          "input": "Partial freeform or temporarily out-of-range multi draft while editing",
+          "expected": "Structurally valid draft may persist; final group completeness/cardinality enforced only on Submit."
+        },
+        {
+          "input": "Two questions share the same option id",
+          "expected": "Valid because option uniqueness is per question; question ids remain unique across the group."
+        },
+        {
+          "input": "CRLF, emoji and delimiters split across all possible chunk boundaries",
+          "expected": "Same visible text, canonical request and candidate identity as one-shot input."
+        },
+        {
+          "input": "Nested fenced example or blockquoted insrc:qa; legacy insrc:select without QA opt-in",
+          "expected": "Example stays text; legacy path remains exactly compatible and no new QA event is emitted."
+        },
+        {
+          "input": "Same provider assistant item represented first by deltas then by a completed snapshot",
+          "expected": "Correlate item identity/source position to emit a candidate once, without removing independent duplicate ordinary messages."
+        },
+        {
+          "input": "Identical terminal mutation repeated after success with an older expectedRevision",
+          "expected": "If resolutionId and canonical outcome match the stored terminal, return prior success without revision increment or second ready intent."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The disabled QA path preserves existing assistant delta, selection-request and legacy malformed-marker behavior byte/event-for-byte.",
+          "source": "c1"
+        },
+        {
+          "text": "All four inspected emitAssistantText callsites normalize through the same opt-in parser; tool results and permission decisions are separate events.",
+          "source": "c1"
+        },
+        {
+          "text": "Decoder checkpoint remains paired with its cursor through live/resume/observer paths; no production user draft or durable outcome is stored by S001.",
+          "source": "c2"
+        },
+        {
+          "text": "New contracts add no direct cloud path, tool grants, artifact approval or overlapping provider dispatch; S001 has no dispatch implementation.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing TypeScript node:test with node:assert/strict and the owned npm test coordinator; *.test.ts naming matches the whole-chat HLD analyzer conventions. Strict compiler fixtures run under the repository/extension NodeNext configuration. No LLM calls in these tests.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Prove closed schema/type and semantic acceptance for every public variant and exact bound; compile public static types and reject fields/types not in the wire dialect.",
+          "subjects": [
+            "src/shared/__tests__/chat-qa-schema.test.ts",
+            "src/shared/__tests__/chat-qa-validation.test.ts",
+            "Public QaRequestV1/QaAnswer/QaOutcome/sc2/sc5 strict type fixtures"
+          ],
+          "fixturesNeeded": [
+            "Positive single/group boolean/radio/checkbox/text requests with all feedback modes.",
+            "Negative matrices for every missing/extra field, version, discriminator, duplicate id, cardinality and UTF-8 boundary.",
+            "One full mixed group with false, optional omissions and explicit alternatives; same semantic fixture checked through schema/validation/canonicalization."
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Prove deterministic state/memory CAS, source proof, immutable resolution, same-id idempotency and rejection with no mutation.",
+          "subjects": [
+            "src/shared/__tests__/chat-qa-state.test.ts",
+            "Defensive-copy, stale ownership/revision and allowed delivery-transition cases"
+          ],
+          "fixturesNeeded": [
+            "Two simulated views and owners, delayed conflicting draft operations and repeated terminal commands.",
+            "Before/after deep snapshots of records for every refusal.",
+            "Valid producer proof vs terminal-with-live-process and foreign/corrupt proof."
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Prove bounded incremental lexical decoding and safe failure without turning quoted/examples/tool data into requests.",
+          "subjects": [
+            "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts"
+          ],
+          "fixturesNeeded": [
+            "Every split point plus randomized partitions of complete/CRLF/Unicode envelopes.",
+            "Nested/backtick/tilde/blockquote/list/incorrect-close examples.",
+            "Oversize/open-ended body and long ordinary-line fixtures; assert bounded retained bytes after each chunk.",
+            "Checkpoint snapshot/restore at every chunk boundary and wrong-turn/generation/offset negatives."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove all provider mapper routes and live/resume checkpoint plumbing against recorded/fake streams, without spawning a live provider.",
+          "subjects": [
+            "vscode-plugin/src/chat/__tests__/cli-adapter.test.ts",
+            "vscode-plugin/src/chat/__tests__/cli-adapter-correlation.test.ts",
+            "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts",
+            "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+          ],
+          "fixturesNeeded": [
+            "Claude content blocks, Codex deltas/completed snapshots and Vibe assistant blocks.",
+            "Equivalent request across providers, delta+snapshot idempotence and tool-result negative cases.",
+            "Opt-in capability instruction shape; production default remains disabled.",
+            "Detach/observer/replay cursor fixture retaining QA checkpoint without adding production draft storage."
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Keep production behavior and bundle boundaries stable while the incomplete capability remains off.",
+          "subjects": [
+            "Backend build and extension TypeScript noEmit checks",
+            "Extension bundle import boundary inspection",
+            "Existing legacy selection/plain assistant/permission/queue regression suites"
+          ],
+          "fixturesNeeded": [
+            "Before/after event snapshots with QA disabled and unchanged legacy markers.",
+            "Bundle dependency check confirming no daemon/storage/provider imports from the new pure contract family."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Every supported request variant and multi-question group validates and emits exactly one nonactionable candidate from all provider fixtures.",
+            "Canonicalization/replay fixtures preserve question/option order and ids."
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Full required/optional x boolean/single/multiple/text x allowed-feedback matrix through schema and semantic validator.",
+            "Submitted false, comment, alternative, optional omissions and configured selection bounds; partial drafts remain valid while incomplete."
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Closed-schema negatives and size/Unicode/duplicate-id/cardinality failures emit diagnostics and no candidate.",
+            "Memory store rejects invalid/conflicting/foreign mutations with no revision/state change; truncated/nested/oversize parser cases never become actionable."
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "QA-disabled golden event comparisons for legacy selections, malformed legacy markers and plain assistant output.",
+            "Permission/tool-result separation and legacy decoder-state restore regressions.",
+            "New QA candidate never calls runTurn, decides a permission or enables a production widget."
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Analyze context s1.analyzeBundles[0] locates the current private legacy selection parser and common assistant decoder. s1.analyzeBundles[1] records current chat session/queue integration; there is no Q&A schema, candidate event or QA checkpoint. Current behavior must remain the default.",
+      "stateAfter": "Pure shared Q&A schema/type/validation/state vocabulary and memory reference are available to later stories. The existing adapter can decode the new envelope only with explicit test/development opt-in; all production callers remain off. Optional parser checkpoint fields are absent in ordinary old sessions and are not Q&A draft storage.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Introduce new pure contract/schema/state family and strict fixtures with no production consumer behavior change.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add optional candidate/diagnostic event and parser-checkpoint transport vocabulary; old absent fields retain the current decoder behavior.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Wire explicit opt-in assistant decoding through recorded/fake provider and observer/resume paths; keep production authoring disabled until S004 qualification.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "insrc.chat.structuredQa.enabled=false for production callers"
+          ]
+        }
+      ],
+      "backwardCompat": "Legacy insrc:select payload/event semantics and default plain assistant output are unchanged. Missing optional QA checkpoint means no QA state. S001 creates no production Q&A-bearing head, queue schema cutover, native tool or permission change, so rollback removes only unused new capability code and optional test checkpoints. On unknown/corrupt opt-in checkpoint, refuse QA replay diagnostically rather than pretending an old decoder understands it. S003/S004 own persistent compatibility and release cutover.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Schema-first closed variants with generated TypeScript types",
+        "oneLineSummary": "One authoritative fixed question dialect supplies runtime validation and inferred public types.",
+        "approach": "Define closed versioned schema fragments with literal type discriminants and infer TypeScript data types using the already installed TypeBox support. Explicit oneOf composition retains the approved mutually exclusive wire variants; semantic checks handle uniqueness, configured answer rules and aggregate UTF-8 bounds beyond structural schema.\n\nKeep lifecycle/port interfaces in the same shared contract family. A pure incremental decoder reports candidate requests and diagnostics; one memory binding exercises revision and immutable-outcome semantics without production persistence or provider dispatch.",
+        "pros": [
+          "One schema source supplies all public wire property definitions.",
+          "No new schema language, arbitrary UI builder or dependency is introduced.",
+          "Pure validators, transitions and memory binding are testable independently of VS Code/LLM."
+        ],
+        "cons": [
+          "Semantic rules still require explicit validation alongside structural schema.",
+          "Public inferred types and optional undefined behavior require compile fixtures under strict compiler settings."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Handwritten public interfaces plus independently authored JSON Schema",
+        "oneLineSummary": "Keep readable interfaces and a parallel closed runtime schema, pinned by parity tests.",
+        "approach": "Author TypeScript interfaces matching approved sc1/sc2/sc5 and separately maintain JSON Schema for requests/responses. Use the same semantic validators and decoder/memory behavior as a1, leaving downstream shared contracts identical.\n\nThis mirrors current hand-authored event unions but creates two sources for every wire property and optionality rule. Bidirectional positive/negative fixtures and compile assertions reduce divergence, though every later schema edit must still update both representations.",
+        "pros": [
+          "Readable public interfaces closely resemble the approved HLD.",
+          "Does not require schema-derived type composition."
+        ],
+        "cons": [
+          "Two independent definitions can diverge on strictness, optionality and closed properties.",
+          "Parity fixtures cover examples rather than proving every shape equivalent; future changes require duplicate maintenance."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Behavior is feasible, but sc1's clear consistent contract is weaker with independently maintained shapes."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "qa-envelope-admission",
+      "narrative": "S001 transforms assistant text into validated request candidates while keeping legacy text/selection behavior unchanged by default. A candidate is not an editable request: the later chat host must supply terminal/process-exit proof before activation. Parser checkpoints stay paired with output cursors.",
+      "participants": [
+        {
+          "id": "mapper",
+          "label": "Provider mapper",
+          "description": "Existing Claude/Codex/Vibe assistant-only normalization paths."
+        },
+        {
+          "id": "decoder",
+          "label": "Q&A decoder",
+          "description": "New opt-in bounded incremental lexical decoder; legacy selection parsing follows only normal text."
+        },
+        {
+          "id": "validator",
+          "label": "Shared contract",
+          "description": "Closed schema, semantic validation and deterministic canonicalization."
+        },
+        {
+          "id": "consumer",
+          "label": "Host consumer",
+          "description": "Receives candidate/diagnostic events; S001 does not enable a widget or dispatch continuation."
+        }
+      ],
+      "messages": [
+        {
+          "from": "mapper",
+          "to": "decoder",
+          "label": "Assistant chunk + matching decoder checkpoint",
+          "description": "Only assistant text enters; tool outputs/permissions stay separate."
+        },
+        {
+          "from": "decoder",
+          "to": "decoder",
+          "label": "Track top-level fence and UTF-8 budget",
+          "kind": "recurse",
+          "description": "Split delimiters and nested examples are handled incrementally within fixed bounds."
+        },
+        {
+          "from": "decoder",
+          "to": "validator",
+          "label": "Complete bounded QaRequestV1 candidate",
+          "description": "Only complete properly delimited envelopes undergo structural/semantic validation."
+        },
+        {
+          "from": "validator",
+          "to": "decoder",
+          "label": "Validated request + canonical text, or issues",
+          "kind": "return",
+          "description": "Unknown fields/versions, invalid configuration or size issues are nonactionable."
+        },
+        {
+          "from": "decoder",
+          "to": "consumer",
+          "label": "qa-request-candidate or bounded diagnostic",
+          "description": "Candidate conveys no permission/activation authority."
+        },
+        {
+          "from": "decoder",
+          "to": "mapper",
+          "label": "Checkpoint + remaining plain text",
+          "kind": "return",
+          "description": "Checkpoint is paired to the same source cursor; plain text goes through unchanged legacy selection handling."
+        }
+      ]
+    },
+    "adherence": {
+      "dimensions": [
+        "diagram-sequence",
+        "functional-coverage"
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "First story of this epic; no built predecessor.",
+      "storiesCovered": [],
+      "findings": "No prior built story to reconcile. Approved HLD sc1/sc2/sc5 ownership and adjacent S002/S003/S004 boundaries apply.",
+      "sources": [
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md",
+        "docs/epics/present-structured-q-chat-E20261206dd79c329/DEF.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[0]"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "s1.analyzeBundles[1]"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/HLD.md"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s4"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s5"
+    },
+    {
+      "id": "c6",
+      "kind": "step-output",
+      "ref": "s6"
+    },
+    {
+      "id": "c7",
+      "kind": "step-output",
+      "ref": "s7"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/present-structured-q-chat-E20261206dd79c329/DEF.md"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts:637"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "package.json"
+    }
+  ]
+}

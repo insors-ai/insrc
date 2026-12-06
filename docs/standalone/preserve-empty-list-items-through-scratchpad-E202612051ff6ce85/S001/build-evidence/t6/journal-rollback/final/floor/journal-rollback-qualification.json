@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "target": "floor",
+  "version": "1.141.0",
+  "binarySha": "f36c0ef83163bb3c7b99c5860ce98a5d4055dd6b69d3a4d393d7563e499d3456",
+  "fixtureInputHashes": {
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-legacy.json": "02edfff450a53b3844d0663b9ec43c9ce41da01c896ac30a2a6982ead23ea197",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
+    "/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "67a442b5824236de4f91e32eff83a37d9cfb7a72b93350205930d0ca30d2a94f"
+  },
+  "assetHashes": {
+    "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
+    "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+    "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+    "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555",
+    "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d"
+  },
+  "legacyRendererSha256": "b35368378683e3ae1e1c4efc1d063bbb75291bc0e5f39339a6811d1e8348fc4d",
+  "results": [
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "role": "before",
+      "checked": [
+        {
+          "codec": 2,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": false
+        },
+        {
+          "codec": 3,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": false
+        }
+      ],
+      "warnings": [
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "Pending scratchpad edits are available. The source file will remain unchanged."
+      ],
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "2e6ab53433df25921604017c23b7e6d76adf256da3549c6a646b81c03b6a9fb5",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-L49OKp",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T08:36:00.571Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T08:36:00.571Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T08:36:00.571Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T08:36:00.571Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T08:36:00.578Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2797253]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:36:00.578Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:44579/devtools/browser/af97c7a1-f449-42d3-baad-b7294b531213\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "role": "old",
+      "checked": [
+        {
+          "codec": 2,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": true,
+          "refusalKind": "open",
+          "explicitExactCopy": false
+        },
+        {
+          "codec": 3,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": true,
+          "refusalKind": "recovery",
+          "explicitExactCopy": false
+        }
+      ],
+      "warnings": [
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "The rich scratchpad editor could not open. The file is retained.",
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "Recovery copy timed out; original records retained.",
+        "A Markdown copy could not be reconstructed. The recorded formatting remains retained.",
+        "Orderly close could not confirm pending edits; recovery is retained."
+      ],
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "2e6ab53433df25921604017c23b7e6d76adf256da3549c6a646b81c03b6a9fb5",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "b35368378683e3ae1e1c4efc1d063bbb75291bc0e5f39339a6811d1e8348fc4d",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-L49OKp",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T08:36:25.479Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T08:36:25.479Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T08:36:25.479Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T08:36:25.479Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T08:36:25.484Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2797995]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:36:25.484Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:37367/devtools/browser/669508fe-60e1-4f1d-ad75-51829f37f064\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n"
+    },
+    {
+      "passed": true,
+      "vscode": "1.141.0",
+      "role": "restored",
+      "checked": [
+        {
+          "codec": 2,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": true
+        },
+        {
+          "codec": 3,
+          "sourceUnchanged": true,
+          "journalBytesUnchanged": true,
+          "durableThroughSeq": 3,
+          "mixedRuntimeRefused": false,
+          "explicitExactCopy": true
+        }
+      ],
+      "warnings": [
+        "Pending scratchpad edits are available. The source file will remain unchanged.",
+        "Pending scratchpad edits are available. The source file will remain unchanged."
+      ],
+      "fixtureVariant": "production-or-explicit-builder",
+      "runtimeAssets": {
+        "fixture.cjs": "2e6ab53433df25921604017c23b7e6d76adf256da3549c6a646b81c03b6a9fb5",
+        "scratch-validation-host-worker.js": "a0fc4438efafba5b131522ce7ff5b56e31296afd12e911f0236130c4418cab2d",
+        "scratch-editor/editor.js": "aa3955fda4d478d0bcbe34cb5bbcdb394a994c1b214046f6c60de8abce39be66",
+        "scratch-editor/editor.css": "ce92cbfe5ad63d4b6ff79438163d30c849e50c42b10fb20fa2ccde799dfea27a",
+        "scratch-editor/validator.js": "0e456ab656a6bf6ad379463302880fe2ec64442a4a2ca49f9daa2bb077aae86a",
+        "scratch-editor/find-worker.js": "99ee56d315af47bb90762d8dfe05a4e9f7d743f8069e0723decb2c1337951555"
+      },
+      "retainedRoot": "/tmp/insrc-scratch-host-L49OKp",
+      "intentionalRestartCrash": false,
+      "commandTrace": [],
+      "exitCode": 0,
+      "timedOut": false,
+      "disposal": {
+        "state": "confirmed",
+        "reason": "closed"
+      },
+      "output": "onBeforeShutdown.fire()\n\u001b[90m[main 2026-12-06T08:36:28.796Z]\u001b[0m [WindowsStateHandler] onBeforeShutdown {\n  lastActiveWindow: undefined,\n  lastPluginDevelopmentHostWindow: undefined,\n  openedWindows: []\n}\n\u001b[90m[main 2026-12-06T08:36:28.796Z]\u001b[0m Lifecycle#app.on(will-quit) - begin\n\u001b[90m[main 2026-12-06T08:36:28.796Z]\u001b[0m Lifecycle#app.on(will-quit) - after fireOnWillShutdown\n\u001b[90m[main 2026-12-06T08:36:28.796Z]\u001b[0m Lifecycle#app.on(will-quit) - calling app.quit()\n\u001b[90m[main 2026-12-06T08:36:28.801Z]\u001b[0m [UtilityProcess id: 1, type: fileWatcher, pid: 2798938]: received exit event with code 0\n\u001b[90m[main 2026-12-06T08:36:28.801Z]\u001b[0m [UtilityProcessWorker]: terminated normally with code 0, signal: unknown\n\nDevTools listening on ws://127.0.0.1:46461/devtools/browser/07d89dc0-6775-4f35-9252-54d5c7c683a0\nWarning: 'remote-debugging-port' is not in the list of known options, but still passed to Electron/Chromium.\nExtension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.\npackage.json (LOSES): agentSessionsWorkspace\nagentsWindowConfiguration\nchatDebug\nchatHooks\nenvIsConnectionMetered\nextensionsAny\nnewSymbolNamesProvider\ninteractive\ncodeActionAI\nactiveComment\ncommentReveal\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\ndocumentFiltersExclusive\nembeddings\nfindTextInFiles\nfindTextInFiles2\nlanguageModelToolSupportsModel\nfindFiles2\ntextSearchProvider\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\nchatParticipantAdditions\ndefaultChatParticipant\ncontribSourceControlInputBoxMenu\nauthLearnMore\nauthIssuers\ntestObserver\naiTextSearchProvider\nchatParticipantPrivate\nchatProvider\ncontribDebugCreateConfiguration\nchatReferenceDiagnostic\ntextSearchProvider2\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelPricing\ninlineCompletionsAdditions\nchatStatusItem\nchatInputNotification\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nlanguageModelThinkingPart\nchatSessionsProvider\ndevDeviceId\ncontribEditorContentMenu\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nenvironmentPower\nterminalTitle\ntoolInvocationApproveCombination\nchatSessionCustomizationProvider\nproduct.json (WINS): agentSessionsWorkspace\nagentsWindowConfiguration\ninteractive\nterminalDataWriteEvent\nterminalExecuteCommandEvent\nterminalSelection\nterminalQuickFixProvider\nchatParticipantAdditions\ndefaultChatParticipant\nembeddings\nchatProvider\nmappedEditsProvider\naiRelatedInformation\naiSettingsSearch\ncodeActionAI\nfindTextInFiles\nfindTextInFiles2\ntextSearchProvider\ntextSearchProvider2\nactiveComment\ncommentReveal\ncontribSourceControlInputBoxMenu\ncontribCommentEditorActionsMenu\ncontribCommentThreadAdditionalMenu\ncontribCommentsViewThreadMenus\ncontribChatEditorInlineGutterMenu\nextensionAffinity\nnewSymbolNamesProvider\nfindFiles2\nchatReferenceDiagnostic\nextensionsAny\nauthLearnMore\ntestObserver\naiTextSearchProvider\ndocumentFiltersExclusive\nchatParticipantPrivate\ncontribDebugCreateConfiguration\ninlineCompletionsAdditions\nchatReferenceBinaryData\nlanguageModelSystem\nlanguageModelCapabilities\nlanguageModelThinkingPart\nlanguageModelToolSupportsModel\nchatStatusItem\ntaskProblemMatcherStatus\ncontribLanguageModelToolSets\ntextDocumentChangeReason\nresolvers\ntaskExecutionTerminal\ndataChannels\nchatSessionsProvider\nchatSessionCustomizationProvider\ndevDeviceId\ncontribEditorContentMenu\ntokenInformation\ntoolInvocationApproveCombination\nchatPromptFiles\nmcpServerDefinitions\ntabInputMultiDiff\nworkspaceTrust\nchatHooks\nchatDebug\nenvIsConnectionMetered\nenvironmentPower\nterminalTitle\nlanguageModelPricing\nchatInputNotification\nDELTA: authIssuers\nProceeding with EXTRA proposals (authIssuers) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.\n"
+    }
+  ]
+}

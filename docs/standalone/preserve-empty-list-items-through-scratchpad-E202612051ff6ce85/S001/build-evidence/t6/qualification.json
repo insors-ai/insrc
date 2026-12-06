@@ -45,5 +45,25 @@
   },
   "legacyAndCurrentRecovery": "Reuse exact-source current/floor native empty-list recovery bindings in t5 plus tested mixed-runtime refusal and rollback; original records retained, no migration or implicit source application.",
   "measurement": "Original 1MiB rich/dense corpora,20trusted edits each,40actual CPU profiles. Median render<=150ms. Actual2000ms silence retained separately from processing/ack. Processing p95 is reported, not conflated with render or the separate t5 performance checks.",
-  "limits": "Linux private-display native Chromium; composition coverage is not an OS IME engine qualification or another platform. Source unchanged; installation awaits human BUILD approval."
+  "limits": "Linux private-display native Chromium; composition coverage is not an OS IME engine qualification or another platform. Source unchanged; installation awaits human BUILD approval.",
+  "coupledJournalRollback": {
+    "runId": "efce1d7d-b760-4faa-b17a-43b30c5c523f",
+    "cases": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "reports": [
+      {
+        "target": "current",
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/journal-rollback/final/current/journal-rollback-qualification.json",
+        "sha256": "f105f4f4559c88be0ff9f0510f62fca32aa601a4a192f44f585038d26fa9e570"
+      },
+      {
+        "target": "floor",
+        "path": "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/journal-rollback/final/floor/journal-rollback-qualification.json",
+        "sha256": "840662d3c651358cd470ff61ba6bd8496e349fda2765db9d19a5dba72a887339"
+      }
+    ],
+    "scope": "Actual sanitized codec2 prefix and actual captured codec3 prefix survive current -> older -> current renderers, with exact original files/source before/after each orderly host shutdown. Codec2 unsupported source open refused; codec3 source opens but explicit pending-journal recovery is refused. Current restore reconstructs explicit exact copies for both. Older renderer is mixed with current workers/native host; this is not an installer downgrade."
+  }
 }

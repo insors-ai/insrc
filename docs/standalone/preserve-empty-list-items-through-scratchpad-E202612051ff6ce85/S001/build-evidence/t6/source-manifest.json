@@ -415,5 +415,11 @@
   "archive": {
     "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
     "sha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2"
-  }
+  },
+  "qualificationOnlyInputs": {
+    "vscode-plugin/src/panels/__tests__/scratch-empty-list-rollback-native.test.ts": "67a442b5824236de4f91e32eff83a37d9cfb7a72b93350205930d0ca30d2a94f",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-rollback-host.ts": "d1fd39ac8ac4d9e2c899755a81769551ef68b02ac7a44cfef6765a7abaf765a1",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-empty-list-current-captured.json": "03131978677aa5c15affae35d23138df5c5db70dcaa8188f6a011a53d149f292"
+  },
+  "reuseScope": "All402 prior source/runtime/driver inputs and all production/dependency/archive bytes unchanged; three new isolated qualification inputs are additionally verified by the coupled native run. No historical result is attributed to the new test."
 }

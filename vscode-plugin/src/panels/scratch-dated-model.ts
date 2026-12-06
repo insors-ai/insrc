@@ -108,6 +108,11 @@ export function* scanScratchDated(document: ProseNode): Generator<void, ScratchD
     else if (token?.kind === 'bad' && token.dayBoundary) candidateDay = undefined;
     else if (token?.kind === 'entry' && token.stamp.day === candidateDay) optedIn = true;
     at += node.nodeSize; yield;
+    // Discovery only decides whether full dated validation is required. Once
+    // a matching day/entry proves opt-in, the second pass still validates all
+    // children (including earlier errors and malformed tails). Do not parse
+    // every timestamp twice before building the complete classification.
+    if (optedIn) break;
   }
   if (!optedIn) return { ...base, kind: 'legacy', undated: { from: titleTo, headerTo: titleTo, to: end, count: legacyNonempty ? 1 : 0 } };
   type MutableDay = { day: string; from: number; headerTo: number; to: number; entries: ScratchDatedEntry[] };

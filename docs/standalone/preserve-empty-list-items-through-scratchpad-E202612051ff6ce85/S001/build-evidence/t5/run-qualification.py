@@ -33,7 +33,7 @@ def retain(stage,rid):
  for i,row in enumerate(r['results']):
   log=ROOT/row['log'];copy(log,'test-'+str(i)+'.tap.txt');text+=log.read_text()
  bindings=[]
- for pattern,report in [(r'Retained (?:floor|current) (?:authoring|native|lifecycle) evidence: (\S+)','S002-native-result.json'),(r'Retained (?:floor|current) Find edges: (\S+)','S003-find-edges-result.json'),(r'Retained (?:floor|current) scratch-(?:find|editor)-performance-host.ts: (\S+)','S003-performance-result.json')]:
+ for pattern,report in [(r'Retained (?:floor|current) (?:authoring|native|lifecycle) evidence: (\S+)','S002-native-result.json'),(r'Retained (?:floor|current) Find edges: (\S+)','S003-find-edges-result.json'),(r'Retained (?:floor|current) scratch-(?:find|editor)-performance-host.ts: (\S+)','S003-performance-result.json'),(r'Retained native empty-list (?:current|floor) evidence: (\S+)','empty-list-qualification.json')]:
   for root in re.findall(pattern,text):
    p=Path(root)/report
    if p.exists():
@@ -58,8 +58,8 @@ if stage=='offline':
 elif stage in ['current','floor']:
  env.update(common);env['INSRC_NATIVE_SAVED_TARGET']=stage;files=list(native)
  if stage=='current':
-  files+=['src/panels/__tests__/scratch-dated-creation-native.test.ts','src/panels/__tests__/scratch-dated-guard-native.test.ts','src/panels/__tests__/scratch-dated-rollback-native.test.ts']
-  env.update({'INSRC_NATIVE_DATED_CREATION_TESTS':'1','INSRC_NATIVE_DATED_GUARD_TESTS':'1','INSRC_NATIVE_DATED_ROLLBACK_TESTS':'1','INSRC_DATED_CREATION_NATIVE_EVIDENCE':str(WORK/'creation-final.json'),'INSRC_DATED_GUARD_NATIVE_EVIDENCE':str(WORK/'guard-final.json'),'INSRC_DATED_ROLLBACK_NATIVE_EVIDENCE':str(WORK/'fallback-final.json'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final')})
+  files+=['src/panels/__tests__/scratch-dated-creation-native.test.ts','src/panels/__tests__/scratch-dated-guard-native.test.ts','src/panels/__tests__/scratch-dated-rollback-native.test.ts','src/panels/__tests__/scratch-empty-list-native.test.ts']
+  env.update({'INSRC_NATIVE_EMPTY_LIST_TESTS':'1','INSRC_NATIVE_DATED_CREATION_TESTS':'1','INSRC_NATIVE_DATED_GUARD_TESTS':'1','INSRC_NATIVE_DATED_ROLLBACK_TESTS':'1','INSRC_DATED_CREATION_NATIVE_EVIDENCE':str(WORK/'creation-final.json'),'INSRC_DATED_GUARD_NATIVE_EVIDENCE':str(WORK/'guard-final.json'),'INSRC_DATED_ROLLBACK_NATIVE_EVIDENCE':str(WORK/'fallback-final.json'),'INSRC_SCRATCH_ROLLBACK_ASSETS':str(WORK/'rollback-final')})
 else:raise SystemExit('Unknown qualification stage')
 before=set(RUNS.iterdir())
 print('Starting',stage,'via owned coordinator on frozen sources',flush=True)

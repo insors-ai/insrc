@@ -23,6 +23,28 @@
           "revision": 1,
           "at": "2026-12-05T12:59:32.875Z",
           "externalId": "7438375246"
+        },
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/er-model.html"
+          },
+          "revision": 1,
+          "at": "2026-12-06T04:44:57.302Z",
+          "externalId": "7451737889"
+        },
+        {
+          "target": {
+            "entityId": "HLD-ceb5eb0d010941f0",
+            "type": "HLD",
+            "relation": "documents",
+            "fragment": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/sequence-diagram.html"
+          },
+          "revision": 1,
+          "at": "2026-12-06T04:44:58.296Z",
+          "externalId": "7451738086"
         }
       ],
       "binding": {

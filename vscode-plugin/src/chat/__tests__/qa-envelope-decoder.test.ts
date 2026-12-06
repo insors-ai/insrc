@@ -5,6 +5,7 @@ import type { QaDecoded, QaDecoderCheckpoint } from '../qa-envelope-decoder.js';
 
 const request = { version: 1, id: 'decide', title: 'Café 😀', questions: [{ id: 'q', type: 'boolean', title: 'Proceed?', prompt: 'e\u0301\r\n', required: true, feedback: 'comment' }] };
 const envelope = (r: unknown = request, eol = '\n') => '```insrc:qa' + eol + JSON.stringify(r) + eol + '```';
+const byteLength = (text: string) => new TextEncoder().encode(text).length;
 const position = (offset = 0) => ({ turnId: 'turn', generation: 2, offset });
 const comparable = (events: QaDecoded[]) => ({ text: events.filter(e => e.kind === 'text').map(e => e.text).join(''), other: events.filter(e => e.kind !== 'text') });
 function decode(text: string) { const d = new QaEnvelopeDecoder(position()); return { decoder: d, events: [...d.push(text), ...d.finish()] }; }
@@ -19,27 +20,32 @@ test('every chunk split and checkpoint restore produces equivalent request candi
     for (let i = 0; i <= text.length; i++) {
       let d = new QaEnvelopeDecoder(position());
       const events = d.push(text.slice(0, i));
-      const checkpoint = JSON.parse(JSON.stringify(d.checkpoint(position(i))));
-      d = new QaEnvelopeDecoder(position(i), checkpoint);
+      const checkpoint = JSON.parse(JSON.stringify(d.checkpoint(position(byteLength(text.slice(0, i))))));
+      d = new QaEnvelopeDecoder(position(byteLength(text.slice(0, i))), checkpoint);
       events.push(...d.push(text.slice(i)), ...d.finish());
       assert.deepEqual(comparable(events), comparable(baseline.events), `split ${i}`);
-      assert.deepEqual(d.checkpoint(position(text.length)), baseline.decoder.checkpoint(position(text.length)));
+      assert.deepEqual(d.checkpoint(position(byteLength(text))), baseline.decoder.checkpoint(position(byteLength(text))));
     }
     let d = new QaEnvelopeDecoder(position()); const events: QaDecoded[] = [];
-    for (let i = 0; i < text.length; i++) { events.push(...d.push(text[i]!)); d = new QaEnvelopeDecoder(position(i + 1), JSON.parse(JSON.stringify(d.checkpoint(position(i + 1))))); }
+    for (let i = 0; i < text.length; i++) { events.push(...d.push(text[i]!)); d = new QaEnvelopeDecoder(position(byteLength(text.slice(0, i + 1))), JSON.parse(JSON.stringify(d.checkpoint(position(byteLength(text.slice(0, i + 1))))))); }
     events.push(...d.finish()); assert.deepEqual(comparable(events), comparable(baseline.events));
   }
-  const d = new QaEnvelopeDecoder(position()); d.push('```insrc:qa\n'); const cp = d.checkpoint(position(11));
-  for (const badPosition of [{ ...position(11), turnId: 'other' }, { ...position(11), generation: 3 }, position(10)]) {
+  const d = new QaEnvelopeDecoder(position()); d.push('```insrc:qa\n'); const cp = d.checkpoint(position(12));
+  assert.throws(() => d.checkpoint(position(0)), /source mismatch/);
+  assert.throws(() => d.checkpoint(position(13)), /source mismatch/);
+  const incorrectlyPositioned = new QaEnvelopeDecoder(position());
+  assert.ok(incorrectlyPositioned.push('```insrc:qa\n', position(0)).some(e => e.kind === 'diagnostic'));
+  assert.equal(incorrectlyPositioned.push(JSON.stringify(request) + '\n```').filter(e => e.kind === 'candidate').length, 0);
+  for (const badPosition of [{ ...position(12), turnId: 'other' }, { ...position(12), generation: 3 }, position(10)]) {
     const restored = new QaEnvelopeDecoder(badPosition, cp); const events = [...restored.push(envelope()), ...restored.finish()];
     assert.equal(events.filter(e => e.kind === 'candidate').length, 0); assert.ok(events.some(e => e.kind === 'diagnostic' && e.code === 'checkpoint-invalid'));
   }
   let invoked = false;
   const corrupt = { ...cp, scan: { ...cp.scan, get length() { invoked = true; return 0; } } };
-  const events = new QaEnvelopeDecoder(position(11), corrupt).push(envelope());
+  const events = new QaEnvelopeDecoder(position(12), corrupt).push(envelope());
   assert.equal(invoked, false); assert.ok(events.some(e => e.kind === 'diagnostic'));
   for (const bad of [{ ...cp, version: 2 }, { ...cp, bodyBytes: 3 }, { ...cp, extra: true }, { ...cp, line: 'x'.repeat(1025) }, { ...cp, scan: { ...cp.scan, length: 1000 } }]) {
-    assert.ok(new QaEnvelopeDecoder(position(11), bad).push(envelope()).some(e => e.kind === 'diagnostic'));
+    assert.ok(new QaEnvelopeDecoder(position(12), bad).push(envelope()).some(e => e.kind === 'diagnostic'));
   }
 });
 
@@ -60,9 +66,9 @@ test('quoted nested malformed and truncated envelopes remain nonactionable', () 
 test('oversized bodies lines and replay bookkeeping stay bounded', () => {
   const d = new QaEnvelopeDecoder(position()); const events: QaDecoded[] = [];
   events.push(...d.push('```insrc:qa\n'));
-  let offset = 11;
+  let offset = 12;
   for (let i = 0; i < 400; i++) {
-    events.push(...d.push('é'.repeat(1000))); offset += 1000;
+    events.push(...d.push('é'.repeat(1000))); offset += 2000;
     const cp = d.checkpoint(position(offset)); assert.ok(cp.line.length <= 1024); assert.ok(cp.bodyBytes <= 262144); assert.ok(cp.body.length <= 262144);
   }
   assert.equal(events.filter(e => e.kind === 'diagnostic' && e.code === 'size-limit').length, 1);
@@ -73,15 +79,15 @@ test('oversized bodies lines and replay bookkeeping stay bounded', () => {
   assert.equal(comparable(decode(nested).events).text, nested);
   const replay = new QaEnvelopeDecoder(position()); const first = replay.push(envelope() + '\n');
   assert.equal(first.filter(e => e.kind === 'candidate').length, 1);
-  const checkpoint = replay.checkpoint(position(10000)); assert.match(checkpoint.emitted!, /^[a-f0-9]{64}$/);
-  const resumed = new QaEnvelopeDecoder(position(10000), checkpoint);
+  const checkpoint = replay.checkpoint(); assert.match(checkpoint.emitted!, /^[a-f0-9]{64}$/);
+  const resumed = new QaEnvelopeDecoder(checkpoint.position, checkpoint);
   assert.equal(resumed.push(envelope() + '\n').filter(e => e.kind === 'candidate').length, 0);
   for (let i = 0; i < 100; i++) {
     const result = resumed.push(envelope({ ...request, id: 'other' + i }) + '\n');
     assert.equal(result.filter(e => e.kind === 'candidate').length, 0); assert.ok(result.some(e => e.kind === 'diagnostic' && e.code === 'multiple-groups'));
-    assert.equal(resumed.checkpoint(position(20000 + i)).emitted, checkpoint.emitted);
+    assert.equal(resumed.checkpoint().emitted, checkpoint.emitted);
   }
   const prose = resumed.push('identical\nidentical\n'); assert.equal(comparable(prose).text, 'identical\nidentical\n');
-  const snapshot = resumed.checkpoint(position(30000)) as QaDecoderCheckpoint;
+  const snapshot = resumed.checkpoint() as QaDecoderCheckpoint;
   assert.ok(JSON.stringify(snapshot).length < 2000);
 });

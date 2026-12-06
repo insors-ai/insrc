@@ -76,7 +76,7 @@ function copyCheckpoint(input: unknown): unknown {
 export class QaEnvelopeDecoder {
   private state: { -readonly [K in Exclude<keyof QaDecoderCheckpoint, 'position'>]: QaDecoderCheckpoint[K] };
   private checkpointError = false;
-  private readonly source: QaSourcePosition;
+  private source: QaSourcePosition;
   constructor(position: QaSourcePosition, checkpoint?: unknown) {
     if (!positionShape(position)) throw new Error('Invalid Q&A source position.');
     this.source = { ...position };
@@ -102,15 +102,23 @@ export class QaEnvelopeDecoder {
     }
     return s.scan.length <= s.position.offset && (!s.ordinary || s.ordinary.length <= s.position.offset);
   }
-  checkpoint(position: QaSourcePosition): QaDecoderCheckpoint {
-    if (!positionShape(position) || position.turnId !== this.source.turnId || position.generation !== this.source.generation || position.offset < this.source.offset) throw new Error('Q&A checkpoint source mismatch.');
+  checkpoint(position: QaSourcePosition = this.source): QaDecoderCheckpoint {
+    if (!positionShape(position) || !samePosition(position, this.source)) throw new Error('Q&A checkpoint source mismatch.');
     return structuredClone({ ...this.state, position });
   }
-  push(input: string): QaDecoded[] {
+  /** With no native cursor, count UTF-8 assistant source bytes. A host supplying a native
+   * cursor must do so while feeding that source frame, never while exporting a checkpoint. */
+  push(input: string, nativePosition?: QaSourcePosition): QaDecoded[] {
     const out: QaDecoded[] = [];
+    if (this.state.ended) return out;
+    const consumedBytes = encoder.encode(this.state.surrogate + input).length - encoder.encode(this.state.surrogate).length;
+    const next = nativePosition ?? { ...this.source, offset: this.source.offset + consumedBytes };
+    if (!positionShape(next) || next.turnId !== this.source.turnId || next.generation !== this.source.generation || next.offset < this.source.offset + consumedBytes) {
+      this.state = { ...this.state, mode: 'disabled', ordinary: null, line: '', body: '', bodyBytes: 0, surrogate: '' };
+      this.checkpointError = true;
+    } else this.source = { ...next };
     if (this.checkpointError) { out.push(this.diagnostic('checkpoint-invalid', 'Q&A checkpoint does not match this output cursor.')); this.checkpointError = false; }
     if (this.state.mode === 'disabled') { if (input) out.push({ kind: 'text', text: input }); return out; }
-    if (this.state.ended) return out;
     let text = this.state.surrogate + input; this.state.surrogate = '';
     if (text && /[\uD800-\uDBFF]/.test(text.at(-1)!)) { this.state.surrogate = text.at(-1)!; text = text.slice(0, -1); }
     this.consume(text, out);

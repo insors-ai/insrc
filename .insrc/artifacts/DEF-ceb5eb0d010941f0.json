@@ -73,8 +73,10 @@
     "tracker": {
       "adapter": "github",
       "epicStatus": "open",
-      "storyStatus": {},
-      "lastSyncedAt": "2026-12-05T13:01:39.411Z"
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-06T06:24:13.345Z"
     }
   },
   "body": {

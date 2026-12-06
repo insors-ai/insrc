@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-48e04f8d-33cc-4d25-a8d1-b63f75401252",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T07:44:43.383Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "01d459c8c2e429c25f217b2c7821e0c27fe2e5373f5c16e7af76d85a3684cd06",
+        "at": "2026-12-06T07:44:43.383Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-3",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc7",
+      "field": {
+        "name": "sweepTimeoutMs and readMaxBytes",
+        "type": "number",
+        "optional": true,
+        "purpose": "Two optional fields on the parts GathererFactory.create takes. sweepTimeoutMs bounds each claimProjects or isRelevant sweep for one language (default 120000). readMaxBytes caps one file read through the file view (default 67108864, 64 MiB). The daemon fills them from its own configuration; tests set them small."
+      },
+      "breaking": false
+    },
+    "rationale": "The user decided on 2026-12-06 that the two limits the gatherer applies are defaults that can be configured. They belong on the factory parts, which Story s4 owns in sc7, so the daemon and the tests can set them without any change to the contracts of other Stories. Both fields are optional, so the callers named in sc7 (s9, s10, s11) are unaffected.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796542465556-7vas4b",
+      "storyId": "s4",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-06T07:44:43.377Z"
+  },
+  "citations": []
+}

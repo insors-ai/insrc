@@ -1,0 +1,1578 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796542465556-7vas4b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T07:44:43.241Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 614272,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s4",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Account for every file in a review's scope",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "006d306cead6520f87e55c3d6e05e53f78213575b6f1d148ecba4cdde95262fe",
+        "at": "2026-12-06T07:44:44.654Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 2
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story builds the gatherer: the one place that takes a whole root, walks it once, asks every registered language to claim what it can, and returns every outcome in a coverage ledger. The walk records each skip (source-control folders, folders .gitignore leaves out, folders a language never enters), each link and each folder it could not read, by name, and judges a nested clone by its own .gitignore files and its own committed files; a file that no language claims, no rule skips and no approved not-source pattern covers is named as unaccounted, which fails the review. A language that throws, runs over time or cannot run is recorded against that language and never hides the others. The walk's file view is also what the pattern settler and every handler read, so all of them see exactly the files the review accounts for."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc7",
+          "name": "Gathering and file accounting",
+          "purpose": "How a whole root is walked, claimed and run: every language is asked, no order decides anything, skip, ignore and link rules are applied, every file ends accounted or unaccounted, a failed or over-time language is recorded and a call can be cancelled.",
+          "interfaceSketch": "// 'gitignore': the root is a git working tree and its .gitignore files apply; 'none': no .gitignore rules, as for a review snapshot. The other skip and link rules apply to both\ninterface GatherRequest { readonly settingsRepo: string; readonly root: string; readonly ignoreRules: 'gitignore' | 'none'; readonly patterns: 'settle' | 'stored-only'; readonly graphs: boolean; readonly signal?: AbortSignal }\ninterface ProjectGraph { readonly project: ClaimedProject; readonly graph: GraphOutcome }\ninterface UnitRun { readonly languageId: string; readonly scopes: readonly SettledScope[]; readonly projects: readonly ClaimedProject[]; readonly graphs: readonly ProjectGraph[]; readonly outcome: 'completed' | 'failed' | 'could-not-run'; readonly failure?: string }\ninterface GatherResult { readonly units: readonly UnitRun[]; readonly ledger: CoverageLedger }\ninterface Gatherer { gather(request: GatherRequest): Promise<GatherResult> }   // rejects when cancelled\ninterface GathererFactory { create(parts: { readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly settler: PatternSettler; readonly gates: PermissionGateFactory }): Gatherer }",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34",
+            "c42",
+            "c43"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Language unit and handlers",
+          "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c26",
+            "c33"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, source, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph handler answers including the inputs it could not read, and how versions are compared, including 'uncomparable'.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface UnreadInput { readonly path: string; readonly why: 'lockfile-lookalike' | 'format-not-listed' | 'not-understood' | 'lockfile-not-in-scope'; readonly statedVersion?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly unread: readonly UnreadInput[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s7",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c10",
+            "c11",
+            "c23"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Tooling permission gate",
+          "purpose": "The per-repository permission, off by default, and the sandboxed tooling sessions over a given root, on proven platforms only.",
+          "interfaceSketch": "type ToolingPlatform = 'linux' | 'macos' | 'wsl2';\ninterface ToolingScope { readonly settingsRepo: string; readonly root: string }   // the registered repository, and the tree the private copy is made from\ninterface PermissionGate extends ToolingSessionProvider { readonly permitted: boolean | SettingUnreadable }\ninterface PermissionGateFactory { forScope(scope: ToolingScope): PermissionGate; provenPlatforms(): readonly ToolingPlatform[] }\ninterface PermissionGateFactoryProvider { create(parts: { readonly settings: ReviewSettingsStore }): PermissionGateFactory }",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c6",
+            "c21"
+          ]
+        },
+        {
+          "id": "sc6",
+          "name": "Pattern settlement",
+          "purpose": "How the patterns in force for a language in a repository are decided: tool inspection, reuse of stored patterns, generation, validity checks, and the hold when files the defaults match would drop out.",
+          "interfaceSketch": "interface SettleRequest { readonly settingsRepo: string; readonly root: string; readonly unit: LanguageUnit; readonly tooling: ToolingSessionProvider; readonly mode: 'settle' | 'stored-only' | 'regenerate'; readonly signal?: AbortSignal }\ninterface SettledScope { readonly directory: string; readonly set: PatternSet; readonly status: 'ready' | 'held' | 'unavailable'; readonly leftOver: readonly LeftOverFiles[]; readonly detail?: string }\ninterface PatternSettler { settle(request: SettleRequest): Promise<readonly SettledScope[]> }   // rejects when cancelled\ninterface PatternSettlerFactory { create(parts: { readonly settings: ReviewSettingsStore; readonly model: PatternModel }): PatternSettler }",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c27",
+            "c28",
+            "c29",
+            "c30"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s4",
+        "owns": [
+          "sc7"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5",
+          "sc6"
+        ],
+        "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase C: patterns and file accounting",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "GathererFactory.create",
+          "signature": "create(parts: { readonly registry: LanguageRegistry; readonly settings: ReviewSettingsStore; readonly settler: PatternSettler; readonly gates: PermissionGateFactory; readonly sweepTimeoutMs?: number; readonly readMaxBytes?: number }): Gatherer",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "{ registry: LanguageRegistry; settings: ReviewSettingsStore; settler: PatternSettler; gates: PermissionGateFactory; sweepTimeoutMs?: number; readMaxBytes?: number }",
+              "purpose": "The collaborators the gatherer reads, none created inside it, and two optional limits: sweepTimeoutMs (default 120000) and readMaxBytes (default 67108864).",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Gatherer",
+            "meaning": "A gatherer holding no state between calls, so one may serve concurrent gathers over different roots."
+          },
+          "errors": [
+            {
+              "type": "RangeError",
+              "condition": "sweepTimeoutMs or readMaxBytes is given and is not a positive integer, or sweepTimeoutMs is over 2147483647 (the longest a timer can run)."
+            }
+          ],
+          "preconditions": [
+            "Every collaborator is supplied."
+          ],
+          "postconditions": [
+            "Nothing is read or written until gather is called.",
+            "An omitted limit takes its default."
+          ]
+        },
+        {
+          "name": "Gatherer.gather",
+          "signature": "gather(request: GatherRequest): Promise<GatherResult>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "GatherRequest",
+              "purpose": "settingsRepo (the registered repository whose settings apply), root (the tree to walk), ignoreRules, patterns, graphs and an optional AbortSignal.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GatherResult>",
+            "meaning": "One UnitRun per registered unit, in languageId order, and a ledger with one entry for every skip, gap, failure, hold and unaccounted file. Entries are sorted by path then languageId, so the result does not depend on registry order. The gatherer never decides pass or fail; a ledger entry whose state is unaccounted, held, unavailable, refused or failed means the review cannot complete."
+          },
+          "errors": [
+            {
+              "type": "AbortError",
+              "condition": "request.signal aborted at any point; nothing partial is returned and open tooling sessions are closed."
+            },
+            {
+              "type": "InvalidGatherRequest",
+              "condition": "root is not an absolute path to an existing directory, or settingsRepo is not a registered repository. These are caller mistakes, not coverage outcomes."
+            }
+          ],
+          "preconditions": [
+            "root is a directory, and settingsRepo names a registered repository.",
+            "With ignoreRules 'gitignore', root should be a git working tree; if it is not, or `git ls-files --cached` fails or exceeds its listing limit, that is recorded as a walk-incomplete entry, not thrown."
+          ],
+          "postconditions": [
+            "The review settings are read once, first. An unreadable record yields every unit as could-not-run and one failed entry with cause settings-unreadable; nothing else runs.",
+            "The root is walked once, depth first, entries sorted by name. Source-control folders (.git, .hg, .svn, file or folder) are skipped with 'source-control' and never read. With 'gitignore' the root's and nested .gitignore files apply through the `ignore` package, and a file git lists as committed is always kept; an ignored folder with no committed file inside is skipped whole with 'ignored' and the matching rule named; with 'none' no .gitignore rule applies and no git call is made. Other skip and link rules apply to both.",
+            "With 'gitignore', a folder that holds its own .git entry is a nested clone. When the outer rules ignore the clone's folder and the outer repository tracks nothing in it, it is skipped whole as 'ignored' and not entered. Otherwise the clone is walked with its own .gitignore files and its own committed-file list, from `git ls-files --cached` run in the clone; the outer rules are not applied inside it, and its own .git is skipped as source-control. If that call fails, the clone folder is one unaccounted entry (cause walk-incomplete) carrying the git failure, the walk goes on with its siblings, and every unit still runs. With 'none' a folder with its own .git is an ordinary folder.",
+            "A directory that cannot be read, a file whose type cannot be read and a file that is not a regular file each yield an unaccounted entry (walk-incomplete or file-unaccounted) naming the path and the system error. Nothing is skipped without an entry.",
+            "No link is followed. Each link is classified after claiming: it is a gap (unaccounted, cause link-not-followed) when it leads outside root, cannot be resolved, leads into a skipped or never-entered folder, or its own path is one a unit says is relevant; except a link that is uncommitted and ignored by .gitignore, which is skipped as 'ignored' and named. A link to something inside root that is not skipped and not relevant adds no entry, because the content it points to is walked under its own path.",
+            "The registry's refusals each yield a refused entry (language-not-supported) naming what is missing. The units are then run one at a time, never in parallel. For each unit: settle with mode 'settle' or 'stored-only' (from request.patterns), tooling from the gate for (settingsRepo, root) and the walk's file view; held scopes yield held entries (patterns-held) and unavailable scopes yield unavailable entries (patterns-unavailable); only 'ready' scopes are used for claiming; each ready scope's generated groups are copied to ledger.generatedPatterns.",
+            "For a unit, claimProjects is asked for every walked directory inside a ready scope, with the sets of the scopes that enclose it. A claim is checked: same languageId, a project kind the descriptor declares, a directory that was walked, and manifests and lockfiles that are in the walk. A bad claim fails that unit with its detail named.",
+            "Each non-skipped file is asked of every unit whose ready scope covers it through isRelevant, except files inside a folder that the unit itself declares never-entered within one of its own claimed projects. A file claimed by any unit is accounted. A never-entered folder no unit claims into yields one 'never-entered' skip naming the folder and the declaring language.",
+            "A remaining file that matches an approved not-source pattern is skipped as 'approved-not-source' naming the pattern. Patterns are gitignore-style and are matched with the `ignore` package. Any other remaining file is unaccounted with cause file-unaccounted, or with cause patterns-held or patterns-unavailable when it lies inside a held or unavailable scope. Claims win over approvals; the approval never hides a claimed file.",
+            "With graphs true, each claimed project is read once, in unit and project order: readGraph for a 'files' project kind, or resolveWithTooling inside a session from the gate for a 'tooling' kind, each bounded by the kind's graphTimeoutMs. A refusal yields a refused entry (tooling-refused) and a graph with established false and the reason; a throw or over-time call yields established false, a failed entry (unit-failed) and a failed unit, and the remaining projects still run. A graph a handler itself returns as not established is passed through unchanged and no entry is written for it here: the audit Story writes that entry.",
+            "claimProjects and isRelevant sweeps are each bounded by sweepTimeoutMs per unit (default 120 s). A call that overruns is abandoned: handlers take no abort signal, so the call finishes in the background, its late result or late rejection is discarded and logged, and the unit is failed naming the phase. Settling has no gatherer deadline, since the settler bounds its own work, but is abortable. A handler that throws fails that unit only. A sweep is never split per file, so no per-file timer is created.",
+            "Cancelling aborts the settler and every session, abandons running handlers, and rejects; it does not return a partial ledger.",
+            "The request has no way to narrow the walk, so the whole of the root is accounted whatever files the review was asked about."
+          ]
+        },
+        {
+          "name": "RepositoryFiles.list",
+          "signature": "list(directory: string): readonly string[]",
+          "parameters": [
+            {
+              "name": "directory",
+              "type": "string",
+              "purpose": "Repository-relative path with '/' separators, ending in '/', or '' for the root.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "readonly string[]",
+            "meaning": "Names of the entries the walk kept directly in that directory, relative to root, directories ending in '/', sorted. Skipped, ignored and unreadable entries are not listed."
+          },
+          "errors": [
+            {
+              "type": "RangeError",
+              "condition": "directory is not a walked, kept directory."
+            }
+          ],
+          "preconditions": [
+            "The walk has finished."
+          ],
+          "postconditions": [
+            "The answer comes from the walk's record, with no file-system call, and is the same on every call."
+          ]
+        },
+        {
+          "name": "RepositoryFiles.read",
+          "signature": "read(path: string): Promise<string>",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "string",
+              "purpose": "Repository-relative path of a kept file.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<string>",
+            "meaning": "The file's text, read as UTF-8."
+          },
+          "errors": [
+            {
+              "type": "RangeError",
+              "condition": "path is not a kept file of the walk, so a skipped file, a link or a path outside root cannot be read."
+            },
+            {
+              "type": "Error",
+              "condition": "the file changed type since the walk, is over readMaxBytes (default 64 MiB), or cannot be read; the message names the path and the cause."
+            }
+          ],
+          "preconditions": [
+            "The walk has finished."
+          ],
+          "postconditions": [
+            "The file is opened without following a link where the platform allows it and must still be a regular file, so a file swapped for a link after the walk is refused."
+          ]
+        },
+        {
+          "name": "PatternSettler.settle",
+          "signature": "settle(request: SettleRequest): Promise<readonly SettledScope[]>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "SettleRequest",
+              "purpose": "As in sc6, with the `files` field AMD-ceb5eb0d010941f0-2 adds: the walk's file view.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly SettledScope[]>",
+            "meaning": "The scopes the unit's patterns were decided for."
+          },
+          "errors": [
+            {
+              "type": "AbortError",
+              "condition": "the request's signal aborted"
+            }
+          ],
+          "preconditions": [
+            "The walk is finished, so `files` is the final view."
+          ],
+          "postconditions": [
+            "Consumed, not changed; the gatherer passes the mode, signal, gate and file view."
+          ]
+        },
+        {
+          "name": "LanguageHandlers.claimProjects",
+          "signature": "claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>",
+          "parameters": [
+            {
+              "name": "directory",
+              "type": "string",
+              "purpose": "A walked directory inside a ready scope.",
+              "optional": false
+            },
+            {
+              "name": "files",
+              "type": "RepositoryFiles",
+              "purpose": "The walk's view.",
+              "optional": false
+            },
+            {
+              "name": "sets",
+              "type": "readonly PatternSet[]",
+              "purpose": "Pattern sets of the scopes that enclose the directory.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<readonly ClaimedProject[]>",
+            "meaning": "The projects the language finds in that directory."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Consumed, not changed. Its output is checked before use."
+          ]
+        },
+        {
+          "name": "LanguageHandlers.isRelevant",
+          "signature": "isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>",
+          "parameters": [
+            {
+              "name": "path",
+              "type": "string",
+              "purpose": "A kept file, or a link path.",
+              "optional": false
+            },
+            {
+              "name": "files",
+              "type": "RepositoryFiles",
+              "purpose": "The walk's view.",
+              "optional": false
+            },
+            {
+              "name": "sets",
+              "type": "readonly PatternSet[]",
+              "purpose": "Pattern sets of the covering scopes.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<boolean>",
+            "meaning": "True when the language claims the file."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Consumed, not changed."
+          ]
+        },
+        {
+          "name": "LanguageHandlers.readGraph",
+          "signature": "readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>",
+          "parameters": [
+            {
+              "name": "project",
+              "type": "ClaimedProject",
+              "purpose": "A claimed project of a 'files' kind.",
+              "optional": false
+            },
+            {
+              "name": "files",
+              "type": "RepositoryFiles",
+              "purpose": "The walk's view.",
+              "optional": false
+            },
+            {
+              "name": "sets",
+              "type": "readonly PatternSet[]",
+              "purpose": "Pattern sets of the covering scopes.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GraphOutcome>",
+            "meaning": "The project's dependency graph, or why it is not established."
+          },
+          "errors": [],
+          "preconditions": [
+            "request.graphs is true."
+          ],
+          "postconditions": [
+            "Consumed, not changed; bounded by the project kind's graphTimeoutMs."
+          ]
+        },
+        {
+          "name": "LanguageHandlers.resolveWithTooling",
+          "signature": "resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>",
+          "parameters": [
+            {
+              "name": "project",
+              "type": "ClaimedProject",
+              "purpose": "A claimed project of a 'tooling' kind.",
+              "optional": false
+            },
+            {
+              "name": "session",
+              "type": "ToolingSession",
+              "purpose": "A sandboxed session opened by the gate for the project's directory and closed by the gatherer afterwards.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GraphOutcome>",
+            "meaning": "The project's dependency graph, or why it is not established."
+          },
+          "errors": [],
+          "preconditions": [
+            "request.graphs is true and the gate returned a session, not a refusal."
+          ],
+          "postconditions": [
+            "The session is closed in every case. If close reports the checkout changed, a failed entry (unit-failed) names it."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStore.read",
+          "signature": "read(repoPath: string): ReviewSettings | SettingUnreadable",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "request.settingsRepo",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ReviewSettings | SettingUnreadable",
+            "meaning": "The approved not-source patterns are read from it."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Read once per gather; the gatherer never writes settings."
+          ]
+        },
+        {
+          "name": "PermissionGateFactory.forScope",
+          "signature": "forScope(scope: ToolingScope): PermissionGate",
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "ToolingScope",
+              "purpose": "{ settingsRepo, root } of the request.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "PermissionGate",
+            "meaning": "The gate handed to the settler and used to open sessions for tooling projects."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "One gate per gather."
+          ]
+        },
+        {
+          "name": "LanguageRegistry.units",
+          "signature": "units(): readonly LanguageUnit[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly LanguageUnit[]",
+            "meaning": "Every registered unit; the gatherer runs all of them."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Read once per gather, together with refusals()."
+          ]
+        },
+        {
+          "name": "lsFiles",
+          "signature": "lsFiles(cwd: string, flags: { cached?: boolean; others?: boolean; paths?: readonly string[]; maxBytes?: number } = {}, opts?: GitCallOptions): Promise<string[]>",
+          "parameters": [
+            {
+              "name": "cwd",
+              "type": "string",
+              "purpose": "root, and each nested clone's folder.",
+              "optional": false
+            },
+            {
+              "name": "flags",
+              "type": "{ cached?: boolean; maxBytes?: number }",
+              "purpose": "cached: true with the largest listing the tool allows, since a listing over the limit fails rather than being cut.",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "GitCallOptions",
+              "purpose": "The request's signal.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<string[]>",
+            "meaning": "The committed files of that git working tree, from which its committed folders are derived."
+          },
+          "errors": [
+            {
+              "type": "GitCallFailed",
+              "condition": "not a git working tree, over the listing limit or timed out. For the root this is recorded as a walk-incomplete entry with every unit could-not-run; for a nested clone it is a walk-incomplete entry for that folder."
+            }
+          ],
+          "preconditions": [
+            "ignoreRules is 'gitignore'."
+          ],
+          "postconditions": [
+            "Existing helper, reused unchanged and called once per git working tree."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "GatherRequest",
+        "change": "new",
+        "details": "As in sc7. Has no field that narrows the walk or names files, so whole-scope coverage cannot be bypassed.",
+        "callSites": []
+      },
+      {
+        "entity": "UnitRun",
+        "change": "new",
+        "details": "As in sc7. outcome is 'failed' when any handler call of the unit threw, overran, was abandoned or returned an invalid claim; 'could-not-run' when the unit never started (settings unreadable, walk failed); 'completed' otherwise. A unit with a failed graph for one project keeps its other projects and graphs.",
+        "callSites": []
+      },
+      {
+        "entity": "GatherResult",
+        "change": "new",
+        "details": "As in sc7: units in languageId order and a deterministic ledger.",
+        "callSites": []
+      },
+      {
+        "entity": "GathererFactory parts",
+        "change": "field-add",
+        "details": "Two optional fields on the parts of GathererFactory.create, sweepTimeoutMs and readMaxBytes, proposed as a sharedContract.fieldAdd on sc7 (non-breaking). Defaults are 120000 ms and 67108864 bytes; a value that is not a positive integer is refused.",
+        "schemaDiff": "+ readonly sweepTimeoutMs?: number; + readonly readMaxBytes?: number",
+        "callSites": []
+      },
+      {
+        "entity": "FileInventory",
+        "change": "new",
+        "details": "Internal, immutable result of the walk: kept files and directories (the RepositoryFiles view), skipped paths with their SkipReason and detail, walked links with their classification inputs (target resolution result, committed, ignored), the git working trees found (the root and each nested clone, each with its committed list and rules) and walk gaps. It is built once and shared by the settler and every handler. It holds no file content.",
+        "callSites": [
+          "src/indexer/file-filter.ts:246-292"
+        ]
+      },
+      {
+        "entity": "WalkedLink",
+        "change": "new",
+        "details": "Internal: path, resolved target or the reason it did not resolve, whether the target is outside root, in a source-control or ignored-skipped folder, whether the link is committed and whether .gitignore ignores it. The never-entered and relevance tests are added after claiming.",
+        "callSites": []
+      },
+      {
+        "entity": "SettleRequest",
+        "change": "field-add",
+        "details": "AMD-ceb5eb0d010941f0-2 (pending) adds the required `files: RepositoryFiles` field. The gatherer fills it with the inventory.",
+        "schemaDiff": "+ readonly files: RepositoryFiles",
+        "callSites": []
+      },
+      {
+        "entity": "ledger entries of this Story",
+        "change": "new",
+        "details": "Uses only existing sc2 states, causes and skip reasons: skipped (source-control, ignored, never-entered, approved-not-source); unaccounted (file-unaccounted, walk-incomplete, link-not-followed, patterns-held, patterns-unavailable); held (patterns-held); unavailable (patterns-unavailable); refused (language-not-supported, tooling-refused); failed (unit-failed, settings-unreadable). 'snapshot-left-out' is written by the snapshot Story, not here; the entry for a graph a handler returns as not established is written by the audit Story.",
+        "callSites": []
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc7",
+        "role": "implements",
+        "howDetails": "Implements GathererFactory.create and Gatherer.gather as sketched, with the two optional limit fields on the factory parts proposed as a non-breaking sc7 amendment; adds no field to GatherRequest, GatherResult or UnitRun."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads units() and refusals(), calls claimProjects, isRelevant, readGraph and resolveWithTooling, and provides the RepositoryFiles instance every handler reads. Handlers take no AbortSignal and sc1 is not changed: on a deadline or cancellation a running handler is abandoned and its late result discarded."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Writes every outcome as a CoverageEntry with an existing state, cause or skip reason; sets ledger.generatedPatterns from ready scopes."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Passes each GraphOutcome through unchanged in ProjectGraph; synthesises one with established false only for refusal, throw or over-time."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Reads ReviewSettings once for the approved not-source patterns; never writes. NotSourceApproval.pattern is read as a gitignore-style pattern, which is the decision of 2026-12-06; the settings record and the screen that records an approval must check and show it the same way (non-empty, no leading '!', and a preview of the files it covers)."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Creates one PermissionGate for (settingsRepo, root), gives it to the settler as the tooling provider, and opens and closes a session per tooling project."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Calls settle once per unit, in registry order, with the mode derived from request.patterns, the abort signal and, once AMD-ceb5eb0d010941f0-2 is approved, the walk's file view; takes its held and unavailable scopes into the ledger."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The review settings record cannot be read.",
+          "detection": "ReviewSettingsStore.read returns an object with `unreadable: true`, checked before the walk starts.",
+          "response": "No walk and no handler runs. Every registered unit is returned as could-not-run, and one failed entry (cause settings-unreadable, path '.') carries the store's detail and what to fix.",
+          "userImpact": "The review fails naming the unreadable settings; nothing is guessed from defaults.",
+          "recoverable": true
+        },
+        {
+          "scenario": "With ignoreRules 'gitignore', the root's committed-file list cannot be had: root is not a git working tree, git fails, the listing exceeds its size limit or the call times out.",
+          "detection": "lsFiles throws GitCallFailed (not-a-repository, output-too-large, timed-out or another kind) before the walk makes any ignore decision.",
+          "response": "The walk is not started, so no 'ignored' decision is made on an unknown committed set. Every unit is returned as could-not-run, and one unaccounted entry (cause walk-incomplete, path '.') carries the git failure kind and message.",
+          "userImpact": "The review fails naming the git failure; a review of a snapshot uses ignoreRules 'none' and is not affected.",
+          "recoverable": true
+        },
+        {
+          "scenario": "With ignoreRules 'gitignore', a nested clone (a folder holding its own .git) has a committed-file list that cannot be had: git fails in that folder, the listing is over its limit or the call times out.",
+          "detection": "lsFiles run with the clone's folder as its working directory throws GitCallFailed.",
+          "response": "The clone's folder is recorded as one unaccounted entry (cause walk-incomplete) naming the folder and the git failure. The clone is not entered, since an ignore decision on an unknown committed set would be a guess; the walk goes on with the siblings and every unit still runs.",
+          "userImpact": "The review fails naming the clone's folder and the git failure; no file in the clone is treated as ignored or as absent.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A directory under root cannot be read (permission, vanished, I/O error).",
+          "detection": "readdir throws; the error code is read from the exception.",
+          "response": "The directory is recorded as one unaccounted entry (cause walk-incomplete) with the code, and the walk carries on with its siblings. The files inside are unknown, so every unit still runs but the review cannot complete.",
+          "userImpact": "The review fails naming the folder; no part of it is treated as empty.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An entry is not a regular file, folder or link (socket, pipe, device), or its type cannot be read.",
+          "detection": "The directory entry's type is none of file, directory or link, or the fallback lstat throws.",
+          "response": "One unaccounted entry (cause file-unaccounted, or walk-incomplete when the type could not be read) names the path and 'not a regular file', unless .gitignore ignores it uncommitted, in which case it is skipped as ignored.",
+          "userImpact": "The review fails naming the path until it is ignored, removed or approved as not source.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A link leads outside root, cannot be resolved (dangling, loop, permission), leads into a source-control, ignored or never-entered folder, or its own path is one a language says is relevant.",
+          "detection": "readlink and realpath of the link at walk time record the target or the failure; the folder and relevance checks run after claiming, using the walk's skip records, the units' claimed projects and isRelevant on the link path.",
+          "response": "One unaccounted entry (cause link-not-followed) naming the link, the target and which of the four reasons applies. Exception: an uncommitted link that .gitignore ignores is skipped with 'ignored' and named, whatever the reason.",
+          "userImpact": "The review fails naming the link; the user commits it away, ignores it or removes it.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language's handler throws during settle, claimProjects or isRelevant.",
+          "detection": "The awaited call rejects (any error other than the request's own abort).",
+          "response": "The unit stops at that phase. It is returned as failed with the message, a failed entry (cause unit-failed, languageId set) names the phase, and its remaining phases are skipped. Other units run unchanged. The files that unit would have claimed become unaccounted, so the review cannot be reported as covered.",
+          "userImpact": "The review fails naming the language and phase; other languages' results are still returned.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A claimProjects or isRelevant sweep for one unit runs longer than sweepTimeoutMs (120 seconds unless the daemon's configuration sets another value).",
+          "detection": "The sweep is raced against a timer for that unit and phase, with the limit read from the factory parts.",
+          "response": "The sweep is abandoned. Handlers take no abort signal, so the call is left to finish in the background; its late result or late rejection is discarded and logged, through a catch attached when the race starts, and never left as an unhandled rejection. The unit is returned as failed with a failed entry naming the phase and the limit, and the other units continue.",
+          "userImpact": "The review fails naming the language and its time limit; the limit can be raised in the daemon's configuration for a very large repository.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A handler returns a claim that is not valid: another languageId, a project kind the descriptor does not declare, a directory the walk did not keep, or a manifest or lockfile not in the walk.",
+          "detection": "Each claimed project is checked against the unit's descriptor and the inventory before use.",
+          "response": "The unit is failed with a failed entry (unit-failed) naming the bad claim; none of that unit's claims from that directory is used. Duplicate claims of the same language, kind and directory are collapsed, not an error.",
+          "userImpact": "The review fails naming a handler defect instead of acting on a wrong claim.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The pattern settler rejects with an error other than an abort.",
+          "detection": "settle rejects and request.signal is not aborted.",
+          "response": "The unit is returned as failed (or could-not-run if it never reached a scope) with a failed entry (unit-failed) carrying the settler's message; claiming for that unit is skipped.",
+          "userImpact": "The review fails naming the language; stored patterns are untouched by the gatherer.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A graph read overruns its project kind's graphTimeoutMs or throws.",
+          "detection": "The call is raced against a timer of graphTimeoutMs, with a try/catch around it and a catch on the abandoned call.",
+          "response": "That project's ProjectGraph is synthesised with established false and a reason; the unit is failed with a failed entry (unit-failed) naming the project directory; the unit's other projects are still read. A late result is discarded.",
+          "userImpact": "The review fails naming the language and the project.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A tooling project cannot get a session: permission is off, the setting is unreadable or the sandbox is unavailable.",
+          "detection": "PermissionGate.sessionFor returns a ToolingRefusal.",
+          "response": "A refused entry (cause tooling-refused) names the project and the refusal's detail, and the ProjectGraph has established false with that reason. The unit is not failed: the refusal is the gate's answer, not a handler fault.",
+          "userImpact": "The review fails naming the project and how to enable tooling permission.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A tooling session closes with the private copy changed.",
+          "detection": "ToolingSession.close resolves with checkoutUnchanged false.",
+          "response": "A failed entry (unit-failed) names the project and that the tool changed its private copy; the graph it returned is still reported.",
+          "userImpact": "The review fails and the user sees the project tool wrote into its copy.",
+          "recoverable": false
+        },
+        {
+          "scenario": "An approved not-source pattern cannot be used: it is empty, starts with '!', or the matcher rejects it.",
+          "detection": "Each approved pattern is compiled once, with the `ignore` package, before matching; the settings record is meant to refuse these at save time, so this guards a record written by hand or by an older version.",
+          "response": "That pattern is not applied. A failed entry (cause settings-unreadable, path '.') names the pattern and the reason. The files it would have covered stay unaccounted.",
+          "userImpact": "The review fails naming the pattern, so a mistyped approval is not read as permission.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A handler reads a file that was not kept, changed type, is over readMaxBytes (64 MiB unless configured) or fails to open.",
+          "detection": "RepositoryFiles.read checks the path against the inventory, opens without following a link, checks the opened handle is a regular file and checks its size.",
+          "response": "The read rejects with a RangeError (not kept) or an Error naming path and cause. The handler decides what that means for its own project (usually an unread input); the gatherer adds nothing.",
+          "userImpact": "A swapped or oversized file is never silently read.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The factory is given a limit that is not usable: sweepTimeoutMs or readMaxBytes zero, negative, fractional, not a number, or a sweepTimeoutMs over the longest a timer can run.",
+          "detection": "GathererFactory.create checks both values when it is called, before any gather.",
+          "response": "create throws a RangeError naming the field and the value. An omitted limit takes its default and is not an error.",
+          "userImpact": "A mistyped daemon setting is found when the daemon builds the gatherer, not part-way through a review.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The registry holds no units, or a language was refused at registration.",
+          "detection": "units() is empty, or refusals() is not empty.",
+          "response": "Each refusal is a refused entry (language-not-supported) naming the missing parts. With no units, every file is unaccounted. Nothing is guessed about what the language would have claimed.",
+          "userImpact": "The review fails naming the language, or every file.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The caller's signal aborts while the gather runs.",
+          "detection": "The signal is checked between phases and passed to the settler, to lsFiles and to each session; a pending race ends on the abort event.",
+          "response": "Running handlers are abandoned (their late results discarded), open sessions are closed, and gather rejects with AbortError. No partial ledger is returned or kept.",
+          "userImpact": "The review stops without a result; nothing further is run or sent.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The request is not valid: root missing, not a directory, not absolute, or settingsRepo unregistered.",
+          "detection": "Checked before any other work.",
+          "response": "gather rejects with InvalidGatherRequest naming the field.",
+          "userImpact": "A defect in the caller, found at once.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "An ignored folder that holds one committed file and many uncommitted ignored files.",
+          "expected": "The folder is entered; the committed file is kept; each uncommitted ignored file is skipped with 'ignored' and the rule named. The folder is not skipped whole."
+        },
+        {
+          "input": "A committed file matched by a .gitignore pattern.",
+          "expected": "It is kept: committed files are never skipped by ignore rules."
+        },
+        {
+          "input": "An ignored folder with no committed files, including one inside a kept folder.",
+          "expected": "One 'ignored' skip entry for the outermost such folder, naming the rule; its contents are not enumerated."
+        },
+        {
+          "input": "ignoreRules 'none' with .gitignore files present.",
+          "expected": "No .gitignore rule is applied; the .gitignore files are ordinary files like any other; source-control folders and link rules still apply; no git call is made, and a folder with its own .git is an ordinary folder apart from that .git entry."
+        },
+        {
+          "input": "A nested clone (a folder holding its own .git folder) under 'gitignore', with its own .gitignore files and its own committed files.",
+          "expected": "It is walked with its own .gitignore files and its own committed list from `git ls-files --cached` run in that folder. The outer rules are not applied inside it, so a file the outer .gitignore would ignore is judged by the clone's rules, and the clone's own .git is skipped as source-control."
+        },
+        {
+          "input": "A nested clone whose folder the outer .gitignore ignores, where the outer repository tracks nothing inside it.",
+          "expected": "It is skipped whole as 'ignored' naming the outer rule, and is not entered: no git call is made in it and its files are not enumerated."
+        },
+        {
+          "input": "A nested clone whose folder the outer .gitignore ignores, but the outer repository tracks a file inside it.",
+          "expected": "It is entered as a clone and walked with its own rules and committed list; the tracked outer file is kept because the outer committed list names it."
+        },
+        {
+          "input": "A folder with a .git file rather than a folder (a linked working tree or a submodule checkout).",
+          "expected": "The .git file is skipped as 'source-control'. The folder is treated as a nested clone and walked with its own .gitignore files and its own committed list, taken by running git in that folder."
+        },
+        {
+          "input": "A folder named like a language's never-entered folder (for instance node_modules) outside any project of that language.",
+          "expected": "It is not skipped by that rule; its files are asked of all units as usual."
+        },
+        {
+          "input": "A never-entered folder inside a project claimed by two languages, one of which declares it never entered.",
+          "expected": "The declaring language is not asked about files in it; the other language is, and any file it claims is accounted. Files in it that nobody claims are named in one 'never-entered' skip for the folder."
+        },
+        {
+          "input": "A file claimed by two languages.",
+          "expected": "It is accounted once; there is no precedence and the result is the same in either registry order."
+        },
+        {
+          "input": "A file claimed by a language that also matches an approved not-source pattern.",
+          "expected": "It stays claimed; the approval only covers files nothing claims."
+        },
+        {
+          "input": "A not-source pattern written gitignore-style: a folder pattern 'docs/', a glob '*.md', an anchored '/LICENSE' or a pattern with a path '**/fixtures/**'.",
+          "expected": "Each is matched by the `ignore` package exactly as .gitignore would, against repository-relative paths, and covers only files nothing claims."
+        },
+        {
+          "input": "README, images, a .gitignore file or any other file no language claims and no approval covers.",
+          "expected": "Each is named as file-unaccounted until the user approves a not-source pattern for it, since the framework never decides what a file is."
+        },
+        {
+          "input": "A repository with thousands of unaccounted files.",
+          "expected": "Every one is an entry; the gatherer applies no cap, and grouping for reading belongs to the report Story."
+        },
+        {
+          "input": "A handler returns a graph that is itself not established (GraphOutcome established false).",
+          "expected": "The gatherer passes it through unchanged and writes no ledger entry for it: the audit Story writes that entry. Only a refusal, a throw or an over-time call makes the gatherer build a not-established graph, and then it writes its own entry."
+        },
+        {
+          "input": "A committed path that no longer exists on disk.",
+          "expected": "It is not a file in scope and gets no entry; the walk reports only what it found."
+        },
+        {
+          "input": "A link to a file inside root with an ordinary name.",
+          "expected": "No entry: the content is walked under its own path and the link is not followed."
+        },
+        {
+          "input": "A link that is ignored and uncommitted, pointing outside root.",
+          "expected": "Skipped as 'ignored' with the detail 'link, not followed', not a gap."
+        },
+        {
+          "input": "An empty root, or a root of only skipped content.",
+          "expected": "Every unit completes with no projects; the ledger holds only skip entries; nothing is unaccounted."
+        },
+        {
+          "input": "patterns 'stored-only' for a language with no stored version.",
+          "expected": "The settler returns an unavailable scope; an unavailable entry (patterns-unavailable) names it, and files in it are unaccounted with the same cause."
+        },
+        {
+          "input": "A held scope: a project whose new patterns would drop files the defaults match.",
+          "expected": "A held entry names the scope and the left-over files; files in it that no ready scope claims are unaccounted with cause patterns-held."
+        },
+        {
+          "input": "graphs false.",
+          "expected": "No graph handler is called and no tooling session is opened; ProjectGraph lists are empty."
+        },
+        {
+          "input": "A handler that finishes late, after its sweep was abandoned or the request was cancelled.",
+          "expected": "Its result or rejection is discarded and logged; it changes no ledger, unit run or file view, and raises no unhandled rejection."
+        },
+        {
+          "input": "Names with spaces, newlines, non-ASCII characters or backslashes, and Windows path separators.",
+          "expected": "Paths are kept exactly as found, with '/' as the separator in every result; the committed list is read NUL-separated so no name is mangled."
+        },
+        {
+          "input": "root reached through a link (for instance a temp folder that is a link to another place).",
+          "expected": "root is resolved once at the start and every comparison is against the resolved path."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A review never completes with a file that is not accounted for or a language that failed: every such outcome is an entry that names it, and the gatherer never decides that a gap is acceptable.",
+          "source": "c33"
+        },
+        {
+          "text": "A file is accounted only by a language's claim, the repository's .gitignore files, or a not-source pattern the user approved; the framework never decides what a file is.",
+          "source": "c34"
+        },
+        {
+          "text": "Every language that claims part of a repository runs, and no language takes precedence by order: the result is the same in any registry order.",
+          "source": "c26"
+        },
+        {
+          "text": "A folder holding committed files is never skipped by an ignore rule, only the source-control folders are never entered by a shared rule, and every skip is named.",
+          "source": "c43"
+        },
+        {
+          "text": "Coverage spans the whole of the review's scope, whatever files the request names.",
+          "source": "c42"
+        },
+        {
+          "text": "Project code runs only inside a session from the permission gate, never in the walk or in a handler call the gatherer makes outside one.",
+          "source": "c6"
+        },
+        {
+          "text": "A running audit can be cancelled and then sends no further requests or tool calls.",
+          "source": "c19"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through the repository's test coordinator and tsx, as in src/indexer/__tests__/file-filter-git-conformance.test.ts and src/workflow/language-coverage/__tests__ (fixtures.ts supplies the stand-in language units). Tests build real folders under a temp directory, and use a real git for the committed-file rules; the analyzer's test lookup found no test for these helpers, so these patterns come from the file-filter tests.",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Each walk rule on its own, over real temp folders: source-control folders, .gitignore with and without committed files, 'none' mode, nested clones with their own rules and committed lists, never-entered folders per language, link classification, unreadable directories, special files, the file view's list and read limits (including a small configured readMaxBytes), gitignore-style not-source patterns, and entry ordering.",
+          "subjects": [
+            "src/workflow/language-coverage/gatherer-walk.ts: the walk, its skip records, the nested clone handling and the link records",
+            "src/workflow/language-coverage/gatherer-view.ts: RepositoryFiles.list and read over the inventory",
+            "src/workflow/language-coverage/gatherer-guard.ts: the race of a handler call against a deadline and an abort, abandonment of the late result or rejection",
+            "src/workflow/language-coverage/gatherer.ts: the checks GathererFactory.create makes on sweepTimeoutMs and readMaxBytes"
+          ],
+          "fixturesNeeded": [
+            "temp-folder builder for trees with links, special files and unreadable folders",
+            "stand-in LanguageUnit factory from src/workflow/language-coverage/__tests__/fixtures.ts with scripted handlers (claims, throws, never settles, settles late, rejects late, returns a bad claim, returns a not-established graph)"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "The whole gather over real folders with a real git, stand-in units and a stand-in settler: claiming by every unit, accounting of every file, failure isolation, held and unavailable scopes, graphs and tooling sessions, cancellation, result order independence, a nested clone walked by its own rules, and a conformance check of the committed-file and nested .gitignore rules against git itself.",
+          "subjects": [
+            "src/workflow/language-coverage/gatherer.ts: GathererFactory.create and Gatherer.gather",
+            "PatternSettler.settle called with the walk's file view and the mode derived from the request",
+            "PermissionGateFactory.forScope sessions for tooling projects"
+          ],
+          "fixturesNeeded": [
+            "real git repository builder with committed files, ignored files, nested .gitignore files and nested clones (git config isolated from the machine's global ignore and exclude files)",
+            "stand-in PatternSettler returning ready, held and unavailable scopes",
+            "stand-in PermissionGate returning a session or a refusal"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "The gatherer's types match the sc7 sketch (with the two optional limit fields on the factory parts) and use only the existing sc2 states, causes and skip reasons.",
+          "subjects": [
+            "src/workflow/language-coverage/__type-tests__: GatherRequest, UnitRun, GatherResult, Gatherer, GathererFactory"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Measure the 60 second target for gathering about 50,000 files with no graph handlers and no model calls, so the figure in the design is confirmed by measurement; the result is recorded, not asserted tightly.",
+          "subjects": [
+            "Gatherer.gather over a generated 50,000-file tree with a stand-in claiming unit"
+          ],
+          "fixturesNeeded": [
+            "generator of a 50,000-file tree"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "The link and path rules on the platforms the daemon runs on: Windows (junctions, backslashes, case-insensitive names) and macOS (case-insensitive names), run on the Windows and macOS machines used for the sandbox proofs.",
+          "subjects": [
+            "the gatherer-walk and gatherer integration test files run on the Windows VM and the macOS VM"
+          ],
+          "fixturesNeeded": [
+            "Windows VM",
+            "macOS VM"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac22",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: every unit that claims part of a root is run and each project is reported (TypeScript at the root, a second npm project in a subdirectory, a Gradle Kotlin project)",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: the result is the same in any registry order and no language takes precedence"
+          ]
+        },
+        {
+          "criterionId": "ac23",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a file no unit claims, no rule skips and no approval covers is a file-unaccounted entry naming that path",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a file inside a held scope is unaccounted with cause patterns-held"
+          ]
+        },
+        {
+          "criterionId": "ac24",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a file matching an approved not-source pattern is skipped as approved-not-source and is not unaccounted",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: gitignore-style patterns (a folder, a glob, an anchored name and a '**' path) cover the files .gitignore would cover and nothing else",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: an approval never hides a file a language claims",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: an unusable approved pattern (empty or starting with '!') is a failed entry and covers nothing"
+          ]
+        },
+        {
+          "criterionId": "ac25",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a unit whose handler throws is failed and the other units still complete",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a claim sweep that overruns a small configured sweepTimeoutMs is abandoned, its late result and its late rejection are discarded with no unhandled rejection, and the unit is failed",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a graph read over its graphTimeoutMs fails the unit and the unit's other projects are still read",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: unreadable review settings make every unit could-not-run with a settings-unreadable entry",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a claim that names a project kind the descriptor does not declare fails the unit",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a graph a handler returns as not established is passed through unchanged and the gatherer writes no entry for it",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: create refuses a sweepTimeoutMs or readMaxBytes that is not a positive integer and applies the defaults when they are omitted"
+          ]
+        },
+        {
+          "criterionId": "ac26",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a root holding a few named files among many others accounts for all of them",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: the request has no way to narrow the walk"
+          ]
+        },
+        {
+          "criterionId": "ac27",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: an ignored folder with no committed file is skipped whole as ignored and the rule is named",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: an ignored folder with a committed file is entered, the committed file is kept and uncommitted ignored files are skipped",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a committed file matched by a .gitignore pattern is kept",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: source-control folders and a .git file are skipped as source-control",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a nested clone is walked with its own .gitignore files and its own committed list, and the outer rules are not applied inside it",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a nested clone whose folder the outer .gitignore ignores, with nothing tracked inside it, is skipped whole as ignored and no git call is made in it",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a failed git call in a nested clone is a walk-incomplete entry for that folder and the walk goes on",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a folder with a .git file (a linked working tree or submodule) is walked as a clone and its .git file is skipped as source-control",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a folder a language never enters is skipped inside that language's projects only and is named",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: another language may still claim a file inside a folder the first never enters",
+            "src/workflow/language-coverage/__tests__/gatherer-git-conformance.test.ts: the walk keeps and skips exactly the files git's own listing does under nested .gitignore files and under a nested clone, with the machine's exclude files isolated",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: with ignoreRules none no .gitignore rule applies and no git call is made"
+          ]
+        },
+        {
+          "criterionId": "ac28",
+          "provingTests": [
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a link leading outside the root is a link-not-followed entry",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a link that cannot be resolved is a link-not-followed entry",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a link into an ignored, source-control or never-entered folder is a link-not-followed entry",
+            "src/workflow/language-coverage/__tests__/gatherer.test.ts: a link named like a file a unit says is relevant is a link-not-followed entry",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: an uncommitted link that .gitignore ignores is skipped as ignored and named",
+            "src/workflow/language-coverage/__tests__/gatherer-walk.test.ts: a link is never followed and a harmless link inside the root adds no entry",
+            "src/workflow/language-coverage/__tests__/gatherer-view.test.ts: a read over a small configured readMaxBytes is refused with the path named, and a file swapped for a link after the walk is refused"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "No gatherer exists. The only file selection code is the indexer's FileFilter (src/indexer/file-filter.ts:391-425), used by the index and the analyzer's walkers, which silently skips generated or minified files, .insrc, nested repositories, unreadable directories and non-file links, and also applies per-machine exclude and global gitignore files. The earlier coverage drafts in src/workflow/language-coverage (coverage.ts, graph.ts) are not the sc7 contract and are reworked by the first Story. The module has no importers outside src/workflow/language-coverage, and nothing walks a reviewed root or accounts for its files.",
+      "stateAfter": "src/workflow/language-coverage holds the gatherer: the accounted walk (which judges a nested clone by its own .gitignore files and committed list), the file view, the guard for handler calls, and GathererFactory.create with Gatherer.gather as in sc7, taking the two optional limits sweepTimeoutMs and readMaxBytes. Nothing outside the module calls it yet; the audit Story wires it into the review and the daemon supplies the two limits from its configuration. FileFilter, runFileFilter and lsFiles are unchanged, and lsFiles is called only with cached true, once per git working tree.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Confirm the first Story's types for sc1, sc2, sc3 and sc4, the permission gate's types and the settler's types are in place, and that AMD-ceb5eb0d010941f0-2 (the `files` field on the settler's request) is approved and applied to the settler's request type. The gatherer cannot compile against the settler's request without it. Also confirm the sc7 amendment adding the two optional limit fields to the factory parts is approved.",
+          "rollbackable": true,
+          "prerequisiteFlags": []
+        },
+        {
+          "order": 2,
+          "action": "Add the walk, the file view and the call guard as new files in src/workflow/language-coverage, with their unit tests. No existing file changes.",
+          "rollbackable": true,
+          "prerequisiteFlags": []
+        },
+        {
+          "order": 3,
+          "action": "Add the gatherer and its factory, the claim and accounting steps and the ledger writer, with the integration and contract tests, including the comparison with real git on a temp repository that holds a nested clone.",
+          "rollbackable": true,
+          "prerequisiteFlags": []
+        },
+        {
+          "order": 4,
+          "action": "Run the 50,000-file measurement and record the figure in the plan; run the walk and gatherer tests on the Windows and macOS machines and record the results.",
+          "rollbackable": true,
+          "prerequisiteFlags": []
+        },
+        {
+          "order": 5,
+          "action": "Export the factory from the language-coverage module for the audit, snapshot and acceptance Stories to use. No call site exists until they are built; the daemon-side configuration that fills the two limits is part of the audit Story's wiring, not this one.",
+          "rollbackable": true,
+          "prerequisiteFlags": []
+        }
+      ],
+      "backwardCompat": "No existing public API changes. The gatherer is a new internal shared surface. FileFilter, runFileFilter, createRepoIgnoreFilter and lsFiles keep their present behaviour, so the index, the analyzer and the build checks are unaffected. The only dependencies on another change are the settler's `files` field (AMD-ceb5eb0d010941f0-2) and the two optional factory fields, both additive.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One accounted walk, then every language over the same view",
+        "oneLineSummary": "A new walk in src/workflow/language-coverage records every file and every skip once, and that single inventory is the RepositoryFiles view all handlers and the settler read.",
+        "approach": "Add a new walk beside the existing language-coverage code. It visits the root once and produces an immutable inventory: every file kept, every skipped path with its SkipReason and detail, every link outcome, every unreadable folder (walk-incomplete). Ignore rules follow decision 6: the root's and nested .gitignore files through the `ignore` package, with git's committed list from lsFiles(cached) overriding them, applied only when GatherRequest.ignoreRules is 'gitignore'; 'none' applies no .gitignore rules and makes no git call. Source-control folders (.git, .hg, .svn) are skipped and named. A folder holding its own .git is a nested clone: it is walked with its own .gitignore files and its own lsFiles(cached) list taken in that folder; a failed nested git call is a walk-incomplete entry for that folder; an outer .gitignore that ignores the clone's folder, with nothing the outer repository tracks inside, skips it as ignored without entering it. The inventory implements RepositoryFiles (list, read) and is passed to PatternSettler.settle as the `files` field AMD-ceb5eb0d010941f0-2 adds. Gather then runs each registered unit in turn: settle (patterns 'settle' or 'stored-only'), claimProjects per settled scope directory, isRelevant per remaining file, and optionally readGraph (graphs: true). Each handler sweep is guarded: a throw, an over-time sweep (a default of 120 s, set through the optional sweepTimeoutMs on the factory parts; the descriptor's graphTimeoutMs for graph calls) or an abort becomes a failed or could-not-run UnitRun and a ledger entry, never a rejection, except cancellation, which rejects. Handlers take no abort signal, so an abandoned handler finishes in the background and its late result or rejection is discarded. The file read cap is 64 MiB by default, set through the optional readMaxBytes. Never-entered folders are applied per language inside that language's own projects (decision 45). Approved not-source patterns are gitignore-style and matched last, with the `ignore` package. A file no unit accounts for becomes a file-unaccounted entry. The walk follows no links.",
+        "pros": [
+          "The smallest shape that fully meets ac22-ac28: one rule for what is walked and one record of what was skipped",
+          "The same inventory feeds the settler, so patterns are compared over exactly the files the review accounts for",
+          "Every skip is named by construction, so nothing is dropped silently, including a failed git call",
+          "Matches decision 6 exactly (committed files override .gitignore; no per-machine exclude file) and treats a nested clone as git does",
+          "Handler isolation lives in one place, so a failing language cannot hide the others",
+          "The two limits are plain optional factory fields, so tests can set them small and no other Story changes"
+        ],
+        "cons": [
+          "Adds a second walker next to the indexer's FileFilter, so the two must be kept consistent by tests",
+          "One extra git call per nested clone, and the whole path list is held in memory (acceptable for the 50,000-file target)",
+          "A new file with its own tests and a wide change to src/workflow/language-coverage"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Reuse the indexer's FileFilter and add a second raw walk for the skips",
+        "oneLineSummary": "Ask createFileFilter which files are included and run a second plain walk to name whatever it left out.",
+        "approach": "Call createFileFilter(root).listFiles() for the files the review accounts for, then walk the tree again without any rules and name every path the filter did not include as skipped, working out the reason afterwards by re-testing the path (built-in exclusion, ignore rule, nested repository, link). Handlers are then run over the filter's file list. This reuses the existing ignore code and the tracked-file override and adds the least new code.",
+        "pros": [
+          "Least new code; reuses a tested ignore implementation",
+          "No second implementation of nested .gitignore composition"
+        ],
+        "cons": [
+          "FileFilter's rules are not the review's: it also applies .git/info/exclude, the global gitignore, generated or minified files and .insrc as silent exclusions, whereas decision 6 limits the rules to .gitignore files and the review must account for generated and minified files",
+          "It does not enter nested repositories, and drops unreadable directories and non-file links without a record, so reasons would have to be reconstructed by a second walk that can disagree with the first",
+          "When git fails it silently falls back to an empty committed set (src/indexer/file-filter.ts:140-160), which the review cannot accept",
+          "The skip reasons in the ledger (source-control, ignored, never-entered) cannot all be derived from its answers, so ac27 and ac28 are not met"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Takes the indexer's rules, which are not the review's: it also applies per-machine exclude and global gitignore files, drops generated or minified files, nested repositories, unreadable directories and non-file links without a record, and so cannot name every skip or stop on a link gap (ac27 and ac28 not met)."
+      },
+      {
+        "id": "a3",
+        "name": "Refactor FileFilter into one accounted walk the indexer and the review both use",
+        "oneLineSummary": "Rebuild the indexer's file filter on a shared walk that records every outcome, with per-consumer rule sets.",
+        "approach": "Extract the walk inside src/indexer/file-filter.ts into a shared walker that records every kept file, skip and link outcome with a reason. The indexer consumes it with its present rules (exclude file, global gitignore, generated or minified, .insrc) and the review consumes it with the decision-6 rules and nested-clone handling. The walker lives under src/indexer and the gatherer imports it.",
+        "pros": [
+          "One implementation of nested .gitignore handling for both consumers",
+          "Future changes to ignore handling reach both consumers"
+        ],
+        "cons": [
+          "Changes the indexer, which is outside this Story's boundary and has its own conformance tests against git",
+          "The two consumers deliberately differ in rules and in nested-clone handling, so the shared walker needs rule-set parameters that make it larger than two small walkers",
+          "Risk of changing what the index holds for a review's sake",
+          "Larger than the Story needs"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Meets the criteria, but changes the indexer outside this Story's boundary and needs rule-set parameters for two consumers that deliberately differ, so it is larger than two small walkers and risks what the index holds."
+      },
+      {
+        "id": "a4",
+        "name": "Lazy walk interleaved with handler calls",
+        "oneLineSummary": "Walk directory by directory, handing each directory to the languages as it is read, so no full inventory is held.",
+        "approach": "Walk the tree depth-first and, for each directory, call each unit's claimProjects and isRelevant straight away, recording skips as they occur. RepositoryFiles.list(directory) reads that directory on demand, and the ledger is built incrementally. Only directory-level state is kept in memory.",
+        "pros": [
+          "Lowest memory use on very large trees",
+          "Results start to appear before the walk ends"
+        ],
+        "cons": [
+          "The settler needs the whole file view before claiming, since a generated pattern is compared over every file in scope (AMD-ceb5eb0d010941f0-2), so settlement cannot be interleaved",
+          "A project claimed in a parent directory changes how a child directory's never-entered folders apply, so decisions depend on state a later directory may supply",
+          "Harder to test and to show that every file was accounted, since 'all files' is never in one place",
+          "Gains nothing at the 50,000-file target"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Cannot give the pattern settler the whole file view before claiming (violates sc6 with AMD-ceb5eb0d010941f0-2), and makes it hard to show that every file was accounted."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "gather-flow",
+      "narrative": "The order of one gather: the settings are read, the walk builds the file view once (judging each nested clone by its own rules), each language is settled and asked to claim, and then the ledger is merged and, when asked, graphs are read.",
+      "participants": [
+        {
+          "id": "caller",
+          "label": "Caller",
+          "description": "The audit, the snapshot step or the build gate that asks for a gather of one root."
+        },
+        {
+          "id": "gatherer",
+          "label": "Gatherer",
+          "description": "Runs the whole gather and writes the ledger; takes no language decisions."
+        },
+        {
+          "id": "settings",
+          "label": "ReviewSettingsStore",
+          "description": "Holds the approved not-source patterns; read once, never written here."
+        },
+        {
+          "id": "walk",
+          "label": "Walk and file view",
+          "description": "Visits the root once, records every skip, link and gap, and serves the RepositoryFiles view."
+        },
+        {
+          "id": "settler",
+          "label": "PatternSettler",
+          "description": "Decides the patterns in force for a language, reading the walk's file view."
+        },
+        {
+          "id": "unit",
+          "label": "Language handlers",
+          "description": "One registered language: claims projects, answers relevance and reads graphs."
+        },
+        {
+          "id": "gate",
+          "label": "PermissionGate",
+          "description": "Gives a sandboxed session to a tooling project, or refuses."
+        }
+      ],
+      "messages": [
+        {
+          "from": "caller",
+          "to": "gatherer",
+          "label": "gather(request)",
+          "kind": "call",
+          "description": "Names the root, the settings repository, the ignore mode, the pattern mode and whether graphs are wanted."
+        },
+        {
+          "from": "gatherer",
+          "to": "settings",
+          "label": "read(settingsRepo)",
+          "kind": "call",
+          "description": "Reads the approved not-source patterns once; an unreadable record ends the gather with every language could-not-run."
+        },
+        {
+          "from": "gatherer",
+          "to": "walk",
+          "label": "walk the root once",
+          "kind": "call",
+          "description": "Applies source-control, .gitignore and committed-file rules, judges each nested clone by its own .gitignore files and committed list, and records links, unreadable folders and special files."
+        },
+        {
+          "from": "walk",
+          "to": "gatherer",
+          "label": "file view and skip records",
+          "kind": "return",
+          "description": "The immutable inventory shared by every later step."
+        },
+        {
+          "from": "gatherer",
+          "to": "settler",
+          "label": "settle(unit, files, gate, mode, signal)",
+          "kind": "call",
+          "description": "Once per language, one language at a time."
+        },
+        {
+          "from": "settler",
+          "to": "gatherer",
+          "label": "ready, held and unavailable scopes",
+          "kind": "return",
+          "description": "Held and unavailable scopes become ledger entries; only ready scopes are used to claim."
+        },
+        {
+          "from": "gatherer",
+          "to": "unit",
+          "label": "claimProjects and isRelevant sweeps",
+          "kind": "call",
+          "description": "Each sweep is raced against sweepTimeoutMs; a throw or overrun fails only that language and the late result is discarded."
+        },
+        {
+          "from": "unit",
+          "to": "gatherer",
+          "label": "projects and relevant files",
+          "kind": "return",
+          "description": "Claims are checked against the descriptor and the walk before use."
+        },
+        {
+          "from": "gatherer",
+          "to": "gatherer",
+          "label": "merge: links, never-entered folders, approvals, unaccounted files",
+          "kind": "recurse",
+          "description": "Every file ends claimed, skipped by a named rule, or unaccounted."
+        },
+        {
+          "from": "gatherer",
+          "to": "gate",
+          "label": "sessionFor(project directory)",
+          "kind": "call",
+          "description": "Only with graphs true and a tooling project kind; a refusal becomes a refused entry."
+        },
+        {
+          "from": "gatherer",
+          "to": "unit",
+          "label": "readGraph or resolveWithTooling",
+          "kind": "call",
+          "description": "Bounded by the project kind's graphTimeoutMs; the session is closed afterwards."
+        },
+        {
+          "from": "gatherer",
+          "to": "caller",
+          "label": "GatherResult (unit runs and ledger)",
+          "kind": "return",
+          "description": "Never decides pass or fail; any unaccounted, held, unavailable, refused or failed entry means the review cannot complete."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S004/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c19",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:71",
+      "quotedText": "**Cancellable.** Cancelling ends a running build tool and sends no further requests"
+    },
+    {
+      "id": "c26",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:198",
+      "quotedText": "**The review framework takes no language decisions:**"
+    },
+    {
+      "id": "c33",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:241",
+      "quotedText": "**A language that is not fully supported is an error:**"
+    },
+    {
+      "id": "c34",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:247",
+      "quotedText": "**Every file must be accounted for:**"
+    },
+    {
+      "id": "c42",
+      "kind": "stakeholder",
+      "ref": "DEF-ceb5eb0d010941f0 constraint k13",
+      "quotedText": "Coverage spans the whole of a review's scope, even when the request names only a few files."
+    },
+    {
+      "id": "c43",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:32",
+      "quotedText": "**`.gitignore` decides what is skipped:** the repository's root and nested `.gitignore` files"
+    },
+    {
+      "id": "c44",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:276",
+      "quotedText": "**Folders never entered:** (option A) only the source-control folders stay shared"
+    },
+    {
+      "id": "c45",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:280",
+      "quotedText": "**How far a never-entered folder reaches:** (option A)"
+    },
+    {
+      "id": "c46",
+      "kind": "code",
+      "ref": "src/indexer/file-filter.ts:246-292",
+      "quotedText": "function walk(repoPath: string, ruleRoot: string, ig: Ignore, tracked: TrackedSets): RuleWalkResult {"
+    },
+    {
+      "id": "c47",
+      "kind": "code",
+      "ref": "src/workflow/git-calls.ts:130",
+      "quotedText": "export async function lsFiles(cwd: string, flags: { cached?: boolean; others?: boolean; paths?: readonly string[]; maxBytes?: number } = {}, opts?: GitCallOptions): Promise<string[]> {"
+    },
+    {
+      "id": "c48",
+      "kind": "code",
+      "ref": "src/daemon/db/drivers/rdbms-common.ts:2278",
+      "quotedText": "export async function withTimeout<T>("
+    }
+  ]
+}

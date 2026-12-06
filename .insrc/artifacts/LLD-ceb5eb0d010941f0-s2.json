@@ -1,0 +1,1339 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796538212199-ln7m74",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T06:31:16.567Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 462760,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "f5839fc48dbc0d8f7725c5588871cf6256c76b0d870e7070ece2a56a8400cc0a",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1"
+    ],
+    "storyTitle": "Project tooling runs only with explicit permission",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "4acf78014724d388c9df184d7cdb583e6c9b7a38df94145471e427ccb4387757",
+        "at": "2026-12-06T06:31:17.210Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "This Story builds the gate that decides whether a repository's own tools may run. With no permission, or one that cannot be read, or on a platform nobody has proven, nothing of the project is copied or started and the refusal says how to enable it. With permission on a proven platform, each request runs in a private copy of the tree inside an operating-system view that shows only listed system folders, the one folder holding the tool, and the copy; home folders, other disks, shares and Windows drives are not visible and the network stays shared. Nothing calls the gate yet and no platform is on the proven list until it has passed its proof on a real machine."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [
+        {
+          "id": "sc5",
+          "name": "Tooling permission gate",
+          "purpose": "The per-repository permission, off by default, and the sandboxed tooling sessions over a given root, on proven platforms only.",
+          "interfaceSketch": "type ToolingPlatform = 'linux' | 'macos' | 'wsl2';\ninterface ToolingScope { readonly settingsRepo: string; readonly root: string }   // the registered repository, and the tree the private copy is made from\ninterface PermissionGate extends ToolingSessionProvider { readonly permitted: boolean | SettingUnreadable }\ninterface PermissionGateFactory { forScope(scope: ToolingScope): PermissionGate; provenPlatforms(): readonly ToolingPlatform[] }\ninterface PermissionGateFactoryProvider { create(parts: { readonly settings: ReviewSettingsStore }): PermissionGateFactory }",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s6",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c6",
+            "c21"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Language unit and handlers",
+          "purpose": "The one description of a language and the handlers it must implement, so every language decision is made by the language. Also the base types later Stories share: pattern sets, the read-only file view, tool probing, tooling sessions, the model service and the registry.",
+          "interfaceSketch": "interface PatternGroup { readonly groupId: string; readonly role: 'source' | 'manifest' | 'lockfile' | 'test' | 'other'; readonly defaults: readonly string[] }   // regular-expression sources over a repository-relative '/' path\ninterface ProjectKindDescriptor { readonly projectKind: string; readonly graphSource: 'files' | 'tooling'; readonly graphTimeoutMs: number }\ninterface ReadableFormat { readonly fileKind: string; readonly versions: readonly string[] }\ninterface CommandDefault { readonly tool: string; readonly version: string; readonly typecheck: readonly string[] | null; readonly test: readonly string[] | null; readonly resultFormat: 'tap' | 'exit-code' }\ninterface LanguageDescriptor {\n  readonly languageId: string;\n  readonly schemaVersion: number;\n  readonly patternGroups: readonly PatternGroup[];      // the 'test' role is the one statement of test-file naming\n  readonly neverEnteredFolders: readonly string[];      // folder names; apply inside this language's own projects only\n  readonly lockfileLookalikes: readonly string[];       // regular-expression sources over a file name\n  readonly readableFormats: readonly ReadableFormat[];\n  readonly projects: readonly ProjectKindDescriptor[];\n  readonly commandDefaults: readonly CommandDefault[];  // listed tool versions only\n  readonly versionScheme: VersionSchemeId;              // sc3\n}\ninterface GroupPatterns { readonly groupId: string; readonly patterns: readonly string[]; readonly origin: 'default' | 'generated' }\ninterface PatternSet { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[] }\ninterface RepositoryFiles { list(directory: string): readonly string[]; read(path: string): Promise<string> }   // relative paths, read-only; directory names end in '/'\ninterface ChangeSet { readonly changed: readonly string[]; readonly removed: readonly string[] }\ninterface ClaimedProject { readonly languageId: string; readonly projectKind: string; readonly directory: string; readonly manifests: readonly string[]; readonly lockfiles: readonly string[] }\ninterface ToolingRequest { readonly program: string; readonly args: readonly string[]; readonly timeoutMs: number }\ninterface ToolingResult { readonly exitCode: number | null; readonly stdout: string; readonly stderr: string; readonly timedOut: boolean }\ninterface ToolingSession { readonly workspace: string; run(request: ToolingRequest): Promise<ToolingResult>; close(): Promise<{ readonly checkoutUnchanged: boolean }> }\ninterface ToolingRefusal { readonly reason: 'permission-off' | 'setting-unreadable' | 'unavailable'; readonly detail: string }\ninterface ToolingSessionProvider { sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal> }\ninterface ToolProbe { machine(request: ToolingRequest): Promise<ToolingResult>; repository(directory: string): Promise<ToolingSession | ToolingRefusal> }   // machine runs outside the repository\ninterface InspectedTool { readonly name: string; readonly version: string | null; readonly from: 'machine' | 'pinned' | 'repository' }\ninterface ToolInspection { readonly directory: string; readonly toolVersionKey: string; readonly tools: readonly InspectedTool[] }\ninterface PatternModel { ask(prompt: string, responseSchema: object): Promise<unknown> }\ninterface GeneratedGroup { readonly groupId: string; readonly patterns: readonly string[] }\ninterface LanguageHandlers {\n  inspectTools(files: RepositoryFiles, probe: ToolProbe): Promise<readonly ToolInspection[]>;\n  generatePatterns(inspection: ToolInspection, defaults: readonly PatternGroup[], files: RepositoryFiles, model: PatternModel): Promise<readonly GeneratedGroup[] | null>;   // null: the defaults serve this version\n  searchPatterns(files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly { readonly groupId: string; readonly pattern: string }[]>;\n  relevantFiles(changes: ChangeSet, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly string[]>;\n  isRelevant(path: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<boolean>;\n  claimProjects(directory: string, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<readonly ClaimedProject[]>;\n  readGraph(project: ClaimedProject, files: RepositoryFiles, sets: readonly PatternSet[]): Promise<GraphOutcome>;   // sc3\n  resolveWithTooling?(project: ClaimedProject, session: ToolingSession): Promise<GraphOutcome>;   // required when a project kind's graphSource is 'tooling'\n  compareVersions?(a: string, b: string): VersionOrder;   // required when the version scheme is not one the framework provides\n}\ninterface LanguageUnit { readonly descriptor: LanguageDescriptor; readonly handlers: LanguageHandlers }\ninterface RegistrationRefusal { readonly languageId: string; readonly missing: readonly string[]; readonly inconsistent: readonly string[] }\ntype RegistrationOutcome = { readonly registered: true; readonly languageId: string } | { readonly registered: false; readonly refusal: RegistrationRefusal };\ninterface LanguageRegistry { register(unit: LanguageUnit): RegistrationOutcome; units(): readonly LanguageUnit[]; refusals(): readonly RegistrationRefusal[] }\ninterface LanguageRegistryFactory { empty(): LanguageRegistry; shipped(): LanguageRegistry }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c26",
+            "c33"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Coverage ledger vocabulary",
+          "purpose": "The one set of states and causes every outcome is recorded in, including what was skipped, what is held for approval, what is unaccounted and which generated patterns were used.",
+          "interfaceSketch": "type CoverageCause =\n  | 'file-unaccounted' | 'language-not-supported' | 'unit-failed' | 'walk-incomplete' | 'link-not-followed'\n  | 'patterns-held' | 'patterns-unavailable' | 'graph-not-established' | 'tooling-refused'\n  | 'format-not-readable' | 'lockfile-unread' | 'lockfile-not-in-scope'\n  | 'version-uncomparable' | 'advisory-unavailable' | 'settings-unreadable' | 'declared-limit';\ntype NotCheckedReason = 'source-not-accessible' | 'git-url' | 'tarball-url' | 'undeclared-proxy' | 'source-undetermined';\ntype SkipReason = 'source-control' | 'ignored' | 'never-entered' | 'snapshot-left-out' | 'approved-not-source';\ninterface EntryBase { readonly languageId: string | null; readonly path: string; readonly subject: string }\ntype CoverageEntry =\n  | (EntryBase & { readonly state: 'audited' | 'in-repository' })\n  | (EntryBase & { readonly state: 'skipped'; readonly skip: SkipReason; readonly detail: string })\n  | (EntryBase & { readonly state: 'not-checked'; readonly cause: 'declared-limit'; readonly notCheckedReason: NotCheckedReason; readonly registryHost?: string; readonly detail: string; readonly toResolve: string })\n  | (EntryBase & { readonly state: 'unaccounted' | 'held' | 'unavailable' | 'refused' | 'failed'; readonly cause: Exclude<CoverageCause, 'declared-limit'>; readonly detail: string; readonly toResolve: string });\ninterface GeneratedPatternUse { readonly languageId: string; readonly directory: string; readonly toolVersionKey: string; readonly groupId: string; readonly patterns: readonly string[] }\ninterface CoverageLedger { readonly entries: readonly CoverageEntry[]; readonly generatedPatterns: readonly GeneratedPatternUse[] }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c33",
+            "c34"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Coordinate, source, graph and version model",
+          "purpose": "How a resolved dependency is identified and where it came from, what a graph handler answers including the inputs it could not read, and how versions are compared, including 'uncomparable'.",
+          "interfaceSketch": "type SourceKind = 'public-registry' | 'declared-mirror' | 'other-registry' | 'git-url' | 'tarball-url' | 'local-path' | 'workspace' | 'undetermined';\ntype VersionSchemeId = 'semver' | 'pep440' | 'go-module' | 'maven' | 'nuget' | 'gem' | 'custom';   // semver, go-module and custom are provided here\ninterface Coordinate { readonly ecosystem: string; readonly name: string; readonly version: string }   // ecosystem: the advisory service's name\ninterface ResolvedDependency { readonly coordinate: Coordinate; readonly direct: boolean; readonly source: SourceKind; readonly registryHost?: string }\ninterface UnreadInput { readonly path: string; readonly why: 'lockfile-lookalike' | 'format-not-listed' | 'not-understood' | 'lockfile-not-in-scope'; readonly statedVersion?: string }\ninterface GraphOutcome { readonly established: boolean; readonly dependencies: readonly ResolvedDependency[]; readonly unread: readonly UnreadInput[]; readonly reason?: string }\ntype VersionOrder = 'less' | 'equal' | 'greater' | 'uncomparable';\ninterface VersionComparers { comparerFor(unit: LanguageUnit): (a: string, b: string) => VersionOrder }\ninterface VersionComparersFactory { create(): VersionComparers }",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s4",
+            "s7",
+            "s9",
+            "s10"
+          ],
+          "assumptions": [
+            "c10",
+            "c11",
+            "c23"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc5"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4"
+        ],
+        "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "Phase B: independent services",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "PermissionGateFactoryProvider.create",
+          "signature": "create(parts: { readonly settings: ReviewSettingsStore }): PermissionGateFactory",
+          "parameters": [
+            {
+              "name": "parts",
+              "type": "{ readonly settings: ReviewSettingsStore }",
+              "purpose": "Where the permission is read from: the review settings store of sc4.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "PermissionGateFactory",
+            "meaning": "A factory of gates that read the permission through the given store."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The proven platforms and the sandbox rules are the same for every store.",
+            "A second provider over injected platform, kernel text, process check and sandbox starter exists for tests; the shipped one uses the real ones."
+          ]
+        },
+        {
+          "name": "PermissionGateFactory.forScope",
+          "signature": "forScope(scope: ToolingScope): PermissionGate",
+          "parameters": [
+            {
+              "name": "scope",
+              "type": "ToolingScope",
+              "purpose": "The registered repository whose permission counts, and the tree the private copy is made from.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "PermissionGate",
+            "meaning": "A gate for that scope."
+          },
+          "errors": [],
+          "preconditions": [
+            "settingsRepo is a registered repository; the daemon method that asks for the gate checks that."
+          ],
+          "postconditions": [
+            "The permission that counts is that of scope.settingsRepo even when scope.root is another tree, such as a review snapshot.",
+            "Makes no copy, reads no setting and starts nothing: the gate reads the permission when asked."
+          ]
+        },
+        {
+          "name": "PermissionGateFactory.provenPlatforms",
+          "signature": "provenPlatforms(): readonly ToolingPlatform[]",
+          "parameters": [],
+          "returns": {
+            "type": "readonly ToolingPlatform[]",
+            "meaning": "The platforms recorded in the code as proven."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The list is empty until a platform's live proof has passed on a real machine, and a platform is added only with its dated evidence in the proof record.",
+            "A test requires that every listed platform has an evidence entry in the proof record.",
+            "For macOS the outcome of a deliberately detached program is recorded in the evidence; it is not one of the tests that must pass."
+          ]
+        },
+        {
+          "name": "PermissionGate.permitted",
+          "signature": "readonly permitted: boolean | SettingUnreadable",
+          "parameters": [],
+          "returns": {
+            "type": "boolean | SettingUnreadable",
+            "meaning": "Whether the repository's owner allowed project tooling, as the settings record says now."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Read from ReviewSettingsStore.read(settingsRepo) each time it is read, so it is never older than the record.",
+            "False when the record, the entry or the key is absent; the unreadable marker when the record cannot be read, never false or true.",
+            "No global value and no other repository's value is used."
+          ]
+        },
+        {
+          "name": "PermissionGate.sessionFor",
+          "signature": "sessionFor(directory: string, signal?: AbortSignal): Promise<ToolingSession | ToolingRefusal>",
+          "parameters": [
+            {
+              "name": "directory",
+              "type": "string",
+              "purpose": "The project's directory below scope.root, written as ClaimedProject.directory writes it (with '/' separators, a trailing '/' allowed); an empty string is the root itself.",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Cancels the session at any time.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ToolingSession | ToolingRefusal>",
+            "meaning": "A session over a fresh private copy of the scope's root, or a refusal: 'setting-unreadable', 'permission-off' with how to enable it, or 'unavailable' with why no isolated session can be made."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never rejects: every failure is a refusal.",
+            "The checks run in this order, each before anything after it: the permission, cancellation, the platform rule and proven list, the sandbox probe, the directory, the cleanup of abandoned folders, the copy.",
+            "Without permission nothing of the project is copied, read for running or started; permission-off carries how to enable it and what that allows.",
+            "A session is returned only on a proven platform and after a system program has started successfully inside the full sandbox view on this machine.",
+            "A directory that is absolute, climbs out of the root, does not exist as a folder in the root, or resolves outside it by a link is refused as 'unavailable'.",
+            "A change of permission applies to sessions made afterwards; a session already open runs to its close.",
+            "Aborting the signal after a session is returned ends it as close does."
+          ]
+        },
+        {
+          "name": "ToolingSession.workspace",
+          "signature": "readonly workspace: string",
+          "parameters": [],
+          "returns": {
+            "type": "string",
+            "meaning": "The absolute path of the root folder of the session's private copy; the project's directory lies below it."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The copy is at the same path inside the sandbox as outside it, so a path a tool writes points to the same file for the caller.",
+            "A language's handler reads the files a tool wrote below it without following links.",
+            "Nothing exists there after close."
+          ]
+        },
+        {
+          "name": "ToolingSession.run",
+          "signature": "run(request: ToolingRequest): Promise<ToolingResult>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "ToolingRequest",
+              "purpose": "A program, its arguments and a time limit.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ToolingResult>",
+            "meaning": "The exit code and output of the program run in the project's directory of the copy; exitCode null with the reason in stderr when it was not run, was ended, or produced more output than is kept."
+          },
+          "errors": [],
+          "preconditions": [
+            "The session is open and no other request is running."
+          ],
+          "postconditions": [
+            "Never rejects: a program that cannot be located or is not allowed, a time limit that is not a whole number of milliseconds from 1 to 2147483647, a request on a closed session and a second request while one runs are answered in the result.",
+            "The program is a bare name found on the search path outside the repository and the root, or a './' path inside the project's directory of the copy; any other form is not run.",
+            "It runs inside the sandbox and is ended, with what it started, when its time limit passes or the session is cancelled; on macOS a program that deliberately detached and left the copy may survive.",
+            "Output is kept up to 64 MiB in each stream; beyond that the result says so and carries no exit code.",
+            "A tool that writes into the project folder writes into the copy; the root is unchanged."
+          ]
+        },
+        {
+          "name": "ToolingSession.close",
+          "signature": "close(): Promise<{ readonly checkoutUnchanged: boolean }>",
+          "parameters": [],
+          "returns": {
+            "type": "Promise<{ readonly checkoutUnchanged: boolean }>",
+            "meaning": "Whether the files and links of the scope's root are as they were when copied."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Never rejects: any failure to confirm the root's state answers checkoutUnchanged false.",
+            "A running request and what it started are ended before the check, except, on macOS, a program that deliberately detached and left the copy, which stays inside the sandbox.",
+            "The root is read again and compared with the record of copied bytes: the set of paths, each file's digest and each link's target.",
+            "The session's folder, the private copy included, is removed.",
+            "Calling it again gives the same answer."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "ToolingPlatform, ToolingScope, PermissionGate, PermissionGateFactory, PermissionGateFactoryProvider",
+        "change": "new",
+        "details": "The sc5 types exactly as sketched, in a new tooling folder of the language-coverage module, with the provider exported as permissionGateFactoryProvider. The 'permission-off' refusal says how to enable permission: turn on project tooling for this repository in its Review settings in the IDE, and that doing so runs the repository's own build code with network access, which includes services listening on this machine, that a tool installed in a home folder can read the folder holding that tool version, and that on macOS a program that deliberately detaches can keep running after a review ends. The screen and its wording belong to the settings Story.",
+        "callSites": [
+          "src/workflow/language-coverage/unit.ts"
+        ]
+      },
+      {
+        "entity": "platform rule",
+        "change": "new",
+        "details": "Native Windows and any system other than Linux and macOS are refused. On Linux the kernel's release text is read from /proc/sys/kernel/osrelease: a text that names WSL2 is the second subsystem, a text that names Microsoft without it is treated as the first subsystem and refused, any other text is Linux, and a text that cannot be read is refused. A supported platform that is not on the proven list is refused as not yet proven.",
+        "callSites": [
+          "/proc/sys/kernel/osrelease"
+        ]
+      },
+      {
+        "entity": "session folder, private copy and record of copied bytes",
+        "change": "new",
+        "details": "Each session makes a new owner-only folder with the gate's own name prefix 'tooling-' under the daemon's temporary folder (not the managed temporary area, whose removal is disabled), outside the repository and the root. It holds an owner record naming the daemon process that made it and when, the copy of the root, which is the workspace, and a separate folder for the tool's home, caches and temporary files. The copy receives the root's files and links and leaves out only the folders named .git, .hg and .svn, the source-control folders: no other name is left out, because choosing one would be a language decision. A file or link type other than a regular file, a folder or a link refuses the session. Modes of files and folders are kept so a project's own scripts stay runnable. Links are copied as links; a link whose target is an absolute path inside the root is written to point to the same place inside the copy, and a link that points elsewhere is copied unchanged. Each file's digest is taken from the bytes written to the copy and each link's original target is recorded. A copy over 2 GiB or 200,000 files is refused, so a root that holds a large installed-dependency folder gets no session. close reads the root again and compares paths, digests and link targets with that record.",
+        "callSites": [
+          "src/workflow/security-review/audit-workspace.ts",
+          "src/shared/paths.ts"
+        ]
+      },
+      {
+        "entity": "cleanup of abandoned session folders",
+        "change": "new",
+        "details": "When a session is made, folders in the temporary area that carry the 'tooling-' prefix are looked at, and one is removed only when its owner record names a process that is no longer running. One with the prefix and no readable owner record is removed only when it is more than a day old. Folders with any other name, such as audit folders and review snapshots, are never touched, and neither is a folder of a session whose process runs. A process number taken over by another process only keeps a folder longer.",
+        "callSites": [
+          "src/workflow/security-review/audit-workspace.ts",
+          "src/shared/paths.ts"
+        ]
+      },
+      {
+        "entity": "toolchain folder",
+        "change": "new",
+        "details": "For a program whose real file lies outside the listed system folders, one folder is chosen to be shown. The first choice applies when the program was found on the search path in a folder named bin and its real file lies under the lib or libexec folder of that bin folder's parent: the choice is that parent, so a package manager started through such a link, as npm is under a version manager, sees the interpreter beside it. The second choice follows the program to its real file: when that file lies in a folder named bin the choice is that folder's parent, otherwise it is the folder holding the file. Paths are compared after the links in their folders are resolved. A folder may not be shown when it is the filesystem root, a home folder, an ancestor of one, any folder lying directly under a home folder, a folder that holds the repository or the root, or lies on a Windows drive. The toolchain folder is the first of the two choices that applies and may be shown; when neither does, the request is not run and the result names the folder. Only that folder is added to the view, read-only. For a tool installed inside a home this is the recorded exception to hiding home folders: whatever is stored inside that one folder can be read, and everything else in home stays hidden.",
+        "callSites": [
+          "src/daemon/tools/reviewed-repo-env.ts"
+        ]
+      },
+      {
+        "entity": "sandbox starter and views",
+        "change": "new",
+        "details": "One seam starts a request in the sandbox and is replaced in tests by a stand-in that records its arguments. On Linux and Windows Subsystem for Linux 2 the starter runs each request under bubblewrap in its own user, process, IPC and host-name namespaces, ending with its parent. The view is built from nothing: /usr, /etc and /opt read-only with the usual top-level links, the real target of the name resolver file, fresh /proc, /dev and empty temporary folders, the session's copy and home folder writable at the same paths as outside, and the toolchain folder read-only. The owner record is not in the view. A mount nested under a listed folder is covered with an empty folder unless it is the toolchain folder. On macOS each request runs under a generated profile that denies everything and then allows: starting and signalling processes of the sandbox; reading /System without its volumes, /usr, /bin, /sbin, /Library without its keychains, /private/etc, /opt and the toolchain folder; reading and writing the session's copy and home folder; outbound network, name resolution and certificate checking. The keychain service is not allowed and other mounts under a listed folder are denied by name. The request runs in its own process group through the existing managed process runner; on timeout or close the group, its descendants and any process working inside the session folder are ended. The network is shared, so on Linux and the subsystem services on the machine's abstract local sockets and loopback addresses are reachable from inside; this is accepted.",
+        "callSites": [
+          "/usr/bin/bwrap",
+          "src/daemon/tools/shell-helper.ts"
+        ]
+      },
+      {
+        "entity": "sandbox environment",
+        "change": "new",
+        "details": "The reviewed-repository environment for the repository, with home, cache and temporary folders set to the session's own folder for them, registry token variables and any proxy value holding credentials removed, and under the subsystem the Windows interop variables removed. Under the subsystem a program resolved onto a Windows drive is not run, and the interop socket's folder is not in the view. The program lookup that refuses a program leading into the repository is applied to the root as well.",
+        "callSites": [
+          "src/daemon/tools/reviewed-repo-env.ts"
+        ]
+      },
+      {
+        "entity": "proven platform list and proof record",
+        "change": "new",
+        "details": "A frozen list in the module, empty when first built, and a proof record in the program's plan documents that names, for each platform, the machine it was proven on, the date, the live proof tests that passed and, for macOS, what a deliberately detached program did. A platform is added to the list in the same change that adds its evidence. Linux is proven on the developer machine; macOS and the Windows Subsystem for Linux 2 are proven on the virtual machines and stay refused until then.",
+        "callSites": [
+          "docs/plans/language-coverage-decisions.md"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc5",
+        "role": "implements",
+        "howDetails": "Implements the permission gate, its factory and its provider as sketched: the permission read from the settings record, the proven-platform list, and sandboxed sessions over a private copy of the scope's root."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Implements ToolingSessionProvider and ToolingSession as sc1 declares them and returns ToolingRefusal with its three reasons: workspace is the root folder of the private copy, requests run in the project's directory below it, and a refusal that carries a setting problem uses the SettingUnreadable detail. On macOS close cannot promise that a deliberately detached program has ended; this is the one stated exception."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Reads allowProjectTooling through ReviewSettingsStore.read and treats SettingUnreadable as a refusal. Never writes the setting: the settings Story's screen is the only way a person changes it."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Writes no ledger entry. The refusal's detail is the text its caller puts in the tooling-refused entry's detail and what would resolve it."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The permission record cannot be read: the settings file is unreadable or malformed, or the review value or its tooling field has the wrong shape.",
+          "detection": "ReviewSettingsStore.read answers SettingUnreadable when the gate asks for the permission at the start of sessionFor.",
+          "response": "A 'setting-unreadable' refusal carrying the store's detail; nothing is copied or started.",
+          "userImpact": "Nothing runs on a permission that could not be read, and the person is told which setting to fix.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The permission is off or was never set for the repository.",
+          "detection": "The gate checks the value first, before the signal, the platform, the directory or the root.",
+          "response": "A 'permission-off' refusal that says how to enable permission and what enabling allows, including the accepted limits.",
+          "userImpact": "Nothing of the project runs by default, and the report can tell the person what to turn on.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The platform is not supported: native Windows, any system other than Linux and macOS, the first Windows Subsystem for Linux, or a Linux whose kernel text cannot be read.",
+          "detection": "The system name and, on Linux, the text of /proc/sys/kernel/osrelease are read and looked up in the platform rule; a failed read counts as unsupported.",
+          "response": "An 'unavailable' refusal naming the platform and why.",
+          "userImpact": "Tooling never runs under a protection nobody designed for that platform.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The platform is supported but is not on the proven list.",
+          "detection": "The identified platform is looked up in the recorded list of proven platforms.",
+          "response": "An 'unavailable' refusal saying the platform is not yet proven.",
+          "userImpact": "Tooling stays off on macOS and the subsystem until their proofs passed on a real machine.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The sandbox program is missing or cannot start, for example because the system forbids unprivileged namespaces.",
+          "detection": "A probe starts a system program inside the full view before any copy is made and reports its failure.",
+          "response": "An 'unavailable' refusal with the tool's own message.",
+          "userImpact": "The person learns what to install or allow; nothing runs outside a sandbox.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The caller cancels while the session is being made.",
+          "detection": "The signal's abort state is checked before the platform rule and between steps of the copy.",
+          "response": "An 'unavailable' refusal saying it was cancelled; a half-made session folder is removed.",
+          "userImpact": "A cancelled review leaves no copy behind.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The directory is absolute, climbs out of the root, is not a folder in the root, or resolves outside it by a link.",
+          "detection": "The directory is joined to the root and both are resolved step by step and compared.",
+          "response": "An 'unavailable' refusal naming the directory.",
+          "userImpact": "A project outside the scope never gets a session.",
+          "recoverable": false
+        },
+        {
+          "scenario": "The root cannot be copied: a file cannot be read, a file is a socket, device or pipe, the temporary folder lies inside the repository or the root, the disk is full, or the copy would pass 2 GiB or 200,000 files.",
+          "detection": "Paths are resolved and compared first; bytes and files are counted and every error of a read or write is caught while copying.",
+          "response": "An 'unavailable' refusal naming the cause; the session folder is removed.",
+          "userImpact": "No run happens on an incomplete or misplaced copy; a root with a very large installed-dependency folder gets no session and the refusal says so.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A requested program cannot be located, leads into the repository or root, is in a form not allowed, is on a Windows drive, or needs a toolchain folder that may not be shown.",
+          "detection": "The program is resolved on the search path and by its real path, the two choices of toolchain folder are derived and each is checked against the rules before the sandbox starts.",
+          "response": "A result with exitCode null and the reason in stderr, naming the folder that may not be shown; nothing is started.",
+          "userImpact": "The report names why the tool was not run, and for a tool placed directly in a home folder the person learns it must be installed in a folder of its own.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A request has a time limit that is not a whole number of milliseconds from 1 to 2147483647.",
+          "detection": "The request is validated before the program is resolved.",
+          "response": "A result with exitCode null naming the limit.",
+          "userImpact": "A bad limit cannot make a timer fire at once or never.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A request runs past its time limit or produces more output than is kept.",
+          "detection": "A timer and a byte count on each stream.",
+          "response": "The request and what it started are ended, except a deliberately detached program on macOS; the result has exitCode null, timedOut where it applies, and says which limit.",
+          "userImpact": "A runaway tool cannot hang or flood the review.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A second request is made while one runs, or a request is made on a closed session.",
+          "detection": "The session keeps whether a request is running and whether it is closed.",
+          "response": "A result with exitCode null saying why; the running request is unaffected.",
+          "userImpact": "Requests never overlap in one copy.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The session is cancelled or closed while a request runs.",
+          "detection": "The signal's abort event and the close call.",
+          "response": "The running request and what it started are ended, the root is checked and the session folder removed; on macOS a deliberately detached program that left the copy is not ended.",
+          "userImpact": "A cancelled review leaves no copy behind and, apart from the stated macOS case, no tool running.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The root's files or links changed during the session, or cannot be read again.",
+          "detection": "close lists the root again and compares paths, digests and link targets with the record of copied bytes; a failed read counts as changed.",
+          "response": "checkoutUnchanged false.",
+          "userImpact": "The caller discards the result of the run and tells the person.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A session folder cannot be removed, or the daemon died with sessions open.",
+          "detection": "The removal's failure is caught; at a later session the cleanup finds a prefixed folder whose owner record names a process that is not running.",
+          "response": "The failure is logged and the owner-only folder is removed by a later cleanup; a prefixed folder without a readable record waits a day; the answer of close is unaffected.",
+          "userImpact": "No review result depends on the removal, and no other session's or feature's folder is removed.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A dependency graph that can be read from repository files, with permission off.",
+          "expected": "No session is asked for and nothing of the project runs."
+        },
+        {
+          "input": "Permission on for one repository and another repository reviewed.",
+          "expected": "The other gate reads its own record and refuses."
+        },
+        {
+          "input": "A scope whose root is a review snapshot and whose settingsRepo is the registered repository.",
+          "expected": "The repository's permission applies; the copy is made from the snapshot; the repository's checkout is not in the view."
+        },
+        {
+          "input": "A project directory given as an empty string, or with a trailing '/'.",
+          "expected": "The empty string is the root itself and a trailing '/' means the same folder as without it."
+        },
+        {
+          "input": "A tool that writes into the project folder.",
+          "expected": "It writes into the copy; the root is unchanged and the caller reads the new files below the workspace."
+        },
+        {
+          "input": "A link in the root whose target is an absolute path inside the root.",
+          "expected": "In the copy it points to the same place inside the copy; the root's link is unchanged and close compares it with the original target."
+        },
+        {
+          "input": "A link in the root pointing outside it, by an absolute or a climbing relative path.",
+          "expected": "Copied unchanged; inside the sandbox it reaches only what the view lists, and the owner record is not there."
+        },
+        {
+          "input": "A .git folder in the root, and a node_modules folder in the root.",
+          "expected": ".git is not copied; node_modules is copied like any other folder, and counts toward the size and file limits."
+        },
+        {
+          "input": "A tool that starts a background process and exits, on Linux or the subsystem.",
+          "expected": "The process ends with the sandbox."
+        },
+        {
+          "input": "On macOS, a program that starts a background process in its own group or working inside the session folder.",
+          "expected": "It is ended at close."
+        },
+        {
+          "input": "On macOS, a program that deliberately detaches into its own session and leaves the copy.",
+          "expected": "It may keep running inside the sandbox, with the same reading limits and the network, until it exits, the person ends it or the machine restarts; close's answer is unaffected and the limit is stated to the person."
+        },
+        {
+          "input": "On Linux or the subsystem, a service on the machine listening on an abstract local socket or a loopback address.",
+          "expected": "A program in the sandbox can connect to it; this is accepted and stated in the permission guidance."
+        },
+        {
+          "input": "A tool whose real file lies in the bin folder of a version folder several levels inside a home.",
+          "expected": "Only that version folder is visible, read-only; a file beside it stays unreadable."
+        },
+        {
+          "input": "npm installed by a version manager: the entry in the version folder's bin is a link to a script under that folder's lib.",
+          "expected": "The version folder is visible, so npm finds the interpreter in its bin; a file beside the version folder stays unreadable."
+        },
+        {
+          "input": "A launcher in a home's .local/bin that links to a script in a bin folder under .local/lib.",
+          "expected": ".local lies directly under the home and may not be shown, so the folder holding that tool under lib is shown instead."
+        },
+        {
+          "input": "A tool whose real file lies directly in a bin folder of a home, or for which both choices of folder lie directly under a home or are otherwise not allowed.",
+          "expected": "Not run, with the reason naming the folder."
+        },
+        {
+          "input": "A tool that needs an interpreter or runtime installed in a different folder of a home.",
+          "expected": "Only the one derived folder is visible, so the tool fails to start; its own error is returned in the result and the rule is not widened."
+        },
+        {
+          "input": "A separate disk or network share mounted under /usr or /opt.",
+          "expected": "Covered with an empty folder unless the program's toolchain is on it, and then only that folder is visible."
+        },
+        {
+          "input": "Under the subsystem, a search-path entry on a Windows drive, or a Windows executable copied into the project.",
+          "expected": "The first is not run; the second cannot be started."
+        },
+        {
+          "input": "A kernel text that names Microsoft without naming WSL2.",
+          "expected": "Refused as the first subsystem."
+        },
+        {
+          "input": "The permission is turned off while a session is open.",
+          "expected": "The open session runs to its close; the next sessionFor is refused."
+        },
+        {
+          "input": "The temporary folder holds an audit folder, a review snapshot and another running process's session folder when a session is made.",
+          "expected": "All three are left as they are."
+        },
+        {
+          "input": "close called twice, or after cancellation.",
+          "expected": "The same answer."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A program inside the reviewed repository, or a link leading into it, or an interpreter it is started through that leads into it, is never started, as the existing program lookup enforces.",
+          "source": "c47"
+        },
+        {
+          "text": "The environment handed to a reviewed repository's program carries only the listed variables, each path-valued one only when absolute and outside the repository, and no registry token or proxy value that names the repository.",
+          "source": "c46"
+        },
+        {
+          "text": "A command is started without a shell in its own process group, and an abort or time limit ends the whole group; the existing managed runner is unchanged and is only used by the new code.",
+          "source": "c48"
+        },
+        {
+          "text": "A private folder is never created inside the repository, is owner-only, and is removed when it cannot be filled, as the audit folder builder does; the audit's own folders are not touched by the new cleanup.",
+          "source": "c49"
+        },
+        {
+          "text": "The audit folder's name prefix is its own, so a sweep keyed on the gate's 'tooling-' prefix cannot reach it.",
+          "source": "c50"
+        },
+        {
+          "text": "A setting that cannot be read is never treated as a default: the strict entry read reports it, and the gate refuses on it.",
+          "source": "c57"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, TypeScript run through tsx by the repository's test coordinator; sandbox proof tests are live tests gated behind INSRC_LIVE_TESTS=1, run on each platform they prove and reported as skipped elsewhere",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the permission, platform, copy, cleanup, program and view rules without starting a real sandbox.",
+          "subjects": [
+            "permission-gate.test.ts: the gate reads the permission through the store on every access and every session request: absent, true, false, unreadable, another repository's value",
+            "permission-gate.test.ts: the refusals in order (permission, cancellation, platform, proven list, probe, directory, cleanup, copy) with nothing copied or started without permission",
+            "platform.test.ts: identification from injected system names and kernel texts: Linux, the second subsystem, a kernel naming Microsoft without it, an unreadable text, macOS, native Windows, an unknown system, and the proven list",
+            "session-folder.test.ts: the owner record, the workspace, only .git, .hg and .svn left out and node_modules copied, modes kept, links copied as links, an absolute link inside the root rewritten into the copy and other links unchanged, special files refused, the size and file limits, copied bytes and original targets recorded, change and addition and removal detected, a directory outside the root, a temporary folder inside the repository or root",
+            "cleanup.test.ts: a prefixed folder of a dead process removed; a running process's folder, a recent prefixed folder without a record, an audit folder, a snapshot folder and any other name left; an old prefixed folder without a record removed",
+            "program-rules.test.ts: bare name, './' path, any other form, a program leading into the repository or root, a Windows drive path, a time limit outside 1 to 2147483647",
+            "toolchain-folder.test.ts: the parent of the bin folder a program was found in when its real file lies under that parent's lib or libexec; otherwise the real file's bin parent or holding folder; links resolved before comparing; each refusal (root, a home, an ancestor of a home, any folder directly under a home, a folder holding the repository or root, a Windows drive)",
+            "sandbox-view.test.ts: the bubblewrap arguments and the macOS profile built from fixed inputs list only the allowed folders, cover nested mounts, put the copy at the same path and leave out the owner record",
+            "sandbox-environment.test.ts: tokens, credential proxies and interop variables removed, home and caches inside the session folder",
+            "proven-platforms.test.ts: every listed platform has a dated evidence entry in the proof record and the list is frozen"
+          ],
+          "fixturesNeeded": [
+            "temporary repositories and roots",
+            "injected platform, kernel text, mount table, list of home folders, process check and sandbox starter",
+            "temporary folder trees shaped like a version manager's and a home's .local layout, with links from bin into lib",
+            "an in-memory review settings store"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove a whole session against a stand-in sandbox starter and a real settings file.",
+          "subjects": [
+            "tooling-session.test.ts: session, workspace, a file the stand-in program writes read back below the workspace, run, time limit, output limit, a second request, cancellation during set-up and during a run, close twice, removal of the folder and cleanup of an abandoned one",
+            "tooling-session.test.ts: close reports the root unchanged after a run, and changed when a file of the root was altered, added or removed",
+            "permission-gate.test.ts: a gate over the real review settings store reads a permission written through the store, and a second repository's gate still refuses",
+            "permission-gate.test.ts: a gate that is made, asked for its permission, or never asked, copies nothing and starts nothing"
+          ],
+          "fixturesNeeded": [
+            "a stand-in sandbox starter that records its arguments and runs scripted programs",
+            "temporary repository settings files"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Prove each platform's real sandbox before the platform is put on the proven list; run on this Linux machine and on the macOS and Windows Subsystem for Linux 2 virtual machines.",
+          "subjects": [
+            "sandbox.live.test.ts: a program inside the sandbox cannot read a file in a home folder, on a separately mounted disk or on a network share, or the repository, and can write only into the session's folders",
+            "sandbox.live.test.ts: for a tool installed in a version folder inside a home, the tool runs and a marker file beside that folder stays unreadable",
+            "sandbox.live.test.ts: a launcher in a version folder's bin that links into its lib and needs an interpreter in that bin runs",
+            "sandbox.live.test.ts: a download over the network succeeds, with name lookup",
+            "sandbox.live.test.ts: on Linux and the subsystem a detached background process does not survive close",
+            "sandbox.live.test.ts: on macOS an ordinary background process and one working inside the copy end at close, and what happens to a deliberately detached one that leaves the copy is tried and recorded",
+            "sandbox.live.test.ts: under the subsystem, the kernel text is as the platform rule expects, Windows drives are absent and a Windows program cannot be started by drive path, by a copied executable or with interop variables restored",
+            "sandbox.live.test.ts: on macOS the keychain cannot be read",
+            "sandbox.live.test.ts: a real build tool already installed resolves a small project inside the sandbox and the root is unchanged"
+          ],
+          "fixturesNeeded": [
+            "a marker file in home, beside a tool's version folder and on a mounted test disk",
+            "a temporary version folder inside a home with a launcher linking from bin into lib and its interpreter in bin",
+            "a small project for the tool",
+            "a Windows executable for the subsystem test"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Compile-time proof of the sc5 shapes.",
+          "subjects": [
+            "tooling.typecheck.ts: PermissionGate is a ToolingSessionProvider with permitted, its sessions satisfy ToolingSession, and ToolingScope, ToolingPlatform, the factory and the provider have the sketched members and no others",
+            "tooling.typecheck.ts: the provider's create takes only the review settings store"
+          ],
+          "fixturesNeeded": [
+            "a file under src/workflow/language-coverage/__type-tests__ whose @ts-expect-error lines must each be a real error"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac9",
+          "provingTests": [
+            "permission-gate.test.ts: with no permission the session is refused with how to enable it and what that allows, and nothing is copied or started",
+            "permission-gate.test.ts: an unreadable permission record is refused as setting-unreadable and never as off or on"
+          ]
+        },
+        {
+          "criterionId": "ac10",
+          "provingTests": [
+            "tooling-session.test.ts: a run happens in the copy, its output file is read below the workspace and close reports the root unchanged, and changed when it was altered",
+            "toolchain-folder.test.ts: a launcher linking from a version folder's bin into its lib shows that version folder",
+            "sandbox.live.test.ts: a real tool resolves a small project inside the sandbox and the root is unchanged"
+          ]
+        },
+        {
+          "criterionId": "ac11",
+          "provingTests": [
+            "permission-gate.test.ts: permission on one repository leaves another refused"
+          ]
+        },
+        {
+          "criterionId": "ac12",
+          "provingTests": [
+            "platform.test.ts: native Windows, a first-subsystem kernel and an unreadable kernel text are refused with the reason, and an unproven platform is refused",
+            "proven-platforms.test.ts: every listed platform has dated evidence",
+            "sandbox.live.test.ts: tooling runs isolated on each platform the proven list names"
+          ]
+        },
+        {
+          "criterionId": "ac13",
+          "provingTests": [
+            "sandbox.live.test.ts: home, other disks, shares and Windows drives cannot be read, a Windows program cannot be started, and a download succeeds",
+            "sandbox.live.test.ts: only a home-installed tool's version folder is readable, and a marker beside it is not",
+            "toolchain-folder.test.ts: a folder directly under a home is never shown, and a launcher under .local shows only its own tool's folder",
+            "sandbox-view.test.ts: the generated view lists only the allowed folders and covers nested mounts"
+          ]
+        },
+        {
+          "criterionId": "ac70",
+          "provingTests": [
+            "permission-gate.test.ts: a gate that is made and asked for its permission, with permission off, copies nothing and starts nothing; a graph read from files never asks for a session (the language Stories prove the caller's side)"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Nothing runs a project's own tooling under a permission. There is no sandbox, no platform rule and no per-repository tooling permission: allowProjectTooling appears nowhere outside the language-coverage module (bundle on sandbox and platform detection). The refusing provider in the language-coverage module answers every request with permission-off (bundle on the sc1 session types). The audit makes an owner-only private folder under the daemon's temporary folder and passes a rebuilt environment, which limits what is passed in and not what a program can read, and nothing sweeps abandoned folders (bundles on the reviewed-repository helpers and the private folder).",
+      "stateAfter": "The language-coverage module also holds the permission gate: the permission read from the review settings record, off by default; a platform rule and an empty list of proven platforms; session folders with their own prefix and owner record that hold the private copy and the record of copied bytes; a sandbox starter seam with a Linux and subsystem backend and a macOS backend; cancellation and a cleanup that removes only the gate's abandoned folders; and a proof record of live tests. Existing program running is unchanged and nothing in a review calls the gate yet.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the sc5 types, the gate with its permission read through the settings store and its refusals with the stated guidance, the platform rule and an empty proven list, with their unit tests. This needs the settings store and the session types of the first Story.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "Story s1 built"
+          ]
+        },
+        {
+          "order": 2,
+          "action": "Add the session folder with its owner record and private copy and record of copied bytes, the session with its workspace, requests, limits, cancellation and close, and the cleanup, with tests against a stand-in sandbox starter.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the toolchain folder rule, the sandbox environment and the Linux sandbox view with their unit tests and live proof tests; when the proof passes on this machine, add Linux to the proven list in the same change as its evidence.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add the Windows Subsystem for Linux 2 protections and run the live proof tests on the Windows virtual machine; add the platform to the proven list only when they pass.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "the user's Windows virtual machine with the subsystem"
+          ]
+        },
+        {
+          "order": 5,
+          "action": "Add the macOS sandbox profile and run the live proof tests on the macOS virtual machine; add the platform to the proven list when the tests it must pass do, recording what a deliberately detached program does.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "the user's macOS virtual machine"
+          ]
+        }
+      ],
+      "backwardCompat": "Nothing existing is changed: the audit, the build gate and the program runner keep running programs as before, and the new code only reuses their helpers. The settings file gains nothing here, because the permission is the review record's field that the first Story adds. The refusing provider is removed by the first Story, and nothing outside the module called it. Rolling the code back leaves any stored permission in place and unused.",
+      "zeroDataRewrite": false,
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "A private copy run inside a view built only from what is listed",
+        "oneLineSummary": "Copy the root into an owner-only folder and run each request in an operating-system view that shows only listed system folders, the program's own toolchain folder and the copy.",
+        "approach": "One gate class per scope implements sc1's ToolingSessionProvider and reads the permission afresh from the sc4 settings store on every request. After the permission and a proven-platform check it copies the root into a new owner-only 'tooling-' folder under the daemon's temporary folder, recording each file's digest and each link's target, and starts each request through one sandbox starter seam. On Linux and Windows Subsystem for Linux 2 the starter is bubblewrap with a view assembled from nothing; on macOS it is a generated profile that denies everything and then allows the same listed places. Process lifecycle reuses the existing managed process runner, and the environment and program lookup reuse the existing reviewed-repository helpers. A platform is on the proven list only after its live proof tests passed on a real machine and the evidence is recorded with the change. Everything is new code in the language-coverage module; nothing existing is changed.",
+        "pros": [
+          "Home folders, other disks, shares and Windows drives are absent because nothing lists them, so a forgotten place stays hidden",
+          "Reuses the managed process runner, the reviewed-repository environment and program lookup, and the daemon temporary folder pattern",
+          "One seam lets every rule be tested without starting a real sandbox, with live proofs only for the platform backends",
+          "The permission is read from the sc4 record, so another repository's setting never applies"
+        ],
+        "cons": [
+          "Three platform backends to build and prove, two of them on virtual machines",
+          "A tool installed in a home folder needs its one version folder shown, an accepted exception that needs its own derivation rule",
+          "Copying a large root costs time and disk space, bounded by limits"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Show the whole disk read-only and hide a list of places",
+        "oneLineSummary": "Start from the whole filesystem read-only and replace home folders, temporary folders and each other mount with empty ones.",
+        "approach": "The same gate, copy and starter seam as a1, but the view starts from the whole filesystem mounted read-only. Home folders, temporary and runtime folders are replaced by empty ones, and the mount table is read to cover other disks, shares and Windows drives; the macOS profile allows reading everywhere and denies the same places by name.",
+        "pros": [
+          "Tools find their toolchain wherever it lives without a derivation rule",
+          "A smaller view definition on each platform"
+        ],
+        "cons": [
+          "Anything the list of hidden places forgets stays readable, including data and credential stores outside home",
+          "A mount that appears after the list is read stays visible",
+          "Weaker than the stated limit that home folders, other disks and shares cannot be read"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Meets the permission and platform criteria but only partly the isolation limit: whatever its hidden list forgets, or a mount that appears later, stays readable."
+      },
+      {
+        "id": "a3",
+        "name": "Run tooling in a container",
+        "oneLineSummary": "Run each session in a container from a maintained image with only the private copy mounted.",
+        "approach": "The gate copies the root and runs requests in a container started from an image kept for each language, with the copy mounted and the network on. A platform with no container engine is refused.",
+        "pros": [
+          "A mature isolation boundary that the container engine maintains",
+          "The same mechanism on every platform that has the engine"
+        ],
+        "cons": [
+          "Needs a container engine and maintained images that no Story asks for",
+          "Resolves with the image's tool versions, not the project's installed ones",
+          "Would run Linux tools on macOS, so results differ from the user's machine"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Isolates well on Linux but needs an engine and images nobody asked for and runs different tool versions than the project's, so it fits the criteria on tooling and platforms only in part."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "tooling-session-flow",
+      "narrative": "The order in which the gate decides whether a session may be made, and how a request and the close then use the private copy.",
+      "participants": [
+        {
+          "id": "caller",
+          "label": "Caller",
+          "description": "A language handler's caller, such as the walk, the audit or the tool probe, that needs the project's own tool."
+        },
+        {
+          "id": "gate",
+          "label": "PermissionGate",
+          "description": "The gate for one scope: decides, makes the session folder and returns the session or a refusal."
+        },
+        {
+          "id": "store",
+          "label": "ReviewSettingsStore",
+          "description": "The review settings record of the first Story, read for the repository's permission."
+        },
+        {
+          "id": "platform",
+          "label": "Platform rule",
+          "description": "Identifies the platform and checks it against the recorded proven list."
+        },
+        {
+          "id": "starter",
+          "label": "Sandbox starter",
+          "description": "Starts a program inside the restricted view; bubblewrap on Linux and the subsystem, a generated profile on macOS."
+        },
+        {
+          "id": "folder",
+          "label": "Session folder",
+          "description": "The owner-only folder under the daemon's temporary folder that holds the private copy and the record of copied bytes."
+        },
+        {
+          "id": "session",
+          "label": "ToolingSession",
+          "description": "The open session that runs requests in the copy and is closed at the end."
+        }
+      ],
+      "messages": [
+        {
+          "from": "caller",
+          "to": "gate",
+          "label": "sessionFor(directory, signal)",
+          "kind": "call",
+          "description": "Asks for a session for one project directory."
+        },
+        {
+          "from": "gate",
+          "to": "store",
+          "label": "read(settingsRepo)",
+          "kind": "call",
+          "description": "Reads the permission first, before anything else."
+        },
+        {
+          "from": "store",
+          "to": "gate",
+          "label": "permission or SettingUnreadable",
+          "kind": "return",
+          "description": "Off, on, or unreadable."
+        },
+        {
+          "from": "gate",
+          "to": "caller",
+          "label": "permission-off or setting-unreadable refusal",
+          "kind": "return",
+          "note": "Nothing is copied or started.",
+          "description": "The refusal that says how to enable permission, or names the unreadable setting."
+        },
+        {
+          "from": "gate",
+          "to": "platform",
+          "label": "identify and check proven list",
+          "kind": "call",
+          "description": "Looks up the platform and whether it is on the proven list."
+        },
+        {
+          "from": "platform",
+          "to": "gate",
+          "label": "platform or refusal",
+          "kind": "return",
+          "description": "An unsupported or unproven platform ends the request here with an unavailable refusal."
+        },
+        {
+          "from": "gate",
+          "to": "starter",
+          "label": "probe a system program in the full view",
+          "kind": "call",
+          "description": "Proves the sandbox can start on this machine before anything is copied."
+        },
+        {
+          "from": "starter",
+          "to": "gate",
+          "label": "started, or the tool's message",
+          "kind": "return",
+          "description": "A failed probe ends the request with an unavailable refusal."
+        },
+        {
+          "from": "gate",
+          "to": "folder",
+          "label": "clean abandoned, make folder, copy root, record bytes",
+          "kind": "call",
+          "description": "Removes only dead sessions' folders with the gate's prefix, then copies the root and records each digest and link target."
+        },
+        {
+          "from": "folder",
+          "to": "gate",
+          "label": "workspace ready",
+          "kind": "return",
+          "description": "A copy that fails or exceeds its limits ends the request with an unavailable refusal and removes the folder."
+        },
+        {
+          "from": "gate",
+          "to": "caller",
+          "label": "ToolingSession",
+          "kind": "return",
+          "description": "The open session over the private copy."
+        },
+        {
+          "from": "caller",
+          "to": "session",
+          "label": "run(request)",
+          "kind": "call",
+          "description": "Runs one program with a time limit in the project's directory of the copy."
+        },
+        {
+          "from": "session",
+          "to": "starter",
+          "label": "start request in the view",
+          "kind": "call",
+          "description": "The program runs in its own process group inside the restricted view."
+        },
+        {
+          "from": "starter",
+          "to": "session",
+          "label": "exit code and output",
+          "kind": "return",
+          "description": "Ended with what it started when the time limit passes or the session is cancelled."
+        },
+        {
+          "from": "session",
+          "to": "caller",
+          "label": "ToolingResult",
+          "kind": "return",
+          "description": "The exit code and output, or null with the reason."
+        },
+        {
+          "from": "caller",
+          "to": "session",
+          "label": "close()",
+          "kind": "call",
+          "description": "Ends the session."
+        },
+        {
+          "from": "session",
+          "to": "folder",
+          "label": "compare root with record, remove folder",
+          "kind": "call",
+          "description": "Reads the root again and compares paths, digests and link targets, then removes the session folder."
+        },
+        {
+          "from": "session",
+          "to": "caller",
+          "label": "checkoutUnchanged",
+          "kind": "return",
+          "description": "Whether the root is as it was when copied."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S002/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c10",
+      "kind": "stakeholder",
+      "ref": "user statement in chat while defining 'private package'",
+      "quotedText": "private packages by this definition doesn't allow access to source, so there's nothing that can be scanned"
+    },
+    {
+      "id": "c11",
+      "kind": "stakeholder",
+      "ref": "user decision in chat on git-URL dependencies and private proxies",
+      "quotedText": "I'd treat them as not checked, because the review shouldn't fetch arbitrary remote code"
+    },
+    {
+      "id": "c21",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:50",
+      "quotedText": "**Platforms:** Linux, macOS and WSL2."
+    },
+    {
+      "id": "c23",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:171",
+      "quotedText": "**Unknown file format versions are refused:**"
+    },
+    {
+      "id": "c26",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:198",
+      "quotedText": "**The review framework takes no language decisions:**"
+    },
+    {
+      "id": "c29",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:216",
+      "quotedText": "**Pattern groups with defaults:**"
+    },
+    {
+      "id": "c30",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:222",
+      "quotedText": "**Files that would drop out hold the review:**"
+    },
+    {
+      "id": "c33",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:241",
+      "quotedText": "**A language that is not fully supported is an error:**"
+    },
+    {
+      "id": "c34",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:247",
+      "quotedText": "**Every file must be accounted for:**"
+    },
+    {
+      "id": "c46",
+      "kind": "code",
+      "ref": "src/daemon/tools/reviewed-repo-env.ts:102",
+      "quotedText": "export function reviewedRepoEnvironment(reviewedRepo: string, parent: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {"
+    },
+    {
+      "id": "c47",
+      "kind": "code",
+      "ref": "src/daemon/tools/reviewed-repo-env.ts:265",
+      "quotedText": "export function findReviewedProgram(name: string, reviewedRepo: string, env: NodeJS.ProcessEnv): ProgramLookup {"
+    },
+    {
+      "id": "c48",
+      "kind": "code",
+      "ref": "src/daemon/tools/shell-helper.ts:154",
+      "quotedText": "export function spawnManaged(cmd: string, args: readonly string[], options: ManagedSpawnOptions = {}): ManagedProcess {"
+    },
+    {
+      "id": "c49",
+      "kind": "code",
+      "ref": "src/workflow/security-review/audit-workspace.ts:407",
+      "quotedText": "export function buildAuditWorkspace(repoPath: string, manager: AuditableManager, manifestDir: string, parentDir: string = PATHS.tmp, requirements?: RequirementsSnapshot): AuditWorkspaceResult {"
+    },
+    {
+      "id": "c50",
+      "kind": "code",
+      "ref": "src/workflow/security-review/audit-workspace.ts:415",
+      "quotedText": "created = mkdtempSync(join(parentDir, 'security-audit-'));"
+    },
+    {
+      "id": "c51",
+      "kind": "code",
+      "ref": "src/workflow/language-coverage/unit.ts:78",
+      "quotedText": "export interface ToolingSession {"
+    },
+    {
+      "id": "c52",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:152",
+      "quotedText": "**Tools installed in a home folder:**"
+    },
+    {
+      "id": "c53",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:148",
+      "quotedText": "**macOS leftover programs:**"
+    },
+    {
+      "id": "c54",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:52",
+      "quotedText": "**WSL2:** the Windows drives are hidden wherever they are mounted"
+    },
+    {
+      "id": "c57",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:109",
+      "quotedText": "export function readRepoEntry(repoPath: string, configPath: string = repoConfigPath()): ReadResult {"
+    }
+  ]
+}

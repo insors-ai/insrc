@@ -139,6 +139,8 @@ The Linux successor sealed candidate `70d3dd85b5af2a1d56b72bfbbf1ea3c79a59d8e600
 
 The macOS successor sealed candidate `ecf501704e43831e27f01df91b9fb2a5df3bbf24898c07d3fb2147522c4d4d16`. Its payload is 485,621,726 bytes, SHA-256 `e9467c4017036a827edf359368c600ad6761cb258d3e0fdf089671ec230d2ec9`. The publisher confirmed owned-group closure in run `4ef698e4-10a2-4891-9515-43b90e485a0f`. Matching source and publisher records are archived under `lifetime-admission/macos/candidate`.
 
+Linux passed native control in 17 minutes 29 seconds including supervisor setup. The receipt SHA-256 is `d8235beda164a87db339a58afb5a5c154696e5de86d03bf9bd83ce41020ec0d8`, and the phase report SHA-256 is `bad94580eb9312a44560c10a1b3c0c158fd659694cb3b991c603e7139c68388d`. The host verified the consumed native binding, runtime archive and runtime executable identities, confirmed owner closure and matched the protected sentinel. The receipt records native ARM64, the OrbStack kernel `7.2.12-orbstack-00394-gbecdd6130068`, Node `22.22.1`, npm `10.9.4` and ABI `127`. The manual bundle run started next and has no result yet.
+
 Between native runs, the Linux guest renewed its independent Ollama prerequisite using the same verified 0.40.18 executable and model directory. The fresh service verification record SHA-256 is `3394af1d755fe3edc9b3b912a3bd607d693dc55ed92b3a31e780f44f1053e874`. The macOS guest reclaimed generated release and runtime files in the stopped `w7` installation after verifying no open handles and retaining its controller, ready identity and exact release receipt. The cleanup record SHA-256 is `bfe7c46fa161e8089475c15ca16a87af6b48abdbf11c0b9ba9e5090e3d87d911`.
 
 The Linux guest reclaimed the staging and runtime files from the cancelled `w7` manual bundle installation after verifying the recovered owner, absence of open paths and absence of a published release. Its controller and failed receipt remain in place. Guest free space increased by 837,369,856 bytes. The archived cleanup record SHA-256 is `15e0a5b969cc66acef80fc6c936a21916f6c99b352ecbdbf4d9e227ec35ffd71`.
@@ -213,7 +215,7 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The final host batches and lifetime timing regression are verified. The two native-control passes are retained for the superseded candidates. Both corrected candidates are sealed. Linux admitted native control at 07:43:45 UTC, and the macOS launcher is waiting for a signed-in desktop. The current native receipts and local promotion are pending.
+The final host batches and lifetime timing regression are verified. The two native-control passes are retained for the superseded candidates. Both corrected candidates are sealed. Linux passed native control and started the manual bundle run. The macOS launcher is waiting for a signed-in desktop. The remaining native receipts and local promotion are pending.
 
 A fresh backend sweep on the lifetime timing change runs in `/private/tmp/insrc-lifetime-host-suite.KkdqJC`. It uses independent owned batches and compares new outcomes against the retained local baseline.
 

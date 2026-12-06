@@ -1,0 +1,18 @@
+{
+  "lld": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"approved\": [\n    {\n      \"path\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/LLD-b96c401021db48d8-s1.json\",\n      \"result\": {\n        \"workflow\": \"design.story\",\n        \"path\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/LLD-b96c401021db48d8-s1.json\",\n        \"approvedAt\": \"2026-12-06T16:47:54.660Z\"\n      }\n    }\n  ],\n  \"skipped\": [],\n  \"codeReview\": [],\n  \"followOn\": [\n    {\n      \"kind\": \"tracker-push\",\n      \"artifactPath\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/LLD-b96c401021db48d8-s1.json\",\n      \"ok\": true,\n      \"tracker\": {\n        \"status\": \"skipped\",\n        \"reason\": \"tracker disabled via config (source: default-config)\"\n      }\n    },\n    {\n      \"kind\": \"document-attach\",\n      \"artifactPath\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/LLD-b96c401021db48d8-s1.json\",\n      \"ok\": true,\n      \"attach\": {\n        \"skipped\": \"attachments skipped: the artifacts are not committed\"\n      },\n      \"note\": \"attachments skipped: the artifacts are not committed\"\n    }\n  ]\n}"
+      }
+    ]
+  },
+  "plan": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"approved\": [\n    {\n      \"path\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/PLAN-b96c401021db48d8-s1.json\",\n      \"result\": {\n        \"workflow\": \"plan\",\n        \"path\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/PLAN-b96c401021db48d8-s1.json\",\n        \"approvedAt\": \"2026-12-06T16:48:01.761Z\"\n      }\n    }\n  ],\n  \"skipped\": [],\n  \"codeReview\": [],\n  \"followOn\": [\n    {\n      \"kind\": \"tasks-sync\",\n      \"artifactPath\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/PLAN-b96c401021db48d8-s1.json\",\n      \"ok\": true,\n      \"note\": \"Tasks synced\",\n      \"tasks\": {\n        \"created\": [],\n        \"changed\": [],\n        \"withdrawn\": [],\n        \"added\": []\n      },\n      \"taskSync\": {\n        \"created\": [],\n        \"changed\": [],\n        \"withdrawn\": [],\n        \"added\": [],\n        \"closeFailed\": []\n      }\n    },\n    {\n      \"kind\": \"tracker-push\",\n      \"artifactPath\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/PLAN-b96c401021db48d8-s1.json\",\n      \"ok\": true,\n      \"tracker\": {\n        \"status\": \"skipped\",\n        \"reason\": \"tracker disabled via config (source: default-config)\"\n      }\n    },\n    {\n      \"kind\": \"document-attach\",\n      \"artifactPath\": \"/home/subho/work/dev/insors/insrc/.insrc/artifacts/PLAN-b96c401021db48d8-s1.json\",\n      \"ok\": true,\n      \"attach\": {\n        \"skipped\": \"attachments skipped: the artifacts are not committed\"\n      },\n      \"note\": \"attachments skipped: the artifacts are not committed\"\n    }\n  ]\n}"
+      }
+    ]
+  }
+}

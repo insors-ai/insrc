@@ -1,0 +1,934 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796561564164-d2jpf1",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T12:53:05.748Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 16076,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "storyId": "s7",
+    "hldBaseRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Use the WSL daemon from JetBrains",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 4,
+        "contentHash": "518516d57986111ec30e842c28a64b378b27a7be15651bcc1ff4b80eacda9fce",
+        "at": "2026-12-06T12:53:07.567Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:50:54.131Z"
+      }
+    },
+    "revision": 4,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "S7 lets the packaged JetBrains plugin use the selected WSL daemon through the same shared contracts as other clients. It adds JVM transport and control adapters while preserving current daemon results, consent, workflow interactions and off-UI-thread operation. Windows native runtime refusal remains for direct execution; WSL routing is selected before that path."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a1: per-client private WSL gateway with mode/state-specific bootstrap, controller and application admission; one Linux installation/store owner; explicit persistent-owner commit; shared transport/status/operation schemas; and a separate delivery ledger gating immutable production activation. Keep public daemon IPC and qualified Linux/macOS behavior. All native support remains unverified until the required actual Windows/WSL suite passes.",
+      "ownedContracts": [],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "WSL environment and installation binding",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "The common immutable environment selection consumed by every later Story. A per-Windows-user profile binds one registered distribution and explicit non-root Linux user to one private Linux installation identity. Profile generations never redirect admitted operations. Registry/OS observations are version-gated and verified during preflight; a name alone is not authority. Separate verified selection from enrolled installation. S1 explicit enrollment reserves a private installation anchor without requiring installed payload or a daemon. Host generation publication is atomic after the Linux anchor is durable; interrupted enrollment is inspectable/recoverable by its id, never inferred absent. The fixed authenticated installer bootstrap and its release-owned Linux runtime are verified before this operation; callers cannot supply executable paths. Enrollment is not daemon installation or production execution.",
+          "interfaceSketch": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}\ninterface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}\ntype WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };\ninterface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}\ninterface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}\ndeclare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "assumptions": [
+            "c1",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Runtime, release provenance and qualification identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One Linux runtime/release/target vocabulary and one evidence envelope, owned at the common ancestor so earlier Stories can emit evidence before S8 aggregates it. Linux target compatibility and Windows/WSL deployment qualification are distinct. New fields/version changes require coordinated Node/JVM/launcher compatibility checks. Immutable payload subject covers source/tree/lock, archive, manifest, owned runtime/npm, native/helper/build bytes, protocol schemas and admission-policy bytes. External signatures, grants, run evidence, approval snapshots and delivery ledger records are separately hashed authorization/evidence envelopes, not inputs to their own subject. No public-enabled flag is edited after measurement. S1 verifies signatures and distinct domain/key roles plus independent sequence/revocation floors; a digest/reference or actorsClosed assertion alone is never authority. Installer authority permits only fixed preflight/enrollment/status/install/recovery control, not application traffic. Qualification grants admit the actual packaged guarded product paths only inside matching private qualification installations/fixtures; activation grants admit production only after the release owner verifies a published delivery receipt for the exact measured subject and compatible live environment. WSL evidence/grant verification is explicit new work, not a relaxation of the native/full-system Linux verifier or Darwin promotion script.",
+          "interfaceSketch": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}\ninterface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}\ninterface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}\ninterface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}\ntype WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "assumptions": [
+            "c5",
+            "c9",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Linux actor and operation lifetime",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Retain Linux kernel capabilities for daemon/supervisor work, with context and boot binding, and distinguish them from the Windows gateway handle. Existing captureStopTarget and managed launch/subreaper guarantees are reused and qualified. An unresolved close cannot be turned into a successful stop or a fresh store owner. Bootstrap scopes retain exact selection/UID/boot/incarnation without inventing an installation id and never grant store access; enrolled actor scopes require the full binding. Request/gateway scope, transaction/updater scope and persistent installation-supervisor scope are distinct. Startup is captured durably before grant. After readiness, S5 durably records the selected actor/intent and pending ownership commit; S2 native COMMIT acknowledgement and durable committed receipt establish persistent ownership before publishing successful sc6 outcome. The retained supervisor remains accountable for the daemon and descendants. Host EOF drains only request-owned work after commit; before/around commit, the transaction continues under its retained supervisor or remains fenced, never guessed detached/dead. Source maps to existing SourceNativeActor.commit/host.settled without changing source journal V1: its current internal outcome can precede settle, but sc6 success waits for COMMIT and the additional operation ledger. The new Linux managed lane must deliver the same observable guarantees. Reconnect cannot transfer peer-bound leases.",
+          "interfaceSketch": "interface WslActorRefV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'daemon' | 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslBootstrapActorRefV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly selectionDigest: string;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslOperationLifetime {\n readonly operationId: string;\n readonly owner: WslActorRefV1 | WslBootstrapActorRefV1;\n readonly scope: 'bootstrap' | 'request' | 'transaction' | 'installation';\n readonly closeState: 'open' | 'closing' | 'closed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslOwnershipCommitV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly daemon: WslActorRefV1;\n readonly supervisor: WslActorRefV1;\n readonly durableIntentDigest: string;\n readonly state: 'pending' | 'committed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslRetainedLifetime {\n readonly snapshot: WslOperationLifetime;\n cancel(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function commitWslInstallationOwner(operationId: string, intentDigest: string): Promise<WslOwnershipCommitV1>;",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Host gateway and local IPC session",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Common host adapter/bootstrap/session contract for Node, JVM and launchers. Explicit argv selects system wsl.exe, distribution, user and fixed verified bootstrap. A bounded control preface attests expected binding/release/boot and version before daemon traffic; retained private pipes carry existing RPC/stream bytes. MCP and interactive CLI get separately framed launch modes with clean public stdout. Owner-sensitive commands run under a retained Linux supervisor; host-supplied PID/SID fields never become daemon peer identity. S3 owns this operational port, fixed host launch/bootstrap, exact wire codecs, Node/JVM schema assets and golden vectors. The open request and hello/failure each use a 4-byte big-endian byte length and strict canonical UTF-8 JSON, maximum 65536 bytes; nonce is 32 cryptographically random bytes as lowercase hex. Validate mode/context/UID/boot/executor/capabilities before admitting channel writes. Selection control admits read-only pre-install status only; enrolled control admits fixed S5 commands through authenticated installer/controller without requiring daemon/socket/selected application release. RPC requires enrolled application admission plus live retained daemon peer before hello/data. MCP/terminal require enrolled application admission for their exact packaged entry; later daemon connections independently verify the live peer before protected IPC. Private framing never enters public MCP stdout. Logical factory is implemented through qualified native host launchers/IDE runtime adapters, never ambient Windows Node. The Socket-based existing client seam is adapted internally only after admission; public daemon methods stay unchanged.",
+          "interfaceSketch": "type WslGatewayMode = 'rpc' | 'mcp' | 'terminal' | 'control';\ntype WslGatewayFailureCode =\n | 'wsl-unavailable' | 'wrong-context' | 'unqualified' | 'upgrade-required'\n | 'disconnected' | 'ownership-unresolved' | 'terminal-required'\n | 'protocol-invalid' | 'recovery-required' | 'busy' | 'installation-absent';\ntype WslGatewayCause =\n | 'version-unsupported' | 'unsafe-storage' | 'runtime-mismatch'\n | 'peer-mismatch' | 'grant-invalid' | 'frame-invalid' | 'capability-missing'\n | 'context-changed' | 'transaction-pending' | 'lane-switch-unsupported'\n | 'terminal-unavailable' | 'deadline' | 'end-of-stream';\ninterface WslOpenRequestV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly mode: WslGatewayMode;\n readonly admission: WslAdmissionRefV1;\n readonly requiredCapabilities: readonly string[];\n}\ninterface WslGatewayHelloV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly executorFingerprint: string;\n readonly mode: WslGatewayMode;\n readonly authority: 'installer' | 'controller' | 'application';\n readonly capabilities: readonly string[];\n}\ninterface WslGatewayFailureV1 {\n readonly version: 1;\n readonly code: WslGatewayFailureCode;\n readonly cause?: WslGatewayCause | undefined;\n readonly requestWritten: boolean;\n readonly operationId?: string | undefined;\n}\ninterface WslGatewayError extends Error {\n readonly failure: WslGatewayFailureV1;\n}\ntype WslAdmissionFrameV1 =\n | { readonly kind: 'hello'; readonly hello: WslGatewayHelloV1 }\n | { readonly kind: 'failure'; readonly failure: WslGatewayFailureV1 };\ntype WslTerminalFrameV1 =\n | { readonly version: 1; readonly kind: 'data'; readonly bytesBase64: string }\n | { readonly version: 1; readonly kind: 'resize'; readonly columns: number; readonly rows: number }\n | { readonly version: 1; readonly kind: 'signal'; readonly signal: 'SIGINT' | 'SIGTERM' }\n | { readonly version: 1; readonly kind: 'eof' }\n | { readonly version: 1; readonly kind: 'exit'; readonly exitCode: number | null; readonly signalNumber: number | null };\ninterface WslByteChannel {\n readonly incoming: AsyncIterable<Uint8Array>;\n write(bytes: Uint8Array): Promise<void>;\n endInput(): Promise<void>;\n}\ninterface WslTransportSession {\n readonly hello: WslGatewayHelloV1;\n readonly lifetime: WslRetainedLifetime;\n readonly channel: WslByteChannel;\n close(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function openWslSession(request: WslOpenRequestV1, signal: AbortSignal): Promise<WslTransportSession>;",
+          "assumptions": [
+            "c15",
+            "c16"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Repository identity and client path translation",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Bind repository operations to a canonical Linux path and selected environment. Windows UNC and remote-IDE locators are display/transport locators, not independent registry identities. The Linux daemon validates realpath/filesystem/registry membership; no generic recursive replacement of arbitrary RPC strings is allowed. Only explicitly declared path fields cross adapters; file links map back for presentation.",
+          "interfaceSketch": "interface WslRepoLocationV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly installationId: string;\n readonly linuxCanonicalPath: string;\n readonly windowsLocator?: string | undefined;\n readonly ideLocator?: string | undefined;\n}\ninterface WslWorkloadCapabilityV1 {\n readonly name: string;\n readonly state: 'qualified' | 'unavailable' | 'failed';\n readonly evidenceReference: string;\n}",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc6",
+          "name": "Installation control and durable outcome",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One existing authenticated Linux source/managed controller owns activation, update, rollback and recovery; Windows profile is routing only and cannot select an unqualified Linux release. Native clients and WSL entry points consume identical durable outcomes and preserve running/stopped intent. The source and managed delivery lanes remain explicit; candidate compatibility is requalified for WSL. S5 is sole producer of authoritative read-only status, correlated fixed mutation requests, exact durable outcomes and historical operation inspection. Absence is a positive current owned observation from trusted bootstrap/controller; timeout, inaccessible/corrupt/partial enrollment, unresolved transaction or unsupported runtime never yields absent. Running intent is not observed state; unknown intent is omitted in refusal/recovery outcomes rather than fabricated. Mutations require S1 enrollment, even before payload install. Before effects, an installation-owned private operation ledger durably reserves operation UUID plus origin generation/command/canonical input digest; terminal result is recorded there before reply. Keep immutable results or non-replay tombstones for installation lifetime, including across later operations, update/restart and default uninstall; no automatic age eviction. Same id/input joins/inspects, different input refuses. Queries use current verified binding plus target generation/digest, checked against retained installation history; they do not inherit old session capabilities. Missing receipt is not proof that effects did not occur. Source journal V1 remains unchanged; this additional S5 ledger/index is explicit new Linux-owned state, not current last-outcome reuse.",
+          "interfaceSketch": "type WslControlCommand = 'install' | 'start' | 'status' | 'stop' | 'restart' | 'update' | 'rollback' | 'recover' | 'uninstall' | 'inspect-operation';\ntype WslMutationCommand = Exclude<WslControlCommand, 'status' | 'inspect-operation'>;\ninterface WslReleaseCoordinateV1 {\n readonly lane: 'source' | 'managed';\n readonly authenticatedArtifactDigest: string;\n readonly admission: WslAdmissionRefV1;\n}\ntype WslMutationInputV1 =\n | { readonly command: 'install' | 'update'; readonly release: WslReleaseCoordinateV1 }\n | { readonly command: 'rollback'; readonly retainedReleaseFingerprint: string }\n | { readonly command: 'start' | 'stop' | 'restart' | 'recover' | 'uninstall' };\ninterface WslMutationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly binding: WslBindingV1;\n readonly operationId: string;\n readonly input: WslMutationInputV1;\n}\ninterface WslStatusRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'status';\n readonly context: WslContextRefV1;\n}\ntype WslStatusResultV1 =\n | { readonly state: 'observed'; readonly installation: 'absent'; readonly context: WslContextRefV1; readonly observationDigest: string }\n | { readonly state: 'observed'; readonly installation: 'present'; readonly binding: WslBindingV1; readonly observedDaemon: 'running' | 'stopped'; readonly runningIntent: 'running' | 'stopped'; readonly activeReleaseFingerprint: string; readonly observationDigest: string }\n | { readonly state: 'unavailable' | 'recovery-required'; readonly context: WslContextRefV1; readonly diagnosticCode: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined; readonly operationId?: string | undefined };\ninterface WslControlOutcomeV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly bindingGeneration: number;\n readonly inputDigest: string;\n readonly command: WslMutationCommand;\n readonly state: 'succeeded' | 'refused' | 'recovery-required';\n readonly runningIntent?: 'running' | 'stopped' | undefined;\n readonly activeReleaseFingerprint?: string | undefined;\n readonly actorClosure: 'confirmed' | 'unresolved';\n readonly persistentOwnerCommitDigest?: string | undefined;\n readonly diagnostic?: { readonly code: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined } | undefined;\n readonly durableOutcomeReference: string;\n}\ninterface WslInspectOperationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'inspect-operation';\n readonly binding: WslBindingV1;\n readonly targetOperationId: string;\n readonly targetInputDigest: string;\n readonly targetBindingGeneration: number;\n}\ntype WslOperationInspectionV1 =\n | { readonly state: 'completed'; readonly outcome: WslControlOutcomeV1 }\n | { readonly state: 'pending'; readonly operationId: string; readonly inputDigest: string; readonly recoveryReference: string }\n | { readonly state: 'not-recorded'; readonly operationId: string; readonly retryPermitted: false }\n | { readonly state: 'unavailable' | 'context-mismatch' | 'input-mismatch'; readonly operationId: string; readonly retryPermitted: false };\ntype WslControlRequestV1 = WslMutationRequestV1 | WslStatusRequestV1 | WslInspectOperationRequestV1;\ntype WslControlResponseV1 =\n | { readonly version: 1; readonly requestId: string; readonly command: 'status'; readonly result: WslStatusResultV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: 'inspect-operation'; readonly result: WslOperationInspectionV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: WslMutationCommand; readonly result: WslControlOutcomeV1 };",
+          "assumptions": [
+            "c7",
+            "c9",
+            "c15"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s7",
+        "owns": [],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5",
+          "sc6"
+        ],
+        "internal": "JVM process/stream adapter and packaged JetBrains discovery/control/settings/reconnect implementation. It consumes the same profile, location and transport contracts without introducing a client-owned store or release selector. Implement the same wire/status/query/error and lifetime contract in JVM/packaged assets, with off-EDT disposal and context-scoped single flight. No independent schema, release selector or unknown-absence fallback."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "WSL availability and exact native-profile inventory, Windows per-user enrollment/probe details, Linux runtime/native-load/build qualification and private binding storage. It defines cross-cutting environment/evidence identities used by every later Story; it does not create daemon RPC or installation transaction ownership. Own separate selection/enrollment snapshots and idempotent private anchor reservation before payload install; exact immutable subject/policy and distinct installer/qualification/activation signature codecs/verifiers. Enrollment/runtime/probe internals remain private; no S3 dependency or full controller implementation."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Kernel capability and boot/incarnation verification, Linux supervisor/subreaper behavior, gateway-versus-daemon handle distinctions and drain evidence. Its process implementation stays private; downstream code sees retained lifetime references and explicit unresolved outcomes. Own request/transaction/installation scope capabilities, persistent ownership COMMIT/receipt and interrupted handoff reconciliation. Signal/supervisor implementation remains private; S5 chooses intent/selection and transaction ordering."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "Windows argv launch and WSL bootstrap/Unix gateway internals, control framing, peer verification and RPC/MCP/terminal transport modes. Public session semantics are shared; no client implementation or storage access belongs here. Own exact open/admit/channel/close port, mode-state admission table, shared failure/cause registry, terminal/control byte framing and generated Node/JVM vectors. S5 composes its logical command codec/handler onto S3 framing after that Story lands; S3 never imports the later S5 schema/implementation; no live daemon prerequisite on fixed control admission."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Canonical repository/locator verification and the full backend/provider/credential/watcher/tool workload suite on the WSL filesystem. Mapping implementations and per-tool compatibility adapters are private; consumers use the canonical location and capability reports. Qualify guarded actual backend/provider paths under isolated candidate authority, retain canonical paths and cleanup refusal; fixtures do not redefine admission or release authorization."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Authenticated source/managed installer routing, transactional activation/update/rollback/recovery, Windows-facing setup wrappers and exact durable outcome decoding. The Linux journal implementation remains private and host clients cannot become a second release authority. Own authoritative status/inspect-operation producer, operation-id ledger/tombstones, exact input digest and source/managed transaction integration including commit-before-success. New Linux managed activation and WSL promotion adapter are explicit delivery work; operation ledger internals and signing/release invocation remain private."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Terminal/MCP packaging and registration plus VS Code Windows/remote-host integration, context selection, file-link mapping and native user-flow evidence. It implements shared contracts and cannot own a shared transport contract needed by the independent JetBrains branch. Implement shared factory/codecs/status/query/error semantics in terminal/MCP/VS Code host adapters; explicit enrollment/setup consent, truthful delivery state and no mutation replay. No independent transport/status schema or daemon runtime on ambient Windows Node."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Exact artifact/environment qualification aggregation, negative/native failure matrix, compatibility signoff and the external cleanup-contract reconciliation handoff. S6/S7 private UI details are evidenced rather than adopted as shared architecture. Own separate delivery-id journal/finalizer/status/receipt, native full candidate proof, real approval snapshot and receipt-last publication. Workflow completion and delivery readiness are distinct; downstream release/cleanup owners consume published proof. No generic approval hook, BUILD payload rewrite, approval automation or production key."
+        }
+      ],
+      "rolloutPhase": "D — both current IDE branches",
+      "nonFunctional": {
+        "performance": "Proposed budgets, to be measured on the declared baseline: gateway preflight/control hello completes within 15 s for a running distribution and 120 s for a stopped distribution. Application request deadlines retain the existing per-method contract; no new global timeout truncates long workflows. The control preface is at most 64 KiB; data frames preserve the existing negotiated IPC lane limits (currently 16 MiB per frame/in-flight, 64 pending) with explicit backpressure and no unbounded relay queues. Benchmark warm persistent-lane throughput/latency against direct Unix IPC and record actual spawn/first-request time; budgets do not imply observed performance.",
+        "security": "Least-privilege explicit WSL user and private Windows/Linux profile anchors; fixed verified bootstrap and owned runtime; exact registration/installation/boot binding; peer credentials from live Linux handles; no TCP listener or credential-copy shortcut. Cross-user, wrong-distribution, replaced-environment, path alias/symlink, framing spoof and downgrade tests are mandatory. Windows launcher exit never authorizes Linux work completion; ambiguous ownership remains fenced. A controlling Windows user/administrator is outside the privilege-isolation threat model, while wrong-context and accidental replacement remain detectable. Fixed bootstrap authority can inspect/enroll/control but never act as application authority. Qualification and production grants are distinct verified roles; a decoded ref is not a signature capability. Error/wire schemas are shared and strict. S8 finalizer has no approval/production key; workflow completion alone never admits a deployment.",
+        "observability": "Bounded versioned diagnostics correlate profile/generation, installation, boot/incarnation, admission role, requestId versus mutation operationId/inputDigest and deliveryId/status. Use one shared failure registry; intent, observed status, workflow approval and published delivery are separate facts. Expose pending/recovery and exact unavailable native cases without secrets, credential data or false empty/absent success.",
+        "durability": "S1 enrollment commits Linux anchor before host generation, with explicit interrupted-enrollment recovery. S5 reserves operation identity before effects, retains immutable outcomes/tombstones and joins persistent-owner commit before success; source journal V1 semantics are preserved. S8 immutable delivery index/handoff is fsynced/read back and receipt published last under exclusive journal. No promotion edit changes measured bytes. Drift invalidates exact evidence; receipts/grants use separate signature domains/floors. Ambiguous ownership/publication never becomes completed delivery or replay permission."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "DaemonRpc",
+          "signature": "interface DaemonRpc {\n fun call(method: String, params: Map<String, Any?>): DaemonResult;\n fun call(method: String, params: Map<String, Any?>, resultErrorIsFailure: Boolean): DaemonResult;\n}",
+          "parameters": [
+            {
+              "name": "method",
+              "type": "String",
+              "purpose": "Existing daemon method identifier, unchanged.",
+              "optional": false
+            },
+            {
+              "name": "params",
+              "type": "Map<String, Any?>",
+              "purpose": "Existing opaque JSON values; Any? is necessary for current JSON contract, never process/peer authority. Only S4-declared path fields are translated.",
+              "optional": false
+            },
+            {
+              "name": "resultErrorIsFailure",
+              "type": "Boolean",
+              "purpose": "Existing result.error interpretation policy, preserving special method behavior.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "DaemonResult",
+            "meaning": "Existing object-vs-array/null/error and written/uncertain outcome semantics through a WSL adapter; unavailable never becomes a fabricated empty success."
+          },
+          "errors": [],
+          "preconditions": [
+            "Select the explicit sc1 profile and execution host before native Node/Unix socket construction.",
+            "The injected WSL adapter uses sc4 modes/golden vectors, not a second Java-specific gateway protocol.",
+            "Keep this existing API shape. WSL execution-host selection occurs before native runtime/source routing; use exact S3 openWslSession/WslByteChannel adapter and S5 tagged status/inspection, never fake native-Windows runtime/root or private wire variants."
+          ],
+          "postconditions": [
+            "Existing DaemonGateway result models and approval states remain intact.",
+            "Native UnixSocketDaemonRpc behavior stays unchanged outside WSL Windows routing.",
+            "Only positive current sc6 observed/absent status plus intended-context consent may enroll/install. Possibly-written control uses retained original operation id/input/origin generation; not-recorded/unavailable is not replay permission. Normal disposal closes request scope, not committed installation daemon."
+          ]
+        },
+        {
+          "name": "DaemonLifecycleService",
+          "signature": "class DaemonLifecycleService : PluginLifecycle {\n override fun onProjectOpened(ctx: ProjectContext): Unit;\n override fun onPluginUninstalled(): Unit;\n}",
+          "parameters": [
+            {
+              "name": "ctx",
+              "type": "ProjectContext",
+              "purpose": "Existing project lifecycle context, resolved to one immutable WSL location/profile for new operations.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Unit",
+            "meaning": "Existing background/single-flight setup orchestration with truthful notification and consent, selected-context guard before probing/setup."
+          },
+          "errors": [],
+          "preconditions": [
+            "Run file/process/transport/native checks off the EDT; wait/close work cannot block the UI.",
+            "A verified absent install state is required for setup. An unreachable/mismatched/unqualified WSL environment cannot be downgraded to DaemonState.ABSENT to trigger silent provisioning.",
+            "Keep this existing API shape. WSL execution-host selection occurs before native runtime/source routing; use exact S3 openWslSession/WslByteChannel adapter and S5 tagged status/inspection, never fake native-Windows runtime/root or private wire variants."
+          ],
+          "postconditions": [
+            "Select WSL control before native PrivateNodeProvisioner; no fake Windows NodeRuntime or Linux binary path used as a Windows executable.",
+            "No plugin-uninstall data purge or implicit daemon removal.",
+            "Only positive current sc6 observed/absent status plus intended-context consent may enroll/install. Possibly-written control uses retained original operation id/input/origin generation; not-recorded/unavailable is not replay permission. Normal disposal closes request scope, not committed installation daemon."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "JVM WSL RPC and stream adapters",
+        "change": "new",
+        "details": "Proposed jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/WslDaemonRpc.kt and jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/WslDaemonControl.kt consume shared sc1–sc6 schemas/assets with cross-language canonical vectors. Production gateway service must inject the selected adapter instead of unconditionally constructing UnixSocketDaemonRpc. Preserve existing DaemonRpc.call overload/null/error/array behavior and DaemonUnavailableException requestWritten. Inventory all PersistentDaemonLane/stream/connection/test/notification entry paths and adapt transport byte channels privately; no duplicated daemon handlers or payload schema. Use ProcessBuilder separate argv and qualified Windows encoding through sc4 adapter, private bounded stdout/stderr workers, owned process handles and cancellation. A host JVM PID is not a Linux owner. Failed hello or oversized/spoofed/private-frame input cannot reach feature code. S3 factory returns no writable application channel before hello validates current context/mode/authority/executor; host child-start/readiness is insufficient. Adapt existing Socket/JVM stream seam privately with generated shared Node/JVM assets and bounded writes/readers/close joins.",
+        "callSites": [
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt"
+        ]
+      },
+      {
+        "entity": "Lifecycle selection and setup consent",
+        "change": "invariant-change",
+        "details": "Choose Windows-to-WSL mode before DefaultPrivateNodeProvisioner/DefaultNodeRuntimeResolver/native script locator; keep their direct Windows runtime refusal and qualified Linux/macOS paths unchanged. No fake NodeRuntime object or ambient Windows Node/bash is returned. Current DaemonLifecycleService retains off-EDT and app single-flight discipline, but keys active work by immutable installation/generation so multiple projects cannot cross-route. A separate internal WSL availability model distinguishes unbound/verifying/ready/stopped/unavailable/wrong-context/unqualified/recovery from a verified absent installation. Only positive absence plus intended-context consent may start setup; remembered consent does not adopt a substituted environment. Invoke S5 controls and inspect durable outcomes rather than copy installer/journal logic. Existing UI errors and pending/withheld approvals remain truthful. Consume HLD r4 tagged WslStatusResultV1 rather than infer absence from isInstalled=false, missing active fingerprint, stopped intent, Process.exit or timeout. Unbound selection can read fixed-bootstrap status without daemon; explicit intended-context consent calls S1 enrollment before any S5 mutation. Empty enrolled anchor is not a running application. Installed running/stopped observations are distinct from intent and unavailable/recovery. Use exact requestId correlation versus retained operation UUID/inputDigest/origin generation for inspect-operation after possible writes, including after a newer command or restart. No replay from not-recorded, tombstone, unavailable or mismatch. Installer/control authority cannot execute application code; actual packaged fixture journeys use S1 signed qualification grant and production requires distinct activation. Decoder errors use exact S3 code/cause registry including terminal-required; do not invent codes or downgrade recovery to absent. Pipeline/Story completion is not delivery readiness; clients consume S1/sc6 availability and do not import S8 ledger/receipt implementation.",
+        "callSites": [
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/ScriptDaemonProvisioner.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleCommandRunner.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DefaultPrivateNodeProvisioner.kt"
+        ]
+      },
+      {
+        "entity": "Project location, settings and packaging",
+        "change": "new",
+        "details": "Provide a native accessible environment selector/settings row that displays distribution/user/status and offers Verify, Retry, Details and explicit change; use existing notification patterns for first setup. Persist only profile/location references, never credentials or an independent Linux release selector. Windows-host IDE opening a bound WSL UNC project uses gateway; qualified WSL remote backend uses Linux direct IPC after the same S1 guard. Determine actual JVM/backend host, not frontend window OS alone. S4 canonicalizes project/file locators and reverse-maps declared presentation paths; mixed contexts are partitioned or refused, never silently attached to a global default. Package/check all host launcher/shared schema/golden-vector assets through Gradle resource tasks and verify the ZIP with an isolated actual Windows IDE profile. Plugin binary/JBR/IDE versions are qualification inputs; a unit fake transport or source tree asset is not native packaged evidence.",
+        "callSites": [
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/ScriptDaemonProvisioner.kt"
+        ]
+      },
+      {
+        "entity": "Reconnect, cancellation and plugin disposal",
+        "change": "invariant-change",
+        "details": "Each request/stream references one admitted profile generation/session and preserves existing per-method deadlines and bounded lane capacities. Cancellation/uninstall/project close/reload stops admission, closes only owned host resources and waits off-EDT for S2/S3 confirmed Linux closure or exposes recovery-required. EOF/Process.waitFor/exit0 alone is not Linux descendant proof. Reconnect uses a fresh hello/peer/boot, rejects stale callbacks, retains last data as stale and reopens subscriptions only with current verified snapshot rules. Possibly-written mutations and approvals are not replayed; query S5/daemon outcome before prompting the user. Every blocked read/write/background task and child stream must be joined or retained unresolved at disposal; no kill-by-PID fallback, global WSL termination or cross-project cancellation. Scope-aware close/awaitClosed is for this bootstrap/request connection. An already accepted mutation retains its transaction supervisor and a committed persistent installation daemon survives host/plugin disposal. Record outcome/reference before replacing a session; no UI reload/profile switch kills a remembered PID or reassigns leases. Do not implement a global workflow completion hold or consume sc7 from this earlier Story.",
+        "callSites": [
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc1 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc2 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc3 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc4 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc5 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc6 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Native environment or required capability is unavailable",
+          "detection": "S1 live observation/policy, required native probe or exact case inventory reports unavailable/failed/mismatched context.",
+          "response": "Refuse the affected operation, preserve state/evidence and report unavailable. Do not switch distro/user/runtime or count skipped native cases as passed.",
+          "userImpact": "The selected environment needs explicit repair/qualification; unrelated work and data stay intact.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Windows WSL selection reaches native runtime/Unix-only path",
+          "detection": "Execution-host/context guard observes a WSL mode before DefaultPrivateNodeProvisioner or unconditional UnixSocketDaemonRpc construction.",
+          "response": "Use admitted JVM WSL adapters or return unavailable; retain direct Windows native refusal and no fake NodeRuntime.",
+          "userImpact": "No Linux executable is launched as a Windows binary.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Unavailability is mapped to ABSENT and would trigger silent setup",
+          "detection": "Internal context/status model sees unknown/wrong/unqualified state rather than positively verified absence.",
+          "response": "Bypass auto-provision policy, retain selected profile and notify Retry/Details/Choose environment.",
+          "userImpact": "Consent cannot silently install into another environment.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Native child pipes/readers saturate, framing fails or transport drops",
+          "detection": "Bounded workers/queues/schema vectors detect overflow/invalid bytes, unexpected EOF, timeout or requestWritten.",
+          "response": "Cancel through sc4/S2, preserve uncertain mutation semantics and keep UI tasks off EDT.",
+          "userImpact": "No deadlock, unbounded buffering or fabricated empty result.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Project/plugin disposal or reconnect leaves old workers active",
+          "detection": "Future/stream/process-handle joins and Linux drain receipts fail or a stale callback generation is observed.",
+          "response": "Fence old session, reject callbacks, retain unresolved reference; no PID scan/global WSL kill/automatic replay.",
+          "userImpact": "UI remains responsive and other projects/work remain protected.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Packaged schema/wrapper or project locator mismatches",
+          "detection": "ZIP/resource hash/version, cross-language golden vector or sc5 authority/path validation fails.",
+          "response": "Refuse that adapter/profile before feature RPC and preserve native platform paths.",
+          "userImpact": "Packaged builds cannot drift from backend contracts.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "DaemonResult contains an array, meaningful null or payload result.error",
+          "expected": "Preserve existing DaemonRpc overload and parser rules; do not coerce to empty object/failure indiscriminately."
+        },
+        {
+          "input": "Windows frontend with Linux remote backend",
+          "expected": "Choose actual JVM/backend host; use guarded direct Unix only when the backend really runs in bound WSL."
+        },
+        {
+          "input": "Concurrent projects sharing installation",
+          "expected": "Retain independent sessions and immutable generations; lifecycle mutations serialize at S5 Linux owner."
+        },
+        {
+          "input": "Cancelled persistent lane request",
+          "expected": "Retain existing abandoned/pending/deadline semantics and S2 work ownership; a Java future cancellation is not Linux closure proof."
+        },
+        {
+          "input": "Pre-install status versus unreachable environment",
+          "expected": "Use selection-status control without daemon, then explicit S1 enrollment and bound S5 install. Only positive observed/absent can offer setup; unavailable/unqualified/recovery never triggers reinstall."
+        },
+        {
+          "input": "Plugin session closes while daemon is persistently committed",
+          "expected": "Close own request channels/streams and retain unresolved scope if needed. Do not stop committed installation daemon, replay control or take another client/peer lease."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The daemon owns stores; existing IPC methods/payloads and human workflow approval semantics remain authoritative.",
+          "source": "c1"
+        },
+        {
+          "text": "Only the Story's approved HLD contracts are implemented; sibling designs and native support remain separate gates.",
+          "source": "c2"
+        },
+        {
+          "text": "Current DaemonRpc DTO/error/written semantics, off-EDT single-flight lifecycle/consent and qualified native Linux/macOS paths stay intact.",
+          "source": "c3"
+        },
+        {
+          "text": "Apply approved HLD r4 role/mode/scoped ownership and shared schema boundaries. Installer control is not application authority; lifecycle completion is not published delivery. Native evidence remains unverified and no WSL destructive cleanup is enabled.",
+          "source": "c90"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing Kotlin JUnit/Gradle plugin suites plus repository node:test *.test.ts backend/packaging contracts. No new test framework. Native Windows ZIP/IDE/JBR and WSL backend evidence are required; mocked transport does not prove packaged native behavior.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Use shared vectors and current array/null/result.error/written/approval states with strict bounded decode.",
+          "subjects": [
+            "contract: JetBrains WSL codecs preserve DaemonRpc result semantics"
+          ],
+          "fixturesNeeded": [
+            "Independent Node/JVM golden vectors, same existing DaemonRpc/DaemonResult inputs and malformed/version/context cases."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Ensure unavailable/mismatch never reaches native Node or ABSENT auto-provision, and work remains off EDT/single-flight.",
+          "subjects": [
+            "integration: JetBrains WSL routing gates native resolver and silent setup"
+          ],
+          "fixturesNeeded": [
+            "Injected current lifecycle/provisioner/gateway seams, thread/consent/install sentinels and multi-project contexts."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Install actual ZIP and use settings/select/setup/register/index/query/workflow/user approval/reconnect in Windows IDE.",
+          "subjects": [
+            "live: packaged JetBrains Windows WSL user journey"
+          ],
+          "fixturesNeeded": [
+            "Exact IDE/JBR/plugin/launcher/schema fingerprints, isolated Windows profile and qualified WSL backend; Linux remote-backend mode separately exercised."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Stress blocked pipes, persistent lanes, slow stderr, partial writes, project close/reload/context switch and recovery.",
+          "subjects": [
+            "integration: JetBrains WSL cancellation and disposal join owned work"
+          ],
+          "fixturesNeeded": [
+            "Owned JVM/host workers and S2 Linux actor fixtures; timeouts/unresolved receipts, no UI blocking or PID-kill fallback."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run existing Unix RPC/gateway/runtime resolver/lifecycle/asset tests with packaged resource verification.",
+          "subjects": [
+            "integration: JetBrains WSL package preserves native Linux and macOS clients"
+          ],
+          "fixturesNeeded": [
+            "Current JUnit/Gradle tests and backend node:test asset contracts; native behavior verified on affected platform."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Cross-decode exact schemas and map setup/recovery truthfully.",
+          "subjects": [
+            "contract: JetBrains consumes r4 status operation and failure vectors"
+          ],
+          "fixturesNeeded": [
+            "Independent Node/JVM shared vectors for observed absent versus unavailable/stopped, terminal-required, possible-write/pending/completed/not-recorded/mismatch and current-versus-origin generation."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove control works without daemon and disposal/reload cannot replay effects or kill committed daemon.",
+          "subjects": [
+            "integration: JetBrains bootstrap setup and uncertain operations preserve ownership"
+          ],
+          "fixturesNeeded": [
+            "Authenticated no-socket status/enrollment/install fixture, new context consent, two operation results separated by reconnect/restart, and effect/daemon-survival sentinels."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "contract: JetBrains WSL codecs preserve DaemonRpc result semantics",
+            "integration: JetBrains WSL routing gates native resolver and silent setup",
+            "live: packaged JetBrains Windows WSL user journey",
+            "contract: JetBrains consumes r4 status operation and failure vectors",
+            "integration: JetBrains bootstrap setup and uncertain operations preserve ownership"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "live: packaged JetBrains Windows WSL user journey",
+            "integration: JetBrains WSL cancellation and disposal join owned work",
+            "contract: JetBrains consumes r4 status operation and failure vectors",
+            "integration: JetBrains bootstrap setup and uncertain operations preserve ownership"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "integration: JetBrains WSL package preserves native Linux and macOS clients"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "JVM adapters over shared WSL protocol assets",
+        "oneLineSummary": "Inject a WSL DaemonRpc/control/session implementation while retaining current JetBrains features and results.",
+        "approach": "Use checked sc1–sc6 schemas/golden vectors, JVM-owned private child handles and bounded stream adapters. Choose WSL routing before native Node provisioner/Unix-only construction. Keep current gateway DTOs/array/null/error handling, off-EDT lifecycle/consent and project-scoped reconnect state. Apply all exact approved HLD r4 contracts: independent non-daemon control, isolated actual candidate execution, typed historical status/inspection, persistent-owner commit, shared wire/errors and receipt-gated delivery as relevant to this Story. No implementation or native pass is implied.",
+        "pros": [
+          "Preserves current public JetBrains behavior.",
+          "Does not duplicate backend transport or installation authority."
+        ],
+        "cons": [
+          "Blocking JVM reads, cancellation and plugin disposal need native proof."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "One isolated gateway per complete request",
+        "oneLineSummary": "Use independently owned WSL sessions per unary call or stream with no client session reuse.",
+        "approach": "Keep sc4/sc6 and same DaemonRpc results, but create a new bounded private gateway for each call/stream, keeping a stream's actor until confirmed closure. Every invocation independently validates profile/context and cannot inherit authority.",
+        "pros": [
+          "Simple per-call separation and no shared connection cache."
+        ],
+        "cons": [
+          "More spawn/hello cost and separate lifecycle synchronization.",
+          "Persistent-lane features would need a distinct adapter anyway; misses reuse of current multiplexed client."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Per-call gateways can satisfy retained authority but add repeated admission and transient process/supervisor lifetimes across multi-call views/subscriptions. Choose shared verified session/lane adapters with fresh authority on reconnect and joined disposal."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "componentDependencyDefinition": {
+      "id": "s7-jvm-wsl-adapters",
+      "narrative": "JetBrains retains existing gateway feature contracts. Execution-host selection injects a JVM WSL adapter or admitted native Unix path before runtime/setup policy, and all backend state remains in the daemon. HLD r4 separates fixed bootstrap control from application readiness, uses exact shared factory/status/inspection/error contracts and closes request scopes without stopping committed installation daemon. Runtime composition does not create a reverse dependency on S8.",
+      "components": [
+        {
+          "id": "ui",
+          "label": "JetBrains features / settings",
+          "description": "Current UI, project context, consent and off-EDT lifecycle. Consume approved r4 schemas at this boundary; selection-status needs no daemon, application requires its admitted grant/peer, and uncertain mutations use original operation inspection."
+        },
+        {
+          "id": "gateway",
+          "label": "Existing DaemonRpc / gateway",
+          "description": "Current result/error/null/array and approval semantics. Consume approved r4 schemas at this boundary; selection-status needs no daemon, application requires its admitted grant/peer, and uncertain mutations use original operation inspection.",
+          "path": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt"
+        },
+        {
+          "id": "wsl",
+          "label": "JVM WSL session / control",
+          "description": "Consumes shared sc1–sc6 assets; owns JVM handles, not Linux authority. Consume approved r4 schemas at this boundary; selection-status needs no daemon, application requires its admitted grant/peer, and uncertain mutations use original operation inspection."
+        },
+        {
+          "id": "unix",
+          "label": "Native guarded Unix adapter",
+          "description": "Existing qualified Linux/macOS and actual WSL remote backend transport. Consume approved r4 schemas at this boundary; selection-status needs no daemon, application requires its admitted grant/peer, and uncertain mutations use original operation inspection.",
+          "path": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt"
+        },
+        {
+          "id": "daemon",
+          "label": "Selected Linux daemon",
+          "description": "One verified installation, store owner and durable controller. Consume approved r4 schemas at this boundary; selection-status needs no daemon, application requires its admitted grant/peer, and uncertain mutations use original operation inspection."
+        }
+      ],
+      "dependencies": [
+        {
+          "from": "ui",
+          "to": "gateway",
+          "label": "existing feature contract"
+        },
+        {
+          "from": "gateway",
+          "to": "wsl",
+          "label": "Windows host selected profile"
+        },
+        {
+          "from": "gateway",
+          "to": "unix",
+          "label": "actual native execution host"
+        },
+        {
+          "from": "wsl",
+          "to": "daemon",
+          "label": "shared gateway / peer / owner"
+        },
+        {
+          "from": "unix",
+          "to": "daemon",
+          "label": "verified direct Unix IPC"
+        }
+      ]
+    },
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "Proposed compact native settings/notification states. Example environments are illustrative; unavailable or mismatched contexts offer verification and selection, never automatic installation into a default environment. Availability is the shared observed status, never inferred absence. Explicit setup consent precedes enrollment/install; unavailable/recovery does not offer automatic setup. No delivery-ledger UI or low-level inventory is added.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "insrc settings — WSL daemon",
+          "wrap": true,
+          "description": "Panel heading.",
+          "weight": "bolder",
+          "size": "large"
+        },
+        {
+          "type": "Input.ChoiceSet",
+          "id": "wslProfile",
+          "label": "WSL environment",
+          "choices": [
+            {
+              "title": "Choose a WSL environment",
+              "value": "unbound"
+            },
+            {
+              "title": "Example: Work profile — Ubuntu / developer",
+              "value": "example"
+            }
+          ],
+          "description": "Explicit accessible selection, including an unenrolled WSL environment. No actual installed distribution/user is asserted; verified absence plus consent precedes enrollment/install."
+        },
+        {
+          "type": "TextBlock",
+          "text": "Verify the selected environment before setup.",
+          "wrap": true,
+          "description": "Unbound/verifying state guidance."
+        },
+        {
+          "type": "ActionSet",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Verify environment",
+              "description": "Read-only context verification through S1."
+            },
+            {
+              "type": "Action.Submit",
+              "title": "Choose environment",
+              "description": "Change selection for new operations; old work stays bound until drained."
+            }
+          ],
+          "description": "Selection and verification actions."
+        },
+        {
+          "type": "TextBlock",
+          "text": "Unavailable — the selected WSL environment cannot be reached.",
+          "wrap": true,
+          "description": "Truthful unavailable state; distinct from absent installation.",
+          "weight": "bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Your selection and pending work are kept. Retry or open details.",
+          "wrap": true,
+          "description": "Preserves user state and avoids a false empty/success view."
+        },
+        {
+          "type": "ActionSet",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Retry",
+              "description": "Re-observe the same selected context without replaying mutations."
+            },
+            {
+              "type": "Action.Submit",
+              "title": "Details",
+              "description": "Show bounded safe diagnostics and recovery reference."
+            }
+          ],
+          "description": "Unavailable-state actions; Install is not offered here."
+        },
+        {
+          "type": "TextBlock",
+          "text": "No setup changes were made.",
+          "wrap": true,
+          "description": "Unavailable-state reassurance. Verified absent contexts may offer Install after consent; recovery-required offers Inspect recovery, as specified in the LLD."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/component-dependency.html",
+        "title": "Component dependencies"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/UnixSocketDaemonRpc.kt"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/ScriptDaemonProvisioner.kt"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleCommandRunner.kt"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DefaultPrivateNodeProvisioner.kt"
+    },
+    {
+      "id": "c10",
+      "kind": "analyze-bundle",
+      "ref": "Design-all-first s7 analyzer discovery",
+      "quotedText": "Client analyzer profiles UnixSocketDaemonRpc/PersistentDaemonLane, ScriptDaemonProvisioner, DaemonLifecycleService and locates DaemonRpc/DaemonLifecycleCommandRunner. Current source confirms Unix RPC preserves object-vs-array/null/result.error semantics and requestWritten; lifecycle service is off-EDT/single-flight with persisted setup consent and invokes native runtime resolution before provisioner. Existing Windows native Node refusal cannot simply be removed; select WSL adapter before that Linux/macOS resolver and consume S1-S5 schemas/session/control. Current gateway service constructs UnixSocketDaemonRpc directly, so production wiring and all stream entry paths need an inventory. Graph remains older; file/test name probes are not coverage proof."
+    },
+    {
+      "id": "c11",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/evidence/design-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md"
+    },
+    {
+      "id": "c13",
+      "kind": "doc",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "c14",
+      "kind": "doc",
+      "ref": "https://www.jetbrains.com/help/idea/how-to-use-wsl-development-environment-in-product.html"
+    },
+    {
+      "id": "c90",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c91",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
+    },
+    {
+      "id": "c92",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c117",
+      "kind": "code",
+      "ref": "src/shared/source-routing.ts"
+    },
+    {
+      "id": "c118",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c119",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    },
+    {
+      "id": "c120",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/controller.ts"
+    },
+    {
+      "id": "c121",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    }
+  ]
+}

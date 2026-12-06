@@ -1,0 +1,781 @@
+{
+  "reviewType": "author-cross-review",
+  "automatedReviewEndpointInvoked": false,
+  "independentReviewerSignoff": false,
+  "reviewedAt": "2026-12-06T11:43:14.249159+00:00",
+  "epicHash": "b96c401021db48d8",
+  "baseCommit": "b255b46b3c18b8c091c609661a90114b84b10172",
+  "branch": "v2",
+  "recommendation": "revise-before-approval",
+  "counts": {
+    "HIGH": 4,
+    "MED": 3
+  },
+  "findings": [
+    {
+      "id": "XR-01",
+      "severity": "HIGH",
+      "kind": "admission-conflict",
+      "title": "Control admission requires a daemon before install/start/recovery",
+      "owners": [
+        "s1",
+        "s3",
+        "s5"
+      ],
+      "consumers": [
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc1",
+        "sc2",
+        "sc4",
+        "sc6"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+          "lines": [
+            144,
+            147,
+            175
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+          "lines": [
+            97,
+            128
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+          "lines": [
+            59,
+            96
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+          "lines": [
+            86,
+            105
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-02",
+      "severity": "HIGH",
+      "kind": "admission-promotion-cycle",
+      "title": "Full candidate execution and immutable promotion lack an admission path",
+      "owners": [
+        "s1",
+        "s3",
+        "s5",
+        "s8"
+      ],
+      "consumers": [
+        "s4",
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc2"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+          "lines": [
+            238,
+            248,
+            268
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+          "lines": [
+            201
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/LLD.md",
+          "lines": [
+            91,
+            99
+          ]
+        },
+        {
+          "path": ".insrc/artifacts/LLD-b96c401021db48d8-s8.json",
+          "lines": [
+            595
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-03",
+      "severity": "HIGH",
+      "kind": "producer-consumer-schema-gap",
+      "title": "sc6 lacks authoritative status and historical operation inspection",
+      "owners": [
+        "s5"
+      ],
+      "consumers": [
+        "s3",
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc6"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+          "lines": [
+            49,
+            67,
+            78,
+            119,
+            173,
+            184
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+          "lines": [
+            59,
+            96
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+          "lines": [
+            105
+          ]
+        },
+        {
+          "path": "src/shared/source-routing.ts",
+          "lines": [
+            101,
+            106
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-04",
+      "severity": "HIGH",
+      "kind": "design-code-lifecycle-conflict",
+      "title": "Post-approval publication has no specified real completion hold",
+      "owners": [
+        "s8"
+      ],
+      "consumers": [
+        "workflow lifecycle",
+        "release owner"
+      ],
+      "contracts": [
+        "sc7"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/LLD.md",
+          "lines": [
+            99,
+            157
+          ]
+        },
+        {
+          "path": "src/workflow/gates.ts",
+          "lines": [
+            714,
+            1214,
+            1222,
+            1275,
+            1278
+          ]
+        },
+        {
+          "path": "src/workflow/team/signoff.ts",
+          "lines": [
+            345,
+            354
+          ]
+        },
+        {
+          "path": "src/workflow/artifact-core/lifecycle-service.ts",
+          "lines": [
+            310,
+            321
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-05",
+      "severity": "MED",
+      "kind": "ownership-transition-gap",
+      "title": "Persistent daemon ownership is not separated from session drain",
+      "owners": [
+        "s2",
+        "s3",
+        "s5"
+      ],
+      "consumers": [
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc3",
+        "sc4"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+          "lines": [
+            134
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+          "lines": [
+            184
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+          "lines": [
+            108
+          ]
+        },
+        {
+          "path": "src/daemon/source-transaction-host.ts",
+          "lines": [
+            197,
+            203
+          ]
+        },
+        {
+          "path": "src/shared/source-actor-client.ts",
+          "lines": [
+            265,
+            269
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-06",
+      "severity": "MED",
+      "kind": "closed-error-union-conflict",
+      "title": "terminal-required and prescribed causes lack a shared failure representation",
+      "owners": [
+        "s3"
+      ],
+      "consumers": [
+        "s1",
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc4"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+          "lines": [
+            106,
+            167
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    },
+    {
+      "id": "XR-07",
+      "severity": "MED",
+      "kind": "operational-wire-contract-gap",
+      "title": "sc4 records do not define the required shared factory and complete wire contract",
+      "owners": [
+        "s3"
+      ],
+      "consumers": [
+        "s5",
+        "s6",
+        "s7"
+      ],
+      "contracts": [
+        "sc4"
+      ],
+      "locations": [
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+          "lines": [
+            131,
+            135,
+            158,
+            238
+          ]
+        },
+        {
+          "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+          "lines": [
+            96
+          ]
+        },
+        {
+          "path": "src/shared/ipc-client.ts",
+          "lines": [
+            66,
+            69,
+            186,
+            191
+          ]
+        }
+      ],
+      "status": "open",
+      "disposition": "revise-before-approval",
+      "detailPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md"
+    }
+  ],
+  "reviewedArtifacts": [
+    {
+      "id": "DEF-b96c401021db48d8",
+      "path": ".insrc/artifacts/DEF-b96c401021db48d8.json",
+      "revision": 2,
+      "contentHash": "e869b68692719e4f39217a17b0aaf5fbc973b7acb579a19510b6448ad671027b",
+      "status": "approved",
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T08:16:00.535Z"
+      },
+      "sha256": "6cd1cf29772e6f88262eaf0bcb00daddec9a78f370e18d990787aa352f19d327"
+    },
+    {
+      "id": "HLD-b96c401021db48d8",
+      "path": ".insrc/artifacts/HLD-b96c401021db48d8.json",
+      "revision": 2,
+      "contentHash": "8413db91f636d52779e3024d101920d70b76c425b1a8673f4921915110b80022",
+      "status": "approved",
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T10:18:56.626Z"
+      },
+      "sha256": "a9c0d103cf820f7e8b19538b2af6dff505976f0dd7a4b18db896849633fbce20"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s1",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s1.json",
+      "revision": 1,
+      "contentHash": "bd98e400e80ecce956c4aa00ad51ebe19c69ccf8bbe179ac5afed9621f438aad",
+      "status": "draft",
+      "approval": null,
+      "sha256": "cd0886c011c9a95bd95df792de7a7b85352707f5e4eaf6df02008165212eb1af"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s2",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s2.json",
+      "revision": 1,
+      "contentHash": "d8565b480a1c63251a1c5b0287e1e347d8210479bfbc5bf80d41756c61af39a0",
+      "status": "draft",
+      "approval": null,
+      "sha256": "76e816056bb36ebe51d9fd2d08ef1b423e75affc0115b166a02aded85637009a"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s3",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s3.json",
+      "revision": 1,
+      "contentHash": "cc103016067082988584ed3fcd9c439b356665ae93149ac021a1850bf53a285b",
+      "status": "draft",
+      "approval": null,
+      "sha256": "6752de6e1189626c4584fc1025a4c04f80a821b827a1d50c09cf837a87752422"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s4",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s4.json",
+      "revision": 1,
+      "contentHash": "e481a21908396eb4f43fd0fb7fc3ed069448f045861e9a32394a4bff3ffeb928",
+      "status": "draft",
+      "approval": null,
+      "sha256": "d9da970b274ac829f988dfac7aa26af0f0adeb69120583847cf024cfaa6efd3e"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s5",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s5.json",
+      "revision": 2,
+      "contentHash": "8f1827d75b426d265f2adcddbca97755a5e7a4b6c0bbb6532436da5baca0bfdc",
+      "status": "draft",
+      "approval": null,
+      "sha256": "3123fe228e91352e6a031b4152fdd229f8e3d2914f52092d78c1c9151ac4172d"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s6",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s6.json",
+      "revision": 2,
+      "contentHash": "8b3f857393acf02032be6cc4fc4cf3223025e8988913a749e500b6a5a577bc22",
+      "status": "draft",
+      "approval": null,
+      "sha256": "05b1357cc95c60057263f9bd4e9ba72f780035c127d5282a6901934157360677"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s7",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s7.json",
+      "revision": 2,
+      "contentHash": "656bf6ed2027439bb3f72488c4920f81ab630d473fad39a35e86abcddcac5f5b",
+      "status": "draft",
+      "approval": null,
+      "sha256": "27783ceb488c9a6935b2d0e8b992a9674cffaadca71d983b758a8b2c9762581f"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s8",
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s8.json",
+      "revision": 1,
+      "contentHash": "74bc9010f9afff7135d04079bde47b4104a400a39c0d213dae24aa68d25572f6",
+      "status": "draft",
+      "approval": null,
+      "sha256": "c3e9e9000e387c3f02e3a9012ae3936a2c9239ef2f3435c5de634e787c97cdc7"
+    }
+  ],
+  "reviewedSourceFiles": [
+    {
+      "path": "src/daemon/source-transaction-host.ts",
+      "sha256": "18880c38ef551ac051c08adea0fc908e98c665db3812710361f118fd247cdf9a"
+    },
+    {
+      "path": "src/shared/ipc-client.ts",
+      "sha256": "c646c7dee0ce5d569513920d5536bbc278dabcbed2b0d79e24d0736a54c5a7f2"
+    },
+    {
+      "path": "src/shared/source-actor-client.ts",
+      "sha256": "594a3f43de1006b27184acc04b387f0893000fe906dc595607d10d49bee1c990"
+    },
+    {
+      "path": "src/shared/source-routing.ts",
+      "sha256": "b263a899582ddf6167c730e192813f4a3238255175afffcfd70a1df3b14db2c5"
+    },
+    {
+      "path": "src/workflow/artifact-core/lifecycle-service.ts",
+      "sha256": "26625f3c039f47ca8f510fed5a4f37298fa23c1cfefdecc862e2c770b5f89676"
+    },
+    {
+      "path": "src/workflow/gates.ts",
+      "sha256": "ae2b29bf649dd0e223b9c175e36afd68afd8088c0d4a0a3206c114183fcf6bc8"
+    },
+    {
+      "path": "src/workflow/team/signoff.ts",
+      "sha256": "2cbe77f33c344b427eba1940afcd91c7d841b07515bc20589cb47b576e51b188"
+    }
+  ],
+  "filesBeforeReviewReport": [
+    {
+      "path": ".insrc/artifacts/DEF-b96c401021db48d8.feedback.jsonl",
+      "sha256": "491c0c39d32cb98671865aa56df87f39cbe9fc5d404a0e1b22f47e1c3a65625a"
+    },
+    {
+      "path": ".insrc/artifacts/DEF-b96c401021db48d8.json",
+      "sha256": "6cd1cf29772e6f88262eaf0bcb00daddec9a78f370e18d990787aa352f19d327"
+    },
+    {
+      "path": ".insrc/artifacts/DEF-b96c401021db48d8.log.jsonl",
+      "sha256": "d7b97c7af6d71f0dddb1a1a7032b28ec4df149e264a919b46f052671e4da18fd"
+    },
+    {
+      "path": ".insrc/artifacts/HLD-b96c401021db48d8.json",
+      "sha256": "a9c0d103cf820f7e8b19538b2af6dff505976f0dd7a4b18db896849633fbce20"
+    },
+    {
+      "path": ".insrc/artifacts/HLD-b96c401021db48d8.log.jsonl",
+      "sha256": "5be4dc27829ecbe21d827571f40778fb04983f60a83401fc1dbda22c68d19622"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s1.json",
+      "sha256": "cd0886c011c9a95bd95df792de7a7b85352707f5e4eaf6df02008165212eb1af"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s2.json",
+      "sha256": "76e816056bb36ebe51d9fd2d08ef1b423e75affc0115b166a02aded85637009a"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s3.json",
+      "sha256": "6752de6e1189626c4584fc1025a4c04f80a821b827a1d50c09cf837a87752422"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s4.json",
+      "sha256": "d9da970b274ac829f988dfac7aa26af0f0adeb69120583847cf024cfaa6efd3e"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s5.json",
+      "sha256": "3123fe228e91352e6a031b4152fdd229f8e3d2914f52092d78c1c9151ac4172d"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s6.json",
+      "sha256": "05b1357cc95c60057263f9bd4e9ba72f780035c127d5282a6901934157360677"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s7.json",
+      "sha256": "27783ceb488c9a6935b2d0e8b992a9674cffaadca71d983b758a8b2c9762581f"
+    },
+    {
+      "path": ".insrc/artifacts/LLD-b96c401021db48d8-s8.json",
+      "sha256": "c3e9e9000e387c3f02e3a9012ae3936a2c9239ef2f3435c5de634e787c97cdc7"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md",
+      "sha256": "e7e54ac187c981d99338fdc8f43cf0107c353f5cb632b329530492ddbbcade18"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-STATUS.md",
+      "sha256": "772183dc03cd5d74bccf7b05b0645f19f1bda04f225c1c778036161a4bd23009"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "sha256": "6dda655935f86149c90c3abaa72a8aece6099e9614e7268bba502532d8f9bb76"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "sha256": "3b4cd9dafd898ead5db2f043fd698fa6722cc42ab5291c339223a4bc42fa3581"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/er-model.html",
+      "sha256": "3bd75babd6a1e4be6126b388b10b25a72908d9b16d5514e0a7470f74b78c9856"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/design-self-check-2026-12-06.json",
+      "sha256": "626373ea34d2161bf1904ef85198e25ba1c5ea16df3fa73340ecef32aaa31ae4"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/sequence-diagram.html",
+      "sha256": "c23418bdc306a10201c701260e114dd01c90e60e9f8a9691ca9b3f0a8b7c7a60"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "sha256": "cf77f08865616fddcfd087dbf79dc467d6c8e3304f5527066d306a475eba4c5c"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/evidence/design-self-check-2026-12-06.json",
+      "sha256": "f008ac03fd4d95058fcecf9b9808c58c27f8b2561f4b8e6b850ff260040fa996"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/sequence-diagram.html",
+      "sha256": "4ec65b6c9bcfc3763d5bf7725bc038e40c6853cb1569308edc7c83d79dd40188"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "sha256": "2170dc148321487ef475b407bb9b7c7005dc3a09a33f85b7cdd4770d77fd15ac"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/evidence/design-self-check-2026-12-06.json",
+      "sha256": "b059f72e7386350690eef16abe277b430a14f695cb4fbc6be8887a143a5b4f5a"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/sequence-diagram.html",
+      "sha256": "941a3f76c724672f999c419d515590063fc04acd0acc44b3b88ffea4c4a5c642"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+      "sha256": "d611630326f98a5eef424b60c206f4eea876dea81f992c4ce611524d9cc57ebd"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/evidence/design-self-check-2026-12-06.json",
+      "sha256": "dc0d234ba1100f267996ed523419d265f781f8ce952799e215b5d65d7e489d92"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+      "sha256": "7899cacb2c481b750ed9a6e324b4dd5fd1b567692ca01b690940787ef43406b1"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+      "sha256": "9b4ed8d6beef9973deebe27957d3d0294d7e986449f458f51b5caca0ae7e608b"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/evidence/design-self-check-2026-12-06.json",
+      "sha256": "ce8518d6bea0d1bb0c80c450bb44ddcdec876f03ec28a14b323276f5967ba39b"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/sequence-diagram.html",
+      "sha256": "dd90251574b6cfc9bf47b7ac7445a9c841f907b3159a64210f6156f7112c7f1d"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+      "sha256": "e6c1eecae62a8f0506a1c4c7cea0585495c60c82aa4f5c3d029c48fa8ae8b17e"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/component-dependency.html",
+      "sha256": "24ffdac824aa0223c77a7accb490e722c3110bb0df1ea01e1fca37c1fa42b973"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/evidence/design-self-check-2026-12-06.json",
+      "sha256": "a23ac2cb416f62c1fb627e560716336ed6ad58f0865b7cb7933c19433a5dde1c"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/ux-mock.html",
+      "sha256": "24b12328d7f21e973adc95370e18ff2c4a88e359d779417b5bd0bb45dda81f39"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+      "sha256": "fd6fbcc42648efa07446d08422426129981fb6583aec326454141e189bb4a1ad"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/component-dependency.html",
+      "sha256": "683ea44a451bb944a8824e6aa6200b83afd31ca7ef42edcf42dd0e6b92a56adf"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/evidence/design-self-check-2026-12-06.json",
+      "sha256": "f056bd92e608d2c37076df7e25bed453c9fb1cbaf87f7d345c34d8ec6203b577"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/ux-mock.html",
+      "sha256": "3854064cdc54f0a8f9f0378067ad9aa3c6ae9135c1e7bd31c68b488dfe0cc85e"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/LLD.md",
+      "sha256": "1d347e2bc9b1ff8fd9c1008ccc1ffd6727a8606a5c2c2d85f5942f1d9eb4b292"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/evidence/design-self-check-2026-12-06.json",
+      "sha256": "7b035e73fd0dcbb4320ba9eaf01a90387b12860f1d2fc7dcfa1057d0312569c7"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/sequence-diagram.html",
+      "sha256": "fd9d5fc2718b19d04e54ddba5c02b866f265e94af09212686a61bf40782f43a6"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/component-dependency.html",
+      "sha256": "ef0523e70fe19a79078e9811ed9dea0579a34b9fc917b1782fd6e5cf366e0ff6"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/er-model.html",
+      "sha256": "92ec9c9758e92e1aea407bc76b5b22743f816492bb41e78e39313ffe2a2c3c4e"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/design-set-self-check-2026-12-06.json",
+      "sha256": "a4852a57ebe0539a521f44f2993819112411f91ab7d056b7baa0ebcc72d0205b"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/hld-self-check-2026-12-06.json",
+      "sha256": "8eecd376648e7aaea4ecd9d2d8272b2ba3d4e1959d8e40c03e7d977491a43859"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/sequence-diagram.html",
+      "sha256": "b46e4a81fcf9204b423c2ec509f4fe6e0549fdb6bc206b929ca66754e4088055"
+    }
+  ],
+  "staticChecks": {
+    "findingAnchorsPresent": [
+      {
+        "finding": "XR-01",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-02",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-03",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-04",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-05",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-06",
+        "anchorsPresent": true
+      },
+      {
+        "finding": "XR-07",
+        "anchorsPresent": true
+      }
+    ],
+    "terminalRequiredOutsideDeclaredGatewayCodeUnion": true,
+    "transportSessionDeclaredFields": [
+      "binding",
+      "hello",
+      "lifetime"
+    ],
+    "controlOutcomeDoesNotRepresentAbsentInstallation": true,
+    "controlCommandUnionDoesNotDeclareOutcomeInspection": true,
+    "allReferencedLineNumbersInRange": true,
+    "supportingMarkdownWhitespaceCheck": "passed",
+    "reviewedArtifactsDocumentsAndCompanionsUnchanged": true,
+    "lifecycleRevisionsAndApprovalsUnchanged": true,
+    "trackedSourceDiffEmpty": true,
+    "headUnchanged": true
+  },
+  "analysis": {
+    "method": "Fresh insrc_analyze_step deterministic graph/module/usage probes, then direct source inspection and text searches. No LLM provider fanout.",
+    "subjects": [
+      "WSL reuse boundaries: source routing, owned runtime, runtime/native smoke and IPC adapter seams",
+      "BUILD approval, completeIfRolledUp and signoff hold integration"
+    ],
+    "limit": "Graph call sites may be inferred and index coverage is not established; findings grounded in directly read current source and design text."
+  },
+  "priorStructuralEvidence": {
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/design-set-self-check-2026-12-06.json",
+    "reexecutedThisReview": false,
+    "acceptanceCriteriaMapped": 31,
+    "proposedTestTitles": 47,
+    "storyCompanionsPreviouslyRenderedAndInspected": 11,
+    "semanticConsistencyEstablishedByStructuralChecks": false
+  },
+  "unavailableEvidence": [
+    {
+      "subject": "Exact Windows/WSL native baseline and packaged full delivery behavior",
+      "disposition": "could-not-verify",
+      "nativeTestsRun": false
+    }
+  ],
+  "activitiesNotPerformed": [
+    "lifecycle artifact revision",
+    "artifact approval",
+    "automated design/code review",
+    "native VM action",
+    "implementation",
+    "build/test execution",
+    "commit",
+    "push"
+  ],
+  "reviewOutputs": [
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/CROSS-REVIEW.md",
+      "sha256": "ebbde76b5daeb0229e2f3204b8f87423a882aceecddd2f386a04b7cbfc8ebb79"
+    },
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-STATUS.md",
+      "sha256": "8c5f047aa79d6ac27bb28f15c4e08716885ec1867330b430c243545a56042c66"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "checkedAt": "2026-12-06T11:26:17.611Z",
+  "epicHash": "b96c401021db48d8",
+  "sourceBaseline": "b255b46b3c18b8c091c609661a90114b84b10172",
+  "upstream": {
+    "definitionRevision": 2,
+    "status": "approved",
+    "hldRevision": 2,
+    "hldStatus": "approved"
+  },
+  "storyCount": 8,
+  "acceptanceCriteriaMapped": 31,
+  "proposedProvingTitles": 47,
+  "generatedStoryCompanions": 11,
+  "allDraftsPendingHumanApproval": true,
+  "noPlanBuildOrImplementation": true,
+  "allHldAnchorsAndCanonicalHashesMatch": true,
+  "allOwnershipAndAcceptanceChecksPass": true,
+  "allStoryCompanionsRenderedAndVisuallyInspected": true,
+  "scopeLimits": [
+    "No native WSL inventory/qualification was run. Initial Win11/WSL2/Ubuntu24.04 x64 baseline is a proposal.",
+    "No automated review endpoint used; unavailable while rewritten.",
+    "S1–S8 are designs only. Later plan/build must repeat impact analysis against actual earlier implementations.",
+    "T7 native-Windows/NTFS contract remains unrevised and blocked; no destructive cleanup authorization."
+  ],
+  "decisions": [
+    "S2 serialized references are not kernel signal authority; descendant proof is separate from daemon exit.",
+    "S3 uses bounded hello, actual Unix peer and raw RPC/MCP with logical terminal framing; no unforwarded FD assumption.",
+    "S4 translates declared path fields and refuses unqualified deletion at actual authority/native boundary.",
+    "S5 explicitly designs missing Linux managed activation; Darwin installer is not relabeled as WSL support.",
+    "S6/S7 do not convert unavailable/wrong context to absent for automatic setup; actual execution host chooses transport.",
+    "S8 previews before approval, finalizes only after all8 current human BUILD approvals, and publishes unchanged qualified bytes."
+  ],
+  "stories": [
+    {
+      "storyId": "s1",
+      "title": "Prepare WSL and the verified Linux daemon runtime",
+      "artifactId": "LLD-b96c401021db48d8-s1",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "revision": 1,
+      "contentHash": "bd98e400e80ecce956c4aa00ad51ebe19c69ccf8bbe179ac5afed9621f438aad",
+      "status": "draft",
+      "acceptanceCriteria": 3,
+      "proposedProvingTitles": 11,
+      "ownedContracts": [
+        "sc1",
+        "sc2"
+      ],
+      "consumedContracts": [],
+      "companions": 2,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s2",
+      "title": "Control the exact WSL daemon and its owned work",
+      "artifactId": "LLD-b96c401021db48d8-s2",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "revision": 1,
+      "contentHash": "d8565b480a1c63251a1c5b0287e1e347d8210479bfbc5bf80d41756c61af39a0",
+      "status": "draft",
+      "acceptanceCriteria": 4,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [
+        "sc3"
+      ],
+      "consumedContracts": [
+        "sc1",
+        "sc2"
+      ],
+      "companions": 1,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s3",
+      "title": "Reach the WSL daemon through authenticated local access",
+      "artifactId": "LLD-b96c401021db48d8-s3",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "revision": 1,
+      "contentHash": "cc103016067082988584ed3fcd9c439b356665ae93149ac021a1850bf53a285b",
+      "status": "draft",
+      "acceptanceCriteria": 4,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [
+        "sc4"
+      ],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3"
+      ],
+      "companions": 1,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s4",
+      "title": "Use the full backend workload on the WSL filesystem",
+      "artifactId": "LLD-b96c401021db48d8-s4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+      "revision": 1,
+      "contentHash": "e481a21908396eb4f43fd0fb7fc3ed069448f045861e9a32394a4bff3ffeb928",
+      "status": "draft",
+      "acceptanceCriteria": 5,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [
+        "sc5"
+      ],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3",
+        "sc4"
+      ],
+      "companions": 1,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s5",
+      "title": "Install, update and recover the daemon inside WSL",
+      "artifactId": "LLD-b96c401021db48d8-s5",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+      "revision": 2,
+      "contentHash": "8f1827d75b426d265f2adcddbca97755a5e7a4b6c0bbb6532436da5baca0bfdc",
+      "status": "draft",
+      "acceptanceCriteria": 6,
+      "proposedProvingTitles": 6,
+      "ownedContracts": [
+        "sc6"
+      ],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3",
+        "sc4",
+        "sc5"
+      ],
+      "companions": 1,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s6",
+      "title": "Use the WSL daemon from the terminal, MCP and VS Code",
+      "artifactId": "LLD-b96c401021db48d8-s6",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+      "revision": 2,
+      "contentHash": "8b3f857393acf02032be6cc4fc4cf3223025e8988913a749e500b6a5a577bc22",
+      "status": "draft",
+      "acceptanceCriteria": 3,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3",
+        "sc4",
+        "sc5",
+        "sc6"
+      ],
+      "companions": 2,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s7",
+      "title": "Use the WSL daemon from JetBrains",
+      "artifactId": "LLD-b96c401021db48d8-s7",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+      "revision": 2,
+      "contentHash": "656bf6ed2027439bb3f72488c4920f81ab630d473fad39a35e86abcddcac5f5b",
+      "status": "draft",
+      "acceptanceCriteria": 3,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3",
+        "sc4",
+        "sc5",
+        "sc6"
+      ],
+      "companions": 2,
+      "checks": "passed"
+    },
+    {
+      "storyId": "s8",
+      "title": "Qualify Windows delivery in WSL and reconcile the cleanup handoff",
+      "artifactId": "LLD-b96c401021db48d8-s8",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/LLD.md",
+      "revision": 1,
+      "contentHash": "74bc9010f9afff7135d04079bde47b4104a400a39c0d213dae24aa68d25572f6",
+      "status": "draft",
+      "acceptanceCriteria": 3,
+      "proposedProvingTitles": 5,
+      "ownedContracts": [
+        "sc7"
+      ],
+      "consumedContracts": [
+        "sc1",
+        "sc2",
+        "sc3",
+        "sc4",
+        "sc5",
+        "sc6"
+      ],
+      "companions": 1,
+      "checks": "passed"
+    }
+  ]
+}

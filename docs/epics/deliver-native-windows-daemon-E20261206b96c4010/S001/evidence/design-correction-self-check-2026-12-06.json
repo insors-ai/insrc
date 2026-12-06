@@ -1,0 +1,165 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s1",
+    "id": "LLD-b96c401021db48d8-s1",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+    "revision": 2,
+    "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219",
+    "sha256": "c978be0850980c637575de9264edd925631d8f8ca39df1f096789b578981a334",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 3,
+    "proposedTests": 13,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/er-model.html",
+        "kind": "diagram-mermaid",
+        "sha256": "b36b5eaf5bf5a355b1186527086afe47c3b0acbbb27d1f7eab0044fc36ac2cab"
+      },
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/sequence-diagram.html",
+        "kind": "diagram-mermaid",
+        "sha256": "db0cb33a97ba93e2f29d866a255c0c8701805f698e6c9496e5d2d7025052e7b7"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s1",
+    "acceptanceCriteria": 3,
+    "proposedTests": 13,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Prove sc1/sc2 decoding and canonical cross-language assets without requiring a live VM.",
+      "subjects": [
+        "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority",
+        "contract: WSL fingerprints distinguish stable context and exact artifact inputs"
+      ],
+      "fixturesNeeded": [
+        "Release-owned V1 schemas and positive/negative golden JSON vectors for future Node/JVM/Shell consumers; duplicate keys/Unicode/integer/size cases.",
+        "No concrete profile versions are enabled by fixture vectors."
+      ]
+    },
+    {
+      "level": "unit",
+      "purpose": "Test real domain decisions with independent expected outcomes: wrong context, stable identity and missing evidence must refuse before effects.",
+      "subjects": [
+        "unit: WSL admission rejects mismatched registration user runtime and qualification",
+        "unit: WSL detection cannot be bypassed by removing or forging environment hints"
+      ],
+      "fixturesNeeded": [
+        "Immutable host/Linux observation fixtures with differing SID, registration/backing identity, UID/home/install/generation/kernel/filesystem/runtime/native/policy digests.",
+        "Independent expected canonical digest vectors, boot/mount-number changes and distinct stable topology changes; no self-generated expected hashes."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise actual private files, publication faults, concurrent enrollment and installed entry boundaries, with process execution/store-open sentinels.",
+      "subjects": [
+        "integration: WSL enrollment fences concurrent and interrupted generations",
+        "integration: installed WSL entries refuse before fallback or startup effects",
+        "integration: WSL qualification evidence cannot promote production support"
+      ],
+      "fixturesNeeded": [
+        "Owned disposable Linux directories and native Windows ACL/reparse/profile files; publication fault points before/after writes/flush/rename and read-back mismatches on both sides.",
+        "Exact installed source and managed entry matrix, direct compiled daemon/MCP/CLI paths, no-ambient-runtime execution sentinels, clean/corrupt/active/absent source selectors.",
+        "Separate qualification and production key fixtures with genuine existing trust verification; candidate receipt/unsigned pass/false closure/wrong artifact tests. Native Windows ACL/quoting cases are required, not marked pass from Linux substitutes."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Prove the real host/WSL tuple and runtime preparation, full native dependency inventory and explicit refusals. Pending management access is unavailable coverage, not skip/pass.",
+      "subjects": [
+        "live: Windows WSL preflight records the exact supported Linux environment",
+        "live: WSL owned runtime builds and exercises all required native components",
+        "live: Windows WSL selection rejects wrong context and unavailable capabilities"
+      ],
+      "fixturesNeeded": [
+        "Read-only Windows token/WSL/API/registration inventory, actual distro mode/version/user/home/kernel/glibc/interop/mount identities and capabilities; exact proposal matched before build admission.",
+        "Fresh exact-commit Linux-filesystem checkout and authenticated owned Node22.22.1/npm/native-header archives; compiler/Python/tool versions; lock/build/module/helper/linked-library digests.",
+        "Disposable parser/LMDB/Lance/DuckDB/flock fixtures and isolated D-Bus/Secret Service with synthetic credential CRUD; logs/cleanup proofs outside fixtures. Serial provider inventory only; no live LLM work.",
+        "Dedicated test profiles/registrations with restored defaults; use the existing wrong-distro/user context where available or disposable explicitly authorized fixture enrollment. Do not terminate or alter the user's distribution to simulate failure. Missing-WSL failure can be exercised in an isolated host-probe fixture, with actual native unavailable/error mapping verified.",
+        "Exact run/case/input/output hashes, expected/observed outcomes, runner ownership and confirmed child/fixture closure; no skipped required cases. No actual host WSL values known at design time."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Preserve current runtime/entry and target authority behavior on existing platforms while WSL admission is introduced.",
+      "subjects": [
+        "integration: WSL guards preserve qualified Linux and macOS runtime selection"
+      ],
+      "fixturesNeeded": [
+        "Existing scripts/__tests__/node-runtime-policy.test.ts, node-runtime-store.test.ts, node-runtime-bootstrap-native.test.ts, node-runtime-cli-native.test.ts, node-runtime-shell-native.test.ts, node-runtime-python-native.test.ts, node-runtime-migration-native.test.ts, node-runtime-packaging.test.ts and source-consumers-native.test.ts.",
+        "Existing source selected/prior/candidate/recovery fixtures and owned-runtime/CLI/MCP launch regressions; Windows IDE provisioner refusal remains until S6/S7 implement their integration.",
+        "Actual supported macOS runtime regression host evidence where native semantics are affected; do not label a Linux-host fixture as a Darwin native pass. Unchanged historical qualified evidence stays commit-scoped."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove fresh/empty/stopped contexts and cross-host publication failures without mistaking errors for absence.",
+      "subjects": [
+        "integration: WSL preinstall enrollment needs no daemon and retains uncertain anchors"
+      ],
+      "fixturesNeeded": [
+        "Fixed authenticated bootstrap and owned-runtime fixture; no application payload/socket; legacy/nonempty/denied/one-sided anchor sentinels.",
+        "Fault injection at Linux reserve, host pending/active publish and read-back, two profiles with independent generations."
+      ]
+    },
+    {
+      "level": "contract",
+      "purpose": "Verify exact independent golden signed envelopes and canonical subjects; no self-referential fingerprint.",
+      "subjects": [
+        "contract: WSL grants admit full isolated paths without measured policy edits"
+      ],
+      "fixturesNeeded": [
+        "Separate installer/qualification/production keys/domains/floors; same payload/policy bytes, external evidence/grants excluded.",
+        "Wrong anchor purpose/installation/harness/namespace, changed environment/bytes, stale sequence and missing receipt-reference vectors."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-01",
+    "XR-02",
+    "XR-04",
+    "XR-06"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s1",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/er-model.html",
+      "kind": "diagram-mermaid",
+      "sha256": "b36b5eaf5bf5a355b1186527086afe47c3b0acbbb27d1f7eab0044fc36ac2cab",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s1-er-model.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "259cad754c4d8ce4e3dcdab708c58a5765ea0819b1d72c7cbd8a8ab119723b3b"
+    },
+    {
+      "storyId": "s1",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "db0cb33a97ba93e2f29d866a255c0c8701805f698e6c9496e5d2d7025052e7b7",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s1-sequence-diagram.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "591319663d9a09823791e68602c394b3d04476d13b229fbdbbdc248f8941295e"
+    }
+  ],
+  "epicImpact": {
+    "applies": false,
+    "reason": "First Story; no earlier Epic Story implementation."
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

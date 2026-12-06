@@ -1,0 +1,31 @@
+{
+  "approved": [
+    {
+      "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-b96c401021db48d8-s1.json",
+      "result": {
+        "workflow": "build",
+        "path": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-b96c401021db48d8-s1.json",
+        "approvedAt": "2026-12-06T16:28:06.047Z"
+      }
+    }
+  ],
+  "skipped": [],
+  "codeReview": [],
+  "followOn": [
+    {
+      "kind": "story-completion",
+      "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-b96c401021db48d8-s1.json",
+      "ok": true,
+      "note": "EPIC-b96c401021db48d8 is waiting for its Stories",
+      "completed": [
+        "STORY-b96c401021db48d8-s1"
+      ]
+    },
+    {
+      "kind": "tracker-attach",
+      "artifactPath": "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-b96c401021db48d8-s1.json",
+      "ok": false,
+      "note": "no GitHub tracker to attach to: tracker disabled via config (source: default-config)"
+    }
+  ]
+}

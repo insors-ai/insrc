@@ -1,0 +1,1524 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1796568068714-gccfi3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T14:41:54.076Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 39847,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicHash": "b96c401021db48d8",
+    "epicSlug": "deliver-native-windows-daemon",
+    "storyId": "s5",
+    "hldBaseRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Install, update and recover the daemon inside WSL",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 5,
+        "contentHash": "a5afca701d2510638d66ea8ea67b5070a42b8b558ae2c882e86411b9bcce6d13",
+        "at": "2026-12-06T14:41:56.189Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T14:50:45.623Z"
+      }
+    },
+    "revision": 5,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "S5 gives Windows users installation and lifecycle controls for one verified daemon installation inside WSL. Linux remains the sole release and transaction authority, with separate source and managed delivery lanes. Updates, rollback and recovery preserve user data and running intent, while ambiguous ownership or publication stays fenced."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Choose a1: per-client private WSL gateway with mode/state-specific bootstrap, controller and application admission; one Linux installation/store owner; explicit persistent-owner commit; shared transport/status/operation schemas; and a separate delivery ledger gating immutable production activation. Keep public daemon IPC and qualified Linux/macOS behavior. All native support remains unverified until the required actual Windows/WSL suite passes.",
+      "ownedContracts": [
+        {
+          "id": "sc6",
+          "name": "Installation control and durable outcome",
+          "ownedByStory": "s5",
+          "consumedByStories": [
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One existing authenticated Linux source/managed controller owns activation, update, rollback and recovery; Windows profile is routing only and cannot select an unqualified Linux release. Native clients and WSL entry points consume identical durable outcomes and preserve running/stopped intent. The source and managed delivery lanes remain explicit; candidate compatibility is requalified for WSL. S5 is sole producer of authoritative read-only status, correlated fixed mutation requests, exact durable outcomes and historical operation inspection. Absence is a positive current owned observation from trusted bootstrap/controller; timeout, inaccessible/corrupt/partial enrollment, unresolved transaction or unsupported runtime never yields absent. Running intent is not observed state; unknown intent is omitted in refusal/recovery outcomes rather than fabricated. Mutations require S1 enrollment, even before payload install. Before effects, an installation-owned private operation ledger durably reserves operation UUID plus origin generation/command/canonical input digest; terminal result is recorded there before reply. Keep immutable results or non-replay tombstones for installation lifetime, including across later operations, update/restart and default uninstall; no automatic age eviction. Same id/input joins/inspects, different input refuses. Queries use current verified binding plus target generation/digest, checked against retained installation history; they do not inherit old session capabilities. Missing receipt is not proof that effects did not occur. Source journal V1 remains unchanged; this additional S5 ledger/index is explicit new Linux-owned state, not current last-outcome reuse.",
+          "interfaceSketch": "type WslControlCommand = 'install' | 'start' | 'status' | 'stop' | 'restart' | 'update' | 'rollback' | 'recover' | 'uninstall' | 'inspect-operation';\ntype WslMutationCommand = Exclude<WslControlCommand, 'status' | 'inspect-operation'>;\ninterface WslReleaseCoordinateV1 {\n readonly lane: 'source' | 'managed';\n readonly authenticatedArtifactDigest: string;\n readonly admission: WslAdmissionRefV1;\n}\ntype WslMutationInputV1 =\n | { readonly command: 'install' | 'update'; readonly release: WslReleaseCoordinateV1 }\n | { readonly command: 'rollback'; readonly retainedReleaseFingerprint: string }\n | { readonly command: 'start' | 'stop' | 'restart' | 'recover' | 'uninstall' };\ninterface WslMutationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly binding: WslBindingV1;\n readonly operationId: string;\n readonly input: WslMutationInputV1;\n}\ninterface WslStatusRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'status';\n readonly context: WslContextRefV1;\n}\ntype WslStatusResultV1 =\n | { readonly state: 'observed'; readonly installation: 'absent'; readonly context: WslContextRefV1; readonly observationDigest: string }\n | { readonly state: 'observed'; readonly installation: 'present'; readonly binding: WslBindingV1; readonly observedDaemon: 'running' | 'stopped'; readonly runningIntent: 'running' | 'stopped'; readonly activeReleaseFingerprint: string; readonly observationDigest: string }\n | { readonly state: 'unavailable' | 'recovery-required'; readonly context: WslContextRefV1; readonly diagnosticCode: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined; readonly operationId?: string | undefined };\ninterface WslControlOutcomeV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly bindingGeneration: number;\n readonly inputDigest: string;\n readonly command: WslMutationCommand;\n readonly state: 'succeeded' | 'refused' | 'recovery-required';\n readonly runningIntent?: 'running' | 'stopped' | undefined;\n readonly activeReleaseFingerprint?: string | undefined;\n readonly actorClosure: 'confirmed' | 'unresolved';\n readonly persistentOwnerCommitDigest?: string | undefined;\n readonly diagnostic?: { readonly code: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined } | undefined;\n readonly durableOutcomeReference: string;\n}\ninterface WslInspectOperationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'inspect-operation';\n readonly binding: WslBindingV1;\n readonly targetOperationId: string;\n readonly targetInputDigest: string;\n readonly targetBindingGeneration: number;\n}\ntype WslOperationInspectionV1 =\n | { readonly state: 'completed'; readonly outcome: WslControlOutcomeV1 }\n | { readonly state: 'pending'; readonly operationId: string; readonly inputDigest: string; readonly recoveryReference: string }\n | { readonly state: 'not-recorded'; readonly operationId: string; readonly retryPermitted: false }\n | { readonly state: 'unavailable' | 'context-mismatch' | 'input-mismatch'; readonly operationId: string; readonly retryPermitted: false };\ntype WslControlRequestV1 = WslMutationRequestV1 | WslStatusRequestV1 | WslInspectOperationRequestV1;\ntype WslControlResponseV1 =\n | { readonly version: 1; readonly requestId: string; readonly command: 'status'; readonly result: WslStatusResultV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: 'inspect-operation'; readonly result: WslOperationInspectionV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: WslMutationCommand; readonly result: WslControlOutcomeV1 };",
+          "assumptions": [
+            "c7",
+            "c9",
+            "c15"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "WSL environment and installation binding",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "The common immutable environment selection consumed by every later Story. A per-Windows-user profile binds one registered distribution and explicit non-root Linux user to one private Linux installation identity. Profile generations never redirect admitted operations. Registry/OS observations are version-gated and verified during preflight; a name alone is not authority. Separate verified selection from enrolled installation. S1 explicit enrollment reserves a private installation anchor without requiring installed payload or a daemon. Host generation publication is atomic after the Linux anchor is durable; interrupted enrollment is inspectable/recoverable by its id, never inferred absent. The fixed authenticated installer bootstrap and its release-owned Linux runtime are verified before this operation; callers cannot supply executable paths. Enrollment is not daemon installation or production execution.",
+          "interfaceSketch": "interface WslSelectionV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly generation: number;\n readonly windowsOwnerSid: string;\n readonly distributionName: string;\n readonly registrationIdentity: string;\n readonly linuxUser: string;\n readonly linuxUid: number;\n readonly linuxHome: string;\n readonly filesystemPolicy: 'wsl-linux';\n}\ninterface WslBindingV1 extends WslSelectionV1 {\n readonly installationId: string;\n readonly stateRoot: string;\n}\ntype WslContextRefV1 =\n | { readonly kind: 'selection'; readonly selection: WslSelectionV1 }\n | { readonly kind: 'enrolled'; readonly binding: WslBindingV1 };\ninterface WslEnvironmentObservation {\n readonly hostBuild: string;\n readonly hostArch: 'x64';\n readonly wslVersion: string;\n readonly distributionMode: 2;\n readonly kernelRelease: string;\n readonly distributionRelease: string;\n readonly bootId: string;\n readonly linuxArch: 'x64';\n readonly filesystemType: string;\n readonly capabilityProfile: string;\n}\ninterface WslEnrollmentIntentV1 {\n readonly version: 1;\n readonly enrollmentId: string;\n readonly selection: WslSelectionV1;\n readonly bootstrapArtifactDigest: string;\n readonly installationPurpose: 'qualification' | 'production';\n}\ndeclare function enrollWslSelection(intent: WslEnrollmentIntentV1, signal: AbortSignal): Promise<WslBindingV1>;",
+          "assumptions": [
+            "c1",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc2",
+          "name": "Runtime, release provenance and qualification identity",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "One Linux runtime/release/target vocabulary and one evidence envelope, owned at the common ancestor so earlier Stories can emit evidence before S8 aggregates it. Linux target compatibility and Windows/WSL deployment qualification are distinct. New fields/version changes require coordinated Node/JVM/launcher compatibility checks. Immutable payload subject covers source/tree/lock, archive, manifest, owned runtime/npm, native/helper/build bytes, protocol schemas and admission-policy bytes. External signatures, grants, run evidence, approval snapshots and delivery ledger records are separately hashed authorization/evidence envelopes, not inputs to their own subject. No public-enabled flag is edited after measurement. S1 verifies signatures and distinct domain/key roles plus independent sequence/revocation floors; a digest/reference or actorsClosed assertion alone is never authority. Installer authority permits only fixed preflight/enrollment/status/install/recovery control, not application traffic. Qualification grants admit the actual packaged guarded product paths only inside matching private qualification installations/fixtures; activation grants admit production only after the release owner verifies a published delivery receipt for the exact measured subject and compatible live environment. WSL evidence/grant verification is explicit new work, not a relaxation of the native/full-system Linux verifier or Darwin promotion script.",
+          "interfaceSketch": "interface WslReleaseIdentityV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly sourceCommit: string;\n readonly linuxTarget: 'linux-x64';\n readonly nodeVersion: '22.22.1';\n readonly manifestDigest: string;\n readonly archiveDigest: string;\n readonly runtimeDigest: string;\n readonly nativeFingerprint: string;\n readonly qualificationProfile: string;\n}\ninterface WslEvidenceV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly environmentFingerprint: string;\n readonly artifactFingerprint: string;\n readonly suite: string;\n readonly result: 'pass' | 'fail' | 'unavailable';\n readonly logDigest: string;\n readonly actorsClosed: boolean;\n}\ninterface WslQualificationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-qualification-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly harnessFingerprint: string;\n readonly installationId: string;\n readonly fixtureNamespaceDigest: string;\n readonly admissionPolicyDigest: string;\n readonly sequence: number;\n}\ninterface WslActivationGrantV1 {\n readonly version: 1;\n readonly domain: 'wsl-activation-v1';\n readonly artifactFingerprint: string;\n readonly environmentFingerprint: string;\n readonly admissionPolicyDigest: string;\n readonly deliveryReceiptDigest: string;\n readonly sequence: number;\n}\ntype WslAdmissionRefV1 =\n | { readonly role: 'installer'; readonly authenticatedArtifactDigest: string }\n | { readonly role: 'qualification'; readonly signedGrantDigest: string }\n | { readonly role: 'production'; readonly signedGrantDigest: string };",
+          "assumptions": [
+            "c5",
+            "c9",
+            "c15"
+          ]
+        },
+        {
+          "id": "sc3",
+          "name": "Linux actor and operation lifetime",
+          "ownedByStory": "s2",
+          "consumedByStories": [
+            "s3",
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Retain Linux kernel capabilities for daemon/supervisor work, with context and boot binding, and distinguish them from the Windows gateway handle. Existing captureStopTarget and managed launch/subreaper guarantees are reused and qualified. An unresolved close cannot be turned into a successful stop or a fresh store owner. Bootstrap scopes retain exact selection/UID/boot/incarnation without inventing an installation id and never grant store access; enrolled actor scopes require the full binding. Request/gateway scope, transaction/updater scope and persistent installation-supervisor scope are distinct. Startup is captured durably before grant. After readiness, S5 durably records the selected actor/intent and pending ownership commit; S2 native COMMIT acknowledgement and durable committed receipt establish persistent ownership before publishing successful sc6 outcome. The retained supervisor remains accountable for the daemon and descendants. Host EOF drains only request-owned work after commit; before/around commit, the transaction continues under its retained supervisor or remains fenced, never guessed detached/dead. Source maps to existing SourceNativeActor.commit/host.settled without changing source journal V1: its current internal outcome can precede settle, but sc6 success waits for COMMIT and the additional operation ledger. The new Linux managed lane must deliver the same observable guarantees. Reconnect cannot transfer peer-bound leases.",
+          "interfaceSketch": "interface WslActorRefV1 {\n readonly version: 1;\n readonly installationId: string;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'daemon' | 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslBootstrapActorRefV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly selectionDigest: string;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly linuxPid: number;\n readonly incarnation: string;\n readonly role: 'gateway' | 'supervisor' | 'worker';\n}\ninterface WslOperationLifetime {\n readonly operationId: string;\n readonly owner: WslActorRefV1 | WslBootstrapActorRefV1;\n readonly scope: 'bootstrap' | 'request' | 'transaction' | 'installation';\n readonly closeState: 'open' | 'closing' | 'closed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslOwnershipCommitV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly daemon: WslActorRefV1;\n readonly supervisor: WslActorRefV1;\n readonly durableIntentDigest: string;\n readonly state: 'pending' | 'committed' | 'unresolved';\n readonly recoveryReference?: string | undefined;\n}\ninterface WslRetainedLifetime {\n readonly snapshot: WslOperationLifetime;\n cancel(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function commitWslInstallationOwner(operationId: string, intentDigest: string): Promise<WslOwnershipCommitV1>;",
+          "assumptions": [
+            "c15"
+          ]
+        },
+        {
+          "id": "sc4",
+          "name": "Host gateway and local IPC session",
+          "ownedByStory": "s3",
+          "consumedByStories": [
+            "s4",
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Common host adapter/bootstrap/session contract for Node, JVM and launchers. Explicit argv selects system wsl.exe, distribution, user and fixed verified bootstrap. A bounded control preface attests expected binding/release/boot and version before daemon traffic; retained private pipes carry existing RPC/stream bytes. MCP and interactive CLI get separately framed launch modes with clean public stdout. Owner-sensitive commands run under a retained Linux supervisor; host-supplied PID/SID fields never become daemon peer identity. S3 owns this operational port, fixed host launch/bootstrap, exact wire codecs, Node/JVM schema assets and golden vectors. The open request and hello/failure each use a 4-byte big-endian byte length and strict canonical UTF-8 JSON, maximum 65536 bytes; nonce is 32 cryptographically random bytes as lowercase hex. Validate mode/context/UID/boot/executor/capabilities before admitting channel writes. Selection control admits read-only pre-install status only; enrolled control admits fixed S5 commands through authenticated installer/controller without requiring daemon/socket/selected application release. RPC requires enrolled application admission plus live retained daemon peer before hello/data. MCP/terminal require enrolled application admission for their exact packaged entry; later daemon connections independently verify the live peer before protected IPC. Private framing never enters public MCP stdout. Logical factory is implemented through qualified native host launchers/IDE runtime adapters, never ambient Windows Node. The Socket-based existing client seam is adapted internally only after admission; public daemon methods stay unchanged.",
+          "interfaceSketch": "type WslGatewayMode = 'rpc' | 'mcp' | 'terminal' | 'control';\ntype WslGatewayFailureCode =\n | 'wsl-unavailable' | 'wrong-context' | 'unqualified' | 'upgrade-required'\n | 'disconnected' | 'ownership-unresolved' | 'terminal-required'\n | 'protocol-invalid' | 'recovery-required' | 'busy' | 'installation-absent';\ntype WslGatewayCause =\n | 'version-unsupported' | 'unsafe-storage' | 'runtime-mismatch'\n | 'peer-mismatch' | 'grant-invalid' | 'frame-invalid' | 'capability-missing'\n | 'context-changed' | 'transaction-pending' | 'lane-switch-unsupported'\n | 'terminal-unavailable' | 'deadline' | 'end-of-stream';\ninterface WslOpenRequestV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly mode: WslGatewayMode;\n readonly admission: WslAdmissionRefV1;\n readonly requiredCapabilities: readonly string[];\n}\ninterface WslGatewayHelloV1 {\n readonly version: 1;\n readonly requestNonce: string;\n readonly context: WslContextRefV1;\n readonly linuxUid: number;\n readonly bootId: string;\n readonly executorFingerprint: string;\n readonly mode: WslGatewayMode;\n readonly authority: 'installer' | 'controller' | 'application';\n readonly capabilities: readonly string[];\n}\ninterface WslGatewayFailureV1 {\n readonly version: 1;\n readonly code: WslGatewayFailureCode;\n readonly cause?: WslGatewayCause | undefined;\n readonly requestWritten: boolean;\n readonly operationId?: string | undefined;\n}\ninterface WslGatewayError extends Error {\n readonly failure: WslGatewayFailureV1;\n}\ntype WslAdmissionFrameV1 =\n | { readonly kind: 'hello'; readonly hello: WslGatewayHelloV1 }\n | { readonly kind: 'failure'; readonly failure: WslGatewayFailureV1 };\ntype WslTerminalFrameV1 =\n | { readonly version: 1; readonly kind: 'data'; readonly bytesBase64: string }\n | { readonly version: 1; readonly kind: 'resize'; readonly columns: number; readonly rows: number }\n | { readonly version: 1; readonly kind: 'signal'; readonly signal: 'SIGINT' | 'SIGTERM' }\n | { readonly version: 1; readonly kind: 'eof' }\n | { readonly version: 1; readonly kind: 'exit'; readonly exitCode: number | null; readonly signalNumber: number | null };\ninterface WslByteChannel {\n readonly incoming: AsyncIterable<Uint8Array>;\n write(bytes: Uint8Array): Promise<void>;\n endInput(): Promise<void>;\n}\ninterface WslTransportSession {\n readonly hello: WslGatewayHelloV1;\n readonly lifetime: WslRetainedLifetime;\n readonly channel: WslByteChannel;\n close(reason: 'caller' | 'eof' | 'deadline'): Promise<WslOperationLifetime>;\n awaitClosed(): Promise<WslOperationLifetime>;\n}\ndeclare function openWslSession(request: WslOpenRequestV1, signal: AbortSignal): Promise<WslTransportSession>;",
+          "assumptions": [
+            "c15",
+            "c16"
+          ]
+        },
+        {
+          "id": "sc5",
+          "name": "Repository identity and client path translation",
+          "ownedByStory": "s4",
+          "consumedByStories": [
+            "s5",
+            "s6",
+            "s7",
+            "s8"
+          ],
+          "purpose": "Bind repository operations to a canonical Linux path and selected environment. Windows UNC and remote-IDE locators are display/transport locators, not independent registry identities. The Linux daemon validates realpath/filesystem/registry membership; no generic recursive replacement of arbitrary RPC strings is allowed. Only explicitly declared path fields cross adapters; file links map back for presentation.",
+          "interfaceSketch": "interface WslRepoLocationV1 {\n readonly version: 1;\n readonly profileId: string;\n readonly bindingGeneration: number;\n readonly installationId: string;\n readonly linuxCanonicalPath: string;\n readonly windowsLocator?: string | undefined;\n readonly ideLocator?: string | undefined;\n}\ninterface WslWorkloadCapabilityV1 {\n readonly name: string;\n readonly state: 'qualified' | 'unavailable' | 'failed';\n readonly evidenceReference: string;\n}",
+          "assumptions": [
+            "c15"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s5",
+        "owns": [
+          "sc6"
+        ],
+        "depends": [
+          "sc1",
+          "sc2",
+          "sc3",
+          "sc4",
+          "sc5"
+        ],
+        "internal": "Authenticated source/managed installer routing, transactional activation/update/rollback/recovery, Windows-facing setup wrappers and exact durable outcome decoding. The Linux journal implementation remains private and host clients cannot become a second release authority. Own authoritative status/inspect-operation producer, operation-id ledger/tombstones, exact input digest and source/managed transaction integration including commit-before-success. New Linux managed activation and WSL promotion adapter are explicit delivery work; operation ledger internals and signing/release invocation remain private."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "WSL availability and exact native-profile inventory, Windows per-user enrollment/probe details, Linux runtime/native-load/build qualification and private binding storage. It defines cross-cutting environment/evidence identities used by every later Story; it does not create daemon RPC or installation transaction ownership. Own separate selection/enrollment snapshots and idempotent private anchor reservation before payload install; exact immutable subject/policy and distinct installer/qualification/activation signature codecs/verifiers. Enrollment/runtime/probe internals remain private; no S3 dependency or full controller implementation."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1",
+            "sc2"
+          ],
+          "internal": "Kernel capability and boot/incarnation verification, Linux supervisor/subreaper behavior, gateway-versus-daemon handle distinctions and drain evidence. Its process implementation stays private; downstream code sees retained lifetime references and explicit unresolved outcomes. Own request/transaction/installation scope capabilities, persistent ownership COMMIT/receipt and interrupted handoff reconciliation. Signal/supervisor implementation remains private; S5 chooses intent/selection and transaction ordering."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3"
+          ],
+          "internal": "Windows argv launch and WSL bootstrap/Unix gateway internals, control framing, peer verification and RPC/MCP/terminal transport modes. Public session semantics are shared; no client implementation or storage access belongs here. Own exact open/admit/channel/close port, mode-state admission table, shared failure/cause registry, terminal/control byte framing and generated Node/JVM vectors. S5 composes its logical command codec/handler onto S3 framing after that Story lands; S3 never imports the later S5 schema/implementation; no live daemon prerequisite on fixed control admission."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "Canonical repository/locator verification and the full backend/provider/credential/watcher/tool workload suite on the WSL filesystem. Mapping implementations and per-tool compatibility adapters are private; consumers use the canonical location and capability reports. Qualify guarded actual backend/provider paths under isolated candidate authority, retain canonical paths and cleanup refusal; fixtures do not redefine admission or release authorization."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Terminal/MCP packaging and registration plus VS Code Windows/remote-host integration, context selection, file-link mapping and native user-flow evidence. It implements shared contracts and cannot own a shared transport contract needed by the independent JetBrains branch. Implement shared factory/codecs/status/query/error semantics in terminal/MCP/VS Code host adapters; explicit enrollment/setup consent, truthful delivery state and no mutation replay. No independent transport/status schema or daemon runtime on ambient Windows Node."
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "JVM process/stream adapter and packaged JetBrains discovery/control/settings/reconnect implementation. It consumes the same profile, location and transport contracts without introducing a client-owned store or release selector. Implement the same wire/status/query/error and lifetime contract in JVM/packaged assets, with off-EDT disposal and context-scoped single flight. No independent schema, release selector or unknown-absence fallback."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "Exact artifact/environment qualification aggregation, negative/native failure matrix, compatibility signoff and the external cleanup-contract reconciliation handoff. S6/S7 private UI details are evidenced rather than adopted as shared architecture. Own separate delivery-id journal/finalizer/status/receipt, native full candidate proof, real approval snapshot and receipt-last publication. Workflow completion and delivery readiness are distinct; downstream release/cleanup owners consume published proof. No generic approval hook, BUILD payload rewrite, approval automation or production key."
+        }
+      ],
+      "rolloutPhase": "C — backend and transactional control",
+      "nonFunctional": {
+        "performance": "Proposed budgets, to be measured on the declared baseline: gateway preflight/control hello completes within 15 s for a running distribution and 120 s for a stopped distribution. Application request deadlines retain the existing per-method contract; no new global timeout truncates long workflows. The control preface is at most 64 KiB; data frames preserve the existing negotiated IPC lane limits (currently 16 MiB per frame/in-flight, 64 pending) with explicit backpressure and no unbounded relay queues. Benchmark warm persistent-lane throughput/latency against direct Unix IPC and record actual spawn/first-request time; budgets do not imply observed performance.",
+        "security": "Least-privilege explicit WSL user and private Windows/Linux profile anchors; fixed verified bootstrap and owned runtime; exact registration/installation/boot binding; peer credentials from live Linux handles; no TCP listener or credential-copy shortcut. Cross-user, wrong-distribution, replaced-environment, path alias/symlink, framing spoof and downgrade tests are mandatory. Windows launcher exit never authorizes Linux work completion; ambiguous ownership remains fenced. A controlling Windows user/administrator is outside the privilege-isolation threat model, while wrong-context and accidental replacement remain detectable. Fixed bootstrap authority can inspect/enroll/control but never act as application authority. Qualification and production grants are distinct verified roles; a decoded ref is not a signature capability. Error/wire schemas are shared and strict. S8 finalizer has no approval/production key; workflow completion alone never admits a deployment.",
+        "observability": "Bounded versioned diagnostics correlate profile/generation, installation, boot/incarnation, admission role, requestId versus mutation operationId/inputDigest and deliveryId/status. Use one shared failure registry; intent, observed status, workflow approval and published delivery are separate facts. Expose pending/recovery and exact unavailable native cases without secrets, credential data or false empty/absent success.",
+        "durability": "S1 enrollment commits Linux anchor before host generation, with explicit interrupted-enrollment recovery. S5 reserves operation identity before effects, retains immutable outcomes/tombstones and joins persistent-owner commit before success; source journal V1 semantics are preserved. S8 immutable delivery index/handoff is fsynced/read back and receipt published last under exclusive journal. No promotion edit changes measured bytes. Drift invalidates exact evidence; receipts/grants use separate signature domains/floors. Ambiguous ownership/publication never becomes completed delivery or replay permission."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "WslControlCommand",
+          "signature": "type WslControlCommand = 'install' | 'start' | 'status' | 'stop' | 'restart' | 'update' | 'rollback' | 'recover' | 'uninstall' | 'inspect-operation';",
+          "parameters": [],
+          "returns": {
+            "type": "WslControlCommand",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslMutationCommand",
+          "signature": "type WslMutationCommand = Exclude<WslControlCommand, 'status' | 'inspect-operation'>;",
+          "parameters": [],
+          "returns": {
+            "type": "WslMutationCommand",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslReleaseCoordinateV1",
+          "signature": "interface WslReleaseCoordinateV1 {\n readonly lane: 'source' | 'managed';\n readonly authenticatedArtifactDigest: string;\n readonly admission: WslAdmissionRefV1;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslReleaseCoordinateV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslMutationInputV1",
+          "signature": "type WslMutationInputV1 =\n | { readonly command: 'install' | 'update'; readonly release: WslReleaseCoordinateV1 }\n | { readonly command: 'rollback'; readonly retainedReleaseFingerprint: string }\n | { readonly command: 'start' | 'stop' | 'restart' | 'recover' | 'uninstall' };",
+          "parameters": [],
+          "returns": {
+            "type": "WslMutationInputV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslMutationRequestV1",
+          "signature": "interface WslMutationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly binding: WslBindingV1;\n readonly operationId: string;\n readonly input: WslMutationInputV1;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslMutationRequestV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslStatusRequestV1",
+          "signature": "interface WslStatusRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'status';\n readonly context: WslContextRefV1;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslStatusRequestV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslStatusResultV1",
+          "signature": "type WslStatusResultV1 =\n | { readonly state: 'observed'; readonly installation: 'absent'; readonly context: WslContextRefV1; readonly observationDigest: string }\n | { readonly state: 'observed'; readonly installation: 'present'; readonly binding: WslBindingV1; readonly observedDaemon: 'running' | 'stopped'; readonly runningIntent: 'running' | 'stopped'; readonly activeReleaseFingerprint: string; readonly observationDigest: string }\n | { readonly state: 'unavailable' | 'recovery-required'; readonly context: WslContextRefV1; readonly diagnosticCode: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined; readonly operationId?: string | undefined };",
+          "parameters": [],
+          "returns": {
+            "type": "WslStatusResultV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslControlOutcomeV1",
+          "signature": "interface WslControlOutcomeV1 {\n readonly version: 1;\n readonly operationId: string;\n readonly installationId: string;\n readonly bindingGeneration: number;\n readonly inputDigest: string;\n readonly command: WslMutationCommand;\n readonly state: 'succeeded' | 'refused' | 'recovery-required';\n readonly runningIntent?: 'running' | 'stopped' | undefined;\n readonly activeReleaseFingerprint?: string | undefined;\n readonly actorClosure: 'confirmed' | 'unresolved';\n readonly persistentOwnerCommitDigest?: string | undefined;\n readonly diagnostic?: { readonly code: WslGatewayFailureCode; readonly cause?: WslGatewayCause | undefined } | undefined;\n readonly durableOutcomeReference: string;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslControlOutcomeV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslInspectOperationRequestV1",
+          "signature": "interface WslInspectOperationRequestV1 {\n readonly version: 1;\n readonly requestId: string;\n readonly command: 'inspect-operation';\n readonly binding: WslBindingV1;\n readonly targetOperationId: string;\n readonly targetInputDigest: string;\n readonly targetBindingGeneration: number;\n}",
+          "parameters": [],
+          "returns": {
+            "type": "WslInspectOperationRequestV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslOperationInspectionV1",
+          "signature": "type WslOperationInspectionV1 =\n | { readonly state: 'completed'; readonly outcome: WslControlOutcomeV1 }\n | { readonly state: 'pending'; readonly operationId: string; readonly inputDigest: string; readonly recoveryReference: string }\n | { readonly state: 'not-recorded'; readonly operationId: string; readonly retryPermitted: false }\n | { readonly state: 'unavailable' | 'context-mismatch' | 'input-mismatch'; readonly operationId: string; readonly retryPermitted: false };",
+          "parameters": [],
+          "returns": {
+            "type": "WslOperationInspectionV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslControlRequestV1",
+          "signature": "type WslControlRequestV1 = WslMutationRequestV1 | WslStatusRequestV1 | WslInspectOperationRequestV1;",
+          "parameters": [],
+          "returns": {
+            "type": "WslControlRequestV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        },
+        {
+          "name": "WslControlResponseV1",
+          "signature": "type WslControlResponseV1 =\n | { readonly version: 1; readonly requestId: string; readonly command: 'status'; readonly result: WslStatusResultV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: 'inspect-operation'; readonly result: WslOperationInspectionV1 }\n | { readonly version: 1; readonly requestId: string; readonly command: WslMutationCommand; readonly result: WslControlOutcomeV1 };",
+          "parameters": [],
+          "returns": {
+            "type": "WslControlResponseV1",
+            "meaning": "Exact HLD r4 sc6 contract. Serialized values/references are not independent execution, signal, peer, release or approval authority."
+          },
+          "errors": [
+            {
+              "type": "upgrade-required",
+              "condition": "Strict codec or required capability/version validation refuses before affected dispatch."
+            },
+            {
+              "type": "wrong-context",
+              "condition": "Independent live selection/binding/UID/boot observation differs; no default-context fallback."
+            },
+            {
+              "type": "unqualified",
+              "condition": "The requested admission role lacks authenticated matching runtime/artifact/grant or safe storage."
+            }
+          ],
+          "preconditions": [
+            "Apply the approved HLD r4 role/mode/state admission rule; installer or selection bootstrap is distinct from application execution and needs no live daemon.",
+            "For enrolled work require current exact binding; a pre-enrollment bootstrap instead retains verified selection/UID/boot and cannot open stores.",
+            "Prerequisite Story designs are not implemented capabilities; native baseline and relevant proving cases remain later build gates."
+          ],
+          "postconditions": [
+            "Preserve exact shared fields/versions and ownership; never invent a client-owned schema.",
+            "Unknown, unavailable or possibly-written state cannot become absent, running success, replay permission or public qualification.",
+            "Read-only status/inspection do not imply an application launch or mutable success; running result requires persistent COMMIT and unknown intent is omitted. Source V1 journal is preserved and extra retained operation ledger supplies history."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Lane-bound Linux installation authority",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-installation-control.ts implements exact sc6 request/result/status/inspection codecs and a fixed handler composed over S3 generic framed control transport. S3 does not import the later S5 schema/implementation. Verified selection+installer admits read-only status only; every mutation/operation inspection requires explicit S1 enrolled binding, even while application payload is absent. Control authenticates its fixed installer/controller executor independently of application readiness and never requires a daemon socket. Installer authority cannot grant application startup; start/update target execution separately verifies S1 qualification/production grant. The installation anchor references one immutable lane/owner identity: existing Linux source selector or a newly implemented Linux managed-bundle controller. Windows profile points to installation, never selected/prior/candidate release. Existing scripts/install-daemon-bundle.mjs main is Darwin-arm64-specific; do not call it on WSL or claim macOS managed installation is Linux support. Proposed src/daemon/wsl-bundle-installation.ts and scripts/install-wsl-daemon-bundle.mjs provide the missing Linux adapter using Linux signed manifest/archive/runtime verification, a private bounded journal and the same run-file/store-owner exclusion. Each installation has exactly one active controller; source/bundle lanes cannot both select it. Source journal V1 semantics remain unchanged. Cross-lane adoption requires a separately qualified explicit owner handoff under exclusion, otherwise lane-switch-unsupported; initial fresh source/bundle installation and ordinary same-lane updates are independent paths.",
+        "callSites": [
+          "src/shared/source-installation.ts",
+          "src/shared/source-routing.ts",
+          "src/daemon/source-update-transaction.ts",
+          "scripts/install-daemon-bundle.mjs",
+          "src/shared/managed-daemon-installation.ts"
+        ]
+      },
+      {
+        "entity": "Authoritative read-only installation status",
+        "change": "new",
+        "details": "WslStatusRequestV1 is side-effect-free and correlated by requestId. Fixed trusted bootstrap/controller checks S1 verified selection or binding, canonical owned enrollment index/target namespace, exact controller/anchor/journal and current S2 observed owner state without opening LMDB/Lance. Return state observed+installation absent only after a positive safe no-payload observation (healthy empty enrolled anchor or verified intended namespace). Denied/partial/unknown legacy content, stale registration, pending enrollment/transaction, corrupt/missing expected state, unqualified executable or unverifiable owner is unavailable/recovery-required with declared diagnostic/cause, not absent. Present status includes exact selected fingerprint and separate observedDaemon/runningIntent; running requires exact retained live peer, stopped requires proved prior scope closure and consistent run-file/controller state, never a missing PID/socket alone. A changed/new candidate cannot suppress safe status/repair via independently still-trusted retained bootstrap/controller, but missing trusted authority refuses. UI isInstalled is a projection and cannot alone trigger setup.",
+        "callSites": [
+          "src/shared/source-installation.ts",
+          "src/shared/source-routing.ts",
+          "src/daemon/source-update-transaction.ts",
+          "scripts/install-daemon-bundle.mjs",
+          "src/shared/managed-daemon-installation.ts"
+        ]
+      },
+      {
+        "entity": "Verified staging, intent and persistent COMMIT",
+        "change": "new",
+        "details": "Authenticate source receipt or signed Linux manifest/archive/runtime/native inventory, exact live environment/policy and target admission role before hooks/candidate execution. Stage immutable Linux releases outside live stores, with prior format/rollback/trust floors. Reserve operation identity and mutation lease before effects, capture prior exact actor, drain its descendants and prove quiescence, publish selected actor/pending ownership intent, grant startup only if prior intended running, verify readiness by retained actual peer, then join S2 persistent COMMIT/acknowledgement/durable committed receipt before terminal sc6 success. Running candidate belongs to persistent installation supervisor; request/transaction actorClosure=confirmed proves those finished scopes, not a false daemon-exited claim, and persistentOwnerCommitDigest proves running ownership. Source journal V1 and existing internal outcome-before-settle ordering remain unchanged: wrapper joins NativeSourceTransactionHost.settled with separate exact S2 native COMMIT proof and additional ledger (a void settled return may mean only child closure) before publishing sc6 success. Managed Linux adapter must deliver same observable guarantees, not call launchctl/Darwin installer. Stopped update stays stopped: verify/stage/compatibility/publish without starting merely for readiness. Rollback selects only exact retained currently trusted compatible release; no git reset, trust-floor downgrade or incompatible store reopen. Any uncertainty keeps pins/intent/fence and returns pending/recovery, not exit0 success.",
+        "callSites": [
+          "src/daemon/source-update-transaction.ts",
+          "src/daemon/source-transaction-host.ts",
+          "src/shared/source-installation.ts",
+          "src/shared/managed-release-trust.ts",
+          "scripts/linux-daemon-qualification.mjs"
+        ]
+      },
+      {
+        "entity": "Retained operation ledger and strict input identity",
+        "change": "new",
+        "details": "Proposed src/shared/wsl-control-ledger.ts is explicit additional private Linux installation-owned state; do not reinterpret source journal V1 or its current last-outcome field as history. Before effects fsync a bounded reserved record keyed by installation UUID+operation UUID, origin binding generation, command and canonical semantic input SHA256. Digest includes caller-supplied authenticated release/grant coordinates and all caller semantic values; a derived recovery target belongs to the separately hashed execution decision, excludes only transient requestId/transport nonce; forbid arbitrary executable/shell/path/purge override fields. requestId correlates a transport read/reply and is never mutation dedup identity. Under exclusion same id/origin/input joins pending or returns recorded result; different digest/context refuses without effects. Write exact WslControlOutcomeV1 and hash/read-back before reply; unknown intent is omitted on refusal/recovery rather than fabricated. Retain immutable results or non-replay tombstones for installation lifetime through later operations, restart/update and default uninstall, with bounded individual records and explicit aggregate capacity admission before new mutations; no automatic age/pressure eviction. Reserve capacity exhaustion refuses before effects. Source controller settlement and side-ledger pending state reconcile after crash; absence of terminal result never authorizes another execution.",
+        "callSites": [
+          "src/shared/source-routing.ts",
+          "src/daemon/source-update-transaction.ts",
+          "src/daemon/source-transaction-host.ts"
+        ]
+      },
+      {
+        "entity": "Historical inspection after uncertain writes",
+        "change": "new",
+        "details": "WslInspectOperationRequestV1 carries current verified binding, original targetOperationId/targetInputDigest/targetBindingGeneration and fresh requestId. The authenticated owner validates same installation and retained per-profile context history; this read does not reacquire old peer leases or signal authority. Result is completed(exact recorded outcome), pending(original operation/digest/recovery reference), not-recorded(retryPermitted:false) or unavailable/context-mismatch/input-mismatch(retryPermitted:false). A lost response followed by a newer operation must still resolve the original record/tombstone rather than compare current last outcome. Validate context/digest again on read-back; missing receipt/rotated storage/changed owner remains unprovable and never silently retries. Enrolled trusted bootstrap retains read-only status/inspection of preserved ledger after default uninstall even when executable payload/controller registration is retired. Selection-only control cannot inspect another installation. Both source and managed mutations use these same schemas; host/JVM clients never read journals or stores directly.",
+        "callSites": [
+          "src/shared/source-routing.ts",
+          "src/daemon/source-update-transaction.ts",
+          "src/daemon/source-transaction-host.ts"
+        ]
+      },
+      {
+        "entity": "Setup, repair and uninstall boundaries",
+        "change": "new",
+        "details": "Windows-facing setup only selects/enrolls through S1 and reaches S5 Linux control through S3; it does not silently install/convert/update WSL, elevate, change distro defaults or provision host Node. Verify bounded prerequisite/storage/free-space/native evidence before source builds; missing access is unavailable. Source setup uses owned Node/npm and authenticated artifacts; launch performs no npm/build. Status can report stopped/unavailable/recovery explicitly without opening stores. When new execution is unqualified, repair/stop may use only independently still-trusted retained owner/native capabilities in the exact context; otherwise preserve unresolved state rather than execute a changed runtime. Uninstall captures/drains only this application's owned actors, verifies exact owned installation paths and retires executable installation/control registration under its owner; repositories, configuration/stores, recovery/evidence records and unrelated WSL work are retained by default. Never remove a distribution/VHDX, terminate all WSL, recursively delete stateRoot or purge user data. Native Linux/macOS installers/controllers and existing public IPC remain compatible. Preserve empty anchor, operation ledger/tombstones and exact default-uninstall outcome for later authenticated bootstrap inspection. Successful uninstall retires only executable ownership after durable result/closure; deleting controller code cannot make its final outcome unreadable. Fresh setup is positive status then explicit S1 enrollment then sc6 install; installer/control admission is never conditioned on live daemon peer or full S8 evidence. Application activation remains separately qualified/granted.",
+        "callSites": [
+          "src/shared/source-routing.ts",
+          "src/shared/owned-node-runtime.ts",
+          "src/daemon/source-transaction-host.ts",
+          "scripts/install-daemon-bundle.mjs"
+        ]
+      },
+      {
+        "entity": "Durable A to source Q to recovery B association",
+        "change": "new",
+        "details": "Private cardinalities: one installation has at most one unresolved mutation A; A has a bounded ordered list of source steps, each (ordinal, fixed name) bound to exactly one source-generated transaction Q; at most one Q is active at once. A recovery operation B belongs to that installation and captures exactly one recoveryOf(A, originalInputDigest, originBindingGeneration, Q/step list). Multiple later B records may refer to the same A, but a given B never retargets. These links are in proposed src/shared/wsl-control-ledger.ts, not source journal V1. Under the installation mutation gate, fsync A reserved before source work, including caller semantic digest/origin, prior desired intent and exact source baseline generation/head/outcome plus retained controller identity and expected launch grant. The WSL fixed control worker, retained by S2, composes LinuxSourceTransaction and its store/host in-process. Forward an optional admitted(id, guard) hook through lifecycle() to update(), preserving existing callers; update already publishes reserved Q then invokes admitted before prepare/effects. The hook fsyncs A.step→Q and its execution-decision digest before returning. Failed join throws before prepare and source rolls back; crash with only one durable record follows the explicit recovery matrix. Uninstall may have stop and retirement steps; reserve/check capacity for all bounded steps before effects. Do not call legacy runSourceControl and infer Q from its command or current last outcome. No source V1 field, public daemon method or HLD sc6 signature is changed. Managed-bundle steps use equivalent private exact transaction identities and ordering.",
+        "callSites": [
+          "src/daemon/source-update-transaction.ts",
+          "src/daemon/source-transaction-host.ts",
+          "src/shared/source-routing.ts"
+        ]
+      },
+      {
+        "entity": "Recovery admission, identity and lock order",
+        "change": "new",
+        "details": "Canonical inputDigest hashes only caller-visible semantic request values (authenticated supplied release/grant coordinates included), excluding requestId/transport nonce. For recover, the derived target A/Q is not an invisible caller input: capture it in a separately hashed durable execution-decision record. Thus a client can compute targetInputDigest after a lost reply. Acquire installation mutation gate first, source lifecycle guard second, short private side-ledger exclusion last. Initial reservation takes installation→ledger, releases ledger, then enters source; admitted runs source→ledger. Never hold ledger while waiting for source, upgrade a read-only inspection to a mutation, or acquire installation/source under ledger exclusion. Recovery B may enter the installation gate while A is fenced only after the exact recorded controller is dead and its transaction scope closed, using retained S2 native authority; live/unknown controller refuses and retains fence. Capture the installation's sole unresolved A and recoveryOf in B before effects; no unresolved target returns a recorded refused no-op. Repeating B joins its captured target/result, never another A; using A's id for recover differs in command/digest and refuses. Existing final A outcomes remain immutable. A pending A can receive one terminal outcome after proof; B has its own outcome and a private append-only resolution association. Inspection of A never substitutes B's outcome or a newer last transaction. Repeating an already finalized B returns its historical exact result; it is not new reconciliation authority.",
+        "callSites": [
+          "src/daemon/source-update-transaction.ts",
+          "src/shared/source-installation.ts",
+          "src/bin/insrc-source-control.ts"
+        ]
+      },
+      {
+        "entity": "Recovery decision matrix and explicit next action",
+        "change": "new",
+        "details": "Evaluate only after exact controller/scope admission and under the lock order above; source recovery cannot infer persistent running from a terminal selector decision. (a) A reserved, no Q, source active absent and baseline unchanged with controller closed: terminal A refused/not-executed; B succeeded reconciliation, unchanged selected release/intent; new explicit operation allowed. (b) Source Q reserved but callback join missing: only the unique sole no-effects reservation matching captured controller, baseline and generation may be attached as a recovery association then rolled back through source recovery; A refused/not-executed and B succeeded reconciliation. An older same-command/release outcome or ambiguous owner is insufficient: both remain recovery-required and fenced. (c) Exact Q rolled back: prove prior/restored actor closure and, if intended running, exact restored persistent COMMIT; A refused, B succeeded reconciliation. Without that proof retain recovery-required. (d) Q committed, intended stopped and every old/candidate scope closed: A succeeded stopped and B succeeded reconciliation; do not start. (e) Q committed, intended running and live exact COMMITTED supervisor proven: idempotently recover the same acknowledgement; A succeeded running and B succeeded reconciliation, no spawn. (f) Q committed but creator death closed an uncommitted candidate: preserve selected authenticated candidate and running intent, observedDaemon stopped only on complete closure/source consistency proof; A and B terminal recovery-required, never succeeded-running. With all prior/candidate/controller scopes closed, retire only the physical mutation/store-owner fence, retain pins/intent/history and allow a NEW explicit start C under current target trust/grant. C creates its own Q and acknowledgement; do not rerun A/update, alter committed source decision, or claim B restored running. Any uncertain closure/authority keeps the fence and C is refused. (g) COMMIT succeeded but ledger acknowledgement lost is case(e) only with exact native proof, otherwise recovery-required. A already final stays immutable; B records later reconciliation separately. Unknown prior intent is omitted in outcomes rather than guessed. Explicit stop may establish a new desired-stopped intent through its own admitted operation after safe closure. Status always separates selected release, desired intent and observed owner. Routine update must refuse unresolved intended-running/observed-stopped divergence, not inherit source wasRunning=false and silently discard intent; explicit recover/start/stop decides it. The same classification applies to the new managed lane's corresponding terminal/COMMIT window.",
+        "callSites": [
+          "src/daemon/source-update-transaction.ts",
+          "src/daemon/source-transaction-host.ts",
+          "src/shared/source-actor-client.ts",
+          "src/native/source-actor/main.c"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc6",
+        "role": "implements",
+        "howDetails": "Implement the exact approved HLD r4 sc6 within this Story; details below specify its producer behavior. No sibling contract or implementation is adopted."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc1 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc2",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc2 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc3",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc3 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc4 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Consume the exact approved HLD r4 sc5 without redefining its owner. Role/mode admission, context snapshots, scopes, wire/status/query and grant policy remain those of the owning Story; do not infer implementation from its draft."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Native environment or required capability is unavailable",
+          "detection": "S1 live observation/policy, required native probe or exact case inventory reports unavailable/failed/mismatched context.",
+          "response": "Refuse the affected operation, preserve state/evidence and report unavailable. Do not switch distro/user/runtime or count skipped native cases as passed.",
+          "userImpact": "The selected environment needs explicit repair/qualification; unrelated work and data stay intact.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Artifact, lane, target, trust floor or compatibility proof is invalid",
+          "detection": "Existing source/Linux manifest/channel/signature/archive/runtime/native/ordered-format verification or lane-owner binding fails.",
+          "response": "Refuse before hooks/candidate execution/cutover. Keep prior release/data/intent and do not borrow Darwin or ambient runtime authority.",
+          "userImpact": "Wrong or stale releases cannot activate.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Concurrent mutation or interrupted publication is observed",
+          "detection": "Linux mutation/run-file guard, operation-input digest, active journal or fsync/rename/read-back state conflicts or is uncertain.",
+          "response": "Return refused or recovery-required with same operation/journal reference; inspect before retry, preserve pins and fences.",
+          "userImpact": "No second store owner or duplicate install/update effects.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Original/candidate/descendant exit or readiness is unproved",
+          "detection": "Retained S2 actor handles, child proof, peer readiness or source transaction step checks fail.",
+          "response": "Keep unresolved ownership and prohibit store grant/selector completion; safe rollback only after exact closure and current compatibility proof.",
+          "userImpact": "No rollback into incompatible live stores or false success.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Reply is lost or differs from durable Linux outcome",
+          "detection": "Host sc4 requestWritten or close status is uncertain; outcome id/input/context/revision/content does not match owner journal.",
+          "response": "Inspect the durable outcome through verified current owner; never accept exit0/raw stdout as authority or replay a mutation.",
+          "userImpact": "User sees the actual result/recovery requirement.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Uninstall path or retained state is not exclusively owned",
+          "detection": "Opened path identity/lane/install checks, active actors/claims or unknown descendants prevent exact owned retirement.",
+          "response": "Refuse/retain state; never rm stateRoot, purge user data, remove VHDX/distribution or kill unrelated work.",
+          "userImpact": "Uninstall preserves repositories, stores, credentials and recovery evidence.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Status cannot positively prove absence or daemon state",
+          "detection": "Fixed namespace/anchor/journal/retained actor/peer checks are denied, partial, changed or unresolved.",
+          "response": "Return typed unavailable/recovery-required with declared diagnostic and original operation where known, not observed absent/stopped. Preserve state and ask explicit recovery through authenticated owner.",
+          "userImpact": "IDE setup/start cannot run based on false absence or intent alone.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Historical outcome or commit proof cannot be reconciled",
+          "detection": "Operation UUID/input/origin/history, fsync read-back or native persistent COMMIT receipt is missing/mismatched.",
+          "response": "Retain pending/tombstone/fence and return exact inspection/recovery result; retryPermitted is false for missing/unknown results. No mutation replay or fabricated runningIntent.",
+          "userImpact": "Completed effects are not repeated and uncertain ownership remains visible.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Source decision/side ledger/native acknowledgement disagree after interruption",
+          "detection": "Read exact A→Q join, source generation/head/active state, captured controller closure, S2 COMMIT and closure receipts under ordered guards.",
+          "response": "Apply the explicit recovery matrix. Never join an older matching command or infer running from settled. B records recoveryOf before effects, preserves final A history and refuses unresolved authority. Proved-closed uncommitted candidate leaves A/B recovery-required and allows only new explicit start after fence retirement.",
+          "userImpact": "Historical lookup remains truthful and no update is replayed to repair an uncertain reply.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Control command inputs",
+          "expected": "Use exact HLD r4 WslControlRequestV1/ResponseV1 and strict tagged semantic validation. Selection allows status only; all mutations require S1 enrollment; status and inspect-operation are distinct read-only schemas/results. Validate requestId separately from operation id/input/origin generation and preserve source journal V1."
+        },
+        {
+          "input": "Update while previously stopped",
+          "expected": "Verify/stage/publish outcome but retain stopped intent; do not start for readiness as an unintended service."
+        },
+        {
+          "input": "Repeated same operation ID",
+          "expected": "Same command/input digest joins recorded outcome; different input refuses."
+        },
+        {
+          "input": "Source-to-bundle or bundle-to-source request",
+          "expected": "Only explicit independently qualified Linux owner handoff may adopt; otherwise lane-switch-unsupported, without a second selector."
+        },
+        {
+          "input": "Qualification-only build/key",
+          "expected": "Actual guarded packaged install/application workloads are allowed only in the signed qualification installation/fixture namespace. No public activation, production anchor, user stores or production key authority is borrowed."
+        },
+        {
+          "input": "Old mutation response lost, then newer mutation completes",
+          "expected": "Inspect original id/input/origin generation from retained ledger/tombstone; never substitute last outcome or permit retry from not-recorded/unavailable."
+        },
+        {
+          "input": "Host closes after successful running start/update",
+          "expected": "Request actor closure and persistent COMMIT are distinct. Retain running daemon supervisor; status stays observed running with running intent until explicit stop."
+        },
+        {
+          "input": "Recover B after source committed but creator death closes candidate before COMMIT",
+          "expected": "A/B recovery-required; selected candidate retained; intended running / observed stopped on exact closure. No automatic restart. Physical fence retires only on complete proof; new explicit start C has new id/Q/grant and may restore running."
+        },
+        {
+          "input": "Recover B retried after later operation C",
+          "expected": "Return exact historical B, linked to original A/Q; inspect A and C separately. Never target C or rewrite A. Caller can compute B input digest without knowing derived A."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "The daemon owns stores; existing IPC methods/payloads and human workflow approval semantics remain authoritative.",
+          "source": "c1"
+        },
+        {
+          "text": "Only the Story's approved HLD contracts are implemented; sibling designs and native support remain separate gates.",
+          "source": "c2"
+        },
+        {
+          "text": "Existing Linux source journal, retained actor/store grant and ordered compatibility/trust floors remain authoritative; Darwin managed controller stays Darwin-specific.",
+          "source": "c3"
+        },
+        {
+          "text": "Apply approved HLD r4 role/mode/scoped ownership and shared schema boundaries. Installer control is not application authority; lifecycle completion is not published delivery. Native evidence remains unverified and no WSL destructive cleanup is enabled.",
+          "source": "c90"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing node:test + node:assert/strict *.test.ts and the owned npm test coordinator under Node22.22.1+ within22.x. Native cases run in the actual Windows VM/WSL context, with backend/pressure/interruption fixtures on the WSL Linux filesystem; missing access/cases are unavailable, never pass.",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Strict command/input digest/lane/context schemas, idempotency and no arbitrary exec fields.",
+          "subjects": [
+            "contract: WSL control inputs and durable outcomes bind one operation"
+          ],
+          "fixturesNeeded": [
+            "Golden source/bundle/control cases; duplicate operation ID with changed input; unknown version and requestWritten outcomes."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove one lane owner, authenticated artifact before hooks, durable startup grant/readiness and no Darwin/ambient fallback.",
+          "subjects": [
+            "integration: WSL source and bundle controllers share exclusive installation admission"
+          ],
+          "fixturesNeeded": [
+            "Isolated signed source/Linux bundle fixtures with separate qualification/production keys and actual run-file/store-open sentinels."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Inject every durable cutover/actor/publication boundary for running/stopped, concurrent, prior/candidate and unknown outcomes.",
+          "subjects": [
+            "integration: WSL update rollback and recovery preserve state and intent"
+          ],
+          "fixturesNeeded": [
+            "Real private journals/fsync/rename failures; retained compatible/incompatible release pairs, actual S2 child closure and output hashes."
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Actual install/start/status/stop/restart/update/retained rollback/recover/uninstall in both delivered lanes.",
+          "subjects": [
+            "live: Windows WSL source and managed delivery lifecycle matrix"
+          ],
+          "fixturesNeeded": [
+            "Exact native WSL environment, authenticated owned runtimes/artifacts, clean isolated source/bundle installs, independent stores/data/unrelated-work witnesses."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Test path substitution, unresolved actors/claims and data preservation with no distro/VHDX/global shutdown.",
+          "subjects": [
+            "integration: WSL uninstall retires only owned application content"
+          ],
+          "fixturesNeeded": [
+            "Disposable installation plus user repo/store/config/evidence and unrelated process sentinel; assert exact owned retirement only."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Run current runtime/selector/source transaction/bundle signature/rollback floor/writable-format regressions.",
+          "subjects": [
+            "integration: WSL delivery preserves existing Linux and macOS trust and recovery"
+          ],
+          "fixturesNeeded": [
+            "Existing source/managed platform evidence with affected native semantics actually tested and WSL trust isolation explicit."
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Verify exact producer/Node/JVM tagged schemas, not boolean installed projections.",
+          "subjects": [
+            "contract: WSL status and historical inspection cross-decode truthful states"
+          ],
+          "fixturesNeeded": [
+            "Independent absent/present-running/present-stopped/unavailable/recovery and pending/completed/not-recorded/mismatch vectors; wrong context, omitted unknown intent, diagnostic codes and stale result correlation."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove durable dedup/inspection retention and no replay under missing/mismatched receipts.",
+          "subjects": [
+            "integration: WSL operation lookup survives later mutation restart and uninstall"
+          ],
+          "fixturesNeeded": [
+            "Source and managed controllers with two accepted operations; lost first reply, restart, default uninstall, retained tombstone/capacity limit and independent effect counter.",
+            "Same id/different digest/origin, publication/COMMIT fault boundaries; no direct host store access."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove source settle bridge and new managed path keep running daemon after request EOF while stopped intent never starts.",
+          "subjects": [
+            "integration: WSL running ownership commits before control success"
+          ],
+          "fixturesNeeded": [
+            "Actual retained native scope/COMMIT fixture, current source journal V1 serializer and separate ledger; inject crashes around existing source outcome, settle/COMMIT, sc6 outcome and reply."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove exact A.step→Q and capacity/lock ordering for update and lifecycle; older same-command outcome cannot correlate.",
+          "subjects": [
+            "integration: WSL source admission durably joins caller operation before effects"
+          ],
+          "fixturesNeeded": [
+            "Crash A reservation before Q; Q reserved before callback; callback before/after fsync; failed callback before prepare; capture unique controller and baseline.",
+            "Assert matrix(a)/(b), no effects before join, no ledger→source lock upgrade, explicit recovery association and ambiguous orphan fence; include bounded uninstall multi-step."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "B captures sole unresolved A once, records own result, and preserves final history without retarget/replay.",
+          "subjects": [
+            "integration: WSL recovery preserves original and recovery operation identities"
+          ],
+          "fixturesNeeded": [
+            "Lost reply, later mutation, repeated B and new B; A id reused with recover must refuse; semantic digest excludes derived target.",
+            "Live/unknown controller refuses; Q rolled-back restored-running requires exact restored COMMIT; Q committed stopped stays stopped; inspect A/B independently."
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove all COMMIT-window classifications and allowed next action for source and managed lanes.",
+          "subjects": [
+            "integration: WSL committed source without native owner requires explicit fresh start"
+          ],
+          "fixturesNeeded": [
+            "Q committed before native COMMIT, creator death and complete closure => A/B recovery-required, selected unchanged, intended running/observed stopped, no auto spawn.",
+            "Unknown closure retains fence and refuses C. Complete closure/source consistency retires physical fence only; new explicit C/start gets new Q and current grant.",
+            "Native COMMIT success/lost ack => same exact owner receipt, A succeeded-running/B reconciled, zero duplicate spawn. Routine update cannot silently adopt stopped observation as desired intent."
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "contract: WSL control inputs and durable outcomes bind one operation",
+            "integration: WSL source and bundle controllers share exclusive installation admission",
+            "live: Windows WSL source and managed delivery lifecycle matrix",
+            "contract: WSL status and historical inspection cross-decode truthful states",
+            "integration: WSL operation lookup survives later mutation restart and uninstall",
+            "integration: WSL running ownership commits before control success",
+            "integration: WSL source admission durably joins caller operation before effects"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "integration: WSL update rollback and recovery preserve state and intent",
+            "live: Windows WSL source and managed delivery lifecycle matrix",
+            "integration: WSL operation lookup survives later mutation restart and uninstall",
+            "integration: WSL running ownership commits before control success",
+            "integration: WSL source admission durably joins caller operation before effects",
+            "integration: WSL recovery preserves original and recovery operation identities",
+            "integration: WSL committed source without native owner requires explicit fresh start"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "contract: WSL control inputs and durable outcomes bind one operation",
+            "integration: WSL update rollback and recovery preserve state and intent",
+            "live: Windows WSL source and managed delivery lifecycle matrix",
+            "contract: WSL status and historical inspection cross-decode truthful states",
+            "integration: WSL operation lookup survives later mutation restart and uninstall",
+            "integration: WSL running ownership commits before control success",
+            "integration: WSL source admission durably joins caller operation before effects",
+            "integration: WSL recovery preserves original and recovery operation identities",
+            "integration: WSL committed source without native owner requires explicit fresh start"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "integration: WSL source and bundle controllers share exclusive installation admission",
+            "live: Windows WSL source and managed delivery lifecycle matrix",
+            "integration: WSL delivery preserves existing Linux and macOS trust and recovery",
+            "contract: WSL status and historical inspection cross-decode truthful states",
+            "integration: WSL source admission durably joins caller operation before effects",
+            "integration: WSL committed source without native owner requires explicit fresh start"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "live: Windows WSL source and managed delivery lifecycle matrix",
+            "integration: WSL uninstall retires only owned application content",
+            "integration: WSL operation lookup survives later mutation restart and uninstall",
+            "integration: WSL recovery preserves original and recovery operation identities"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "integration: WSL delivery preserves existing Linux and macOS trust and recovery",
+            "integration: WSL running ownership commits before control success",
+            "integration: WSL committed source without native owner requires explicit fresh start"
+          ]
+        }
+      ]
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Lane-bound Linux controller routing",
+        "oneLineSummary": "Bind each installation to one authenticated Linux source or managed-lane owner; Windows profiles route only.",
+        "approach": "Reuse existing Linux source journal/controller and qualification floors for source delivery. Implement the Linux managed bundle owner adapter only where the current bundle tooling is Darwin-specific, preserving exact Linux manifest/trust/runtime checks. A private immutable lane binding prevents dual selector ownership; cross-lane replacement requires an explicitly qualified owner handoff or refuses. Apply all exact approved HLD r4 contracts: independent non-daemon control, isolated actual candidate execution, typed historical status/inspection, persistent-owner commit, shared wire/errors and receipt-gated delivery as relevant to this Story. No implementation or native pass is implied.",
+        "pros": [
+          "Reuses existing source recovery and keeps Windows metadata out of release selection.",
+          "Explicitly covers missing Linux managed activation without reusing macOS launchctl."
+        ],
+        "cons": [
+          "Both delivered lanes need their own native installation/recovery evidence; lane switches remain refused unless independently qualified."
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "New unified WSL delivery journal",
+        "oneLineSummary": "Represent source and bundle variants in a new WSL-specific Linux journal while preserving current controllers as engines.",
+        "approach": "Keep sc6 and sole Linux authority, but create a versioned WSL journal that owns tagged source/bundle selection and delegates platform effects to existing source and new Linux bundle adapters. Existing owners must hand off under run-file exclusion before adoption.",
+        "pros": [
+          "One journal vocabulary for new WSL installs."
+        ],
+        "cons": [
+          "Introduces new authoritative journal/state migration and duplicates current source selection.",
+          "Broader compatibility surface than required."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "A unified tagged selector journal adds owner-adoption/format compatibility work. Choose existing source journal V1 plus distinct managed adapter and a narrow additional operation history ledger, preserving current source recovery semantics and one owner."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "wsl-s5-r2fix-recovery-flow",
+      "narrative": "Exact durable caller A→source Q association precedes effects. Recovery B captures A once; committed source state is separate from persistent native COMMIT. Closed uncommitted candidates require explicit new start C, while historical A/B remain immutable.",
+      "participants": [
+        {
+          "id": "host",
+          "label": "Admitted host control",
+          "description": "Uses exact S3 framing and S5 tagged payloads; no raw journal/DB reads."
+        },
+        {
+          "id": "selection",
+          "label": "S1 enrollment / bootstrap",
+          "description": "Separate explicit enrollment and fixed independently authenticated executor."
+        },
+        {
+          "id": "control",
+          "label": "S5 lane-bound handler",
+          "description": "Owns current status/intent and new managed adapter, not a second host selector."
+        },
+        {
+          "id": "ledger",
+          "label": "S5 retained operation ledger",
+          "description": "Reserves UUID/input/origin before effects and keeps results/tombstones across later work/uninstall."
+        },
+        {
+          "id": "supervisor",
+          "label": "S2 retained transaction / installation",
+          "description": "Commits actual Linux persistent owner and scope-specific closure."
+        },
+        {
+          "id": "daemon",
+          "label": "Linux daemon",
+          "description": "Exact application/grant/peer and exclusive store owner."
+        },
+        {
+          "id": "source",
+          "label": "LinuxSourceTransaction Q",
+          "description": "Existing source V1 journal and admitted callback; lifecycle forwarding is a proposed private adapter change."
+        }
+      ],
+      "messages": [
+        {
+          "from": "host",
+          "to": "control",
+          "label": "Read verified selection/enrolled status without daemon",
+          "description": "Absent is positive intended-namespace observation; unknown/partial/denied state is recovery/unavailable.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "selection",
+          "label": "If absent and consented, explicitly enroll",
+          "description": "Reserve empty private anchor before S5 mutation; no automatic adoption.",
+          "kind": "call"
+        },
+        {
+          "from": "host",
+          "to": "control",
+          "label": "Bound mutation id, semantic input and request id",
+          "description": "Installer control does not substitute for target application qualification/activation grant.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "ledger",
+          "label": "Fsync reserved id / digest / origin generation",
+          "description": "Same identity joins; differing input/context refuses before effects; capacity exhaustion refuses.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "source",
+          "label": "Enter source guard after reserving A; reserve Q",
+          "description": "Installation gate→source guard→short ledger lock; no ledger lock while awaiting source.",
+          "kind": "call"
+        },
+        {
+          "from": "source",
+          "to": "ledger",
+          "label": "admitted(Q): fsync A.step to Q before prepare",
+          "description": "Lifecycle forwards optional callback; failure prevents effects; source V1 unchanged.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "supervisor",
+          "label": "Stage verified bytes; drain/capture exact owners",
+          "description": "Keep source/managed lanes, compatibility floors and prior running/stopped intent.",
+          "kind": "call"
+        },
+        {
+          "from": "supervisor",
+          "to": "daemon",
+          "label": "Grant startup only for intended running state",
+          "description": "Capture durable actor before grant. Stopped update verifies without unintended start.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "daemon",
+          "label": "If running, verify actual retained readiness peer",
+          "description": "Missing socket/exit0 is not readiness or owner proof.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "supervisor",
+          "label": "Join pending intent and persistent COMMIT",
+          "description": "Source wrapper waits existing settle/COMMIT; managed lane delivers equivalent proof.",
+          "kind": "call"
+        },
+        {
+          "from": "supervisor",
+          "to": "control",
+          "label": "Committed persistent owner plus request/transaction closure",
+          "description": "actorClosure does not falsely claim the running daemon has exited.",
+          "kind": "return"
+        },
+        {
+          "from": "control",
+          "to": "ledger",
+          "label": "Publish exact terminal sc6 outcome and read back",
+          "description": "No successful running reply before commit; unknown intent omitted on refusal/recovery.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "host",
+          "label": "Reply, or retain possibly-written uncertainty",
+          "description": "Normal host EOF closes request scope, not committed installation daemon.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "control",
+          "label": "Later inspect original operation through current binding",
+          "description": "Fresh requestId with target id/input/origin; works after another mutation/restart/default uninstall.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "ledger",
+          "label": "Read retained record/tombstone, not current last outcome",
+          "description": "Validate current installation history; no reacquisition of old peer/lease.",
+          "kind": "call"
+        },
+        {
+          "from": "ledger",
+          "to": "host",
+          "label": "Completed/pending/not-recorded/unavailable/mismatch",
+          "description": "Missing/uncertain result never permits automatic replay.",
+          "kind": "return"
+        },
+        {
+          "from": "host",
+          "to": "control",
+          "label": "Recover B captures sole unresolved A and Q",
+          "description": "Only after exact controller death/transaction closure; B digest is caller semantic input, derived target separately hashed.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "ledger",
+          "label": "Reconcile exact source and native receipts; preserve A/B",
+          "description": "Live COMMIT rejoins same owner. Closed uncommitted candidate keeps intent running/observed stopped and recovery-required; only new explicit start C after complete closure, never replay A.",
+          "kind": "call"
+        },
+        {
+          "from": "control",
+          "to": "host",
+          "label": "Return separate recovery B outcome, not an inspection replay",
+          "description": "A/B history stays distinct. Closed uncommitted candidate requires explicit new start C after exact fence retirement.",
+          "kind": "return"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "convention",
+      "ref": "AGENTS.md"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/source-update-transaction.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/source-transaction-host.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/shared/source-installation.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/shared/source-routing.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/shared/owned-node-runtime.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "scripts/install-daemon-bundle.mjs"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "scripts/linux-daemon-qualification.mjs"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/shared/managed-release-trust.ts"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/shared/managed-daemon-installation.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "analyze-bundle",
+      "ref": "Design-all-first s5 analyzer discovery",
+      "quotedText": "S4/S5 analyzer profiles LinuxSourceTransaction/SourceTransactionHost and source-routing;4 inferred runSourceControl callers cover CLI start/stop/restart/update. Current source confirms retained actor shutdown plus childrenClosed, startup grant after durable actor record, active transaction fences and ordered writable-format compatibility. Source runtime selection and Darwin managed-daemon selector are distinct owners. Signed Linux qualification is only partial reuse and currently rejects WSL as native/full-system-vm; explicit WSL proof and qualified Linux delivery integration are required. No host profile becomes a second selector and no unsupported bundle lane can return success."
+    },
+    {
+      "id": "c13",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/evidence/design-self-check-2026-12-06.json"
+    },
+    {
+      "id": "c14",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DEF.md"
+    },
+    {
+      "id": "c15",
+      "kind": "doc",
+      "ref": "docs/testing.md"
+    },
+    {
+      "id": "c90",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md"
+    },
+    {
+      "id": "c91",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/DESIGN-CORRECTIONS.md"
+    },
+    {
+      "id": "c92",
+      "kind": "analyze-bundle",
+      "ref": "s1"
+    },
+    {
+      "id": "c118",
+      "kind": "code",
+      "ref": "src/shared/source-actor-client.ts"
+    },
+    {
+      "id": "c119",
+      "kind": "code",
+      "ref": "src/shared/ipc-client.ts"
+    },
+    {
+      "id": "c120",
+      "kind": "code",
+      "ref": "vscode-plugin/src/daemon/controller.ts"
+    },
+    {
+      "id": "c121",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+    },
+    {
+      "id": "c122",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/lifecycle/DaemonLifecycleService.kt"
+    },
+    {
+      "id": "c123",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    },
+    {
+      "id": "c124",
+      "kind": "code",
+      "ref": "src/native/source-actor/main.c"
+    },
+    {
+      "id": "c125",
+      "kind": "code",
+      "ref": "src/bin/insrc-source-control.ts"
+    },
+    {
+      "id": "c126",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/store.ts"
+    },
+    {
+      "id": "c127",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts"
+    },
+    {
+      "id": "c128",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/write-authority.ts"
+    },
+    {
+      "id": "c129",
+      "kind": "code",
+      "ref": "src/daemon/threads/artifact-write-authority.ts"
+    },
+    {
+      "id": "c130",
+      "kind": "code",
+      "ref": "src/daemon/lifecycle-registry.ts"
+    },
+    {
+      "id": "c131",
+      "kind": "code",
+      "ref": "scripts/linux-daemon-signing-ledger.mjs"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "records": [
+    {
+      "id": "STORY-b96c401021db48d8-s1",
+      "status": "draft",
+      "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3"
+    },
+    {
+      "id": "LLD-b96c401021db48d8-s1",
+      "status": "approved",
+      "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219"
+    },
+    {
+      "id": "PLAN-b96c401021db48d8-s1",
+      "status": "approved",
+      "contentHash": "bd90972452c637d31062e57c90fd3270b6bad42e5e324e66256c79e492cca262"
+    },
+    {
+      "id": "BUILD-b96c401021db48d8-s1",
+      "status": "draft",
+      "contentHash": "c0226976159db7d98614f30d4959ef2be8d2b7ddceee44da85b3f59edd650102"
+    },
+    {
+      "id": "TASKS-b96c401021db48d8-s1",
+      "status": "draft",
+      "contentHash": "95c9b15f468b7e0692c1398c55173c1310b567764a527f49b08b395c9c66cc4c"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t1",
+      "status": "draft",
+      "contentHash": "a04924ce8cd3415733556660bf4d4f8c4590fb904ad68b0743fd0cc92104ec9f"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t2",
+      "status": "draft",
+      "contentHash": "bfb7a9af5557be87fa897a84bee5ea0986f38297c24258d70468b0d1224eb810"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t3",
+      "status": "draft",
+      "contentHash": "2ba171b954dd3e287fba735b494456e803abe317628ff3fbaeec3df5dbe6781c"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t4",
+      "status": "draft",
+      "contentHash": "d69d3f69087dba8d9641043bf3a416786024a8b1a2860b00bd08c7ec678a69e9"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t5",
+      "status": "draft",
+      "contentHash": "0e7f765cef2ed226a833aec9eaed9d56034f453e2efd83d2bb9b6283757ca65d"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t6",
+      "status": "draft",
+      "contentHash": "67cc324791c8ac9f7fa0f0b11f2602a1897a1805088b57a9403b1f27510ccedf"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t7",
+      "status": "draft",
+      "contentHash": "e60c5a8dec639d4cf2930e2f5ab9b075d9c30487a1fb02eb4e8ef8047e290212"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t8",
+      "status": "draft",
+      "contentHash": "427a7905fba0e60bedd946fc0f6124f7ccf0badd5f43bccefb63187cd4c861be"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t9",
+      "status": "draft",
+      "contentHash": "5790aa146b61c208c8de5e43a52598c63319451425016873a06ddd7906dcb8a3"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t10",
+      "status": "draft",
+      "contentHash": "d996f3e0d43e5d2c4b21bc0fed666a56e24f8c07cb3872dc6881c7a493fa46df"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t11",
+      "status": "draft",
+      "contentHash": "7e40d1e4260cfa5d9ad920e3bbfcb22ece883e770bdd10c4b90873f45bf3f774"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t12",
+      "status": "draft",
+      "contentHash": "5404507b5f5f0cced90d7c4f2ccb4f7b6dd8cd0ea06893c8461f55935cec2b59"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t13",
+      "status": "draft",
+      "contentHash": "3a0cdf13a9882e45c44186746c88f25fe6fa579f42c31601d28a6c4d72b804c6"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t14",
+      "status": "draft",
+      "contentHash": "f4822a442628727953d246f584776f19161574e917efe8de49ce1ca0ed4ea339"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t15",
+      "status": "draft",
+      "contentHash": "8bb1577a6f5c21ce41594217c3d856bf2cb724cc4b75b4b3dd737ead014c389c"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t16",
+      "status": "draft",
+      "contentHash": "39285e4af9d0f13da3dd8868931737f7d2335e5444bd078eff450ac1e2281bd5"
+    },
+    {
+      "id": "TASK-b96c401021db48d8-s1-t17",
+      "status": "draft",
+      "contentHash": "2285798f027b8cddc81e5772cdaa9fda58e1454e3b430efc3d2453dc3472932b"
+    },
+    {
+      "id": "TESTS-b96c401021db48d8-s1",
+      "status": "draft",
+      "contentHash": "714d0bce5f078a4a5e83c9d44e1b37824e7edcc6c265b64fc8e78387d0f2e1c3"
+    }
+  ],
+  "sourceCommit": "9089d3f749718ed89f22136f9e9523e4bf2b7f56",
+  "onlyT1Implemented": true,
+  "buildApprovalNotRepeated": true
+}

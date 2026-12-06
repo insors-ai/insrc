@@ -1,0 +1,90 @@
+{
+  "next": "done",
+  "passed": true,
+  "verdict": {
+    "taskId": "t1",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Every owned HLD r4 sc1/sc2 declaration matches approved S1 LLD r2 exactly; selection has no invented installation identity, and enrollment is separate from application installation.",
+        "satisfied": true,
+        "evidence": "The ten data contracts in the four shared type modules match HLD §5.1–5.2 and S1 LLD §2 field-for-field, including role unions and grant domains. Selection excludes installationId/stateRoot; binding adds them. Enrollment intent remains separate, with enrollment execution explicitly assigned to later task t8. Existing APIs are untouched."
+      },
+      {
+        "check": "Bound UTF-8 input to 64 KiB, reject duplicate/unknown keys, unsafe integers, invalid Unicode, versions and malformed identifiers; preserve structured refusal and unavailable rather than unknown-as-absent.",
+        "satisfied": true,
+        "evidence": "wsl-codec.ts enforces 65,536 bytes, fatal UTF-8 decoding, Unicode scalar validation, decoded duplicate-key detection and lexical safe-integer checks before schema validation. Closed schemas enforce required fields, versions, identifiers and role branches without coercion or defaults. WslCodecError retains typed refusal reasons; unavailable and actorsClosed:false survive decoding. Tests exercise these boundaries, including escaped duplicate keys, rounding hazards and exact size limits; the daemon reports all eight tests passed."
+      },
+      {
+        "check": "Independent positive/negative golden fixtures document schema versions and require no VM; generated declarations are not qualification evidence.",
+        "satisfied": true,
+        "evidence": "wsl-v1.vectors.json contains literal positive contracts, explicit valid/invalid schema cases and lexical rejection expectations, independent of decoder output. Fixtures identify version 1; the schema declares draft-07 and urn:insrc:wsl:v1. Tests consume these expectations and independently check SID boundaries with BigInt. README and fixture descriptions explicitly distinguish synthetic data from signature or qualification proof. Tests require no VM."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "All acceptance checks are supported by repository evidence; commit 9089d3f74 adds only the nine task-specific contract, asset and test files, and daemon typecheck/tests passed.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 10293,
+        "outputTail": ""
+      },
+      "namedTests": [
+        {
+          "name": "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority",
+          "level": "unit",
+          "source": "mapping",
+          "cases": [
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 shared schema corpus agrees with the decoder for SID and string boundaries",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 SID decimal range alternatives cover every boundary without normalization",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 golden contracts preserve exact fields, role branches and unavailable observations",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 rejects missing, unknown, nested and cross-role authority fields",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 refuses duplicate keys, invalid scalars and unsafe lexical numbers before rounding",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 validates identifier, path, version, number and primitive boundaries without coercion",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 enforces fatal UTF-8, Unicode scalars, byte-size and nesting limits",
+              "result": "pass"
+            },
+            {
+              "file": "src/shared/__tests__/wsl-codec.test.ts",
+              "title": "WSL V1 decoded values and schema are immutable data with bounded local failures",
+              "result": "pass"
+            }
+          ],
+          "files": []
+        }
+      ],
+      "testRecord": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    }
+  }
+}

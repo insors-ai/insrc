@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-06",
+  "kind": "author-critical-self-review",
+  "taskId": "TASK-b96c401021db48d8-s1-t1",
+  "sourceBaseline": "b255b46b3c18b8c091c609661a90114b84b10172",
+  "implementationFiles": [
+    {
+      "path": "src/assets/wsl/README.md",
+      "sha256": "1247e3e273f10aa8c8cd0d73211dcfedb9442e213d35ddb984c6eb386a15c628"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.schema.json",
+      "sha256": "f586cea491af44e82c28fa2ece836944cbfa5d6a674bc10696988bc9f6da8276"
+    },
+    {
+      "path": "src/assets/wsl/wsl-v1.vectors.json",
+      "sha256": "ab1eaa0c61d97b56ccd797b25d41cab183ec5620717508075c63feb4633593a6"
+    },
+    {
+      "path": "src/shared/__tests__/wsl-codec.test.ts",
+      "sha256": "48e82c1876d92e63b74bf0bfe6f3995a0c01213f655f19de7c9ca1383f4b3a92"
+    },
+    {
+      "path": "src/shared/wsl-codec.ts",
+      "sha256": "107c6fcce2e7759a791a6950d83b5899331c3551f034cece4e689d5098fbaf1e"
+    },
+    {
+      "path": "src/shared/wsl-enrollment.ts",
+      "sha256": "b6c86b0fe1397c3b037eac6be75ff6fa781ec59a54c01a7ad4d3a25619f82145"
+    },
+    {
+      "path": "src/shared/wsl-environment.ts",
+      "sha256": "1399b982bbdc90f9c721bc8edc59902cc0a1c6496d66ccca1ebce5db2f47ffda"
+    },
+    {
+      "path": "src/shared/wsl-evidence.ts",
+      "sha256": "da69d28f47b6c05a54562e8117555739d07432c359fa66d0ef06bff3e87c98ae"
+    },
+    {
+      "path": "src/shared/wsl-runtime-admission.ts",
+      "sha256": "f00caf0702b640dcd4f4f416f7044b7b4da44fdd8bf4b78a26acb78ca56dd100"
+    }
+  ],
+  "implementationUnchanged": true,
+  "alreadyLoggedBroadFailures": "explicitly excluded by user; no rerun or fixes",
+  "automatedReviews": "unavailable and not invoked",
+  "findings": [
+    {
+      "id": "T1-CR-01",
+      "severity": "MED",
+      "status": "confirmed",
+      "location": "src/assets/wsl/wsl-v1.schema.json:38",
+      "title": "SID numeric and canonical syntax validation is incomplete",
+      "sids": [
+        {
+          "sid": "S-1-5-4294967295",
+          "accepted": true
+        },
+        {
+          "sid": "S-1-5-4294967296",
+          "accepted": true
+        },
+        {
+          "sid": "S-1-281474976710656-1",
+          "accepted": true
+        },
+        {
+          "sid": "S-1-0005-0001",
+          "accepted": true
+        },
+        {
+          "sid": "S-1-0x000100000000-1",
+          "accepted": false,
+          "reason": "schema"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/f992ad60-0fe4-4b87-9fed-beb478836861",
+        "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dtyp/c92a27b1-c772-4fa7-a432-15df5f1b66a1"
+      ]
+    },
+    {
+      "id": "T1-CR-02",
+      "severity": "MED",
+      "status": "confirmed-engine-divergence; JVM unverified",
+      "location": "src/assets/wsl/wsl-v1.schema.json:31",
+      "title": "Portable strict string validation lacks an agreed cross-engine boundary corpus",
+      "pythonJsonschemaVersion": "4.19.2",
+      "cases": [
+        {
+          "schema": "WslSelectionV1",
+          "field": "profileId",
+          "value": "work-profile\n",
+          "expected": "refuse",
+          "nodeCodec": "refused: schema",
+          "pythonDraft7Accepted": true
+        },
+        {
+          "schema": "WslBindingV1",
+          "field": "installationId",
+          "value": "12345678-1234-4123-8123-123456789abc\n",
+          "expected": "refuse",
+          "nodeCodec": "refused: schema",
+          "pythonDraft7Accepted": true
+        },
+        {
+          "schema": "WslReleaseIdentityV1",
+          "field": "manifestDigest",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000\n",
+          "expected": "refuse",
+          "nodeCodec": "refused: schema",
+          "pythonDraft7Accepted": true
+        },
+        {
+          "schema": "WslBindingV1",
+          "field": "stateRoot",
+          "value": "/home/developer/.insrc/qualification-fixture\n",
+          "expected": "refuse",
+          "nodeCodec": "refused: schema",
+          "pythonDraft7Accepted": true
+        }
+      ],
+      "missingPortableNegativeCoverage": "shared lexicalRejections lacks schema field/type/expected-refusal vectors for trailing line terminators; Node-only negative field tests are not shipped"
+    }
+  ],
+  "checks": {
+    "compiledSourceMapMatchesSource": true,
+    "compiledSchemaAndVectorsMatchSource": true,
+    "dataDeclarationsMatchApprovedHld": 10,
+    "numericOracle": {
+      "cases": 2510,
+      "mismatches": [],
+      "method": "Independent Python fractions.Fraction parses exact decimal/scientific tokens; expected positive integer <=2^53-1. Deterministic seed 2961 and explicit boundary literals.",
+      "oracleInputSha256": "6c146ba0b0f1d01e0d06ab90b6c6f00f16dec05b2aa84bbb64af465d4dbb011d"
+    },
+    "priorFocusedTests": {
+      "passCount": 6,
+      "skipCount": 0,
+      "runId": "c83fe99d-fc88-4912-a810-92082a030ba7",
+      "reusedByExactFileHash": true
+    },
+    "currentProductionConsumers": "none found outside new modules/tests"
+  },
+  "nonFindings": {
+    "schemaRoot": "Definition catalog is not a validator by itself; decoder selects exact named ref. Clarify consumer documentation; not counted as a separate defect.",
+    "unicodeC1": "U+0085/line separators are Unicode scalars and valid POSIX filename data; not declared an authority bypass or separate finding.",
+    "numeric": "No mismatch in sampled exact-rational cases; not exhaustive proof.",
+    "trust": "Parsed payloads remain unverified data; no admission or signing implementation, production enablement or existing trust weakening."
+  },
+  "limitations": {
+    "jvm": "Java unavailable; no JVM behavior claim",
+    "nativeWindowsWsl": "not exercised; no native qualification",
+    "independentReviewer": "none; author self-review only",
+    "productFilesEdited": false,
+    "commit": false,
+    "push": false,
+    "buildValidation": false,
+    "approval": false
+  }
+}

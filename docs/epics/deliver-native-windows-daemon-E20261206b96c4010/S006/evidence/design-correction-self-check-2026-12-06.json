@@ -1,0 +1,166 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s6",
+    "id": "LLD-b96c401021db48d8-s6",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+    "revision": 4,
+    "contentHash": "86aaa3d659b2fdb338fe0de25ac080385a63f3cb5f96337f2363d4bcb4b53174",
+    "sha256": "c5d77068554e469ed79c838d68e6d7299fa9d82b414cfe37ba7c8059c59bf56a",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/ux-mock.html",
+        "kind": "ux-mock",
+        "sha256": "5ec54f4510f17c7c4ba36cff690916b9f1003f54b76ec5a316d2396a2d7cadfc"
+      },
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/component-dependency.html",
+        "kind": "diagram-mermaid",
+        "sha256": "6e7b66cc5b96921c89c97fae7a4e8672b7727331ab9c4aa92818e814a8d88f9c"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s6",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Positive absence is distinct from unavailable/mismatch/unqualified/recovery and old-generation callbacks.",
+      "subjects": [
+        "contract: VS Code WSL context states cannot trigger fallback setup"
+      ],
+      "fixturesNeeded": [
+        "Injected existing controller/paths/client seams, fake context/control outcomes and independent install-invocation sentinel."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Validate MCP JSON/TOML owned entry/argv/profile, declared path mapping, unary/stream/cancel and no duplicate approval.",
+      "subjects": [
+        "integration: terminal MCP and VS Code use one WSL location and owner"
+      ],
+      "fixturesNeeded": [
+        "Packaged wrapper/schema fixtures, unrelated host config, canonical repo/daemon method vectors and current approval/withheld payloads."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Actual VSIX install/selection/setup/registration/index/query/workflow/user approval and native terminal/MCP modes.",
+      "subjects": [
+        "live: packaged Windows terminal MCP and VS Code WSL journey"
+      ],
+      "fixturesNeeded": [
+        "Windows-native extension host and WSL remote extension host, isolated profiles, real packaged launchers, WSL backend fixtures and actual S1\u2013S5 evidence."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise reload/profile change/update/WSL loss and requests after possible write; preserve stale UI and inspect durable outcome.",
+      "subjects": [
+        "integration: VS Code WSL reconnect and disposal preserve uncertain outcomes"
+      ],
+      "fixturesNeeded": [
+        "Owned process/stream fixtures, mutation/approval counters and unresolved S2 receipt cases; no automatic replay."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Run current native controller/paths/writer/registration/runtime-boundary/package suites.",
+      "subjects": [
+        "integration: WSL client assets preserve native terminal MCP and VS Code behavior"
+      ],
+      "fixturesNeeded": [
+        "Actual package inventories and Linux/macOS runtime evidence where changed; deprecated IDE fork excluded."
+      ]
+    },
+    {
+      "level": "contract",
+      "purpose": "Cross-decode exact schemas and map setup/recovery truthfully.",
+      "subjects": [
+        "contract: VS Code consumes r4 status operation and failure vectors"
+      ],
+      "fixturesNeeded": [
+        "Independent Node/JVM shared vectors for observed absent versus unavailable/stopped, terminal-required, possible-write/pending/completed/not-recorded/mismatch and current-versus-origin generation."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove control works without daemon and disposal/reload cannot replay effects or kill committed daemon.",
+      "subjects": [
+        "integration: VS Code bootstrap setup and uncertain operations preserve ownership"
+      ],
+      "fixturesNeeded": [
+        "Authenticated no-socket status/enrollment/install fixture, new context consent, two operation results separated by reconnect/restart, and effect/daemon-survival sentinels."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-01",
+    "XR-02",
+    "XR-03",
+    "XR-04",
+    "XR-05",
+    "XR-06",
+    "XR-07"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s6",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/ux-mock.html",
+      "kind": "ux-mock",
+      "sha256": "5ec54f4510f17c7c4ba36cff690916b9f1003f54b76ec5a316d2396a2d7cadfc",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s6-ux-mock.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "b0dc5eff3a39dd1f0b033a0e506480f7129249a8acbf8b98ebfc1e928f13ad7f"
+    },
+    {
+      "storyId": "s6",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/component-dependency.html",
+      "kind": "diagram-mermaid",
+      "sha256": "6e7b66cc5b96921c89c97fae7a4e8672b7727331ab9c4aa92818e814a8d88f9c",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s6-component-dependency.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "d79b3d9e415a49314f1bcdbd1557c08e5ad789a52755b09b523ec49e71b04603"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

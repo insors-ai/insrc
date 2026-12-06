@@ -1,0 +1,30 @@
+# Windows daemon through WSL — design status
+
+**Latest disposition: t1 and t2 are implemented and registered validation passed; BUILD r2 is pending human approval.** Commit `142b25aa2` adds immutable execution subjects, stable physical-environment fingerprints and exact byte/link inventories. The focused owned run passed **17/17 tests, no skips**; independent Python checked six canonical hashes and four schema inputs. The registered t2 gate passed all three acceptance checks, clean typechecking and all five mapped tests. See [t2 self-check](evidence/s1-t2-self-check-2026-12-06.json) and [gate result](evidence/s1-t2-registered-gate-2026-12-06.json). **t3–t17 remain unimplemented.** No native Windows/WSL/JVM qualification or push is claimed.
+
+**Current gate block:** `insrc_present` returned `notPending` for both BUILD r2's exact id and its document path despite a draft head and passing validation. [Both attempts](evidence/s1-t2-presentation-block-2026-12-06.json) are retained. The AGENTS.md presentation gate requires stopping for user direction; no approval or override was attempted and t3–t17 have not started.
+
+S1 LLD r2 and PLAN r1 were explicitly reapproved after the [23-record recovery](evidence/s1-completion-recovery-2026-12-06.json); [reapproval results](evidence/s1-post-recovery-reapproval-2026-12-06.json) retain their exact content hashes. DEF r2, HLD r4 and the other seven LLD approvals are unchanged. The current [BUILD](S001/BUILD.md) covers validated t1 and t2 only; [TESTS](S001/TESTS.md) retains their named-case results. BUILD r2 requires fresh human approval. The earlier override approval and erroneous completion remain historical evidence.
+
+The earlier [t1 self-check](evidence/s1-t1-self-check-2026-12-06.json) and [critical self-review evidence](evidence/s1-t1-critical-self-review-2026-12-06.json) remain historical records, including the interrupted broad sweep. Current [fix evidence](evidence/s1-t1-review-fixes-2026-12-06.json) and [registered verdict](evidence/s1-t1-fixed-gate-2026-12-06.json) record **8/8 focused tests, no skips**, clean typechecking and agreement on all **158 shared schema cases** between Node/decoder and independent Python draft-07 validation. The old broad run is not relabeled as passing. Java/JVM and native Windows/WSL behavior remain unverified.
+
+The earlier [correction cross-review](CROSS-REVIEW-FOLLOWUP.md) recorded closure of the seven original gaps. The [second pass](CROSS-REVIEW-SECOND-PASS.md) identified three additional issues, now corrected. These are author reviews and closure checks, not independent signoff or native qualification.
+
+| Story | Artifact | Revision | Scope |
+| --- | --- | --- | --- |
+| S1 | [LLD-b96c401021db48d8-s1](S001/LLD.md) | 2 | Selection/enrollment, immutable subjects and signed admission roles |
+| S2 | [LLD-b96c401021db48d8-s2](S002/LLD.md) | 4 | Separate persistent COMMIT and exact closed-candidate recovery proof |
+| S3 | [LLD-b96c401021db48d8-s3](S003/LLD.md) | 2 | Shared gateway port, role/mode admission, complete wire and errors |
+| S4 | [LLD-b96c401021db48d8-s4](S004/LLD.md) | 2 | Guarded actual backend workload, Linux paths and cleanup refusal |
+| S5 | [LLD-b96c401021db48d8-s5](S005/LLD.md) | 5 | Durable operation/source/recovery mapping, crash outcomes and explicit next actions |
+| S6 | [LLD-b96c401021db48d8-s6](S006/LLD.md) | 4 | Terminal/MCP/VS Code consumers, setup/inspection/disposal and packaging |
+| S7 | [LLD-b96c401021db48d8-s7](S007/LLD.md) | 4 | JetBrains JVM consumers, setup/inspection/disposal and packaging |
+| S8 | [LLD-b96c401021db48d8-s8](S008/LLD.md) | 3 | Guarded receipt publication, historical proof, activation and truthful cleanup handoff |
+
+Current verification passes for canonical integrity, exact HLD anchors and owned API declarations, shared ownership/dependencies, scope and Markdown parity. All **31 acceptance criteria** map to **70 proposed proving-test titles**. The test titles are designs, not executed results. All **11 Story companions** were generated from structured sources. The three changed sequences were freshly rendered without parser errors and visually inspected; the other eight hashes remain unchanged from prior rendering/inspection, including both IDE selection mocks.
+
+The pre-approval correction evidence is [second-pass-corrections-2026-12-06.json](evidence/second-pass-corrections-2026-12-06.json); approval changed lifecycle metadata, with all reviewed content hashes preserved. Current approval/plan evidence is linked above. The [original review](CROSS-REVIEW.md), [shared-architecture correction map](DESIGN-CORRECTIONS.md), second-pass findings and earlier self-checks remain historical evidence against their recorded versions; they are not current native results.
+
+Native inventory/qualification remains unverified. Windows11 x64 / WSL2 / Ubuntu24.04 amd64 / Node22.22.1 is still a proposed profile, not observed support. No native build/test or packaged IDE journey ran during these design corrections. No production activation or destructive cleanup is enabled. T7 remains blocked pending governed reconciliation of its native-Windows/NTFS contract and its own deployment mutation qualification. Historical T6 evidence and managed-temp rangeBase `690ecf038b9ac81a8826e2327d29e5bfc6b4ba49` remain unchanged.
+
+The user-authorized recovery used the existing LifecycleService and retained the checksummed 133-file backup. No direct live lifecycle writes were made for t2. Code inspection identified the cascade trigger: `overrideReview` also waives Story task holds. A fresh normal approval replaces the prior override; a [read-only simulation](evidence/s1-t2-normal-approval-simulation-2026-12-06.json) using real current Task evidence confirms that t3–t17 hold Story completion. Request normal BUILD approval only, with no override; do not use a review override for partial-task approval. The underlying broad override behavior remains unchanged. The unrelated broad-suite failures remain excluded by user instruction. Later Story builds must repeat complete impact analysis; native capabilities remain unqualified until their actual cases run.

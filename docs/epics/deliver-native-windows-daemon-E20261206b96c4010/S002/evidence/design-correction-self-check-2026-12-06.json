@@ -1,0 +1,138 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s2",
+    "id": "LLD-b96c401021db48d8-s2",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+    "revision": 2,
+    "contentHash": "3c39afe48066b0ce223dae61b0a0aa81ad5985d43d89796bb25a5d3ec8f5c585",
+    "sha256": "b3b62ccbc0cc247de17f078d436a51332287bf822a207b9014266fb7e1380869",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 4,
+    "proposedTests": 7,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/sequence-diagram.html",
+        "kind": "diagram-mermaid",
+        "sha256": "c3f47b7faa24454080fd66b4d2aa1d4e410dd0128d5b938047c6a6c3b764415f"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s2",
+    "acceptanceCriteria": 4,
+    "proposedTests": 7,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "unit",
+      "purpose": "Context/boot/generation/role mismatch and serialized PID/reference replay fail before signaling.",
+      "subjects": [
+        "unit: WSL actor references cannot replace retained capabilities"
+      ],
+      "fixturesNeeded": [
+        "Strict sc1/sc2/sc3 vectors and a signal sentinel; no real unrelated process signals."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Retain original target across PID-file/socket replacement; concurrent start and startup grant cannot open stores twice.",
+      "subjects": [
+        "integration: WSL lifecycle preserves exact target and single store owner"
+      ],
+      "fixturesNeeded": [
+        "Existing daemon-process-client/source-actor/run-file fixtures and disposable actor/store-open sentinels."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise EOF/cancel/host loss and native supervisor death with detached/setsid descendants and incomplete closure.",
+      "subjects": [
+        "integration: WSL cancellation preserves unresolved descendant fences"
+      ],
+      "fixturesNeeded": [
+        "Owned subreaper fixture, durable before-fork tickets and independently confirmed child exits; no kill scans."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Actual WSL kernel verifies target retention, denied/missing capability, boot loss/recovery, descendants and unrelated work preservation.",
+      "subjects": [
+        "live: WSL native process authority and interruption matrix"
+      ],
+      "fixturesNeeded": [
+        "Recorded native baseline, isolated fixture users/context and unrelated process/distribution witnesses; explicit failure injections, logs and actual actor closure."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Run existing retained-handle, source actor, supervisor/shutdown and run-file regressions on affected platforms.",
+      "subjects": [
+        "integration: WSL lifecycle adapters preserve native Linux and Darwin guarantees"
+      ],
+      "fixturesNeeded": [
+        "Exact changed-helper/runtime fingerprints; real Darwin evidence for affected native semantics, not Linux substitute."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove normal session closure preserves persistent owner and rejects unknown handoff states.",
+      "subjects": [
+        "integration: WSL persistent daemon survives request EOF after exact commit"
+      ],
+      "fixturesNeeded": [
+        "Native retained root/transaction/installation scopes and independent unrelated-process witness.",
+        "Kill/cancel at capture, pending intent, startup/readiness, COMMIT request/ack/read-back, transaction close and request EOF; source and managed callers."
+      ]
+    },
+    {
+      "level": "contract",
+      "purpose": "Verify selection versus enrolled actor codec and scope-specific admission.",
+      "subjects": [
+        "contract: WSL bootstrap scopes need no fictitious installation authority"
+      ],
+      "fixturesNeeded": [
+        "Independent valid bootstrap scope with no installation id and negative daemon/store-grant attempts; forged/reused PID, wrong UID/boot/selection/digest vectors."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-01",
+    "XR-05"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s2",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "c3f47b7faa24454080fd66b4d2aa1d4e410dd0128d5b938047c6a6c3b764415f",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s2-sequence-diagram.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "faf22666c9ff60816cf22bd7cc369b03cec570c06ade25fa6b1952655c55f592"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

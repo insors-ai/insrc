@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6841b470-441b-4793-962c-a1eefa08b1dd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.503Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Gate direct CLI and MCP entry imports and source recovery bootstrap",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t12",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "f4822a442628727953d246f584776f19161574e917efe8de49ce1ca0ed4ea339",
+        "at": "2026-12-06T15:05:08.503Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.505Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Gate direct CLI and MCP entry imports and source recovery bootstrap",
+    "summary": "Integrate S1 admission into src/cli/index.tsx, src/bin/insrc-mcp.ts and relevant release/source recovery entry boundaries before logger/UI/session/native effects. Preserve dynamic imports, TTY/stdout semantics, public compiled entry paths and independent trusted installer/recovery access.",
+    "size": "M",
+    "order": 14,
+    "acceptanceChecks": [
+      "Direct compiled CLI/MCP and release-owned recovery paths refuse unqualified application execution before effects; bootstrap observe/enroll/verify remains usable without payload/socket.",
+      "Do not rely on sibling static import order. Use real execution/module-load sentinels for logger/session/UI/native/store imports and unchanged command wrapper/public paths.",
+      "Preserve TTY requirement, MCP stdout framing/log routing, native Linux/macOS sessions and independent source trust; no terminal/MCP registration, gateway or IDE integration from S3/S6/S7."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Direct CLI/MCP/recovery entry admission preserves TTY, stdio and no-daemon bootstrap"
+      }
+    ],
+    "planTaskId": "t14"
+  },
+  "citations": []
+}

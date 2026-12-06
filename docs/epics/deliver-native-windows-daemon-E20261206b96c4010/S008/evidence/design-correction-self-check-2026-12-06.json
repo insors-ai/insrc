@@ -1,0 +1,152 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s8",
+    "id": "LLD-b96c401021db48d8-s8",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/LLD.md",
+    "revision": 2,
+    "contentHash": "3e3cf143a877bc83faa91b205707db2e5dd76abad76382073f122f45597e12e0",
+    "sha256": "5554df89b59a5c618247efdd0d0094a9851068d29dfcd184b0cf9cb818177823",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/sequence-diagram.html",
+        "kind": "diagram-mermaid",
+        "sha256": "1a4b544d15157089aaa78bf9eb527d5bcc480794e017a67b0401f088f1de05dd"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s8",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Exact cases, hashes, environment/build/client subject, trust/approval revisions and closure cannot be forged/mixed.",
+      "subjects": [
+        "contract: WSL delivery index rejects incomplete or mixed-subject evidence"
+      ],
+      "fixturesNeeded": [
+        "Independent complete/incomplete/wrong-source/wrong-boot-policy/duplicate/skipped/revoked-key/stale-output evidence vectors."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Preview remains non-authorizing while S8/anyStory approval missing; immutable same-subject finalizer positive path uses isolated lifecycle fixtures.",
+      "subjects": [
+        "integration: WSL delivery finalization waits for every current human build approval"
+      ],
+      "fixturesNeeded": [
+        "Fixture-only approved records plus actual pending-record refusal, source-range/hash drift and uncertain publication tests; no real auto-approval."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Actual matched runtime/lifecycle/IPC/backend/provider/install/recovery/terminal/MCP/bothIDE/pressure/interruption suites.",
+      "subjects": [
+        "live: exact Windows WSL complete delivery and failure matrix"
+      ],
+      "fixturesNeeded": [
+        "Disposable native VM/WSL Linux filesystem fixtures, independent control/evidence, serial live providers and complete retained child/mount/image closure."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prior Linux/macOS release behaviors and production/evidence/qualification keys/floors remain independent.",
+      "subjects": [
+        "integration: WSL delivery preserves native compatibility and signing isolation"
+      ],
+      "fixturesNeeded": [
+        "Actual changed-platform suites and fingerprint-scoped unchanged historical records; never relabel WSL as full-system-vm/native."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "requires-governed-revision persists for old/mismatched approvals; approved revision references are checked and destructive flag remains literalfalse.",
+      "subjects": [
+        "integration: WSL cleanup handoff cannot satisfy unrevised NTFS task"
+      ],
+      "fixturesNeeded": [
+        "Exact current cleanup artifact/task/test/hash fixtures plus governed-revised approved fixtures; historical T6/rangeBase preserved."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Exercise actual approval/completion ordering and fail closed on publication uncertainty.",
+      "subjects": [
+        "integration: WSL delivery remains pending after workflow rollup until receipt publication"
+      ],
+      "fixturesNeeded": [
+        "Real lifecycle service/approval-path fixtures with current BUILD records and separate S8 ledger; inject finalizer/fsync/rename/read-back failure after roll-up.",
+        "Same-id/same-subject retry, same-id/different subject, changed/revoked/stale approval snapshot, no approval/signing keys in finalizer and no approved payload edits."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove full isolated packaged proof can support separately authorized activation without self-reference or mutation.",
+      "subjects": [
+        "integration: WSL production activation preserves measured candidate bytes"
+      ],
+      "fixturesNeeded": [
+        "Frozen complete source/bundle/VSIX/ZIP/launcher/schema/policy inventories and independent signature roles/floors; actual guard path fixture.",
+        "No-daemon setup, full candidate journeys, published versus preview receipt, same payload with external signature/grant, changed policy/env/output and qualification-key-on-production negatives."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-02",
+    "XR-04",
+    "XR-07"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s8",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S008/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "1a4b544d15157089aaa78bf9eb527d5bcc480794e017a67b0401f088f1de05dd",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s8-sequence-diagram.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "da9b483bc043142bd78f57cf5b25a31380e6471eb4b3303dcfa16548893bd4e0"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6",
+      "s7"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

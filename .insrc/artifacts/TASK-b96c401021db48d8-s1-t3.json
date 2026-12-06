@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-46daa047-97b3-457a-9dd6-bce5461eb673",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.469Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify distinct installer, isolated qualification and production authority",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "2ba171b954dd3e287fba735b494456e803abe317628ff3fbaeec3df5dbe6781c",
+        "at": "2026-12-06T15:05:08.470Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.471Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify distinct installer, isolated qualification and production authority",
+    "summary": "Implement proposed src/shared/wsl-runtime-admission.ts using existing release trust primitives with distinct WSL domains, key roles, sequence/revocation floors and lane owners. Installer bootstrap authenticates independently of application payload/daemon. S1 verifies generic production envelopes without importing S8.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "A digest/ref/actorsClosed boolean alone never grants authority. Verify genuine signature/key role, immutable subject, policy and current exact installation/environment before admission.",
+      "Installer role permits only fixed preparation/observe/enroll/status/install/recovery controls; qualification permits actual guarded product execution only in matching private qualification anchor/harness/fixture namespace; it never admits production/user data.",
+      "Production requires distinct signed activation referencing exact immutable subject and published delivery receipt digest. No keys/signing/finalization or receipt approval validation is implemented here; release owner/S8 owns it.",
+      "Keep native/full-system Linux evidence and Darwin trust paths unchanged; WSL gets a distinct verifier, never relabeled Linux qualification or an environment override.",
+      "Read independently authenticated current per-role sequence/revocation floors and serialize durable floor handling before admission. Stale/revoked/interrupted or unprovable floor state refuses; no rollback or WSL rewrite of native Linux/Darwin floor formats."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "unit: WSL admission rejects mismatched registration user runtime and qualification"
+      },
+      {
+        "level": "unit",
+        "name": "contract: WSL grants admit full isolated paths without measured policy edits"
+      },
+      {
+        "level": "integration",
+        "name": "integration: WSL qualification evidence cannot promote production support"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-339189ea-ef20-4006-9914-ce2f1d16e812",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.472Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement bounded Windows selection and registration observation",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "d69d3f69087dba8d9641043bf3a416786024a8b1a2860b00bd08c7ec678a69e9",
+        "at": "2026-12-06T15:05:08.472Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.473Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement bounded Windows selection and registration observation",
+    "summary": "Add proposed scripts/wsl-environment.ps1 read-only host probe using current token SID, trusted system wsl.exe, explicit distro/non-root user argv, WslGetDistributionConfiguration and versioned registration/backing identity observation. This is S1 fixed bootstrap discovery, not S3 gateway/session.",
+    "size": "L",
+    "order": 4,
+    "acceptanceChecks": [
+      "Authenticate fixed bootstrap/inventory before execution; use qualified argv/encoding, scrub loader/Node/shell/WSLENV influences and never accept caller executable paths, localized list parsing or ambient host Node.",
+      "Observe name/registration/backing identities before and after Linux probe, reject duplicate/replaced/unrecognized layouts; documented distro configuration API is not misrepresented as returning a registration GUID.",
+      "Only selected distro may cold-start; do not install/convert/update/terminate/shutdown or change defaults. Bounded versioned JSON stdout and stderr diagnostics enforce warm 15 s/cold 120 s budgets with explicit timeout/unavailable.",
+      "Fixture tests cover injection/encoding/context errors; real Windows API/quoting/layout evidence remains mandatory in t16, never passed from Linux mocks."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Fixed Windows probe rejects argv injection, localized identity, substituted registration and unauthenticated bootstrap"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

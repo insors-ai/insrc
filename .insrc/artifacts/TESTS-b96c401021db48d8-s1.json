@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "4bc645d994e5c588c66ef6c1f746cdea7cbc7cecb86c514f64b92e027ee2b634",
+        "at": "2026-12-06T17:04:57.278Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "createdAt": "2026-12-06T15:40:30.407Z",
+    "updatedAt": "2026-12-06T17:04:57.110Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "epicSlug": "deliver-native-windows-daemon",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "9089d3f74",
+        "ranAt": "2026-12-06T15:40:30.407Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "contract: WSL V1 schemas preserve HLD fields and reject malformed or unknown authority",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 shared schema corpus agrees with the decoder for SID and string boundaries",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 SID decimal range alternatives cover every boundary without normalization",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 golden contracts preserve exact fields, role branches and unavailable observations",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 rejects missing, unknown, nested and cross-role authority fields",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 refuses duplicate keys, invalid scalars and unsafe lexical numbers before rounding",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 validates identifier, path, version, number and primitive boundaries without coercion",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 enforces fatal UTF-8, Unicode scalars, byte-size and nesting limits",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-codec.test.ts",
+                "title": "WSL V1 decoded values and schema are immutable data with bounded local failures",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-codec.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 557,
+            "titles": [
+              {
+                "title": "WSL V1 shared schema corpus agrees with the decoder for SID and string boundaries",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 SID decimal range alternatives cover every boundary without normalization",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 golden contracts preserve exact fields, role branches and unavailable observations",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 rejects missing, unknown, nested and cross-role authority fields",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 refuses duplicate keys, invalid scalars and unsafe lexical numbers before rounding",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 validates identifier, path, version, number and primitive boundaries without coercion",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 enforces fatal UTF-8, Unicode scalars, byte-size and nesting limits",
+                "result": "pass"
+              },
+              {
+                "title": "WSL V1 decoded values and schema are immutable data with bounded local failures",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "142b25aa2",
+        "ranAt": "2026-12-06T17:04:57.110Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "contract: WSL fingerprints distinguish stable context and exact artifact inputs",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/shared/__tests__/wsl-evidence.test.ts",
+                "title": "WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-evidence.test.ts",
+                "title": "WSL execution subject binds every measured artifact and refuses external authorization fields",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-evidence.test.ts",
+                "title": "WSL environment binds stable identity and topology while boot and live fixture observations stay separate",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-evidence.test.ts",
+                "title": "WSL measured trees bind exact bytes, root permissions and file symlink hardlink topology",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-evidence.test.ts",
+                "title": "WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/shared/__tests__/wsl-evidence.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 514,
+            "titles": [
+              {
+                "title": "WSL fingerprint canonical UTF-8 and domain separation match independent Python golden hashes",
+                "result": "pass"
+              },
+              {
+                "title": "WSL execution subject binds every measured artifact and refuses external authorization fields",
+                "result": "pass"
+              },
+              {
+                "title": "WSL environment binds stable identity and topology while boot and live fixture observations stay separate",
+                "result": "pass"
+              },
+              {
+                "title": "WSL measured trees bind exact bytes, root permissions and file symlink hardlink topology",
+                "result": "pass"
+              },
+              {
+                "title": "WSL fingerprint inputs reject ambiguous raw JSON and unsafe object values without invoking code",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

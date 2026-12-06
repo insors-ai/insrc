@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-85a4451d-8d6d-41ac-8fc4-2738de002039",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.511Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify actual Windows/WSL preflight and private enrollment",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t15",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "39285e4af9d0f13da3dd8868931737f7d2335e5444bd078eff450ac1e2281bd5",
+        "at": "2026-12-06T15:05:08.512Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.514Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify actual Windows/WSL preflight and private enrollment",
+    "summary": "Run actual fixed host/Linux observation, native Windows ACL/reparse/quoting/API and cross-host enrollment failure/concurrency cases in the explicitly selected VM/WSL context. Capture real tuple/identities and native scope/fixture closure; a proposed profile or Linux mocks cannot qualify it.",
+    "size": "M",
+    "order": 16,
+    "acceptanceChecks": [
+      "Record actual Windows build/WSL/kernel/distro/glibc/user/registration/backing/ext4/capability context; explicitly verify host→Linux→host identity with version-qualified native APIs and argv/ACL/reparse behaviors.",
+      "Exercise no-daemon fresh/empty enrollment, two independent profiles, concurrent and one-sided publication/faults, wrong distro/user, substituted registration, missing interop/capabilities and timeout mapping without changing user defaults or terminating user distributions.",
+      "Retain exact case IDs, expected/observed outcomes, hashes, bounded logs and confirmed owned child/fixture closure. Missing access or any required case remains unavailable/failure, not skipped pass; t16 and t17 are both required for S1 qualification."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "live: Windows WSL preflight records the exact supported Linux environment"
+      },
+      {
+        "level": "live",
+        "name": "live: Windows WSL selection rejects wrong context and unavailable capabilities"
+      },
+      {
+        "level": "live",
+        "name": "Native Windows ACL/reparse/argv and host-Linux enrollment fault matrix retains exact closure"
+      }
+    ],
+    "planTaskId": "t16"
+  },
+  "citations": []
+}

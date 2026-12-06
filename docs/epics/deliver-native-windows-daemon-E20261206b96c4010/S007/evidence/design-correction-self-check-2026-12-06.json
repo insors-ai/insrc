@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-12-06T12:57:56.844962+00:00",
+  "artifact": {
+    "storyId": "s7",
+    "id": "LLD-b96c401021db48d8-s7",
+    "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/LLD.md",
+    "revision": 4,
+    "contentHash": "518516d57986111ec30e842c28a64b378b27a7be15651bcc1ff4b80eacda9fce",
+    "sha256": "88eb343f50021070474e2cec28cb826ae74b0c01b2b3d0bbd73386a2c18ce242",
+    "status": "draft",
+    "hldRunId": "wf-1796558545119-j0ohty",
+    "hldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "companions": [
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/ux-mock.html",
+        "kind": "ux-mock",
+        "sha256": "89b5c6424eaaaf3c87e9c350063f9bc9027ca4ad032ef0d5ec48d5d47d97b392"
+      },
+      {
+        "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/component-dependency.html",
+        "kind": "diagram-mermaid",
+        "sha256": "10928f62d9e725703d45ee1e2d2136f83b6ca4680419bbc4ce600d2c3e5cefca"
+      }
+    ]
+  },
+  "approvedHldRevision": 4,
+  "hldContentHash": "6a3696d5efdcd2432c6d4f34d89f4211b913fbfc720a4dc0605cb02b94396286",
+  "currentShapeOwnershipScopeAcceptanceChecks": {
+    "storyId": "s7",
+    "acceptanceCriteria": 3,
+    "proposedTests": 7,
+    "checks": "passed"
+  },
+  "canonicalIntegrityAndAuthoredInputAndMarkdownParity": "passed",
+  "sharedApiDeclarationsMatchExactOwnerContract": true,
+  "provingTitles": [
+    {
+      "level": "contract",
+      "purpose": "Use shared vectors and current array/null/result.error/written/approval states with strict bounded decode.",
+      "subjects": [
+        "contract: JetBrains WSL codecs preserve DaemonRpc result semantics"
+      ],
+      "fixturesNeeded": [
+        "Independent Node/JVM golden vectors, same existing DaemonRpc/DaemonResult inputs and malformed/version/context cases."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Ensure unavailable/mismatch never reaches native Node or ABSENT auto-provision, and work remains off EDT/single-flight.",
+      "subjects": [
+        "integration: JetBrains WSL routing gates native resolver and silent setup"
+      ],
+      "fixturesNeeded": [
+        "Injected current lifecycle/provisioner/gateway seams, thread/consent/install sentinels and multi-project contexts."
+      ]
+    },
+    {
+      "level": "live",
+      "purpose": "Install actual ZIP and use settings/select/setup/register/index/query/workflow/user approval/reconnect in Windows IDE.",
+      "subjects": [
+        "live: packaged JetBrains Windows WSL user journey"
+      ],
+      "fixturesNeeded": [
+        "Exact IDE/JBR/plugin/launcher/schema fingerprints, isolated Windows profile and qualified WSL backend; Linux remote-backend mode separately exercised."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Stress blocked pipes, persistent lanes, slow stderr, partial writes, project close/reload/context switch and recovery.",
+      "subjects": [
+        "integration: JetBrains WSL cancellation and disposal join owned work"
+      ],
+      "fixturesNeeded": [
+        "Owned JVM/host workers and S2 Linux actor fixtures; timeouts/unresolved receipts, no UI blocking or PID-kill fallback."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Run existing Unix RPC/gateway/runtime resolver/lifecycle/asset tests with packaged resource verification.",
+      "subjects": [
+        "integration: JetBrains WSL package preserves native Linux and macOS clients"
+      ],
+      "fixturesNeeded": [
+        "Current JUnit/Gradle tests and backend node:test asset contracts; native behavior verified on affected platform."
+      ]
+    },
+    {
+      "level": "contract",
+      "purpose": "Cross-decode exact schemas and map setup/recovery truthfully.",
+      "subjects": [
+        "contract: JetBrains consumes r4 status operation and failure vectors"
+      ],
+      "fixturesNeeded": [
+        "Independent Node/JVM shared vectors for observed absent versus unavailable/stopped, terminal-required, possible-write/pending/completed/not-recorded/mismatch and current-versus-origin generation."
+      ]
+    },
+    {
+      "level": "integration",
+      "purpose": "Prove control works without daemon and disposal/reload cannot replay effects or kill committed daemon.",
+      "subjects": [
+        "integration: JetBrains bootstrap setup and uncertain operations preserve ownership"
+      ],
+      "fixturesNeeded": [
+        "Authenticated no-socket status/enrollment/install fixture, new context consent, two operation results separated by reconnect/restart, and effect/daemon-survival sentinels."
+      ]
+    }
+  ],
+  "crossReviewFindings": [
+    "XR-01",
+    "XR-02",
+    "XR-03",
+    "XR-04",
+    "XR-05",
+    "XR-06",
+    "XR-07"
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s7",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/ux-mock.html",
+      "kind": "ux-mock",
+      "sha256": "89b5c6424eaaaf3c87e9c350063f9bc9027ca4ad032ef0d5ec48d5d47d97b392",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s7-ux-mock.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "79d8b870b767e62c6aa632883e04c07a1a90d42f8ea3c20b663aaa6522fd7133"
+    },
+    {
+      "storyId": "s7",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S007/component-dependency.html",
+      "kind": "diagram-mermaid",
+      "sha256": "10928f62d9e725703d45ee1e2d2136f83b6ca4680419bbc4ce600d2c3e5cefca",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-lld-fix-visual-qa/s7-component-dependency.full.png",
+      "visuallyInspected": true,
+      "screenshotSha256": "5acc153a4ff2476a0970c7ecc54b798929cd72e3545862d37ca5fbcc4113f42b"
+    }
+  ],
+  "epicImpact": {
+    "applies": true,
+    "storiesCovered": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s6"
+    ],
+    "findings": "Complete current ledger/source inventory: no earlier Story has PLAN/BUILD or implementation commits; all earlier LLDs are design candidates only. HLD r4 changes selection/grants/scopes/transport/status/receipt producer-consumer contracts, so this Story consumes the new owner contracts and must not copy old r2 schema or infer an earlier implementation. Existing source/Darwin/Linux and T6 work remain pre-Epic reuse with their own scopes; source baseline is unchanged. Later plan/build repeats this analysis against actual delivered earlier work, including callers, data relationships and compatibility.",
+    "sources": [
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/HLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S002/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S003/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S005/LLD.md",
+      "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S006/LLD.md",
+      "docs/handover/managed-temp-cleanup-t6-t7.md"
+    ]
+  },
+  "nativeQualification": "Not run; exact native context and product proving behavior remain unverified. Proposed tests are not passed results.",
+  "implementation": "No PLAN/BUILD or source changes; no LLD approval taken.",
+  "automatedReview": "Unavailable; author self-check only."
+}

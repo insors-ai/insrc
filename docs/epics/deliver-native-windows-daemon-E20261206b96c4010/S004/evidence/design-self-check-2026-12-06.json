@@ -1,0 +1,410 @@
+{
+  "checkedAt": "2026-12-06T11:26:17.545Z",
+  "artifactId": "LLD-b96c401021db48d8-s4",
+  "revision": 1,
+  "contentHash": "e481a21908396eb4f43fd0fb7fc3ed069448f045861e9a32394a4bff3ffeb928",
+  "status": "draft",
+  "hldRevision": 2,
+  "hldAnchorMatches": true,
+  "canonicalIntegrity": true,
+  "checks": {
+    "sharedReferences": [],
+    "ownership": [],
+    "acceptance": [],
+    "signatures": [],
+    "adjacentScope": [],
+    "sequence": []
+  },
+  "exactSharedOwnership": true,
+  "acceptanceCriteria": 5,
+  "provingTestTitles": [
+    "contract: WSL path mapping changes only declared fields",
+    "integration: WSL repository identity survives aliases watcher changes and reopen",
+    "live: WSL full backend and serial provider workload matrix",
+    "integration: WSL cleanup rejects generic Linux and NTFS authority",
+    "integration: WSL workload integration preserves qualified native backend behavior"
+  ],
+  "authoredContentMatches": true,
+  "alternatives": {
+    "judgments": [
+      {
+        "alternativeId": "a1",
+        "winnerRank": 1,
+        "constraintScore": [
+          {
+            "constraintId": "ac1",
+            "verdict": "partial",
+            "notes": "The design specifies this behavior and native proving cases; actual WSL baseline/build/test evidence is not yet available."
+          },
+          {
+            "constraintId": "ac2",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac3",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac4",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac5",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "sc5",
+            "verdict": "satisfies",
+            "notes": "Implements the approved HLD type shape within this Story's ownership."
+          },
+          {
+            "constraintId": "sc1",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc2",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc3",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc4",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "k1",
+            "verdict": "partial",
+            "notes": "Exact native deployment/case/closure evidence remains mandatory and unavailable; no support promotion."
+          },
+          {
+            "constraintId": "k2",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k3",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k4",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k5",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k6",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k7",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k8",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k9",
+            "verdict": "partial",
+            "notes": "Exact native deployment/case/closure evidence remains mandatory and unavailable; no support promotion."
+          },
+          {
+            "constraintId": "k10",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k11",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k12",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          }
+        ],
+        "rationale": "a1 preserves canonical daemon registry identity through declared path fields. a2's persistent alias table adds stale state without removing live realpath/mount verification."
+      },
+      {
+        "alternativeId": "a2",
+        "winnerRank": 2,
+        "constraintScore": [
+          {
+            "constraintId": "ac1",
+            "verdict": "partial",
+            "notes": "The design specifies this behavior and native proving cases; actual WSL baseline/build/test evidence is not yet available."
+          },
+          {
+            "constraintId": "ac2",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac3",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac4",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "ac5",
+            "verdict": "satisfies",
+            "notes": "Covered by the contract/error/recovery and compatibility test design; no implementation or native pass is asserted."
+          },
+          {
+            "constraintId": "sc5",
+            "verdict": "satisfies",
+            "notes": "Implements the approved HLD type shape within this Story's ownership."
+          },
+          {
+            "constraintId": "sc1",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc2",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc3",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "sc4",
+            "verdict": "satisfies",
+            "notes": "Consumes the approved HLD contract; prerequisite Story is not built and is a later build-admission dependency."
+          },
+          {
+            "constraintId": "k1",
+            "verdict": "partial",
+            "notes": "Exact native deployment/case/closure evidence remains mandatory and unavailable; no support promotion."
+          },
+          {
+            "constraintId": "k2",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k3",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k4",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k5",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k6",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k7",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k8",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k9",
+            "verdict": "partial",
+            "notes": "Exact native deployment/case/closure evidence remains mandatory and unavailable; no support promotion."
+          },
+          {
+            "constraintId": "k10",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k11",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          },
+          {
+            "constraintId": "k12",
+            "verdict": "satisfies",
+            "notes": "Preserved by s4's owned behavior or explicit consumption/non-overreach boundary; see approved HLD and proposed tests."
+          }
+        ],
+        "rationale": "Extra alias state can become stale after moves/rebinding. Does not remove per-use canonical validation and is unnecessary for the initial scope."
+      }
+    ],
+    "winnerId": "a1",
+    "winnerRationale": "a1 preserves canonical daemon registry identity through declared path fields. a2's persistent alias table adds stale state without removing live realpath/mount verification. Both shapes preserve shared contracts; k1/k9 and ac1 remain partial for missing actual native evidence. Satisfies ratings judge the proposed design, not delivered implementation."
+  },
+  "authorChecklist": {
+    "results": [
+      {
+        "itemId": "sm1",
+        "verdict": "passed",
+        "evidence": "Story-scoped summary present; no implementation/native pass is claimed."
+      },
+      {
+        "itemId": "sm2",
+        "verdict": "passed",
+        "evidence": "Engine-derived upstream HLD reference; no copied framework-summary in rendered narrative."
+      },
+      {
+        "itemId": "cd1",
+        "verdict": "passed",
+        "evidence": "APIs are approved owned/consumed HLD types or current analyzer-located existing interfaces/functions."
+      },
+      {
+        "itemId": "cd2",
+        "verdict": "passed",
+        "evidence": "Signatures are type-only and concrete; S7 existing opaque JSON Any? is explicitly justified, never authority."
+      },
+      {
+        "itemId": "cd3",
+        "verdict": "passed",
+        "evidence": "Concrete refusal categories, or preserved result-returning APIs with no new throw contract."
+      },
+      {
+        "itemId": "dm1",
+        "verdict": "passed",
+        "evidence": "Checked every callSites value against context analyzeBundles paths; future files clearly proposed."
+      },
+      {
+        "itemId": "dm2",
+        "verdict": "passed",
+        "evidence": "New-capability; changed current invariants are nevertheless identified and compatibility-tested."
+      },
+      {
+        "itemId": "int1",
+        "verdict": "passed",
+        "evidence": "All shared contract IDs resolve to approved HLD."
+      },
+      {
+        "itemId": "int2",
+        "verdict": "passed",
+        "evidence": "Checked each implements role against owning Story; all other interactions consume only."
+      },
+      {
+        "itemId": "ep1",
+        "verdict": "passed",
+        "evidence": "Observed failures and valid unusual inputs are separate."
+      },
+      {
+        "itemId": "ep2",
+        "verdict": "passed",
+        "evidence": "Detection names live handles/context/schema/digest/native/closure outcomes."
+      },
+      {
+        "itemId": "ep3",
+        "verdict": "passed",
+        "evidence": "Existing invariants cited via c1/c2/c3 and source/analyzer discovery; no legacy behavior silently dropped."
+      },
+      {
+        "itemId": "ts1",
+        "verdict": "passed",
+        "evidence": "Every Story AC maps to at least one exact subject/proving title; native absence is unavailable."
+      },
+      {
+        "itemId": "ts2",
+        "verdict": "passed",
+        "evidence": "Current node:test/owned harness and S7 Kotlin JUnit/Gradle conventions retained."
+      },
+      {
+        "itemId": "mg1",
+        "verdict": "passed",
+        "evidence": "New-capability migration step skipped; recovery semantics are documented in the new contract."
+      },
+      {
+        "itemId": "mg2",
+        "verdict": "passed",
+        "evidence": "Current public methods/payloads/result semantics and supported native behavior preserved."
+      },
+      {
+        "itemId": "alt1",
+        "verdict": "passed",
+        "evidence": "Two alternatives, including smallest full shape."
+      },
+      {
+        "itemId": "alt2",
+        "verdict": "passed",
+        "evidence": "Every alternative scored on every Story AC, owned/consumed shared contract and Epic k1–k12."
+      },
+      {
+        "itemId": "sbdry1",
+        "verdict": "passed",
+        "evidence": "No implementation bodies; signatures/types and proposed behavior only."
+      },
+      {
+        "itemId": "sbdry2",
+        "verdict": "passed",
+        "evidence": "No task enumeration; only contract/data/error/test subjects."
+      },
+      {
+        "itemId": "sbdry3",
+        "verdict": "passed",
+        "evidence": "Approved HLD preserved; no owner/DAG/framework change or invented native qualification."
+      },
+      {
+        "itemId": "sbdry4",
+        "verdict": "passed",
+        "evidence": "Existing source refs verified, proposed refs use root-relative form; structured visuals will be generated/inspected before presentation."
+      },
+      {
+        "itemId": "sbdry5",
+        "verdict": "passed",
+        "evidence": "Only this boundary is designed; prerequisite ownership, controller/gateway/registry/cleanup gates remain explicit."
+      }
+    ]
+  },
+  "companions": [
+    {
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+      "sha256": "7899cacb2c481b750ed9a6e324b4dd5fd1b567692ca01b690940787ef43406b1",
+      "kind": "diagram-mermaid"
+    }
+  ],
+  "visualChecks": [
+    {
+      "storyId": "s4",
+      "path": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S004/sequence-diagram.html",
+      "kind": "diagram-mermaid",
+      "sha256": "7899cacb2c481b750ed9a6e324b4dd5fd1b567692ca01b690940787ef43406b1",
+      "rendered": true,
+      "errorElements": 0,
+      "screenshot": "/tmp/insrc-wsl-design-all-visual-qa/s4-sequence-diagram.full.png",
+      "visuallyInspected": true
+    }
+  ],
+  "markdownParity": "Exact after normalizing only generated repo-root companion hrefs to local relative hrefs; installed-daemon/check-out renderers differ in link style.",
+  "nativeQualification": "Not performed. Exact Windows/WSL/kernel/distribution/user/filesystem/tool tuple is unverified. All native proving titles are proposed, not passed.",
+  "implementation": "No plan/build/implementation under this Epic; prerequisite designs are drafts, not delivered capabilities.",
+  "automatedReview": "Unavailable while being rewritten; self-check evidence does not replace human approval."
+}

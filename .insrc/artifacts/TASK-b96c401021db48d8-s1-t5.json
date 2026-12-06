@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-13d871ee-36b4-4e20-81ae-275ade712007",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:05:08.475Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Implement read-only Linux identity, filesystem and capability preflight",
+      "parent": {
+        "entityId": "STORY-b96c401021db48d8-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-b96c401021db48d8-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-b96c401021db48d8-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "0e7f765cef2ed226a833aec9eaed9d56034f453e2efd83d2bb9b6283757ca65d",
+        "at": "2026-12-06T15:05:08.475Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T15:05:08.476Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Implement read-only Linux identity, filesystem and capability preflight",
+    "summary": "Add proposed scripts/wsl-environment-probe.sh and src/shared/wsl-environment.ts Linux observations under the fixed authenticated bootstrap. Observe actual UID/GID/home/boot/kernel/glibc/interop and mounts for state/runtime/source/build/fixture roots without opening stores or implementing S2 process lifetimes.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Record exact live host/WSL/kernel/distro/architecture/user and capability inputs; require non-root explicit user and admitted stock-kernel/version profile. Hints trigger conservative WSL detection, never permission; unsetting/forging env cannot hide known WSL kernel markers.",
+      "Independently verify Windows context through required interop; missing interop, unknown kernel or context mismatch returns explicit unavailable/refusal.",
+      "Require actual WSL Linux ext4 identities and no-follow paths, reject DrvFS/9P/CIFS/NTFS, symlink escapes/nested foreign mounts; host profile metadata is not backend/pressure storage.",
+      "Probe socket/peer credential, locks, rename/fsync/no-follow and reused native capability availability only; no signal/lifetime/controller/cleanup implementation and no user volume pressure."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "unit: WSL detection cannot be bypassed by removing or forging environment hints"
+      },
+      {
+        "level": "integration",
+        "name": "Linux preflight rejects foreign nested mounts, missing interop and unsafe user context before effects"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

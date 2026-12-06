@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "f52fcbbfaab32c6bf86f61ffffb76edca785f39c476b9e33265864eb7c283491",
+        "at": "2026-12-06T17:05:39.513Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T16:28:06.047Z",
+        "override": {
+          "reason": "Subho Ghosh explicitly instructed in chat to bypass the known insrc_present notPending issue and approve with override. Approval is for BUILD-b96c401021db48d8-s1 revision 1, content hash c0226976159db7d98614f30d4959ef2be8d2b7ddceee44da85b3f59edd650102, validated task t1 at commit 9089d3f74 only. Both critical self-review findings were corrected; registered typecheck and all eight mapped tests passed. This does not approve remaining S1 tasks, native qualification, production activation or destructive cleanup."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-58c9ff73-75a1-4a5a-9433-22296f1bdec2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T15:40:30.407Z",
+    "epicCreatedAt": "2026-12-06T06:57:56.833Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b96c401021db48d8",
+    "storyId": "s1",
+    "revision": 2,
+    "updatedAt": "2026-12-06T17:04:57.110Z",
+    "authoredBy": "controller",
+    "epicSlug": "deliver-native-windows-daemon"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "summary": "S1/t1 codecs and S1/t2 immutable WSL execution subjects, stable physical environment fingerprints, exact byte/link inventories and separate external envelope hash domains are implemented at 142b25aa2. T2 reuses the strict canonical serializer and t1 raw lexical checks; independent Python hashes and schema fixtures verify the encoding. Only t1/t2 are implemented; t3-t17, signature/admission verification and native Windows/WSL qualification remain pending.",
+    "testRecord": {
+      "md": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/assets/wsl/README.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/wsl/wsl-v1.schema.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/wsl/wsl-v1.vectors.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/wsl-codec.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/wsl-codec.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/wsl-enrollment.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/wsl-environment.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/wsl-evidence.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/wsl-runtime-admission.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/wsl/wsl-fingerprint-v1.schema.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/assets/wsl/wsl-fingerprint-v1.vectors.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/wsl-evidence.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T17:04:57.110Z"
+      }
+    ],
+    "commit": "142b25aa2"
+  },
+  "citations": []
+}

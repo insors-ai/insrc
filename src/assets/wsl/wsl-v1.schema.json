@@ -1,0 +1,584 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:insrc:wsl:v1",
+  "title": "WSL V1 data contracts",
+  "description": "Shape only, not live context, verified signature or qualification. Decode UTF-8 <=65536 bytes with unique object keys, Unicode scalar strings and exact safe-integer lexical values before schema validation. Maximum JSON nesting is 16. No defaults/coercion/additional fields.",
+  "definitions": {
+    "WslSelectionV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profileId",
+        "generation",
+        "windowsOwnerSid",
+        "distributionName",
+        "registrationIdentity",
+        "linuxUser",
+        "linuxUid",
+        "linuxHome",
+        "filesystemPolicy"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "windowsOwnerSid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 184,
+          "pattern": "^S-1-(?:(?:0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])|0x(?!0000)[0-9A-Fa-f]{12})(?:-(?:0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])){1,15}(?![\\s\\S])",
+          "description": "Windows SID string: canonical decimal authority below 2^32, otherwise 0x plus twelve hex digits (48-bit authority); one to fifteen canonical decimal uint32 subauthorities. Syntax only, not current-owner verification."
+        },
+        "distributionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "registrationIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "linuxUser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u0020\\u007f/:\\\\]+(?![\\s\\S])"
+        },
+        "linuxUid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "linuxHome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:/[^/\\u0000-\\u001f\\u007f]+)+(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|(?![\\s\\S]))"
+          }
+        },
+        "filesystemPolicy": {
+          "const": "wsl-linux",
+          "type": "string"
+        }
+      }
+    },
+    "WslBindingV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profileId",
+        "generation",
+        "windowsOwnerSid",
+        "distributionName",
+        "registrationIdentity",
+        "linuxUser",
+        "linuxUid",
+        "linuxHome",
+        "filesystemPolicy",
+        "installationId",
+        "stateRoot"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "windowsOwnerSid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 184,
+          "pattern": "^S-1-(?:(?:0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])|0x(?!0000)[0-9A-Fa-f]{12})(?:-(?:0|[1-9][0-9]{0,8}|[1-3][0-9]{9}|4[01][0-9]{8}|42[0-8][0-9]{7}|429[0-3][0-9]{6}|4294[0-8][0-9]{5}|42949[0-5][0-9]{4}|429496[0-6][0-9]{3}|4294967[01][0-9]{2}|42949672[0-8][0-9]|429496729[0-5])){1,15}(?![\\s\\S])",
+          "description": "Windows SID string: canonical decimal authority below 2^32, otherwise 0x plus twelve hex digits (48-bit authority); one to fifteen canonical decimal uint32 subauthorities. Syntax only, not current-owner verification."
+        },
+        "distributionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "registrationIdentity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "linuxUser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^\\u0000-\\u0020\\u007f/:\\\\]+(?![\\s\\S])"
+        },
+        "linuxUid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "linuxHome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:/[^/\\u0000-\\u001f\\u007f]+)+(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|(?![\\s\\S]))"
+          }
+        },
+        "filesystemPolicy": {
+          "const": "wsl-linux",
+          "type": "string"
+        },
+        "installationId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+        },
+        "stateRoot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?:/[^/\\u0000-\\u001f\\u007f]+)+(?![\\s\\S])",
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|(?![\\s\\S]))"
+          }
+        }
+      }
+    },
+    "WslContextRefV1": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "selection"
+          ],
+          "properties": {
+            "kind": {
+              "const": "selection"
+            },
+            "selection": {
+              "$ref": "#/definitions/WslSelectionV1"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "binding"
+          ],
+          "properties": {
+            "kind": {
+              "const": "enrolled"
+            },
+            "binding": {
+              "$ref": "#/definitions/WslBindingV1"
+            }
+          }
+        }
+      ]
+    },
+    "WslEnvironmentObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostBuild",
+        "hostArch",
+        "wslVersion",
+        "distributionMode",
+        "kernelRelease",
+        "distributionRelease",
+        "bootId",
+        "linuxArch",
+        "filesystemType",
+        "capabilityProfile"
+      ],
+      "properties": {
+        "hostBuild": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "hostArch": {
+          "const": "x64"
+        },
+        "wslVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "distributionMode": {
+          "const": 2,
+          "type": "integer"
+        },
+        "kernelRelease": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "distributionRelease": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "bootId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+        },
+        "linuxArch": {
+          "const": "x64"
+        },
+        "filesystemType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "capabilityProfile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        }
+      }
+    },
+    "WslEnrollmentIntentV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "enrollmentId",
+        "selection",
+        "bootstrapArtifactDigest",
+        "installationPurpose"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "enrollmentId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+        },
+        "selection": {
+          "$ref": "#/definitions/WslSelectionV1"
+        },
+        "bootstrapArtifactDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "installationPurpose": {
+          "type": "string",
+          "enum": [
+            "qualification",
+            "production"
+          ]
+        }
+      }
+    },
+    "WslReleaseIdentityV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "installationId",
+        "sourceCommit",
+        "linuxTarget",
+        "nodeVersion",
+        "manifestDigest",
+        "archiveDigest",
+        "runtimeDigest",
+        "nativeFingerprint",
+        "qualificationProfile"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "installationId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+        },
+        "sourceCommit": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])"
+        },
+        "linuxTarget": {
+          "const": "linux-x64"
+        },
+        "nodeVersion": {
+          "const": "22.22.1"
+        },
+        "manifestDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "archiveDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "runtimeDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "nativeFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "qualificationProfile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        }
+      }
+    },
+    "WslEvidenceV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "profileId",
+        "bindingGeneration",
+        "environmentFingerprint",
+        "artifactFingerprint",
+        "suite",
+        "result",
+        "logDigest",
+        "actorsClosed"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "profileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(?![\\s\\S])"
+        },
+        "bindingGeneration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "environmentFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "artifactFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unavailable"
+          ]
+        },
+        "logDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "actorsClosed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "WslQualificationGrantV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "domain",
+        "artifactFingerprint",
+        "environmentFingerprint",
+        "harnessFingerprint",
+        "installationId",
+        "fixtureNamespaceDigest",
+        "admissionPolicyDigest",
+        "sequence"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "domain": {
+          "const": "wsl-qualification-v1"
+        },
+        "artifactFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "environmentFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "harnessFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "installationId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+        },
+        "fixtureNamespaceDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "admissionPolicyDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "WslActivationGrantV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "domain",
+        "artifactFingerprint",
+        "environmentFingerprint",
+        "admissionPolicyDigest",
+        "deliveryReceiptDigest",
+        "sequence"
+      ],
+      "properties": {
+        "version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "domain": {
+          "const": "wsl-activation-v1"
+        },
+        "artifactFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "environmentFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "admissionPolicyDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "deliveryReceiptDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "WslAdmissionRefV1": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "authenticatedArtifactDigest"
+          ],
+          "properties": {
+            "role": {
+              "const": "installer"
+            },
+            "authenticatedArtifactDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "signedGrantDigest"
+          ],
+          "properties": {
+            "role": {
+              "const": "qualification"
+            },
+            "signedGrantDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "signedGrantDigest"
+          ],
+          "properties": {
+            "role": {
+              "const": "production"
+            },
+            "signedGrantDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -107,7 +107,11 @@ A replay with a separate copy of the corrected controller was rejected before qu
 
 With the USB volume below 9 GiB free, the host copied 15 dormant test archive files to internal storage. It checked for open files and verified the size and SHA-256 of every file before freeing the original blocks. The original archive path resolves to the verified copy. USB free space increased from 9,616,457,728 to 12,232,929,280 bytes during the move. The active VM images stayed on the USB volume. The record is `dormant-test-archives-relocation.json`, SHA-256 `82425843de2b8b031410bedfaf5944fd9b7a444edc603ef4c781a9e63d2f6cda`.
 
-The corrected macOS candidate is `dd44675a87d1e68ff98c5a00fbf7fafb241fdfaf1369a914de1bd6657e8577b2`. The host retained its 13-artifact inventory, matching native writer journal and confirmed owned-group closure under `macos-terminal-fixed-candidate`. Its native-control run `6851f924-fe3a-4c11-8146-daa194a06a64` started at 02:39:08 UTC on December 6 with the protected sentinel `09857d4ba0ca092fd876751995965718394b1fb465a01c52808919dbf0a59447`.
+The corrected macOS candidate is `dd44675a87d1e68ff98c5a00fbf7fafb241fdfaf1369a914de1bd6657e8577b2`. The host retained its 13-artifact inventory, matching native writer journal and confirmed owned-group closure under `macos-terminal-fixed-candidate`. Nine artifact digests matched the previous candidate, including all predecessor artifacts, the successor application bundle, bootstrap, native binding, runtime archive and executable. The successor manifest, launcher and packaged IDE archives have fresh identities. Its native-control run `6851f924-fe3a-4c11-8146-daa194a06a64` started at 02:39:08 UTC on December 6 with the protected sentinel `09857d4ba0ca092fd876751995965718394b1fb465a01c52808919dbf0a59447`.
+
+The corrected macOS native-control run passed in 2,082,111 milliseconds. It confirmed native writer exclusion, interrupted replacement recovery, owned closure and the unchanged protected installation sentinel. The host verified all nine raw references. The phase report SHA-256 is `f48c13a3c41b919e0867992ef829e7c4d30e92e071606f00f5f9826db69bde6e` and the exact receipt SHA-256 is `9a802e3c3e472eaf80963b4316a17c874709a222a038e814c37634c678e5c047`. Raw records are under `macos-terminal-fixed-phases/e7-native-control` and the host archive.
+
+The corrected Linux candidate is `078d0676c4a4f72fc2b78092d0cce4b1b0a5fda8ce4382c565cc0aabdd8046eb`. Its 13-artifact inventory, matching journal and confirmed writer closure are under `linux-terminal-fixed-candidate` and the host archive. The same nine artifact roles matched the previous Linux candidate. The macOS manual bundle attempt started at 03:13:41 UTC on December 6 with its original protected sentinel and the revised terminal driver.
 
 ## Host validation
 
@@ -175,4 +179,6 @@ Both physical Mac JetBrains modes passed the same install, upgrade, TUI and clos
 
 ## Result
 
-The final host batches are verified. Both previous native-control receipts are retained. The corrected macOS successor entered native qualification, and Linux successor staging is in progress.
+The final host batches are verified. Both previous native-control receipts are retained. The corrected macOS candidate passed native control. The manual and IDE scenarios and local promotion are pending.
+
+The host keeps a verified copy of the completed backend and installer harness reports, the four physical Mac desktop scenarios and the previous native run evidence in `/Users/subhagho/work/projects/insors/.insrc-qualification-archives/installer-e6ab560bd85d30c1`. Its `index.json` maps the original paths to each archived file and SHA-256.

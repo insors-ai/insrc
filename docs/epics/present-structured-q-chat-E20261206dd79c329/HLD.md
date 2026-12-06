@@ -68,7 +68,7 @@ No overlapping agent interaction means no second active turn or Q&A continuation
 
 ## UX
 Render one inline chat widget anchored to its originating assistant turn. Single-question widgets omit tabs. Groups have a horizontally scrollable keyboard-operable tablist with short labels, required indicators and unanswered/complete/error states. Only one question panel is shown at a time, with prompt/context above radio/checkbox/Yes-No/text controls and agent-configured feedback below. Footer inside the widget shows progress and Saving/Saved/error state plus Submit answers, Reject and Cancel; actions remain visible within the widget when its content scrolls. Global chat composer stays usable and queued messages remain visible in the existing outbox.
-Selections, typing and tab changes never submit. Invalid Submit focuses the first invalid required question; errors stay inline and drafts remain. After a terminal outcome show an expandable read-only answer summary with Submitted/Rejected/Cancelled and a separate delivery status (Queued/Sending/Delivered/Needs attention). Follow-up corrections use ordinary chat. Native theme tokens, monochrome icons, meaningful text action labels, focus rings and screen-reader labels follow existing chat patterns. No additional editor view or modal is introduced. HLD UX companion is a static state/layout explanation, not proof of a functioning widget.
+Selections, typing and tab changes never submit. Invalid Submit focuses the first invalid required question; errors stay inline and drafts remain. After a terminal outcome show an expandable read-only answer summary with Submitted/Rejected/Cancelled and a separate delivery status (Queued/Sending/Delivered/Needs attention). Follow-up corrections use ordinary chat. Action buttons are icon-only: Send/Submit answers uses a send icon, Reject uses a circle-slash icon, and Cancel uses a close icon. Use monochrome vector icons inheriting the active VS Code theme foreground; each button retains a descriptive tooltip and accessible name, keyboard focus ring and visible hover/disabled states. Question tabs retain descriptive text labels because they are navigation, not action buttons. No additional editor view or modal is introduced. HLD UX companion is a static state/layout explanation, not proof of a functioning widget.
 
 ## Authority boundary
 Generic Q&A carries answers only. It cannot mint tool grants, approve artifacts or invoke insrc_workflow_approve. UI action targets bind repoKey, sessionId, originTurnId, requestId, requestHash and viewGeneration; terminal commands additionally bind expectedRevision and host-recognized resolutionId. File locks and queue lease tokens provide server-side ownership; ids from the model/webview are not trusted ownership. Render prose as escaped text or existing sanitized markdown; never interpret agent HTML, script, command handlers or external asset URLs. Do not log freeform answer bodies. Same-schema state transitions are deterministic and tested without LLM calls.
@@ -335,6 +335,8 @@ This minimizes initial host changes but leaves durable identity, cross-window co
 - **[[c6]]** `code` `vscode-plugin/src/chat/chat-panel.ts:3823`
 - **[[c7]]** `code` `vscode-plugin/src/chat/chat-queue-store.ts:418`
 - **[[c8]]** `convention` `AGENTS.md`
+- **[[c9]]** `stakeholder` `In-chat UX feedback: icons only buttons`
+- **[[c10]]** `code` `src/workflow/artifacts/companion/ux.ts:377`
 
 ## Citations
 
@@ -346,3 +348,5 @@ This minimizes initial host changes but leaves durable identity, cross-window co
 - **[[c6]]** `code` `vscode-plugin/src/chat/chat-panel.ts:3823`
 - **[[c7]]** `code` `vscode-plugin/src/chat/chat-queue-store.ts:418`
 - **[[c8]]** `convention` `AGENTS.md`
+- **[[c9]]** `stakeholder` `In-chat UX feedback: icons only buttons`
+- **[[c10]]** `code` `src/workflow/artifacts/companion/ux.ts:377`

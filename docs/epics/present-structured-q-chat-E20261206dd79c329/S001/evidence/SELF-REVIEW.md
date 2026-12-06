@@ -1,0 +1,53 @@
+# S001 builder self-review and qualification
+
+S001 implements the provider-neutral Q&A foundation described by HLD revision 3, LLD revision 2 and PLAN revision 1. The qualified source commit is `22fb3080c6d46001ca6e6d34ffefe596a5241994`. Exact document revision hashes, 33 source/test/driver hashes, build stages, test logs and cleanup evidence are retained in [qualification.json](./qualification.json).
+
+The final owned run is `b02a410a-ee37-4187-acd9-86aa3da3eae6`, using Node **22.22.1** on Linux x64. It passed **758/758 tests across 20 files**, with zero failures, cancellations, skips or TODOs. The canonical backend build, extension host/webview typechecks and canonical extension bundle completed successfully. The coordinator recorded confirmed registered-child closure with no interruption, cancellation errors or evidence errors.
+
+## Contract and implementation checks
+
+| Surface | Checks performed | Evidence |
+| --- | --- | --- |
+| Fixed wire dialect (`sc1`) | Reviewed the closed TypeBox fragments and inferred readonly types; checked all four question modes, answer/outcome variants, unknown fields/versions and explicit optional `undefined` behavior. The negative type fixture runs the real strict TypeScript compiler. | `chat-qa-schema.test.ts` |
+| Semantic validation | Checked duplicate identities, feedback compatibility, required/optional answers, boolean `false`, alternatives, comments, derived omissions, deterministic ordering and preservation of source text. Exact UTF-8 field/aggregate limits and Unicode boundaries are tested. | `chat-qa-validation.test.ts` |
+| Memory reference (`sc2`) | Checked trusted scope/producer proof, activation only after terminal/exit verification, incomplete drafts, revision/view conflicts, immutable resolution, same-id retries, defensive snapshots and constrained delivery transitions. This binding performs no disk or provider operation. | `chat-qa-state.test.ts` |
+| Incremental decoder (`sc5`) | Checked exact top-level fences, ordinary backtick/tilde fences, quoted/list examples, CRLF and surrogate splits, malformed/truncated bodies, byte limits, bounded long-line carry, discard recovery and one retained request fingerprint. Every split of the reference envelopes is compared through checkpoint restore. | `qa-envelope-decoder.test.ts` |
+| Provider mapping and defaults | Reviewed all assistant-text paths and tool/permission exclusions. Tested Claude blocks, Codex deltas/completions and Vibe blocks, item replay, independent identical prose, fixed example/trailing schema instructions and unchanged production defaults. | `qa-adapter.test.ts`, existing adapter/correlation/UTF-8 suites |
+| Checkpoint transport | Checked cursor pairing through adapter callbacks, atomic live saves, file round trips, observer budgets, refusal recovery and foreground handoff. Tests reattach while the provider remains alive, including after an observed terminal; native evidence and departure are checked before finalization. | Named checkpoint tests in `qa-adapter.test.ts` and `chat-panel.test.ts` |
+| Import/build boundary | Built the actual extension and separately bundled the shared facade for a browser target. Its only repository source inputs are the four pure Q&A modules; no external imports remain in that probe. | `bundleProbe` and `prepared` in the machine evidence |
+| Legacy integration | Ran selected chat-panel, lifecycle, session storage/output, marker, stream-contract, permission queue and chat queue store/worker/runner suites. | All 20 files and per-file counts in the machine evidence |
+
+The cumulative production diff and the S001 type/schema, state, decoder, provider and host call sites were inspected. Production run constructors do not set the authoring capability. Candidate/diagnostic events are inert in the existing marker/render flow. No Q&A widget, editable persistent QA head, new disk mutation contract, queue admission cutover, provider continuation or workflow approval shortcut was added.
+
+The existing session/request ownership model is unchanged: the memory reference enforces at most one unresolved group per session and preserves historical records; actual durable head/lease provisioning belongs to later stories. Optional parser metadata uses existing session persistence. The approved design already describes these relationships and their sequence; the implementation adds no new domain relationship or UX layout requiring companion regeneration. Existing companion links/source were checked; no new visual rendering qualification is claimed.
+
+## Findings corrected during the build
+
+| Finding | Final correction and regression |
+| --- | --- |
+| Feedback literals widened to `string` during schema construction. | Literal tuple inference and a failing-when-widened compiler fixture keep the public union exact. |
+| ASCII field limits could report `invalid-shape` before semantic byte checks. | Structural size failures now return `size-limit`; ASCII and multibyte cases assert diagnostic codes. |
+| A caller could label consumed parser state with an earlier cursor. | The decoder tracks consumed source positions and requires exact checkpoint export/restore pairing. |
+| Source bookkeeping exhaustion could lose buffered prose. | Pending prose is flushed without treating the budget boundary as candidate EOF or scanning rejected text as legacy actions. |
+| Corrupt observer state could restart Q&A on source recovery. | A persisted refusal survives recovery; missing/corrupt state never becomes fresh authoring mode. |
+| Observer budget rewinds could repeat an EOF-closed candidate. | Lexical carry rewinds with its cursor while the emitted fingerprint remains monotonic. |
+| Foreground reattach could use stale live state after the observer advanced or refused Q&A. | Accounted observer checkpoints and monotonic ledgers are reconciled before following. Live-provider tests verify no repeated candidate, refusal bypass, prose replay or duplicate terminal row. |
+| A rejected native frame could partially consume parser/replay state. | Q&A and legacy selection state roll back together when mapping that frame throws. |
+
+No unresolved S001 implementation blocker was identified in the final self-review. This is builder self-review and validation evidence; no removed automated design/code-review endpoint was invoked.
+
+## Limits and reproducibility
+
+- Provider protocol behavior is fixture-proven, with a real local Node subprocess exercising file/cursor plumbing. Installed Claude/Codex/Vibe sessions, OAuth, actual native tool exposure and continuation delivery were not qualified. Those are S004 work.
+- No widget rendering, user interaction, webview CSP execution or editor performance claim is made. The browser probe establishes import boundaries only. S002–S004 own the remaining UI, durable state and serial-delivery behavior.
+- An additional unforced aggregate run during t6 reached 473 passing cases with no assertion failures, but its chat-panel file exceeded the 120-second exit bound. That was not a passing run. Final qualification uses the build workflow's prescribed `--test-force-exit`; registered coordinator-child closure is confirmed, but natural handle disposal inside that legacy fixture is not established.
+- This is a selected development qualification, not a repository-wide green claim or managed-release/native-target enablement.
+- Canonical asset synchronization refreshed two generated installer-bootstrap lines. That unrelated asset was clean before qualification and was restored to its pre-run bytes; no installer or VSIX release qualification is claimed.
+
+Reproduce with Node 22.22.1 first on `PATH`:
+
+```sh
+node docs/epics/present-structured-q-chat-E20261206dd79c329/S001/evidence/qualify-s001.mjs
+```
+
+The driver reuses the canonical build stages and owned test coordinator, verifies complete TAP counts and source/output stability, and writes a new `qualification.json`. Set `INSRC_QA_SOURCE_COMMIT` to the exact starting commit to include that optional reference; file fingerprints remain the source-of-truth evidence.

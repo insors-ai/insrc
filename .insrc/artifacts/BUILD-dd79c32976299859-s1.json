@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 12,
+        "contentHash": "8ad492ec0b2db6146c79aff03841ef32acc380fc3cc63ee7bb9fdc25637209e3",
+        "at": "2026-12-06T20:04:08.447Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-d1471e82-e9b5-42d5-8ceb-49c8daf58200",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:36:49.284Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "revision": 12,
+    "updatedAt": "2026-12-06T20:02:25.793Z",
+    "authoredBy": "controller",
+    "epicSlug": "present-structured-q-chat"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": true
+      }
+    ],
+    "summary": "Completed cursor-paired Q&A transport including observer-to-foreground handoff while the provider remains alive. Foreground adopts accounted observer checkpoints and monotonically merges refusal/emitted ledgers; it verifies native terminal evidence and departure without duplicating transcript rows. Regressions cover live-provider candidate/refusal handoffs, post-terminal reattach, corrupt cursor recovery and budget rewinds. All 477 affected tests and both typechecks pass. Existing lifecycle/decoder caller edits are necessary LLD 4.4 transport integration only.",
+    "testRecord": {
+      "md": "docs/epics/present-structured-q-chat-E20261206dd79c329/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/shared/__tests__/chat-qa-schema.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-schema.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/chat-qa-validation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-validation.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/__tests__/chat-qa-state.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/chat-qa-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-envelope-decoder.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-envelope-decoder.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/cli-adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/markers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol-contract.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/stream-events.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-06T20:02:25.793Z"
+      }
+    ],
+    "commit": "e4f0f8ed9"
+  },
+  "citations": []
+}

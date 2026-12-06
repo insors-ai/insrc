@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-490e1c5b-d199-4931-a9e0-99a1d0ceb8ee",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.272Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Validate Q&A semantics and canonical responses",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#547",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "facc5e7078f9c5fd59cdc35a5a421d7fdb5bc6b245e7d24a6e4759a36b56e2f1",
+        "at": "2026-12-06T18:31:43.272Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.273Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Validate Q&A semantics and canonical responses",
+    "summary": "Implement proposed src/shared/chat-qa-validation.ts and complete QaRequestV1/QaOutcome runtime validator namespaces/canonicalization. Enforce identities, selection bounds, feedback modes, requiredness, UTF-8/code-point bounds and Unicode well-formedness; normalize response ordering/derived omissions without losing source text.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Duplicate identities, illegal feedback/cardinality, malformed Unicode and exact per-field/aggregate byte-bound violations produce typed diagnostics.",
+      "Submitted false is valid, required omissions fail, optional omissions are derived and malformed optional values are not silently discarded.",
+      "Alternative/comment/text modes validate against their immutable question; rejection/cancellation never fabricate answers.",
+      "Canonical request JSON is deterministic, preserves array/text order and supports host hashing without importing Node crypto."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-validation.test.ts: request semantics reject ambiguous identities bounds and malformed Unicode"
+      },
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-validation.test.ts: group outcomes validate false alternatives comments and optional omissions"
+      },
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-validation.test.ts: canonical JSON preserves source text and produces deterministic ordering"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

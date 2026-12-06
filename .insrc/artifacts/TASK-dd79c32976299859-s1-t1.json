@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e712c512-1947-4e49-8d6a-2fcc8eee9b2f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.269Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Define closed Q&A schemas and shared types",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#546",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8a0dea6f2ffe0c11ee5eadb9bc77d74087ce57f0550070036ade5f9d7c9bcaae",
+        "at": "2026-12-06T18:31:43.269Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.271Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Define closed Q&A schemas and shared types",
+    "summary": "Add proposed src/shared/chat-qa-schema.ts and src/shared/chat-qa.ts schema/type facade. Define sc1/sc2/sc5 types, field/size constants and explicit closed oneOf variants with strict TypeBox-derived types; add structural validation/type parity fixtures. Do not ship a placeholder semantic validator.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "All request/answer/outcome variants and required fields match approved sc1; unknown properties/versions/discriminants are rejected structurally.",
+      "Public optional fields compile under strict/exactOptionalPropertyTypes; exported JSON Schema and type inference share fragment sources.",
+      "Contract family has no vscode/daemon/storage/LLM/filesystem imports or production authoring enablement."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-schema.test.ts: closed request answer and outcome variants enforce structural schema"
+      },
+      {
+        "level": "unit",
+        "name": "src/shared/__tests__/chat-qa-schema.test.ts: strict public types and JSON Schema share the same wire properties"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0d634588-6ec7-4413-b096-0f0f1e8b8dd9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:31:43.279Z",
+    "epicCreatedAt": "2026-12-06T14:56:06.921Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "dd79c32976299859",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Route opt-in Q&A requests through all provider mappers",
+      "parent": {
+        "entityId": "STORY-dd79c32976299859-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-dd79c32976299859-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-dd79c32976299859-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#550",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": []
+      }
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c2d631bde19b9d63008a58d34bd023b8a19ceebe91abeb9d7ca2a00d6e4dc7fc",
+        "at": "2026-12-06T18:31:43.279Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-06T18:31:43.280Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Route opt-in Q&A requests through all provider mappers",
+    "summary": "Extend vscode-plugin/src/chat/cli-adapter.ts and vscode-plugin/src/chat/stream-events.ts with opt-in candidate/diagnostic normalization, provider source-item correlation and fixed authoring capability instructions. Keep all production callers disabled and existing provider invocation/permission behavior unchanged.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Claude blocks, Codex deltas/completed items and Vibe assistant blocks use shared opt-in decoding; tool output and permission events cannot create Q&A requests.",
+      "Delta plus completed-item replay emits one candidate by item/source identity while independent identical prose is retained.",
+      "Instructions carry a valid small example and trailing structural schema reference, with explicit one-group/end-turn behavior.",
+      "Production callers remain disabled; no native process invocation flag, tool scope, OAuth/session authentication or active UI behavior changes."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: Claude Codex and Vibe assistant fixtures share opt-in QA decoding"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: item replay deduplicates candidates without suppressing independent prose"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-adapter.test.ts: authoring instructions remain opt-in and never reinterpret tool or permission output"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

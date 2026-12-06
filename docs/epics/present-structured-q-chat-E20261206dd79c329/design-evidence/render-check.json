@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-06T15:35:29.462Z",
+  "hldSha256": "63aec73ef12bf2e19184d2a3a3f1100ab4830fb01d3ee0b8cd76c1f18c8940c0",
+  "results": [
+    {
+      "name": "ux-mock",
+      "errors": [],
+      "actions": [
+        "1. Strategy *",
+        "2. Checks *",
+        "3. Notes",
+        "➤",
+        "⊘",
+        "×"
+      ],
+      "iconsOnlyTerminalActions": true
+    },
+    {
+      "name": "sequence-diagram",
+      "errors": [],
+      "actions": [],
+      "iconsOnlyTerminalActions": null
+    }
+  ],
+  "limits": "Static generated design companions. Monochrome glyphs represent vector icons; production tooltips, accessible names and VS Code theme inheritance are design requirements, not implemented/tested runtime behavior."
+}

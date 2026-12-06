@@ -1,0 +1,1 @@
+359	{"artifactId":"DEF-dd79c32976299859","entry":{"id":"4aeb4c7080fe4f4e86431511f768fdf5","actor":{"id":"insrc:approval","kind":"system","properties":{}},"timestamp":"2026-12-06T14:57:46.865Z","operation":"approve","revision":{"number":1,"contentHash":"37cd76a8be9049e36c79f7b3b8564d7a801df5fbe3243ed623847311d962d3ed"},"status":{"from":"draft","to":"approved"}}}

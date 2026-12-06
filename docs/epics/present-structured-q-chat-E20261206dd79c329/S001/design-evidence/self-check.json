@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-06T15:28:31.201Z",
+  "errors": [],
+  "checks": {
+    "marker": true,
+    "callableRequestValidator": true,
+    "callableOutcomeValidator": true,
+    "trustedProducerContext": true,
+    "legacyCompatibility": true,
+    "allAcceptanceMappings": true,
+    "boundedParser": true
+  },
+  "lldSha256": "89d9a658c3a583c4eea1efd284759a6d2461d3635e37ceee0bacb0cd5823f6c3",
+  "limits": "Design, contract consistency and generated sequence rendering only. No implementation, native provider session, persistence fault injection or test execution performed.",
+  "upstreamRefresh": {
+    "checkedAt": "2026-12-06T15:38:59.692014+00:00",
+    "reason": "Approved HLD revision3 icon-only UX; S001 technical contract unchanged, upstream binding refreshed.",
+    "previousLldSha256": "89d9a658c3a583c4eea1efd284759a6d2461d3635e37ceee0bacb0cd5823f6c3",
+    "currentLldSha256": "2ae176e5437e2eab82dcb9ee23a3c9b8424e5e5093a94471ad5290e93b1a4f76",
+    "sequenceDefinitionUnchanged": true,
+    "newNativeTestsRun": false
+  }
+}

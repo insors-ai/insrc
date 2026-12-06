@@ -1,0 +1,106 @@
+TAP version 13
+# [07:10:45] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 26
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-2wtefV/graph.lmdb"
+# Subtest: watch tokens debounce coalesce delete during parsing and disposal without resurrecting stale source
+ok 1 - watch tokens debounce coalesce delete during parsing and disposal without resurrecting stale source
+  ---
+  duration_ms: 274.998342
+  type: 'test'
+  ...
+# [07:10:45] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-zXUp4E/graph.lmdb"
+# Subtest: cold authoritative inventory removes missing persisted rows and skips unchanged strong fingerprints
+ok 2 - cold authoritative inventory removes missing persisted rows and skips unchanged strong fingerprints
+  ---
+  duration_ms: 158.432886
+  type: 'test'
+  ...
+# [07:10:45] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-tI2Qz9/graph.lmdb"
+# Subtest: missed events converge on ten second inventory and expired query freshness without rereading unchanged bodies
+ok 3 - missed events converge on ten second inventory and expired query freshness without rereading unchanged bodies
+  ---
+  duration_ms: 10016.314659
+  type: 'test'
+  ...
+# [07:10:55] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-GSGR1P/graph.lmdb"
+# Subtest: root replacement watcher loss unreadable unsafe UTF8 and oversize sources produce explicit degraded health and recover
+ok 4 - root replacement watcher loss unreadable unsafe UTF8 and oversize sources produce explicit degraded health and recover
+  ---
+  duration_ms: 15.223657
+  type: 'test'
+  ...
+# [07:10:55] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-mj8oPq/graph.lmdb"
+# Subtest: publication rechecks ingestion mutation token inside transaction before changing rows or generation
+ok 5 - publication rechecks ingestion mutation token inside transaction before changing rows or generation
+  ---
+  duration_ms: 3.503783
+  type: 'test'
+  ...
+# [07:10:55] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-omGx9b/graph.lmdb"
+# Subtest: changed-ref reconcile awaits create save delete generations and refuses freshness after a failed write until recovery
+ok 6 - changed-ref reconcile awaits create save delete generations and refuses freshness after a failed write until recovery
+  ---
+  duration_ms: 6.985965
+  type: 'test'
+  ...
+# [07:10:55] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 3
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-h3pcvY/graph.lmdb"
+# Subtest: disposal cancels an active stale normalization before any publication and drains owned work
+ok 7 - disposal cancels an active stale normalization before any publication and drains owned work
+  ---
+  duration_ms: 10.473397
+  type: 'test'
+  ...
+# [07:10:55] [32mINFO[39m: [36m[graph-store] lmdb graph store initialised[39m
+#     [35mmodule[39m: "graph-store"
+#     [35minitMs[39m: 2
+#     [35mmapsizeGiB[39m: 1024
+#     [35mschemaVersion[39m: 10
+#     [35mpath[39m: "/tmp/scratch-ingest-home-GWU3TO/case-rwHYBj/graph.lmdb"
+# Subtest: successful root and watcher replacement commit unavailable rows before rebuilding searchable content
+ok 8 - successful root and watcher replacement commit unavailable rows before rebuilding searchable content
+  ---
+  duration_ms: 25.142503
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10704.666992

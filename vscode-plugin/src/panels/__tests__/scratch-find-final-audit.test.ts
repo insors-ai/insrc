@@ -25,6 +25,8 @@ test('final eleven-task audit binds unique named coverage current qualification 
   const qualified=q.qualificationDirectory??folder+'consolidated-final-qualification';
   const logs=readLogs(join(root,qualified));
   const renamed: Record<string,string> = {
+    'empty body exception never admits HTML aliases or nested and inline markers':
+      'empty body exception retains HTML alias inline and non-list nesting guards alongside canonical list carriers',
     'caption rectangle fallback survives scroll resize and clears stale document generations and disposal':
       'caption rectangle fallback survives scroll resize and retains source-edit paint only as searching until fresh results or disposal',
   };

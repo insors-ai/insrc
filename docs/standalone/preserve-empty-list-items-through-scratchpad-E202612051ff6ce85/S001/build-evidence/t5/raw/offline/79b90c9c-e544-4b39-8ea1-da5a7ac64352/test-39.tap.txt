@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: day entry ranges bind the complete current configured document and count empty entries legacy and title
+ok 1 - day entry ranges bind the complete current configured document and count empty entries legacy and title
+  ---
+  duration_ms: 28.068468
+  type: 'test'
+  ...
+# Subtest: projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+ok 2 - projection maps paragraph body edits and ignores selection transactions while structural changes rebuild
+  ---
+  duration_ms: 9.160817
+  type: 'test'
+  ...
+# Subtest: projection cancels stale generations replacement and disposal independently for separate panes
+ok 3 - projection cancels stale generations replacement and disposal independently for separate panes
+  ---
+  duration_ms: 328.114862
+  type: 'test'
+  ...
+# Subtest: projection yields dense full bound scans with complete counts and no arbitrary entry cap
+ok 4 - projection yields dense full bound scans with complete counts and no arbitrary entry cap
+  ---
+  duration_ms: 1454.180405
+  type: 'test'
+  ...
+# Subtest: dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+not ok 5 - dense full bound scans and late body mapping measure real synchronous slices within four milliseconds
+  ---
+  duration_ms: 2455.828412
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts:1:6192'
+  failureType: 'testCodeFailure'
+  error: 'scan max 4.262922999999319ms'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts:126:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# {"scanSlices":[2.0027820000004795,2.0149350000001505,2.0002680000006876,2.0002580000000307,2.000167000000147,2.000488000000587,2.0002880000001824,2.0008490000000165,2.00079900000037,2.0004479999997784,2.000347999999576,2.0007589999995616,2.000307999999677,2.0006979999998293,2.4665439999998853,2.00076799999988,2.0002580000000307,2.000176999999894,2.0000770000006014,2.00033699999949,3.050680999999713,2.000708000000486,2.0007880000002842,2.0007580000001326,2.0002779999995255,4.262922999999319,2.0005780000001323,1.1301409999996395],"mappingSlices":[2.0134820000002946,2.000307999999677,2.019003000000339,2.000147000000652,2.0001780000002327,2.000167999999576,2.000087999999778,3.118805999999495,1.6333250000006956],"entries":27593}
+# Subtest: projection failure publishes an actionable current generation status and a later edit recovers
+ok 6 - projection failure publishes an actionable current generation status and a later edit recovers
+  ---
+  duration_ms: 5.805179
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4863.267075

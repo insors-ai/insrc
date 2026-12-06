@@ -1,0 +1,18 @@
+{
+  "firstRun": "79b90c9c-e544-4b39-8ea1-da5a7ac64352",
+  "firstCounts": {
+    "tests": 413,
+    "pass": 411,
+    "fail": 2,
+    "skip": 0
+  },
+  "guardChange": "Prior all-list-marker rejection is superseded by approved LLD2. Retain aliases, inline/wrong-owner and first-root guards; positively admit only exact canonical list marker. Historical TAP title mapping kept explicit in active audit.",
+  "projectionSourceAndTestUnchanged": {
+    "vscode-plugin/src/panels/scratch-dated-projection.ts": true,
+    "vscode-plugin/src/panels/__tests__/scratch-dated-projection.test.ts": true
+  },
+  "isolatedRun": "c2979ca6-5dc1-46bf-a84e-dea5a3b29a67",
+  "isolatedScanMaxMs": 3.390881999999692,
+  "isolatedMappingMaxMs": 2.036736000000019,
+  "timingClaim": "No product fix, bound relaxation, clock change or claim of root cause. Original failed4.262923ms sample and unchanged passing isolated run retained; fresh full-cohort run required."
+}

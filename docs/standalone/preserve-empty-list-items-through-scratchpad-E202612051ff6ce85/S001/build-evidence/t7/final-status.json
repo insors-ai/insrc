@@ -37,6 +37,9 @@
     "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
     "sha256": "ef4d7de81ffba53919e182acba414d51af9c8b154eb2f713184bd2c37b1513ba"
   },
-  "humanApproval": "pending for updated BUILD and replacement archive",
-  "installationStarted": false
+  "humanApproval": "approved via registered MCP tool on explicit user instruction",
+  "installationStarted": true,
+  "installed": true,
+  "installedVerification": "approval-and-install/installed-verification.json",
+  "livePaneActivation": "Reload window after preserving pending text; no forced reload."
 }

@@ -1,0 +1,49 @@
+{
+  "story": "1ff6ce85c7138330/s1",
+  "task": "t6",
+  "passed": true,
+  "runId": "852840b2-5cc4-4547-8816-81aaed33f63e",
+  "tests": 3,
+  "skipped": 0,
+  "confirmedClosed": true,
+  "native": {
+    "rich": {
+      "report": "final/rich/T11-native-result.json",
+      "sha256": "9eae5401c20ecb10e8994f55a1ed0ce37e45387d2a1e6c0d2756db62e0a2a034",
+      "retainedRoot": "/tmp/insrc-scratch-host-iQlK4j",
+      "medianRenderMs": 106.4500000178814,
+      "p95ProcessingMs": 1718.5,
+      "samples": 20,
+      "openMs": 6571.022038
+    },
+    "dense": {
+      "report": "final/dense/T11-native-result.json",
+      "sha256": "5137bc04a6e1e8ec20beae9544ba1d4200e2f323ca4c3db3efce0409d9979ded",
+      "retainedRoot": "/tmp/insrc-scratch-host-LpsCXu",
+      "medianRenderMs": 72.44999998807907,
+      "p95ProcessingMs": 1134.5999999940395,
+      "samples": 20,
+      "openMs": 3293.328788
+    },
+    "ui": {
+      "report": "final/ui/T11-native-result.json",
+      "sha256": "58dd94717e819109edcd11c237452b1bcb570aa2a60bd6a99a08685f08dec11b",
+      "retainedRoot": "/tmp/insrc-scratch-host-pOxkmd",
+      "medianRenderMs": null,
+      "p95ProcessingMs": null,
+      "samples": 0,
+      "openMs": 606.910424
+    }
+  },
+  "cpuProfiles": 40,
+  "coherentPackage": {
+    "path": "/home/subho/work/dev/insors/insrc/.insrc/tmp/empty-list-qualification-1ff6ce85/current-final.vsix",
+    "sha256": "aa9ce4f78d744d08a5abf04d60e9e3a7916d44ac3f418ed99483d3a9f29e5ac2",
+    "testedOfflineRun": "077933b2-462b-4bc5-83f3-91ae5297d94c",
+    "sourceInputsUnchanged": 402,
+    "exactArchiveAndDependencyClosureVerified": true
+  },
+  "legacyAndCurrentRecovery": "Reuse exact-source current/floor native empty-list recovery bindings in t5 plus tested mixed-runtime refusal and rollback; original records retained, no migration or implicit source application.",
+  "measurement": "Original 1MiB rich/dense corpora,20trusted edits each,40actual CPU profiles. Median render<=150ms. Actual2000ms silence retained separately from processing/ack. Processing p95 is reported, not conflated with render or the separate t5 performance checks.",
+  "limits": "Linux private-display native Chromium; composition coverage is not an OS IME engine qualification or another platform. Source unchanged; installation awaits human BUILD approval."
+}

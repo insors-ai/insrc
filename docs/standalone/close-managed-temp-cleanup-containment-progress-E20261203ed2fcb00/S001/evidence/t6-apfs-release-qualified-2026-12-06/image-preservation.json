@@ -1,0 +1,50 @@
+[
+  {
+    "original": {
+      "path": "/private/var/tmp/insrc-apfs-qualification-a0igzq14/container.sparseimage",
+      "inode": 870840,
+      "size": 2125475840,
+      "allocated": 2122342400,
+      "sha256": "ad8d417c9c1568a8c90c62ff9b83d48a2de414343c56a44f7a780947599822a0"
+    },
+    "preserved": {
+      "sha256": "ad8d417c9c1568a8c90c62ff9b83d48a2de414343c56a44f7a780947599822a0",
+      "size": 2125475840,
+      "hostPath": "/D/libvirt/images/macos-sequoia/insrc-t6-preserved-2026-12-06/ad8d417c9c1568a8c90c62ff9b83d48a2de414343c56a44f7a780947599822a0.sparseimage",
+      "durable": true
+    },
+    "detachedBeforeExport": true
+  },
+  {
+    "original": {
+      "path": "/private/var/tmp/insrc-apfs-qualification-18bqjq03/protected/container.sparseimage",
+      "inode": 871316,
+      "size": 2125475840,
+      "allocated": 2122211328,
+      "sha256": "839629935c15d2d031a609e2282e06ca3d1faed674c81579d54618f7d5984042"
+    },
+    "preserved": {
+      "sha256": "839629935c15d2d031a609e2282e06ca3d1faed674c81579d54618f7d5984042",
+      "size": 2125475840,
+      "hostPath": "/D/libvirt/images/macos-sequoia/insrc-t6-preserved-2026-12-06/839629935c15d2d031a609e2282e06ca3d1faed674c81579d54618f7d5984042.sparseimage",
+      "durable": true
+    },
+    "detachedBeforeExport": true
+  },
+  {
+    "original": {
+      "path": "/private/var/tmp/insrc-apfs-qualification-fwqnaatl/container.sparseimage",
+      "inode": 868980,
+      "size": 2125475840,
+      "allocated": 2122366976,
+      "sha256": "1a16efb5ad77431845896758c90eb1bff2d70f02a499fb422f8ea68deec6555b"
+    },
+    "preserved": {
+      "sha256": "1a16efb5ad77431845896758c90eb1bff2d70f02a499fb422f8ea68deec6555b",
+      "size": 2125475840,
+      "hostPath": "/D/libvirt/images/macos-sequoia/insrc-t6-preserved-2026-12-06/1a16efb5ad77431845896758c90eb1bff2d70f02a499fb422f8ea68deec6555b.sparseimage",
+      "durable": true
+    },
+    "detachedBeforeExport": true
+  }
+]

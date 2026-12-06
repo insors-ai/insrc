@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: a new evidence pin prevents native removal of the older observation
+ok 1 - a new evidence pin prevents native removal of the older observation
+  ---
+  duration_ms: 378.330317
+  type: 'test'
+  ...
+# Subtest: settlement and interrupted retirement preserve evidence until a restart can retire exactly that claim
+ok 2 - settlement and interrupted retirement preserve evidence until a restart can retire exactly that claim
+  ---
+  duration_ms: 419.760604
+  type: 'test'
+  ...
+# Subtest: bounded retirement pages survive restart and preserve foreign legacy records
+ok 3 - bounded retirement pages survive restart and preserve foreign legacy records
+  ---
+  duration_ms: 440.703268
+  type: 'test'
+  ...
+# Subtest: a replaced recovery file prevents retirement of the entire settled set
+ok 4 - a replaced recovery file prevents retirement of the entire settled set
+  ---
+  duration_ms: 387.742957
+  type: 'test'
+  ...
+# Subtest: unchanged settlement retires either verified half of an interrupted native handoff
+ok 5 - unchanged settlement retires either verified half of an interrupted native handoff
+  ---
+  duration_ms: 415.796149
+  type: 'test'
+  ...
+# Subtest: the native handoff rejects descendant mutation and scope replacement
+ok 6 - the native handoff rejects descendant mutation and scope replacement
+  ---
+  duration_ms: 389.85099
+  type: 'test'
+  ...
+# Subtest: an unqualified runtime is disabled before a claim or recovery starts
+ok 7 - an unqualified runtime is disabled before a claim or recovery starts
+  ---
+  duration_ms: 382.448171
+  type: 'test'
+  ...
+# Subtest: the release actor preserves a durable claim and refuses mutation before and after a namespace move
+ok 8 - the release actor preserves a durable claim and refuses mutation before and after a namespace move
+  ---
+  duration_ms: 403.558005
+  type: 'test'
+  ...
+# Subtest: an isolated filesystem rejects held-handle moves and writes through a read-only client mount
+ok 9 - an isolated filesystem rejects held-handle moves and writes through a read-only client mount
+  ---
+  duration_ms: 21.406855
+  type: 'test'
+  ...
+# Subtest: the broker refuses a dedicated mount without a distinct verified writer view
+ok 10 - the broker refuses a dedicated mount without a distinct verified writer view
+  ---
+  duration_ms: 395.391846
+  type: 'test'
+  ...
+# Subtest: native removal rejects a same-device bind mount with its own mount identity
+ok 11 - native removal rejects a same-device bind mount with its own mount identity
+  ---
+  duration_ms: 414.284678
+  type: 'test'
+  ...
+# Subtest: restart recovers a staged claim with an exact durable receipt and preserves partial quarantine
+ok 12 - restart recovers a staged claim with an exact durable receipt and preserves partial quarantine
+  ---
+  duration_ms: 823.159779
+  type: 'test'
+  ...
+# Subtest: a receipt with a changed high bit cannot retire a native removal fence
+ok 13 - a receipt with a changed high bit cannot retire a native removal fence
+  ---
+  duration_ms: 402.440334
+  type: 'test'
+  ...
+# Subtest: recovery rejects a retired journaled claim before native execution after a new pin
+ok 14 - recovery rejects a retired journaled claim before native execution after a new pin
+  ---
+  duration_ms: 404.348937
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5843.573709

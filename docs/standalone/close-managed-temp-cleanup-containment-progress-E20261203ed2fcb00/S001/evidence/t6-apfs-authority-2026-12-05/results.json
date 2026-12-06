@@ -1,0 +1,177 @@
+{
+  "runId": "b5647197-c15c-459c-a259-d17e13a635d4",
+  "runtime": {
+    "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 600000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "src/daemon/__tests__/managed-temp-apfs-guest.test.ts",
+    "src/daemon/__tests__/managed-temp-removal.test.ts",
+    "src/daemon/__tests__/managed-temp-stability.test.ts",
+    "src/daemon/__tests__/managed-temp-sweep.test.ts",
+    "src/mcp/__tests__/managed-temp-ipc.test.ts",
+    "src/shared/__tests__/managed-temp-apfs.test.ts",
+    "src/shared/__tests__/managed-temp-ownership.test.ts"
+  ],
+  "requestedConcurrency": 2,
+  "effectiveConcurrency": 2,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "src/daemon/__tests__/managed-temp-removal.test.ts",
+      "childId": "4bbb1bd5-c129-42c1-9460-86ad51c6389c",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/0-src_daemon___tests___managed-temp-removal.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 14,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/daemon/__tests__/managed-temp-stability.test.ts",
+      "childId": "b7b43203-9d4b-4fd6-a847-55b71a6fbda9",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/1-src_daemon___tests___managed-temp-stability.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/daemon/__tests__/managed-temp-sweep.test.ts",
+      "childId": "a519f333-0cf8-4265-9950-f239aee362e0",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/2-src_daemon___tests___managed-temp-sweep.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/daemon/__tests__/managed-temp-apfs-guest.test.ts",
+      "childId": "b0244c87-e40a-40e8-9a00-8f53bbd7888c",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/0-src_daemon___tests___managed-temp-apfs-guest.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/shared/__tests__/managed-temp-apfs.test.ts",
+      "childId": "a8694d10-5186-407d-9423-93c506b4c9e4",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/4-src_shared___tests___managed-temp-apfs.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/shared/__tests__/managed-temp-ownership.test.ts",
+      "childId": "f95459c6-ffa7-4989-abdd-6adb94b70020",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/5-src_shared___tests___managed-temp-ownership.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 18,
+          "pass": 18,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/mcp/__tests__/managed-temp-ipc.test.ts",
+      "childId": "a0fb93d4-e56e-4387-b107-6559039dce2c",
+      "log": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/3-src_mcp___tests___managed-temp-ipc.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/b5647197-c15c-459c-a259-d17e13a635d4/cleanup.json",
+  "incomplete": false
+}

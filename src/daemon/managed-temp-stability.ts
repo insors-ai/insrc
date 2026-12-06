@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { currentManagedTempClock, managedTempInactiveElapsed } from '../shared/managed-temp-ownership.js';
+import { readManagedApfsChildren, readManagedApfsTree } from '../shared/managed-temp-apfs.js';
 import type { ProvenAbsentObservation, RegisteredObservation, TempInactivityAnchor } from '../shared/managed-temp-ownership.js';
 import { managedTempMountId } from './managed-temp-policy.js';
 import type { ManagedTempVolumeSample } from './managed-temp-policy.js';
@@ -105,6 +106,27 @@ function targetParts(target: string): string[] {
 const heldPath = (fd: number) => `/proc/self/fd/${fd}`;
 const directoryFlags = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_DIRECTORY;
 
+function completeSubtreeProof(
+  observation: ProvenAbsentObservation | RegisteredObservation,
+  volume: Pick<ManagedTempVolumeSample, 'device' | 'mount'>, entries: TempTreeEntry[],
+  startedAt: TempInactivityAnchor, clock: () => TempInactivityAnchor,
+): TempSubtreeScan {
+  const first = entries[0], expected = observation.identity;
+  if (!first || first.device !== expected.device || first.inode !== expected.inode
+    || first.changeNs !== expected.changeNs || first.type !== expected.type
+    || observation.rootIdentity.device !== volume.device || entries.some(item => item.device !== volume.device)) {
+    throw new Error('Managed subtree target no longer matches observation');
+  }
+  entries.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  const metadata = { scopeKey: scopeOf(observation), target: observation.target,
+    rootIdentity: observation.rootIdentity, identity: expected, mount: volume.mount, entries };
+  const completedAt = clock();
+  if (managedTempInactiveElapsed(startedAt, completedAt) === undefined) throw new Error('Managed subtree clock changed during observation');
+  return { kind: 'complete', proof: {
+    ...metadata, fingerprint: createHash('sha256').update(JSON.stringify(metadata)).digest('hex'), startedAt, completedAt,
+  } };
+}
+
 /** Capture a bounded, read-only endpoint. Frontier hints require independent authority observations. */
 export async function scanManagedTempSubtree(
   observation: ProvenAbsentObservation | RegisteredObservation,
@@ -116,6 +138,22 @@ export async function scanManagedTempSubtree(
   const frontier = new Set<string>();
   const entries: TempTreeEntry[] = [];
   const startedAt = clock();
+  if (process.platform === 'darwin') {
+    try {
+      targetParts(target);
+      if (target !== target.normalize('NFC')) throw new Error('Managed APFS target is not canonical');
+      if (!Number.isSafeInteger(maxNodes) || maxNodes < 1 || maxNodes > 4096) throw new Error('Invalid managed subtree scan budget');
+      const scan = await readManagedApfsTree(observation.scope.root, observation.rootIdentity, volume.mount, target, maxNodes);
+      if (!scan.complete) {
+        const paths = [...scan.entries.map(item => item.path), ...(scan.hint ? [scan.hint] : [])];
+        return { kind: 'bounded', frontier: [...new Set(paths.filter(Boolean).map(path => `${target}/${path}`))],
+          reason: 'Managed subtree exceeds the scan budget' };
+      }
+      return completeSubtreeProof(observation, volume, scan.entries, startedAt, clock);
+    } catch (error) {
+      return { kind: 'uncertain', reason: error instanceof Error ? error.message : String(error) };
+    }
+  }
   const walk = async (parent: FileHandle, name: string, relative: string, depth: number): Promise<void> => {
     if (depth !== 0) frontier.add(`${target}/${relative}`);
     if (entries.length >= maxNodes || depth > 32) throw new ScanBound('Managed subtree exceeds the scan budget');
@@ -180,18 +218,7 @@ export async function scanManagedTempSubtree(
       }
     }
     await verifyRoot();
-    const first = entries[0];
-    const expected = observation.identity;
-    if (first === undefined || first.device !== expected.device || first.inode !== expected.inode
-      || first.changeNs !== expected.changeNs || first.type !== expected.type) throw new Error('Managed subtree target no longer matches observation');
-    entries.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-    const key = scopeOf(observation);
-    const metadata = { scopeKey: key, target, rootIdentity: observation.rootIdentity, identity: expected, mount: volume.mount, entries };
-    const completedAt = clock();
-    if (managedTempInactiveElapsed(startedAt, completedAt) === undefined) throw new Error('Managed subtree clock changed during observation');
-    return { kind: 'complete', proof: {
-      ...metadata, fingerprint: createHash('sha256').update(JSON.stringify(metadata)).digest('hex'), startedAt, completedAt,
-    } };
+    return completeSubtreeProof(observation, volume, entries, startedAt, clock);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return error instanceof ScanBound ? { kind: 'bounded', frontier: [...frontier], reason } : { kind: 'uncertain', reason };
@@ -299,6 +326,18 @@ export async function resumeManagedTempTraversal(
   try {
     if (observation.identity.type !== 'directory' || observation.rootIdentity.device !== state.device) {
       throw new Error('Managed temp traversal is outside the verified directory and filesystem');
+    }
+    if (process.platform === 'darwin') {
+      targetParts(target);
+      if (target !== target.normalize('NFC')) throw new Error('Managed APFS target is not canonical');
+      const page = await readManagedApfsChildren(observation.scope.root, observation.rootIdentity, state.mount, target, offset, pageSize);
+      if (!isDeepStrictEqual(page.identity, observation.identity)) throw new Error('Managed temp traversal generation changed');
+      const targets = page.names.map(name => `${target}/${name}`);
+      if (!page.more) return finish('split', 'Whole subtree remains ineligible; independent child observations are required', page.examined, targets);
+      if (page.examined >= maxDirectoryWindow) {
+        return finish('unqualifiable', 'Directory exceeds the bounded independent-child discovery window', page.examined, targets);
+      }
+      return finish('partial', 'Independent child discovery has more entries', page.examined, targets);
     }
     const root = await open(observation.scope.root, directoryFlags);
     handles.push(root);

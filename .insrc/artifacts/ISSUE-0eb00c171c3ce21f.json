@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796466996701-9vujx8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-05T10:37:16.860Z",
+    "epicCreatedAt": "2026-12-05T10:37:16.860Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 40158,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "0eb00c171c3ce21f",
+    "epicSlug": "stage-shared-runtime-assets-once-daemon",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "622b6ade8fad9b3b5d20868f54a03ca95b26da3d047d46d6f2f7ac7a6ccb8546",
+        "at": "2026-12-05T10:37:16.866Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-05T10:51:23.682Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "0eb00c171c3ce21f",
+      "slug": "EPIC-0eb00c171c3ce21f"
+    }
+  },
+  "body": {
+    "title": "Stage shared runtime assets once in daemon candidates",
+    "reproduction": "Apply the approved Darwin fixture correction from ISSUE-56d12aaaf9957c6e, then use Node 22.22.1 to run npm test -- scripts/__tests__/package-daemon-candidate.test.ts. The relocation case now reaches stageRuntime and fails ERR_FS_CP_EEXIST at relocated/scripts/source-selection-env.sh, with copyNodeRuntimeAssets called by stageRuntime in the stack (coordinator run c203c8e0-8e20-4068-a782-596e2020345d). Expected: Darwin staging finishes and tests reach relocation and escaping-link checks. Both Darwin and Linux target script lists contain the same asset, and the Linux fixture separately precreates a duplicate before its own copier call. [[c1]] [[c2]] [[c3]] [[c4]]",
+    "rootCause": "stageRuntime includes source-selection-env.sh in each target's ordinary script list, then invokes copyNodeRuntimeAssets, whose required asset catalog contains the same file and whose strict copy refuses existing destinations. This is a production staging collision exposed by fixing the earlier fixture collision. The Linux candidate fixture has that same pre-copy dummy-file pattern. stageRuntime is shared by Darwin candidate, development and Linux candidate packaging; the analyzer confirms these callers and direct source search additionally identifies fixture call sites. [[c1]] [[c2]] [[c3]] [[c4]] [[c5]] [[c6]]",
+    "fixIntent": "Make the shared runtime asset copier the single source of its required assets for Darwin and Linux candidate staging and for the affected Linux fixture. Preserve staged asset bytes, strict non-overwrite behavior, runtime policy checks, missing-entrypoint rejection and escaping-link rejection. Keep existing Darwin, Linux, development and runtime packaging coverage and verify it through the supported test coordinator. No release target or runtime policy enablement changes are included. [[c1]] [[c2]] [[c3]] [[c4]] [[c5]] [[c6]]"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "scripts/package-daemon-candidate.mjs"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/node-runtime-assets.mjs"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/__tests__/package-daemon-candidate.test.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/__tests__/package-linux-daemon-candidate.test.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "scripts/package-daemon-development.mjs"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "scripts/package-linux-daemon-candidate.mjs"
+    }
+  ]
+}

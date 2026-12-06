@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, open } from 'node:fs/promises';
+import { lstat, open, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { managedExt4Uuid } from '../shared/managed-temp-ext4.js';
+import { managedApfsBindingSchema } from '../shared/managed-temp-apfs.js';
+import { darwinControlPath, managedTempNativeAt } from '../shared/managed-temp-native.js';
 import { managedTempCleanupClaimSchema } from '../shared/managed-temp-ownership.js';
 import type { ManagedTempCleanupClaim } from '../shared/managed-temp-ownership.js';
 
@@ -19,12 +21,15 @@ export const manifestSchema = z.object({
   fingerprint: hex,
   manifestHash: hex,
   ext4Uuid: z.string().regex(managedExt4Uuid).optional(),
+  apfs: z.never().optional(),
 }).strict();
 export const batchSchema = manifestSchema.omit({ fingerprint: true, manifestHash: true }).extend({
   version: z.literal(2),
   ext4Uuid: z.string().regex(managedExt4Uuid),
 });
-export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema]);
+export const apfsBatchSchema = batchSchema.extend({ version: z.literal(3), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema });
+export const apfsManifestSchema = manifestSchema.extend({ version: z.literal(4), ext4Uuid: z.never().optional(), apfs: managedApfsBindingSchema });
+export const journalSchema = z.discriminatedUnion('version', [manifestSchema, batchSchema, apfsBatchSchema, apfsManifestSchema]);
 
 export function claimPaths(directory: string, id: string) {
   if (!cleanupIdPattern.test(id)) throw new Error('Invalid managed temp removal claim identifier');
@@ -36,6 +41,20 @@ export function claimPaths(directory: string, id: string) {
 }
 
 export async function readRecoveryFile(path: string, maximum = limit) {
+  const anchored = darwinControlPath(path);
+  if (anchored !== undefined) {
+    if (!Number.isSafeInteger(maximum) || maximum < 0 || maximum > limit) throw new Error('Invalid recovery file bound');
+    const response = await managedTempNativeAt(['control-read', anchored.name, String(maximum)], anchored.fd);
+    if (response.equals(Buffer.from('ABSENT\n'))) return undefined;
+    const newline = response.indexOf(10);
+    const match = /^CONTROL (\d+) (\d+) (-?\d+) (-?\d+) (\d+)$/.exec(response.subarray(0, newline).toString('ascii'));
+    if (newline < 0 || !match || !match[1] || !match[2] || !match[3] || !match[5]
+      || Number(match[5]) > maximum || response.length - newline - 1 !== Number(match[5])) {
+      throw new Error('Invalid native recovery record observation');
+    }
+    const contents = response.subarray(newline + 1);
+    return { contents, identity: [match[1], match[2], match[3], recoveryDigest(contents)].join(':') };
+  }
   const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     .catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return undefined; throw error; });
   if (file === undefined) return undefined;
@@ -57,6 +76,15 @@ export async function readRecoveryFile(path: string, maximum = limit) {
   } finally {
     await file.close();
   }
+}
+
+/** Consume the exact observed member through its retained control-directory descriptor. */
+export async function unlinkRecoveryFile(path: string, identity: string): Promise<void> {
+  const anchored = darwinControlPath(path);
+  if (anchored === undefined) { await unlink(path); return; }
+  const match = /^(\d+):(\d+):(-?\d+):[a-f0-9]{64}$/.exec(identity);
+  if (!match?.[1] || !match[2] || !match[3]) throw new Error('Invalid recovery retirement identity');
+  await managedTempNativeAt(['control-unlink', anchored.name, match[1], match[2], match[3]], anchored.fd);
 }
 
 export async function readPrivate(path: string): Promise<Buffer | undefined> {

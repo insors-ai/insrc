@@ -1,0 +1,16 @@
+{
+  "base": "6c9b84746c1f758147a32a5032747aa13a8f3f97",
+  "sha256": {
+    "build-process-broker.mjs": "77bef97b30979b5fba2a9c1791e1e7a9e97fcdaae89e3f6ba9e7c751e1b9b595",
+    "src/daemon/__tests__/fixtures/managed-temp-apfs-admission.ts": "d9b82d909a08266e72fe89efed2429b1ee063fa7c233ad5f6215373cdd619111",
+    "src/daemon/__tests__/fixtures/managed-temp-apfs-broker.py": "054ea8f7efa2638bda8e68fe9f10c30497be55c7d61b19ad91da86ed564f1e57",
+    "src/daemon/__tests__/managed-temp-apfs-guest.test.ts": "7545d1faa166822a228cb27ab304915c07d078b98b8011bd0f4f7a996d1ce60b",
+    "src/daemon/managed-temp-removal.ts": "c29722dc252e01c380402b8ec282213fb5ad6a51aefa4e6b1eb7856748f5fdf0",
+    "src/native/managed-temp-removal/darwin-batch.h": "dcf38b94caf4aaa874f9d6eb2b3e62aa12ecb4e4e57bdfaca4a461ba793e3ba2",
+    "src/native/managed-temp-removal/darwin-broker.h": "9d2194498235d75fe499ec1683e9877c4f9517bf6a7d6e18b5fc3ab35d094b10",
+    "src/native/managed-temp-removal/darwin-proof.h": "158dbdbe68d3dd32058563d97321458ce0127f8f0370621a90d91404bcc24e3d",
+    "src/shared/__tests__/managed-temp-apfs.test.ts": "a3d4a37eb532554fb29c36a79550adcd372e32b847fc9357bd905cd6c152861e",
+    "src/native/managed-temp-removal/darwin-deployment.h": "faf416e52b45a99418c37d5245352735fe7a9ef1342ec91ebbd8efc5c0a8d835"
+  },
+  "commit": "6f1d115074db2b8e0d26b7e98ba22f710c65677e"
+}

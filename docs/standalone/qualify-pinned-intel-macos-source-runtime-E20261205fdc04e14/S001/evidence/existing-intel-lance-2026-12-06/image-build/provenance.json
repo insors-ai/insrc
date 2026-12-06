@@ -1,0 +1,8 @@
+{
+  "path": "/Users/subho/.insrc-intel-lance/native/lancedb.darwin-x64.node",
+  "sha256": "ccda535e9054454a53bc63f546d4769e38b3e020142862746894c03284f18cde",
+  "sourceCommit": "b1b080b97c3edd2fd9f2aae8a3b71ff19487b1f8",
+  "tag": "v0.40.0",
+  "architecture": "/Users/subho/.insrc-intel-lance/native/lancedb.darwin-x64.node: Mach-O 64-bit dynamically linked shared library x86_64",
+  "dependencies": "/Users/subho/.insrc-intel-lance/native/lancedb.darwin-x64.node:\n\t/Users/subho/.insrc-intel-lance/cargo-target/x86_64-apple-darwin/ci/deps/liblancedb_nodejs.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)\n\t/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)\n\t/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration (compatibility version 1.0.0, current version 1351.120.3)\n\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)\n\t/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit (compatibility version 1.0.0, current version 275.0.0)\n\t/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)\n\t/System/Library/Frameworks/Security.framework/Versions/A/Security (compatibility version 1.0.0, current version 61439.120.27)\n\t/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)\n"
+}

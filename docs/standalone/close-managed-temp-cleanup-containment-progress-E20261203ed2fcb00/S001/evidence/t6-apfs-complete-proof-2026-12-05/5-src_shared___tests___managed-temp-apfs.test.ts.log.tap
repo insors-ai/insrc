@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: APFS broker frames distinguish sealed observations from destructive qualification
+ok 1 - APFS broker frames distinguish sealed observations from destructive qualification
+  ---
+  duration_ms: 0.880333
+  type: 'test'
+  ...
+# Subtest: APFS persistent bindings require exact UUIDs and a positive safe quota
+ok 2 - APFS persistent bindings require exact UUIDs and a positive safe quota
+  ---
+  duration_ms: 2.086947
+  type: 'test'
+  ...
+# Subtest: APFS capacity binds quota and shared-container headroom to the native volume identity
+ok 3 - APFS capacity binds quota and shared-container headroom to the native volume identity
+  ---
+  duration_ms: 1.720975
+  type: 'test'
+  ...
+# Subtest: APFS scope pressure keeps exactly 85 percent normal for quota and container constraints
+ok 4 - APFS scope pressure keeps exactly 85 percent normal for quota and container constraints
+  ---
+  duration_ms: 0.393872
+  type: 'test'
+  ...
+# Subtest: APFS container pressure remains visible for a small scope with ample quota
+ok 5 - APFS container pressure remains visible for a small scope with ample quota
+  ---
+  duration_ms: 0.18982
+  type: 'test'
+  ...
+# Subtest: APFS unavailable or invalid telemetry never becomes a normal sample
+ok 6 - APFS unavailable or invalid telemetry never becomes a normal sample
+  ---
+  duration_ms: 1.601696
+  type: 'test'
+  ...
+# Subtest: APFS sampling isolates malformed telemetry on an unrelated container
+ok 7 - APFS sampling isolates malformed telemetry on an unrelated container
+  ---
+  duration_ms: 0.2358
+  type: 'test'
+  ...
+# Subtest: APFS sampling rejects root, mount, source and volume substitution
+ok 8 - APFS sampling rejects root, mount, source and volume substitution
+  ---
+  duration_ms: 0.634182
+  type: 'test'
+  ...
+# Subtest: APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity
+ok 9 - APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity
+  ---
+  duration_ms: 0.584762
+  type: 'test'
+  ...
+# Subtest: APFS native observations reject malformed counters, snapshots and trailing data
+ok 10 - APFS native observations reject malformed counters, snapshots and trailing data
+  ---
+  duration_ms: 0.335132
+  type: 'test'
+  ...
+# Subtest: APFS tree frames distinguish complete observations from bounded prefixes
+ok 11 - APFS tree frames distinguish complete observations from bounded prefixes
+  ---
+  duration_ms: 0.382891
+  type: 'test'
+  ...
+# Subtest: APFS tree frames refuse ambiguous paths, missing parents and invalid metadata
+ok 12 - APFS tree frames refuse ambiguous paths, missing parents and invalid metadata
+  ---
+  duration_ms: 0.358141
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.65169

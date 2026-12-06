@@ -1,7 +1,7 @@
-import { copyNodeRuntimeAssets } from '../node-runtime-assets.mjs';
+import { copyNodeRuntimeAssets, NODE_RUNTIME_ASSETS } from '../node-runtime-assets.mjs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -59,7 +59,7 @@ test('Linux staging requires Linux entry points, retains matching native depende
 		for (const file of [
 			'out/daemon/index.js', 'out/cli/index.js', 'out/bin/insrc-shutdown-watchdog.js', 'out/bin/insrc-process-broker',
 			'package.json', 'package-lock.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
-			'scripts/daemon-ctl.sh', 'scripts/insrc', 'scripts/insrc-mcp', 'scripts/source-selection-env.sh', 'scripts/verify-installed-runtime.mjs', 'scripts/stage-daemon-bundle.mjs',
+			'scripts/daemon-ctl.sh', 'scripts/insrc', 'scripts/insrc-mcp', 'scripts/verify-installed-runtime.mjs', 'scripts/stage-daemon-bundle.mjs',
 			'scripts/daemon-bundle-metadata.mjs', 'scripts/linux-daemon-metadata.mjs',
 			'packages/project-memory/package.json', 'packages/project-memory/dist/index.js', 'packages/project-memory/LICENSE',
 			'node_modules/parser/prebuilds/linux-x64/parser.node', 'node_modules/parser/prebuilds/darwin-arm64/parser.node',
@@ -81,6 +81,9 @@ test('Linux staging requires Linux entry points, retains matching native depende
 		await assert.rejects(stageRuntime(source, stage, runtime, 'linux-x64'), { code: 'ENOENT' });
 		make(join(source, required));
 		await stageRuntime(source, stage, runtime, 'linux-x64');
+		for (const asset of NODE_RUNTIME_ASSETS) {
+			assert.deepEqual(readFileSync(join(stage, asset)), readFileSync(join(source, asset)));
+		}
 		assert(existsSync(join(stage, required)));
 		assert(existsSync(join(stage, 'node_modules/parser/prebuilds/linux-x64/parser.node')));
 		assert(!existsSync(join(stage, 'node_modules/parser/prebuilds/darwin-arm64/parser.node')));

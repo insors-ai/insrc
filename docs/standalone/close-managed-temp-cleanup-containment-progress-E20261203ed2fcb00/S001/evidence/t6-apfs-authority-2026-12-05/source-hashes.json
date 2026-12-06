@@ -1,0 +1,13 @@
+{
+  "src/daemon/__tests__/fixtures/managed-temp-apfs-guest.ts": "e2924a839b042085c3746550ec7dfcda56960bf8e1f6d86f52330be33c275f44",
+  "src/daemon/__tests__/managed-temp-apfs-guest.test.ts": "c7ee9e7dc96f92d2351691a28c2540db74db548e68f1172d2fd82bea84dfc351",
+  "src/daemon/managed-temp-discovery.ts": "b4b283069f4902eee78377dcf1188a83248c61572aacfaaf601414671f83e8a9",
+  "src/daemon/managed-temp-peer.ts": "8508896ed56a1e9d3fb6cb52037996e6936e3c359657dd6197101c5f06938eaf",
+  "src/daemon/managed-temp-stability.ts": "deafe6d3e34fa66ef6c16772417ab76bd5b15e4e72fa2116c05b19c2113699d5",
+  "src/native/managed-temp-removal/darwin-control.h": "622725874aeccbc9290ba6502b5ebd4c7145629cbd7f4dbb7d2daa298ab26f2e",
+  "src/native/managed-temp-removal/darwin.c": "8a59d20c14ea349bff4529e6d79c8ad64cb50488bcf2e35545629f7a9bea7f45",
+  "src/shared/__tests__/managed-temp-apfs.test.ts": "7b16a6a393b8f0fc86027b4868582f8b06d5a0efed689969f6f7881f24eb92fe",
+  "src/shared/managed-temp-apfs.ts": "fb81b61573f9871bc3dccb26ec4f385f749b0aa3a081c98cc1bd9c0e14eb1791",
+  "src/shared/managed-temp-ownership.ts": "eab3aff4015acd1ca9e39cab309596d31a4534e159670617ae10ab2a8f76ca43",
+  "src/native/managed-temp-removal/darwin-tree.h": "97dcb8b82b46026b9669dfaef54e78f264dfde152e0adb218bc53cfac2bd0fc4"
+}

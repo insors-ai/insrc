@@ -1,6 +1,8 @@
 import { constants } from 'node:fs';
 import { open, readFile, statfs } from 'node:fs/promises';
 import type { ManagedTempScope } from '../shared/managed-temp-authority.js';
+import { sampleManagedApfsCapacity } from '../shared/managed-temp-apfs.js';
+import { managedTempNativeAt } from '../shared/managed-temp-native.js';
 import { managedTempInactiveElapsed } from '../shared/managed-temp-ownership.js';
 import type { EligibilityObservation, ManagedTempOwnership, TempClass, TempInactivityAnchor } from '../shared/managed-temp-ownership.js';
 
@@ -64,6 +66,13 @@ export function managedTempVolumeUsage({ blocks, bfree, bavail }: VolumeCounters
 export async function sampleManagedTempVolume(
   scope: ManagedTempScope, rootIdentity?: { readonly device: string; readonly inode: string },
 ): Promise<ManagedTempVolumeSample> {
+  if (process.platform === 'darwin') {
+    const { device, mount, available, pressureUsed, pressureCapacity } = await sampleManagedApfsCapacity(scope.root, rootIdentity);
+    const usage = available === 0n ? { mode: 'pressure' as const, usedPct: 100 }
+      : managedTempVolumeUsage({ blocks: pressureCapacity, bfree: pressureCapacity - pressureUsed,
+        bavail: pressureCapacity - pressureUsed });
+    return { device, mount, ...usage };
+  }
   const root = await open(scope.root, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   try {
     const info = await root.stat({ bigint: true });
@@ -81,6 +90,12 @@ export async function sampleManagedTempVolume(
 }
 
 export async function managedTempMountId(fd: number): Promise<string> {
+  if (process.platform === 'darwin') {
+    const response = await managedTempNativeAt(['mount-id'], fd);
+    const mount = /^([1-9]\d*)\n$/.exec(response.toString('ascii'))?.[1];
+    if (mount === undefined) throw new Error('Darwin mount identity is unavailable');
+    return mount;
+  }
   const fdInfo = await readFile(`/proc/self/fdinfo/${fd}`, 'utf8');
   const mount = /^mnt_id:[ \t]+([1-9][0-9]*)$/m.exec(fdInfo)?.[1];
   if (mount === undefined) throw new Error('Managed temp volume mount identity is unavailable');

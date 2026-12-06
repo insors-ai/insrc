@@ -1,0 +1,2 @@
+{"node":"22.22.1","abi":"127","executable":"/private/var/tmp/insrc-intel-runtime-BSIFS4k3/home/.insrc/runtimes/node-v22.22.1-darwin-x64/07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a/distribution/bin/node","loaded":["tree-sitter","lmdb","fs-ext","@lancedb/lancedb","@duckdb/node-api"]}
+PASS: existing Intel binding loads all five modules and supports write, vector search, close and reopen

@@ -26,6 +26,7 @@ export interface ManagedTempScopeDiscovery {
   readonly scopes: readonly ManagedTempScope[];
   readonly faults: readonly { readonly scopeKey: string; readonly reason: string }[];
   readonly dedicatedExt4?: readonly { readonly scopeKey: string; readonly device: string; readonly mount: string }[];
+  readonly dedicatedApfs?: readonly { readonly scopeKey: string; readonly device: string; readonly mount: string }[];
 }
 
 export class TempPathError extends Error {

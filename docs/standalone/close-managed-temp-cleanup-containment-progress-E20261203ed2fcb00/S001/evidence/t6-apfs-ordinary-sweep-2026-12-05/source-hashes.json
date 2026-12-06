@@ -1,0 +1,10 @@
+{
+  "baseline": "eae96561d9cc45f7839b34c3d7720160a039f12e",
+  "commit": "65bcb2ac9072bd7638ad400f3f6a460d86212785",
+  "sha256": {
+    "src/daemon/__tests__/fixtures/managed-temp-apfs-admission.ts": "9091d14b4e0768dd9bc66a9e481edb5612bd9c7e0fffd0e9977f9a603583d99a",
+    "src/daemon/__tests__/fixtures/managed-temp-apfs-broker.py": "5bd319e8b0da7f331561196b90eebc80b5061be8360acc03ab79ea0c15ca800d",
+    "src/daemon/managed-temp-removal.ts": "fd6d5af1a5c8e0e81f570314d9961b4be82873fc04bbe8bb0f38341a4741fafe",
+    "src/daemon/managed-temp-sweep.ts": "80789d5b5bd4fd80c89077b8ab322ce67181f8a2fa1f1c7a636aec8209f04bff"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "sourceCommit": "2f763e63445c811eae5215975a992d9d1435043d",
+  "node": "22.22.1",
+  "npm": "10.9.4",
+  "abi": "127",
+  "executable": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/home/.insrc/runtimes/node-v22.22.1-darwin-x64/07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a/distribution/bin/node",
+  "moduleResults": [
+    {
+      "module": "tree-sitter",
+      "pass": true
+    },
+    {
+      "module": "lmdb",
+      "pass": true
+    },
+    {
+      "module": "fs-ext",
+      "pass": true
+    },
+    {
+      "module": "@lancedb/lancedb",
+      "pass": false,
+      "message": "Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.",
+      "cause": "Cannot find module '@lancedb/lancedb-darwin-x64'\nRequire stack:\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb/dist/native.js\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb/dist/blob.js\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb/dist/arrow.js\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb/dist/connection.js\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb/dist/index.js\n- /private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/package.json"
+    },
+    {
+      "module": "@duckdb/node-api",
+      "pass": true
+    }
+  ],
+  "lifecycleCount": 30,
+  "wrongLifecycleIdentities": [],
+  "hostileToolsExecuted": false,
+  "build": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/.insrc/tmp/test-harness/runs/f3993848-1421-4075-874a-d723e456113e",
+  "prepared": {
+    "runId": "f3993848-1421-4075-874a-d723e456113e",
+    "canonicalRoot": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source",
+    "runtimeExecutable": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/home/.insrc/runtimes/node-v22.22.1-darwin-x64/07b13722d558790fca20bb1ecf61bde24b7a4863111f7be77fc57251a407359a/distribution/bin/node",
+    "buildExitCode": 0,
+    "completedAt": "2026-12-06T04:48:42.129Z",
+    "inputFingerprint": "4849637b9655cadc054f3942c4da9a05167640b0c152c23feabd2e4f7663c024",
+    "outputFingerprint": "1a93ab7d5459371ace2d868b65a3b11cc971cf2de6b64405f9c3dcfd070d98c1",
+    "requiredArtifacts": [
+      "out/daemon/index.js",
+      "out/bin/insrc-process-broker",
+      "out/bin/insrc-shutdown-watchdog.js",
+      "out/daemon/shutdown.js",
+      "out/daemon/shutdown-watchdog.js",
+      "out/shared/daemon-run-files.js",
+      "out/cli/services/daemon.js",
+      "out/cli/services/maintenance.js",
+      "out/daemon/server.js",
+      "out/shared/daemon-process.js",
+      "out/daemon/run-file-ownership.js",
+      "out/bin/insrc-darwin-lifecycle",
+      "out/bin/insrc-managed-temp-removal"
+    ]
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "qualified": false
+}

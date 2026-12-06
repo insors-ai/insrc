@@ -1,4 +1,4 @@
-import { copyNodeRuntimeAssets } from '../node-runtime-assets.mjs';
+import { copyNodeRuntimeAssets, NODE_RUNTIME_ASSETS } from '../node-runtime-assets.mjs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -42,10 +42,11 @@ test('candidate layout survives moving the runtime and rejects external links', 
 		const paths = [
 			'out/daemon/index.js', 'out/bin/insrc-daemon-control.js', 'out/bin/insrc-daemon-supervisor.js',
 			'out/bin/insrc-shutdown-watchdog.js', 'out/bin/insrc-process-broker', 'out/bin/insrc-darwin-lifecycle',
+			'out/bin/insrc-managed-temp-removal',
 			'packages/project-memory/dist/index.js', 'packages/project-memory/package.json', 'packages/project-memory/LICENSE',
 			'package.json', 'package-lock.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
 			'node_modules/.bin/fixture', 'node_modules/example/index.js',
-			'scripts/daemon-ctl.sh', 'scripts/insrc', 'scripts/insrc-mcp', 'scripts/source-selection-env.sh', 'scripts/verify-installed-runtime.mjs', 'scripts/insrc-daemon-install.sh',
+			'scripts/daemon-ctl.sh', 'scripts/insrc', 'scripts/insrc-mcp', 'scripts/verify-installed-runtime.mjs', 'scripts/insrc-daemon-install.sh',
 			'scripts/stage-daemon-bundle.mjs', 'scripts/daemon-bundle-metadata.mjs', 'scripts/verify-daemon-bundle.mjs',
 		];
 		for (const path of [...paths.map(name => join(source, name)), runtime, join(fixture, 'node-dist/LICENSE')]) {
@@ -59,6 +60,9 @@ test('candidate layout survives moving the runtime and rejects external links', 
 		await symlink('index.js', join(source, 'node_modules/example/alias.js'));
 		await mkdir(staging);
 		await stageRuntime(source, staging, runtime);
+		for (const asset of NODE_RUNTIME_ASSETS) {
+			assert.deepEqual(await readFile(join(staging, asset)), await readFile(join(source, asset)));
+		}
 		await rm(join(source, 'packages'), { recursive: true });
 		assert.equal(await readFile(join(staging, 'node_modules/@insrc/project-memory/dist/index.js'), 'utf8'), 'runtime marker');
 		assert.equal(await readFile(join(staging, 'node_modules/example/alias.js'), 'utf8'), 'runtime marker');

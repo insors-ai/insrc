@@ -1,0 +1,11 @@
+{
+  "baseline": "a630e5720bcfe681e2b832f4dedfd0f2697099e1",
+  "sourceCommit": "4ff8753c72d1e9d50344264e6fb6694ef3f02ae0",
+  "sha256": {
+    "src/daemon/__tests__/fixtures/managed-temp-apfs-broker.py": "7c9ddb4d7a5ad9480ce41719289bcaa3a1a4eb1157671f54595326bb20331223",
+    "src/daemon/__tests__/managed-temp-apfs-guest.test.ts": "f8c8701b15ef0c64797617c1c7157dc530ffe33275d920f0f7cb4a6fa8e218a9",
+    "src/native/managed-temp-removal/darwin-broker.h": "0f6950d2378b4976341073dc61520ea77dee37e0c5865a85ec01c72b6d57635b",
+    "src/native/managed-temp-removal/darwin-tree.h": "4ca886265b8a16848c6c2f259a6f3df30918ad64e4041512f1597cd41faecc31",
+    "src/native/managed-temp-removal/darwin.c": "1d970adbf3036b9a3f080b14c8fe9a80e6ab68d7441156f7cd7f8bc3e2140609"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "guestRoot": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3",
+  "sha256": {
+    "pre-evidence-summary.json": "67fe3f175632e7941e2dd2bc15bfa19a32495f7875a14a7a3a6ce3c5d4c58a45",
+    "pre-npm-version.txt": "1affb8f29ea203d9dc22f77b58c55ccff5317a28ca336aac0cd9a89aea9eb1fb",
+    "lifecycle-shell.py": "43da2c4457b960f108a314ba7fb0899dbbc1af4f21531b45b4d57eea9ebc0038",
+    "owned-node.txt": "2f45cb2655af820b94b93eb14b4f2799a20123ec2ee13dd6aab4759cc62eb3b6",
+    "lifecycle.jsonl": "b32de01c935a7cee0a12fc2ff5b3acadaa3560965741d93d5a1db267f56dc2e8",
+    "guardian.py": "efc0053867afadd417c07e82b925d532e88876c444a962aa6990edc90bde3f0a",
+    "prequalification-result.json": "43c497cd58bead538e268158e56a491937fa5a635fcb0cc440ed50d20b52a00e",
+    "pre-runtime.json": "fdc56f5b3c8630fbdc8c42a166a5e5f600003ed9ea70fe58c1b3a2d70dee596c",
+    "guest-platform.txt": "eebb6476df1c7ab924c51b61ba76bb81cb9b3d247d9d730aaa60bbdc331494d0",
+    "lancedb-installed-package.json": "a048e253d6f4f2b58f8452aa74ca78ead4c5fcec9527074cd728cb35c8cb8b96",
+    "pre-source-commit.txt": "02002e255c49ffda828b5d28bcfb66afdf5ae7535f6f1efb4b43eccc82089e74",
+    "pre-source-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prequalification.log": "cd4c73db32455f1e5c79cc2107a9127c52532a1d9e1a0922364eea53d8bc2b20",
+    "prequal.sh": "b391171154d4340837826ab86716e430829eb407014b600ef9ed8ca74de19454",
+    "owned-npm.txt": "1742ec4dbfe1331712b056380739045349abd0bac155a74aab26a55c5726f577",
+    "prequalification-actor.json": "ae24574970ac6e48870c955cdbc9eba862a9b4aac6fa6212b648ce542b570709",
+    "build/child-results.jsonl": "07437a8d32b55dc4f77d34b1537e516103f797792e872f7e21828c938244c54c",
+    "build/child-21dc717a-22fc-43c2-801c-b546aed7872e.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/child-503c5092-b04a-498e-b227-aa8ee9e65c3e.log": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968",
+    "build/child-960ac87d-5088-42ef-81d1-32111742f440.log": "e28da2de72922bed1f319daf391579a9d03f4f6b8c095c53d4d1c6b75a111c67",
+    "build/child-879c8c07-04df-459b-8dc7-dc6a7666226f.log": "5010cb92de8cdf69093b8db110893681ef5be1bd1fde5e185051640c7af84832",
+    "build/child-2cdd696f-c21d-43c4-977f-b26035882882.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/child-7050a798-5f2a-4b11-b576-b4f9fc954895.log": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022",
+    "build/prepared.json": "3d1a7c187664e98ae393bf5574f951424f6aac18801f54b1a8d03305366ddc2e",
+    "build/cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "build/child-6addb6e1-17df-4435-a7d6-0ba4890cee24.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/child-00bb3afc-103c-4acc-9c48-c04e9dde77ee.log": "139c7d7c28ffb30e5cb5a0767b2f7970e1c9c284b1dfa9f15ca79c2f121027a1",
+    "build/child-81dfca86-d747-4bf3-9907-665860ea2dae.log": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9"
+  }
+}

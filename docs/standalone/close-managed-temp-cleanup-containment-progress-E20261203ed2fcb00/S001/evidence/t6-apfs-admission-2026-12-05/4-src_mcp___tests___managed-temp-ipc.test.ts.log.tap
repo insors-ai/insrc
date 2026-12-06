@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: managed temp MCP and Unix IPC verify repository and kernel-owned lease scope
+ok 1 - managed temp MCP and Unix IPC verify repository and kernel-owned lease scope
+  ---
+  duration_ms: 13156.155842
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13368.194807

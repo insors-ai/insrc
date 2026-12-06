@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import {
-	darwinLaunchLabel, matchesDarwinPeer, observeDarwinExit, readDarwinIncarnation,
+	darwinLaunchLabel, matchesDarwinPeer, observeDarwinExit, readDarwinIncarnation, readDarwinIncarnationSync,
 	readDarwinPeerCredentials, verifyDarwinLaunchJob,
 } from '../darwin-lifecycle.js';
 
@@ -47,6 +47,17 @@ const readJob = (output = serviceOutput, domainText = domainOutput) => async (ta
 	return target === domain ? domainText : output;
 };
 const identity = { pid: 123, uid: 501, startedAt: '20:50', executable: '/pinned/node' };
+
+test('Synchronous guard observations identify the same native process incarnation', async () => {
+	if (!darwin) {
+		assert.throws(() => readDarwinIncarnationSync(process.pid), /require macOS/);
+		return;
+	}
+	const before = readDarwinIncarnationSync(process.pid, helper);
+	assert.equal(before.uid, process.getuid?.());
+	assert.deepEqual(await readDarwinIncarnation(process.pid, helper), before);
+	assert.deepEqual(readDarwinIncarnationSync(process.pid, helper), before);
+});
 
 test('Compares peer identity and scopes job labels by installation root', () => {
 	assert.ok(matchesDarwinPeer(identity, identity, identity));

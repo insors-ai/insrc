@@ -109,6 +109,24 @@ test('a scoped discovery fault preserves healthy normal cleanup and global bindi
   assert.equal(await readFile(loose, 'utf8'), 'unregistered');
 });
 
+test('dedicated APFS pressure is reported independently of the shared payload parent', async t => {
+  const f = await fixture(t);
+  const volume = await sampleManagedTempVolume(f.scope);
+  const result = await runManagedTempSweep({
+    authority: { ...f.authority, listScopes: async () => ({ scopes: [f.scope], faults: [],
+      dedicatedApfs: [{ scopeKey: f.scope.projectKey, device: volume.device, mount: volume.mount }] }) },
+    removal: f.removal, discoveryBinary: f.binary, policy: managedTempSweepPolicy({}),
+    admitted: async () => true, priorNativeDrained: async () => true, stopped: () => false,
+    sample: async scope => scope.root === f.scope.root ? { ...volume, mode: 'pressure', usedPct: 96 }
+      : { device: '999999', mount: '999999', mode: 'normal', usedPct: 10 },
+  });
+  assert.equal(result.blockedReason, undefined);
+  assert.equal(result.dedicatedExt4, undefined);
+  assert.deepEqual(result.dedicatedApfs, [{ scopeKey: f.scope.projectKey, filesystemId: volume.device,
+    beforePct: 96, afterPct: 96, mode: 'pressure', pressurePersists: true }]);
+  assert.equal(await exists(f.lease.entry.path), true, 'normal retention still protects the released entry');
+});
+
 test('a same-process replacement waits for the prior actor and recovers the lost claim result', { timeout: 20_000 }, async t => {
   const f = await fixture(t);
   const actor = join(f.root, 'controlled');

@@ -44,6 +44,7 @@ export interface TempSweepAttempt {
     readonly mode: ManagedTempVolumeSample['mode'];
     readonly pressurePersists: boolean;
   }[];
+  readonly dedicatedApfs?: TempSweepAttempt['dedicatedExt4'];
   readonly blockedReason?: string;
 }
 
@@ -82,6 +83,8 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
   const incompleteKeys = new Set<string>();
   const faults: Array<{ scopeKey: string; reason: string }> = [];
   const dedicatedExt4: NonNullable<TempSweepAttempt['dedicatedExt4']>[number][] = [];
+  const dedicatedApfs: NonNullable<TempSweepAttempt['dedicatedExt4']>[number][] = [];
+  const apfsKeys = new Set<string>();
   const fault = (scopeKey: string, reason: string) => {
     incomplete = true;
     incompleteKeys.add(scopeKey);
@@ -90,9 +93,15 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
   const attempt = () => ({ sweepId, filesystemId, observedAt, coveredScopeKeys, faults });
   const reportDedicatedVolume = async (key: string, scope: ManagedTempScope, volume: ManagedTempVolumeSample) => {
     const after = await sample(scope);
-    if (!sameManagedTempVolume(volume, after)) throw new Error('Managed ext4 scope mount changed during sweep');
-    dedicatedExt4.push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
+    if (!sameManagedTempVolume(volume, after)) throw new Error('Managed dedicated scope mount changed during sweep');
+    (apfsKeys.has(key) ? dedicatedApfs : dedicatedExt4).push({ scopeKey: key, filesystemId: after.device, beforePct: volume.usedPct, afterPct: after.usedPct,
       mode: volume.mode, pressurePersists: after.mode === 'pressure' });
+  };
+  const retireApfs = async (key: string) => {
+    if (!apfsKeys.has(key)) return;
+    const retirement = await removal.retireSettled();
+    for (const problem of retirement.faults) fault(problem.scopeKey, problem.reason);
+    if (retirement.faults.length) throw new Error('APFS settlement retirement remains unresolved');
   };
 
   try {
@@ -113,7 +122,9 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
     }
     const checkpoint = await readManagedTempStability(authority.stateDirectory, before);
     const scopes = new Map(discovered.scopes.map(scope => [keyOf(scope), scope]));
-    const dedicated = new Map(discovered.dedicatedExt4?.map(binding => [binding.scopeKey, binding]));
+    for (const binding of discovered.dedicatedApfs ?? []) apfsKeys.add(binding.scopeKey);
+    const dedicated = new Map([...(discovered.dedicatedExt4 ?? []), ...(discovered.dedicatedApfs ?? [])]
+      .map(binding => [binding.scopeKey, binding]));
     const eligible = new Map<string, SweepScope>();
     const previousFirst = checkpoint.cursor;
     const order = rotateManagedTempScopes([...scopes.keys()], previousFirst);
@@ -135,6 +146,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
           if (stopped()) throw new Error('Managed temp sweep interrupted during claim recovery');
           if (!await admitted(scope)) break;
           const outcome = await removal.recover(claim, priorDrained);
+          if (outcome.kind === 'removed' || outcome.kind === 'unchanged') await retireApfs(key);
           if (outcome.kind === 'pending' || (outcome.kind === 'unresolved' && outcome.batch)) {
             batchPending = true;
             fault(key, outcome.reason);
@@ -181,7 +193,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       if (scan.kind === 'bounded' && observation.kind === 'registered' && dedicated.has(key)) {
         if (stopped() || !await admitted(scope)) return false;
         const outcome = await removal.removeRegisteredBatch(observation, volume.mount);
-        if (outcome.kind === 'removed' || outcome.kind === 'unchanged') return true;
+        if (outcome.kind === 'removed' || outcome.kind === 'unchanged') { await retireApfs(key); return true; }
         fault(key, outcome.reason);
         return false;
       }
@@ -213,6 +225,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       if (stopped() || !await admitted(scope)) return false;
       await authority.daemonScope();
       const outcome = await removal.remove(observation, scan.proof);
+      if (outcome.kind === 'removed' || outcome.kind === 'unchanged') await retireApfs(key);
       if (outcome.kind === 'removed') {
         forgetManagedTempStability(stability, key, target);
         const blocks = scan.proof.entries.reduce((sum, entry) => sum + BigInt(entry.blocks), 0n);
@@ -286,6 +299,7 @@ export async function runManagedTempSweep(deps: SweepDeps): Promise<TempSweepAtt
       await writeManagedTempStability(authority.stateDirectory, checkpoint);
     }
     return { ...attempt(), ...(dedicatedExt4.length > 0 ? { dedicatedExt4 } : {}),
+      ...(dedicatedApfs.length > 0 ? { dedicatedApfs } : {}),
       coverage: incomplete ? 'partial' : 'complete', report: {
       mode: before.mode, beforePct: before.usedPct, afterPct: after.usedPct,
       reclaimedBytes, skippedEntries, pressurePersists: after.mode === 'pressure',

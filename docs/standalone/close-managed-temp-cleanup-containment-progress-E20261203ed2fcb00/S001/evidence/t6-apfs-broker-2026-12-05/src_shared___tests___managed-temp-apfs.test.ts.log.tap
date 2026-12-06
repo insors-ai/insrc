@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: APFS capacity binds quota and shared-container headroom to the native volume identity
+ok 1 - APFS capacity binds quota and shared-container headroom to the native volume identity
+  ---
+  duration_ms: 3.13287
+  type: 'test'
+  ...
+# Subtest: APFS scope pressure keeps exactly 85 percent normal for quota and container constraints
+ok 2 - APFS scope pressure keeps exactly 85 percent normal for quota and container constraints
+  ---
+  duration_ms: 0.670102
+  type: 'test'
+  ...
+# Subtest: APFS container pressure remains visible for a small scope with ample quota
+ok 3 - APFS container pressure remains visible for a small scope with ample quota
+  ---
+  duration_ms: 0.203151
+  type: 'test'
+  ...
+# Subtest: APFS unavailable or invalid telemetry never becomes a normal sample
+ok 4 - APFS unavailable or invalid telemetry never becomes a normal sample
+  ---
+  duration_ms: 1.704405
+  type: 'test'
+  ...
+# Subtest: APFS sampling isolates malformed telemetry on an unrelated container
+ok 5 - APFS sampling isolates malformed telemetry on an unrelated container
+  ---
+  duration_ms: 0.229801
+  type: 'test'
+  ...
+# Subtest: APFS sampling rejects root, mount, source and volume substitution
+ok 6 - APFS sampling rejects root, mount, source and volume substitution
+  ---
+  duration_ms: 0.656362
+  type: 'test'
+  ...
+# Subtest: APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity
+ok 7 - APFS capacity preserves sibling reserves and handles exhausted quota or shared capacity
+  ---
+  duration_ms: 0.675922
+  type: 'test'
+  ...
+# Subtest: APFS native observations reject malformed counters, snapshots and trailing data
+ok 8 - APFS native observations reject malformed counters, snapshots and trailing data
+  ---
+  duration_ms: 0.184491
+  type: 'test'
+  ...
+# Subtest: APFS tree frames distinguish complete observations from bounded prefixes
+ok 9 - APFS tree frames distinguish complete observations from bounded prefixes
+  ---
+  duration_ms: 0.498291
+  type: 'test'
+  ...
+# Subtest: APFS tree frames refuse ambiguous paths, missing parents and invalid metadata
+ok 10 - APFS tree frames refuse ambiguous paths, missing parents and invalid metadata
+  ---
+  duration_ms: 0.457851
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185.857092

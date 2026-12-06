@@ -1,0 +1,13 @@
+{
+  "check-existing-lance.mjs": "fb14af62288ec3da423a18aafc9fab1bafbaeff6fc4f34039a6616160e5db8ff",
+  "existing-lance-recheck.log": "131d2528d4673dacb281490146c77ff4d5fe86aa271cc26a31c462eae5b57025",
+  "existing-lance-recheck-result.json": "d476334d0da46e57ee36355e108494626cc16b740678ab35b28ea57703cecc42",
+  "image-build/test-lance.sh": "ca1d9c3c5c0793ab49de9907de97ebd18622ccc90daf330158aed357cce2d8fb",
+  "image-build/test-native-package.sh": "fb0097967f43b1c37134d2d984fd58c4537d1cb2c89584d5033121d1226ff2b5",
+  "image-build/package-test.log": "1b5970b8ea4964a998e63b19cf177c287e36e801766ca4f1fd0f65dd9953e9a7",
+  "image-build/build.log": "7baa32af6506399655b63e4fda74a9031f0aed149c9d85b679df14cb00cb617e",
+  "image-build/cargo-lock.patch": "feb641c59eb2346b3e6919442d3b4107b932e14a3ee4c71dfe82c8306d8fee30",
+  "image-build/provenance.json": "b832cfa87088148b6fc28c8ed698ebc0e54abcd7392aea9c5878705963911997",
+  "existing-lance-package-recheck.log": "2152bfc62e1a154f34d537462bc2291f64877d7e4181880cc4f503bfbf5099ba",
+  "existing-lance-package-recheck-result.json": "a1815eccb5b48cd41ab372b3a5599fd0900698e29898ed3c64ce33319d1ee95f"
+}

@@ -1,0 +1,12 @@
+{
+  "scripts/package-daemon-development.mjs": "2c3bc08a436e501b576dedcc58cb87c6aca8512311a406733aa25f9af1845f9e",
+  "scripts/package-daemon-candidate.mjs": "78e22a252cad91d8274b5bdc4b8ac496ad07ea02de0bf78d52bbbbc1bb0f1475",
+  "scripts/daemon-development-metadata.mjs": "c2f5151e8f9ec6fcfd3a47e23bc9f4282a3333b95c948ed06de761e2c71660cc",
+  "scripts/daemon-bundle-metadata.mjs": "afc5f48fef8a2a3a9fa5a024c1533dcc9c2b003d1023ec3b9f73a6f80335ce8d",
+  "scripts/stage-daemon-bundle.mjs": "0668cb08b403b4a9e4fb91d3abcd397ab2b18c0a6bd0e5062900f94693a319b4",
+  "scripts/node-runtime-assets.mjs": "1af831b159083e9816727d5f3a1a63565e5f81b1f6dfc44ceebfae55e5debcfa",
+  "scripts/node-runtime-policy.mjs": "514fc14def56061da66980d691b09eedcb1a75fe4b929a902388fa6d8aa4243d",
+  "src/assets/node-runtime-policy.json": "c0295edcef14b47fc6d4606b1694df932a197b291e746328ec8adc8864ca79e5",
+  "scripts/__tests__/package-daemon-development.test.mjs": "05dc7be308c5c8828e7453e4b521c3eb006d05f07fa0d20f7c882ccfcdfeab04",
+  "scripts/__tests__/package-daemon-development.test.ts": "7cd7686dcd4798a2ea01516fa4421cc30e84cf0b1acc775f24d746d4542146a1"
+}

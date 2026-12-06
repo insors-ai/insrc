@@ -1,0 +1,8 @@
+{
+  "code": 0,
+  "timedOut": false,
+  "confirmedWait": true,
+  "nativeOverrideUnset": true,
+  "temporaryPackage": "/private/var/tmp/insrc-intel-runtime-BSIFS4k3/pre-source/node_modules/@lancedb/lancedb-darwin-x64",
+  "temporaryPackageRemoved": true
+}

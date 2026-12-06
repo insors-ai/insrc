@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: sweep defaults are configurable and exactly 85 percent is normal
+ok 1 - sweep defaults are configurable and exactly 85 percent is normal
+  ---
+  duration_ms: 1.074503
+  type: 'test'
+  ...
+# Subtest: a valid starting sample precedes inactivity refresh and normal mode only selects eligible registered entries
+ok 2 - a valid starting sample precedes inactivity refresh and normal mode only selects eligible registered entries
+  ---
+  duration_ms: 20.685518
+  type: 'test'
+  ...
+# Subtest: released retention across a reboot starts a fresh proven interval while preserving completion evidence
+ok 3 - released retention across a reboot starts a fresh proven interval while preserving completion evidence
+  ---
+  duration_ms: 11.411847
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.609673

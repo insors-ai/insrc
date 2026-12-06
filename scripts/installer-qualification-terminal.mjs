@@ -46,7 +46,7 @@ export async function executeQualificationTerminal({ run, scope, launcher, locat
       [/Source repository URL:/, source.repository + '\n'], [/Source branch:/, source.branch + '\n']]);
   prompts.set(/Install and start Ollama [^\n]+\? \[y\/N\]/, installOllama ? 'y\n' : 'n\n');
   prompts.set(/(?:Upgrade|Install) this installation at [^\n]+\? \[y\/N\]/, 'y\n');
-  let write, finished = false, sawReady = false, sawTui = false;
+  let write, finished = false, sawTui = false;
   const completion = scope.start(terminal, args, { cwd: run.root, env, logPath: log, budgetMs: interactiveBudgetMs,
     ownerChannel: { initial: '', connect(channel) { write = channel.write; return () => { write = undefined; }; } },
   }).finally(() => { finished = true; });
@@ -56,13 +56,17 @@ export async function executeQualificationTerminal({ run, scope, launcher, locat
     for (const [prompt, answer] of prompts) {
       if (write && prompt.test(text)) { write(answer); prompts.delete(prompt); break; }
     }
-    sawReady ||= /(?:^|\n)ready(?:\n|:)/.test(text);
-    if (!sawTui && sawReady && /Daemon.{0,80}Repos.{0,80}Workflows/s.test(text) && write) { sawTui = true; write('q'); }
+    // The released launcher can hand over directly from activation. The caller
+    // verifies the installed daemon after the TUI exits through this terminal.
+    if (!sawTui && write && /(?:^|\n)\s*1:Daemon\s+2:Repos\s+3:Workflows\b/.test(text) && /\bq\s+quit\b/.test(text)) {
+      sawTui = true;
+      write('q');
+    }
     await wait(100);
   }
   signal.throwIfAborted();
   requireSuccess(await completion, 'Native terminal');
-  if (!sawReady || !sawTui) throw new Error('Native terminal did not observe readiness and launch the installed TUI');
+  if (!sawTui) throw new Error('Native terminal did not observe the installed TUI');
   return describeQualificationEvidence(evidenceRoot, relative(evidenceRoot, log), { singleLink: true });
 }
 

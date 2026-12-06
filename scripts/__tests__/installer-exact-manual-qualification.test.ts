@@ -40,7 +40,9 @@ printf 'Install this installation at home? [y/N]\n'
 IFS= read -r consent
 test "$consent" = y
 stty -icanon min 1
-printf 'ready\nDaemon   Repos   Workflows\n'
+printf 'activating\n'
+printf ' 1:Daemon  2:Repos  3:Workflows  4:Setup            checking…\n'
+printf ' : command   1-6/Tab switch   r refresh   C clear messages   q quit\n'
 test "$(dd bs=1 count=1 2>/dev/null)" = q
 printf 'TUI exited\n'
 `);

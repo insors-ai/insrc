@@ -2,9 +2,12 @@ import { fileURLToPath } from 'node:url';
 import { InstallerError } from './contracts.js';
 import { readInstalledLaunch } from './managed-launch.js';
 import { runLifetime } from './lifetime-wrapper.js';
+import { admitOwnedQualificationTiming } from './qualification-delivery.js';
 
 try {
   const launch = await readInstalledLaunch(fileURLToPath(import.meta.url), 'wrapper');
+  const { location, target } = launch;
+  await admitOwnedQualificationTiming(location.home, target, location.installationId, 'lifetime-wrapper');
   process.channel?.unref();
   await runLifetime(launch, event => {
     if (!process.connected || !process.send) return;

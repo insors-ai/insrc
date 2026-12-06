@@ -29,7 +29,8 @@ export interface QualificationDeliveryScope {
   scratch: string;
 }
 interface Reference { scope: QualificationDeliveryScope; secret: string }
-type QualificationControlRole = 'bootstrap-publication' | 'terminal' | 'manager' | 'dev-preparation' | 'ollama-service';
+type QualificationControlRole = 'bootstrap-publication' | 'terminal' | 'manager' | 'lifetime-wrapper'
+  | 'dev-preparation' | 'ollama-service';
 const token = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const unavailable = (cause?: unknown) => new InstallerError('admission-unavailable', 'Exact qualification delivery has no matching live owner', { cause });

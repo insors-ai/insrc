@@ -535,7 +535,8 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       if (slowGuest) {
         const requested = transferred.timing;
         for (const endpoint of ['predecessor', 'successor']) {
-          const roles = scenario.mode === 'dev' ? ['terminal', 'manager', 'dev-preparation'] : ['terminal', 'manager'];
+          const roles = ['terminal', 'manager', 'lifetime-wrapper'];
+          if (scenario.mode === 'dev') roles.push('dev-preparation');
           if (!roles.every(role => requested.some(item => item.role === role && item.endpoint === endpoint && item.profile === policy.profile))) {
             throw new Error('Exact slow guest qualification lacks an admitted nested timing profile for ' + endpoint);
           }

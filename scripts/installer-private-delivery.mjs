@@ -13,7 +13,9 @@ import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 const sha256 = /^[a-f0-9]{64}$/;
 const publishLock = 'qualification.lock';
 const deliverySocket = 'qualification.sock';
-const timingRoles = new Set(['bootstrap-publication', 'terminal', 'manager', 'dev-preparation', 'ollama-service']);
+const timingRoles = new Set([
+  'bootstrap-publication', 'terminal', 'manager', 'lifetime-wrapper', 'dev-preparation', 'ollama-service',
+]);
 
 /** Track ownership from before the first startup action, including a failure
  * before the broker handle can be returned to the caller. */

@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation
+not ok 1 - ScratchRecoveryOnlyCodecCompatibility: actual legacy identity recovers copies but both ends refuse live compilation
+  ---
+  duration_ms: 18.412228
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:1:2781'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Recovery-only/. Input:
+    
+    'Unknown compiler operation'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Unknown compiler operation'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:37:58)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at most one distinct valid legacy digest
+ok 2 - ScratchRecoveryOnlyCodecCompatibility: readiness is exact and contains at most one distinct valid legacy digest
+  ---
+  duration_ms: 11.780884
+  type: 'test'
+  ...
+# Subtest: ScratchRecoveryOnlyCodecCompatibility: forged downgraded and timed-out begin acknowledgements cannot grant editing
+ok 3 - ScratchRecoveryOnlyCodecCompatibility: forged downgraded and timed-out begin acknowledgements cannot grant editing
+  ---
+  duration_ms: 505.063535
+  type: 'test'
+  ...
+# Subtest: ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose
+not ok 4 - ScratchRecoveryOnlyCodecCompatibility: failed raw resets and invalid identities retain recovery purpose
+  ---
+  duration_ms: 1.698897
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:1:5727'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Recovery-only/. Input:
+    
+    'Unknown compiler operation'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Unknown compiler operation'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:77:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ScratchRecoveryOnlyCodecCompatibility: active jobs prevent changing purpose and stale headers cannot cross epochs
+not ok 5 - ScratchRecoveryOnlyCodecCompatibility: active jobs prevent changing purpose and stale headers cannot cross epochs
+  ---
+  duration_ms: 1.438364
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:1:6857'
+  failureType: 'unhandledRejection'
+  error: 'Compiler candidate is not current'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ScratchCompileClient.job (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-compile-client.ts:100:239)
+    ScratchCompileClient.compile (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/scratch-compile-client.ts:95:116)
+    TestContext.<anonymous> (/home/subho/work/dev/insors/insrc/vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts:86:81)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs
+ok 6 - compiler mirrors changed steps without Markdown work and coalesces immutable superseded jobs
+  ---
+  duration_ms: 11.501484
+  type: 'test'
+  ...
+# Subtest: compiler rejects wrong bases unsupported steps and worker failure without an apply authorization
+ok 7 - compiler rejects wrong bases unsupported steps and worker failure without an apply authorization
+  ---
+  duration_ms: 2.397396
+  type: 'test'
+  ...
+# Subtest: compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work
+ok 8 - compiler explicit recovery reconstructs bounded Unicode copies and disposal settles pending work
+  ---
+  duration_ms: 13.726831
+  type: 'test'
+  ...
+# Subtest: compiler disposal during an awaiting epoch open does not leave a control promise or timer behind
+ok 9 - compiler disposal during an awaiting epoch open does not leave a control promise or timer behind
+  ---
+  duration_ms: 0.65097
+  type: 'test'
+  ...
+# Subtest: compiler recovers an exact maximum-size journal frame without enlarging its payload bound
+ok 10 - compiler recovers an exact maximum-size journal frame without enlarging its payload bound
+  ---
+  duration_ms: 85.596936
+  type: 'test'
+  ...
+# Subtest: durable recovery refuses missing duplicate and unacknowledged tails before starting replay
+ok 11 - durable recovery refuses missing duplicate and unacknowledged tails before starting replay
+  ---
+  duration_ms: 3.768834
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 8
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1217.351773

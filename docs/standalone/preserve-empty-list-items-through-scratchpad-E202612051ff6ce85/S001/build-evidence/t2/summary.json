@@ -1,0 +1,14 @@
+{
+  "task": "t2",
+  "planRevision": 2,
+  "finalRun": "a96d6968-ec18-482d-983b-de70f3118ced",
+  "earlierFailure": "Test raw envelopes erroneously retained init-only field and zero-sequence checkpoints; deferred fixture assumed old startup hash count. Corrected probes; mirror audit now asserts unchanged counters from actual begun baseline. No per-mirror work exemption.",
+  "sourceHashes": {
+    "vscode-plugin/src/panels/scratch-compile-client.ts": "4e493391d7103f69af692731e35f930a59c954097cb1fe25c1c5399df847d37a",
+    "vscode-plugin/src/panels/scratch-compile-engine.ts": "020888d2545dd7b11500eefcd90c996c7db7f5521822ca9dbee667f40b316d7e",
+    "vscode-plugin/src/panels/scratch-compile-protocol.ts": "43dbaa9dbf56b5ac20098d31937d023a89f93a1900fb92381a4ecbed152a1177",
+    "vscode-plugin/src/panels/__tests__/scratch-compile-client.test.ts": "64cec33f8202140ffbd7298ee763ea8ccf42a7f5533323bf8bdcb63fdfa98cdf",
+    "vscode-plugin/src/panels/__tests__/fixtures/scratch-deferred-compile-browser.ts": "38595ac1535e7560ac4b07a557174788351e23c84267e105f4d816736083db11"
+  },
+  "scope": "Strict private purpose/compatibility protocol and authority negatives. Wiring durable recovery helper and actual legacy configured journal remain t3."
+}

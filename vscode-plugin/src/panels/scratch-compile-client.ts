@@ -1,11 +1,11 @@
 /** Private compiler lifetime. One active immutable job plus one latest desired
  * job; changed-step mirroring never schedules a compilation by itself. */
 import { ScratchPendingJournal, parseScratchJournalHeader, parseScratchJournalFrame, parseScratchJournalCheckpoint, sameScratchJournalIdentity, SCRATCH_JOURNAL_BYTES, type ScratchJournalHeader, type ScratchJournalFrame, type ScratchJournalCheckpoint } from './scratch-pending-journal.js';
-import { SCRATCH_COMPILE_CHANNEL, SCRATCH_RECOVERY_COPY_BYTES, scratchCompileMessageFits, sameScratchCompileCheckpoint, type ScratchCompileResult, type ScratchRecoveryCopy } from './scratch-compile-protocol.js';
+import { SCRATCH_COMPILE_CHANNEL, SCRATCH_RECOVERY_COPY_BYTES, scratchCompileMessageFits, sameScratchCompileCheckpoint, type ScratchCompileResult, type ScratchRecoveryCopy, type ScratchCompilePurpose } from './scratch-compile-protocol.js';
 import { SCRATCH_CODEC_VERSION, type ScratchValidationPort } from './scratch-validation-client.js';
 import { SCRATCH_NOTE_BYTES, scratchUtf8Bytes } from './scratch-editor-protocol.js';
 
-interface Control { readonly type: 'begun' | 'mirrored'; readonly epoch: string; readonly sequence: number; readonly bytes: number; readonly timer: ReturnType<typeof setTimeout>; resolve(): void; reject(error: Error): void }
+interface Control { readonly type: 'begun' | 'mirrored'; readonly purpose?: ScratchCompilePurpose | undefined; readonly epoch: string; readonly sequence: number; readonly bytes: number; readonly timer: ReturnType<typeof setTimeout>; resolve(): void; reject(error: Error): void }
 interface Job {
   readonly id: number; readonly revision: number; readonly header: ScratchJournalHeader; readonly checkpoint: ScratchJournalCheckpoint;
   readonly kind: 'compile' | 'recover'; readonly format?: ScratchRecoveryCopy['format'];
@@ -27,6 +27,8 @@ export class ScratchCompileClient {
   private opening = false;
   private closed: Error | undefined;
   private fingerprint: string | undefined;
+  private recoveryFingerprints: readonly string[] = [];
+  private purpose: ScratchCompilePurpose | undefined;
   private active: Job | undefined;
   private queued: Job | undefined;
   private readonly controls = new Map<number,Control>();
@@ -54,26 +56,30 @@ export class ScratchCompileClient {
     if (!scratchCompileMessageFits(message)) throw new Error('Compiler request exceeds its bound; journal retained.');
     try { this.port.post(message); } catch(error) { throw this.stop(error); }
   }
-  private control(type:'begin'|'mirror',payload:Record<string,unknown>,epoch:string,sequence:number):Promise<void>{
+  private control(type:'begin'|'mirror',payload:Record<string,unknown>,epoch:string,sequence:number,purpose?:ScratchCompilePurpose):Promise<void>{
     if(this.closed)return Promise.reject(this.closed);
     let id:number,bytes:number;
     try{id=this.nextId();bytes=scratchUtf8Bytes(JSON.stringify(payload));}catch(error){return Promise.reject(this.stop(error));}
     if(this.controlBytes+bytes>2*SCRATCH_JOURNAL_BYTES)return Promise.reject(this.stop(new Error('Compiler mirror backlog exceeds its bound; journal retained.')));
     return new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>this.stop(new Error('Compiler mirror timed out; journal retained.')),this.timeoutMs);
-      this.controls.set(id,{type:type==='begin'?'begun':'mirrored',epoch,sequence,bytes,timer,resolve,reject});this.controlBytes+=bytes;
+      this.controls.set(id,{type:type==='begin'?'begun':'mirrored',purpose,epoch,sequence,bytes,timer,resolve,reject});this.controlBytes+=bytes;
       try{this.post(id,type,payload);}catch(error){this.stop(error);}
     });
   }
-  async begin(value:ScratchJournalHeader):Promise<void>{
+  async begin(value:ScratchJournalHeader,options?:{recoveryOnly:true}):Promise<void>{
     if(this.closed)throw this.closed;
     if(this.active||this.queued||this.opening||this.controls.size)throw new Error('Compiler epoch has unfinished work');
     const header=parseScratchJournalHeader(value);if(!header)throw new Error('Invalid compiler epoch');
+    if(options!==undefined&&(!options||typeof options!=='object'||Array.isArray(options)||!keys(options,['recoveryOnly'])||options.recoveryOnly!==true))throw new Error('Invalid compiler purpose');
+    const purpose:ScratchCompilePurpose=options?'recovery':'editing';
+    if(this.header?.epoch===header.epoch&&this.purpose!==purpose)throw new Error('Compiler purpose is immutable within an epoch');
     this.opening=true;
     try{
-      const fingerprint=await this.ready;if(this.closed)throw this.closed;if(header.codecFingerprint!==fingerprint)throw new Error('Configured compiler fingerprint mismatch');
-      await this.control('begin',{header},header.epoch,header.startSeq);
-      this.header=header;this.latest=header.startSeq;this.revision++;
+      const fingerprint=await this.ready;if(this.closed)throw this.closed;
+      if(header.codecFingerprint!==fingerprint&&!(purpose==='recovery'&&this.recoveryFingerprints.includes(header.codecFingerprint)))throw new Error('Configured compiler fingerprint mismatch');
+      await this.control('begin',{header,purpose},header.epoch,header.startSeq,purpose);
+      this.header=header;this.purpose=purpose;this.latest=header.startSeq;this.revision++;
     }finally{this.opening=false;}
   }
   mirror(value:ScratchJournalFrame):Promise<void>{
@@ -89,6 +95,7 @@ export class ScratchCompileClient {
   compile(checkpoint:ScratchJournalCheckpoint,preferredMarkdown?:string):Promise<ScratchCompileResult>{return this.job('compile',checkpoint,undefined,preferredMarkdown) as Promise<ScratchCompileResult>;}
   recover(checkpoint:ScratchJournalCheckpoint,format:ScratchRecoveryCopy['format']='markdown'):Promise<ScratchRecoveryCopy>{return this.job('recover',checkpoint,format) as Promise<ScratchRecoveryCopy>;}
   private job(kind:Job['kind'],value:ScratchJournalCheckpoint,format?:ScratchRecoveryCopy['format'],preferredMarkdown?:string):Promise<ScratchCompileResult|ScratchRecoveryCopy>{
+    if(this.purpose==='recovery'&&kind==='compile')return Promise.reject(new Error('Recovery-only compiler cannot compile live candidates'));
     const checkpoint=parseScratchJournalCheckpoint(value),header=this.header;
     if(this.closed||!header||this.opening||!checkpoint||!sameScratchJournalIdentity(header,checkpoint)||checkpoint.draftSeq!==this.latest||format!==undefined&&!['markdown','plain-text'].includes(format))return Promise.reject(this.closed??new Error('Compiler candidate is not current'));
     if(preferredMarkdown!==undefined&&(typeof preferredMarkdown!=='string'||scratchUtf8Bytes(preferredMarkdown)>SCRATCH_NOTE_BYTES))return Promise.reject(new Error('Explicit Markdown exceeds its bound'));
@@ -116,8 +123,9 @@ export class ScratchCompileClient {
     const m=value as Record<string,unknown>;
     if(m.channel!==SCRATCH_COMPILE_CHANNEL||m.workerEpoch!==this.workerEpoch)return;
     if(m.requestId===0&&m.type==='ready'){
-      if(!keys(m,[...common,'codecVersion','fingerprint'])||m.codecVersion!==SCRATCH_CODEC_VERSION||!digest(m.fingerprint)||this.fingerprint)throw new Error('Invalid configured compiler readiness');
-      clearTimeout(this.startupTimer);this.fingerprint=m.fingerprint;this.readyResolve(m.fingerprint);return;
+      if(!keys(m,[...common,'codecVersion','fingerprint','recoveryFingerprints'])||m.codecVersion!==SCRATCH_CODEC_VERSION||!digest(m.fingerprint)||this.fingerprint||
+        !Array.isArray(m.recoveryFingerprints)||m.recoveryFingerprints.length>1||m.recoveryFingerprints.some(v=>!digest(v)||v===m.fingerprint))throw new Error('Invalid configured compiler readiness');
+      clearTimeout(this.startupTimer);this.fingerprint=m.fingerprint;this.recoveryFingerprints=[...m.recoveryFingerprints];this.readyResolve(m.fingerprint);return;
     }
     if(!Number.isSafeInteger(m.requestId)||Number(m.requestId)<1)return;
     const control=this.controls.get(Number(m.requestId));
@@ -126,7 +134,7 @@ export class ScratchCompileClient {
       if(control||this.active?.id===m.requestId)this.stop(new Error(m.reason));return;
     }
     if(control){
-      if(m.type!==control.type||!keys(m,[...common,'epoch','throughSeq'])||m.epoch!==control.epoch||!Number.isSafeInteger(m.throughSeq)||Number(m.throughSeq)<control.sequence||m.type==='begun'&&m.throughSeq!==control.sequence||m.type==='mirrored'&&Number(m.throughSeq)>this.latest)throw new Error('Compiler mirror acknowledgement mismatch');
+      if(m.type!==control.type||!keys(m,[...common,'epoch','throughSeq',...(control.type==='begun'?['purpose']:[])])||m.epoch!==control.epoch||!Number.isSafeInteger(m.throughSeq)||Number(m.throughSeq)<control.sequence||m.type==='begun'&&(m.throughSeq!==control.sequence||m.purpose!==control.purpose)||m.type==='mirrored'&&Number(m.throughSeq)>this.latest)throw new Error('Compiler mirror acknowledgement mismatch');
       clearTimeout(control.timer);this.controls.delete(Number(m.requestId));this.controlBytes-=control.bytes;control.resolve();return;
     }
     const job=this.active;if(!job||job.id!==m.requestId)return;

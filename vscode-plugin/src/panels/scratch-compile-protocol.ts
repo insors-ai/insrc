@@ -19,3 +19,5 @@ export function scratchCompileMessageFits(value: unknown): boolean {
 export function sameScratchCompileCheckpoint(a: ScratchJournalCheckpoint, b: ScratchJournalCheckpoint): boolean {
   return sameScratchJournalIdentity(a,b) && a.draftSeq === b.draftSeq && a.editId === b.editId && a.admissionVersion === b.admissionVersion && a.admissionDigest === b.admissionDigest;
 }
+/** Immutable purpose of one private compiler epoch. Recovery returns copies only. */
+export type ScratchCompilePurpose = 'editing' | 'recovery';

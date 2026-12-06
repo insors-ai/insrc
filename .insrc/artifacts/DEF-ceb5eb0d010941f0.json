@@ -69,6 +69,12 @@
         "rationale": "Design proceeds now. Each sandbox platform stays refused until its protections are proven on real machines, as the definition already requires. The Story on following tool versions (s3) must trial generation against a real model before model-generated patterns are relied on; if the trial fails, that Story's design is reworked.",
         "resolvedAt": "2026-12-05T12:35:42.947Z"
       }
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {},
+      "lastSyncedAt": "2026-12-05T13:01:39.411Z"
     }
   },
   "body": {

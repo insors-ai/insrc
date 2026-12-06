@@ -7,7 +7,8 @@
     "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/qualification.json": "7d211bb1c3050c98651eae7cea17eea085e61777d7db53f79ed4e251a1d9f169",
     "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t6/registered-validation-final.json": "745bd55f9906bdbd95718cd87b9b6b48baa83f30961cde185486c2b3211c20fd",
     "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/LLD.md": "32c24c9333db037ddac2709350fd522cd7fad736b8852211eaef0584f3405fef",
-    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/PLAN.md": "60503997482d4f0cbc5d80630de12a25292b2c0e1bfcb3a93be971d2dca1ec85"
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/PLAN.md": "60503997482d4f0cbc5d80630de12a25292b2c0e1bfcb3a93be971d2dca1ec85",
+    "docs/standalone/preserve-empty-list-items-through-scratchpad-E202612051ff6ce85/S001/build-evidence/t7/human-handoff-request.json": "5ae5b33a4704b43763a6108fcede3594e5ba55dde4185d5624f04a6d68e892ce"
   },
   "tasksAlreadyPassed": [
     "t1",
@@ -17,12 +18,12 @@
     "t5",
     "t6"
   ],
-  "t7": "Mapped replayable smoke plus registered final verdict; registered gate writes t7 pass afterward. BUILD already presented without requesting/granting approval and will be re-presented after the verdict.",
+  "t7": "Mapped handoff smoke passes. BUILD is presented and the explicit human approval/install request has been delivered (question tool accepted=true); user decision pending. Registered revalidation writes the final task result afterward. No pass/approval is manually fabricated.",
   "sourceDiffWhitespaceCheck": "git diff --check f29fad1b8..HEAD -- vscode-plugin/src/panels: exit0",
   "visualChecks": {
     "nativeUiScreenshot": "Inspected retained t6/final/ui/ui.png: visible prose caret, code editor, themed toolbar and bottom footer. Native geometry/action assertions additionally pass.",
     "sequenceCompanion": "Source/participant/message table checked against implementation. Fresh browser render unavailable: browser access host is unavailable. No new visual rendering verification is claimed."
   },
-  "handoffSha256": "707f5b20c1997e6f9180df6a632dcaec34665919cd8dd20400cdd65ceac65308",
+  "handoffSha256": "21f65d088bd7f4dc6bed6ac98b9ff9f240be19842417ffec7e6c475b182d81f5",
   "presentationReceiptSha256": "b52051d171468cbcbbeaaeb12ff958547954fe29dfcb0743babb2d2207121fd5"
 }

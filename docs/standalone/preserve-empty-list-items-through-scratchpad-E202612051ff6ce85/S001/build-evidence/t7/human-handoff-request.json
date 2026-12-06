@@ -1,0 +1,15 @@
+{
+  "artifact": "BUILD-1ff6ce85c7138330-s1",
+  "presented": [
+    "BUILD-1ff6ce85c7138330-s1"
+  ],
+  "notPending": [],
+  "channel": "functions.request_user_input_async",
+  "request": "Approve BUILD-1ff6ce85c7138330-s1 for the scratchpad empty-list fix and install the exact tested VSIX after final validation passes?",
+  "toolResponse": {
+    "accepted": true
+  },
+  "decision": "pending",
+  "approvalGranted": false,
+  "installationStarted": false
+}

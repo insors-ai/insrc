@@ -49,6 +49,8 @@ import { parseMarker, SegmentGone, type SegmentCursor, type SessionOutput, type 
 
 import type { VibeDispatchState, VibeExitEvidence, VibeSessionRequest, VibeTurnRequest } from '../../../src/shared/vibe-adapter.js';
 import { buildArgv, readExitEvidence, vibeMcpNaming } from '../../../src/shared/vibe-adapter.js';
+import { QA_REQUEST_SCHEMA } from '../../../src/shared/chat-qa.js';
+import { QaEnvelopeDecoder, type QaDecoded } from './qa-envelope-decoder.js';
 
 export type ProviderId = 'claude' | 'codex' | 'vibe';
 
@@ -92,6 +94,8 @@ export interface TurnRequest {
    */
   readonly model?: string | undefined;
   readonly effort?: string | undefined;
+  /** S001 development/test opt-in only. Production callers leave this absent until S004. */
+  readonly qa?: { readonly version: 1 } | undefined;
 }
 
 /** The started CLI process of a turn, handed to the caller so it can tie a session lease to it. */
@@ -379,6 +383,7 @@ const NOOP_LOGGER: AdapterLogger = { warn: () => {}, error: () => {} };
 
 /** Mutable per-turn state a mapper may thread across lines (e.g. the captured native session id). */
 interface TurnState {
+  qa?: { decoder: QaEnvelopeDecoder; items: Map<string, { seen: number; completed: boolean }>; blocked: boolean };
   /** Expected native request identity, reconstructed from the durable host turn id. */
   requestUuid?: string;
   /** Most recent native result; legacy readers defer it until the segment ends. */
@@ -634,7 +639,7 @@ function extractSelectionMarkers(turnId: string, incoming: string, state: TurnSt
  * none for empty text); otherwise the visible (stripped) text becomes the delta and each complete
  * marker becomes a SelectionRequestEvent that follows it.
  */
-function emitAssistantText(turnId: string, raw: string, state: TurnState): TurnEvent[] {
+function emitLegacyAssistantText(turnId: string, raw: string, state: TurnState): TurnEvent[] {
   if (state.selectionBuffer === undefined && !raw.includes(SELECT_FENCE_OPEN)) {
     return raw === '' ? [] : [{ kind: 'assistant-delta', turnId, text: raw }];
   }
@@ -643,6 +648,52 @@ function emitAssistantText(turnId: string, raw: string, state: TurnState): TurnE
   if (text !== '') out.push({ kind: 'assistant-delta', turnId, text });
   out.push(...events);
   return out;
+}
+
+/** Source identity, rather than text equality, distinguishes snapshots from independent prose. */
+function assistantItem(provider: ProviderId, id: unknown, block = 0): string | undefined {
+  return typeof id === 'string' && id !== '' && id.length <= 512 ? `${provider}:${id}:${block}` : undefined;
+}
+function qaEvents(turnId: string, decoded: readonly QaDecoded[], state: TurnState): TurnEvent[] {
+  return decoded.flatMap((event): TurnEvent[] => {
+    if (event.kind === 'text') return emitLegacyAssistantText(turnId, event.text, state);
+    if (event.kind === 'candidate') return [{ kind: 'qa-request-candidate', turnId, requestId: event.requestId, request: event.request, canonical: event.canonical }];
+    return [{ ...event, kind: 'qa-diagnostic', turnId }];
+  });
+}
+function emitAssistantText(turnId: string, raw: string, state: TurnState, itemId?: string, mode: 'delta' | 'snapshot' = 'delta'): TurnEvent[] {
+  const qa = state.qa;
+  if (!qa) return emitLegacyAssistantText(turnId, raw, state);
+  if (qa.blocked) return raw ? [{ kind: 'assistant-delta', turnId, text: raw }] : [];
+  let text = raw;
+  if (itemId !== undefined) {
+    let item = qa.items.get(itemId);
+    if (!item && qa.items.size >= 64) {
+      qa.blocked = true;
+      return [{ kind: 'qa-diagnostic', turnId, code: 'source-limit', message: 'Q&A assistant source bookkeeping limit reached.' }, ...(raw ? [{ kind: 'assistant-delta' as const, turnId, text: raw }] : [])];
+    }
+    item ??= { seen: 0, completed: false };
+    if (mode === 'snapshot') {
+      if (item.completed || raw.length < item.seen) return [];
+      text = raw.slice(item.seen);
+      item.seen = raw.length; item.completed = true;
+    } else {
+      if (item.completed) return [];
+      item.seen += raw.length;
+    }
+    qa.items.set(itemId, item);
+  }
+  return qaEvents(turnId, qa.decoder.push(text), state);
+}
+function finishQa(turnId: string, state: TurnState): TurnEvent[] {
+  return state.qa && !state.qa.blocked ? qaEvents(turnId, state.qa.decoder.finish(), state) : [];
+}
+function withQaTerminal(turnId: string, events: TurnEvent[], state: TurnState): TurnEvent[] {
+  return state.qa ? events.flatMap(event => event.kind === 'done' || event.kind === 'error' ? [...finishQa(turnId, state), event] : [event]) : events;
+}
+function qaAuthoringInstructions(): string {
+  const example = { version: 1, id: 'proceed', title: 'Next step', questions: [{ id: 'confirm', type: 'boolean', title: 'Proceed?', prompt: 'Continue with this step?', required: true, feedback: 'comment' }] };
+  return '\n\nStructured Q&A capability version 1 is enabled for this turn. Use only boolean, single, multiple or text questions from the fixed schema. Mark each question required or optional. Emit at most one question group, then end your turn and wait. Selection never sends an answer: only explicit group Submit, Reject or Cancel produces an outcome. Do not emit legacy insrc:select markers for this group. Use an exact column-zero envelope, outside all other Markdown fences, quotes and lists.\nSmall valid example:\n```insrc:qa\n' + JSON.stringify(example) + '\n```\nQ&A request schema (version 1):\n' + JSON.stringify(QA_REQUEST_SCHEMA);
 }
 
 /** Build a UnifiedDiff (single hunk) from a claude Edit/Write tool_use input. Best-effort, hunk-shaped. */
@@ -750,15 +801,15 @@ const claudeMapper: ProviderMapper = {
       return [{ kind: 'status', turnId, phase: 'thinking' }];
     }
     if (type === 'assistant') {
-      const message = obj['message'] as { content?: unknown } | undefined;
+      const message = obj['message'] as { content?: unknown; id?: unknown } | undefined;
       const content = Array.isArray(message?.content) ? (message?.content as Array<Record<string, unknown>>) : [];
       const out: TurnEvent[] = [];
-      for (const block of content) {
+      for (const [blockIndex, block] of content.entries()) {
         const btype = block['type'];
         if (btype === 'text' && typeof block['text'] === 'string') {
           // S004: extract any `insrc:select` marker(s) — the visible text streams as an
           // assistant-delta, a complete marker becomes a selection-request (raw fence stripped).
-          out.push(...emitAssistantText(turnId, block['text'] as string, state));
+          out.push(...emitAssistantText(turnId, block['text'] as string, state, assistantItem('claude', message?.id, blockIndex), 'snapshot'));
         } else if (btype === 'tool_use') {
           const toolName = typeof block['name'] === 'string' ? (block['name'] as string) : 'tool';
           const input = (block['input'] as Record<string, unknown> | undefined) ?? {};
@@ -799,7 +850,7 @@ const claudeMapper: ProviderMapper = {
       // content carries tool_result block(s). Surface each as a ToolResultEvent, correlating the
       // command from the preceding tool_use (via tool_use_id) when we tracked one. Previously this
       // line hit the noise fall-through and returned [] — that was the legibility gap.
-      const message = obj['message'] as { content?: unknown } | undefined;
+      const message = obj['message'] as { content?: unknown; id?: unknown } | undefined;
       const content = Array.isArray(message?.content) ? (message?.content as Array<Record<string, unknown>>) : [];
       const out: TurnEvent[] = [];
       for (const block of content) {
@@ -931,7 +982,8 @@ const codexMapper: ProviderMapper = {
     if (type.endsWith('.delta') || type === 'agent_message_delta') {
       const text = typeof obj['delta'] === 'string' ? (obj['delta'] as string) : typeof obj['text'] === 'string' ? (obj['text'] as string) : '';
       // S004: extract any `insrc:select` marker(s) from the streamed delta (buffered across chunks).
-      return emitAssistantText(turnId, text, state);
+      if (state.qa && !(type === 'agent_message_delta' || type === 'agent_message.delta' || type === 'response.output_text.delta' || (type === 'item.delta' && approvalItemType === 'agent_message'))) return [];
+      return emitAssistantText(turnId, text, state, assistantItem('codex', obj['item_id'] ?? approvalItem?.['id'] ?? obj['id']));
     }
     if (type === 'item.completed' || type === 'agent_message') {
       const item = (obj['item'] as Record<string, unknown> | undefined) ?? obj;
@@ -998,7 +1050,8 @@ const codexMapper: ProviderMapper = {
       }
       const text = typeof item['text'] === 'string' ? (item['text'] as string) : '';
       // S004: a completed assistant message item may also carry an `insrc:select` marker.
-      return emitAssistantText(turnId, text, state);
+      if (state.qa && itemType !== 'agent_message' && !(itemType === 'message' && item['role'] === 'assistant')) return [];
+      return emitAssistantText(turnId, text, state, assistantItem('codex', item['id']), 'snapshot');
     }
     if (type === 'turn.completed' || type === 'thread.completed' || type === 'result') {
       // Story S004: a failed codex result carries its error text (a string, or an object with a message, or the result text).
@@ -1152,10 +1205,10 @@ export const vibeMapper: ProviderMapper = {
     const content = Array.isArray(obj['content']) ? (obj['content'] as Array<Record<string, unknown>>) : [];
     if (role === 'assistant') {
       const out: TurnEvent[] = [];
-      for (const block of content) {
+      for (const [blockIndex, block] of content.entries()) {
         const btype = block['type'];
         if (btype === 'text' && typeof block['text'] === 'string') {
-          out.push(...emitAssistantText(turnId, block['text'] as string, state));
+          out.push(...emitAssistantText(turnId, block['text'] as string, state, assistantItem('vibe', obj['id'] ?? obj['messageId'], blockIndex), 'snapshot'));
         } else if (btype === 'tool_call') {
           const toolName = typeof block['name'] === 'string' ? (block['name'] as string) : 'tool';
           // vibe carries the arguments as a JSON string in `arguments_json`.
@@ -1270,6 +1323,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       const { resume: _drop, ...rest } = req;
       effectiveReq = rest;
     }
+    if (effectiveReq.qa?.version === 1) effectiveReq = { ...effectiveReq, prompt: effectiveReq.prompt + qaAuthoringInstructions() };
     let ollama: ChatOllamaTarget | undefined;
     try {
       if (deps.resolveOllamaTarget !== undefined) ollama = await deps.resolveOllamaTarget(effectiveReq);
@@ -1433,6 +1487,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       proc.exit.then(close, () => close({ code: null, signal: null }));
     }
     const state: TurnState = requestUuid === undefined ? {} : { requestUuid };
+    if (req.qa?.version === 1) state.qa = { decoder: new QaEnvelopeDecoder({ turnId, generation: segment?.cursor.generation ?? 0, offset: segment?.cursor.offset ?? 0 }), items: new Map(), blocked: false };
     let sawError = false;
     let sawDone = false;
     let inputFailure: Error | undefined;
@@ -1495,7 +1550,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         let events: TurnEvent[] | undefined;
         try {
           // Host-written marker lines (session output segments) are never CLI events.
-          events = parseMarker(next.value) !== undefined ? [] : mapper.mapLine(next.value, turnId, state);
+          events = parseMarker(next.value) !== undefined ? [] : withQaTerminal(turnId, mapper.mapLine(next.value, turnId, state), state);
         } catch {
           log.warn(`[chat:${mapper.id}] skipped unparseable stream line`);
         } finally {
@@ -1568,6 +1623,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       if (inputFailure !== undefined) throw inputFailure;
       // stdout closed without a terminal event: the process is ending; report how.
       const { code, signal } = await proc.exit;
+      yield* finishQa(turnId, state);
       terminal = true;
       if (isVibeDirectSpawn) {
         // Review r1 (a5afdf302): the live-emitted done and a reattached reader's done must
@@ -1603,6 +1659,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // error event, never a thrown/rejected generator — unless a terminal event
       // already went out. The stream is unusable, so the process is stopped.
       if (!terminal) {
+        yield* finishQa(turnId, state);
         terminal = true;
         proc.kill('SIGTERM');
         // s3/t6: the vibe direct-spawn route's stdin-write gate -- classify a write/end

@@ -33,6 +33,8 @@ export const contractSelectionDecision: WebviewToHost = { type: 'selection-decis
 
 /** One representative TurnEvent per kind of the union — each assignment is compile-time proof of that kind's shape. */
 export const contractTurnEvents: readonly TurnEvent[] = [
+  { kind: 'qa-request-candidate', turnId: 't', requestId: 'r', canonical: '{}', request: { version: 1, id: 'r', title: 'Question', questions: [{ id: 'q', type: 'text', title: 'Details', prompt: '', required: false }] } },
+  { kind: 'qa-diagnostic', turnId: 't', code: 'invalid-request', message: 'Invalid Q&A request.' },
   { kind: 'assistant-delta', turnId: 't', text: 'x' },
   { kind: 'tool-call', turnId: 't', callId: 'c', tool: 'Bash', command: 'ls' },
   { kind: 'file-edit', turnId: 't', path: 'p', diff: { path: 'p', hunks: [] } },

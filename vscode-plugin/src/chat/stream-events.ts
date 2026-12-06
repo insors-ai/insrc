@@ -11,6 +11,8 @@
  */
 
 /** A hunk-based diff for a single file edit (kept hunk-based, not full blobs, for streaming throughput). */
+import type { QaRequestV1 } from '../../../src/shared/chat-qa.js';
+
 export interface UnifiedDiff {
   readonly path: string;
   readonly hunks: ReadonlyArray<{
@@ -28,6 +30,8 @@ export interface UnifiedDiff {
  * `error`); nothing is yielded after it.
  */
 export type TurnEvent =
+  | { readonly kind: 'qa-request-candidate'; readonly turnId: string; readonly requestId: string; readonly request: QaRequestV1; readonly canonical: string }
+  | { readonly kind: 'qa-diagnostic'; readonly turnId: string; readonly code: string; readonly message: string; readonly preview?: string | undefined }
   | { readonly kind: 'assistant-delta'; readonly turnId: string; readonly text: string }
   | {
       readonly kind: 'tool-call';
@@ -210,6 +214,8 @@ export type TurnEvent =
  * and S001 registers no handler for it.
  */
 export const TURN_EVENT_KINDS = [
+  'qa-request-candidate',
+  'qa-diagnostic',
   'assistant-delta',
   'tool-call',
   'file-edit',

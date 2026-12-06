@@ -85,6 +85,8 @@ The USB volume dropped below 8 GiB free during the paired Linux payload build. T
 
 The paired Linux predecessor sealed its 629,922,052-byte payload, SHA-256 `14dbf9cfeb7079eaa236872514214d8ae9adfe6ffcb7edf0f5a580df9fcbdbb4`. The component, release manifest and writer closure are under `/private/tmp/insrc-exact-freeze.aOXMLw/linux-paired-predecessor`. The successor publisher started after owned-group closure.
 
+The paired Linux successor sealed candidate `ebbf09946709ac0a0d5b5f73da6ee7afb924a51dfcff9cd0df35ef1e09ce1279` with 13 artifacts and confirmed writer closure. The OrbStack guest admitted native control on December 6 at 00:25 UTC. The exact preflight recorded Ubuntu 22.04, kernel `7.2.12-orbstack-00394-gbecdd6130068`, native ARM64 and Btrfs with the authenticated `slow-vm` policy. The phase admission, candidate inventory and writer closure are under `/private/tmp/insrc-exact-freeze.aOXMLw/linux-paired-candidate`.
+
 Both guests initially returned connection refused at the local Ollama endpoint. Both now have independent user-owned Ollama 0.40.18 services bound to `127.0.0.1:11434`, with separate empty model directories. Linux reused its previously qualified release binary, SHA-256 `3f64b5190c9c7b58feefdad2846e2f157274586b2ed82b06589bd66d2b256051`. macOS downloaded the official CLI archive, verified its publisher SHA-256 `015261f434d31d7f0781f8ba6b59cc8e1f70ecb562a4e6db44dfdd5e02f7e562` before extraction, then verified the CLI signature. Its executable SHA-256 is `a7064306915e10abe1a5cc4276f0a9495f69f5d7984a80c76f005d21e0871c65`. Both guests returned the expected version. These are prerequisite services outside the candidate and the protected installation. Automatic Ollama installation retains its separate S3 evidence.
 
 ## Host validation

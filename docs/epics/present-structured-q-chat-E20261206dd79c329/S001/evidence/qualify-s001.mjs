@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, stop } from 'esbuild';
+import ts from 'typescript';
 import { createRun, participantContext } from '../../../../../scripts/test-harness/context.mjs';
 import { withRun } from '../../../../../scripts/test-harness/process.mjs';
 import { buildStages, fingerprint, inputFingerprint, REQUIRED_ARTIFACTS } from '../../../../../scripts/test-harness/build.mjs';
@@ -68,9 +69,9 @@ async function qualify() {
     await withRun(run, async scope => {
       const result = await runHarness(root, selection, { ownedRun: run, ownedScope: scope, syncAssets: true,
         buildOptions: { stages, requiredArtifacts: [...REQUIRED_ARTIFACTS, 'vscode-plugin/out/extension.js', 'vscode-plugin/out/uninstall.js', 'vscode-plugin/out/scratch-editor/editor.js'] },
-        // The build workflow's prescribed mode. All selected cases must still report pass;
-        // this does not claim natural handle disposal inside the chat-panel fixture.
-        testArgs: file => ['--import', 'tsx', '--test', '--test-force-exit', '--test-reporter=tap', file],
+        // Limit forced completion to the legacy fixture with retained handles.
+        // Some Node 22 synchronous suites lose case reports with force-exit.
+        testArgs: file => ['--import', 'tsx', '--test', ...(file === chat('chat-panel') ? ['--test-force-exit'] : []), '--test-reporter=tap', file],
       });
       assert.equal(result.code, 0, 'Selected fixture qualification failed.');
       const report = readJson(join(run.workspace, 'results.json'));
@@ -82,6 +83,17 @@ async function qualify() {
         const counts = item.coverage.counts;
         assert.ok(counts.tests > 0, item.file); assert.equal(counts.pass, counts.tests, item.file);
         for (const key of ['fail', 'cancelled', 'skipped', 'todo']) assert.equal(counts[key], 0, `${item.file}: ${key}`);
+        const source = ts.createSourceFile(item.file, readFileSync(join(root, item.file), 'utf8'), ts.ScriptTarget.Latest, true);
+        const log = readFileSync(join(root, item.log), 'utf8');
+        // Verify every explicitly declared top-level case, independently of TAP
+        // totals: an internally consistent but partial report must never pass.
+        for (const statement of source.statements) {
+          if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) continue;
+          const call = statement.expression, title = call.arguments[0];
+          if (call.expression.getText(source) !== 'test' || !title || !ts.isStringLiteral(title)) continue;
+          const escaped = title.text.replaceAll('\\', '\\\\').replaceAll('#', '\\#');
+          assert.ok(log.includes('# Subtest: ' + escaped + '\n'), `${item.file}: missing declared test ${title.text}`);
+        }
         for (const key of Object.keys(totals)) totals[key] += counts[key];
       }
       const prepared = readJson(join(run.workspace, 'prepared.json')), probe = readJson(join(run.workspace, 'qa-bundle-probe.json'));
@@ -97,7 +109,7 @@ async function qualify() {
   const evidence = { schemaVersion: 1, story: 'dd79c32976299859/s1', completedAt: new Date().toISOString(),
     sourceCommit: process.env.INSRC_QA_SOURCE_COMMIT ?? null, platform: process.platform, arch: process.arch, runtime: run.runtime,
     runId: run.runId, workspace: relative(root, run.workspace), result: failure || !cleanup.confirmedClosed ? 'fail' : 'pass',
-    testMode: 'node --test --test-force-exit; owned per-file process and run budgets', buildStages: stages, approvedArtifacts: bindings,
+    testMode: 'node --test; chat-panel only uses --test-force-exit; owned per-file budgets and literal top-level test-name completeness checks', buildStages: stages, approvedArtifacts: bindings,
     ...captured, ...(failure ? { failure } : {}), cleanup,
     limitations: ['Provider streams are fixtures; no Claude/Codex/Vibe native-session qualification is claimed (S004).',
       'No Q&A widget, durable QA head, queue cutover or provider continuation is enabled (S002–S004).',
